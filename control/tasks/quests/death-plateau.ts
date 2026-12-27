@@ -464,7 +464,7 @@ async function recoverDocuments(ctx: QuestContext, missing: Set<Document>) {
         if (!hasItem(ctx, id)) throw new Error('Failed to recover the Death Plateau ' + doc + '.');
         auditEvent('check', 'death-plateau-document', {
             outcome: 'recovered', itemId: id, source: banked ? 'bank' : doc === 'map' ? 'Tenzing' : 'Harold',
-            carried: count(ctx, id),
+            carried: count(ctx, id), tick: ctx.sdk.getState()?.tick,
         });
     }
 }

@@ -468,6 +468,10 @@ async function freeGodric(ctx: QuestContext) {
         if (!await lootKey(ctx, cellKey)) await keyFight(ctx, twigIds, twigFight, cellKey, [2839, 10086]);
     }
 
+    auditEvent('check', 'troll-stronghold-cell-key', {
+        itemId: cellKey, tick: sdk.getState()?.tick,
+        carried: sdk.getInventory().reduce((total, item) => total + (item.id === cellKey ? item.count : 0), 0),
+    });
     await crossAt(ctx, [2832, 10078], [2832, 10078], 3767, () => !hasItem(ctx, cellKey));
     await continueDialog(ctx, doneTalking);
     if (!(await journalState(ctx)).godricFreed) throw new Error('The journal did not confirm that Godric was freed.');

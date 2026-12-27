@@ -1,0 +1,72 @@
+"""The Dig Site. Check the cleared chamber, one tablet hand-in and the saved reward."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import dt_campaign as dt
+import dt_terminal
+from suite import require
+
+JOURNAL, SCRIPT = 7354, 'control/tasks/quests/the-dig-site.ts'
+BARS = {2357: 2}
+SKILLS = dict(Thieving=25, Agility=10, Herblore=10)
+# quest_itexam.constant. Tea, both ropes, barrel, symbol, stamped letter.
+CLEARED = sum(1 << bit for bit in (1, 2, 3, 4, 7, 9))
+
+
+def seed_config(case):
+    start = case['fixture']['start']
+    if case['steps'] == ['completed']:
+        extra = [954] * 25 + [(995, 1 + case['seed'] % 100)] if start == 'loaded' else []
+        return dt.fixture(3253, 3420, dt.items(2357, 2357, *extra), dt.items(590),
+                          {**SKILLS, 'Mining': 86, 'Herblore': 57},
+                          {101: 2, 131: 9, 133: CLEARED | (1 << 5)})
+    require(case['steps'] == ['dig-site-tablet'] and start in ('held', 'missing'), 'Unwired Dig Site checkpoint')
+    if start == 'held':
+        return dt.fixture(3354, 3335, dt.items(699), [], SKILLS, {131: 8, 133: CLEARED | (1 << 5)})
+    return dt.fixture(3368, 9767, [], [], SKILLS, {131: 8, 133: CLEARED})
+
+
+def prepare_game(game, case):
+    return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
+
+
+def exercise(game, case, initial):
+    config = seed_config(case)
+    if case['steps'] == ['completed']:
+        return dt_terminal.exercise(game, case, initial, config, SCRIPT, JOURNAL, 2)
+    dt.check_entry(game, config, initial, JOURNAL, 'in-progress', 0)
+    final, rows = dt.finish(game, SCRIPT, initial, JOURNAL, 2, BARS)
+    require(dt.counts(final['inventory']) == BARS, 'Tablet must be exchanged for two gold bars')
+    x, z, level = dt.tile(final)
+    require(level == 0 and max(abs(x - 3355), abs(z - 3334)) <= 8, 'Expected the expert’s building')
+    give = [r for r in rows if r['name'] == 'useItemOnNpc']
+    require(len(give) == 1 and give[0]['target']['id'] == 619 and give[0]['item']['id'] == 699,
+            'Expected one delivery to the archaeological expert')
+    sent = give[0]['before']['tick']
+    proof = dict(tick=sent, given=699, recipient=619, bars=2, points=final['questPoints'], tile=dt.tile(final))
+    checks = dict(handoff=proof, clock=dt_terminal.clock(game))
+    faults = {}
+    picked = [r for r in rows if r['name'] == 'quest-ground-item-picked' and r['id'] == 699]
+    if 'I02' in case['scenarios']:
+        attempts = [r for r in rows if r['name'] == 'pickupItem' and r['parameters']['itemId'] == 699]
+        require(len(attempts) == 1 and [(r['x'], r['z']) for r in picked] == [(3374, 9747)],
+                'Expected one pickup from the cleared chamber')
+        tick = attempts[0]['before']['tick']
+        exits = [r['before']['tick'] for r in rows if r['name'] == 'interactLoc' and r['parameters']['locId'] == 2353]
+        require(len(exits) == 1 and tick < exits[0] < sent, 'Expected cave exit between pickup and delivery')
+        checks['source-cleared-cave'] = dict(tick=tick, tile=[picked[0]['x'], picked[0]['z']], exitTick=exits[0])
+        checks['required-items'] = dict(id=699, count=give[0]['item']['count'])
+        faults = dict(I02=dict(carried=dt.counts(initial['inventory'])[699], bankEmpty=True), Q01=proof)
+    else:
+        require(not picked, 'Attempted to replace a carried tablet')
+    return dict(outcome='pass', checks=checks, faults=faults, handoffs=[
+        dict(step='dig-site-tablet', tick=final['tick'], evidence=proof)])
+
+
+def verify_reload(game, case, live, reloaded):
+    if case['steps'] == ['completed']:
+        return dt_terminal.verify_reload(game, case, live, reloaded, JOURNAL)
+    receipt = dt.reload_check(live, reloaded, JOURNAL, BARS)
+    require(not dt.saved(game.directory / 'checkpoint.sav')[2], 'Unexpected bank change')
+    return {'saved-checkpoint': dict(**receipt, bankEmpty=True)}

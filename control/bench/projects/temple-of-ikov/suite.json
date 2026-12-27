@@ -1,0 +1,1197 @@
+{
+  "version": 2,
+  "slug": "temple-of-ikov",
+  "title": "Temple of Ikov",
+  "kind": "quest",
+  "goal": "Complete Temple of Ikov from the minimum eligible build, recover lost supplies, verify rewards after reload and rerun without duplicates.",
+  "script": "control/tasks/quests/temple-of-ikov.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/231",
+    "docs/agents/script-project.md",
+    "docs/agents/fleet-desk-bench-suite.md",
+    "control/bench/evidence/dt/outage/README.md",
+    "server/content/scripts/quests/quest_ikov/scripts/"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/dt_terminal.mjs",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/temple-of-ikov-ranged.ts",
+    "control/tasks/quests/temple-of-ikov-supplies.ts",
+    "control/tasks/quests/temple-of-ikov.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "train",
+      "kind": "prep",
+      "entry": "Journal 7378 unstarted, Thieving 42 and Ranged 1.",
+      "effect": "Check stocked weapons, acquire Ranged 40 and train Prayer to 37 when required.",
+      "resume": "Respect verified levels and actual weapon stock.",
+      "next": [
+        "light"
+      ]
+    },
+    {
+      "id": "light",
+      "kind": "prep",
+      "entry": "Eligible ranged route and free slots.",
+      "effect": "Acquire knife, light, meals and a viable ranged kit.",
+      "resume": "Withdraw existing gear and source only deficits.",
+      "next": [
+        "lucien"
+      ]
+    },
+    {
+      "id": "lucien",
+      "kind": "journal",
+      "entry": "Quest unstarted at the inn or pendant missing.",
+      "effect": "Receive Lucien pendant and enter the temple.",
+      "resume": "Check carried, worn and stored pendants before replacement.",
+      "next": [
+        "bridge"
+      ]
+    },
+    {
+      "id": "bridge",
+      "kind": "scene",
+      "entry": "Temple access with the fear gate pendant.",
+      "effect": "Collect boots and lever, verify bridge weight, cross the gate.",
+      "resume": "Check worn boots, lever state, weight and actual location.",
+      "next": [
+        "warrior"
+      ]
+    },
+    {
+      "id": "warrior",
+      "kind": "work",
+      "entry": "Stage 10 through 30 and viable weapon.",
+      "effect": "Recover ice arrows when using a bow, disable the trap, defeat the Fire Warrior.",
+      "resume": "Check weapon, ammo, food and prayer before another trip.",
+      "next": [
+        "winelda"
+      ]
+    },
+    {
+      "id": "winelda",
+      "kind": "journal",
+      "entry": "Warrior defeated or Winelda asked for payment.",
+      "effect": "Pay 20 roots once and cross the lava.",
+      "resume": "At stage 60 or above cross without a duplicate payment.",
+      "next": [
+        "guardian",
+        "staff"
+      ]
+    },
+    {
+      "id": "guardian",
+      "kind": "journal",
+      "entry": "Across the lava, choosing Armadyl.",
+      "effect": "Obtain the shiny key and Armadyl pendant.",
+      "resume": "Check the Guardian allegiance and recover a missing pendant.",
+      "next": [
+        "armadyl"
+      ]
+    },
+    {
+      "id": "armadyl",
+      "kind": "finish",
+      "entry": "Stage 70 with the Guardian allegiance.",
+      "effect": "Wear pendant 87 and defeat Lucien for journal 7378 and one point.",
+      "resume": "Check storage then recover required pendants, preserving prior payment.",
+      "next": []
+    },
+    {
+      "id": "staff",
+      "kind": "finish",
+      "entry": "Stage 60 with a carried or banked staff.",
+      "effect": "Give Lucien one staff and gain one point.",
+      "resume": "Reconcile the existing staff before talking to Lucien.",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "Fresh login, completed journal, settled interfaces at a safe bank.",
+      "effect": "One completed exit, no dispatch, no movement, no extra rewards, identical inventory and XP after reload.",
+      "resume": "Read the journal again without interacting.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "light",
+      "itemId": 590,
+      "count": 1,
+      "item": "Tinderbox",
+      "resolver": "ensureLitLightSource",
+      "limits": "A single tinderbox to light a candle.",
+      "handoff": "Lit candle before entering.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "arhein",
+          "behavior": "preferred",
+          "requires": "Shop access and one coin.",
+          "fault": "No lit light or tinderbox.",
+          "case": "arhein-box"
+        },
+        {
+          "id": "ardougne",
+          "behavior": "alternate",
+          "requires": "Alternate general store.",
+          "fault": "Arhein stock exhausted.",
+          "case": "ardougne-box"
+        }
+      ]
+    },
+    {
+      "cohort": "winelda",
+      "itemId": 225,
+      "count": 20,
+      "item": "Limpwurt root",
+      "resolver": "acquireLimpwurtRoots",
+      "limits": "One payment of twenty roots.",
+      "handoff": "Winelda landing.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "A banked deficit.",
+          "fault": "Only some roots carried.",
+          "case": "bank-roots"
+        },
+        {
+          "id": "ground",
+          "behavior": "pickup",
+          "requires": "Reach the root spawn.",
+          "fault": "Empty root bank.",
+          "case": "ground-roots"
+        }
+      ]
+    },
+    {
+      "cohort": "lucien",
+      "itemId": 86,
+      "count": 1,
+      "item": "Pendant of Lucien",
+      "resolver": "recoverIkovItem",
+      "limits": "No duplicate NPC request.",
+      "handoff": "Cross the fear gate.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "Stored pendant.",
+          "fault": "Resume without worn pendant.",
+          "case": "bank-lucien"
+        },
+        {
+          "id": "lucien",
+          "behavior": "dialogue",
+          "requires": "Talk to Lucien at the inn.",
+          "fault": "Lose carried pendant twice with no stored replacement.",
+          "case": "loss-lucien"
+        }
+      ]
+    },
+    {
+      "cohort": "staff",
+      "itemId": 84,
+      "count": 1,
+      "item": "Staff of Armadyl",
+      "resolver": "recoverIkovItem",
+      "limits": "Exactly one staff.",
+      "handoff": "Delivery to Lucien.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "The staff is stored.",
+          "fault": "No carried staff.",
+          "case": "bank-staff"
+        }
+      ]
+    },
+    {
+      "cohort": "armadyl",
+      "itemId": 87,
+      "count": 1,
+      "item": "Armadyl pendant",
+      "resolver": "recoverIkovItem",
+      "limits": "One pendant equipped for the fight.",
+      "handoff": "Defeat Lucien.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "Stored pendant.",
+          "fault": "No carried pendant.",
+          "case": "bank-armadyl"
+        },
+        {
+          "id": "guardian",
+          "behavior": "dialogue",
+          "requires": "Reach Guardian after paid crossing.",
+          "fault": "Repeated full loss of both pendants.",
+          "case": "loss-armadyl"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "train": {
+      "steps": [
+        "train"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "light": {
+      "steps": [
+        "light"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "arhein-box",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-arhein",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ardougne-box",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-ardougne",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "lucien": {
+      "steps": [
+        "lucien"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-lucien",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "loss-lucien",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-lucien",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "bridge": {
+      "steps": [
+        "bridge"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "warrior": {
+      "steps": [
+        "warrior"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "winelda": {
+      "steps": [
+        "winelda"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-roots",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "ground-roots",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-ground",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "guardian": {
+      "steps": [
+        "guardian"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "armadyl": {
+      "steps": [
+        "armadyl"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "armadyl"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-armadyl",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "armadyl",
+            "bank": true
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "loss-armadyl",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-guardian",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "staff": {
+      "steps": [
+        "staff"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "staff"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-staff",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "staff",
+            "bank": true
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "complete",
+            "stage": 80
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "staff-side",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "complete",
+            "stage": 90,
+            "full": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "train--light": {
+      "steps": [
+        "train",
+        "light"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "light--lucien": {
+      "steps": [
+        "light",
+        "lucien"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "lucien--bridge": {
+      "steps": [
+        "lucien",
+        "bridge"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "bridge--warrior": {
+      "steps": [
+        "bridge",
+        "warrior"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "warrior--winelda": {
+      "steps": [
+        "warrior",
+        "winelda"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "winelda--guardian": {
+      "steps": [
+        "winelda",
+        "guardian"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "winelda--staff": {
+      "steps": [
+        "winelda",
+        "staff"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "guardian--armadyl": {
+      "steps": [
+        "guardian",
+        "armadyl"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "stocked"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "empty",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "empty"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  },
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "completed": [
+        "engine.mjs"
+      ],
+      "staff": [
+        "engine.mjs"
+      ],
+      "armadyl": [
+        "engine.mjs"
+      ]
+    }
+  }
+}

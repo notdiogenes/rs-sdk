@@ -1,0 +1,1253 @@
+{
+  "version": 2,
+  "slug": "tourist-trap",
+  "title": "The Tourist Trap",
+  "kind": "quest",
+  "goal": "Complete The Tourist Trap from the minimum eligible build, recover lost supplies, verify rewards after reload and rerun without duplicates.",
+  "script": "control/tasks/quests/tourist-trap.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/230",
+    "docs/agents/script-project.md",
+    "docs/agents/fleet-desk-bench-suite.md",
+    "control/bench/evidence/dt/outage/README.md",
+    "server/content/scripts/quests/quest_desertrescue/scripts/"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/dt_terminal.mjs",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/tourist-trap-camp-route.ts",
+    "control/tasks/quests/tourist-trap-captain.ts",
+    "control/tasks/quests/tourist-trap-dart.ts",
+    "control/tasks/quests/tourist-trap-mine-door.ts",
+    "control/tasks/quests/tourist-trap-progress.ts",
+    "control/tasks/quests/tourist-trap-supplies.ts",
+    "control/tasks/quests/tourist-trap.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "prepare",
+      "kind": "prep",
+      "entry": "Journal 7379 unstarted at Shantay, Smithing 20 and Fletching 10.",
+      "effect": "Bring desert clothes, tools, bar, ten feathers, two full skins and a pass.",
+      "resume": "Preserve gear and refill existing skins before purchases.",
+      "next": [
+        "accept"
+      ]
+    },
+    {
+      "id": "accept",
+      "kind": "journal",
+      "entry": "Kit verified north of the pass.",
+      "effect": "Pass the guard and agree to help Irena, stage 1.",
+      "resume": "Check the side of the gate before buying another pass.",
+      "next": [
+        "captain"
+      ]
+    },
+    {
+      "id": "captain",
+      "kind": "work",
+      "entry": "Irena accepted and journal stages 1 or 3.",
+      "effect": "Defeat the captain, recover the metal key and enter the camp.",
+      "resume": "Reconcile key, gear, health and camp position.",
+      "next": [
+        "disguise"
+      ]
+    },
+    {
+      "id": "disguise",
+      "kind": "journal",
+      "entry": "Inside camp or jail, stages 5 through 8.",
+      "effect": "Free the slave, exchange clothes and enter the mine.",
+      "resume": "Escape the cell and recover the disguise before the mine gate.",
+      "next": [
+        "plans"
+      ]
+    },
+    {
+      "id": "plans",
+      "kind": "journal",
+      "entry": "Mine open, stages 9 through 12.",
+      "effect": "Obtain the pineapple request, Bedabin key and technical plans, show Al Shabim.",
+      "resume": "Check plans, keys and floor before repeating a theft.",
+      "next": [
+        "forge"
+      ]
+    },
+    {
+      "id": "forge",
+      "kind": "work",
+      "entry": "Stage 13 with plans and access to the anvil.",
+      "effect": "Confirm one prototype tip after the bar debit.",
+      "resume": "Restock lost bars and preserve the plans, hammer and tip.",
+      "next": [
+        "fletch"
+      ]
+    },
+    {
+      "id": "fletch",
+      "kind": "work",
+      "entry": "Stage 14 with the tip.",
+      "effect": "Consume ten feathers and one tip for the dart, then trade for a pineapple.",
+      "resume": "Replace lost feathers without making a second tip.",
+      "next": [
+        "rescue"
+      ]
+    },
+    {
+      "id": "rescue",
+      "kind": "scene",
+      "entry": "Pineapple obtained at stage 16.",
+      "effect": "Bribe the guard, reach Ana, and load her into a barrel.",
+      "resume": "Recover a missing pineapple, cart or barrel from the current journal and tile.",
+      "next": [
+        "lift"
+      ]
+    },
+    {
+      "id": "lift",
+      "kind": "scene",
+      "entry": "Stage 19 with Ana in the barrel or in transit.",
+      "effect": "Recover the barrel from the cart and lift, leave the camp, then return Ana.",
+      "resume": "Inspect cart, platform, winch, crate and surface cart before moving the barrel again.",
+      "next": [
+        "reward"
+      ]
+    },
+    {
+      "id": "reward",
+      "kind": "finish",
+      "entry": "Ana returned, stage 27 or 28.",
+      "effect": "Select Agility only for outstanding choices, +2 points and complete 7379.",
+      "resume": "Re-read the journal, replace a pass if north, and verify each reward.",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "Fresh login, completed journal, settled interfaces at a safe bank.",
+      "effect": "One completed exit, no dispatch, no movement, no extra rewards, identical inventory and XP after reload.",
+      "resume": "Read the journal again without interacting.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "prepare",
+      "itemId": 1823,
+      "count": 2,
+      "item": "Waterskin(4)",
+      "resolver": "ensureWaterskins",
+      "limits": "Two full skins with the parent kit preserved.",
+      "handoff": "Before Irena.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "shantay-1823",
+          "behavior": "full-shop",
+          "requires": "Shantay access and coins.",
+          "fault": "No skins or water in storage.",
+          "case": "full-skin"
+        },
+        {
+          "id": "buy-and-refill-empty-waterskins",
+          "behavior": "refill",
+          "requires": "Jug, fountain and empty skins.",
+          "fault": "Keep full skins out of stock.",
+          "case": "empty-skins"
+        }
+      ]
+    },
+    {
+      "cohort": "forge",
+      "itemId": 2349,
+      "count": 1,
+      "item": "Bronze bar",
+      "resolver": "ensureBronzeBar",
+      "limits": "One per verified roll.",
+      "handoff": "Observe the new tip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "A stored bar.",
+          "fault": "A failed roll consumed the last bar.",
+          "case": "bank-bar"
+        },
+        {
+          "id": "smelt",
+          "behavior": "production",
+          "requires": "Mine copper and tin with the reusable pickaxe.",
+          "fault": "No stored bars.",
+          "case": "make-bar"
+        }
+      ]
+    },
+    {
+      "cohort": "fletch",
+      "itemId": 314,
+      "count": 10,
+      "item": "Feather",
+      "resolver": "touristSupplies.feathers",
+      "limits": "Ten per roll.",
+      "handoff": "Tip consumed once on success.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "shantay-314",
+          "behavior": "shop",
+          "requires": "Earn coins for missing feathers.",
+          "fault": "No banked feathers.",
+          "case": "buy-feathers"
+        },
+        {
+          "id": "chicken-feathers",
+          "behavior": "drops",
+          "requires": "Reach chickens.",
+          "fault": "A partial shop purchase.",
+          "case": "collect-feathers"
+        }
+      ]
+    },
+    {
+      "cohort": "reward",
+      "itemId": 1854,
+      "count": 1,
+      "item": "Shantay pass",
+      "resolver": "touristSupplies.pass",
+      "limits": "One per crossing, no duplicate withdrawal.",
+      "handoff": "Reach Irena after losing the pass.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "One pass per remaining life.",
+          "fault": "Lose the carried pass twice.",
+          "case": "banked-pass"
+        },
+        {
+          "id": "shantay",
+          "behavior": "purchase",
+          "requires": "Earn fresh coins from citizens.",
+          "fault": "Empty bank and two lost passes.",
+          "case": "earn-pass"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "prepare": {
+      "steps": [
+        "prepare"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full-skin",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-shantay-1823",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "empty-skins",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-buy-and-refill-empty-waterskins",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "accept": {
+      "steps": [
+        "accept"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "captain": {
+      "steps": [
+        "captain"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "disguise": {
+      "steps": [
+        "disguise"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "plans": {
+      "steps": [
+        "plans"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "forge": {
+      "steps": [
+        "forge"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-bar",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "make-bar",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-smelt",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "fletch": {
+      "steps": [
+        "fletch"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy-feathers",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-shantay-314",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "collect-feathers",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-chicken-feathers",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "rescue": {
+      "steps": [
+        "rescue"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "lift": {
+      "steps": [
+        "lift"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "reward": {
+      "steps": [
+        "reward"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "irena",
+            "stage": 27
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "one-choice",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "irena",
+            "stage": 28
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "banked-pass",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "earn-pass",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "observed",
+            "source-shantay",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "complete",
+            "stage": 30
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full-pack",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "complete",
+            "stage": 30,
+            "full": true
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prepare--accept": {
+      "steps": [
+        "prepare",
+        "accept"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "accept--captain": {
+      "steps": [
+        "accept",
+        "captain"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "captain--disguise": {
+      "steps": [
+        "captain",
+        "disguise"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "disguise--plans": {
+      "steps": [
+        "disguise",
+        "plans"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "plans--forge": {
+      "steps": [
+        "plans",
+        "forge"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "forge--fletch": {
+      "steps": [
+        "forge",
+        "fletch"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "fletch--rescue": {
+      "steps": [
+        "fletch",
+        "rescue"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "rescue--lift": {
+      "steps": [
+        "rescue",
+        "lift"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "lift--reward": {
+      "steps": [
+        "lift",
+        "reward"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "stocked"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "empty",
+          "outcome": "pass",
+          "fixture": {
+            "mode": "empty"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  },
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "completed": [
+        "engine.mjs"
+      ],
+      "reward": [
+        "engine.mjs"
+      ]
+    }
+  }
+}

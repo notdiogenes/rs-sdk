@@ -1,0 +1,1240 @@
+{
+  "version": 2,
+  "slug": "priest-in-peril",
+  "title": "Priest in Peril",
+  "kind": "quest",
+  "script": "control/tasks/quests/priest-in-peril.ts",
+  "goal": "Deliver the balance, confirm journal 8115 and Wolfbane, then exit on the surface.",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/233",
+    "server/content/scripts/quests/quest_priestperil",
+    "server/content/scripts/general/configs/quest.constant",
+    "control/bench/evidence/dt/east/README.md"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/quest-progress.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/route-actions.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/quest-meals.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/execution-context.ts",
+    "control/bench/dt_terminal.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "priest-essence": [
+        "engine.mjs"
+      ],
+      "completed": [
+        "engine.mjs"
+      ]
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "priest-guardian",
+      "kind": "prep",
+      "entry": "No progress at Varrock. Inspect bank and carried supplies.",
+      "effect": "Show 23 unnoted essence, one bucket and two meals before Roald accepts the investigation.",
+      "resume": "Recount every item before beginning the briefing.",
+      "next": [
+        "temple"
+      ]
+    },
+    {
+      "id": "temple",
+      "kind": "journal",
+      "entry": "Roald sent the player to the temple.",
+      "effect": "Speak through the large temple door and reach guardian 1047.",
+      "resume": "Check the temple conversation before entering the cellar.",
+      "next": [
+        "guardian"
+      ]
+    },
+    {
+      "id": "guardian",
+      "kind": "journal",
+      "entry": "Temple conversation complete.",
+      "effect": "Defeat the living guardian and return to Roald.",
+      "resume": "Read the journal before fighting or reporting.",
+      "next": [
+        "priest-key"
+      ]
+    },
+    {
+      "id": "priest-key",
+      "kind": "scene",
+      "entry": "Roald requests help for Drezel.",
+      "effect": "Defeat monk 1046 and collect golden key 2944.",
+      "resume": "Keep any recovered key and only repeat a missing drop.",
+      "next": [
+        "prison"
+      ]
+    },
+    {
+      "id": "prison",
+      "kind": "journal",
+      "entry": "Temple accessible with the recovered key.",
+      "effect": "Reach the upper prison and hear Drezel through the locked door.",
+      "resume": "Check which side of the bars the player occupies.",
+      "next": [
+        "monument"
+      ]
+    },
+    {
+      "id": "monument",
+      "kind": "scene",
+      "entry": "Drezel needs the correct key and water.",
+      "effect": "Swap the golden key for 2945 and collect murky water 2953.",
+      "resume": "Inspect the two keys and both water states before travelling.",
+      "next": [
+        "priest-coffin"
+      ]
+    },
+    {
+      "id": "priest-coffin",
+      "kind": "journal",
+      "entry": "Upper cell with the key and water, or the cell is already unlocked.",
+      "effect": "Bless the water, use it on the coffin and send Drezel downstairs.",
+      "resume": "Skip an unlocked door or blessed coffin and approach Drezel from inside the cell.",
+      "next": [
+        "salve"
+      ]
+    },
+    {
+      "id": "salve",
+      "kind": "journal",
+      "entry": "Drezel has descended into the mausoleum.",
+      "effect": "Meet Drezel and confirm that a first load of unnoted essence was accepted.",
+      "resume": "Offer carried essence first and ask empty handed for the remaining balance.",
+      "next": [
+        "priest-essence"
+      ]
+    },
+    {
+      "id": "priest-essence",
+      "kind": "finish",
+      "entry": "Drezel has requested essence. A positive saved balance remains.",
+      "effect": "Deliver the balance, confirm journal 8115 and Wolfbane, then exit on the surface.",
+      "resume": "Recount only the outstanding amount and leave through both gates and the ladder after reward.",
+      "next": []
+    },
+    {
+      "id": "priest-return",
+      "kind": "scene",
+      "entry": "Journal complete inside the mausoleum.",
+      "effect": "Leave via the ladder without earning the reward twice.",
+      "resume": "Use the current side of each gate. Skip the delivery.",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "Fresh login at Varrock East Bank with the completed journal, earned reward and closed interfaces.",
+      "effect": "Exit through the completed-journal guard without gameplay or further rewards.",
+      "resume": "An independent launch. Never replay a quest hand-in.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "priest-guardian",
+      "itemId": 1436,
+      "count": 50,
+      "item": "Rune essence",
+      "resolver": "Reuse Rune Mysteries and the shared essence miner",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-guardian effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "mine-essence-bank",
+          "behavior": "mine-essence-bank",
+          "requires": "Rune Mysteries and the shared essence miner",
+          "case": "mine-essence-bank",
+          "fault": "Start without Rune essence and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "priest-guardian",
+      "itemId": 1925,
+      "count": 1,
+      "item": "Bucket",
+      "resolver": "Reuse Catherby bucket pickup",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-guardian effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "catherby",
+          "behavior": "catherby",
+          "requires": "Catherby bucket pickup",
+          "case": "catherby",
+          "fault": "Start without Bucket and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "priest-guardian",
+      "itemId": 1891,
+      "count": 2,
+      "item": "Cake",
+      "resolver": "Reuse Mixed meals, earned coins and baker stock",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-guardian effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "baker",
+          "behavior": "baker",
+          "requires": "Mixed meals, earned coins and baker stock",
+          "case": "baker",
+          "fault": "Start without Cake and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "priest-key",
+      "itemId": 2944,
+      "count": 1,
+      "item": "Golden key",
+      "resolver": "Reuse Monk 1046 drop and immediate ground pickup",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-key effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "monk",
+          "behavior": "monk",
+          "requires": "Monk 1046 drop and immediate ground pickup",
+          "case": "monk",
+          "fault": "Start without Golden key and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "monument",
+      "itemId": 2945,
+      "count": 1,
+      "item": "Iron key",
+      "resolver": "Reuse Golden key on monument 3495",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next monument effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "monument-key",
+          "behavior": "monument-key",
+          "requires": "Golden key on monument 3495",
+          "case": "monument-key",
+          "fault": "Start without Iron key and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "monument",
+      "itemId": 2953,
+      "count": 1,
+      "item": "Murky water",
+      "resolver": "Reuse Bucket on well 3485",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next monument effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "well",
+          "behavior": "well",
+          "requires": "Bucket on well 3485",
+          "case": "well",
+          "fault": "Start without Murky water and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "priest-coffin",
+      "itemId": 2954,
+      "count": 1,
+      "item": "Blessed water",
+      "resolver": "Reuse Drezel accepting murky water",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-coffin effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "drezel-water",
+          "behavior": "drezel-water",
+          "requires": "Drezel accepting murky water",
+          "case": "drezel-water",
+          "fault": "Start without Blessed water and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "priest-essence",
+      "itemId": 1436,
+      "count": 1,
+      "item": "Rune essence",
+      "resolver": "Reuse bank loadouts after observing Drezel’s exact remainder.",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next priest-essence effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "requires": "One banked rune essence, no notes.",
+          "case": "last-bank",
+          "fault": "Start with 49 credited and no carried essence."
+        },
+        {
+          "id": "mine-essence-bank",
+          "behavior": "mine-essence-bank",
+          "requires": "Empty bank and carried stock.",
+          "case": "last-mine",
+          "fault": "Withhold both stores to require mining."
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "priest-guardian": {
+      "steps": [
+        "priest-guardian"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "mine-essence-bank",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-mine-essence-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "catherby",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-catherby",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "baker",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-baker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "temple": {
+      "steps": [
+        "temple"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "guardian": {
+      "steps": [
+        "guardian"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-key": {
+      "steps": [
+        "priest-key"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monk",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-monk",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prison": {
+      "steps": [
+        "prison"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "monument": {
+      "steps": [
+        "monument"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "monument-key",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-monument-key",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "well",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-well",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-coffin": {
+      "steps": [
+        "priest-coffin"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "drezel-water",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-drezel-water",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "salve": {
+      "steps": [
+        "salve"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-essence": {
+      "steps": [
+        "priest-essence"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "start": "held"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "last-bank",
+          "outcome": "pass",
+          "fixture": {
+            "start": "missing"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "last-mine",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-mine-essence-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-return": {
+      "steps": [
+        "priest-return"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-guardian--temple": {
+      "steps": [
+        "priest-guardian",
+        "temple"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "temple--guardian": {
+      "steps": [
+        "temple",
+        "guardian"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "guardian--priest-key": {
+      "steps": [
+        "guardian",
+        "priest-key"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-key--prison": {
+      "steps": [
+        "priest-key",
+        "prison"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prison--monument": {
+      "steps": [
+        "prison",
+        "monument"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "monument--priest-coffin": {
+      "steps": [
+        "monument",
+        "priest-coffin"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "priest-coffin--salve": {
+      "steps": [
+        "priest-coffin",
+        "salve"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "salve--priest-essence": {
+      "steps": [
+        "salve",
+        "priest-essence"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "start": "reward"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full",
+          "outcome": "pass",
+          "fixture": {
+            "start": "loaded"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

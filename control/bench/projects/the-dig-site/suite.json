@@ -1,0 +1,1768 @@
+{
+  "version": 2,
+  "slug": "the-dig-site",
+  "title": "The Dig Site",
+  "kind": "quest",
+  "script": "control/tasks/quests/the-dig-site.ts",
+  "goal": "Return stone tablet 699 once and retain two bars, two points and journal 7354.",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/234",
+    "server/content/scripts/quests/quest_itexam",
+    "server/content/scripts/general/configs/quest.constant",
+    "control/bench/evidence/dt/east/README.md"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/quest-progress.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/route-actions.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/quest-meals.ts",
+    "sdk/actions.ts",
+    "sdk/index.ts",
+    "sdk/execution-context.ts",
+    "control/bench/dt_terminal.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "dependencyScopes": {
+    "stopEnv": "RS_BENCH_STOP",
+    "stages": {
+      "dig-site-tablet": [
+        "engine.mjs"
+      ],
+      "completed": [
+        "engine.mjs"
+      ]
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "dig-site-supplies",
+      "kind": "prep",
+      "entry": "No progress. Thieving 25, Agility 10, Herblore 10.",
+      "effect": "Prepare tea, ropes, vial, pestle and mortar, tinderbox and any needed gear.",
+      "resume": "Check the pack, equipment and bank for stock and completed digging outputs.",
+      "next": [
+        "dig-site-letter"
+      ]
+    },
+    {
+      "id": "dig-site-letter",
+      "kind": "journal",
+      "entry": "Examiner has not accepted the stamped letter.",
+      "effect": "Take letter 682 to the curator, return 683 and leave the initial exam.",
+      "resume": "Skip completed letter stages.",
+      "next": [
+        "dig-site-samples"
+      ]
+    },
+    {
+      "id": "dig-site-samples",
+      "kind": "scene",
+      "entry": "Examiner requests preparation for the first exam.",
+      "effect": "Recover the students’ finds, panning sample and specimen brush.",
+      "resume": "Reuse the tray after tea and skip answers already received.",
+      "next": [
+        "dig-site-exams"
+      ]
+    },
+    {
+      "id": "dig-site-exams",
+      "kind": "journal",
+      "entry": "Study answers available.",
+      "effect": "Pass the first examination and obtain trowel 676.",
+      "resume": "Recover missing tools through the examiner.",
+      "next": [
+        "dig-site-charcoal",
+        "dig-site-opal",
+        "dig-site-final-exams"
+      ]
+    },
+    {
+      "id": "dig-site-charcoal",
+      "kind": "scene",
+      "entry": "First exam passed, charcoal missing.",
+      "effect": "Dig training soil for charcoal 973.",
+      "resume": "Check for charcoal and later compound outputs first.",
+      "next": [
+        "dig-site-opal",
+        "dig-site-final-exams"
+      ]
+    },
+    {
+      "id": "dig-site-opal",
+      "kind": "scene",
+      "entry": "First exam passed, cut opal missing.",
+      "effect": "Use boots, gloves and trowel to find cut opal 1609.",
+      "resume": "Check the student answer, backpack and bank before digging.",
+      "next": [
+        "dig-site-final-exams"
+      ]
+    },
+    {
+      "id": "dig-site-final-exams",
+      "kind": "journal",
+      "entry": "First exam complete.",
+      "effect": "Pass the second exam, give the cut opal once and pass the final exam.",
+      "resume": "Skip passed exams and a credited opal.",
+      "next": [
+        "dig-site-permit"
+      ]
+    },
+    {
+      "id": "dig-site-permit",
+      "kind": "journal",
+      "entry": "Exams passed and access still required.",
+      "effect": "Identify the talisman and deliver the permit to the workman.",
+      "resume": "Inspect letter, talisman and journal before digging again.",
+      "next": [
+        "dig-site-key"
+      ]
+    },
+    {
+      "id": "dig-site-key",
+      "kind": "scene",
+      "entry": "Shaft permit granted, compound not poured.",
+      "effect": "Recover missing ingredients, use the private worker if needed and mix the compound.",
+      "resume": "Preserve banked intermediate outputs and inspect the private winch independently.",
+      "next": [
+        "blockage"
+      ]
+    },
+    {
+      "id": "blockage",
+      "kind": "journal",
+      "entry": "Public shaft accessible with compound or compound already poured.",
+      "effect": "Pour once, ignite the rocks and land inside the secret chamber.",
+      "resume": "Reconcile the rocks and room before another ignition.",
+      "next": [
+        "dig-site-tablet"
+      ]
+    },
+    {
+      "id": "dig-site-tablet",
+      "kind": "finish",
+      "entry": "Blockage cleared with the tablet in the cave or already carried.",
+      "effect": "Return stone tablet 699 once and retain two bars, two points and journal 7354.",
+      "resume": "Inspect the cleared cave and carried tablet before descending.",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "Fresh login at Varrock East Bank with the completed journal, earned reward and closed interfaces.",
+      "effect": "Exit through the completed-journal guard without gameplay or further rewards.",
+      "resume": "An independent launch. Never replay a quest hand-in.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 1978,
+      "count": 1,
+      "item": "Tea",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "guide-tea",
+          "behavior": "guide-tea",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "guide-tea",
+          "fault": "Start without Tea and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 954,
+      "count": 2,
+      "item": "Rope",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "rope",
+          "behavior": "rope",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "rope",
+          "fault": "Start without Rope and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 229,
+      "count": 1,
+      "item": "Vial",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "vial",
+          "behavior": "vial",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "vial",
+          "fault": "Start without Vial and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 233,
+      "count": 1,
+      "item": "Pestle and mortar",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "pestle",
+          "behavior": "pestle",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "pestle",
+          "fault": "Start without Pestle and mortar and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 590,
+      "count": 1,
+      "item": "Tinderbox",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "tinderbox",
+          "behavior": "tinderbox",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "tinderbox",
+          "fault": "Start without Tinderbox and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 1059,
+      "count": 1,
+      "item": "Leather gloves",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "gloves",
+          "behavior": "gloves",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "gloves",
+          "fault": "Start without Leather gloves and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-supplies",
+      "itemId": 1061,
+      "count": 1,
+      "item": "Leather boots",
+      "resolver": "Reuse Shared shop supplies and verified coin shortfalls",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-supplies effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "boots",
+          "behavior": "boots",
+          "requires": "Shared shop supplies and verified coin shortfalls",
+          "case": "boots",
+          "fault": "Start without Leather boots and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-samples",
+      "itemId": 677,
+      "count": 1,
+      "item": "Panning tray",
+      "resolver": "Reuse Tray spawn before panning",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-samples effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "tray",
+          "behavior": "tray",
+          "requires": "Tray spawn before panning",
+          "case": "tray",
+          "fault": "Start without Panning tray and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-samples",
+      "itemId": 670,
+      "count": 1,
+      "item": "Specimen brush",
+      "resolver": "Reuse Workman pickpocket after a free-slot check",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-samples effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "brush",
+          "behavior": "brush",
+          "requires": "Workman pickpocket after a free-slot check",
+          "case": "brush",
+          "fault": "Start without Specimen brush and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-exams",
+      "itemId": 676,
+      "count": 1,
+      "item": "Trowel",
+      "resolver": "Reuse Replacement from examiner 618",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-exams effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "examiner",
+          "behavior": "examiner",
+          "requires": "Replacement from examiner 618",
+          "case": "examiner",
+          "fault": "Start without Trowel and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-charcoal",
+      "itemId": 973,
+      "count": 1,
+      "item": "Charcoal",
+      "resolver": "Reuse Training soil and trowel",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-charcoal effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "training-soil",
+          "behavior": "training-soil",
+          "requires": "Training soil and trowel",
+          "case": "training-soil",
+          "fault": "Start without Charcoal and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-opal",
+      "itemId": 1609,
+      "count": 1,
+      "item": "Cut opal",
+      "resolver": "Reuse First exam, boots, gloves and trowel",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-opal effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "level-one-soil",
+          "behavior": "level-one-soil",
+          "requires": "First exam, boots, gloves and trowel",
+          "case": "level-one-soil",
+          "fault": "Start without Cut opal and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-permit",
+      "itemId": 681,
+      "count": 1,
+      "item": "Talisman",
+      "resolver": "Reuse Level three excavation after the final exam",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-permit effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "talisman",
+          "behavior": "talisman",
+          "requires": "Level three excavation after the final exam",
+          "case": "talisman",
+          "fault": "Start without Talisman and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-key",
+      "itemId": 709,
+      "count": 1,
+      "item": "Chest key",
+      "resolver": "Reuse Tied private winch and worker 614",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-key effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "private-worker",
+          "behavior": "private-worker",
+          "requires": "Tied private winch and worker 614",
+          "case": "private-worker",
+          "fault": "Start without Chest key and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-key",
+      "itemId": 705,
+      "count": 1,
+      "item": "Unfinished mixture",
+      "resolver": "Reuse Withdraw banked progress before replacing inputs",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-key effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "banked-mix",
+          "behavior": "banked-mix",
+          "requires": "Withdraw banked progress before replacing inputs",
+          "case": "banked-mix",
+          "fault": "Start without Unfinished mixture and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "blockage",
+      "itemId": 954,
+      "count": 1,
+      "item": "Rope",
+      "resolver": "Reuse Inspect the public shaft before a rope purchase",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next blockage effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "public-rope",
+          "behavior": "public-rope",
+          "requires": "Inspect the public shaft before a rope purchase",
+          "case": "public-rope",
+          "fault": "Start without Rope and with higher-ranked sources unavailable."
+        }
+      ]
+    },
+    {
+      "cohort": "dig-site-tablet",
+      "itemId": 699,
+      "count": 1,
+      "item": "Stone tablet",
+      "resolver": "Reuse Cleared public shaft and the tablet spawn at (3374, 9747)",
+      "limits": "Check carried, worn and banked stock before obtaining only the missing amount.",
+      "handoff": "Verify the exact item before its use and the next dig-site-tablet effect.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cleared-cave",
+          "behavior": "cleared-cave",
+          "requires": "Cleared public shaft and the tablet spawn at (3374, 9747)",
+          "case": "cleared-cave",
+          "fault": "Start without Stone tablet and with higher-ranked sources unavailable."
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "dig-site-supplies": {
+      "steps": [
+        "dig-site-supplies"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "guide-tea",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-guide-tea",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "rope",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-rope",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "vial",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-vial",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "pestle",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-pestle",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "tinderbox",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-tinderbox",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "gloves",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-gloves",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "boots",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-boots",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-letter": {
+      "steps": [
+        "dig-site-letter"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-samples": {
+      "steps": [
+        "dig-site-samples"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "tray",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-tray",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "brush",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-brush",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-exams": {
+      "steps": [
+        "dig-site-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "examiner",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-examiner",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-charcoal": {
+      "steps": [
+        "dig-site-charcoal"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "training-soil",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-training-soil",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-opal": {
+      "steps": [
+        "dig-site-opal"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "level-one-soil",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-level-one-soil",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-final-exams": {
+      "steps": [
+        "dig-site-final-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-permit": {
+      "steps": [
+        "dig-site-permit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "talisman",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-talisman",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-key": {
+      "steps": [
+        "dig-site-key"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "private-worker",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-private-worker",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "banked-mix",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-banked-mix",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "blockage": {
+      "steps": [
+        "blockage"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "public-rope",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "handoff",
+            "source-public-rope",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-tablet": {
+      "steps": [
+        "dig-site-tablet"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": "apply",
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "start": "held"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "cleared-cave",
+          "outcome": "pass",
+          "fixture": {
+            "start": "missing"
+          },
+          "scenarios": [
+            "I02",
+            "Q01"
+          ],
+          "checks": [
+            "handoff",
+            "source-cleared-cave",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-supplies--dig-site-letter": {
+      "steps": [
+        "dig-site-supplies",
+        "dig-site-letter"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-letter--dig-site-samples": {
+      "steps": [
+        "dig-site-letter",
+        "dig-site-samples"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-samples--dig-site-exams": {
+      "steps": [
+        "dig-site-samples",
+        "dig-site-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-exams--dig-site-charcoal": {
+      "steps": [
+        "dig-site-exams",
+        "dig-site-charcoal"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-exams--dig-site-opal": {
+      "steps": [
+        "dig-site-exams",
+        "dig-site-opal"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-exams--dig-site-final-exams": {
+      "steps": [
+        "dig-site-exams",
+        "dig-site-final-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-charcoal--dig-site-opal": {
+      "steps": [
+        "dig-site-charcoal",
+        "dig-site-opal"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-charcoal--dig-site-final-exams": {
+      "steps": [
+        "dig-site-charcoal",
+        "dig-site-final-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-opal--dig-site-final-exams": {
+      "steps": [
+        "dig-site-opal",
+        "dig-site-final-exams"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-final-exams--dig-site-permit": {
+      "steps": [
+        "dig-site-final-exams",
+        "dig-site-permit"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-permit--dig-site-key": {
+      "steps": [
+        "dig-site-permit",
+        "dig-site-key"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "dig-site-key--blockage": {
+      "steps": [
+        "dig-site-key",
+        "blockage"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "blockage--dig-site-tablet": {
+      "steps": [
+        "blockage",
+        "dig-site-tablet"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": null,
+          "scenarios": [],
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "start": "reward"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "full",
+          "outcome": "pass",
+          "fixture": {
+            "start": "loaded"
+          },
+          "scenarios": [
+            "Q01"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

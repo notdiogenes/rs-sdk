@@ -1,0 +1,583 @@
+{
+  "version": 2,
+  "slug": "death-plateau",
+  "title": "Death Plateau",
+  "kind": "quest",
+  "goal": "Confirm Death Plateau journal handoffs, lost supplies and exactly one reward using the Fleet Desk entry.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "supplies",
+      "kind": "prep",
+      "entry": "Unstarted Death Plateau at Denulth",
+      "effect": "Open the journal and secure Tenzing and Harold supplies",
+      "resume": "Read equipment and scouting milestones before procurement",
+      "next": [
+        "path"
+      ]
+    },
+    {
+      "id": "path",
+      "kind": "journal",
+      "entry": "In progress before scouting",
+      "effect": "Trade for spiked boots, obtain the map and scout the path",
+      "resume": "Check scouting progress and worn, held and banked equipment",
+      "next": [
+        "equipment"
+      ]
+    },
+    {
+      "id": "equipment",
+      "kind": "journal",
+      "entry": "Scouted path with guard task pending",
+      "effect": "Resolve the IOU and unlock the equipment room",
+      "resume": "Check Harold and the puzzle before paying or placing pieces",
+      "next": [
+        "report"
+      ]
+    },
+    {
+      "id": "report",
+      "kind": "finish",
+      "entry": "Scouted and unlocked at Denulth, zero or one document already submitted",
+      "effect": "Submit both outstanding documents and receive steel claws and one point",
+      "resume": "Replace only what Denulth still requests, using bank before NPCs",
+      "next": []
+    },
+    {
+      "id": "completed",
+      "kind": "finish",
+      "entry": "A separate invocation after quest completion, with the reward carried",
+      "effect": "Journal preflight exits with the same points, experience, position, inventory, equipment and bank after reload",
+      "resume": "Read the completed journal before any conversation, resupply or movement",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "report",
+      "item": "Secret way map",
+      "itemId": 3104,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#recoverDocuments",
+      "limits": "Denulth must request the document. Check stock before returning to Tenzing.",
+      "handoff": "Check one recovered copy before Denulth consumes it, then verify one reward after reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "bank-map",
+          "requires": "One Secret way map stored",
+          "fault": "Remove carried Secret way map"
+        },
+        {
+          "id": "tenzing",
+          "behavior": "tenzing",
+          "case": "replace-map",
+          "requires": "Empty bank and earlier quest milestone complete",
+          "fault": "Lose Secret way map after delivering the other document"
+        }
+      ]
+    },
+    {
+      "cohort": "report",
+      "item": "Combination",
+      "itemId": 3102,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#recoverDocuments",
+      "limits": "Denulth must request the document. Check stock before returning to Harold.",
+      "handoff": "Check one recovered copy before Denulth consumes it, then verify one reward after reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "bank-combination",
+          "requires": "One Combination stored",
+          "fault": "Remove carried Combination"
+        },
+        {
+          "id": "harold",
+          "behavior": "harold",
+          "case": "replace-combination",
+          "requires": "Empty bank and earlier quest milestone complete",
+          "fault": "Lose Combination after delivering the other document"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "supplies": {
+      "steps": [
+        "supplies"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "path": {
+      "steps": [
+        "path"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "equipment": {
+      "steps": [
+        "equipment"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "report": {
+      "steps": [
+        "report"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "fixture": {},
+          "checks": [
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "bank-map",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "missing": 3104,
+            "bank": true
+          },
+          "checks": [
+            "handoff",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "replace-map",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "missing": 3104,
+            "delivered": true
+          },
+          "checks": [
+            "handoff",
+            "source-tenzing",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "bank-combination",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "missing": 3102,
+            "bank": true
+          },
+          "checks": [
+            "handoff",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "replace-combination",
+          "scenarios": [
+            "I02"
+          ],
+          "fixture": {
+            "missing": 3102,
+            "delivered": true
+          },
+          "checks": [
+            "handoff",
+            "source-harold",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        }
+      ]
+    },
+    "completed": {
+      "steps": [
+        "completed"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "A new local client starts at a safe bank with no inherited menu or previous task. Fleet Desk switches are a separate launch boundary."
+        },
+        "H02": {
+          "inapplicable": "The dedicated client has no previous worker to stop or replace. Late prior-owner effects require the separate Fleet Desk handoff."
+        },
+        "N01": {
+          "inapplicable": "A settled journal requires no destination or traversal. The rerun must stay on the exact starting tile."
+        },
+        "N02": {
+          "inapplicable": "No navigation is allowed after the completed journal is read."
+        },
+        "T01": {
+          "inapplicable": "Already complete requires no target or resource claim."
+        },
+        "I01": {
+          "inapplicable": "There is no item operation or slot requirement. The loaded rerun still exercises a full backpack."
+        },
+        "I02": {
+          "inapplicable": "The completed path must leave all possessions untouched and has no prerequisite or supply request."
+        },
+        "D01": {
+          "inapplicable": "This checkpoint starts with both reward and dialogue already settled. Reward dialogue is verified at the finish checkpoint."
+        },
+        "A01": {
+          "inapplicable": "The only legal effect is the completed exit. Any gameplay dispatch fails verification."
+        },
+        "R01": {
+          "inapplicable": "There is no in-game transaction to delay or commit on the no-op branch."
+        },
+        "R02": {
+          "inapplicable": "This is the fresh-login check after the reward was saved. Mid-action stale observations and restarts belong to the unfinished checkpoints."
+        },
+        "C01": {
+          "inapplicable": "A safe bank start and immediate no-op exit have no outstanding gameplay action, hostile encounter or item at risk."
+        },
+        "S01": {
+          "inapplicable": "A completed quest has no work cycle or training finish mode."
+        },
+        "V01": {
+          "inapplicable": "The no-op journal read needs no quest-specific assets, routes or market data. Worker deployment is outside this account check."
+        },
+        "Q01": "apply"
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "scenarios": [],
+          "fixture": {},
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "full-pack",
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "full": true
+          },
+          "checks": [
+            "entry",
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        }
+      ]
+    },
+    "supplies--path": {
+      "steps": [
+        "supplies",
+        "path"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "path--equipment": {
+      "steps": [
+        "path",
+        "equipment"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "equipment--report": {
+      "steps": [
+        "equipment",
+        "report"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": {
+          "inapplicable": "Each local account enters directly. Transferring ownership from another production task belongs to Fleet Desk handoff tests."
+        },
+        "H02": {
+          "inapplicable": "No earlier task or concurrent result producer on this isolated client."
+        },
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": {
+          "inapplicable": "One quest, with no production target or repeatable batch."
+        },
+        "V01": {
+          "inapplicable": "No quest-specific worker asset or revision switch in this disposable local client."
+        }
+      },
+      "cases": []
+    }
+  },
+  "dependencyScopes": {
+    "stopEnv": "RS_DT_STOP",
+    "stages": {
+      "completed": [
+        "engine.mjs"
+      ]
+    }
+  }
+}

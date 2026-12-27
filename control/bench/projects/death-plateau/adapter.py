@@ -1,0 +1,70 @@
+"""Death Plateau handoff fixtures. Completed replay uses a fresh, settled login."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import dt_campaign as dt
+import dt_terminal
+from suite import require
+
+SCRIPT = 'control/tasks/quests/death-plateau.ts'
+JOURNAL, CLAWS = 8438, 3097
+MAP, COMBINATION = 3104, 3102
+
+
+def prepare_game(game, case):
+    return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
+
+
+def seed_config(case):
+    load = case['fixture']
+    if case['steps'] == ['completed']:
+        full = load.get('full')
+        bag = dt.items(CLAWS, (995, 500), *([385] * 26)) if full else dt.items(CLAWS)
+        worn = [dict(id=1101, count=1, slot=4)] if full else []
+        return dt.fixture(3012, 3355, bag, dt.items((2309, 10)), varps={314: 80, 315: 8}, equipment=worn)
+    require(case['steps'] == ['report'], 'Unwired Death Plateau stage')
+    missing = load.get('missing')
+    bank = dt.items(missing) if load.get('bank') else []
+    submitted = (1 << (27 if missing == MAP else 26)) if load.get('delivered') else 0
+    bag = [] if submitted else dt.items(*(i for i in (MAP, COMBINATION) if i != missing))
+    return dt.fixture(2896, 3528, bag, bank, varps={314: 70, 315: 8, 316: submitted})
+
+
+def exercise(game, case, initial):
+    config = seed_config(case)
+    if case['steps'] == ['completed']:
+        return dt_terminal.exercise(game, case, initial, config, SCRIPT, JOURNAL, 1)
+    dt.check_entry(game, config, initial, JOURNAL, 'in-progress', 0)
+    final, rows = dt.finish(game, SCRIPT, initial, JOURNAL, 1, {CLAWS: 1, MAP: 0, COMBINATION: 0})
+    x, z, level = dt.tile(final)
+    require(not level and abs(x - 2898) <= 6 and abs(z - 3529) <= 6, 'Unexpected Denulth landing')
+    def attack(state):
+        return next(s['experience'] for s in state['skills'] if s['name'] == 'Attack')
+    earned = attack(final) - attack(initial)
+    require(earned > 0, 'Missing Attack reward')
+    proof = dict(tile=dt.tile(final), points=final['questPoints'], claws=1, attackXp=earned)
+    checks = {'handoff': proof, 'clock': dt_terminal.clock(game)}
+    faults = {}
+    recovered = [e for e in rows if e['name'] == 'death-plateau-document']
+    if target := case.get('supplyTarget'):
+        event, = recovered
+        require(event['itemId'] == target['id'] and event['source'].lower() == target['source']
+                and event['carried'] == 1 and event['outcome'] == 'recovered', 'Wrong replacement')
+        require(not dt.counts(initial['inventory'])[target['id']], 'Document already held')
+        faults['I02'] = dict(missing=target['id'], banked=dt.counts(config['bank'])[target['id']],
+                             previousDelivery=config['varps'][316])
+        checks['source-' + target['source']] = dict(tick=event['tick'], event=event)
+        checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
+    else:
+        require(not recovered, 'Unexpected document replacement')
+    return dict(outcome='pass', checks=checks, faults=faults,
+                handoffs=[dict(step='report', tick=final['tick'], evidence=proof)])
+
+
+def verify_reload(game, case, live, reloaded):
+    if case['steps'] == ['completed']:
+        return dt_terminal.verify_reload(game, case, live, reloaded, JOURNAL)
+    proof = dt.reload_check(live, reloaded, JOURNAL, {CLAWS: 1, MAP: 0, COMBINATION: 0})
+    require(not dt.saved(game.directory / 'checkpoint.sav')[2], 'Document left in storage')
+    return {'saved-checkpoint': proof}
