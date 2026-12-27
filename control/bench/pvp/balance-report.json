@@ -1,0 +1,106 @@
+{
+  "bis": {
+    "current": {
+      "fights": 1920,
+      "wins": 837,
+      "survived": 1848
+    },
+    "new": {
+      "fights": 1920,
+      "wins": 837,
+      "survived": 1848
+    },
+    "wins": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "survived": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "against_first": {
+      "current": {
+        "fights": 1920,
+        "wins": 857,
+        "survived": 1846
+      },
+      "new": {
+        "fights": 1920,
+        "wins": 837,
+        "survived": 1848
+      },
+      "wins": {
+        "delta": -0.010416666666666666,
+        "interval": [
+          -0.03802083333333333,
+          0.0171875
+        ]
+      },
+      "survived": {
+        "delta": 0.0010416666666666669,
+        "interval": [
+          -0.010937500000000001,
+          0.013020833333333334
+        ]
+      }
+    }
+  },
+  "random": {
+    "current": {
+      "fights": 1920,
+      "wins": 545,
+      "survived": 1920
+    },
+    "new": {
+      "fights": 1920,
+      "wins": 612,
+      "survived": 1920
+    },
+    "wins": {
+      "delta": 0.034895833333333334,
+      "interval": [
+        0.015104166666666667,
+        0.05416666666666667
+      ]
+    },
+    "survived": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "against_first": {
+      "current": {
+        "fights": 1920,
+        "wins": 593,
+        "survived": 1920
+      },
+      "new": {
+        "fights": 1920,
+        "wins": 612,
+        "survived": 1920
+      },
+      "wins": {
+        "delta": 0.009895833333333333,
+        "interval": [
+          -0.004166666666666667,
+          0.02395833333333333
+        ]
+      },
+      "survived": {
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

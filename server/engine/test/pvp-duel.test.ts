@@ -1,3 +1,4 @@
+import { recorder } from '../tools/lockstep/experiment.js';
 import { tactics, result, type MobileView } from '../tools/lockstep/tactics.js';
 import { expect, test } from 'bun:test';
 import { fighter, type View } from '../tools/lockstep/duel.js';
@@ -137,4 +138,44 @@ test('first observed weapon selects one opening without resetting on later switc
     expect(standard(0, { ...v, foe: { ...v.foe, weapon: null } })).toEqual({ attack: 2 });
     expect(standard(1, whip)).toBeNull();
     expect(() => tactics({ ...normal, openingAgainst: { ...response, weapon: -1 } }, 0)).toThrow();
+});
+
+test('an early attack uses one action, then proceeds through the prayer sequence', () => {
+    const plan = { eat: 32, finish: 0, advance: false, prayers: [14, 11], flee: 17 };
+    const start = { ...low, hp: 99, x: 3091, z: 3525, points: 70, active: [], slot: 0, spare: 4153 };
+    const play = tactics({ ...plan, attackFirst: true }, 0);
+    expect(play(0, start)).toEqual({ attack: 2 });
+    expect(play(1, start)).toEqual({ pray: 14 });
+    expect(play(2, { ...start, active: [14] })).toEqual({ pray: 11 });
+    expect(tactics(plan, 0)(0, start)).toEqual({ pray: 14 });
+    expect(tactics({ ...plan, attackFirst: true }, 0)(0, { ...start, hp: 30 })).toEqual({ eat: 4 });
+});
+
+test('a blocked 1 HP shield restore requires death on the next frame', () => {
+    const v = {
+        ...low,
+        hp: 1,
+        x: 3091,
+        z: 3525,
+        points: 0,
+        active: [],
+        food: [0, 1],
+        slot: 2,
+        spare: 4153,
+        shield: 1187,
+        shieldSlot: 3,
+        worn: Array(14).fill(-1)
+    };
+    const restore = { equip: 1187, slot: 3 };
+    for (const dead of [true, false]) {
+        const record = recorder();
+        record.check(189, v, restore, false);
+        record.check(190, v, restore, false);
+        const check = () => record.check(191, { ...v, dead }, null, dead);
+        if (dead) expect(check).not.toThrow();
+        else expect(check).toThrow('Unconfirmed equipment change');
+    }
+    const record = recorder();
+    record.check(189, v, restore, false);
+    expect(() => record.check(190, v, null, true)).toThrow('Unconfirmed equipment change');
 });

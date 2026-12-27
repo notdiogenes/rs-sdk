@@ -9,6 +9,7 @@ type Plan = {
     finish: number;
     prayers: number[];
     advance: boolean;
+    attackFirst?: boolean;
     flee: number;
     // Optional lower threshold when our opponent is also near death.
     close?: number;
@@ -91,6 +92,11 @@ function controller(plan: Plan, side: number) {
             nextEat = tick + EAT_INTERVAL;
             resume = true;
             return { eat: v.food[0] };
+        }
+        if (!tick && plan.attackFirst) {
+            started = true;
+            resume = false;
+            return { attack: v.foe.index };
         }
         if (!tick && plan.advance) return { walk: [side === 0 ? 3091 : 3092, v.z] };
         const prayer = plan.prayers.find(p => !v.active.includes(p));

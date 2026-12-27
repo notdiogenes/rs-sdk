@@ -31,8 +31,13 @@ def dispatch(action):
     return {k: v for k, v in action.items() if k != 'result'}
 
 
-def check_effect(view, act, after):
+def check_effect(view, act, after, following=None):
     if 'equip' in act and act['equip'] == view.get('shield'):
+        # A queued death can block a shield restore while regeneration shows
+        # 1 HP. Require the same fighter's death, never infer it from low HP.
+        if view.get('hp') == after.get('hp') == 1 and (
+                after.get('dead') or (following and following['dead'])):
+            return
         if after['worn'][5] != act['equip'] or after['shieldSlot'] != -1:
             raise ValueError('Unconfirmed shield')
         return
@@ -87,7 +92,8 @@ def compare_mobile(full, arena, direct):
                 if end:
                     raise ValueError('Action after terminal state')
                 counts[next(iter(act))] += 1
-                check_effect(views[i], act, rows[t+1]['views'][i])
+                following = rows[t+2]['views'][i] if t+2 < len(rows) else None
+                check_effect(views[i], act, rows[t+1]['views'][i], following)
     if f['dead'] != dead or f['hp'] != [v['hp'] for v in views]:
         raise ValueError('Incorrect final HP or death flag')
     return dict(seed=f['seed'], outcome=end, frames=len(rows), counts=dict(counts))

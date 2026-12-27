@@ -26,6 +26,7 @@ export function recorder() {
     let exposed = 0;
     let branch: string | undefined;
     let prior: { view: MobileView; action: MobileAction } | undefined;
+    let pendingShield = false;
     const events: number[][] = [];
     let previous = [0, 1];
     return {
@@ -42,6 +43,7 @@ export function recorder() {
         check(tick: number, view: View, action: MobileAction, done: boolean) {
             if ('z' in view) {
                 const now = view as MobileView;
+                if (pendingShield && !now.dead) throw Error('Unconfirmed equipment change');
                 if (!done && !view.food.length && !branch) branch = hasLead(view) ? 'ahead' : 'other';
                 const last = prior?.action;
                 if (prior && last && !now.dead) {
@@ -50,8 +52,14 @@ export function recorder() {
                         (last.equip === prior.view.shield
                             ? now.shieldSlot !== -1 || now.worn?.[5] !== last.equip
                             : now.weapon !== last.equip || now.spare !== prior.view.weapon)
-                    )
-                        throw Error('Unconfirmed equipment change');
+                    ) {
+                        // A lethal hit and regeneration can leave 1 HP until the death
+                        // animation. Accept a blocked shield restore only if the next
+                        // observation confirms this fighter's death (seed 1070019).
+                        if (done || last.equip !== prior.view.shield || prior.view.hp !== 1 || now.hp !== 1)
+                            throw Error('Unconfirmed equipment change');
+                        pendingShield = true;
+                    }
                     if ('pray' in last && now.points && !now.active.includes(last.pray)) throw Error('Unconfirmed prayer');
                     if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) throw Error('No movement');
                 }

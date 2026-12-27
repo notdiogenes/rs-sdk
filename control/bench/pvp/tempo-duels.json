@@ -1,0 +1,90 @@
+{
+  "0": {
+    "low": {
+      "new": {
+        "fights": 256,
+        "wins": 187,
+        "survived": 228
+      },
+      "current": {
+        "fights": 256,
+        "wins": 28,
+        "survived": 69
+      }
+    },
+    "bis": {
+      "new": {
+        "fights": 256,
+        "wins": 146,
+        "survived": 167
+      },
+      "current": {
+        "fights": 256,
+        "wins": 87,
+        "survived": 108
+      }
+    },
+    "random": {
+      "new": {
+        "fights": 256,
+        "wins": 101,
+        "survived": 168
+      },
+      "current": {
+        "fights": 256,
+        "wins": 88,
+        "survived": 155
+      }
+    }
+  },
+  "50": {
+    "low": {
+      "new": {
+        "fights": 256,
+        "wins": 7,
+        "survived": 254
+      },
+      "current": {
+        "fights": 256,
+        "wins": 2,
+        "survived": 249
+      }
+    },
+    "bis": {
+      "new": {
+        "fights": 256,
+        "wins": 9,
+        "survived": 243
+      },
+      "current": {
+        "fights": 256,
+        "wins": 12,
+        "survived": 246
+      }
+    },
+    "random": {
+      "new": {
+        "fights": 256,
+        "wins": 0,
+        "survived": 256
+      },
+      "current": {
+        "fights": 256,
+        "wins": 0,
+        "survived": 256
+      }
+    }
+  },
+  "bis_confirmation": {
+    "new": {
+      "fights": 4096,
+      "wins": 201,
+      "survived": 3965
+    },
+    "current": {
+      "fights": 4096,
+      "wins": 127,
+      "survived": 3891
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 [Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235) · [Frozen policies](league-model.json) · [Paired results](league-report.json)
 
-See the [follow-up safety-100 study](SAFETY.md) for the offline challenger.
+See the offline follow-ups for [safety 0 and 50](TEMPO.md) and [safety 100](SAFETY.md).
 The browser arena retains the model evaluated below.
 
 ## Held-out results

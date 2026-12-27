@@ -1,0 +1,411 @@
+{
+  "low": {
+    "0": {
+      "generation": "0-start4",
+      "validation": {
+        "0-current": {
+          "fights": 288,
+          "wins": 105,
+          "survived": 184
+        },
+        "0-start4": {
+          "fights": 288,
+          "wins": 127,
+          "survived": 272
+        },
+        "0-start1": {
+          "fights": 288,
+          "wins": 101,
+          "survived": 237
+        },
+        "0-start0": {
+          "fights": 288,
+          "wins": 103,
+          "survived": 230
+        }
+      },
+      "policy": {
+        "eat": 38,
+        "finish": 0,
+        "prayers": [
+          14
+        ],
+        "advance": false,
+        "flee": 0,
+        "close": 0,
+        "ahead": [
+          17,
+          6
+        ],
+        "attackFirst": true
+      }
+    },
+    "50": {
+      "generation": "50-start4",
+      "validation": {
+        "50-current": {
+          "fights": 288,
+          "wins": 96,
+          "survived": 277
+        },
+        "50-start4": {
+          "fights": 288,
+          "wins": 126,
+          "survived": 286
+        },
+        "50-start1": {
+          "fights": 288,
+          "wins": 94,
+          "survived": 281
+        },
+        "50-start0": {
+          "fights": 288,
+          "wins": 96,
+          "survived": 277
+        }
+      },
+      "policy": {
+        "eat": 38,
+        "finish": 0,
+        "prayers": [
+          14
+        ],
+        "advance": false,
+        "flee": 17,
+        "close": 6,
+        "ahead": [
+          17,
+          6
+        ],
+        "attackFirst": true
+      }
+    },
+    "100": {
+      "generation": "varied",
+      "validation": {
+        "varied": {
+          "fights": 144,
+          "wins": 28,
+          "survived": 144
+        },
+        "self": {
+          "fights": 144,
+          "wins": 28,
+          "survived": 144
+        },
+        "guard": {
+          "fights": 144,
+          "wins": 9,
+          "survived": 144
+        }
+      },
+      "policy": {
+        "eat": 27,
+        "finish": 0,
+        "prayers": [
+          14,
+          10,
+          11,
+          9
+        ],
+        "advance": false,
+        "flee": 43,
+        "close": 43,
+        "ahead": [
+          43,
+          43
+        ]
+      }
+    }
+  },
+  "bis": {
+    "0": {
+      "generation": "0-start3",
+      "validation": {
+        "0-current": {
+          "fights": 288,
+          "wins": 126,
+          "survived": 222
+        },
+        "0-start3": {
+          "fights": 288,
+          "wins": 143,
+          "survived": 239
+        },
+        "0-start10": {
+          "fights": 288,
+          "wins": 129,
+          "survived": 269
+        },
+        "0-start8": {
+          "fights": 288,
+          "wins": 135,
+          "survived": 245
+        },
+        "0-start2": {
+          "fights": 288,
+          "wins": 131,
+          "survived": 268
+        },
+        "0-start7": {
+          "fights": 288,
+          "wins": 137,
+          "survived": 244
+        }
+      },
+      "policy": {
+        "eat": 32,
+        "finish": 0,
+        "prayers": [
+          14,
+          11
+        ],
+        "advance": false,
+        "flee": 0,
+        "close": 0,
+        "ahead": [
+          0,
+          0
+        ],
+        "attackFirst": true
+      }
+    },
+    "50": {
+      "generation": "50-current",
+      "validation": {
+        "50-current": {
+          "fights": 640,
+          "wins": 218,
+          "survived": 615
+        },
+        "50-first": {
+          "fights": 640,
+          "wins": 213,
+          "survived": 619
+        },
+        "50-start0": {
+          "fights": 640,
+          "wins": 201,
+          "survived": 632
+        },
+        "50-start1": {
+          "fights": 640,
+          "wins": 209,
+          "survived": 630
+        },
+        "50-start2": {
+          "fights": 640,
+          "wins": 216,
+          "survived": 622
+        },
+        "50-start3": {
+          "fights": 640,
+          "wins": 213,
+          "survived": 639
+        },
+        "50-start4": {
+          "fights": 640,
+          "wins": 194,
+          "survived": 629
+        },
+        "50-start5": {
+          "fights": 640,
+          "wins": 204,
+          "survived": 621
+        }
+      },
+      "policy": {
+        "eat": 44,
+        "finish": 35,
+        "prayers": [
+          14,
+          10
+        ],
+        "advance": true,
+        "flee": 29,
+        "close": 23,
+        "ahead": [
+          17,
+          6
+        ]
+      }
+    },
+    "100": {
+      "generation": "varied",
+      "validation": {
+        "varied": {
+          "fights": 144,
+          "wins": 49,
+          "survived": 144
+        },
+        "self": {
+          "fights": 144,
+          "wins": 25,
+          "survived": 144
+        },
+        "guard": {
+          "fights": 144,
+          "wins": 25,
+          "survived": 144
+        }
+      },
+      "policy": {
+        "eat": 34,
+        "finish": 0,
+        "prayers": [
+          14,
+          10,
+          11
+        ],
+        "advance": true,
+        "flee": 43,
+        "close": 43,
+        "ahead": [
+          43,
+          43
+        ]
+      }
+    }
+  },
+  "random": {
+    "0": {
+      "generation": "0-start4",
+      "validation": {
+        "0-current": {
+          "fights": 288,
+          "wins": 106,
+          "survived": 226
+        },
+        "0-start4": {
+          "fights": 288,
+          "wins": 116,
+          "survived": 234
+        },
+        "0-start2": {
+          "fights": 288,
+          "wins": 118,
+          "survived": 208
+        },
+        "0-start6": {
+          "fights": 288,
+          "wins": 100,
+          "survived": 266
+        }
+      },
+      "policy": {
+        "eat": 38,
+        "finish": 0,
+        "prayers": [
+          14
+        ],
+        "advance": false,
+        "flee": 0,
+        "close": 0,
+        "ahead": [
+          12,
+          4
+        ],
+        "attackFirst": true
+      }
+    },
+    "50": {
+      "generation": "50-start2",
+      "validation": {
+        "50-current": {
+          "fights": 640,
+          "wins": 126,
+          "survived": 640
+        },
+        "50-first": {
+          "fights": 640,
+          "wins": 148,
+          "survived": 640
+        },
+        "50-start0": {
+          "fights": 640,
+          "wins": 147,
+          "survived": 640
+        },
+        "50-start1": {
+          "fights": 640,
+          "wins": 135,
+          "survived": 640
+        },
+        "50-start2": {
+          "fights": 640,
+          "wins": 151,
+          "survived": 640
+        },
+        "50-start3": {
+          "fights": 640,
+          "wins": 141,
+          "survived": 640
+        },
+        "50-start4": {
+          "fights": 640,
+          "wins": 140,
+          "survived": 640
+        },
+        "50-start5": {
+          "fights": 640,
+          "wins": 141,
+          "survived": 640
+        },
+        "50-cautious": {
+          "fights": 640,
+          "wins": 141,
+          "survived": 640
+        }
+      },
+      "policy": {
+        "eat": 35,
+        "finish": 0,
+        "prayers": [
+          14,
+          10
+        ],
+        "advance": false,
+        "flee": 29,
+        "close": 23,
+        "ahead": [
+          29,
+          23
+        ],
+        "attackFirst": true
+      }
+    },
+    "100": {
+      "generation": "guard",
+      "validation": {
+        "varied": {
+          "fights": 144,
+          "wins": 38,
+          "survived": 143
+        },
+        "self": {
+          "fights": 144,
+          "wins": 38,
+          "survived": 143
+        },
+        "guard": {
+          "fights": 144,
+          "wins": 19,
+          "survived": 144
+        }
+      },
+      "policy": {
+        "eat": 65,
+        "finish": 0,
+        "prayers": [
+          14,
+          10,
+          11,
+          9
+        ],
+        "advance": true,
+        "flee": 57,
+        "close": 57
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "arena": {
+    "0": {
+      "win": 0,
+      "survived": 1
+    },
+    "1": {
+      "win": 0,
+      "survived": 1
+    }
+  },
+  "first": {
+    "0": {
+      "win": 0,
+      "survived": 0
+    },
+    "1": {
+      "win": 0,
+      "survived": 1
+    }
+  },
+  "second": {
+    "0": {
+      "win": 1,
+      "survived": 1
+    },
+    "1": {
+      "win": 0,
+      "survived": 1
+    }
+  }
+}
