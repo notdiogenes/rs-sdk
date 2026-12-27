@@ -114,6 +114,12 @@ Run `python3 control/bench/death-bread.py "$(mktemp -d)/bread"` from the reposit
 - The [first replay](evidence/dt/empty/death-bread-partial.json) required two orders for nine loaves then one. The quest completed, but the single-order assertion failed. Its audit also captures the shorter walk after the out-of-range rejection near Burthorpe. The [isolated bank trip](evidence/dt/empty/death-bank-trip.json) reached Catherby from the same tile in a freshly loaded region.
 - The [corrected replay](evidence/dt/empty/death-bread.json) used the [baker’s configured delta](../../server/content/scripts/areas/area_ardougne_east/configs/ardougne_east.npc). It withdrew 109 coins, bought ten loaves for 126 and retained ten trout. The journal and one point persisted after reload.
 
+### Interrupted Death Plateau report
+
+Run `python3 control/bench/death-report-loss.py empty "$(mktemp -d)/report"` to exercise [loss of both documents](evidence/dt/death-report-loss.json). The journal began at the final report with the equipment room unlocked and the path scouted. A death at tick 14 during Denulth’s dialogue removed both documents. The same controller resumed at tick 22, identified both shortages from dialogue, checked Catherby bank and collected one map from Tenzing and one combination from Harold. It handed both to Denulth, finished at tick 1210 with 99 HP and one set of steel claws, and retained one point and the completed journal at reload tick 4.
+
+The [receipt](evidence/dt/death-report-loss.json) also records five retries at Harold’s door while the dialogue was already open. The next probe should approach from the adjacent tile and check for a single knock. The `map-delivered`, `combination-delivered` and `bank-map` cases in the [driver](death-report-loss.py) remain untested. This simulation has no real-time credit.
+
 ## Troll Stronghold prerequisite state
 
 The [first empty run](evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json) seeded only the completed Death Plateau journal. Tenzing’s [door](../../server/content/scripts/quests/quest_death/scripts/quest_death.rs2) also checks the scouting bits. The corrected setup uses 314 = 80 and 315 = 8, as observed in the completed Death Plateau save. Both bench drivers check the prerequisite before starting the world.
