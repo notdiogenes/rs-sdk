@@ -18,7 +18,9 @@ def compact(directory):
         for fight in result['results']:
             seed = fight['seed']
             end = offset + fight['ticks'] + 1
-            rows = checked(frames[offset:end], fight)
+            if result.get('food'):
+                raise ValueError('Compact melee replay only supports the no-food control')
+            rows = checked(frames[offset:end], dict(fight, food=0) if 'food' in result else fight)
             if seed in seen or any(r['seed'] != seed for r in rows):
                 raise ValueError('Unexpected seed or duplicate')
             seen.add(seed)

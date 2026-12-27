@@ -122,6 +122,7 @@ class World {
     benchClock?: {
         arena?: { x: number; z: number };
         beforePlayers?(): void;
+        stationaryFrame?(): boolean;
         begin(): void;
         schedule(next: () => void): void;
         holdInput(player: NetworkPlayer): boolean;
@@ -455,33 +456,21 @@ class World {
             // - compute shared buffer
             this.processZones();
 
-            // process player & npc update info
-            // - convert player movements
-            // - compute player info
-            // - convert npc movements
-            // - compute npc info
-            this.processInfo();
-
-            // client output
-            // - map update
-            // - player info
-            // - npc info
-            // - zone updates
-            // - inv changes
-            // - stat changes
-            // - afk zones changes
-            // - flush packets
-            this.processClientsOut();
-
-            // rs-sdk: live world feed for spectator viewers (reads the info masks before cleanup)
-            cycleWorldFeed();
+            // The stationary bench keeps the initial visibility set and reads
+            // the damage masks directly. Networked worlds always publish.
+            const stationary = this.benchClock?.stationaryFrame?.() ?? false;
+            if (!stationary) {
+                this.processInfo();
+                this.processClientsOut();
+                cycleWorldFeed();
+            }
 
             // cleanup
             // - reset zones
             // - reset players
             // - reset npcs
             // - reset invs
-            this.processCleanup();
+            this.processCleanup(stationary);
 
             // ----
 
@@ -491,7 +480,7 @@ class World {
                 this.processShutdown();
             }
 
-            if (tick % World.PLAYER_SAVERATE === 0 && tick > 0) {
+            if (!this.benchClock?.stationaryFrame && tick % World.PLAYER_SAVERATE === 0 && tick > 0) {
                 // auto-save players every 15 mins
                 this.savePlayers();
             }
@@ -1419,7 +1408,7 @@ class World {
     // - reset players
     // - reset npcs
     // - reset invs
-    private processCleanup(): void {
+    private processCleanup(stationary: boolean): void {
         const start: number = Date.now();
         const tick: number = this.currentTick;
 
@@ -1484,7 +1473,7 @@ class World {
             }
         }
 
-        rsbuf.cleanup();
+        if (!stationary) rsbuf.cleanup();
 
         this.cycleStats[WorldStat.CLEANUP] = Date.now() - start;
     }

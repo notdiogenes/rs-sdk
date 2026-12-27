@@ -34,6 +34,7 @@ abstract class EntityList<T extends Entity> extends Array<T | undefined> {
     }
 
     *[Symbol.iterator](): ArrayIterator<T> {
+        if (this.free.size === this.ids.length) return;
         for (const index of this.ids) {
             if (index === -1) {
                 continue;

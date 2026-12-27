@@ -1,5 +1,8 @@
 // Local-only, stationary melee benchmark. No listening socket, login or policy access to a World.
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
+import type Player from '#/engine/entity/Player.js';
+import { PlayerInfoProt } from '#/network/rsbuf/index.js';
+import { fighter, SHARK, HUMAN_DEATH, type View } from './duel.js';
 import World from '#/engine/World.js';
 import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import ClientSocket from '#/server/ClientSocket.js';
@@ -26,7 +29,57 @@ export function seedPlayers(seed: number, frame: number) {
     JavaRandom.setSeed(mix(worldSeed ^ 0x5bd1e995, frame) & 0x7fffffff);
 }
 
-export async function trainBench(spec: { names: string[]; profile: string; out: string; seed: number; rounds: number }) {
+// Snapshot the same damage masks used by PLAYER_INFO, before entity cleanup.
+// Never refresh an opponent's health from its private stat update after a meal.
+function observe(self: Player, other: Player) {
+    const inv = self.getInventory(93)!;
+    let visibleUntil = -1;
+    let hp: number | null = null;
+    let maxHp: number | null = null;
+    let facing = -1;
+    return (tick: number): View => {
+        if (self.masks & PlayerInfoProt.FACE_ENTITY) facing = self.faceEntity;
+        const hits: View['hits'] = [];
+        if (self.masks & PlayerInfoProt.DAMAGE) hits.push({ type: 'damage_taken', damage: self.hitmarkDamage });
+        if (self.masks & PlayerInfoProt.DAMAGE2) hits.push({ type: 'damage_taken', damage: self.hitmark2Damage });
+        if (other.masks & (PlayerInfoProt.DAMAGE | PlayerInfoProt.DAMAGE2)) {
+            hp = other.levels[3];
+            maxHp = other.baseLevels[3];
+            visibleUntil = tick + 20; // Lite's 400 client cycles at 20 cycles per game tick
+            if (facing === 32768 + other.slot) {
+                if (other.masks & PlayerInfoProt.DAMAGE) hits.push({ type: 'damage_dealt', damage: other.hitmarkDamage });
+                if (other.masks & PlayerInfoProt.DAMAGE2) hits.push({ type: 'damage_dealt', damage: other.hitmark2Damage });
+            }
+        }
+        const food = [];
+        for (let s = 0; s < inv.items.length; s++) if (inv.items[s]?.id === SHARK) food.push(s);
+        return {
+            dead: self.levels[3] === 0 || (!!(self.masks & PlayerInfoProt.ANIM) && self.animId === HUMAN_DEATH),
+            hp: self.levels[3],
+            maxHp: self.baseLevels[3],
+            weapon: self.invGetSlot(94, 3)?.id ?? null,
+            food,
+            foe: {
+                index: other.slot,
+                distance: Math.max(Math.abs(other.x - self.x), Math.abs(other.z - self.z)),
+                weapon: other.invGetSlot(94, 3)?.id ?? null,
+                hp: tick < visibleUntil ? hp : null,
+                maxHp: tick < visibleUntil ? maxHp : null
+            },
+            hits
+        };
+    };
+}
+
+export async function trainBench(spec: {
+    names: string[];
+    profile: string;
+    out: string;
+    seed: number;
+    rounds: number;
+    food: number;
+    safety: [number, number];
+}) {
     const { names, profile, out, rounds } = spec;
     if (
         profile !== Environment.node.profile ||
@@ -41,10 +94,17 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
         throw Error('Bad local fixture');
     const saves = names.map(name => readFileSync(`data/players/${profile}/${name}.sav`));
     let frame = -1;
+    let stationary = false;
+    let observers: ReturnType<typeof observe>[] = [];
+    let views: View[] = [];
     let seed = spec.seed;
     World.benchClock = {
         arena: { x: 3100, z: 3540 },
         begin() {},
+        stationaryFrame() {
+            if (frame >= 0) views = observers.map(read => read(frame + 1));
+            return stationary;
+        },
         beforePlayers() {
             if (frame >= 0) seedPlayers(seed, frame);
         },
@@ -57,8 +117,6 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
     if (World.getTotalNpcs() || Environment.GE_ENABLED) throw Error('Expected a trimmed arena');
     // Only the local instance discards results at KO. Always reload fresh player objects.
     World.flushPlayer = () => {};
-    // Suppress periodic saves too. This process never resumes a simulated character.
-    World.checkpointPlayers = () => new Map();
     const fd = openSync(out + '/frames.jsonl', 'wx', 0o600);
     let ticks = 0;
     const cpu = process.cpuUsage();
@@ -68,6 +126,7 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
     for (let round = 0; round < rounds; round++) {
         seed = spec.seed + round;
         frame = -1;
+        stationary = false;
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, new Packet(saves[i].slice()), clients[i]);
@@ -78,7 +137,10 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
             return p;
         });
         // Second login, then the twelve warmup replies from the paired Lite clients.
-        for (let t = 0; t < 13; t++) World.cycle();
+        for (let t = 0; t < 13; t++) {
+            World.cycle();
+            if (t === 1) stationary = true;
+        }
         for (const [i, p] of players.entries()) {
             if (
                 p.slot !== i + 1 ||
@@ -90,22 +152,36 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
             )
                 throw Error('Bad reset');
         }
+        observers = players.map((p, i) => observe(p, players[1 - i]));
+        views = observers.map(read => read(0));
+        if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
+        const decide = spec.safety.map(fighter);
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
             if (players.some((p, i) => p.slot !== i + 1 || clients[i].state !== 1 || p.x !== 3100 + i || p.z !== 3540))
                 throw Error('Lost fighter');
             const hp = players.map(p => p.levels[3]);
-            const actions = frame === 0 ? [2, 1] : [null, null];
-            trace += JSON.stringify({ seed, tick: frame, hp, actions }) + '\n';
-            if (hp.includes(0)) {
+            const done = views.some(v => v.dead);
+            const decisions = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
+            trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions }) + '\n';
+            if (done) {
                 writeSync(fd, trace);
                 ticks += frame;
-                results.push({ seed, hp, ticks: frame, ms: performance.now() - first });
+                results.push({ seed, hp, dead: views.map(v => v.dead), ticks: frame, ms: performance.now() - first });
                 break;
             }
-            if (frame >= 600) throw Error('No knockout');
+            if (frame >= 600) {
+                writeFileSync(out + '/failed.jsonl', trace, { flag: 'wx' });
+                throw Error(`No knockout for seed ${seed}`);
+            }
             for (const [i, c] of clients.entries()) {
+                const a = decisions[i];
+                if (a && 'eat' in a)
+                    c.buffer(
+                        Buffer.from([ClientGameProt.OPHELD1.id, SHARK >> 8, SHARK & 255, 0, a.eat, 3214 >> 8, 3214 & 255])
+                    );
                 const target = actions[i];
                 if (target !== null) c.buffer(Buffer.from([ClientGameProt.OPPLAYER2.id, 0, target]));
                 c.buffer(keepAlive);
@@ -121,6 +197,8 @@ export async function trainBench(spec: { names: string[]; profile: string; out: 
         out + '/result.json',
         JSON.stringify({
             mode: 'direct',
+            food: spec.food,
+            safety: spec.safety,
             rounds,
             ticks,
             ms,

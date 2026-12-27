@@ -13,14 +13,14 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "script-project"))
 from local_game import LocalGame, read_json, stop, wait_for
 
-def run(out, mode, seed, rounds):
+def run(out, mode, seed, rounds, food, safety):
     out.mkdir(mode=0o700)
     names = ["sp" + secrets.token_hex(5)[:9] for _ in range(2)]
     game = LocalGame(ROOT, ROOT, shutil.which("bun"), out, None, names[0])
     game.simulate(seed, [], None)
     game.profile_dir.mkdir(parents=True)
     try:
-        spec = dict(mode=mode, seed=seed, names=names, rounds=rounds, out=str(out),
+        spec = dict(food=food, safety=safety, mode=mode, seed=seed, names=names, rounds=rounds, out=str(out),
                     host=f"127.0.0.1:{game.web_port}", profile=game.profile)
         (out / "spec.json").write_text(json.dumps(spec))
         env = dict(GE_ENABLED="false" if mode == "direct" else "true", NODE_PROFILE=game.profile, NODE_PORT=str(game.engine_port), WEB_PORT=str(game.web_port),
@@ -61,7 +61,11 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--rounds", type=int, default=1)
     parser.add_argument("--jobs", type=int, choices=range(1,5), default=1)
+    parser.add_argument("--food", type=int, default=0, help="Sharks per fighter (0..28)")
+    parser.add_argument("--safety", type=int, nargs=2, default=[25, 75], metavar=("A", "B"))
     args = parser.parse_args()
+    if not 0 <= args.food <= 28 or any(not 0 <= v <= 100 for v in args.safety):
+        parser.error("Use 0..28 food and 0..100 for both safety settings")
     if not 1 <= args.jobs <= args.rounds or not 0 <= args.seed < 2**53-args.rounds:
         parser.error("Use a nonnegative safe seed and at least one round per worker")
     if args.mode != "direct" and args.rounds != 1:
@@ -69,12 +73,12 @@ if __name__ == "__main__":
     out = args.out.resolve()
     start = time.monotonic()
     if args.jobs == 1:
-        result = run(out, args.mode, args.seed, args.rounds)
+        result = run(out, args.mode, args.seed, args.rounds, args.food, args.safety)
     else:
         out.mkdir(mode=0o700)
         boundaries = [i*args.rounds//args.jobs for i in range(args.jobs+1)]
         with ThreadPoolExecutor(args.jobs) as pool:
-            work = [pool.submit(run, out / str(i), args.mode, args.seed+a, b-a)
+            work = [pool.submit(run, out / str(i), args.mode, args.seed+a, b-a, args.food, args.safety)
                     for i,(a,b) in enumerate(zip(boundaries, boundaries[1:]))]
             batches = [task.result() for task in work]
         result = dict(mode=args.mode, rounds=args.rounds, ticks=sum(r["ticks"] for r in batches))

@@ -1,3 +1,4 @@
+import { fighter, SHARK, HUMAN_DEATH } from '../../../server/engine/tools/lockstep/duel.ts';
 import { startSession } from '../../../server/webclient/src/lite/session.ts';
 import { LiteClient } from '../../../server/webclient/src/lite/LiteClient.ts';
 import { ClientProt } from '../../../server/webclient/src/io/ClientProt.ts';
@@ -10,6 +11,7 @@ const proto = LiteClient.prototype;
 const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
+const decide = spec.safety.map(fighter);
 const frames = [];
 let start,
     current = 0,
@@ -33,7 +35,7 @@ function observation(client, i) {
     const state = client.collectBotState(current);
     const foe = state.nearbyPlayers.find(p => p.name.toLowerCase() === names[1 - i]);
     const { player, combatEvents, equipment, skills, gameMessages } = state;
-    return { player, foe, combatEvents, equipment, skills: skills.slice(0, 4), gameMessages };
+    return { player, foe, inventory: state.inventory, combatEvents, equipment, skills: skills.slice(0, 4), gameMessages };
 }
 proto.pumpPackets = async function () {
     await pumpPackets.call(this);
@@ -62,14 +64,28 @@ proto.pumpPackets = async function () {
         start = performance.now();
     }
     const hp = obs.map(o => o.player.hp);
-    const done = hp.includes(0);
+    const views = obs.map(({ player, foe, equipment, inventory, combatEvents }) => ({
+        dead: player.isDead || player.animId === HUMAN_DEATH,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        weapon: equipment.find(e => e.slot === 3)?.id ?? null,
+        food: inventory.filter(item => item.id === SHARK).map(item => item.slot),
+        foe: { index: foe.index, distance: foe.distance, weapon: foe.weaponId, hp: foe.hp, maxHp: foe.maxHp },
+        hits: combatEvents.filter(e => e.tick === current).map(({ type, damage }) => ({ type, damage }))
+    }));
+    if (!current && views.some(v => v.food.length !== spec.food)) throw Error('Wrong starting food');
+    const done = views.some(v => v.dead);
+    const decisions = views.map((v, i) => (done ? null : decide[i](current, v)));
     const actions = fighters.map((client, i) => {
-        if (done || current !== 0) return null;
-        const target = obs[i].foe.index;
-        return { target, option: 2, result: client.interactPlayer(target, 2, false) };
+        const a = decisions[i];
+        if (!a) return null;
+        if ('attack' in a) return { target: a.attack, option: 2, result: client.interactPlayer(a.attack, 2, false) };
+        const item = obs[i].inventory.find(item => item.slot === a.eat);
+        if (!item?.optionsWithIndex.some(op => op.text === 'Eat' && op.opIndex === 1)) throw Error('Missing Eat');
+        return { slot: a.eat, option: 1, result: { success: client.useInventoryItem(a.eat, 1) } };
     });
-    frames.push({ tick: current, obs, actions });
-    if (actions.some(a => a && !a.result.success)) throw Error('Attack rejected');
+    frames.push({ tick: current, obs, actions, views, decisions });
+    if (actions.some(a => a && !a.result.success)) throw Error('Action rejected');
     if (current % 50 === 0) console.log(current, hp, obs[0].gameMessages.slice(-2));
     if (done || current >= 600) {
         const ms = performance.now() - start;
@@ -77,7 +93,17 @@ proto.pumpPackets = async function () {
         if (!done) throw Error('No knockout');
         writeFileSync(
             out + '/result.json',
-            JSON.stringify({ mode, seed, hp, ticks: current, ms, tps: (current * 1000) / ms })
+            JSON.stringify({
+                mode,
+                seed,
+                food: spec.food,
+                safety: spec.safety,
+                hp,
+                dead: views.map(v => v.dead),
+                ticks: current,
+                ms,
+                tps: (current * 1000) / ms
+            })
         );
         process.exit(0);
     }

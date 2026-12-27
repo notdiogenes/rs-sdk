@@ -7,6 +7,7 @@ for (const [i, name] of spec.names.entries()) {
     const data = createSaveData({
         position: { x: 3100 + i, z: 3540 },
         skills: { Attack: 99, Strength: 99, Defence: 99, Hitpoints: 99 },
+        inventory: Array.from({ length: spec.food }, () => ({ id: 385, count: 1 })),
         equipment: [{ id: 1333, count: 1, slot: 3 }]
     });
     writeFileSync(`server/engine/data/players/${spec.profile}/${name}.sav`, data, { flag: 'wx' });
