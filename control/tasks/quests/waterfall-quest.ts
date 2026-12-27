@@ -12,7 +12,7 @@ const pebble = { id: 294, name: "Glarial's pebble", count: 1 };
 const relics = [{ id: 295, name: "Glarial's amulet", count: 1 }, { id: 296, name: "Glarial's urn", count: 1 }];
 const protectedItems = [292,293,294,295,296,298,385];
 
-async function waterfall(ctx: QuestContext) {
+async function waterfall(ctx: QuestContext, restockedInFalls = false): Promise<void> {
     const { sdk, bot } = ctx;
     const { player, count, slot, loc, kit, confirm } = routeActions(ctx);
     const x = () => player().worldX, z = () => player().worldZ;
@@ -88,7 +88,7 @@ async function waterfall(ctx: QuestContext) {
     if (!falls()) {
         questPhase('waterfall-crossing', 'Retrieve pillar runes and cross the falls');
         if (Math.abs(x()-2512)>4 || z()<3460 || z()>3482) {
-            await kit([rope,...runes],protectedItems,7);
+            await kit(stages.includes('floor') ? [rope] : [rope,...runes],protectedItems,7);
             await raft();
         }
         await loc(1996,2512,3468,() => z()<=3469,{item:954,stand:[2512,3477]});
@@ -100,10 +100,25 @@ async function waterfall(ctx: QuestContext) {
         if (z()<9902) {
             await loc(1999,2589,9888,() => count(298)>0,{stand:[2589,9887]});
             await loc(2002,2568,9893,() => z()>=9894,{item:298});
-            await loc(2002,2566,9901,() => z()>=9902,{item:298});
+            await loc(2002,2566,9901,() => stages.includes('floor') ? x()>=2600 : z()>=9902,{item:298});
         }
+    }
+    // A previously raised floor sends the player straight to the chalice
+    // room when unlocking the inner door. Observe that landing before
+    // attempting any pillar actions.
+    if (x()<2600) {
         for (const [px,pz] of pillars) {
             for (const {id} of runes) {
+                if (!count(id)) {
+                    // The journal does not expose the individual pillar flags.
+                    // Never guess that an unvisited placement is settled or
+                    // use the amulet as a destructive test. Return to shore,
+                    // rebuild the supported kit and read the journal again.
+                    if (restockedInFalls) throw new Error('Pillar rune supply remained insufficient after restocking.');
+                    questPhase('waterfall-rune-recovery', 'Return to the bank for the missing pillar runes');
+                    await leaveFalls(ctx, false);
+                    return waterfall(ctx, true);
+                }
                 const before = count(id);
                 const tick = sdk.getState()!.tick;
                 await loc(2004,px,pz,() => count(id)<before || !!sdk.getState()?.gameMessages.some(m =>
@@ -118,14 +133,14 @@ async function waterfall(ctx: QuestContext) {
 
 // The raised room is a separate map. The south door still requires the key
 // on the return trip. Only resume an interrupted exit on this quest's tiles.
-async function leaveFalls(ctx: QuestContext) {
+async function leaveFalls(ctx: QuestContext, rewardSettled = true) {
     const { player, loc, count, confirm } = routeActions(ctx);
     const x = () => player().worldX, z = () => player().worldZ;
     const ledge = () => x() === 2511 && z() === 3463;
     const raised = () => x() >= 2600 && x() <= 2608 && z() >= 9901 && z() <= 9918;
-    const dungeon = () => x() >= 2560 && x() <= 2592 && z() >= 9861 && z() <= 9901;
+    const dungeon = () => x() >= 2560 && x() <= 2592 && z() >= 9861 && z() <= 9918;
     if (player().level !== 0 || !(raised() || dungeon() || ledge())) return;
-    await settleQuestReward(ctx, journal);
+    if (rewardSettled) await settleQuestReward(ctx, journal);
     questPhase('waterfall-exit', 'Leave Baxtorian Falls and return to the riverbank');
     // An automatic door interaction during travel can change rooms before
     // the walk finishes. Walk locally and let the controller use the key.
@@ -138,6 +153,7 @@ async function leaveFalls(ctx: QuestContext) {
     }
     if (raised()) await keyedDoor(2604, 9900, dungeon);
     if (dungeon()) {
+        if (z() >= 9902) await keyedDoor(2566, 9901, () => z() < 9902);
         if (z() >= 9894) await keyedDoor(2568, 9893, () => z() < 9894);
         await loc(2000,2575,9861,ledge,{stand:[2575,9863]});
     }
@@ -147,6 +163,11 @@ async function leaveFalls(ctx: QuestContext) {
     const ride = await ctx.sdk.sendInteractLoc(2512, 3463, 2022, 1);
     if (!ride.success) throw new Error(ride.message);
     await confirm('Waterfall riverbank', () => x() === 2527 && z() === 3413);
+    // The client may retain its last-hit combat window after the barrel
+    // lands on shore. Wait for the real observation (client cycles and game
+    // ticks advance at different rates in accelerated tests). Do not relax
+    // the shared bank guard.
+    await confirm('Safe Waterfall riverbank', () => !player().combat.inCombat, 400);
 }
 
 export const runFleetTask = defineRecoverableToolkitQuest('Waterfall Quest', journal, waterfall, leaveFalls);

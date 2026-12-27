@@ -27,7 +27,10 @@
     "sdk/actions.ts",
     "sdk/index.ts",
     "sdk/item-requirements.ts",
-    "sdk/execution-context.ts"
+    "sdk/execution-context.ts",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_loss.py"
   ],
   "adapterFiles": [
     "engine.mjs"
@@ -146,6 +149,44 @@
           "candidateReason": "Same shop behavior; explicit changing-stock scenario still pending"
         }
       ]
+    },
+    {
+      "cohort": "pillars",
+      "item": "Air rune",
+      "itemId": 556,
+      "count": 6,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/waterfall-quest.ts",
+      "limits": "Recover through the bank; preserve existing pillar flags and both relics.",
+      "handoff": "Observed kit before resuming puzzle and completing the urn hand-in.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "Banked replacement kit",
+          "fault": "Missing carried runes",
+          "case": "shortage"
+        }
+      ]
+    },
+    {
+      "cohort": "pillars",
+      "item": "Glarial's urn",
+      "itemId": 296,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/waterfall-quest.ts",
+      "limits": "Recover through the bank; preserve existing pillar flags and both relics.",
+      "handoff": "Observed kit before resuming puzzle and completing the urn hand-in.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "requires": "Banked replacement kit",
+          "fault": "Repeated native loss of kit",
+          "case": "native-twice"
+        }
+      ]
     }
   ],
   "cohorts": {
@@ -252,12 +293,12 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
+        "C01": "apply",
         "Q01": null,
         "S01": null,
         "V01": null
@@ -276,6 +317,64 @@
             "clock",
             "placements",
             "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "shortage",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "pillar-shortage"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "treasure",
+            "rune-recovery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "native-twice",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "pillar-loss",
+            "loss": {
+              "varp": 65,
+              "value": 6,
+              "walking": true,
+              "deaths": 2,
+              "item": 296,
+              "near": {
+                "x": 2566,
+                "z": 9915,
+                "level": 0,
+                "radius": 10
+              }
+            }
+          },
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "treasure",
+            "native-loss",
+            "source-bank",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -317,6 +416,24 @@
             "observed",
             "clock",
             "treasure"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "raised-return",
+          "outcome": "pass",
+          "fixture": {
+            "profile": "raised-return"
+          },
+          "scenarios": [],
+          "checks": [
+            "entry",
+            "observed",
+            "clock",
+            "treasure",
+            "raised-return"
           ],
           "reloadChecks": [
             "saved-checkpoint"

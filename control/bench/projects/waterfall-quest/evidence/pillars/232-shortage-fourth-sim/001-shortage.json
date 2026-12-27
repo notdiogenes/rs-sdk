@@ -1,0 +1,921 @@
+{
+  "case": {
+    "id": "shortage",
+    "outcome": "pass",
+    "fixture": {
+      "profile": "pillar-shortage"
+    },
+    "scenarios": [
+      "I02"
+    ],
+    "checks": [
+      "entry",
+      "observed",
+      "clock",
+      "treasure",
+      "rune-recovery",
+      "source-bank",
+      "required-items"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "supplyTarget": {
+      "id": 556,
+      "count": 6,
+      "source": "bank"
+    },
+    "values": {},
+    "seed": 34640118210943,
+    "steps": [
+      "pillars"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 4,
+        "journal": "in-progress"
+      },
+      "observed": {
+        "tick": 726,
+        "journal": "complete",
+        "points": 1,
+        "landing": [
+          2527,
+          3413,
+          0
+        ],
+        "reward": {
+          "1601": 2,
+          "2357": 2,
+          "299": 40
+        }
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 123,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "treasure": {
+        "dispatch": 523,
+        "observed": 528
+      },
+      "rune-recovery": {
+        "tick": 373,
+        "remaining": {
+          "556": 1,
+          "557": 1,
+          "555": 1
+        }
+      },
+      "source-bank": {
+        "tick": 373,
+        "loadouts": [
+          {
+            "kind": "check",
+            "name": "quest-bank-loadout",
+            "outcome": "complete",
+            "requiredSlots": 9,
+            "freeSlots": 21,
+            "supplies": [
+              {
+                "name": "Rope",
+                "id": 954,
+                "count": 1,
+                "carried": 1
+              },
+              {
+                "name": "Air rune",
+                "id": 556,
+                "count": 6,
+                "stackable": true,
+                "carried": 6
+              },
+              {
+                "name": "Earth rune",
+                "id": 557,
+                "count": 6,
+                "stackable": true,
+                "carried": 6
+              },
+              {
+                "name": "Water rune",
+                "id": 555,
+                "count": 6,
+                "stackable": true,
+                "carried": 6
+              }
+            ]
+          }
+        ],
+        "withdrawals": []
+      },
+      "required-items": {
+        "id": 556,
+        "count": 6
+      }
+    },
+    "faults": {
+      "I02": {
+        "tick": 373,
+        "remaining": {
+          "556": 1,
+          "557": 1,
+          "555": 1
+        }
+      }
+    },
+    "handoffs": [
+      {
+        "step": "pillars",
+        "tick": 726,
+        "evidence": {
+          "tick": 726,
+          "journal": "complete",
+          "points": 1,
+          "landing": [
+            2527,
+            3413,
+            0
+          ],
+          "reward": {
+            "1601": 2,
+            "2357": 2,
+            "299": 40
+          }
+        }
+      }
+    ]
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        2527,
+        3413,
+        0
+      ],
+      "inventory": {
+        "297": 1,
+        "1601": 2,
+        "298": 1,
+        "557": 1,
+        "555": 1,
+        "954": 1,
+        "556": 1,
+        "2357": 2,
+        "299": 40
+      },
+      "equipment": {},
+      "bankEmpty": true
+    }
+  },
+  "elapsedMs": 110653,
+  "exerciseMs": 79840,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "8c3978fe36336432f0481b6be77b687332e3c97d62f8b2a8d4138164583fc674",
+  "checkpointSaveSha256": "7eeeb7128841bf5e4d1d83e97d533cf8e5d94ff6902c2f7fc5532a61b3955899",
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2566,
+      "worldZ": 9915,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "in-progress",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 295,
+        "name": "Glarial's amulet",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wear",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 296,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 557,
+        "name": "Earth rune",
+        "count": 5,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 555,
+        "name": "Water rune",
+        "count": 5,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 726,
+    "player": {
+      "worldX": 2527,
+      "worldZ": 3413,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 557,
+        "name": "Earth rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 555,
+        "name": "Water rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 556,
+        "name": "Air rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 6,
+    "player": {
+      "worldX": 2527,
+      "worldZ": 3413,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "complete",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 297,
+        "name": "Glarial's urn",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 298,
+        "name": "A key",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 557,
+        "name": "Earth rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 555,
+        "name": "Water rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 556,
+        "name": "Air rune",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 1601,
+        "name": "Diamond",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 299,
+        "name": "Mithril seeds",
+        "count": 40,
+        "optionsWithIndex": [
+          {
+            "text": "Plant",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 1342208
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "540c53251f0e7db86f441f1ea3ee912550ea550159c93ab4173f8d6209beaac9",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

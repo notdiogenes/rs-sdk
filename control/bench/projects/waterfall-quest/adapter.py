@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import dt_campaign as dt
 import dt_terminal as terminal
+import dt_realtime_loss as loss
 from suite import require
 
 SCRIPT = 'control/tasks/quests/waterfall-quest.ts'
@@ -25,6 +26,12 @@ def seed_config(case):
         return dt.fixture(2809,3441,dt.items(*REWARD_KIT,*clutter),dt.items(954,(995,100)),varps={65:10,66:PILLARS},equipment=worn)
     if profile == 'treasure':
         return dt.fixture(2603,9912,dt.items(296,298),[],varps={65:8,66:PILLARS})
+    if profile == 'raised-return':
+        return dt.fixture(2566,9899,dt.items(295,296,298),[],varps={65:8,66:PILLARS})
+    if profile == 'pillar-shortage':
+        return dt.fixture(2566,9915,dt.items(295,296,298,(557,5),(555,5)),dt.items(954,(556,6),(557,1),(555,1)),varps={65:6,66:14})
+    if profile == 'pillar-loss':
+        return dt.fixture(2566,9915,dt.items(295,296,298,*[(i,5) for i in RUNE_IDS]),dt.items(295,295,296,296,954,954,*[(i,12) for i in RUNE_IDS]),varps={65:6,66:14})
     if profile == 'exit':
         return dt.fixture(2603,9912,dt.items(*REWARD_KIT,298),[],varps={65:10,66:PILLARS})
     if profile == 'pillar-partial':
@@ -41,6 +48,8 @@ def seed_config(case):
 
 
 def prepare_game(game, case):
+    if 'C01' in case['scenarios']:
+        return loss.prepare_game(game, Path(__file__).with_name('engine.mjs'), case['fixture']['loss'])
     return terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
 
 
@@ -80,8 +89,51 @@ def exercise(game, case, initial):
         require(len(placements)==18,'All six pillars must be visited for each rune')
         checks['placements'] = dict(uses=len(placements),consumed={i:5 for i in RUNE_IDS})
     faults={}
+    if profile == 'raised-return':
+        require(not any(e['name']=='useItemOnLoc' and e['parameters']['locId'] in (2004,2006) for e in rows),
+                'Already raised floor attempted pillars or amulet again')
+        door = next(e for e in rows if e['name']=='useItemOnLoc' and e['parameters']['locId']==2002
+                    and e['parameters']['z']==9901 and e['outcome']=='dispatched')
+        require(any(2600<=e['player']['x']<=2608 and e['tick']>door['before']['tick'] for e in
+                    observed_events(rows,'game-snapshot')), 'No raised room landing after inner door')
+        checks['raised-return'] = dict(door=door['before']['tick'])
+    if profile == 'pillar-shortage':
+        recovery, = observed_events(rows, 'waterfall-rune-recovery')
+        require(not any(e['name']=='useItemOnLoc' and e['parameters']['locId']==2006
+                        for e in rows[:rows.index(recovery)]),
+                'Attempted amulet prior to shortage recovery')
+        require(not any(e['name']=='tool-shop-purchase' for e in rows), 'Unexpected purchase with bank stock')
+        snapshots=observed_events(rows,'game-snapshot')
+        acquired=[e for e in snapshots if dt.counts(e['inventory'])[556]==6 and
+                  all(dt.counts(e['inventory'])[i]==6 for i in RUNE_IDS)]
+        require(acquired,'No full observed banked rune kit')
+        require(all(dt.counts(final['inventory'])[i]==1 for i in RUNE_IDS), 'Partial flags were not conserved')
+        checks['rune-recovery']=dict(tick=acquired[0]['tick'],remaining={i:1 for i in RUNE_IDS})
+        faults['I02']=checks['rune-recovery']
+    if profile == 'pillar-loss':
+        audit=loss.verify(game,rows,case['fixture']['loss'])
+        require(all(any(i==296 for i,n in d['inventory']) for d in audit['deaths']), 'Expected urn lost on each life')
+        reads=[e for e in rows if e['name']=='quest-journal-read' and e['component']==JOURNAL]
+        require(len(reads)>=3 and all('falls' in e['checkpoints'] for e in reads), 'Fresh falls journal missing after loss')
+        require(not any(e['name']=='tool-shop-purchase' for e in rows), 'Unexpected purchase with replacement bank stock')
+        checks['native-loss']=audit
+        faults.update(C01=audit,I02=audit)
     target=case.get('supplyTarget')
-    if target:
+    if target and target['id'] in (556,296):
+        snapshots=observed_events(rows,'game-snapshot')
+        after = checks['rune-recovery']['tick']-1 if target['id']==556 else audit['recovery'][-1]['resumed']['tick']
+        stock=[e for e in snapshots if e['tick']>after and dt.counts(e['inventory'])[target['id']]==target['count']]
+        require(stock,'No observed exact replacement supply')
+        bank_actions=[e for e in observed_events(rows,'bankWithdraw') if e['outcome']=='dispatched'
+                      and e.get('item',{}).get('id')==target['id']]
+        # The loadout audit also verifies the item ID and exact carried count
+        # without depending on bank action slot numbers.
+        banks=[e for e in observed_events(rows,'quest-bank-loadout',outcome='complete')
+               if any(i['id']==target['id'] and i['carried']==target['count'] for i in e.get('supplies',[]))]
+        require(banks or bank_actions,'Missing observed bank source')
+        checks['source-bank']=dict(tick=stock[0]['tick'],loadouts=banks,withdrawals=bank_actions)
+        checks['required-items']=dict(id=target['id'],count=dt.counts(stock[0]['inventory'])[target['id']])
+    elif target:
         # Both of these fixtures are one missing rope at the bankable crossing.
         if target['source']=='bank':
             loadouts=[e for e in observed_events(rows,'quest-bank-loadout',outcome='complete')
@@ -111,4 +163,8 @@ def exercise(game, case, initial):
 def verify_reload(game, case, live, reloaded):
     if case['fixture']['profile'].startswith('completed'):
         return terminal.verify_reload(game,case,live,reloaded,JOURNAL)
-    return {'saved-checkpoint':dt.reload_check(live,reloaded,JOURNAL,REWARDS,SHORE)}
+    proof=dt.reload_check(live,reloaded,JOURNAL,REWARDS,SHORE)
+    if case['fixture']['profile'] in ('pillar-shortage','pillar-loss'):
+        require(not dt.saved(game.directory / 'checkpoint.sav')[2], 'Replacement bank stock not exhausted exactly')
+        proof['bankEmpty']=True
+    return {'saved-checkpoint':proof}
