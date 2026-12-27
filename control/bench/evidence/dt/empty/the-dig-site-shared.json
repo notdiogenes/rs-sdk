@@ -1,0 +1,173 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 6993,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 649.185,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "cb9677519d5e83e3cb93d211d8f9f543c2c9713a6f09f1cc476a7e1ab686a20e",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/the-dig-site.ts": "9b99c13fdb2b643602355668ccd4879ccc6cb3d774adf26d208e4c37453e6308",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe"
+  },
+  "auditSha256": "c314a70f15f2e42a1057ce2471e77fa34f22369c523e3ac7d06a20cf8231db55",
+  "phases": [
+    "quest-journal-preflight",
+    "dig-site-supplies",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "tool-acquisition",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "dig-site-letter",
+    "dig-site-samples",
+    "dig-site-exams",
+    "dig-site-charcoal",
+    "dig-site-opal",
+    "dig-site-final-exams",
+    "dig-site-permit",
+    "dig-site-key",
+    "dig-site-tablet"
+  ],
+  "satisfied": [
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 10,
+      "carried": 12
+    },
+    {
+      "itemId": 1978,
+      "source": "tea-seller",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 46,
+      "carried": 47
+    },
+    {
+      "itemId": 954,
+      "source": "arhein",
+      "target": 2,
+      "carried": 2
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 2,
+      "carried": 4
+    },
+    {
+      "itemId": 229,
+      "source": "jatix",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 4,
+      "carried": 5
+    },
+    {
+      "itemId": 233,
+      "source": "jatix",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "arhein",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 6,
+      "carried": 6
+    },
+    {
+      "itemId": 1059,
+      "source": "thessalia",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 995,
+      "source": "citizens",
+      "target": 6,
+      "carried": 6
+    },
+    {
+      "itemId": 1061,
+      "source": "thessalia",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 973,
+      "source": "training-soil",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": 1609,
+      "source": "level-one-soil",
+      "target": 1,
+      "carried": 1
+    }
+  ]
+}
