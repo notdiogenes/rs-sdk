@@ -1,0 +1,327 @@
+{
+  "quest": "death-plateau",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2896,
+      "z": 3528,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 3104,
+        "count": 1
+      },
+      {
+        "id": 3102,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 70,
+      "315": 8,
+      "316": 0
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8438,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 2165,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 409.065,
+  "plan": {
+    "varp": 314,
+    "value": 70,
+    "item": 3102,
+    "deaths": 2,
+    "dialogue": true,
+    "near": {
+      "x": 2898,
+      "z": 3529,
+      "level": 0,
+      "radius": 6
+    }
+  },
+  "deaths": [
+    {
+      "tick": 15,
+      "attempt": 1,
+      "stage": 70,
+      "walking": false,
+      "tile": [
+        2898,
+        3529,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          3104,
+          1
+        ],
+        [
+          3102,
+          1
+        ]
+      ],
+      "equipment": []
+    },
+    {
+      "tick": 1071,
+      "attempt": 2,
+      "stage": 70,
+      "walking": false,
+      "tile": [
+        2896,
+        3529,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          3104,
+          1
+        ],
+        [
+          3102,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "7093dfda09ed726b1485d777a087c3042b5e9cf21f88b9671943453448cf3cf8",
+  "phases": [
+    "quest-journal-preflight",
+    "death-plateau-report",
+    "quest-journal-preflight",
+    "death-plateau-report",
+    "quest-journal-preflight",
+    "death-plateau-report"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 15,
+        "revision": 21,
+        "player": {
+          "x": 2898,
+          "z": 3529,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 1,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 3104,
+            "name": "Secret way map",
+            "count": 1
+          },
+          {
+            "id": 3102,
+            "name": "Combination",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 23,
+        "revision": 30,
+        "player": {
+          "x": 3219,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "before": {
+        "tick": 1071,
+        "revision": 1552,
+        "player": {
+          "x": 2896,
+          "z": 3529,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 25,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 3104,
+            "name": "Secret way map",
+            "count": 1
+          },
+          {
+            "id": 3102,
+            "name": "Combination",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 1079,
+        "revision": 1561,
+        "player": {
+          "x": 3223,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 26,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 3,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/death-report-loss.py": "b1f1d876fe297fa9d21304ad702329cbafa5970e566d8ff1bd52f199a411e74a",
+    "control/bench/dt-loss.mjs": "eecb4c802431cf9195a0d0ddc6079571a8decdab93f0cedcbbdab64962b2d88c",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/death-plateau.ts": "be34082c2f61ad9b273c2009ef4a24b92d84cddca223a91dc89a0f7404156fb5",
+    "control/tasks/quests/death-plateau-progress.ts": "a41745f35af28f1ecde283328960537b0706fcbfcb687f91ed8bb96f17c89483",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb"
+  },
+  "documentRecovery": [
+    [
+      {
+        "kind": "check",
+        "name": "death-plateau-document",
+        "outcome": "recovered",
+        "itemId": 3104,
+        "source": "Tenzing",
+        "carried": 1
+      },
+      {
+        "kind": "check",
+        "name": "death-plateau-document",
+        "outcome": "recovered",
+        "itemId": 3102,
+        "source": "Harold",
+        "carried": 1
+      }
+    ],
+    [
+      {
+        "kind": "check",
+        "name": "death-plateau-document",
+        "outcome": "recovered",
+        "itemId": 3104,
+        "source": "Tenzing",
+        "carried": 1
+      },
+      {
+        "kind": "check",
+        "name": "death-plateau-document",
+        "outcome": "recovered",
+        "itemId": 3102,
+        "source": "Harold",
+        "carried": 1
+      }
+    ]
+  ],
+  "knocks": [
+    1009,
+    2070
+  ],
+  "landing": {
+    "x": 2898,
+    "z": 3529,
+    "plane": 0,
+    "hp": 99,
+    "inCombat": false
+  },
+  "steelClaws": 1
+}

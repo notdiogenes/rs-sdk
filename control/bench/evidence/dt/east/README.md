@@ -65,3 +65,7 @@ The [empty replay](priest-pinned.json) and [27 remaining](priest-delivery.json) 
 The empty start unlocked Rune Mysteries and sourced 50 essence, a bucket and two cakes. The loadout observations recorded 23 essence with the bucket and two cakes, then 27 essence. At tick 6783 and reload 8 both journals were complete with two points, one Wolfbane and a surface landing at (3405, 3506). The partial case used the 27 banked essence and retained one point and Wolfbane at 494 and reload 7.
 
 Run the empty case with `python3 control/bench/dt-empty.py priest-in-peril "$(mktemp -d)/empty" --seed 216`.
+
+[Partial chemistry kit loss](dig-partial.json) retained three sharks. The [first audit](dig-partial-before.json) rejected a failed walk during cancellation. The [next replay](dig-partial-route.json) stopped when the route planner was unavailable before the expert hand-in. After early cancellation and a guarded pre-dispatch retry, the original strict audit passed. The controller completed the banked mixture, used one rope on the public shaft, returned the tablet and retained two points and two gold bars at tick 948 and reload 7. The replay did not require a planner retry. The retry and ambiguous-dispatch paths have [focused tests](../../../../tasks/quests/route-actions.test.ts).
+
+Run `python3 control/bench/dig-permit-loss.py "$(mktemp -d)/partial"`.

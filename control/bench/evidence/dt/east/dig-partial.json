@@ -1,0 +1,300 @@
+{
+  "quest": "the-dig-site",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "131": 6,
+      "133": 666
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 948,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "seconds": 222.07,
+  "plan": {
+    "varp": 131,
+    "value": 6,
+    "walking": true,
+    "deaths": 1,
+    "partial": true
+  },
+  "deaths": [
+    {
+      "tick": 12,
+      "attempt": 1,
+      "stage": 6,
+      "walking": true,
+      "tile": [
+        3359,
+        3343,
+        0
+      ],
+      "modal": -1,
+      "target": 1533,
+      "inventory": [
+        [
+          705,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          954,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "46ee31b8ae7b9749b1c527b1b724ee850bf1020ae482d2a086652589d45c9f57",
+  "phases": [
+    "quest-journal-preflight",
+    "quest-journal-preflight",
+    "dig-site-key",
+    "dig-site-tablet"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 12,
+        "revision": 16,
+        "player": {
+          "x": 3359,
+          "z": 3343,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 705,
+            "name": "Mixed chemicals",
+            "count": 1
+          },
+          {
+            "id": 704,
+            "name": "Ground charcoal",
+            "count": 1
+          },
+          {
+            "id": 590,
+            "name": "Tinderbox",
+            "count": 1
+          },
+          {
+            "id": 954,
+            "name": "Rope",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 20,
+        "revision": 24,
+        "player": {
+          "x": 3221,
+          "z": 3217,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7354",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/dig-permit-loss.py": "a4d517a7ead371c7834e333e6d4ccff28f44f7dd400d01ddc0a99db0179ebce3",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-loss.mjs": "eecb4c802431cf9195a0d0ddc6079571a8decdab93f0cedcbbdab64962b2d88c",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/bench/dt-east.py": "e081a7bb1444859d39012f49e1772d64d77f9aa9e90b518a21f854f5f2c25a46",
+    "control/tasks/quests/the-dig-site.ts": "b2582802e2e58a1876c678d9ec1ed3cdcb65ed0168fca5e63ece13b590fac1a6"
+  },
+  "itemAndLoc": [
+    [
+      954,
+      2350
+    ],
+    [
+      707,
+      2362
+    ],
+    [
+      590,
+      2362
+    ]
+  ],
+  "mixed": [
+    704,
+    708
+  ]
+}
