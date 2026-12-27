@@ -226,6 +226,7 @@ async function startWithLucien(ctx: QuestContext) {
     if (!await wait(ctx, () => has(ctx, lucienPendant) && readQuest(ctx, journal) === 'in-progress')) {
         throw new Error('Lucien did not confirm the quest and hand over his pendant.');
     }
+    auditEvent('check', 'ikov-pendant-received', { id: lucienPendant, held: count(ctx, lucienPendant), tick: ctx.sdk.getState()?.tick });
 }
 
 async function enter(ctx: QuestContext) {
@@ -711,6 +712,7 @@ async function guardian(ctx: QuestContext, stage: Progress) {
     await speak(ctx, [274, 275], stage === 'armadyl' ? [] : guardianOptions);
     if (!await wait(ctx, () => has(ctx, armadylPendant))) throw new Error('The Guardian did not hand over the Armadyl pendant.');
     if (await progress(ctx) !== 'armadyl') throw new Error('The journal did not confirm the Armadyl allegiance.');
+    auditEvent('check', 'ikov-pendant-received', { id: armadylPendant, held: count(ctx, armadylPendant), tick: ctx.sdk.getState()?.tick });
 }
 
 async function finish(ctx: QuestContext, lucienSide: boolean) {

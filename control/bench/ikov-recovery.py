@@ -61,11 +61,13 @@ def verify(out, case, inputs):
                             and e['id'] in npc_ids and e['success']]
             if len(replacements) != int(loss):
                 raise RuntimeError('Unconfirmed or duplicate replacement dialogue')
-            owned = [e['tick'] for e in segment if e['name'] == 'game-snapshot'
-                     and sum(i.get('count', 1) for i in e['inventory'] + e['equipment'] if i['id'] == token) == 1]
-            if not owned:
+            # Sample on the verified handoff itself. Another loss may predate
+            # the next periodic snapshot, and a staff is consumed on delivery.
+            owned = ([e for e in segment if e['name'] == 'ikov-pendant-received'
+                      and e['id'] == token] if loss else bank)
+            if len(owned) != 1 or owned[0]['held'] != 1 or owned[0]['tick'] < bank[0]['tick']:
                 raise RuntimeError('No observation with exactly one journal token')
-            checks.append(dict(item=token, banked=bank[0]['banked'], sourceNpc=replacements, tick=owned[0]))
+            checks.append(dict(item=token, banked=bank[0]['banked'], sourceNpc=replacements, tick=owned[0]['tick']))
     except Exception as error:
         result.update(status='FAIL', error=str(error))
         raise

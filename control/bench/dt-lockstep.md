@@ -200,3 +200,26 @@ python3 control/bench/ikov-health.py "$out/health"
 
 - [No knives](evidence/dt/empty/temple-of-ikov-knives-final.json) started with smithing materials and banked food. The account produced and equipped 200 bronze knives and retained 18 meals after reload.
 - [Post-collection damage](evidence/dt/empty/temple-of-ikov-health.json) started at 85 HP in combat. After retreat and healing, the saved account retained 90 HP, 96 knives and 19 meals.
+
+## Completed-account reruns
+
+[dt-repeat.py](dt-repeat.py) runs the production controller in a second disposable world using the actual saved checkpoint of a passing local quest run. It verifies the completed journal at launch and the already-complete branch. Quest points, skill XP, inventory, equipment and position must match on exit and after another logout and login. The player must be alive with closed interfaces. Keep the source directory private. Only publish the [redacted results](evidence/dt/repeat). These simulations earn zero real-time credit.
+
+```sh
+out="$(mktemp -d)"
+python3 control/bench/dt-east.py dig-tied "$out/first"
+python3 control/bench/dt-repeat.py the-dig-site "$out/first" "$out/repeat"
+cat "$out/repeat/result.json"
+```
+
+## Waterfall Quest recovery
+
+```sh
+out="$(mktemp -d)"
+python3 control/bench/dt-outage.py waterfall-quest "$out/rope"
+python3 control/bench/dt-repeat.py waterfall-quest "$out/rope" "$out/repeat"
+python3 control/bench/waterfall-loss.py bank "$out/loss"
+```
+
+- [Alternate merchant](evidence/dt/outage/waterfall-quest.json) started empty. Ardougne had zero ropes. Khazard sold one for 25 coins. The last pack observation before the second rope interaction included both relics and six of each rune. The player returned to shore at tick 4952 and retained the reward on reload. The [completed repeat](evidence/dt/repeat/waterfall-quest.json) left that state unchanged.
+- [Repeated loss](evidence/dt/waterfall-loss-bank.json) started after the tomb with two spare kits in the bank. Deaths at ticks 11 and 283 left the pack empty. The original controller resumed at 19 and 291. It did not repeat Golrie or the tomb. Six runes of each type were placed. The player returned to shore at tick 1494 and reloaded with one point, two gold bars, two diamonds and 40 mithril seeds.

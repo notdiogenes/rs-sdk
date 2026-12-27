@@ -319,7 +319,7 @@ export async function recoverIkovItem(ctx: QuestContext, id: number, beforeBank:
         },
     });
     const restored = has(ctx, id);
-    auditEvent('check', 'ikov-journal-item', { id, banked, restored });
+    auditEvent('check', 'ikov-journal-item', { id, banked, restored, held: count(ctx, id), tick: ctx.sdk.getState()?.tick });
     if (!restored && banked !== 0) throw new Error('Could not confirm recovery of ' + name + ' from storage.');
     return restored;
 }
