@@ -1,0 +1,264 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Could not exit north through Shantay Pass.",
+  "error": "Controller failed, see task.log",
+  "seconds": 984.923,
+  "outage": [
+    {
+      "shop": "shantayshop",
+      "id": 1823,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "19df08e601c56a6ee54d46f28faa56a4a8afc0539205c3f799aa0f70b2e49a48",
+  "sources": [
+    {
+      "name": "requirement-source-outcome",
+      "source": "refill-existing-waterskins",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 2,
+      "outcome": "failed",
+      "reason": "No item gain observed"
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1823",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 2,
+      "outcome": "failed",
+      "reason": "Zero stock for 1823"
+    },
+    {
+      "name": "supply-shop-purchase",
+      "source": "shantay",
+      "itemId": 1831,
+      "before": 0,
+      "requested": 2,
+      "acquired": 2,
+      "coinsSpent": 30
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1831",
+      "itemId": 1831,
+      "before": 0,
+      "requested": 2,
+      "after": 2,
+      "acquired": 2,
+      "remaining": 0,
+      "outcome": "complete"
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "buy-and-refill-empty-waterskins",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 2,
+      "acquired": 2,
+      "remaining": 0,
+      "outcome": "complete"
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-start",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-captain",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-camp-approach",
+    "tourist-trap-captain",
+    "tourist-trap-captain",
+    "tourist-trap-camp-entry",
+    "tourist-trap-slave-disguise",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-pineapple-request",
+    "tourist-trap-bedabin-key",
+    "tourist-trap-mine-exit",
+    "tourist-trap-camp-exit",
+    "tourist-trap-plans",
+    "tourist-trap-camp-entry",
+    "tourist-trap-plans",
+    "tourist-trap-plans-distract",
+    "tourist-trap-prototype-permission",
+    "tourist-trap-camp-exit",
+    "tourist-trap-prototype-dart"
+  ],
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/bench/dt-outage.mjs": "388393d710ae24bda5f246075d9f4b1b0e4a465e13f3f7cb1736fa200b3f6fb2",
+    "control/bench/dt-outage.py": "4b973a9a5b86fb80b7ed8896cc77dfaa16797207aefafd2287263452d2b4a073",
+    "control/tasks/quests/tourist-trap.ts": "df3728068a70143dd8f27f8927a8052ce647e9f6d50e40e8ca593dae75aeef44",
+    "control/tasks/quests/tourist-trap-supplies.ts": "6017d66e392c88a2cc5e406fae58bb2c3a40beb1d2fe45d7eeeb36f3f451a241",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "e9620d3c238fcda98a4598d9e05080870837b3154210e1887dc4041f483ad47c",
+    "control/tasks/desert-supply.ts": "4f1c3272d067e136790373aadbcd29fb5fa0b0afdebd62859a21e64cf59f8ad7",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "sdk/actions.ts": "ba3427a3caf0e884c06d7b6ad6739a75502f477e00808d5004416daeafa0ed4a"
+  },
+  "handoff": {
+    "itemCounts": {
+      "995": 7,
+      "1833": 1,
+      "1835": 1,
+      "1837": 1,
+      "2347": 1,
+      "1265": 1,
+      "2349": 1,
+      "314": 10,
+      "1823": 2,
+      "1935": 1
+    },
+    "observedTick": 3424,
+    "actionTick": 3609,
+    "action": "talkToNpc",
+    "target": 835
+  },
+  "exitAttempts": [
+    {
+      "tick": 3654,
+      "position": {
+        "x": 3303,
+        "z": 3114,
+        "plane": 0,
+        "hp": 99,
+        "inCombat": false
+      },
+      "target": {
+        "id": 4031,
+        "name": "Shantay pass",
+        "x": 3302,
+        "z": 3116,
+        "reachable": true
+      }
+    },
+    {
+      "tick": 8687,
+      "position": {
+        "x": 3302,
+        "z": 3115,
+        "plane": 0,
+        "hp": 97,
+        "inCombat": false
+      },
+      "target": {
+        "id": 4031,
+        "name": "Shantay pass",
+        "x": 3302,
+        "z": 3116,
+        "reachable": true
+      }
+    }
+  ],
+  "exitFailure": [
+    {
+      "kind": "check",
+      "name": "state-observation",
+      "outcome": "timeout",
+      "elapsedMs": 364,
+      "timeoutMs": 1800,
+      "tickMs": 400,
+      "timeoutTicks": 5,
+      "message": "waitForCondition timed out",
+      "before": {
+        "tick": 8688,
+        "revision": 11716,
+        "player": {
+          "x": 3302,
+          "z": 3115,
+          "plane": 0,
+          "hp": 97,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 582,
+        "questPoints": 0
+      },
+      "after": {
+        "tick": 8693,
+        "revision": 11721,
+        "player": {
+          "x": 3303,
+          "z": 3114,
+          "plane": 0,
+          "hp": 98,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 582,
+        "questPoints": 0
+      },
+      "feedback": [
+        {
+          "tick": 8689,
+          "text": "I can't reach that!"
+        }
+      ]
+    }
+  ]
+}

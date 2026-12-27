@@ -373,10 +373,23 @@ async function touristTrap(ctx: QuestContext) {
     async function leaveDesert() {
         await leaveCamp();
         if (!desert()) return;
-        await travel(ctx, ...irenaTile, 1);
-        await bot.interactLoc(await loc(...passTile, [4031], 3), 'Go-through');
-        await dialog();
-        if (!await wait(() => z() > 3116)) throw new Error('Could not exit north through Shantay Pass.');
+        // The gate spans four tiles. A queued step towards Irena can move
+        // us off its south edge between the reachability check and dispatch.
+        for (const tx of [3303, 3304, 3302]) {
+            if (!desert()) return;
+            await travel(ctx, tx, 3115, 0);
+            await sdk.waitForTicks(1);
+            requireLife();
+            if (!desert()) return;
+            if (!near(tx, 3115, 0)) continue;
+            const gate = await loc(...passTile, [4031], 3);
+            const result = await bot.interactLoc(gate, 'Go-through');
+            await dialog();
+            const crossed = await wait(() => z() > 3116);
+            auditEvent('check', 'tourist-trap-pass-exit', { tx, crossed, result, x: x(), z: z() });
+            if (crossed) return;
+        }
+        throw new Error('Could not exit north through Shantay Pass.');
     }
 
     async function enterDesert() {

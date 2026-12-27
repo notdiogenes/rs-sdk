@@ -1,0 +1,223 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 53,
+      "Ranged": 40,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 857,
+        "count": 1
+      },
+      {
+        "id": 946,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 225,
+        "count": 20
+      },
+      {
+        "id": 385,
+        "count": 30
+      },
+      {
+        "id": 995,
+        "count": 2000
+      }
+    ],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 3754,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 428.867,
+  "inputs": {
+    "control/bench/dt-outage.py": "48afb95467aaebc1542d04a2017a870931d304fa30f4427c4b8d8918f7ef33d0",
+    "control/bench/dt-outage.mjs": "388393d710ae24bda5f246075d9f4b1b0e4a465e13f3f7cb1736fa200b3f6fb2",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/quests/temple-of-ikov.ts": "dd40beba5fd698403e77a6adf469d17202c69d4b42f988436e6a2d4fcec9f4e5",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/supply-sources.ts": "1351a28430003de35f328435758661122ff6b8928f50c3804d92bfa6d73978f0",
+    "control/tasks/light-source.ts": "b029ae522b1df94093f771bd8a038d1c926ba4e315d55f28db98b5225b9fed70",
+    "control/tasks/merlin-tools.ts": "06650b89165bba6a25675d259e733e509116e4d7fb89f138349efd5d1df7cb5d",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "b00e7fbaf0b18021f86f5787a3dda634e89b01eb67a69eace30aab8d4a230012",
+    "sdk/actions.ts": "b5552a89fb14b57ec82835569a53a68601cb26fef4c6ab1fbdf19d556b8e6b46"
+  },
+  "outage": [
+    {
+      "shop": "arheinstore",
+      "id": 590,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "11399eaac10abc1d6d7bb9180d290c9875709e99574faa2507075159275b08ad",
+  "sources": [
+    {
+      "name": "tool-shop-stock",
+      "source": "arhein",
+      "itemId": 590,
+      "requested": 1,
+      "stock": 0
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "arhein",
+      "itemId": 590,
+      "before": 0,
+      "requested": 1,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 1,
+      "outcome": "failed",
+      "reason": "Error: Zero stock for 590",
+      "coinsSpent": 0
+    },
+    {
+      "name": "tool-shop-stock",
+      "source": "ardougne",
+      "itemId": 590,
+      "requested": 1,
+      "stock": 2
+    },
+    {
+      "name": "tool-shop-stock",
+      "source": "ardougne",
+      "itemId": 590,
+      "requested": 1,
+      "stock": 2
+    },
+    {
+      "name": "tool-shop-purchase",
+      "source": "ardougne",
+      "itemId": 590,
+      "before": 0,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 1
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "ardougne",
+      "itemId": 590,
+      "before": 0,
+      "requested": 1,
+      "after": 1,
+      "acquired": 1,
+      "remaining": 0,
+      "outcome": "complete",
+      "coinsSpent": 1
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-light",
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-light",
+    "tool-acquisition",
+    "tool-acquisition",
+    "temple-of-ikov-lucien",
+    "temple-of-ikov-boots",
+    "temple-of-ikov-bridge",
+    "temple-of-ikov-ice-arrows",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-winelda",
+    "temple-of-ikov-shiny-key",
+    "temple-of-ikov-guardian",
+    "temple-of-ikov-finish"
+  ],
+  "initialReview": {
+    "status": "FAIL",
+    "error": "Missing freshly lit candle before Lucien",
+    "sha256": "dd8274e39da85b1bfb31ab7c9c723625605d712b429cf44a14bb12d1ef097dc4",
+    "reason": "The periodic pack sample before Lucien predated ignition. Rechecked the original resolver count before Lucien and both the lit candle and pendant at the temple ladder."
+  },
+  "reviewSha256": "d4568acf3b5da2c3d9c6eb1429409bdeadade71641b409a78531bc7d48eed765",
+  "handoff": {
+    "itemCounts": {
+      "857": 1,
+      "946": 1,
+      "385": 3,
+      "225": 20,
+      "33": 1,
+      "590": 1,
+      "86": 1
+    },
+    "observedTick": 720,
+    "actionTick": 763,
+    "action": "interactLoc",
+    "target": 1754,
+    "lucienTick": 637,
+    "winelda": [
+      [
+        20,
+        0
+      ]
+    ]
+  }
+}
