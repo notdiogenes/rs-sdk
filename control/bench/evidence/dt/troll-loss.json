@@ -1,0 +1,346 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2919,
+      "z": 3576,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Agility": 15,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 995,
+        "count": 2
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 80,
+      "315": 8,
+      "317": 40,
+      "318": 30
+    },
+    "equipment": [
+      {
+        "id": 1333,
+        "count": 1,
+        "slot": 3
+      },
+      {
+        "id": 1101,
+        "count": 1,
+        "slot": 4
+      },
+      {
+        "id": 3105,
+        "count": 1,
+        "slot": 10
+      }
+    ]
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 765,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 140.122,
+  "plan": {
+    "varp": 317,
+    "value": 40,
+    "deaths": 2,
+    "dialogue": true
+  },
+  "deaths": [
+    {
+      "tick": 13,
+      "attempt": 1,
+      "stage": 40,
+      "walking": false,
+      "tile": [
+        2919,
+        3575,
+        0
+      ],
+      "modal": 968,
+      "inventory": [
+        [
+          385,
+          1
+        ],
+        [
+          385,
+          1
+        ],
+        [
+          995,
+          2
+        ]
+      ],
+      "equipment": [
+        [
+          1333,
+          1
+        ],
+        [
+          1101,
+          1
+        ],
+        [
+          3105,
+          1
+        ]
+      ]
+    },
+    {
+      "tick": 382,
+      "attempt": 2,
+      "stage": 40,
+      "walking": false,
+      "tile": [
+        2920,
+        3574,
+        0
+      ],
+      "modal": 968,
+      "inventory": [],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "11f3dda4bd99af13355a5b433933611b0428e8a7da665fe08de9d8caa7d1036e",
+  "phases": [
+    "quest-journal-preflight",
+    "troll-stronghold-return",
+    "quest-journal-preflight",
+    "troll-stronghold-return",
+    "quest-journal-preflight",
+    "troll-stronghold-return"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 13,
+        "revision": 16,
+        "player": {
+          "x": 2919,
+          "z": 3575,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 1,
+        "questPoints": 1,
+        "inventory": [
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 385,
+            "name": "Shark",
+            "count": 1
+          },
+          {
+            "id": 995,
+            "name": "Coins",
+            "count": 2
+          }
+        ],
+        "equipment": [
+          {
+            "id": 1333,
+            "name": "Rune scimitar"
+          },
+          {
+            "id": 1101,
+            "name": "Iron chainbody"
+          },
+          {
+            "id": 3105,
+            "name": "Climbing boots"
+          }
+        ],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 1
+      },
+      "resumed": {
+        "tick": 21,
+        "revision": 25,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 2,
+        "questPoints": 1,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 1
+      }
+    },
+    {
+      "before": {
+        "tick": 382,
+        "revision": 567,
+        "player": {
+          "x": 2920,
+          "z": 3574,
+          "plane": 0,
+          "hp": 98,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 6,
+        "questPoints": 1,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 2,
+        "hp": 98,
+        "dead": false,
+        "points": 1
+      },
+      "resumed": {
+        "tick": 390,
+        "revision": 576,
+        "player": {
+          "x": 3220,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 7,
+        "questPoints": 1,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "191",
+            "in-progress"
+          ],
+          [
+            "8438",
+            "complete"
+          ]
+        ],
+        "life": 3,
+        "hp": 99,
+        "dead": false,
+        "points": 1
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/troll-loss.py": "e876284e7a20b197c2a4db151d4b2289364d767b5ddec1e52f13347beb842562",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/troll-stronghold.ts": "01353902c55e3290236de2da0bf5691c50c7310adc1f8c0bc525d0d2ad5ba386",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "e9620d3c238fcda98a4598d9e05080870837b3154210e1887dc4041f483ad47c"
+  },
+  "dunstan": [
+    {
+      "godricFreed": true,
+      "talkTick": 9
+    },
+    {
+      "godricFreed": true,
+      "talkTick": 380
+    },
+    {
+      "godricFreed": true,
+      "talkTick": 747
+    }
+  ],
+  "landing": {
+    "x": 2920,
+    "z": 3574,
+    "plane": 0,
+    "hp": 99,
+    "inCombat": false
+  },
+  "lawTalismans": 1
+}

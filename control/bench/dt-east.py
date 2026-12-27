@@ -1,5 +1,7 @@
 """Isolated Priest in Peril shortages and Dig Site checkpoint simulations."""
 import argparse
+from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,6 +22,20 @@ CASES = {
 }
 
 
+class EastGame(BENCH['LocalGame']):
+    @contextmanager
+    def started(self, config):
+        with super().started(config) as initial:
+            player = initial['player']
+            position = config['position']
+            if ([player['worldX'], player['worldZ'], player['level'], player['hp']] !=
+                    [position['x'], position['z'], position['level'], 99]
+                    or [(i['id'], i['count']) for i in initial['inventory']] !=
+                       [(i['id'], i['count']) for i in config['inventory']] or initial['equipment']):
+                raise RuntimeError('Unexpected checkpoint tile, health, backpack or equipment')
+            yield initial
+
+
 def verify_case(case, events):
     confirmed = [i for e in events if e['name'] == 'quest-bank-loadout' and e['outcome'] == 'complete'
                  for i in e.get('supplies', [])]
@@ -36,8 +52,8 @@ def verify_case(case, events):
         expected = [(703 if tied else 705, 1), (704, 1), (590, 1)] + ([] if tied else [(954, 1)])
         if sorted(stock) != sorted(expected):
             raise RuntimeError('Unexpected banked progress or duplicate inputs: ' + str(stock))
-        if tools != [(954, 2350), (707, 2362), (590, 2362)] and not (
-                tied and tools == [(709, 2361), (954, 2350), (707, 2362), (590, 2362)]):
+        expected_uses = ([(709, 2361)] if tied else []) + [(954, 2350), (707, 2362), (590, 2362)]
+        if tools != expected_uses:
             raise RuntimeError('Unexpected object uses: ' + str(tools))
         if mixed != ([703, 704, 708] if tied else [704, 708]):
             raise RuntimeError('Repeated or missing mixture action: ' + str(mixed))
@@ -51,11 +67,28 @@ def verify_case(case, events):
             raise RuntimeError('Expected two meals and a protected bucket')
         if [qty for item, qty in stock if item == 1436] != [23, 27]:
             raise RuntimeError('Unexpected essence loads: ' + str(stock))
-        if ('mining-extract' in phases) != (case == 'priest-essence'):
-            raise RuntimeError('Unexpected essence mining decision')
-        if (meals[-1]['before'] == 0 and case == 'priest-food' and 'quest-earn-coins' not in phases):
-            raise RuntimeError('Unfunded meals did not trigger coin sourcing')
-        proof.update(meals=meals[-1]['carried'], protected=meals[-1]['retained'])
+        mined = [(e['target'], e['banked']) for e in events
+                 if e['name'] == 'requirement-satisfied' and e.get('source') == 'mine-essence-bank']
+        if mined != ([(50, 50)] if case == 'priest-essence' else []):
+            raise RuntimeError('Unexpected essence mining result: ' + str(mined))
+        proof['mined'] = mined
+        if (meals[-1]['source'] != 'bank') != (case == 'priest-food'):
+            raise RuntimeError('Unexpected meal source')
+        acquired = [e for e in events if e['name'] == 'requirement-satisfied' and e.get('goal') == 1925]
+        if len(acquired) != int(case == 'priest-bucket'):
+            raise RuntimeError('Expected one non-bank bucket only on true deficit')
+        # Verify the last observed kit before the first royal briefing.
+        roald = next(i for i, event in enumerate(events) if event['name'] == 'talkToNpc'
+                     and event.get('target', {}).get('id') == 648)
+        state = next(e for e in reversed(events[:roald]) if e['name'] == 'game-snapshot')
+        pack = Counter()
+        for item in state['inventory']:
+            pack[item['id']] += item['count']
+        if pack[1436] != 23 or pack[1437] or pack[1925] != 1:
+            raise RuntimeError('Wrong briefing inventory: ' + str(pack))
+        proof.update(meals=meals[-1]['carried'], mealSource=meals[-1]['source'], protected=meals[-1]['retained'],
+                     bucketSource=acquired[0]['source'] if acquired else 'bank',
+                     briefing=dict(tick=state['tick'], pack=dict(pack), talkTick=events[roald]['before']['tick']))
     return proof
 
 
@@ -98,7 +131,7 @@ def main():
     if args.output.exists():
         parser.error('Use a new private directory')
     try:
-        BENCH['run'](args)
+        BENCH['run'](args, engine=EastGame)
     finally:
         receipt(args.case, args.output, inputs)
 

@@ -370,14 +370,16 @@ async function digSite(ctx: QuestContext) {
 
     async function descend(id: number,x: number,z: number) {
         if (cave()) return;
-        if (!count(954)) {
-            // A tied rope persists. Only the current winch's short-rope
-            // dialogue establishes a deficit after a restart.
+        // Using a spare rope on an already tied private winch sends the
+        // player down the public shaft (oplocu,digwinch2). On resume,
+        // operate it first and keep the spare rope for the other shaft.
+        if (!count(954) || (progress.permit && id===2351)) {
             const start = sdk.getState()!.tick;
             await loc(id,x,z,() => cave() || winchRequiresRope(sdk.getState()!.recentDialogs,start));
             if (cave()) return;
-            await toolkitSupplies(ctx,[{id:954,name:'Rope',count:1}],{bank:'nearest',keep:/.*/});
         }
+        if (!count(954))
+            await toolkitSupplies(ctx,[{id:954,name:'Rope',count:1}],{bank:'nearest',keep:/.*/});
         const before = count(954);
         if (before) await loc(id,x,z,() => count(954)<before || cave(),{item:954});
         await loc(id,x,z,cave);

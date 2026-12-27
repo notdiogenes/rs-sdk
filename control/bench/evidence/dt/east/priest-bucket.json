@@ -1,0 +1,123 @@
+{
+  "quest": "priest-in-peril",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 50
+      },
+      {
+        "id": 385,
+        "count": 2
+      }
+    ],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "runeMysteries": "not-started"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 2502,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "reload": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "seconds": 322.493,
+  "case": "priest-bucket",
+  "inputs": {},
+  "auditSha256": "5c441de2a102c70a00e4078f32fa12eb45e36878ec08d1a9ddb85f1ef4871ca3",
+  "proof": {
+    "phases": [
+      "quest-journal-preflight",
+      "priest-guardian",
+      "tool-acquisition",
+      "food-acquisition",
+      "priest-key",
+      "priest-coffin",
+      "priest-essence",
+      "priest-return",
+      "priest-essence",
+      "priest-return"
+    ],
+    "loadouts": [
+      [
+        1925,
+        1
+      ],
+      [
+        1436,
+        23
+      ],
+      [
+        1436,
+        27
+      ]
+    ],
+    "meals": 2,
+    "mealSource": "bank",
+    "protected": [
+      {
+        "id": 1925,
+        "carried": 1,
+        "worn": 0
+      }
+    ],
+    "bucketSource": "catherby",
+    "briefing": {
+      "tick": 850,
+      "pack": {
+        "1925": 1,
+        "385": 2,
+        "1436": 23
+      },
+      "talkTick": 850
+    }
+  }
+}
