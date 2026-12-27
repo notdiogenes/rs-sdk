@@ -233,6 +233,7 @@ export async function ensureMerlinTool(ctx: QuestContext, goal: Tool, options: M
         if (id === goal && acquired > 0) source = candidate.id;
         if (missing(goal)) await options.checkpoint?.();
     }
-    auditEvent('milestone', 'requirement-satisfied', { goal, source, target, carried: count(goal), state: auditFrame(current()) });
+    auditEvent('milestone', 'requirement-satisfied', { goal, itemId: goal, source, target,
+        carried: count(goal), state: auditFrame(current()) });
     return { source, state: current() };
 }
