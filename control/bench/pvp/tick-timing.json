@@ -1,0 +1,249 @@
+{
+  "seeds": [
+    2351001,
+    2351064
+  ],
+  "generation": 4,
+  "results": {
+    "0": {
+      "trained": {
+        "arena50": {
+          "fights": 384,
+          "wins": 21,
+          "survived": 311,
+          "foeCrossings": 285
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 351,
+          "foeCrossings": 347
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 5,
+          "survived": 288,
+          "foeCrossings": 254
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 326,
+          "foeCrossings": 312
+        }
+      },
+      "at40": {
+        "arena50": {
+          "fights": 384,
+          "wins": 30,
+          "survived": 303,
+          "foeCrossings": 264
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 346,
+          "foeCrossings": 341
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 3,
+          "survived": 248,
+          "foeCrossings": 221
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 310,
+          "foeCrossings": 299
+        }
+      },
+      "at25": {
+        "arena50": {
+          "fights": 384,
+          "wins": 26,
+          "survived": 281,
+          "foeCrossings": 240
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 341,
+          "foeCrossings": 332
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 3,
+          "survived": 237,
+          "foeCrossings": 209
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 291,
+          "foeCrossings": 276
+        }
+      }
+    },
+    "50": {
+      "trained": {
+        "arena50": {
+          "fights": 384,
+          "wins": 1,
+          "survived": 384,
+          "foeCrossings": 274
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 323
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 6,
+          "survived": 378,
+          "foeCrossings": 192
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 381,
+          "foeCrossings": 274
+        }
+      },
+      "at40": {
+        "arena50": {
+          "fights": 384,
+          "wins": 3,
+          "survived": 383,
+          "foeCrossings": 274
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 316
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 2,
+          "survived": 379,
+          "foeCrossings": 194
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 383,
+          "foeCrossings": 265
+        }
+      },
+      "at25": {
+        "arena50": {
+          "fights": 384,
+          "wins": 6,
+          "survived": 384,
+          "foeCrossings": 241
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 300
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 4,
+          "survived": 376,
+          "foeCrossings": 179
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 379,
+          "foeCrossings": 243
+        }
+      }
+    },
+    "100": {
+      "trained": {
+        "arena50": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 211
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 258
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 3,
+          "survived": 384,
+          "foeCrossings": 115
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 194
+        }
+      },
+      "at40": {
+        "arena50": {
+          "fights": 384,
+          "wins": 1,
+          "survived": 384,
+          "foeCrossings": 200
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 249
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 2,
+          "survived": 384,
+          "foeCrossings": 118
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 186
+        }
+      },
+      "at25": {
+        "arena50": {
+          "fights": 384,
+          "wins": 4,
+          "survived": 384,
+          "foeCrossings": 161
+        },
+        "arena100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 230
+        },
+        "tick50": {
+          "fights": 384,
+          "wins": 4,
+          "survived": 384,
+          "foeCrossings": 93
+        },
+        "tick100": {
+          "fights": 384,
+          "wins": 0,
+          "survived": 384,
+          "foeCrossings": 162
+        }
+      }
+    }
+  }
+}

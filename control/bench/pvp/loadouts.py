@@ -21,3 +21,11 @@ POOLS = [
 def mixed(seed):
     rng = Random(seed)
     return kit(*(rng.choice(pool) for pool in POOLS))
+
+
+# Whip + dragon dagger(p), completed Zamorak book. Keep steel as a legacy fixture.
+CONTENDERS = {
+    'monk': kit(0, 1007, 1725, 4151, 544, 3842, 542, 0, 1061, 1231),
+    'hide': kit(1149, 1052, 1704, 4151, 2503, 3842, 2497, 1495, 4131, 1231),
+    'mixed': kit(1149, 1052, 1704, 4151, 2503, 3842, 4087, 1495, 4131, 1231),
+}

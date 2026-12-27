@@ -8,6 +8,8 @@ def mobile_view(obs, tick, kit=None):
     weapons = (kit['worn']['3'], kit['spare']) if kit else (1319, 1333)
     spare, = [x for x in obs['inventory'] if x['id'] in weapons]
     if kit:
+        if 1231 in weapons:
+            view.update(energy=obs['energy'], armed=obs['armed'])
         worn = {i['slot']: i['id'] for i in obs['equipment']}
         shield = kit['worn'].get('5', 0)
         view.update(worn=[worn.get(i, -1) for i in range(14)], shield=shield,
@@ -31,7 +33,7 @@ def dispatch(action):
     return {k: v for k, v in action.items() if k != 'result'}
 
 
-def check_effect(view, act, after, following=None):
+def check_effect(view, act, after, following=None, previous=None, third=None):
     if 'equip' in act and act['equip'] == view.get('shield'):
         # A queued death can block a shield restore while regeneration shows
         # 1 HP. Require the same fighter's death, never infer it from low HP.
@@ -43,9 +45,20 @@ def check_effect(view, act, after, following=None):
         return
     if 'equip' in act and (after['weapon'], after['spare']) != (act['equip'], view['weapon']):
         raise ValueError('Unconfirmed gear switch')
-    if 'pray' in act and act['pray'] not in after['active']:
+    if 'special' in act and (view['weapon'] != 1231 or view['armed'] or view['energy'] < 25 or
+                             not (after['armed'] or after['energy'] < view['energy'] or after['dead'])):
+        raise ValueError('Unconfirmed special')
+    if 'pray' in act and (act['pray'] in after['active']) == (act['pray'] in view['active']):
         raise ValueError('Unconfirmed prayer')
     if 'walk' in act and (view['x'], view['z']) == (after['x'], after['z']):
+        # Seed 2350038. Require both a lethal client hit and confirmed death.
+        if after.get('dead'):
+            return
+        if (previous and view['hp'] == after['hp'] == 1 and
+                any(h['type'] == 'damage_taken' and h['damage'] >= previous['hp'] for h in view['hits'])
+                and following and (following['dead'] or
+                                   (following['hp'] == 1 and third and third['dead']))):
+            return
         raise ValueError('No movement')
     if 'eat' in act and (act['eat'] not in view['food'] or act['eat'] in after['food']):
         raise ValueError('Unconfirmed meal')
@@ -93,7 +106,9 @@ def compare_mobile(full, arena, direct):
                     raise ValueError('Action after terminal state')
                 counts[next(iter(act))] += 1
                 following = rows[t+2]['views'][i] if t+2 < len(rows) else None
-                check_effect(views[i], act, rows[t+1]['views'][i], following)
+                previous = rows[t-1]['views'][i] if t else None
+                third = rows[t+3]['views'][i] if t+3 < len(rows) else None
+                check_effect(views[i], act, rows[t+1]['views'][i], following, previous, third)
     if f['dead'] != dead or f['hp'] != [v['hp'] for v in views]:
         raise ValueError('Incorrect final HP or death flag')
     return dict(seed=f['seed'], outcome=end, frames=len(rows), counts=dict(counts))

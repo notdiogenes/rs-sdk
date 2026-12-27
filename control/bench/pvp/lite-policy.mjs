@@ -5,7 +5,12 @@ function spareWeapon(inventory, kit) {
     return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
 }
 
-export function policyView({ player, foe, equipment, inventory, combatEvents, prayers }, current, mobile, kit) {
+export function policyView(
+    { player, foe, equipment, inventory, combatEvents, prayers, energy, armed },
+    current,
+    mobile,
+    kit
+) {
     return {
         ...(mobile
             ? {
@@ -14,6 +19,7 @@ export function policyView({ player, foe, equipment, inventory, combatEvents, pr
                   ...spareWeapon(inventory, kit),
                   ...(kit
                       ? {
+                            ...(energy === undefined ? {} : { energy, armed }),
                             worn: Array.from({ length: 14 }, (_, slot) => equipment.find(it => it.slot === slot)?.id ?? -1),
                             shield: kit.worn[5] ?? 0,
                             shieldSlot: inventory.find(it => it.id === kit.worn[5])?.slot ?? -1
@@ -34,6 +40,7 @@ export function policyView({ player, foe, equipment, inventory, combatEvents, pr
 }
 export function dispatch(client, obs, a) {
     if (!a) return null;
+    if ('special' in a) return { ...a, result: client.setSpecialAttack(true) };
     if ('walk' in a) return { walk: a.walk, result: { success: client.walkTo(...a.walk, true).moved } };
     if ('pray' in a) return { pray: a.pray, result: { success: client.clickComponent(5609 + a.pray) } };
     if ('equip' in a) {

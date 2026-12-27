@@ -1,3 +1,4 @@
+import { daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
 import { policyView, dispatch } from './lite-policy.mjs';
 import { fighter } from '../../../server/engine/tools/lockstep/duel.ts';
 import { tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
@@ -40,6 +41,7 @@ function observation(client, i) {
     const { player, combatEvents, equipment, skills, gameMessages } = state;
     return {
         ...(spec.mobile ? { prayers: state.prayers } : {}),
+        ...(daggerKit(spec.gear?.[i]) ? { energy: state.specialEnergy, armed: state.specialActive } : {}),
         player,
         foe,
         inventory: state.inventory,

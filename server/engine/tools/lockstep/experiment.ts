@@ -26,6 +26,8 @@ export function recorder() {
     let exposed = 0;
     let branch: string | undefined;
     let prior: { view: MobileView; action: MobileAction } | undefined;
+    let blockedWalk = -1;
+    let previousHp = 99;
     let pendingShield = false;
     const events: number[][] = [];
     let previous = [0, 1];
@@ -43,6 +45,8 @@ export function recorder() {
         check(tick: number, view: View, action: MobileAction, done: boolean) {
             if ('z' in view) {
                 const now = view as MobileView;
+                if (blockedWalk >= 0 && !now.dead && (done || tick >= blockedWalk || now.hp !== 1))
+                    throw Error('No movement');
                 if (pendingShield && !now.dead) throw Error('Unconfirmed equipment change');
                 if (!done && !view.food.length && !branch) branch = hasLead(view) ? 'ahead' : 'other';
                 const last = prior?.action;
@@ -60,8 +64,26 @@ export function recorder() {
                             throw Error('Unconfirmed equipment change');
                         pendingShield = true;
                     }
-                    if ('pray' in last && now.points && !now.active.includes(last.pray)) throw Error('Unconfirmed prayer');
-                    if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) throw Error('No movement');
+                    if (
+                        'special' in last &&
+                        (prior.view.weapon !== 1231 ||
+                            prior.view.armed ||
+                            (prior.view.energy ?? 0) < 25 ||
+                            !(now.armed || (now.energy ?? 100) < prior.view.energy!))
+                    )
+                        throw Error('Unconfirmed dagger special');
+                    if (
+                        'pray' in last &&
+                        now.points &&
+                        now.active.includes(last.pray) === prior.view.active.includes(last.pray)
+                    )
+                        throw Error('Unconfirmed prayer');
+                    if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) {
+                        // Seed 2350038. Fatal second hit, regeneration, then the death animation.
+                        const lethal = prior.view.hits.some(h => h.type === 'damage_taken' && h.damage >= previousHp);
+                        if (done || !lethal || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
+                        blockedWalk = tick + 2;
+                    }
                 }
                 if (done || action || prior?.view.z !== now.z)
                     events.push([
@@ -73,6 +95,7 @@ export function recorder() {
                         now.points,
                         now.active.reduce((m, p) => m | (1 << p), 0)
                     ]);
+                previousHp = prior?.view.hp ?? 99;
                 prior = { view: now, action };
             }
             if (previous.length !== view.food.length || previous.some((slot, i) => slot !== view.food[i]))

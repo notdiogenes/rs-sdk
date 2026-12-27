@@ -1,5 +1,8 @@
 // Worn items indexed by equipment slot and one inventory switch.
 export type Kit = { worn: Record<number, number>; spare: number };
+export function daggerKit(kit?: Kit) {
+    return kit?.spare === 1231 || kit?.worn[3] === 1231;
+}
 export type Pair = [Kit, Kit];
 
 export function saveName(side: number, kit: Kit) {

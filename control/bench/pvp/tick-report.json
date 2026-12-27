@@ -1,0 +1,756 @@
+{
+  "generation": 4,
+  "seeds": [
+    2350001,
+    2350064
+  ],
+  "opponents": [
+    "arena0",
+    "arena50",
+    "arena100",
+    "tick0",
+    "tick50",
+    "tick100",
+    "script"
+  ],
+  "results": {
+    "0": {
+      "arena": {
+        "fights": 2688,
+        "wins": 352,
+        "survived": 1474,
+        "foeCrossings": 1122
+      },
+      "tick": {
+        "fights": 2688,
+        "wins": 468,
+        "survived": 2014,
+        "foeCrossings": 1439
+      },
+      "winDelta95": [
+        0.024553571428571428,
+        0.062127976190476185
+      ],
+      "survivalDelta95": [
+        0.15811011904761904,
+        0.24404761904761904
+      ],
+      "kits": {
+        "monk": {
+          "arena": {
+            "fights": 896,
+            "wins": 101,
+            "survived": 455,
+            "foeCrossings": 354
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 140,
+            "survived": 725,
+            "foeCrossings": 504
+          },
+          "winDelta95": [
+            0.018973214285714284,
+            0.06584821428571429
+          ],
+          "survivalDelta95": [
+            0.24888392857142858,
+            0.3526785714285714
+          ]
+        },
+        "hide": {
+          "arena": {
+            "fights": 896,
+            "wins": 119,
+            "survived": 471,
+            "foeCrossings": 352
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 168,
+            "survived": 647,
+            "foeCrossings": 464
+          },
+          "winDelta95": [
+            0.027901785714285712,
+            0.08147321428571429
+          ],
+          "survivalDelta95": [
+            0.13504464285714285,
+            0.25669642857142855
+          ]
+        },
+        "mixed": {
+          "arena": {
+            "fights": 896,
+            "wins": 132,
+            "survived": 548,
+            "foeCrossings": 416
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 160,
+            "survived": 642,
+            "foeCrossings": 471
+          },
+          "winDelta95": [
+            0.006696428571428571,
+            0.055803571428571425
+          ],
+          "survivalDelta95": [
+            0.046875,
+            0.1640625
+          ]
+        }
+      },
+      "rivals": {
+        "arena0": {
+          "arena": {
+            "fights": 384,
+            "wins": 192,
+            "survived": 192,
+            "foeCrossings": 0
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 253,
+            "survived": 261,
+            "foeCrossings": 0
+          },
+          "winDelta95": [
+            0.1015625,
+            0.21614583333333331
+          ],
+          "survivalDelta95": [
+            0.125,
+            0.234375
+          ]
+        },
+        "arena50": {
+          "arena": {
+            "fights": 384,
+            "wins": 15,
+            "survived": 229,
+            "foeCrossings": 214
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 11,
+            "survived": 288,
+            "foeCrossings": 269
+          },
+          "winDelta95": [
+            -0.0390625,
+            0.018229166666666664
+          ],
+          "survivalDelta95": [
+            0.09114583333333333,
+            0.21614583333333331
+          ]
+        },
+        "arena100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 294,
+            "foeCrossings": 294
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 342,
+            "foeCrossings": 339
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.07291666666666667,
+            0.17708333333333334
+          ]
+        },
+        "tick0": {
+          "arena": {
+            "fights": 384,
+            "wins": 120,
+            "survived": 128,
+            "foeCrossings": 8
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 170,
+            "survived": 210,
+            "foeCrossings": 20
+          },
+          "winDelta95": [
+            0.06510416666666667,
+            0.19270833333333331
+          ],
+          "survivalDelta95": [
+            0.15364583333333334,
+            0.2734375
+          ]
+        },
+        "tick50": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 181,
+            "foeCrossings": 181
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 10,
+            "survived": 275,
+            "foeCrossings": 240
+          },
+          "winDelta95": [
+            0.010416666666666666,
+            0.049479166666666664
+          ],
+          "survivalDelta95": [
+            0.17447916666666666,
+            0.3125
+          ]
+        },
+        "tick100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 241,
+            "foeCrossings": 241
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 326,
+            "foeCrossings": 311
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.15625,
+            0.28385416666666663
+          ]
+        },
+        "script": {
+          "arena": {
+            "fights": 384,
+            "wins": 25,
+            "survived": 209,
+            "foeCrossings": 184
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 24,
+            "survived": 312,
+            "foeCrossings": 260
+          },
+          "winDelta95": [
+            -0.041666666666666664,
+            0.033854166666666664
+          ],
+          "survivalDelta95": [
+            0.1875,
+            0.34375
+          ]
+        }
+      }
+    },
+    "50": {
+      "arena": {
+        "fights": 2688,
+        "wins": 262,
+        "survived": 2651,
+        "foeCrossings": 886
+      },
+      "tick": {
+        "fights": 2688,
+        "wins": 324,
+        "survived": 2674,
+        "foeCrossings": 1285
+      },
+      "winDelta95": [
+        0.008184523809523808,
+        0.03794642857142857
+      ],
+      "survivalDelta95": [
+        0.002976190476190476,
+        0.01450892857142857
+      ],
+      "kits": {
+        "monk": {
+          "arena": {
+            "fights": 896,
+            "wins": 78,
+            "survived": 876,
+            "foeCrossings": 277
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 113,
+            "survived": 896,
+            "foeCrossings": 462
+          },
+          "winDelta95": [
+            0.013392857142857142,
+            0.06361607142857142
+          ],
+          "survivalDelta95": [
+            0.011160714285714284,
+            0.03459821428571428
+          ]
+        },
+        "hide": {
+          "arena": {
+            "fights": 896,
+            "wins": 86,
+            "survived": 889,
+            "foeCrossings": 285
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 119,
+            "survived": 889,
+            "foeCrossings": 414
+          },
+          "winDelta95": [
+            0.013392857142857142,
+            0.05915178571428571
+          ],
+          "survivalDelta95": [
+            -0.008928571428571428,
+            0.008928571428571428
+          ]
+        },
+        "mixed": {
+          "arena": {
+            "fights": 896,
+            "wins": 98,
+            "survived": 886,
+            "foeCrossings": 324
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 92,
+            "survived": 889,
+            "foeCrossings": 409
+          },
+          "winDelta95": [
+            -0.02901785714285714,
+            0.01450892857142857
+          ],
+          "survivalDelta95": [
+            -0.005580357142857142,
+            0.012276785714285714
+          ]
+        }
+      },
+      "rivals": {
+        "arena0": {
+          "arena": {
+            "fights": 384,
+            "wins": 155,
+            "survived": 369,
+            "foeCrossings": 0
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 203,
+            "survived": 384,
+            "foeCrossings": 0
+          },
+          "winDelta95": [
+            0.06510416666666666,
+            0.18229166666666666
+          ],
+          "survivalDelta95": [
+            0.020833333333333332,
+            0.05989583333333333
+          ]
+        },
+        "arena50": {
+          "arena": {
+            "fights": 384,
+            "wins": 7,
+            "survived": 377,
+            "foeCrossings": 185
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 4,
+            "survived": 384,
+            "foeCrossings": 243
+          },
+          "winDelta95": [
+            -0.026041666666666664,
+            0.010416666666666666
+          ],
+          "survivalDelta95": [
+            0.0078125,
+            0.03125
+          ]
+        },
+        "arena100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 223
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 309
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tick0": {
+          "arena": {
+            "fights": 384,
+            "wins": 96,
+            "survived": 373,
+            "foeCrossings": 8
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 109,
+            "survived": 374,
+            "foeCrossings": 25
+          },
+          "winDelta95": [
+            -0.03645833333333333,
+            0.1015625
+          ],
+          "survivalDelta95": [
+            -0.026041666666666664,
+            0.031249999999999997
+          ]
+        },
+        "tick50": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 380,
+            "foeCrossings": 139
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 3,
+            "survived": 381,
+            "foeCrossings": 193
+          },
+          "winDelta95": [
+            0.0,
+            0.018229166666666664
+          ],
+          "survivalDelta95": [
+            -0.010416666666666666,
+            0.018229166666666664
+          ]
+        },
+        "tick100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 188
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 383,
+            "foeCrossings": 276
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            -0.0078125,
+            0.0
+          ]
+        },
+        "script": {
+          "arena": {
+            "fights": 384,
+            "wins": 4,
+            "survived": 384,
+            "foeCrossings": 143
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 5,
+            "survived": 384,
+            "foeCrossings": 239
+          },
+          "winDelta95": [
+            -0.010416666666666666,
+            0.015625
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "100": {
+      "arena": {
+        "fights": 2688,
+        "wins": 132,
+        "survived": 2688,
+        "foeCrossings": 713
+      },
+      "tick": {
+        "fights": 2688,
+        "wins": 203,
+        "survived": 2688,
+        "foeCrossings": 920
+      },
+      "winDelta95": [
+        0.01450892857142857,
+        0.03869047619047619
+      ],
+      "survivalDelta95": [
+        0.0,
+        0.0
+      ],
+      "kits": {
+        "monk": {
+          "arena": {
+            "fights": 896,
+            "wins": 27,
+            "survived": 896,
+            "foeCrossings": 192
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 72,
+            "survived": 896,
+            "foeCrossings": 358
+          },
+          "winDelta95": [
+            0.03571428571428571,
+            0.06584821428571429
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "hide": {
+          "arena": {
+            "fights": 896,
+            "wins": 58,
+            "survived": 896,
+            "foeCrossings": 246
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 70,
+            "survived": 896,
+            "foeCrossings": 292
+          },
+          "winDelta95": [
+            -0.008928571428571428,
+            0.03459821428571428
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mixed": {
+          "arena": {
+            "fights": 896,
+            "wins": 47,
+            "survived": 896,
+            "foeCrossings": 275
+          },
+          "tick": {
+            "fights": 896,
+            "wins": 61,
+            "survived": 896,
+            "foeCrossings": 270
+          },
+          "winDelta95": [
+            -0.002232142857142857,
+            0.03459821428571428
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rivals": {
+        "arena0": {
+          "arena": {
+            "fights": 384,
+            "wins": 90,
+            "survived": 384,
+            "foeCrossings": 0
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 143,
+            "survived": 384,
+            "foeCrossings": 0
+          },
+          "winDelta95": [
+            0.07291666666666666,
+            0.203125
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "arena50": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 161
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 199
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "arena100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 192
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 237
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tick0": {
+          "arena": {
+            "fights": 384,
+            "wins": 42,
+            "survived": 384,
+            "foeCrossings": 6
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 58,
+            "survived": 384,
+            "foeCrossings": 15
+          },
+          "winDelta95": [
+            0.0026041666666666665,
+            0.08333333333333333
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tick50": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 76
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 1,
+            "survived": 384,
+            "foeCrossings": 108
+          },
+          "winDelta95": [
+            0.0,
+            0.0078125
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tick100": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 147
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 194
+          },
+          "winDelta95": [
+            0.0,
+            0.0
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        },
+        "script": {
+          "arena": {
+            "fights": 384,
+            "wins": 0,
+            "survived": 384,
+            "foeCrossings": 131
+          },
+          "tick": {
+            "fights": 384,
+            "wins": 1,
+            "survived": 384,
+            "foeCrossings": 167
+          },
+          "winDelta95": [
+            0.0,
+            0.0078125
+          ],
+          "survivalDelta95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

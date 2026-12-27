@@ -1,4 +1,4 @@
-import { saveName, type Kit, type Pair } from './gear.js';
+import { daggerKit, saveName, type Kit, type Pair } from './gear.js';
 // Local-only, melee benchmark. No listening socket, login or policy access to a World.
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
 import type Player from '#/engine/entity/Player.js';
@@ -63,6 +63,9 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                 ? {
                       ...(kit
                           ? {
+                                ...(daggerKit(kit)
+                                    ? { energy: Math.floor(Number(self.getVar(300)) / 10), armed: self.getVar(301) === 1 }
+                                    : {}),
                                 worn: Array.from({ length: 14 }, (_, i) => self.invGetSlot(94, i)?.id ?? -1),
                                 shield: kit.worn[5] ?? 0,
                                 shieldSlot: inv.items.findIndex(item => item?.id === kit.worn[5] && !!item)
@@ -250,8 +253,8 @@ export async function trainBench(spec: {
                     const [x, z] = a.walk;
                     c.buffer(Buffer.from([ClientGameProt.MOVE_GAMECLICK.id, 5, 1, x >> 8, x & 255, z >> 8, z & 255]));
                 }
-                if (a && 'pray' in a) {
-                    const button = 5609 + a.pray;
+                if (a && ('pray' in a || 'special' in a)) {
+                    const button = 'special' in a ? 7562 : 5609 + a.pray;
                     c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, button >> 8, button & 255]));
                 }
                 if (a && 'equip' in a)

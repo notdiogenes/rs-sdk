@@ -179,3 +179,47 @@ test('a blocked 1 HP shield restore requires death on the next frame', () => {
     record.check(189, v, restore, false);
     expect(() => record.check(190, v, null, true)).toThrow('Unconfirmed equipment change');
 });
+
+test('tick policy reads visible HP, confirms the bar and waits for the second hit', () => {
+    const play = tactics(
+        {
+            eat: 32,
+            finish: 0,
+            prayers: [],
+            advance: false,
+            flee: 0,
+            tickRows: [
+                [0, 32, 43, 0],
+                [0, 32, 43, 0],
+                [2, 28, 20, 1],
+                [2, 25, 15, 1],
+                [1, 20, 6, 1]
+            ]
+        },
+        0
+    );
+    const v: MobileView = {
+        ...low,
+        hp: 80,
+        x: 3091,
+        z: 3525,
+        weapon: 4151,
+        spare: 1231,
+        slot: 2,
+        points: 60,
+        active: [14, 10, 11],
+        energy: 100,
+        armed: false
+    };
+    expect(play(0, v)).toEqual({ attack: 2 });
+    expect(play(1, v)).toEqual({ pray: 10 });
+    const hurt = { ...v, foe: { ...v.foe, hp: 52 } };
+    expect(play(2, hurt)).toEqual({ equip: 1231, slot: 2 });
+    const dagger = { ...hurt, weapon: 1231, spare: 4151 };
+    expect(play(3, dagger)).toEqual({ special: true });
+    expect(play(4, { ...dagger, armed: true })).toEqual({ attack: 2 });
+    expect(play(5, { ...dagger, energy: 75 })).toBeNull();
+    expect(play(6, { ...dagger, energy: 75 })).toEqual({ special: true });
+    expect(play(7, { ...dagger, energy: 75, foe: v.foe })).toEqual({ equip: 4151, slot: 2 });
+    expect(play(8, { ...v, hp: 25, food: [] })).toEqual({ walk: [3091, 3519] });
+});

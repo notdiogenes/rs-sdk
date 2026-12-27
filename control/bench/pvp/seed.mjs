@@ -1,4 +1,4 @@
-import { saveName } from '../../../server/engine/tools/lockstep/gear.ts';
+import { saveName, daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
 import { writeFileSync } from 'node:fs';
 import { createSaveData } from '../../../sdk/test/utils/save-generator.ts';
 const spec = await Bun.file(process.env.RS_PVP_SPEC).json();
@@ -17,9 +17,15 @@ for (const { gear } of variants)
         seen.add(path);
         const data = createSaveData({
             position: spec.mobile ? { x: 3090 + i * 3, z: 3525 } : { x: 3100 + i, z: 3540 },
-            skills: { Attack: 99, Strength: 99, Defence: 99, Hitpoints: 99, ...(spec.mobile ? { Prayer: 70 } : {}) },
+            skills: {
+                Attack: 99,
+                Strength: 99,
+                Defence: 99,
+                Hitpoints: 99,
+                ...(spec.mobile ? { Prayer: 70, ...(daggerKit(kit) ? { Ranged: 99 } : {}) } : {})
+            },
             // Disposable members fixture, including Legends and Underground Pass gear.
-            varps: kit ? { 139: 75, 161: 10 } : {},
+            varps: kit ? { 139: 75, 161: 10, ...(daggerKit(kit) ? { 147: 6, 300: 1000 } : {}) } : {},
             inventory: [
                 ...Array.from({ length: spec.food }, () => ({ id: 385, count: 1 })),
                 ...(spec.mobile ? [{ id: kit?.spare ?? 1319, count: 1 }] : [])
