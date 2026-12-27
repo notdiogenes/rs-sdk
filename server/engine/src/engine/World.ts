@@ -117,14 +117,15 @@ type LogoutRequest = {
 };
 
 class World {
-    // Installed only by tools/lockstep in a disposable world. Production has no
+    // Installed only by tools/lockstep in a disposable world. Manual play
+    // uses the native scheduler. Production has no
     // simulator imports, environment switch or additional network endpoints.
     benchClock?: {
         arena?: { x: number; z: number; south?: boolean };
         beforePlayers?(): void;
         directFrame?(): boolean;
         begin(): void;
-        schedule(next: () => void): void;
+        schedule?(next: () => void): void;
         holdInput(player: NetworkPlayer): boolean;
         refuseLogin(): boolean;
     };
@@ -595,7 +596,7 @@ class World {
 
             // ----
 
-            if (this.benchClock) {
+            if (this.benchClock?.schedule) {
                 this.benchClock.schedule(() => {
                     this.nextTick = Date.now();
                     this.cycle();

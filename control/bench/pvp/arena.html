@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Wilderness • Melee arena</title>
+        <link id="favicon" rel="icon" href="/favicon-disconnected.ico" />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: #101519;
+                color: #f4eee3;
+                font:
+                    15px system-ui,
+                    sans-serif;
+            }
+            main {
+                max-width: 1120px;
+                margin: 5vh auto;
+                padding: 20px;
+            }
+            header,
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            header {
+                margin-bottom: 24px;
+            }
+            h1 {
+                font:
+                    normal 36px Georgia,
+                    serif;
+                margin: 4px 0;
+            }
+            small,
+            label {
+                color: #c7b79f;
+                font-size: 12px;
+                letter-spacing: 1.6px;
+                text-transform: uppercase;
+                font-weight: 650;
+            }
+            section {
+                display: grid;
+                grid-template-columns: minmax(0, 765px) minmax(240px, 1fr);
+                gap: 22px;
+            }
+            #game {
+                position: relative;
+                background: black;
+                align-self: start;
+                border-radius: 4px;
+                overflow: hidden;
+                outline: 1px solid #51473c;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                aspect-ratio: 765/503;
+                image-rendering: pixelated;
+                outline: none;
+            }
+            aside {
+                background: #1a2227;
+                padding: 22px;
+                border: 1px solid #303a40;
+                border-radius: 8px;
+            }
+            button,
+            select {
+                cursor: pointer;
+                font: inherit;
+                color: inherit;
+                padding: 12px;
+                width: 100%;
+                border: 1px solid #485157;
+                border-radius: 5px;
+                background: #242e34;
+            }
+            select {
+                margin: 7px 0 16px;
+            }
+            button {
+                font-weight: 650;
+            }
+            #fight {
+                color: #231e16;
+                background: #e9b96e;
+                border: 0;
+                margin: 0 0 14px;
+            }
+            button:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+            p {
+                color: #b8c3c8;
+                line-height: 1.5;
+                font-size: 14px;
+            }
+            #phase {
+                color: #87d8b7;
+                font-weight: bold;
+            }
+            #current {
+                margin: 10px 0 22px;
+                color: #e9b96e;
+            }
+            #clock {
+                font-variant-numeric: tabular-nums;
+            }
+            hr {
+                margin: 22px 0;
+                border: 0;
+                border-top: 1px solid #38434a;
+            }
+            #veil {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #080c10a8;
+                color: #fff;
+                font:
+                    24px Georgia,
+                    serif;
+            }
+            #veil[hidden] {
+                display: none;
+            }
+            @media (max-width: 880px) {
+                section {
+                    grid-template-columns: 1fr;
+                }
+                main {
+                    margin: 0 auto;
+                }
+                h1 {
+                    font-size: 26px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <small>Wilderness &nbsp; / &nbsp; Private match</small>
+                    <h1>Melee arena</h1>
+                </div>
+                <div id="phase" role="status">Connecting…</div>
+            </header>
+            <section>
+                <div>
+                    <div id="game">
+                        <canvas width="765" height="503" id="canvas" tabindex="0"></canvas>
+                        <div id="veil">Loading world…</div>
+                    </div>
+                    <div class="row">
+                        <p id="fighters">Joining the arena…</p>
+                        <span id="clock">0 ticks</span>
+                    </div>
+                    <p>
+                        Right-click the other player and choose Attack. Use your inventory and prayers as usual. Run south
+                        out of the Wilderness to escape. A knockout ends the round.
+                    </p>
+                </div>
+                <aside>
+                    <small>Current opponent</small>
+                    <div id="current">Frozen policy</div>
+                    <button id="fight" disabled>Fight</button>
+                    <hr />
+                    <label for="group">Next loadout</label>
+                    <select id="group">
+                        <option value="low">Steel</option>
+                        <option value="bis">BIS</option>
+                        <option value="random">Random gear</option>
+                    </select>
+                    <label for="safety">Bot safety</label>
+                    <select id="safety">
+                        <option value="0">0 · Aggressive</option>
+                        <option value="50">50 · Balanced</option>
+                        <option value="100">100 · Conservative</option>
+                    </select>
+                    <button id="reset" disabled>New round</button>
+                    <p>Start fresh with 99 HP, 70 Prayer and two sharks. Starting a new round ends this one.</p>
+                </aside>
+            </section>
+        </main>
+        <script type="module">
+            import { Client } from '/client/client.js';
+            const byId = id => document.getElementById(id);
+            const fight = byId('fight'),
+                reset = byId('reset'),
+                group = byId('group'),
+                safety = byId('safety'),
+                veil = byId('veil');
+            let round,
+                changing = false;
+            const labels = { low: 'Steel', bis: 'BIS', random: 'Random gear' };
+            async function action(path) {
+                const params = new URLSearchParams({ round, group: group.value, safety: safety.value });
+                const res = await fetch('/' + path + '?' + params, { method: 'POST' });
+                if (!res.ok) throw Error('Unable to start round');
+            }
+            fight.onclick = async () => {
+                fight.disabled = true;
+                await action('fight');
+                byId('canvas').focus();
+            };
+            reset.onclick = async () => {
+                changing = true;
+                fight.disabled = reset.disabled = true;
+                veil.hidden = false;
+                veil.textContent = 'Preparing new round…';
+                try {
+                    await action('reset');
+                } catch {
+                    changing = false;
+                }
+            };
+            async function poll() {
+                try {
+                    const state = await (await fetch('/state', { cache: 'no-store' })).json();
+                    if (round && round !== state.round) {
+                        location.reload();
+                        return;
+                    }
+                    if (!round) {
+                        round = state.round;
+                        group.value = state.group;
+                        safety.value = String(state.safety);
+                        byId('current').textContent =
+                            labels[state.group] +
+                            ' · Safety ' +
+                            state.safety +
+                            (state.selection === 'guard' ? ' · Fallback' : '');
+                        byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
+                        if (state.phase === 'loading') {
+                            const client = new Client(state.node, 0, true);
+                            client.autoLogin(state.name, crypto.randomUUID().slice(0, 16));
+                        }
+                    }
+                    if (!changing) {
+                        const done = state.phase === 'done';
+                        byId('phase').textContent = done
+                            ? state.outcome
+                            : { loading: 'Connecting…', ready: 'Ready', fighting: 'In combat' }[state.phase];
+                        byId('clock').textContent = state.ticks + ' ticks';
+                        veil.hidden = state.phase === 'fighting';
+                        veil.textContent = done
+                            ? state.outcome
+                            : state.phase === 'ready'
+                              ? 'Ready when you are'
+                              : 'Loading world…';
+                        fight.disabled = state.phase !== 'ready';
+                        reset.disabled = false;
+                        reset.textContent = done ? 'Rematch' : 'New round';
+                    }
+                } catch (err) {
+                    byId('phase').textContent = changing ? 'Resetting…' : 'Reconnecting…';
+                    fight.disabled = true;
+                }
+                setTimeout(poll, 300);
+            }
+            poll();
+        </script>
+    </body>
+</html>

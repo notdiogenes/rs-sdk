@@ -72,21 +72,11 @@ Lite checks. These are observed rates, not guaranteed minimums.
 
 ## Manual arena milestone
 
-The next proposed integration is a private, real-time melee match on a VPS.
-The current [benchmark](fight.mjs) drives two Lite clients behind a tick
-barrier on loopback. Keep that path for reproducible tests.
-
-1. Start a [normal 400 ms world](../../../docs/agents/quest-development.md#bring-up-a-playable-local-account)
-   with two disposable accounts. Leave one seat to the browser.
-2. Run the chosen frozen policy on only the bot's Lite session. Use the
-   configured human opponent's visible state and normal SDK actions. Check
-   real tick pacing and reselect the opponent after a reconnect.
-3. Smoke-test a KO, an exit, a disconnect and a clean rematch locally. Reset
-   HP, prayer, equipment, food and policy memory between rounds. Package
-   the pinned server, browser client and bot launch commands for the VPS.
-
-This milestone can use melee before tribrid work. It has no verified date.
-No hosted playtest or production promotion is included here.
+The [private browser arena](ARENA.md) now runs one standard browser
+character against one frozen Lite policy on the native 400 ms clock.
+Use the arena guide for setup, rematches and VPS forwarding. The
+[paired benchmark](fight.mjs) retains its two-client tick barrier for
+reproducible testing. No hosted result or production promotion is implied.
 
 ## Equipment
 

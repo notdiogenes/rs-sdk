@@ -1,5 +1,6 @@
-import { fighter, SHARK, HUMAN_DEATH } from '../../../server/engine/tools/lockstep/duel.ts';
-import { PRAYERS, SCIMITAR, TWO_HAND, tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
+import { policyView, dispatch } from './lite-policy.mjs';
+import { fighter } from '../../../server/engine/tools/lockstep/duel.ts';
+import { tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
 import { startSession } from '../../../server/webclient/src/lite/session.ts';
 import { LiteClient } from '../../../server/webclient/src/lite/LiteClient.ts';
 import { ClientProt } from '../../../server/webclient/src/io/ClientProt.ts';
@@ -48,10 +49,6 @@ function observation(client, i) {
         gameMessages
     };
 }
-function spareWeapon(inventory, kit) {
-    const item = inventory.find(it => it.id === (kit?.worn[3] ?? SCIMITAR) || it.id === (kit?.spare ?? TWO_HAND));
-    return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
-}
 proto.pumpPackets = async function () {
     await pumpPackets.call(this);
     if (!pending.has(this)) return;
@@ -83,54 +80,12 @@ proto.pumpPackets = async function () {
         start = performance.now();
     }
     const hp = obs.map(o => o.player.hp);
-    const views = obs.map(({ player, foe, equipment, inventory, combatEvents, prayers }, i) => ({
-        ...(spec.mobile
-            ? {
-                  x: player.worldX,
-                  z: player.worldZ,
-                  ...spareWeapon(inventory, spec.gear?.[i]),
-                  ...(spec.gear
-                      ? {
-                            worn: Array.from({ length: 14 }, (_, slot) => equipment.find(it => it.slot === slot)?.id ?? -1),
-                            shield: spec.gear[i].worn[5] ?? 0,
-                            shieldSlot: inventory.find(it => it.id === spec.gear[i].worn[5])?.slot ?? -1
-                        }
-                      : {}),
-                  points: prayers.prayerPoints,
-                  active: PRAYERS.filter(n => prayers.activePrayers[n])
-              }
-            : {}),
-        dead: player.isDead || player.animId === HUMAN_DEATH,
-        hp: player.hp,
-        maxHp: player.maxHp,
-        weapon: equipment.find(e => e.slot === 3)?.id ?? null,
-        food: inventory.filter(item => item.id === SHARK).map(item => item.slot),
-        foe: { index: foe.index, distance: foe.distance, weapon: foe.weaponId, hp: foe.hp, maxHp: foe.maxHp },
-        hits: combatEvents.filter(e => e.tick === current).map(({ type, damage }) => ({ type, damage }))
-    }));
+    const views = obs.map((o, i) => policyView(o, current, spec.mobile, spec.gear?.[i]));
     if (!current && views.some(v => v.food.length !== spec.food)) throw Error('Wrong starting food');
     const outcome = result(views);
     const done = outcome !== null;
     const decisions = views.map((v, i) => (done ? null : decide[i](current, v)));
-    const actions = fighters.map((client, i) => {
-        const a = decisions[i];
-        if (!a) return null;
-        if ('walk' in a) return { walk: a.walk, result: { success: client.walkTo(...a.walk, true).moved } };
-        if ('pray' in a) return { pray: a.pray, result: { success: client.clickComponent(5609 + a.pray) } };
-        if ('equip' in a) {
-            const item = obs[i].inventory.find(it => it.slot === a.slot);
-            if (
-                item?.id !== a.equip ||
-                !item.optionsWithIndex.some(op => op.opIndex === 2 && ['Wield', 'Wear'].includes(op.text))
-            )
-                throw Error('Missing gear action');
-            return { ...a, result: { success: client.useInventoryItem(a.slot, 2) } };
-        }
-        if ('attack' in a) return { target: a.attack, option: 2, result: client.interactPlayer(a.attack, 2, false) };
-        const item = obs[i].inventory.find(item => item.slot === a.eat);
-        if (!item?.optionsWithIndex.some(op => op.text === 'Eat' && op.opIndex === 1)) throw Error('Missing Eat');
-        return { slot: a.eat, option: 1, result: { success: client.useInventoryItem(a.eat, 1) } };
-    });
+    const actions = fighters.map((client, i) => dispatch(client, obs[i], decisions[i]));
     frames.push({ tick: current, obs, actions, views, decisions });
     if (actions.some(a => a && !a.result.success)) throw Error('Action rejected');
     if (current % 50 === 0) console.log(current, hp, obs[0].gameMessages.slice(-2));
