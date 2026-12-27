@@ -63,3 +63,7 @@ The [unfiltered campaign](../evidence/completed/93650067511970/summary.json) use
 ## North door
 
 The [seed 228 control](../navigation/evidence/228-clean/summary.json) completed the closed north door, stile, map and scout route in 39126 ms including setup and reload. [Native observations](../navigation/evidence/228-clean/001-clean.json) recorded the accepted door interaction at tick 11, landing 14, an extra recross into the hut at 20 and re-exit 23, stile 33 and scout 80. The SDK observed the handoff at tick 89 and reload at tick 6. The [accepted miss](N02.md) independently reproduced the extra movement. Both targeted diagnostics earned zero fresh campaign passes.
+
+## Corrected north door
+
+The [corrected control](../navigation/evidence/228-final-clean/001-clean.json) recorded the native door at 10, north landing at 13, stile at 22 and scouting at 69. SDK interactions were limited to one door at tick 9 and one stile at 17. The handoff at 78 and reload at 4 showed the same position, inventory and zero points. The [targeted campaign](../navigation/evidence/228-final-clean/summary.json) used seed 228 with zero fresh campaign passes. See [N02](N02.md#diagnosis-and-replays) for the missed-action replay.

@@ -1,4 +1,5 @@
 """Death Plateau handoff fixtures. Completed replay uses a fresh, settled login."""
+from importlib import import_module
 from pathlib import Path
 import sys
 
@@ -12,14 +13,36 @@ import supply.adapter as supplies
 import training.adapter as training
 import capacity.adapter as supply_capacity
 import capacity.report.adapter as report_capacity
+import navigation.adapter as navigation
 from suite import require
+
+life_path = import_module('life-path.adapter')
+bank_fault = import_module('bank-fault.adapter')
 
 SCRIPT = 'control/tasks/quests/death-plateau.ts'
 JOURNAL, CLAWS = 8438, 3097
 MAP, COMBINATION = 3104, 3102
 
 
+def path_variant(case):
+    name = case['id']
+    if name not in ('north-control', 'north-miss', 'bank-kit-death-twice'):
+        return None
+    require(case['steps'] == ['path'], 'Path diagnostics must stop at the scouting handoff')
+    if name == 'bank-kit-death-twice':
+        require(case['supplyTarget'] == dict(id=333, count=10, source='bank') and
+                set(case['scenarios']) == {'C01', 'I02'}, 'Wrong path loss or replacement target')
+        return life_path, case
+    return navigation, dict(case, id='clean') if name == 'north-control' else case
+
+
 def prepare_game(game, case):
+    if 'bankFault' in case['fixture']:
+        require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
+        return bank_fault.prepare_game(game, case)
+    if selected := path_variant(case):
+        provider, variant = selected
+        return provider.prepare_game(game, variant)
     if fault := case['fixture'].get('fault'):
         helper, env = dt_terminal.prepare_game(game, Path(__file__).with_name('faults.mjs'))
         return helper, dict(env, RS_BENCH_PLATEAU_FAULT=fault)
@@ -57,6 +80,12 @@ def supply_variant(case):
 
 
 def seed_config(case):
+    if 'bankFault' in case['fixture']:
+        require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
+        return bank_fault.seed_config(case)
+    if selected := path_variant(case):
+        provider, variant = selected
+        return provider.seed_config(variant)
     if selected := supply_variant(case):
         provider, variant = selected
         return provider.seed_config(variant)
@@ -87,6 +116,12 @@ def seed_config(case):
 
 
 def exercise(game, case, initial):
+    if 'bankFault' in case['fixture']:
+        require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
+        return bank_fault.exercise(game, case, initial)
+    if selected := path_variant(case):
+        provider, variant = selected
+        return provider.exercise(game, variant, initial)
     if selected := supply_variant(case):
         provider, variant = selected
         result = provider.exercise(game, variant, initial)
@@ -162,6 +197,12 @@ def exercise(game, case, initial):
 
 
 def verify_reload(game, case, live, reloaded):
+    if 'bankFault' in case['fixture']:
+        require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
+        return bank_fault.verify_reload(game, case, live, reloaded)
+    if selected := path_variant(case):
+        provider, variant = selected
+        return provider.verify_reload(game, variant, live, reloaded)
     if selected := supply_variant(case):
         provider, variant = selected
         return provider.verify_reload(game, variant, live, reloaded)

@@ -1,0 +1,168 @@
+{
+  "engine": [
+    {
+      "phase": "miss",
+      "mode": "north-miss",
+      "tick": 10,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "target": [
+        2820,
+        3557,
+        3746,
+        1
+      ],
+      "direct": false,
+      "accepted": true,
+      "suppressed": 1
+    },
+    {
+      "phase": "invalid",
+      "mode": "north-miss",
+      "tick": 26,
+      "tile": [
+        2823,
+        3555,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    }
+  ],
+  "sdk": [
+    {
+      "tick": 9,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 22,
+      "tile": [
+        2821,
+        3557,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2822,
+        "z": 3555,
+        "locId": 3745,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 28,
+      "tile": [
+        2823,
+        3555,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2821,
+        "z": 3555,
+        "running": true
+      },
+      "outcome": "failed"
+    },
+    {
+      "tick": 32,
+      "tile": [
+        2823,
+        3555,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2822,
+        "z": 3555,
+        "locId": 3745,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 35,
+      "tile": [
+        2822,
+        3555,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2821,
+        "z": 3555,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 37,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 42,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2817,
+        "z": 3561,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 45,
+      "tile": [
+        2817,
+        3561,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2817,
+        "z": 3562,
+        "locId": 3730,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    }
+  ]
+}

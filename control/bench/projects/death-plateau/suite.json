@@ -25,6 +25,7 @@
     "control/tasks/burthorpe-supplies.ts",
     "control/tasks/coin-supply.ts",
     "control/tasks/fishing-tackle.ts",
+    "control/tasks/gnome-stronghold.ts",
     "control/tasks/item-providers.ts",
     "control/tasks/loadout.ts",
     "control/tasks/quests/burthorpe-quest.ts",
@@ -38,6 +39,7 @@
     "control/tasks/shop-supply.ts",
     "control/tasks/supply-freshness.ts",
     "control/tasks/supply-requirements.ts",
+    "control/tasks/supply-sources.ts",
     "sdk/actions.ts",
     "sdk/execution-context.ts",
     "sdk/index.ts",
@@ -53,7 +55,10 @@
     "control/tasks/food-cooking.ts",
     "control/tasks/resolve-activity.ts",
     "control/tasks/skill-training.ts",
-    "sdk/fish-recipes.ts"
+    "sdk/fish-recipes.ts",
+    "control/bench/dt_loss.py",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_realtime_loss.mjs"
   ],
   "adapterFiles": [
     "engine.mjs",
@@ -69,7 +74,18 @@
     "supply/adapter.py",
     "supply/boundary.mjs",
     "training/adapter.py",
-    "training/boundary.mjs"
+    "training/boundary.mjs",
+    "equipment.py",
+    "harold/adapter.py",
+    "harold/boundary.mjs",
+    "navigation/adapter.py",
+    "navigation/engine.mjs",
+    "navigation/boundary.mjs",
+    "life-path/adapter.py",
+    "life-path/engine.mjs",
+    "life-path/boundary.mjs",
+    "bank-fault/adapter.py",
+    "bank-fault/engine.mjs"
   ],
   "checkpoints": [
     {
@@ -381,6 +397,155 @@
           "case": "feathers"
         }
       ]
+    },
+    {
+      "cohort": "equipment",
+      "item": "Asgarnian ale",
+      "itemId": 1905,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/burthorpe-supplies.ts",
+      "limits": "One unit short at equipment 40 with scouting complete and Harold holding 100 coins.",
+      "handoff": "Verify the drink debit and purse, then one IOU, five placements and the saved unlocked door.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-ale",
+          "requires": "Exactly one drink banked.",
+          "fault": "One absent from inventory."
+        },
+        {
+          "id": "tostig",
+          "behavior": "purchase",
+          "case": "buy-ale",
+          "requires": "One available drink at a quote no higher than 10 coins.",
+          "fault": "No target carried or in bank."
+        }
+      ]
+    },
+    {
+      "cohort": "equipment",
+      "item": "Premade Blurberry Special",
+      "itemId": 2028,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/burthorpe-supplies.ts",
+      "limits": "One unit short at equipment 50 with scouting complete and Harold holding 100 coins.",
+      "handoff": "Verify the drink debit and purse, then one IOU, five placements and the saved unlocked door.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-special",
+          "requires": "Exactly one drink banked.",
+          "fault": "One absent from inventory."
+        },
+        {
+          "id": "blurberry-bar",
+          "behavior": "purchase",
+          "case": "buy-special",
+          "requires": "One available drink at a quote no higher than 50 coins.",
+          "fault": "No target carried or in bank."
+        }
+      ]
+    },
+    {
+      "cohort": "equipment",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 1000,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/coin-supply.ts",
+      "limits": "One unit short at equipment 50 with scouting complete and Harold holding 100 coins.",
+      "handoff": "Verify the drink debit and purse, then one IOU, five placements and the saved unlocked door.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "withdraw",
+          "case": "bank-coins",
+          "requires": "One coin banked and drink in backpack.",
+          "fault": "One coin below threshold."
+        },
+        {
+          "id": "citizens",
+          "behavior": "pickpocket",
+          "case": "earn-coins",
+          "requires": "Thieving 1 with both health and inventory space.",
+          "fault": "One coin below threshold and empty bank."
+        }
+      ]
+    },
+    {
+      "cohort": "equipment",
+      "item": "IOU",
+      "itemId": 3103,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#findCombination",
+      "limits": "Equipment 55, map retained, previous stake settled. Read the IOU only before stage 60.",
+      "handoff": "Verify one replacement before puzzle placement, preserve the previous rolls and save the unlocked door.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "bank-iou",
+          "requires": "One stored copy",
+          "fault": "Remove the carried IOU"
+        },
+        {
+          "id": "harold",
+          "behavior": "harold",
+          "case": "replace-iou",
+          "requires": "No stored copy and Harold available",
+          "fault": "Remove the carried IOU"
+        }
+      ]
+    },
+    {
+      "cohort": "equipment",
+      "item": "Combination",
+      "itemId": 3102,
+      "count": 1,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#recoverDocuments",
+      "limits": "Equipment 60, map retained, previous stake settled. Read the IOU only before stage 60.",
+      "handoff": "Verify one replacement before puzzle placement, preserve the previous rolls and save the unlocked door.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "bank",
+          "case": "bank-combination",
+          "requires": "One stored copy",
+          "fault": "Remove the carried Combination"
+        },
+        {
+          "id": "harold",
+          "behavior": "harold",
+          "case": "replace-combination",
+          "requires": "No stored copy and Harold available",
+          "fault": "Remove the carried Combination"
+        }
+      ]
+    },
+    {
+      "cohort": "path",
+      "item": "Trout",
+      "itemId": 333,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "Two ordinary kits banked; no quest-item duplicate seeds. Actual death before Tenzing issues boots.",
+      "handoff": "Verify all three Tenzing-ready inventory states, two fresh life recoveries, the exact boot trade and scouting; reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "banked-loadout",
+          "requires": "Two replacement kits of iron, bread, trout and coins in bank",
+          "fault": "Two native deaths before boots first issued",
+          "case": "bank-kit-death-twice"
+        }
+      ]
     }
   ],
   "cohorts": {
@@ -401,7 +566,7 @@
         "I01": "apply",
         "I02": "apply",
         "D01": null,
-        "A01": null,
+        "A01": "apply",
         "R01": null,
         "R02": null,
         "C01": null,
@@ -751,6 +916,42 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "withdraw-miss",
+          "fixture": {
+            "bankFault": "withdraw-miss"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "clock",
+            "handoff",
+            "withdrawal"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "withdraw-rejected",
+          "fixture": {
+            "bankFault": "withdraw-rejected"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "clock",
+            "handoff",
+            "withdrawal"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -765,16 +966,16 @@
         "H02": {
           "inapplicable": "No earlier task or concurrent result producer on this isolated client."
         },
-        "N01": null,
-        "N02": null,
+        "N01": "apply",
+        "N02": "apply",
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
+        "C01": "apply",
         "Q01": null,
         "S01": {
           "inapplicable": "One quest, with no production target or repeatable batch."
@@ -816,6 +1017,77 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "north-control",
+          "fixture": {
+            "mode": "clean"
+          },
+          "outcome": "pass",
+          "scenarios": [],
+          "checks": [
+            "clock",
+            "navigation",
+            "dispatches",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "north-miss",
+          "fixture": {
+            "mode": "north-miss"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "N01",
+            "N02"
+          ],
+          "checks": [
+            "clock",
+            "navigation",
+            "dispatches",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-kit-death-twice",
+          "fixture": {
+            "loss": {
+              "varp": 315,
+              "value": 1,
+              "item": 2351,
+              "deaths": 2,
+              "dialogue": true,
+              "near": {
+                "x": 2823,
+                "z": 3555,
+                "level": 0,
+                "radius": 6
+              }
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "clock",
+            "recovery",
+            "exchange",
+            "handoff",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -834,7 +1106,7 @@
         "N02": null,
         "T01": null,
         "I01": null,
-        "I02": null,
+        "I02": "apply",
         "D01": null,
         "A01": "apply",
         "R01": null,
@@ -913,6 +1185,339 @@
             "observed",
             "clock",
             "chain"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "first-harold",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 20,
+            "method": "clean"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "second-eohric",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 30,
+            "method": "clean"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "clean-ale",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 40,
+            "method": "clean"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "clean-special",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 50,
+            "method": "clean"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "clean-iou",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 55,
+            "method": "clean"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-ale",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 40,
+            "method": "drink-bank"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy-ale",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 40,
+            "method": "buy"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-tostig",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-special",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 50,
+            "method": "drink-bank"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "buy-special",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 50,
+            "method": "buy"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-blurberry-bar",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-coins",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 50,
+            "method": "coin-bank"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "earn-coins",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 50,
+            "method": "earn"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "delivery",
+            "source-citizens",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-iou",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 55,
+            "method": "bank"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "replace-iou",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 55,
+            "method": "harold"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "source-harold",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-combination",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 60,
+            "method": "bank"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "replace-combination",
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "entry": 60,
+            "method": "harold"
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "equipment",
+            "placements",
+            "source-harold",
+            "required-items"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1511,13 +2116,21 @@
         "supply/adapter.py",
         "supply/boundary.mjs",
         "training/adapter.py",
-        "training/boundary.mjs"
+        "training/boundary.mjs",
+        "bank-fault/adapter.py",
+        "bank-fault/engine.mjs"
       ],
       "path": [
         "engine.mjs",
         "stages.py",
         "boundary.mjs",
-        "chain.py"
+        "chain.py",
+        "navigation/adapter.py",
+        "navigation/engine.mjs",
+        "navigation/boundary.mjs",
+        "life-path/adapter.py",
+        "life-path/engine.mjs",
+        "life-path/boundary.mjs"
       ],
       "equipment": [
         "engine.mjs",
@@ -1525,7 +2138,10 @@
         "boundary.mjs",
         "chain.py",
         "faults.mjs",
-        "recovery.py"
+        "recovery.py",
+        "equipment.py",
+        "harold/adapter.py",
+        "harold/boundary.mjs"
       ],
       "report": [
         "engine.mjs",

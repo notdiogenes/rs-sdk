@@ -5,6 +5,7 @@ import dt_campaign as dt
 import dt_terminal
 import recovery
 import chain
+import equipment
 from suite import require
 
 HERE = Path(__file__).resolve().parent
@@ -35,6 +36,8 @@ def seed(case):
         # scouting; neither the route nor the room is pre-credited.
         return dt.fixture(2859, 3608, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 7, 316: chain.AFTER_WAGER})
     if start == 'equipment':
+        if 'entry' in load:
+            return equipment.seed(case)
         return dt.fixture(2893, 3562, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 8, 316: chain.AFTER_WAGER})
     raise ValueError('Unknown stage ' + start)
 
@@ -46,7 +49,13 @@ def exercise(game, case, initial, script):
     dt.check_entry(game, config, initial, JOURNAL, 'in-progress' if opened else 'not-started', 0)
     steps = case['steps']
     final = steps[-1]
-    task = game.start_script(script, env={'RS_DT_STOP': final}, preload=[HERE / 'boundary.mjs'])
+    env = {'RS_DT_STOP': final}
+    preload = HERE / 'boundary.mjs'
+    entry = case['fixture'].get('entry')
+    if entry in equipment.DRINKS:
+        env.update(RS_BENCH_HAROLD=equipment.DRINKS[entry], RS_BENCH_HAROLD_CONTINUE='1')
+        preload = HERE / 'harold/boundary.mjs'
+    task = game.start_script(script, env=env, preload=[preload])
     code = task.wait()
     require(code == (0 if final == 'report' else 86), f'Unexpected controller exit {code}')
     live = game.state()
@@ -93,6 +102,10 @@ def exercise(game, case, initial, script):
             require(bag[MAP] == bag[COMBINATION] == 1 and any('door' in e['checkpoints'] for e in rows
                     if e['name'] == 'quest-journal-read'), 'Door, map or combination not confirmed')
             checks['placements'] = placed
+            if entry:
+                observed, triggered = equipment.verify(case, rows, initial, bag)
+                checks.update(observed)
+                faults.update(triggered)
         if early:
             checks.setdefault('chain', {})[step] = chain.verify(step, rows, bag)
         handoffs.append(dict(step=step, tick=mark['tick'], evidence=mark))
@@ -120,4 +133,6 @@ def reload(game, case, live, saved):
                  inventory=dt.counts(saved['inventory']))
     if case['fixture'].get('early'):
         proof['varps'] = chain.verify_saves(game.directory, case)
+    if 'entry' in case['fixture']:
+        proof['varps'] = equipment.verify_saves(game.directory, case)
     return {'saved-checkpoint': proof}

@@ -25,3 +25,5 @@ done
 ```
 
 The two targeted lockstep runs completed through reload. Both the [clean route](../test-reports/clean.md#north-door) and the [missed interaction](../test-reports/N02.md) crossed back into the hut once before the stile. [N01 side and plane checks](../test-reports/N01.md)
+
+The [approach repair](../test-reports/N02.md#diagnosis-and-replays) eliminated the extra crossing on the same [clean](evidence/228-final-clean/001-clean.json) and [missed](evidence/228-final-north-miss/001-north-miss.json) fixtures. Both verified path 8 through reload. The observed difference concerns the north door. The east-door route is separate.

@@ -15,14 +15,14 @@ export const inTenzingHut = (ctx: QuestContext) => {
 };
 
 export async function crossAt(ctx: QuestContext, stand: Tile, tile: Tile, id: number | readonly number[], landed: () => boolean,
-    options: { choices?: RegExp[]; recovery?: () => Promise<void>; attempts?: number } = {}) {
+    options: { choices?: RegExp[]; recovery?: () => Promise<void>; attempts?: number; approached?: () => boolean } = {}) {
     const { sdk } = ctx;
     for (let attempt = 0; !landed() && attempt < (options.attempts ?? 4); attempt++) {
         await options.recovery?.();
         if (sdk.getDialog()?.isOpen) await continueDialog(ctx, options.choices);
         if (landed()) return;
         try {
-            await travel(ctx, stand, 0);
+            if (!options.approached?.()) await travel(ctx, stand, 0);
         } catch (error) {
             if (landed()) return;
             throw error;

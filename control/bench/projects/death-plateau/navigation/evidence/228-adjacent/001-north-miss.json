@@ -1,0 +1,1162 @@
+{
+  "case": {
+    "id": "north-miss",
+    "fixture": {
+      "mode": "north-miss"
+    },
+    "outcome": "pass",
+    "scenarios": [
+      "N01",
+      "N02"
+    ],
+    "checks": [
+      "clock",
+      "navigation",
+      "dispatches",
+      "handoff"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 212652075522765,
+    "steps": [
+      "path"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 180,
+        "tickMs": 400,
+        "simulation": true
+      },
+      "navigation": [
+        {
+          "phase": "miss",
+          "mode": "north-miss",
+          "tick": 10,
+          "tile": [
+            2821,
+            3555,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "direct": false,
+          "accepted": true,
+          "suppressed": 1
+        },
+        {
+          "phase": "retry",
+          "mode": "north-miss",
+          "tick": 30,
+          "tile": [
+            2821,
+            3557,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "direct": false,
+          "accepted": true
+        },
+        {
+          "phase": "landed",
+          "mode": "north-miss",
+          "tick": 32,
+          "tile": [
+            2820,
+            3558,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        },
+        {
+          "phase": "later-door",
+          "mode": "north-miss",
+          "tick": 39,
+          "tile": [
+            2820,
+            3558,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "accepted": true
+        },
+        {
+          "phase": "recross",
+          "mode": "north-miss",
+          "tick": 39,
+          "tile": [
+            2820,
+            3557,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        },
+        {
+          "phase": "later-door",
+          "mode": "north-miss",
+          "tick": 44,
+          "tile": [
+            2820,
+            3556,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "accepted": true
+        },
+        {
+          "phase": "re-exit",
+          "mode": "north-miss",
+          "tick": 45,
+          "tile": [
+            2820,
+            3558,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        },
+        {
+          "phase": "stile",
+          "mode": "north-miss",
+          "tick": 54,
+          "tile": [
+            2817,
+            3564,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        },
+        {
+          "phase": "scouted",
+          "mode": "north-miss",
+          "tick": 101,
+          "tile": [
+            2864,
+            3609,
+            0
+          ],
+          "stage": 10,
+          "path": 8,
+          "bits": 51200,
+          "map": 1
+        }
+      ],
+      "dispatches": [
+        {
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "tick": 9,
+          "revision": 11,
+          "outcome": "dispatched",
+          "tile": [
+            2821,
+            3555,
+            0
+          ]
+        },
+        {
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "tick": 29,
+          "revision": 32,
+          "outcome": "dispatched",
+          "tile": [
+            2821,
+            3557,
+            0
+          ]
+        },
+        {
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "tick": 38,
+          "revision": 43,
+          "outcome": "dispatched",
+          "tile": [
+            2820,
+            3558,
+            0
+          ]
+        },
+        {
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "tick": 43,
+          "revision": 50,
+          "outcome": "dispatched",
+          "tile": [
+            2820,
+            3556,
+            0
+          ]
+        },
+        {
+          "target": [
+            2817,
+            3562,
+            3730,
+            1
+          ],
+          "tick": 49,
+          "revision": 59,
+          "outcome": "dispatched",
+          "tile": [
+            2817,
+            3561,
+            0
+          ]
+        }
+      ],
+      "handoff": {
+        "kind": "check",
+        "name": "plateau-handoff",
+        "step": "path",
+        "tick": 116,
+        "player": [
+          2866,
+          3609,
+          0
+        ],
+        "hp": 99,
+        "lifeId": 1,
+        "points": 0,
+        "journal": "in-progress",
+        "inventory": [
+          {
+            "id": 3104,
+            "count": 1
+          },
+          {
+            "id": 995,
+            "count": 3450
+          },
+          {
+            "id": 1905,
+            "count": 1
+          },
+          {
+            "id": 2028,
+            "count": 1
+          }
+        ],
+        "modal": -1,
+        "dialog": false
+      }
+    },
+    "faults": {
+      "N01": {
+        "blocked": {
+          "phase": "miss",
+          "mode": "north-miss",
+          "tick": 10,
+          "tile": [
+            2821,
+            3555,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "direct": false,
+          "accepted": true,
+          "suppressed": 1
+        },
+        "landing": {
+          "phase": "landed",
+          "mode": "north-miss",
+          "tick": 32,
+          "tile": [
+            2820,
+            3558,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        }
+      },
+      "N02": [
+        {
+          "phase": "miss",
+          "mode": "north-miss",
+          "tick": 10,
+          "tile": [
+            2821,
+            3555,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "direct": false,
+          "accepted": true,
+          "suppressed": 1
+        },
+        {
+          "phase": "retry",
+          "mode": "north-miss",
+          "tick": 30,
+          "tile": [
+            2821,
+            3557,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1,
+          "target": [
+            2820,
+            3557,
+            3746,
+            1
+          ],
+          "direct": false,
+          "accepted": true
+        },
+        {
+          "phase": "landed",
+          "mode": "north-miss",
+          "tick": 32,
+          "tile": [
+            2820,
+            3558,
+            0
+          ],
+          "stage": 10,
+          "path": 7,
+          "bits": 51200,
+          "map": 1
+        }
+      ]
+    },
+    "handoffs": [
+      {
+        "step": "path",
+        "tick": 116,
+        "evidence": {
+          "kind": "check",
+          "name": "plateau-handoff",
+          "step": "path",
+          "tick": 116,
+          "player": [
+            2866,
+            3609,
+            0
+          ],
+          "hp": 99,
+          "lifeId": 1,
+          "points": 0,
+          "journal": "in-progress",
+          "inventory": [
+            {
+              "id": 3104,
+              "count": 1
+            },
+            {
+              "id": 995,
+              "count": 3450
+            },
+            {
+              "id": 1905,
+              "count": 1
+            },
+            {
+              "id": 2028,
+              "count": 1
+            }
+          ],
+          "modal": -1,
+          "dialog": false
+        }
+      }
+    ],
+    "plannedStops": {
+      "1": {
+        "step": "path",
+        "tick": 116,
+        "exit": 86
+      }
+    }
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "tile": [
+        2866,
+        3609,
+        0
+      ],
+      "inventory": {
+        "3104": 1,
+        "995": 3450,
+        "1905": 1,
+        "2028": 1
+      },
+      "bankEmpty": true,
+      "points": 0,
+      "progress": {
+        "314": 10,
+        "315": 8,
+        "316": 51200
+      }
+    }
+  },
+  "elapsedMs": 43326,
+  "exerciseMs": 23199,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "886d5df00ad8d6f187b9012f9f2dce1f3859711b3d21d374a8237487a0897e36",
+  "checkpointSaveSha256": "3d28fd06e0dd2e5829ff68fedf4630a2849a881223e5703f15e998fd20fafa64",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 212652075522765,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "barrier",
+        "tick": 101,
+        "acks": 100,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 119,
+        "acks": 118
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 2821,
+      "worldZ": 3555,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 3450,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1905,
+        "name": "Asgarnian ale",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 2028,
+        "name": "Blurberry special",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 117,
+    "player": {
+      "worldX": 2866,
+      "worldZ": 3609,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 3450,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1905,
+        "name": "Asgarnian ale",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 2028,
+        "name": "Blurberry special",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 5,
+    "player": {
+      "worldX": 2866,
+      "worldZ": 3609,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "in-progress",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 0,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 3104,
+        "name": "Secret way map",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 995,
+        "name": "Coins",
+        "count": 3450,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1905,
+        "name": "Asgarnian ale",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "id": 2028,
+        "name": "Blurberry special",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Drink",
+            "opIndex": 1
+          }
+        ]
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "ae15e3ef2d5b3ac40e276d26de06daf54dcce522c7dafcbb9e717dace4872015",
+  "auditLogSha256": "6c8fff24f4b91345a856cddd1d7961a3a9950706abafba47b022412be6838614",
+  "scriptExits": [
+    {
+      "exit": 86
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

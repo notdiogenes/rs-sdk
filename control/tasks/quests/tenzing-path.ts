@@ -21,7 +21,11 @@ export async function enterTenzingPath(ctx: QuestContext) {
     if (!onSecretPath(ctx)) {
         if (z() < 3558 || (position(ctx)?.worldX ?? 0) > 2821) await openTenzingHut(ctx);
         if (inTenzingHut(ctx)) {
-            await crossAt(ctx, [2820, 3557], [2820, 3557], [3746, 1532], () => z() >= 3558);
+            // The hut is already in range. Walking to a fixed tile can open
+            // the door and then walk back inside, including on a retry.
+            await crossAt(ctx, [2820, 3557], [2820, 3557], [3746, 1532], () => z() >= 3558, {
+                approached: () => inTenzingHut(ctx),
+            });
         }
         await crossAt(ctx, [2817, 3561], [2817, 3562], 3730, () => z() >= 3564);
     }

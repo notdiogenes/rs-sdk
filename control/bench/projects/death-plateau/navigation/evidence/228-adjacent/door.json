@@ -1,0 +1,276 @@
+{
+  "engine": [
+    {
+      "phase": "miss",
+      "mode": "north-miss",
+      "tick": 10,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "target": [
+        2820,
+        3557,
+        3746,
+        1
+      ],
+      "direct": false,
+      "accepted": true,
+      "suppressed": 1
+    },
+    {
+      "phase": "retry",
+      "mode": "north-miss",
+      "tick": 30,
+      "tile": [
+        2821,
+        3557,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "target": [
+        2820,
+        3557,
+        3746,
+        1
+      ],
+      "direct": false,
+      "accepted": true
+    },
+    {
+      "phase": "landed",
+      "mode": "north-miss",
+      "tick": 32,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "later-door",
+      "mode": "north-miss",
+      "tick": 39,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "accepted": true
+    },
+    {
+      "phase": "recross",
+      "mode": "north-miss",
+      "tick": 39,
+      "tile": [
+        2820,
+        3557,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "later-door",
+      "mode": "north-miss",
+      "tick": 44,
+      "tile": [
+        2820,
+        3556,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "accepted": true
+    },
+    {
+      "phase": "re-exit",
+      "mode": "north-miss",
+      "tick": 45,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "stile",
+      "mode": "north-miss",
+      "tick": 54,
+      "tile": [
+        2817,
+        3564,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "scouted",
+      "mode": "north-miss",
+      "tick": 101,
+      "tile": [
+        2864,
+        3609,
+        0
+      ],
+      "stage": 10,
+      "path": 8,
+      "bits": 51200,
+      "map": 1
+    }
+  ],
+  "sdk": [
+    {
+      "tick": 9,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 29,
+      "tile": [
+        2821,
+        3557,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 34,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2820,
+        "z": 3556,
+        "running": true
+      },
+      "outcome": "failed"
+    },
+    {
+      "tick": 38,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 41,
+      "tile": [
+        2820,
+        3557,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2820,
+        "z": 3556,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 43,
+      "tile": [
+        2820,
+        3556,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 46,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2817,
+        "z": 3561,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 49,
+      "tile": [
+        2817,
+        3561,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2817,
+        "z": 3562,
+        "locId": 3730,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "engine": [
+    {
+      "phase": "native",
+      "mode": "clean",
+      "tick": 11,
+      "tile": [
+        2821,
+        3556,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "target": [
+        2820,
+        3557,
+        3746,
+        1
+      ],
+      "direct": false,
+      "accepted": true
+    },
+    {
+      "phase": "landed",
+      "mode": "clean",
+      "tick": 14,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "later-door",
+      "mode": "clean",
+      "tick": 20,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "accepted": true
+    },
+    {
+      "phase": "recross",
+      "mode": "clean",
+      "tick": 20,
+      "tile": [
+        2820,
+        3557,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "later-door",
+      "mode": "clean",
+      "tick": 23,
+      "tile": [
+        2820,
+        3557,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1,
+      "accepted": true
+    },
+    {
+      "phase": "re-exit",
+      "mode": "clean",
+      "tick": 23,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "stile",
+      "mode": "clean",
+      "tick": 33,
+      "tile": [
+        2817,
+        3564,
+        0
+      ],
+      "stage": 10,
+      "path": 7,
+      "bits": 51200,
+      "map": 1
+    },
+    {
+      "phase": "scouted",
+      "mode": "clean",
+      "tick": 80,
+      "tile": [
+        2866,
+        3609,
+        0
+      ],
+      "stage": 10,
+      "path": 8,
+      "bits": 51200,
+      "map": 1
+    }
+  ],
+  "sdk": [
+    {
+      "tick": 9,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2821,
+        "z": 3556,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 9,
+      "tile": [
+        2821,
+        3555,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 16,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 19,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 22,
+      "tile": [
+        2820,
+        3557,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2820,
+        "z": 3557,
+        "locId": 3746,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 24,
+      "tile": [
+        2820,
+        3558,
+        0
+      ],
+      "action": "walkTo",
+      "target": {
+        "x": 2817,
+        "z": 3561,
+        "running": true
+      },
+      "outcome": "dispatched"
+    },
+    {
+      "tick": 27,
+      "tile": [
+        2817,
+        3561,
+        0
+      ],
+      "action": "interactLoc",
+      "target": {
+        "x": 2817,
+        "z": 3562,
+        "locId": 3730,
+        "optionIndex": 1
+      },
+      "outcome": "dispatched"
+    }
+  ]
+}

@@ -110,7 +110,7 @@ def source_proof(case, rows, before):
     return evidence
 
 
-def observe(case, rows, initial, live):
+def delivery(case, rows, initial):
     stage, = case['steps']
     _, drink, _, _, _ = STAGES[stage]
     before, = [e for e in rows if e['name'] == 'plateau-before-harold']
@@ -132,13 +132,21 @@ def observe(case, rows, initial, live):
                 and level == 1 and 2905 <= x <= 2907 and 3536 <= z <= 3542, 'Wrong player or Harold room')
     source = source_proof(case, rows[:rows.index(before)], before)
     pack = dt.counts(before['inventory'])
-    require(pack - Counter({drink: 1}) == dt.counts(after['inventory']) == dt.counts(live['inventory'])
-            and dt.tile(live) == after['tile'], 'Expected exactly one drink debit and no later action')
+    require(pack - Counter({drink: 1}) == dt.counts(after['inventory']), 'Expected exactly one drink debit')
     checks = dict(delivery=dict(before=before, after=after, stages=stages))
     faults = {}
     if target := case.get('supplyTarget'):
         faults['I02'] = checks['source-' + target['source']] = source
         checks['required-items'] = dict(id=target['id'], count=pack[target['id']])
+    return checks, faults
+
+
+def observe(case, rows, initial, live):
+    stage, = case['steps']
+    checks, faults = delivery(case, rows, initial)
+    after = checks['delivery']['after']
+    require(dt.counts(after['inventory']) == dt.counts(live['inventory'])
+            and dt.tile(live) == after['tile'], 'Unexpected action after drink delivery')
     return dict(outcome='pass', checks=checks, faults=faults,
                 handoffs=[dict(step=stage, tick=after['tick'], evidence=after)],
                 plannedStops={'1': dict(step=stage, tick=after['tick'], exit=86)})

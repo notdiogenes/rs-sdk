@@ -9,3 +9,5 @@ The [earliest stocked entry](../test-reports/clean.md#earliest-stocked-entries) 
 The standalone route omitted the stored wager purse. Use the [corrected pair](path--equipment.md#both-routes-from-acceptance) for the observed scout with that state, and retain the standalone run as a historical diagnostic.
 
 The [north-door control](../test-reports/clean.md#north-door) and [N01](../test-reports/N01.md) / [N02](../test-reports/N02.md) checks observed one extra recross in both scouting runs. See the [navigation diagnostic](../navigation/README.md) for the exact starting profile and engine observations.
+
+The [corrected control](../test-reports/clean.md#corrected-north-door) and [corrected miss](../test-reports/N02.md#diagnosis-and-replays) both reached the scout and reloaded without a recross. The test starts after obtaining the map and covers the north exit only.
