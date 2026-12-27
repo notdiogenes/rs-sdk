@@ -1,0 +1,849 @@
+{
+  "auditLogSha256": "69acfafb6b67b51a6454778053e45a72b1b2bffe2f9becfc339f8ee47cebfa86",
+  "events": [
+    {
+      "kind": "check",
+      "name": "quest-journal-available",
+      "outcome": "complete",
+      "component": 8438,
+      "expected": "available",
+      "status": "in-progress",
+      "after": {
+        "tick": 21,
+        "revision": 21,
+        "player": {
+          "x": 2809,
+          "z": 3441,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "task-event",
+      "name": "toolkit-planner-cold-started",
+      "plannerId": 1,
+      "route": {
+        "from": {
+          "x": 2843,
+          "z": 3435,
+          "level": 0
+        },
+        "to": {
+          "x": 2836,
+          "z": 3431,
+          "level": 0
+        }
+      },
+      "observedAt": 1798386697981,
+      "poolRssBeforeBytes": 447901696
+    },
+    {
+      "kind": "check",
+      "name": "plateau-net-omitted",
+      "id": 1,
+      "from": {
+        "x": 2843,
+        "z": 3435,
+        "level": 0
+      },
+      "to": {
+        "x": 2836,
+        "z": 3431,
+        "level": 0
+      },
+      "tick": 87
+    },
+    {
+      "kind": "task-event",
+      "name": "toolkit-planner-cold-finished",
+      "plannerId": 1,
+      "route": {
+        "from": {
+          "x": 2843,
+          "z": 3435,
+          "level": 0
+        },
+        "to": {
+          "x": 2836,
+          "z": 3431,
+          "level": 0
+        }
+      },
+      "observedAt": 1798386709986,
+      "outcome": "timeout",
+      "elapsedMs": 12006,
+      "poolRssBeforeBytes": 447901696,
+      "poolRssAfterBytes": 455450624
+    },
+    {
+      "kind": "action",
+      "name": "interactNpc",
+      "parameters": {
+        "npcIndex": 2190,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 322,
+        "name": "Fishing spot",
+        "x": 2836,
+        "z": 3431,
+        "reachable": true
+      },
+      "option": "Net",
+      "before": {
+        "tick": 87,
+        "revision": 115,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "elapsedMs": 12021,
+      "after": {
+        "tick": 87,
+        "revision": 115,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      },
+      "outcome": "failed",
+      "reason": "route_search_unavailable",
+      "resultPhase": "routing",
+      "message": "The toolkit planner did not reply within its request window."
+    },
+    {
+      "kind": "check",
+      "name": "plateau-net-timeout",
+      "elapsedMs": 12024,
+      "ageMs": 12084,
+      "tick": 87,
+      "held": 30,
+      "reason": "route_search_unavailable",
+      "success": false
+    },
+    {
+      "kind": "setback",
+      "name": "quest-interrupted",
+      "reason": "stale",
+      "before": {
+        "tick": 87,
+        "revision": 115,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "skills": [
+          {
+            "name": "Attack",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Defence",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Strength",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Hitpoints",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Ranged",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Prayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Magic",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Cooking",
+            "xp": 1860,
+            "level": 15
+          },
+          {
+            "name": "Woodcutting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fletching",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fishing",
+            "xp": 2820,
+            "level": 19
+          },
+          {
+            "name": "Firemaking",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Crafting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Smithing",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Mining",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Herblore",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Agility",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Thieving",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Slayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Stat19",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Runecraft",
+            "xp": 0,
+            "level": 1
+          }
+        ],
+        "inventory": [
+          {
+            "id": 305,
+            "name": "Big fishing net",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "observed": {
+        "tick": 87,
+        "revision": 115,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "skills": [
+          {
+            "name": "Attack",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Defence",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Strength",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Hitpoints",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Ranged",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Prayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Magic",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Cooking",
+            "xp": 1860,
+            "level": 15
+          },
+          {
+            "name": "Woodcutting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fletching",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fishing",
+            "xp": 2820,
+            "level": 19
+          },
+          {
+            "name": "Firemaking",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Crafting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Smithing",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Mining",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Herblore",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Agility",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Thieving",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Slayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Stat19",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Runecraft",
+            "xp": 0,
+            "level": 1
+          }
+        ],
+        "inventory": [
+          {
+            "id": 305,
+            "name": "Big fishing net",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "plateau-net-fresh",
+      "tick": 118,
+      "ageMs": 2,
+      "life": 1,
+      "hp": 99
+    },
+    {
+      "kind": "check",
+      "name": "plateau-net-fresh",
+      "tick": 119,
+      "ageMs": 1,
+      "life": 1,
+      "hp": 99
+    },
+    {
+      "kind": "check",
+      "name": "quest-resumed",
+      "reason": "stale",
+      "state": {
+        "tick": 119,
+        "revision": 147,
+        "player": {
+          "x": 2845,
+          "z": 3433,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "skills": [
+          {
+            "name": "Attack",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Defence",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Strength",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Hitpoints",
+            "xp": 998458,
+            "level": 99
+          },
+          {
+            "name": "Ranged",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Prayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Magic",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Cooking",
+            "xp": 1860,
+            "level": 15
+          },
+          {
+            "name": "Woodcutting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fletching",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Fishing",
+            "xp": 2820,
+            "level": 19
+          },
+          {
+            "name": "Firemaking",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Crafting",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Smithing",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Mining",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Herblore",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Agility",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Thieving",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Slayer",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Stat19",
+            "xp": 0,
+            "level": 1
+          },
+          {
+            "name": "Runecraft",
+            "xp": 0,
+            "level": 1
+          }
+        ],
+        "inventory": [
+          {
+            "id": 305,
+            "name": "Big fishing net",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8438",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "quest-journal-available",
+      "outcome": "complete",
+      "component": 8438,
+      "expected": "available",
+      "status": "in-progress",
+      "after": {
+        "tick": 119,
+        "revision": 147,
+        "player": {
+          "x": 2845,
+          "z": 3433,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "action",
+      "name": "interactNpc",
+      "parameters": {
+        "npcIndex": 2190,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 322,
+        "name": "Fishing spot",
+        "x": 2836,
+        "z": 3431,
+        "reachable": true
+      },
+      "option": "Net",
+      "before": {
+        "tick": 221,
+        "revision": 292,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "elapsedMs": 14685,
+      "after": {
+        "tick": 258,
+        "revision": 332,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Interacting with NPC #2190"
+    },
+    {
+      "kind": "result",
+      "name": "fishing-cast-dialog-opened",
+      "outcome": "cast-dialog-opened",
+      "area": "catherby",
+      "fish": "mackerel and cod",
+      "cast": 1,
+      "elapsedMs": 29456,
+      "consecutiveDryCasts": 0,
+      "catches": 0,
+      "xpGained": 300,
+      "spot": {
+        "id": 322,
+        "index": 2190,
+        "x": 2836,
+        "z": 3431
+      },
+      "option": "Net",
+      "before": {
+        "tick": 221,
+        "revision": 292,
+        "player": {
+          "x": 2843,
+          "z": 3435,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 1,
+        "questPoints": 0
+      },
+      "after": {
+        "tick": 296,
+        "revision": 371,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 36,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "action",
+      "name": "interactNpc",
+      "parameters": {
+        "npcIndex": 2190,
+        "optionIndex": 1
+      },
+      "target": {
+        "id": 322,
+        "name": "Fishing spot",
+        "x": 2836,
+        "z": 3431,
+        "reachable": true
+      },
+      "option": "Net",
+      "before": {
+        "tick": 298,
+        "revision": 373,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 36,
+        "questPoints": 0
+      },
+      "elapsedMs": 30,
+      "after": {
+        "tick": 298,
+        "revision": 373,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 36,
+        "questPoints": 0
+      },
+      "outcome": "dispatched",
+      "resultPhase": "dispatch",
+      "message": "Interacting with NPC #2190"
+    },
+    {
+      "kind": "result",
+      "name": "fishing-cast-dialog-opened",
+      "outcome": "cast-dialog-opened",
+      "area": "catherby",
+      "fish": "mackerel and cod",
+      "cast": 2,
+      "elapsedMs": 5716,
+      "consecutiveDryCasts": 0,
+      "catches": 1,
+      "xpGained": 527,
+      "spot": {
+        "id": 322,
+        "index": 2190,
+        "x": 2836,
+        "z": 3431
+      },
+      "option": "Net",
+      "before": {
+        "tick": 298,
+        "revision": 373,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 36,
+        "questPoints": 0
+      },
+      "after": {
+        "tick": 312,
+        "revision": 388,
+        "player": {
+          "x": 2836,
+          "z": 3432,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": false
+        },
+        "modal": -1,
+        "dialog": true,
+        "rejected": 47,
+        "questPoints": 0
+      }
+    },
+    {
+      "kind": "check",
+      "name": "plateau-net-catch",
+      "tick": 312,
+      "xp": 3647,
+      "inventory": [
+        {
+          "id": 305,
+          "count": 1
+        },
+        {
+          "id": 1061,
+          "count": 1
+        },
+        {
+          "id": 407,
+          "count": 1
+        },
+        {
+          "id": 1061,
+          "count": 1
+        },
+        {
+          "id": 1061,
+          "count": 1
+        },
+        {
+          "id": 401,
+          "count": 1
+        },
+        {
+          "id": 353,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

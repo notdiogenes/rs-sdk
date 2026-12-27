@@ -1,0 +1,143 @@
+{
+  "version": 2,
+  "slug": "death-plateau-training-stale",
+  "title": "Stale Net action during Death Plateau training",
+  "kind": "quest",
+  "goal": "After a lost local planner request, resume in the same invocation and verify a fresh Net catch.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "docs/agents/script-project.md",
+    "control/tasks/quests/death-plateau.ts",
+    "control/fishing-methods.ts",
+    "sdk/fish-recipes.ts"
+  ],
+  "checksumFiles": [
+    "control/activity-requirements.ts",
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.mjs",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/death-plateau/boundary.mjs",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/dashboard-task-catalog.ts",
+    "control/fishing-methods.ts",
+    "control/fleet-task.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/food-cooking.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/skill-training.ts",
+    "control/tasks/supply-freshness.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/fish-recipes.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/projects/death-plateau/training/adapter.py",
+    "sdk/navgrid/planner-client.ts",
+    "sdk/npc-reach.ts"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "trainer",
+      "kind": "prep",
+      "entry": "At the Catherby bank after Saba, Fishing 19 with one trout missing.",
+      "effect": "Recover from a stale route, observe a real Net catch and gain Fishing XP.",
+      "resume": "Read the journal only after two distinct living ticks and reacquire the banked kit.",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [],
+  "cohorts": {
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    },
+    "trainer": {
+      "steps": [
+        "trainer"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": "apply",
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "stale-net",
+          "fixture": {
+            "train": "Fishing"
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "R02"
+          ],
+          "checks": [
+            "recovery",
+            "clock"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

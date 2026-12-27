@@ -24,7 +24,7 @@ python3 control/bench/script-project/main.py run control/bench/projects/death-pl
 
 ## Evidence and clock
 
-These [seeded diagnostics](../../../../../docs/agents/lockstep.md#choose-the-clock) earn zero fresh cohort credit. Native timing is unnecessary for these three checks because they compare stock, base levels, dispatch order and durable game effects. The separate stale Net timing test must observe a real [SDK deadline](../../../../../sdk/navgrid/planner-client.ts). Keep the [unstarted entry, adjacent pairs, recovery and final owner test](../test-reports/remaining.md) separate.
+These [seeded diagnostics](../../../../../docs/agents/lockstep.md#choose-the-clock) earn zero fresh cohort credit. Native timing is unnecessary for these three checks because they compare stock, base levels, dispatch order and durable game effects. The [separate stale Net timing test](stale/README.md) observed a real [SDK deadline](../../../../../sdk/navgrid/planner-client.ts). Keep the [unstarted entry, adjacent pairs, recovery and final owner test](../test-reports/remaining.md) separate.
 
 ### clean
 
