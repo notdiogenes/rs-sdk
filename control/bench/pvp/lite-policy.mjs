@@ -5,6 +5,17 @@ function spareWeapon(inventory, kit) {
     return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
 }
 
+// Lite retains spot graphics across frames. Publish just the leading edge,
+// as the direct observer does on the PLAYER_INFO update.
+const last = new WeakMap();
+function impacts(kit, player, foe) {
+    const prev = last.get(kit);
+    last.set(kit, [player.spotanimId, foe.spotanimId, foe.animId]);
+    return { foeX: foe.x, foeZ: foe.z,
+        incoming: [710, 1161].includes(foe.animId) && prev?.[2] !== foe.animId,
+        impact: foe.spotanimId === 179 && prev?.[1] !== 179,
+        caught: player.spotanimId === 179 && prev?.[0] !== 179 };
+}
 export function policyView(
     { player, foe, equipment, inventory, combatEvents, prayers, energy, armed },
     current,
@@ -26,6 +37,8 @@ export function policyView(
                         }
                       : {}),
                   points: prayers.prayerPoints,
+                  ...(kit?.deep && !kit.deathmatch ? { breakContact: true } : {}),
+                  ...(kit?.field ? impacts(kit, player, foe) : {}),
                   ...(kit?.tribrid ? {
                       pack: inventory.map(it => [it.slot, it.id, it.count]),
                       overhead: foe.headicons & 56

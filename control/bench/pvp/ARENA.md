@@ -5,7 +5,16 @@
 Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet controls → Monitor → PvP arena → Start arena**.
 Wait for **Running**, then click **Play PvP**. Use one game tab. Once both fighters
 are verified, click **Fight** and right-click the opponent to attack.
-**New round** resets the guest and changes the opponent or safety.
+**New round** applies the opponent, safety, Wilderness start and round rules.
+Choose **Deeper · Level 7** for the site with cover or stay at **Edge · Level 1**.
+**Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
+the player to their start. With escapes allowed, crossing south ends the round.
+At level 7, separation of 12 tiles also ends an open round in a draw.
+
+Choose **Tactical tribrid · Test** to give both players Entangle runes.
+Select **Model choice** or force a tactic for practice. **Hug cover** requires
+level 7. Select Entangle and click the bot to attempt a freeze.
+See the [results and replay instructions](FIELD.md).
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab ends the round but leaves the service running for rematches.
 

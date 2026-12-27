@@ -1,0 +1,660 @@
+[
+  {
+    "start": 75100000,
+    "scores": {
+      "0/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 14,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 15,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 16,
+          "draws": 0
+        }
+      },
+      "0/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 10,
+          "survived": 10,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 10,
+          "survived": 10,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        }
+      },
+      "0/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 7,
+          "survived": 13,
+          "draws": 3
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 15,
+          "draws": 4
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 14,
+          "draws": 5
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 14,
+          "draws": 5
+        }
+      },
+      "0/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        }
+      },
+      "50/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 24,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 23,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 23,
+          "draws": 0
+        }
+      },
+      "50/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        }
+      },
+      "50/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 23,
+          "draws": 13
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 22,
+          "draws": 11
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 23,
+          "draws": 13
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 21,
+          "draws": 10
+        }
+      },
+      "50/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        }
+      },
+      "100/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 24,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 2,
+          "survived": 24,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 6,
+          "survived": 24,
+          "draws": 0
+        }
+      },
+      "100/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 10,
+          "survived": 10,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 17,
+          "survived": 17,
+          "draws": 0
+        }
+      },
+      "100/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 23,
+          "draws": 14
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 23,
+          "draws": 14
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 24,
+          "draws": 12
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 22,
+          "draws": 13
+        }
+      },
+      "100/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 9,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 16,
+          "survived": 16,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 9,
+          "draws": 0
+        }
+      }
+    },
+    "stats": {
+      "under": {
+        "casts": 750,
+        "impacts": 474,
+        "under": 2063,
+        "covered": 0,
+        "peeks": 870,
+        "kite": 708
+      },
+      "kite": {
+        "casts": 718,
+        "impacts": 410,
+        "under": 0,
+        "covered": 0,
+        "peeks": 0,
+        "kite": 4092
+      },
+      "catch": {
+        "casts": 655,
+        "impacts": 329,
+        "under": 0,
+        "covered": 0,
+        "peeks": 0,
+        "kite": 2991
+      },
+      "hug": {
+        "casts": 376,
+        "impacts": 206,
+        "under": 342,
+        "covered": 558,
+        "peeks": 368,
+        "kite": 1036
+      }
+    },
+    "choices": {
+      "0/0/0": "catch",
+      "0/0/1": "catch",
+      "0/1/0": "under",
+      "0/1/1": "catch",
+      "50/0/0": "kite",
+      "50/0/1": "kite",
+      "50/1/0": "kite",
+      "50/1/1": "kite",
+      "100/0/0": "catch",
+      "100/0/1": "catch",
+      "100/1/0": "catch",
+      "100/1/1": "catch"
+    }
+  },
+  {
+    "start": 75110000,
+    "scores": {
+      "0/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 7,
+          "survived": 14,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 15,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 15,
+          "draws": 0
+        }
+      },
+      "0/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        }
+      },
+      "0/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 7,
+          "survived": 15,
+          "draws": 4
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 15,
+          "draws": 2
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 15,
+          "draws": 3
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 12,
+          "draws": 4
+        }
+      },
+      "0/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 15,
+          "survived": 15,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        }
+      },
+      "50/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 22,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 23,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 22,
+          "draws": 0
+        }
+      },
+      "50/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 9,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        }
+      },
+      "50/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 20,
+          "draws": 10
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 21,
+          "draws": 9
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 5,
+          "survived": 18,
+          "draws": 7
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 2,
+          "survived": 21,
+          "draws": 14
+        }
+      },
+      "50/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 9,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 12,
+          "survived": 12,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 9,
+          "survived": 9,
+          "draws": 0
+        }
+      },
+      "100/0/0": {
+        "under": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 24,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 24,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 2,
+          "survived": 24,
+          "draws": 0
+        }
+      },
+      "100/0/1": {
+        "under": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        }
+      },
+      "100/1/0": {
+        "under": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 24,
+          "draws": 16
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 3,
+          "survived": 24,
+          "draws": 16
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 24,
+          "draws": 12
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 4,
+          "survived": 23,
+          "draws": 16
+        }
+      },
+      "100/1/1": {
+        "under": {
+          "fights": 24,
+          "wins": 14,
+          "survived": 14,
+          "draws": 0
+        },
+        "kite": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "catch": {
+          "fights": 24,
+          "wins": 13,
+          "survived": 13,
+          "draws": 0
+        },
+        "hug": {
+          "fights": 24,
+          "wins": 11,
+          "survived": 11,
+          "draws": 0
+        }
+      }
+    },
+    "stats": {
+      "under": {
+        "casts": 771,
+        "impacts": 419,
+        "under": 1812,
+        "covered": 0,
+        "peeks": 763,
+        "kite": 624
+      },
+      "kite": {
+        "casts": 772,
+        "impacts": 470,
+        "under": 0,
+        "covered": 0,
+        "peeks": 0,
+        "kite": 4625
+      },
+      "catch": {
+        "casts": 719,
+        "impacts": 370,
+        "under": 0,
+        "covered": 0,
+        "peeks": 0,
+        "kite": 3427
+      },
+      "hug": {
+        "casts": 395,
+        "impacts": 201,
+        "under": 342,
+        "covered": 608,
+        "peeks": 371,
+        "kite": 949
+      }
+    },
+    "choices": {
+      "0/0/0": "kite",
+      "0/0/1": "kite",
+      "0/1/0": "kite",
+      "0/1/1": "kite",
+      "50/0/0": "kite",
+      "50/0/1": "catch",
+      "50/1/0": "kite",
+      "50/1/1": "catch",
+      "100/0/0": "under",
+      "100/0/1": "under",
+      "100/1/0": "catch",
+      "100/1/1": "under"
+    }
+  }
+]

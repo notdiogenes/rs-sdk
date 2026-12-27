@@ -148,7 +148,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         }
         if (op === 'fight' || op === 'reset') {
             const query = new URLSearchParams();
-            for (const k of ['round','group','safety']) query.set(k, params.get(k) ?? '');
+            for (const k of ['round','group','safety','deep','deathmatch','drill']) if (params.has(k)) query.set(k, params.get(k)!);
             const res = await fetch(origin + '/' + op + '?' + query, {
                 method: 'POST', headers: { Origin: origin }, redirect: 'error', signal: AbortSignal.timeout(2500),
             });

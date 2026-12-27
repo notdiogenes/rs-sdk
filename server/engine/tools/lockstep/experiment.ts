@@ -47,7 +47,7 @@ export function recorder() {
         get exposed() {
             return exposed;
         },
-        check(tick: number, view: View, action: MobileAction, done: boolean) {
+        check(tick: number, view: View, action: MobileAction, done: boolean, frozen = false) {
             if ('z' in view) {
                 const now = view as MobileView;
                 if (blockedWalk >= 0 && !now.dead && (done || tick >= blockedWalk || now.hp !== 1))
@@ -85,7 +85,8 @@ export function recorder() {
                         now.active.includes(last.pray) === prior.view.active.includes(last.pray)
                     )
                         throw Error('Unconfirmed prayer');
-                    if ('walk' in last && now.x === prior.view.x && now.z === prior.view.z) {
+                    // Referee only. A frozen player can issue a valid walk that the game cancels.
+                    if ('walk' in last && !frozen && !now.caught && now.x === prior.view.x && now.z === prior.view.z) {
                         // Seed 2350038. Fatal second hit, regeneration, then the death animation.
                         const lethal = prior.view.hits.some(h => h.type === 'damage_taken' && h.damage >= previousHp);
                         if (done || !lethal || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');

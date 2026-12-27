@@ -3,7 +3,7 @@ from collections import Counter
 from compare import read, project
 
 
-def mobile_view(obs, tick, kit=None):
+def mobile_view(obs, tick, kit=None, prev=None):
     view = project(obs, tick)
     weapons = (kit['worn']['3'], kit['spare']) if kit else (1319, 1333)
     spares = [x for x in obs['inventory'] if x['id'] in weapons]
@@ -18,6 +18,14 @@ def mobile_view(obs, tick, kit=None):
         shield = kit['worn'].get('5', 0)
         view.update(worn=[worn.get(i, -1) for i in range(14)], shield=shield,
                     shieldSlot=next((x['slot'] for x in obs['inventory'] if x['id'] == shield), -1))
+    if kit and kit.get('deep') and not kit.get('deathmatch'):
+        view.update(breakContact=True)
+    if kit and kit.get('field'):
+        def impact(who):
+            return obs[who]['spotanimId'] == 179 and (not prev or prev[who]['spotanimId'] != 179)
+        anim = obs['foe']['animId']
+        view.update(incoming=anim in (710, 1161) and (not prev or prev['foe']['animId'] != anim),
+                    foeX=obs['foe']['x'], foeZ=obs['foe']['z'], impact=impact('foe'), caught=impact('player'))
     allowed = [14, 10, 11, 9]
     if kit and kit.get('tribrid'):
         allowed.extend([12, 13])
@@ -70,7 +78,7 @@ def check_effect(view, act, after, following=None, previous=None, third=None):
         raise ValueError('Unconfirmed prayer')
     if 'walk' in act and (view['x'], view['z']) == (after['x'], after['z']):
         # Seed 2350038. Require both a lethal client hit and confirmed death.
-        if after.get('dead'):
+        if after.get('dead') or after.get('caught'):
             return
         if (previous and view['hp'] == after['hp'] == 1 and
                 any(h['type'] == 'damage_taken' and h['damage'] >= previous['hp'] for h in view['hits'])
@@ -104,7 +112,7 @@ def compare_mobile(full, arena, direct):
         if not x['tick'] == y['tick'] == r['tick'] == t or r['seed'] != f['seed']:
             raise ValueError('Mismatched seed or tick')
         for frame in (x, y):
-            views = [mobile_view(obs, t, kits[i]) for i, obs in enumerate(frame['obs'])]
+            views = [mobile_view(obs, t, kits[i], left[t-1]['obs'][i] if t else None) for i, obs in enumerate(frame['obs'])]
             actions = list(map(dispatch, frame['actions']))
             if not views == frame['views'] == r['views'] or not actions == frame['decisions'] == r['decisions']:
                 raise ValueError(f'Policy input or decision mismatch at tick {t}')
@@ -116,6 +124,8 @@ def compare_mobile(full, arena, direct):
 
         dead = [v['dead'] for v in views]
         end = 'ko' if any(dead) else 'exit' if any(v['z'] < 3520 for v in views) else None
+        if not end and views[0].get('breakContact') and views[0]['foe']['distance'] >= 12:
+            end = 'draw'
         if end != (f['outcome'] if t == f['ticks'] else None):
             raise ValueError('Wrong terminal frame')
         for i, act in enumerate(actions):

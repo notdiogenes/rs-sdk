@@ -1,0 +1,271 @@
+{
+  "start": 75200000,
+  "scores": {
+    "0/0/0": {
+      "field": {
+        "fights": 24,
+        "wins": 7,
+        "survived": 15,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 11,
+        "survived": 18,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 9,
+        "survived": 22,
+        "draws": 0
+      }
+    },
+    "0/0/1": {
+      "field": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 18,
+        "survived": 18,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 19,
+        "survived": 19,
+        "draws": 0
+      }
+    },
+    "0/1/0": {
+      "field": {
+        "fights": 24,
+        "wins": 7,
+        "survived": 15,
+        "draws": 5
+      },
+      "base": {
+        "fights": 24,
+        "wins": 11,
+        "survived": 19,
+        "draws": 3
+      },
+      "live": {
+        "fights": 24,
+        "wins": 10,
+        "survived": 21,
+        "draws": 11
+      }
+    },
+    "0/1/1": {
+      "field": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 18,
+        "survived": 18,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 19,
+        "survived": 19,
+        "draws": 0
+      }
+    },
+    "50/0/0": {
+      "field": {
+        "fights": 24,
+        "wins": 5,
+        "survived": 23,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 3,
+        "survived": 24,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 5,
+        "survived": 23,
+        "draws": 0
+      }
+    },
+    "50/0/1": {
+      "field": {
+        "fights": 24,
+        "wins": 8,
+        "survived": 8,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 12,
+        "survived": 12,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 13,
+        "survived": 13,
+        "draws": 0
+      }
+    },
+    "50/1/0": {
+      "field": {
+        "fights": 24,
+        "wins": 4,
+        "survived": 22,
+        "draws": 12
+      },
+      "base": {
+        "fights": 24,
+        "wins": 3,
+        "survived": 22,
+        "draws": 13
+      },
+      "live": {
+        "fights": 24,
+        "wins": 6,
+        "survived": 20,
+        "draws": 13
+      }
+    },
+    "50/1/1": {
+      "field": {
+        "fights": 24,
+        "wins": 8,
+        "survived": 8,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 12,
+        "survived": 12,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 13,
+        "survived": 13,
+        "draws": 0
+      }
+    },
+    "100/0/0": {
+      "field": {
+        "fights": 24,
+        "wins": 1,
+        "survived": 24,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 4,
+        "survived": 24,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 5,
+        "survived": 24,
+        "draws": 0
+      }
+    },
+    "100/0/1": {
+      "field": {
+        "fights": 24,
+        "wins": 10,
+        "survived": 10,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      }
+    },
+    "100/1/0": {
+      "field": {
+        "fights": 24,
+        "wins": 1,
+        "survived": 23,
+        "draws": 16
+      },
+      "base": {
+        "fights": 24,
+        "wins": 4,
+        "survived": 24,
+        "draws": 16
+      },
+      "live": {
+        "fights": 24,
+        "wins": 5,
+        "survived": 23,
+        "draws": 15
+      }
+    },
+    "100/1/1": {
+      "field": {
+        "fights": 24,
+        "wins": 9,
+        "survived": 9,
+        "draws": 0
+      },
+      "base": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      },
+      "live": {
+        "fights": 24,
+        "wins": 14,
+        "survived": 14,
+        "draws": 0
+      }
+    }
+  },
+  "stats": {
+    "field": {
+      "casts": 739,
+      "impacts": 393,
+      "under": 406,
+      "covered": 0,
+      "peeks": 168,
+      "kite": 2827
+    },
+    "base": {
+      "casts": 0,
+      "impacts": 0,
+      "under": 0,
+      "covered": 0,
+      "peeks": 0,
+      "kite": 0
+    },
+    "live": {
+      "casts": 0,
+      "impacts": 0,
+      "under": 0,
+      "covered": 0,
+      "peeks": 0,
+      "kite": 0
+    }
+  }
+}

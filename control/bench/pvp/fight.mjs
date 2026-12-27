@@ -1,4 +1,4 @@
-import { daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
+import { spawn, daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
 import { policyView, dispatch } from './lite-policy.mjs';
 import { fighter } from '../../../server/engine/tools/lockstep/duel.ts';
 import { tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
@@ -64,8 +64,8 @@ proto.pumpPackets = async function () {
         for (const [i, o] of obs.entries()) {
             if (
                 o.player.hp !== 99 ||
-                o.player.worldX !== (spec.mobile ? 3090 + 3 * i : 3100 + i) ||
-                o.player.worldZ !== (spec.mobile ? 3525 : 3540) ||
+                o.player.worldX !== (spec.mobile ? spawn(spec.gear?.[i], i).x : 3100 + i) ||
+                o.player.worldZ !== (spec.mobile ? spawn(spec.gear?.[i], i).z : 3540) ||
                 !['Attack', 'Defence', 'Strength', 'Hitpoints'].every(name =>
                     o.skills.some(s => s.name === name && s.baseLevel === 99)
                 ) ||

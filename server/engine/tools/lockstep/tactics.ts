@@ -1,3 +1,4 @@
+import { fieldController, type Field } from './field.js';
 import { predictor, type Network, type Trial } from './forecast.js';
 import { EAT_INTERVAL, type View } from './duel.js';
 
@@ -23,12 +24,19 @@ type TickRow = [burst: number, eat: number, retreat: number, strength: number];
 export type Tactic = Plan & {
     network?: Network;
     trial?: Trial;
+    field?: Field;
     tri?: TriPlan;
     tickRows?: TickRow[];
     openingAgainst?: { weapon: number; plan: Plan };
 };
 export type Mobile = [Tactic, Tactic];
 export type Position = {
+    breakContact?: boolean;
+    foeX?: number;
+    foeZ?: number;
+    impact?: boolean;
+    caught?: boolean;
+    incoming?: boolean;
     pack?: number[][];
     overhead?: number;
     x: number;
@@ -57,13 +65,24 @@ export type MobileView = View & Position;
 export function result(views: (View | MobileView)[]) {
     if (views.some(v => v.dead)) return 'ko';
     if (views.some(v => 'z' in v && Number(v.z) < EDGE)) return 'exit';
+    if (views.some(v => 'breakContact' in v && v.breakContact && v.foe.distance >= 12)) return 'draw';
     return null;
+}
+// Match Lite's walk packets even on the long route around the lava.
+function exitStep(v: MobileView): MobileAction {
+    if (v.breakContact) {
+        if (v.z > 3561) return { walk: [v.x, 3561] };
+        if (v.z > 3543) return { walk: v.x !== 3099 ? [3099, v.z] : [3099, 3543] };
+        if (v.z > 3532) return { walk: v.x !== 3095 ? [3095, v.z] : [3095, 3532] };
+        if (v.x !== 3092) return { walk: [3092, v.z] };
+    }
+    return { walk: [v.x, EDGE - 1] };
 }
 export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
 export function tactics(plan: Tactic, side: number) {
-    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows, plan.network, plan.trial);
+    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows, plan.network, plan.trial, plan.field);
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
     const response = plan.openingAgainst;
@@ -114,7 +133,7 @@ function tickController(rows: TickRow[]) {
         if (escaping) {
             if (tick < retry) return null;
             retry = tick + 5;
-            return { walk: [v.x, EDGE - 1] };
+            return exitStep(v);
         }
         if (tick >= nextEat && v.food.length && v.hp <= eat) {
             nextEat = tick + EAT_INTERVAL;
@@ -179,7 +198,7 @@ function controller(plan: Plan, side: number) {
         if (escaping) {
             if (tick < retry) return null;
             retry = tick + 5;
-            return { walk: [v.x, EDGE - 1] };
+            return exitStep(v);
         }
         if (tick >= nextEat && v.food.length && v.hp <= plan.eat) {
             nextEat = tick + EAT_INTERVAL;
@@ -191,7 +210,7 @@ function controller(plan: Plan, side: number) {
             resume = false;
             return { attack: v.foe.index };
         }
-        if (!tick && plan.advance) return { walk: [side === 0 ? 3091 : 3092, v.z] };
+        if (!tick && plan.advance) return { walk: [v.x + (side === 0 ? 1 : -1), v.z] };
         const prayer = plan.prayers.find(p => !v.active.includes(p));
         if (prayer !== undefined && v.points > 0) {
             resume = true;
@@ -229,7 +248,8 @@ function controller(plan: Plan, side: number) {
 // 0 melee, 1 darts, 2 Flames of Zamorak. Style commitments last through
 // the switch so two reacting players cannot cancel each other's attacks.
 type TriPlan = { order: number[]; dwell: number; robes: number; finish: number; chase: number };
-function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Trial) {
+function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Trial, field?: Field) {
+    const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
     let option = -1;
     tickController(rows); // validate the inherited food, burst and escape policy
@@ -265,6 +285,7 @@ function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Tria
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        const rooted = movement?.observe(tick, v);
         const forecast = predict?.(tick, v);
         // A lethal hit coinciding with a regen tick can show 1 HP until
         // the delayed death animation. Avoid issuing inputs while it resolves.
@@ -279,10 +300,10 @@ function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Tria
         priorEnergy = v.energy;
         if (busy) return null;
         if (!v.food.length && v.hp <= retreat) escape = true;
-        if (escape) {
+        if (escape && !rooted) {
             if (tick < retry) return null;
             retry = tick + 5;
-            return { walk: [v.x, EDGE - 1] };
+            return exitStep(v);
         }
         if (v.hp <= meal && v.food.length && tick >= eat) {
             eat = tick + EAT_INTERVAL;
@@ -300,6 +321,13 @@ function tribrid(plan: TriPlan, rows: TickRow[], network?: Network, trial?: Tria
             lastPrayer = tick;
             resume = true;
             return { pray: protect };
+        }
+        const action = movement?.act(tick, v);
+        if (action !== undefined) {
+            style = -1;
+            resume = true;
+            pendingAir = 0;
+            return action;
         }
         if (!charged && enough(554, 3) && enough(565, 3) && enough(556, 3)) {
             charged = true;

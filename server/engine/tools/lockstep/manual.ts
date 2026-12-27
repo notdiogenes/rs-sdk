@@ -3,7 +3,7 @@ import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { EDGE } from './tactics.js';
-import { triInventory, type Pair } from './gear.js';
+import { supplies, spawn, type Pair } from './gear.js';
 
 const spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, out, host, group, safety, round } = spec;
@@ -63,14 +63,14 @@ function referee() {
         }
         if (joined[i]) continue;
         if (
-            p.x !== 3090 + i * 3 ||
-            p.z !== 3525 ||
+            p.x !== spawn(gear[i], i).x ||
+            p.z !== spawn(gear[i], i).z ||
             (gear[i].tribrid &&
                 (p.baseLevels[4] !== 99 ||
                     p.baseLevels[6] !== 99 ||
                     p.getVar(267) !== 8 ||
                     p.getVar(270) !== 99 ||
-                    triInventory.some(({ id, count }, n) => {
+                    supplies(gear[i]).some(({ id, count }, n) => {
                         const item = p.invGetSlot(93, 3 + n);
                         return item?.id !== id || item.count !== count;
                     }))) ||
@@ -98,6 +98,18 @@ function referee() {
     );
     if (dead.some(Boolean))
         return finish(dead.every(Boolean) ? 'Double KO' : dead[0] ? 'Bot wins by KO' : 'You win by KO');
+    if (spec.deathmatch) {
+        const center = spawn(gear[0], 0);
+        for (const [i, player] of [human, bot].entries()) {
+            if (Math.abs(player.x - (center.x + 1)) > 6 || Math.abs(player.z - center.z) > 5) {
+                player.clearWaypoints();
+                player.teleport(spawn(gear[i], i).x, center.z, 0);
+            }
+        }
+        return;
+    }
+    if (spec.deep && Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) >= 12)
+        return finish('Contact lost · draw');
     if (human.z < EDGE || bot.z < EDGE) return finish(human.z < EDGE ? 'You escaped' : 'Bot escaped');
 }
 const guests = new Set<string>(names);
@@ -133,6 +145,10 @@ const page = () =>
             ticks,
             group,
             safety,
+            deep: spec.deep,
+            deathmatch: spec.deathmatch,
+            drill: spec.drill,
+            tactic: spec.policy.field,
             selection: spec.selection,
             name: names[0],
             opponent: names[1],
@@ -163,16 +179,35 @@ Bun.serve({
             if (path === '/reset' && !existsSync(out + '/reset')) {
                 const next = url.searchParams.get('group');
                 const risk = url.searchParams.get('safety');
+                const drill = url.searchParams.get('drill') ?? 'auto';
+                const deep = url.searchParams.get('deep') ?? '0';
+                const deathmatch = url.searchParams.get('deathmatch') ?? '0';
                 if (
                     next &&
-                    (spec.fleet ? ['tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri']).includes(next) &&
+                    (drill === 'auto' ||
+                        (next === 'field' &&
+                            (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
+                    [deep, deathmatch].every(v => v === '0' || v === '1') &&
+                    (spec.fleet ? ['field', 'tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri', 'field']).includes(
+                        next
+                    ) &&
                     risk &&
                     ['0', '50', '100'].includes(risk)
                 ) {
                     finish('Round reset');
-                    writeFileSync(out + '/reset', JSON.stringify({ group: next, safety: Number(risk) }), {
-                        flag: 'wx'
-                    });
+                    writeFileSync(
+                        out + '/reset',
+                        JSON.stringify({
+                            group: next,
+                            drill,
+                            safety: Number(risk),
+                            deep: deep === '1',
+                            deathmatch: deathmatch === '1'
+                        }),
+                        {
+                            flag: 'wx'
+                        }
+                    );
                     return page();
                 }
             }

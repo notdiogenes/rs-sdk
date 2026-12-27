@@ -1,3 +1,4 @@
+import { fieldController } from '../tools/lockstep/field.js';
 import { predictor } from '../tools/lockstep/forecast.js';
 import { recorder } from '../tools/lockstep/experiment.js';
 import { tactics, result, type MobileView } from '../tools/lockstep/tactics.js';
@@ -251,4 +252,65 @@ test('learned options use prayer history, visible HP and legal supplies', () => 
     expect(read(1, hurt).choose([true, true, true])).toBe(3);
     expect(read(2, { ...hurt, energy: 24 }).choose([true, false, false])).toBe(0);
     expect(read(3, hurt).protect).toBe(14);
+});
+
+const fieldView: MobileView = {
+    ...low,
+    hp: 99,
+    x: 3106,
+    z: 3574,
+    foeX: 3109,
+    foeZ: 3574,
+    foe: { ...low.foe, distance: 3 },
+    weapon: 2417,
+    overhead: 32,
+    active: [],
+    pack: [
+        [0, 561, 200],
+        [1, 555, 250],
+        [2, 557, 250],
+        [3, 554, 800],
+        [4, 565, 400],
+        [5, 556, 200]
+    ],
+    slot: 1,
+    spare: 4151,
+    points: 70
+};
+
+test('Entangle waits for an impact before stepping under and releases on movement', () => {
+    const c = fieldController('under');
+    c.observe(0, fieldView);
+    expect(c.act(0, fieldView)).toEqual({ cast: 2, component: 1592 });
+    c.observe(1, fieldView);
+    expect(c.act(1, fieldView)).toBeNull();
+    const after = { ...fieldView, pack: fieldView.pack!.slice(1) };
+    c.observe(2, after);
+    expect(c.act(2, after)).toBeUndefined();
+    c.observe(3, { ...after, impact: true });
+    expect(c.act(3, after)).toEqual({ walk: [3109, 3574] });
+    c.observe(4, { ...after, foeX: 3108 });
+    expect(c.act(4, after)).toBeUndefined();
+});
+
+test('cover, peek, kite and simultaneous roots', () => {
+    const cover = fieldController('hug');
+    const hit = { ...fieldView, impact: true };
+    cover.observe(10, hit);
+    expect(cover.act(10, hit)).toEqual({ walk: [3106, 3576] });
+    expect(cover.act(13, { ...fieldView, z: 3576 })).toEqual({ walk: [3106, 3574] });
+    expect(cover.act(14, fieldView)).toEqual({ cast: 2, component: 1192 });
+    const kite = fieldController('kite');
+    kite.observe(10, hit);
+    expect(kite.act(10, fieldView)).toEqual({ walk: [3107, 3574] });
+    const both = fieldController('under');
+    expect(both.observe(10, { ...hit, incoming: true })).toBeTrue();
+    expect(both.act(10, hit)).toBeUndefined();
+});
+
+test('contact draw only applies to open deep rounds and KO takes priority', () => {
+    const apart = { ...fieldView, foe: { ...fieldView.foe, distance: 12 } };
+    expect(result([apart])).toBeNull();
+    expect(result([{ ...apart, breakContact: true }])).toBe('draw');
+    expect(result([{ ...apart, breakContact: true, dead: true }])).toBe('ko');
 });

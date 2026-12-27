@@ -1,5 +1,12 @@
 // Worn items indexed by equipment slot and one inventory switch.
-export type Kit = { worn: Record<number, number>; spare: number; tribrid?: boolean };
+export type Kit = {
+    worn: Record<number, number>;
+    spare: number;
+    tribrid?: boolean;
+    deep?: boolean;
+    field?: boolean;
+    deathmatch?: boolean;
+};
 export function daggerKit(kit?: Kit) {
     return kit?.spare === 1231 || kit?.worn[3] === 1231;
 }
@@ -11,7 +18,15 @@ export function saveName(side: number, kit: Kit) {
         .concat(kit.spare);
     if (!ids.every(n => Number.isSafeInteger(n) && n >= 0) || !kit.worn[3] || !kit.spare)
         throw Error('Invalid equipment');
-    return (kit.tribrid ? 'tri-' : 'kit-') + side + '-' + ids.join('-') + '.sav';
+    return (
+        (kit.deep ? 'deep-' : '') +
+        (kit.field ? 'field-' : '') +
+        (kit.tribrid ? 'tri-' : 'kit-') +
+        side +
+        '-' +
+        ids.join('-') +
+        '.sav'
+    );
 }
 
 // Rune darts leave the book equipped. Supply Charge and 197 Flames casts.
@@ -24,3 +39,13 @@ export const triInventory = [
     { id: 565, count: 400 },
     { id: 556, count: 200 }
 ];
+
+export function spawn(kit: Kit | undefined, side: number) {
+    return { x: (kit?.deep ? 3106 : 3090) + 3 * side, z: kit?.deep ? 3574 : 3525 };
+}
+
+export function supplies(kit: Kit) {
+    return kit.field
+        ? [...triInventory, { id: 561, count: 200 }, { id: 555, count: 250 }, { id: 557, count: 250 }]
+        : triInventory;
+}

@@ -17,8 +17,26 @@ from run import HERE, ROOT, stop
 ENGINE = ROOT / 'server/engine'
 
 
-def fleet_match(group, safety):
+def round_policy(policy, deathmatch):
+    if not deathmatch:
+        return policy
+    result = dict(policy, flee=0, close=0, ahead=[0, 0])
+    if 'tickRows' in policy:
+        result['tickRows'] = [[burst, eat, 0, strength] for burst, eat, _, strength in policy['tickRows']]
+    if 'openingAgainst' in policy:
+        opening = policy['openingAgainst']
+        result['openingAgainst'] = dict(opening, plan=round_policy(opening['plan'], True))
+    return result
+
+
+def fleet_match(group, safety, deep=False, deathmatch=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
+    if group == 'field':
+        base = json.loads((HERE/'tri-rl-model.json').read_text())[str(safety)]
+        model = json.loads((HERE/'field-model.json').read_text())
+        key = f'{safety}/{int(deep)}/{int(deathmatch)}'
+        policy = dict(base['policy'], field=model['choices'][key])
+        return [dict(TRIBRID, field=True)] * 2, dict(selection='field', generation=model['generation'], policy=policy)
     if group == 'tri':
         saved = json.loads((HERE/'tri-model.json').read_text())
         return [TRIBRID, TRIBRID], dict(selection='tri', generation=saved['generation'],
@@ -33,12 +51,13 @@ def fleet_match(group, safety):
     raise ValueError('Unknown Fleet Desk opponent')
 
 
-def play(root, port, group, safety, fleet=False):
+def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     bun = shutil.which('bun')
     if not bun or not (ROOT/'server/webclient/out/standard/client.js').is_file() or not (
             ENGINE/'data/pack/server/script.dat').is_file():
         raise RuntimeError('Install Bun and build the engine and standard browser client first')
     host = f'127.0.0.1:{port}'
+    drill = 'auto'
     model = selections()
     while True:
         profile = 'sp'+secrets.token_hex(8)
@@ -47,8 +66,13 @@ def play(root, port, group, safety, fleet=False):
         out.mkdir(mode=0o700)
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
-        gear, opponent = fleet_match(group, safety) if fleet or group == 'tri' else (kits(group, seed, 0), model[group][safety])
-        spec = dict(fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
+        gear, opponent = (fleet_match(group, safety, deep, deathmatch)
+                          if fleet or group in ('tri', 'field') else (kits(group, seed, 0), model[group][safety]))
+        gear = [dict(k, deep=deep, deathmatch=deathmatch) for k in gear]
+        opponent = dict(opponent, policy=round_policy(opponent['policy'], deathmatch))
+        if group == 'field' and drill != 'auto':
+            opponent['policy'] = dict(opponent['policy'], field=drill)
+        spec = dict(drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
         manifest.write_text(json.dumps(spec))
         env = dict(os.environ, RS_PVP_SPEC=str(manifest), NODE_PROFILE=profile,
@@ -82,6 +106,8 @@ def play(root, port, group, safety, fleet=False):
                     (out/'bot-lost').touch()
                 time.sleep(0.1)
             settings = json.loads((out/'reset').read_text())
+            drill = settings['drill']
+            deep, deathmatch = settings['deep'], settings['deathmatch']
             group, safety = settings['group'], settings['safety']
         finally:
             for process in reversed(children):
@@ -92,9 +118,11 @@ def play(root, port, group, safety, fleet=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8790)
-    parser.add_argument('--group', choices=[*SETS, 'tri'], default='bis')
+    parser.add_argument('--group', choices=[*SETS, 'tri', 'field'], default='bis')
     parser.add_argument('--safety', type=int, choices=SAFETY, default=50)
     parser.add_argument('--fleet', action='store_true')
+    parser.add_argument('--deep', action='store_true')
+    parser.add_argument('--deathmatch', action='store_true')
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error('Expected port 1024 through 65535')
@@ -107,7 +135,7 @@ def main():
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, terminate)
     try:
-        play(root, args.port, 'tri' if args.fleet else args.group, args.safety, args.fleet)
+        play(root, args.port, 'tri' if args.fleet else args.group, args.safety, args.fleet, args.deep, args.deathmatch)
     except KeyboardInterrupt:
         pass
 

@@ -84,7 +84,8 @@
                 background: #242e34;
             }
             select {
-                margin: 7px 0 16px;
+                margin: 4px 0 10px;
+                padding: 9px;
             }
             button {
                 font-weight: 650;
@@ -93,7 +94,7 @@
                 color: #231e16;
                 background: #e9b96e;
                 border: 0;
-                margin: 0 0 14px;
+                margin: 0;
             }
             button:disabled {
                 opacity: 0.5;
@@ -109,14 +110,14 @@
                 font-weight: bold;
             }
             #current {
-                margin: 10px 0 22px;
+                margin: 8px 0 14px;
                 color: #e9b96e;
             }
             #clock {
                 font-variant-numeric: tabular-nums;
             }
             hr {
-                margin: 22px 0;
+                margin: 12px 0;
                 border: 0;
                 border-top: 1px solid #38434a;
             }
@@ -134,6 +135,12 @@
             }
             #veil[hidden] {
                 display: none;
+            }
+            @media (min-width: 881px) and (max-height: 800px) {
+                main { margin: 0 auto; padding-block: 12px; }
+                header { margin-bottom: 10px; }
+                h1 { font-size: 28px; }
+                aside { padding: 16px; }
             }
             @media (max-width: 880px) {
                 section {
@@ -168,8 +175,7 @@
                         <span id="clock">0 ticks</span>
                     </div>
                     <p>
-                        Right-click the other player and choose Attack. Use your inventory and prayers as usual. Run south
-                        out of the Wilderness to escape. A knockout ends the round.
+                        Right-click the other player and choose Attack. Use your inventory and prayers as usual. <span id="rules"></span>
                     </p>
                 </div>
                 <aside>
@@ -179,6 +185,7 @@
                     <hr />
                     <label for="group">Next loadout</label>
                     <select id="group">
+                        <option value="field">Tactical tribrid · Test</option>
                         <option value="tri">Tribrid · BIS</option>
                         <option value="low">Steel</option>
                         <option value="bis">BIS</option>
@@ -190,6 +197,26 @@
                         <option value="50">50 · Balanced</option>
                         <option value="100">100 · Conservative</option>
                     </select>
+                    <label for="deep">Wilderness start</label>
+                    <select id="deep">
+                        <option value="0">Edge · Level 1</option>
+                        <option value="1">Deeper · Level 7</option>
+                    </select>
+                    <label for="deathmatch">Round rules</label>
+                    <select id="deathmatch">
+                        <option value="0">Escape allowed</option>
+                        <option value="1">Deathmatch · KO only</option>
+                    </select>
+                    <div id="drills" hidden>
+                        <label for="drill">Entangle tactic</label>
+                        <select id="drill">
+                            <option value="auto">Model choice</option>
+                            <option value="under">Walk under</option>
+                            <option value="hug">Hug cover · Level 7</option>
+                            <option value="kite">Keep distance</option>
+                            <option value="catch">Catch low HP</option>
+                        </select>
+                    </div>
                     <button id="reset" disabled>New round</button>
                     <p id="kit" hidden>Switch between whip, dagger(p), rune darts and Zamorak staff. Equip Mystic robes for magic.
                         Cast Charge, then select Flames of Zamorak and click the bot.</p>
@@ -207,9 +234,17 @@
                 veil = byId('veil');
             let round,
                 changing = false;
-            const labels = { tri: 'Tribrid · BIS', mixed: 'Tick · Mixed BIS', low: 'Steel', bis: 'BIS', random: 'Random gear' };
+            const labels = { field: 'Tactical tribrid · Test', tri: 'Tribrid · BIS', mixed: 'Tick · Mixed BIS', low: 'Steel', bis: 'BIS', random: 'Random gear' };
+            const drill = byId('drill');
+            function syncDrills() {
+                byId('drills').hidden = group.value !== 'field';
+                const edge = byId('deep').value === '0';
+                drill.querySelector('[value="hug"]').disabled = edge;
+                if (group.value !== 'field' || (edge && drill.value === 'hug')) drill.value = 'auto';
+            }
+            group.onchange = byId('deep').onchange = syncDrills;
             async function action(path) {
-                const params = new URLSearchParams({ round, group: group.value, safety: safety.value });
+                const params = new URLSearchParams({ round, drill: drill.value, group: group.value, safety: safety.value, deep: byId('deep').value, deathmatch: byId('deathmatch').value });
                 const res = await fetch('/' + path + '?' + params, { method: 'POST' });
                 if (!res.ok) throw Error('Unable to start round');
             }
@@ -239,10 +274,20 @@
                     if (!round) {
                         round = state.round;
                         group.value = state.group;
-                        byId('kit').hidden = state.group !== 'tri';
-                        if (state.group === 'tri') document.querySelector('h1').textContent = 'Tribrid arena';
+                        byId('deep').value = state.deep ? '1' : '0';
+                        byId('deathmatch').value = state.deathmatch ? '1' : '0';
+                        drill.value = state.drill || 'auto';
+                        syncDrills();
+                        byId('rules').textContent = (state.deathmatch
+                            ? 'KO only. Leaving the fighting area returns you to your start.'
+                            : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
+                            (state.group === 'field' ? ' Select Entangle and click your opponent to freeze them.' : '');
+                        byId('kit').hidden = !['tri', 'field'].includes(state.group);
+                        if (state.group === 'tri' || state.group === 'field') document.querySelector('h1').textContent = 'Tribrid arena';
                         safety.value = String(state.safety);
-                        byId('current').textContent = labels[state.group] + ' · Safety ' + state.safety + (state.group === 'tri' ? ' · RL + rules' : ' · RL');
+                        byId('current').textContent = labels[state.group] +
+                            (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
+                            (state.deep ? ' · Level 7' : ' · Level 1') + (state.deathmatch ? ' · Deathmatch' : '') + ' · Safety ' + state.safety + (['tri', 'field'].includes(state.group) ? ' · RL + rules' : ' · RL');
                         byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
                         if (state.phase === 'loading') {
                             const client = new Client(state.node, 0, true);

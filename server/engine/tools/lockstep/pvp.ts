@@ -1,5 +1,7 @@
+import type { MobileView } from './tactics.js';
+import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
 import type { Network, Trial } from './forecast.js';
-import { daggerKit, saveName, type Kit, type Pair } from './gear.js';
+import { spawn, daggerKit, saveName, type Kit, type Pair } from './gear.js';
 // Local-only, melee benchmark. No listening socket, login or policy access to a World.
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs';
 import type Player from '#/engine/entity/Player.js';
@@ -91,6 +93,16 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                       slot,
                       spare: inv.items[slot]?.id ?? -1,
                       points: self.levels[5],
+                      ...(kit?.deep && !kit.deathmatch ? { breakContact: true } : {}),
+                      ...(kit?.field
+                          ? {
+                                foeX: other.x,
+                                foeZ: other.z,
+                                incoming: !!(other.masks & PlayerInfoProt.ANIM) && [710, 1161].includes(other.animId),
+                                impact: !!(other.masks & PlayerInfoProt.SPOT_ANIM) && other.spotanimId === 179,
+                                caught: !!(self.masks & PlayerInfoProt.SPOT_ANIM) && self.spotanimId === 179
+                            }
+                          : {}),
                       ...(kit?.tribrid
                           ? {
                                 pack: inv.items.flatMap((it, s) => (it ? [[s, it.id, it.count]] : [])),
@@ -172,6 +184,18 @@ export async function trainBench(spec: {
         schedule() {} // driven synchronously below
     };
     await World.start(false, false);
+    if (spec.gear?.[0]?.deep || schedule?.some(m => m.gear?.[0].deep)) {
+        for (const x of [3106, 3109]) {
+            const other = 6215 - x;
+            if (
+                !isLineOfWalk(0, x, 3574, x, 3576) ||
+                !isLineOfSight(0, x, 3574, other, 3574) ||
+                isLineOfSight(0, x, 3576, other, 3574) ||
+                isLineOfSight(0, other, 3574, x, 3576)
+            )
+                throw Error('Deep cover geometry changed');
+        }
+    }
     World.invs.clear();
     if (World.getTotalNpcs() || Environment.GE_ENABLED) throw Error('Expected a trimmed arena');
     // Only the local instance discards results at the end of a fight. Always reload fresh player objects.
@@ -207,8 +231,8 @@ export async function trainBench(spec: {
         for (const [i, p] of players.entries()) {
             if (
                 p.slot !== i + 1 ||
-                p.x !== (spec.mobile ? 3090 + 3 * i : 3100 + i) ||
-                p.z !== (spec.mobile ? 3525 : 3540) ||
+                p.x !== (spec.mobile ? spawn(gear?.[i], i).x : 3100 + i) ||
+                p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540) ||
                 (spec.mobile && (p.levels[5] !== 70 || p.invGetSlot(93, 2)?.id !== (gear?.[i].spare ?? 1319))) ||
                 p.levels[3] !== 99 ||
                 !p.baseLevels.slice(0, 4).every(n => n === 99) ||
@@ -240,6 +264,18 @@ export async function trainBench(spec: {
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
         const records = match ? players.map(() => recorder()) : undefined;
+        const stats = gear?.[0].field
+            ? players.map(() => ({
+                  casts: 0,
+                  impacts: 0,
+                  under: 0,
+                  covered: 0,
+                  peeks: 0,
+                  kite: 0
+              }))
+            : undefined;
+        const lastImpact = [-100, -100],
+            hidden = [false, false];
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -251,15 +287,50 @@ export async function trainBench(spec: {
             )
                 throw Error('Lost fighter');
             // Both actors stay within the same initialized visibility set.
-            if (mobile && players.some(p => p.level !== 0 || p.x < 3087 || p.x > 3096 || p.z < 3518 || p.z > 3528))
+            if (
+                mobile &&
+                players.some(
+                    p =>
+                        p.level !== 0 ||
+                        p.z < 3518 ||
+                        (gear?.[0]?.deep
+                            ? p.x < 3073 || p.x > 3134 || p.z > 3582
+                            : p.x < 3084 || p.x > 3099 || p.z > 3531)
+                )
+            )
                 throw Error('Left verified mobile arena');
             const hp = players.map(p => p.levels[3]);
             if (trial) health.push(hp);
+            stats?.forEach((s, i) => {
+                const v = views[i] as MobileView;
+                s.casts = (200 - (v.pack!.find(item => item[1] === 561)?.[2] ?? 0)) / 4;
+                if (v.impact) {
+                    s.impacts++;
+                    lastImpact[i] = frame;
+                }
+                if (frame - lastImpact[i] >= 12) return;
+                const under = v.foe.distance === 0;
+                const covered = !under && !isLineOfSight(0, v.foeX!, v.foeZ!, v.x, v.z);
+                if (under) s.under++;
+                if (covered) s.covered++;
+                if (hidden[i] && !under && !covered) s.peeks++;
+                hidden[i] = under || covered;
+                if (v.foe.distance >= 2 && !covered) s.kite++;
+            });
             const outcome = result(views);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
             const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
-            if (records) records.forEach((r, i) => r.check(frame, views[i], decisions[i], done));
+            if (records)
+                records.forEach((r, i) =>
+                    r.check(
+                        frame,
+                        views[i],
+                        decisions[i],
+                        done,
+                        !!gear?.[i].field && Number(players[i].getVar(42)) >= World.currentTick - 1
+                    )
+                );
             else trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions }) + '\n';
             if (done) {
                 if (fd !== null) writeSync(fd, trace);
@@ -268,6 +339,7 @@ export async function trainBench(spec: {
                     seed,
                     hp,
                     records,
+                    stats,
                     ...(trial ? { trial, health } : {}),
                     gear,
                     outcome: mobile ? outcome : undefined,
