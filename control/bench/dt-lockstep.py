@@ -44,6 +44,11 @@ CASES = {
         items((1436,27)),varps={302:33})),
     'priest-bank': (8115, 1, fixture(3253, 3420, items((995,1000), *([385] * 8)),
         items(1925, (1436, 50)))),
+    # Permit granted, panning guide served, letter stamped and talisman shown.
+    # No ropes tied, no tools, no cash and no chemistry inputs or outputs.
+    'dig-permit': (7354, 2, dict(fixture(3361, 3341, items(), items(),
+        dict(Thieving=25, Agility=10, Herblore=10),
+        {131: 6, 133: (1 << 1) | (1 << 7) | (1 << 9)}), equipment=[])),
     'dig-rope': (7354, 2, fixture(3405,3506, items(2952),
         items(1978,954,229,233,590,1059,1061,(385,5),(995,1000)), dict(Thieving=99,Agility=99,Herblore=76))),
     'dig-supplies': (7354, 2, fixture(3253, 3420, items(385,385),
@@ -166,6 +171,10 @@ def run(args):
                         raise RuntimeError('Unexpected arrow count at ' + stage)
                     if stage == 'reload' and observed['arrows'] != result['finish']['arrows']:
                         raise RuntimeError('Arrow count changed on reload')
+                if args.quest == 'dig-permit':
+                    observed['goldBars'] = sum(i['count'] for i in state['inventory'] if i['id'] == 2357)
+                    if observed['goldBars'] != (0 if stage == 'initial' else 2):
+                        raise RuntimeError('Unexpected Dig Site reward at ' + stage)
                 if journal == 8115 and stage != 'initial':
                     observed['landing'] = [state['player'][k] for k in ('worldX', 'worldZ', 'level')]
                     observed['wolfbane'] = sum(i['count'] for i in state['inventory'] if i['id'] == 2952)
@@ -195,7 +204,7 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell') else 'not-started')
+            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell', 'dig-permit') else 'not-started')
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')
@@ -207,7 +216,7 @@ def run(args):
             script = 'control/tasks/quests/' + args.quest + '.ts'
             if args.quest in ('priest-bank', 'priest-delivery', 'priest-cell'):
                 script = 'control/tasks/quests/priest-in-peril.ts'
-            if args.quest in ('dig-supplies', 'dig-rope'):
+            if args.quest in ('dig-supplies', 'dig-rope', 'dig-permit'):
                 script = 'control/tasks/quests/the-dig-site.ts'
             if deficit or exit_only or args.quest == 'waterfall-rope':
                 script = 'control/tasks/quests/waterfall-quest.ts'
@@ -215,6 +224,10 @@ def run(args):
                 script = 'control/tasks/quests/tourist-trap.ts'
             if chest:
                 script = 'control/bench/ikov-chest.ts'
+            if args.quest in ('priest-delivery', 'dig-permit'):
+                result['inputs'] = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in (
+                    'control/bench/dt-lockstep.py', script, 'control/tasks/quests/toolkit-quest.ts',
+                    'sdk/item-requirements.ts', 'control/tasks/item-providers.ts', 'control/tasks/ordinary-supply.ts')}
             result['exit'] = game.start_script(script).wait(timeout=args.timeout)
             if result['exit']:
                 with (out / 'task.log').open(errors='replace') as log:
@@ -241,6 +254,14 @@ def run(args):
                 'control/tasks/quests/waterfall-quest.ts', 'control/tasks/quests/toolkit-quest.ts',
                 'control/tasks/item-providers.ts', 'control/tasks/rune-supply.ts', 'sdk/item-requirements.ts',
                 'sdk/actions.ts', 'sdk/fishing-guild.ts', 'control/bench/dt-lockstep.py')}
+        if args.quest in ('priest-delivery', 'dig-permit') and (out / 'task.log').exists():
+            log = out / 'task.log'
+            result['auditSha256'] = sha256(log.read_bytes()).hexdigest()
+            events = [json.loads(line.split('] ', 1)[1]) for line in log.read_text(errors='replace').splitlines()
+                      if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
+            result['satisfied'] = [{k: e[k] for k in ('name', 'itemId', 'source', 'target', 'carried', 'remaining')
+                                    if k in e} for e in events if e.get('name') in
+                                   ('requirement-satisfied', 'priest-essence-balance')]
         result['seconds'] = round(time.monotonic() - start, 3)
         (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
 
