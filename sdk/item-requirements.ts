@@ -56,12 +56,12 @@ type ItemState = {
 
 export type ItemPrerequisite =
     | { type: 'level'; skill: 'Mining'; level: number }
-    | { type: 'quest'; task: 'dwarf-cannon' };
+    | { type: 'quest'; task: 'dwarf-cannon' | 'rune-mysteries' };
 
 export const ammoMould = 4;
 export type Ore = 'copper' | 'tin' | 'iron' | 'coal';
 type Source = ({ provider: 'mine'; ore: Ore } |
-    { provider: 'ammo-mould' | 'coins' | 'bronze' | 'rope' | 'rune' | 'fish' | 'fishing-tackle' }) & {
+    { provider: 'ordinary' | 'essence' | 'ammo-mould' | 'coins' | 'bronze' | 'rope' | 'rune' | 'fish' | 'fishing-tackle' }) & {
     /** May leave a quest bank to acquire the deficit without repacking the caller's inventory. */
     preservesQuestKit?: true;
 };
@@ -71,6 +71,9 @@ const sources = new Map<number, Source>([
     [bronzeBar, { provider: 'bronze' }],
     [miningResources.iron.items[0], { provider: 'mine', ore: 'iron' }],
     [miningResources.coal.items[0], { provider: 'mine', ore: 'coal' }],
+    [1436, { provider: 'essence' }],
+    ...[36, 225, 229, 233, 590, 946, 1059, 1061, 1925, 1978].map((id): [number, Source] =>
+        [id, { provider: 'ordinary', preservesQuestKit: true }]),
     [ammoMould, { provider: 'ammo-mould' }],
     [coins, { provider: 'coins' }],
     [rope, { provider: 'rope', preservesQuestKit: true }],
@@ -95,7 +98,7 @@ export type ItemAcquisition = { prerequisites: ItemPrerequisite[] } & (
     | { provider: 'ammo-mould'; deficits: [ItemDeficit] }
     | { provider: 'rune'; deficits: ItemDeficit[] }
     | { provider: 'bronze'; deficits: [ItemDeficit] }
-    | { provider: 'coins' | 'rope'; deficits: [ItemDeficit] }
+    | { provider: 'ordinary' | 'essence' | 'coins' | 'rope'; deficits: [ItemDeficit] }
     | { provider: 'fish' | 'fishing-tackle'; deficits: [ItemDeficit] }
     | { provider: 'pickaxe'; deficits: [] }
 );
@@ -162,7 +165,12 @@ export function resolveItemRequirements(goals: readonly SupplyGoal[], state: Ite
         if (source.provider === 'bronze') {
             return { step: 'acquire', provider: 'bronze', deficits: [deficit], prerequisites: [] };
         }
-        if (source.provider === 'coins' || source.provider === 'rope') {
+        if (source.provider === 'essence') {
+            const prerequisites: ItemPrerequisite[] = state.questJournal?.[7335] === 'complete' ? []
+                : [{ type: 'quest', task: 'rune-mysteries' }];
+            return { step: 'acquire', provider: 'essence', deficits: [deficit], prerequisites };
+        }
+        if (source.provider === 'ordinary' || source.provider === 'coins' || source.provider === 'rope') {
             // Draw down partial inventory claims before earning or buying,
             // then observe the new balance on the next pass.
             if (location === 'inventory' && banked > 0) {

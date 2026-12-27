@@ -9,6 +9,8 @@ import { advanceBankedRequirement, resumeQuestRequirement } from './resolve-acti
 import { openNearestQuestBank } from './quests/shared';
 import { ensureCoins } from './coin-supply';
 import { acquireRopeDeficit } from './rope-supply';
+import { acquireOrdinaryDeficit } from './ordinary-supply';
+import { mineResources } from './mine-resources';
 import { acquireRuneDeficit } from './rune-supply';
 // Bind before an activity starts: a deferred import here can wait on the
 // active controller through the fishing-tackle/supply/melee module cycle.
@@ -82,6 +84,27 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
             report(itemId, result.source ?? 'inventory', result.count);
             await checkpoint?.();
         }
+        return true;
+    },
+    async ordinary(ctx, plan, state, report, checkpoint, funding) {
+        if (plan.provider !== 'ordinary') throw new Error('Expected ordinary item requirements.');
+        const { itemId, carried, missing } = plan.deficits[0];
+        const capacity = 28 - state.inventory.length;
+        if (capacity < 1) throw new Error('No space to acquire item ' + itemId);
+        const result = await acquireOrdinaryDeficit(ctx, itemId, carried + Math.min(capacity, missing), funding, checkpoint);
+        report(itemId, result.source ?? 'inventory', result.count);
+        return true;
+    },
+    async essence(ctx, plan, _, report, checkpoint, funding) {
+        if (plan.provider !== 'essence') throw new Error('Expected rune essence requirements.');
+        const { itemId, carried, banked, missing } = plan.deficits[0];
+        const target = carried + banked + missing;
+        await mineResources(ctx, 'mine-essence-bank', target, checkpoint, 'Automatic', undefined, funding.reserveCoins);
+        await openNearestQuestBank(ctx);
+        const after = itemCount(observe(ctx).state.bank.items, itemId);
+        if (after < target) throw new Error('Unverified banked rune essence after mining.');
+        report(itemId, 'mine-essence-bank', after);
+        auditEvent('milestone', 'requirement-satisfied', { itemId, source: 'mine-essence-bank', target, banked: after });
         return true;
     },
     async rope(ctx, plan, state, report, checkpoint, funding) {
@@ -170,6 +193,7 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
         }
         return 'recheck';
     }
+    if (plan.provider === 'essence' && !bankBulk) return 'blocked';
     if (nextActivityRequirement(plan.prerequisites, state)) {
         if (!returnTo) return 'blocked';
         if (await advanceBankedRequirement(ctx, plan.prerequisites, returnTo, checkpoint, reserveIron)) return 'recheck';
@@ -177,7 +201,6 @@ export async function advanceItemRequirements(ctx: ScriptContext, goals: readonl
     if (bankBulk && plan.provider === 'mine') {
         const bulk = plan.deficits.find(d => d.missing > 27 && d.banked + d.carried + d.missing <= 100_000);
         if (bulk) {
-            const { mineResources } = await import('./mine-resources');
             const target = bulk.banked + bulk.carried + bulk.missing;
             await mineResources(ctx, 'mine-' + bulk.ore + '-bank', target, checkpoint, 'Automatic', undefined, reserveCoins);
             observe(ctx, life);
@@ -218,5 +241,19 @@ export async function fundPurchase(ctx: ScriptContext, target: number, protectFo
     if (observe(ctx, life).state.bank.isOpen) {
         const closed = await ctx.bot.closeBank();
         if (observe(ctx, life).state.bank.isOpen) throw new Error(closed.message);
+    }
+}
+
+/** Use only where the whole bag may be banked for production or a prerequisite. */
+export async function ensureAvailableStock(ctx: ScriptContext, itemId: number, quantity: number, checkpoint?: TaskCheckpoint) {
+    const goal = { itemId, quantity, location: 'available' as const };
+    const { life, state } = observe(ctx);
+    const returnTo = { x: state.player!.worldX, z: state.player!.worldZ };
+    for (;;) {
+        observe(ctx, life);
+        const step = await advanceItemRequirements(ctx, [goal], { returnTo, checkpoint, bankBulk: true });
+        if (step === 'satisfied') return;
+        if (step === 'inspect-bank') await openNearestQuestBank(ctx);
+        else if (step !== 'recheck') throw new Error('Unable to source ' + quantity + ' of item ' + itemId);
     }
 }
