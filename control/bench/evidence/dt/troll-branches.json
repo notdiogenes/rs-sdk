@@ -1,0 +1,211 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2809,
+      "z": 3441,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Agility": 15,
+      "Prayer": 43,
+      "Thieving": 1
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 200
+      },
+      {
+        "id": 1333,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 385,
+        "count": 30
+      },
+      {
+        "id": 3105,
+        "count": 1
+      },
+      {
+        "id": 2434,
+        "count": 1
+      },
+      {
+        "id": 1101,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "314": 80,
+      "315": 8
+    }
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1536,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 165.472,
+  "inputs": {
+    "sdk/actions.ts": "b5552a89fb14b57ec82835569a53a68601cb26fef4c6ab1fbdf19d556b8e6b46",
+    "control/tasks/quests/troll-stronghold.ts": "01353902c55e3290236de2da0bf5691c50c7310adc1f8c0bc525d0d2ad5ba386",
+    "control/tasks/quests/quest-combat.ts": "36375058c3af24ec41f0dfc4dedc18e9f0ad71c2279a392c812bdfb3c6833ac9",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "e9620d3c238fcda98a4598d9e05080870837b3154210e1887dc4041f483ad47c",
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/script-project/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+    "engineFixture": "a5eee9b9b5d3dbeca3428703683989b5142ee9eaf154fbe409dfbc82ef3ca76c"
+  },
+  "auditSha256": "279351aa687b50494ab5b324ddf93d64aebb6663df5573e769610f6602823ed7",
+  "case": "Stocked Denulth delay and level 1 Thieving combat alternative",
+  "branches": {
+    "landing": {
+      "x": 2920,
+      "z": 3574,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    "lawTalismans": 1,
+    "denulth": {
+      "engineDelay": {
+        "start": 244,
+        "until": 254
+      },
+      "engineResume": {
+        "tick": 254
+      },
+      "dispatches": 1,
+      "confirmation": {
+        "kind": "check",
+        "name": "npc-late-dialogue",
+        "outcome": "confirmed",
+        "id": 1060,
+        "index": 5741,
+        "npc": "Denulth",
+        "startTick": 241,
+        "idleTick": 244,
+        "tick": 255
+      }
+    },
+    "twig": {
+      "index": 6863,
+      "attackForm": 1128,
+      "defeatForm": 1126,
+      "defeatTick": 1254,
+      "attackTicks": [
+        1207
+      ],
+      "damageTicks": [
+        1214,
+        1218,
+        1222,
+        1226,
+        1230,
+        1234,
+        1238,
+        1242,
+        1246,
+        1250
+      ],
+      "cellKey": 3136,
+      "pickupTick": 1256,
+      "rescue": "I got some climbing boots from Tenzing. I have defeated the Troll Champion. I have found my way into the Troll Stronghold I have found my way into the prison. I've rescued Godric. I should return and tell Dunstan his son is safe."
+    }
+  }
+}

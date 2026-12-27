@@ -138,7 +138,7 @@ def rune_receipt(path, case):
                 auditSha256=sha256(path.read_bytes()).hexdigest())
 
 
-def run(args):
+def run(args, *, engine=None, initial_journal=None):
     journal, points, config = CASES[args.quest]
     if args.quest == 'troll-stronghold':
         # quest_death.rs2 checks the map bits at Tenzing's door separately
@@ -153,7 +153,7 @@ def run(args):
     tourist_checkpoint = args.quest in ('tourist-anvil', 'tourist-rescue')
     out = args.output.resolve()
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    game = LocalGame(ROOT, ROOT, shutil.which('bun'), out, None, 'sp' + secrets.token_hex(5)[:9])
+    game = (engine or LocalGame)(ROOT, ROOT, shutil.which('bun'), out, None, 'sp' + secrets.token_hex(5)[:9])
     game.simulate(args.seed, [], None)
     start = time.monotonic()
     result = dict(quest=args.quest, seed=args.seed, fixture=config, gate='simulation', freshGatePasses=0,
@@ -171,7 +171,7 @@ def run(args):
                         raise RuntimeError('Unexpected arrow count at ' + stage)
                     if stage == 'reload' and observed['arrows'] != result['finish']['arrows']:
                         raise RuntimeError('Arrow count changed on reload')
-                if args.quest == 'dig-permit':
+                if args.quest == 'dig-permit' or journal == 7354 and initial_journal:
                     observed['goldBars'] = sum(i['count'] for i in state['inventory'] if i['id'] == 2357)
                     if observed['goldBars'] != (0 if stage == 'initial' else 2):
                         raise RuntimeError('Unexpected Dig Site reward at ' + stage)
@@ -204,7 +204,7 @@ def run(args):
                         or observed['dialog'] or observed['modal']):
                     raise RuntimeError('Unexpected points or interface at ' + stage)
 
-            check(initial, 'initial', 'complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell', 'dig-permit') else 'not-started')
+            check(initial, 'initial', initial_journal or ('complete' if exit_only else 'in-progress' if nomad or tourist_checkpoint or args.quest in ('priest-delivery', 'priest-cell', 'dig-permit') else 'not-started'))
             skills = {s['name']: s['baseLevel'] for s in initial['skills']}
             if any(skills.get(k) != v for k, v in config['skills'].items()):
                 raise RuntimeError('Skill seed mismatch')

@@ -1091,6 +1091,9 @@ export class BotActions {
                     page.options.length !== 1 || !/^click here to continue$/i.test(page.options[0]!.text)) {
                     return { success: false, message: 'Unable to confirm late NPC conversation' };
                 }
+                auditEvent('check', 'npc-late-dialogue', {
+                    outcome: 'confirmed', id, index, npc: name, startTick, idleTick, tick: lateState.tick,
+                });
             }
             return { success: true, dialog: lateState.dialog, message: 'Talking to ' + name };
         } catch (error) {

@@ -301,6 +301,29 @@ export async function lightenForBridge(ctx: QuestContext) {
     auditEvent('check', 'ikov-bridge-loadout', { ...verified, weight: verified.reportedKg, food: food(ctx), free: free(ctx) });
 }
 
+// Both pendant replacements are gated by obj_gettotal (pack + equipment +
+// bank). Ask the NPC only after checking storage. A transfer without a
+// matching item gain is a failed handoff, not evidence of a missing pendant.
+export async function recoverIkovItem(ctx: QuestContext, id: number, beforeBank: () => Promise<void>) {
+    if (has(ctx, id)) return true;
+    const name = id === ikovItems.armadylPendant ? 'Armadyl pendant'
+        : id === ikovItems.lucienPendant ? 'Pendant of lucien'
+        : id === ikovItems.staff ? 'Staff of armadyl' : undefined;
+    if (!name) throw new Error('Unexpected Ikov recovery item ' + id);
+    let banked: number | undefined;
+    const withdraw = [{ id, name, count: 1 }];
+    await prepareQuestStep(ctx, { bank: 'nearest', keep: keepPreparation, beforeBank, withdraw,
+        selectWithdrawals(stock) {
+            banked = stock.find(item => item.id === id)?.count ?? 0;
+            return withdraw;
+        },
+    });
+    const restored = has(ctx, id);
+    auditEvent('check', 'ikov-journal-item', { id, banked, restored });
+    if (!restored && banked !== 0) throw new Error('Could not confirm recovery of ' + name + ' from storage.');
+    return restored;
+}
+
 export async function ensureIkovSupplies(ctx: QuestContext, { beforeWarrior, needsRoots, leaveTemple }: {
     beforeWarrior: boolean; needsRoots: boolean; leaveTemple: () => Promise<void>;
 }) {

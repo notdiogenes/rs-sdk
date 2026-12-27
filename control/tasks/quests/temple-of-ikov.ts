@@ -8,7 +8,7 @@ import { availableQuestTarget, questSkill, withQuestProtection } from './quest-c
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
 import { defineRecoverableToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, ikovBridgeWeight, lightenForBridge, putAwayWarriorWeapon,
-    stockWarriorKit, warriorKnifeReserve, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
+    stockWarriorKit, warriorKnifeReserve, prepareIkovRangedLoadout, recoverIkovItem, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
 
 const journal = 7378;
@@ -28,7 +28,7 @@ const chests: readonly Tile[] = [[2710, 9850], [2729, 9850], [2747, 9848], [2738
 const guardianOptions = [/^i seek the staff of armadyl/i, /^lucien will give me a grand reward/i,
     /^you.re right, it.s time for my yearly bath/i, /^ok! i.ll help/i];
 
-type Progress = 'start' | 'temple' | 'warrior-defeated' | 'roots-requested' | 'roots-paid' | 'armadyl';
+type Progress = 'start' | 'temple' | 'warrior-defeated' | 'roots-requested' | 'roots-paid' | 'armadyl' | 'staff';
 
 function player(ctx: QuestContext) {
     const state = ctx.sdk.getState()?.player;
@@ -69,7 +69,8 @@ function dialogText({ sdk }: QuestContext) {
 async function progress(ctx: QuestContext): Promise<Progress> {
     const text = await toolkitJournal(ctx, journal, title);
     if (/i agreed to help the guardians/i.test(text)) return 'armadyl';
-    if (/winelda teleported me across|i now have the staff/i.test(text)) return 'roots-paid';
+    if (/i now have the staff/i.test(text)) return 'staff';
+    if (/winelda teleported me across/i.test(text)) return 'roots-paid';
     if (/winelda will teleport me across/i.test(text)) return 'roots-requested';
     if (/killed it using arrows made of ice/i.test(text)) return 'warrior-defeated';
     return readQuest(ctx, journal) === 'not-started' ? 'start' : 'temple';
@@ -748,6 +749,12 @@ export const runFleetTask = defineRecoverableToolkitQuest('Temple of Ikov', jour
         if (level < minimum) throw new Error(`Temple of Ikov needs ${minimum} ${skill} for this route. Current level: ${level}.`);
     }
     let stage = await progress(ctx);
+    if (stage === 'staff' && !await recoverIkovItem(ctx, staff, () => leaveTemple(ctx))) {
+        throw new Error('The Ikov journal reports a staff absent from gear, backpack and storage.');
+    }
+    if (stage === 'armadyl' && !(inTemple(ctx) && guardianSide(ctx))) {
+        await recoverIkovItem(ctx, armadylPendant, () => leaveTemple(ctx));
+    }
     if (has(ctx, staff) || (stage === 'armadyl' && has(ctx, armadylPendant))) {
         await leaveTemple(ctx);
         await finish(ctx, has(ctx, staff));
@@ -769,7 +776,11 @@ export const runFleetTask = defineRecoverableToolkitQuest('Temple of Ikov', jour
     const needsRoots = (beforeWarrior && protectedLoadout(ctx) && ikovBowIds(ctx).some(id => has(ctx, id))) ||
         stage === 'warrior-defeated' || stage === 'roots-requested';
     await ensureIkovSupplies(ctx, { beforeWarrior, needsRoots, leaveTemple: () => leaveTemple(ctx) });
-    if (stage === 'start' || (beforeWarrior && !has(ctx, lucienPendant))) {
+    // The fear gate still requires Lucien's pendant after the Warrior.
+    // Don't walk back across it solely to replace an item we no longer need.
+    const needsGate = !inTemple(ctx) || player(ctx).worldZ < fearGate[1];
+    if (stage === 'start' || ((beforeWarrior || needsGate) &&
+            !await recoverIkovItem(ctx, lucienPendant, () => leaveTemple(ctx)))) {
         await leaveTemple(ctx);
         await startWithLucien(ctx);
     }
