@@ -4,9 +4,11 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2]))
+sys.path.insert(0, str(HERE.parent))
 import dt_campaign as dt
 import dt_terminal
 import dt_realtime_loss as loss
+from chain import saved_progress
 from suite import require
 
 SCRIPT = 'control/tasks/quests/death-plateau.ts'
@@ -44,6 +46,7 @@ def verify_kits(rows, proof):
 def exercise(game, case, initial):
     cfg = seed_config(case)
     dt.check_entry(game, cfg, initial, JOURNAL, 'in-progress', 0)
+    require(saved_progress(game.directory / 'initial.sav') == cfg['varps'], 'Wrong persisted opening path')
     task = game.start_script(SCRIPT, env={'RS_DT_STOP': 'path'}, preload=[HERE / 'boundary.mjs'])
     require(task.wait() == 86, 'Controller did not reach the planned scouting boundary')
     rows = dt.events(game)
@@ -78,5 +81,7 @@ def verify_reload(game, case, live, reloaded):
     for key in ('inventory', 'equipment'):
         require(dt.counts(live[key]) == dt.counts(reloaded[key]), f'Changed {key} on reload')
     require(not dt.saved(game.directory / 'checkpoint.sav')[2], 'Replacement bank was not exhausted exactly')
+    progress = saved_progress(game.directory / 'checkpoint.sav')
+    require(progress == {314: 10, 315: 8, 316: 100 << 9}, 'Wrong persisted path or purse')
     return {'saved-checkpoint': dict(tile=dt.tile(reloaded), inventory=dt.counts(reloaded['inventory']),
-                                     points=0, bankEmpty=True)}
+                                     points=0, bankEmpty=True, progress=progress)}

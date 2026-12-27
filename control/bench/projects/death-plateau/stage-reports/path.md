@@ -5,3 +5,5 @@ The [short control](../test-reports/clean.md#checkpoint-controls) crosses the sc
 The [preceding trade](supplies--path.md), [equipment transition](path--equipment.md) and [direct report](path--report.md) cover distinct entries. Their [active campaigns](../suite.json) remain pending.
 
 The [earliest stocked entry](../test-reports/clean.md#earliest-stocked-entries) begins at Denulth after acceptance and follows Saba through the full certificate, boot and food trade to the scout checkpoint.
+
+The standalone route omitted the stored wager purse. Use the [corrected pair](path--equipment.md#both-routes-from-acceptance) for the observed scout with that state, and retain the standalone run as a historical diagnostic.

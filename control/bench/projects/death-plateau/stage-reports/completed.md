@@ -2,7 +2,9 @@
 
 A fresh client at the Falador bank must read the settled journal once, exit without gameplay actions and reload with inventory, equipment, bank, experience, tile, journal and points unchanged. [Controller](../../../../tasks/quests/toolkit-quest.ts) · [Guard checks](../../../dt_terminal.py)
 
-The [fresh lockstep campaign](../evidence/completed/236253420880634/summary.json) verified 2/2 on [83e6d188](../evidence/completed/236253420880634/revision.json), digest `5de2394572a54913a538757b7abc1843fdf8d8c8d18d812cc0ab30906a6a8c07`. One settled login and one full pack produced no actions and preserved the reward through reload. This path has no movement or delayed transaction to time. [Scope](../evidence/completed/236253420880634/dependencies.json) · [Clean result](../test-reports/clean.md) · [Full pack](../test-reports/Q01.md)
+The [prior fresh lockstep campaign](../evidence/completed/236253420880634/summary.json) verified 2/2 on [83e6d188](../evidence/completed/236253420880634/revision.json), digest `5de2394572a54913a538757b7abc1843fdf8d8c8d18d812cc0ab30906a6a8c07`. One settled login and one full pack produced no actions and preserved the reward through reload. This path has no movement or delayed transaction to time. [Scope](../evidence/completed/236253420880634/dependencies.json) · [Clean result](../test-reports/clean.md) · [Full pack](../test-reports/Q01.md)
+
+New [stage helpers](../stages.py) and the [primary adapter](../adapter.py) changed since the recorded campaign. The result remains historical until a fresh run on the final inputs. [Scope rules](../../../../../docs/agents/scoped-validation.md)
 
 ## Prior native campaigns
 

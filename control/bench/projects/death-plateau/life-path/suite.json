@@ -56,7 +56,8 @@
     "control/bench/dt_loss.py",
     "control/bench/dt_realtime_loss.py",
     "control/bench/dt_realtime_loss.mjs",
-    "control/bench/projects/death-plateau/boundary.mjs"
+    "control/bench/projects/death-plateau/boundary.mjs",
+    "control/bench/projects/death-plateau/chain.py"
   ],
   "adapterFiles": [
     "engine.mjs",

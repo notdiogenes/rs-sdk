@@ -1,0 +1,876 @@
+[
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 0
+  },
+  {
+    "kind": "check",
+    "name": "plateau-handoff",
+    "step": "supplies",
+    "tick": 9,
+    "player": [
+      2895,
+      3528,
+      0
+    ],
+    "hp": 99,
+    "lifeId": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": [
+      {
+        "id": 2351,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 2309,
+        "count": 1
+      },
+      {
+        "id": 333,
+        "count": 1
+      },
+      {
+        "id": 995,
+        "count": 3450
+      },
+      {
+        "id": 1905,
+        "count": 1
+      },
+      {
+        "id": 2028,
+        "count": 1
+      }
+    ],
+    "modal": -1,
+    "dialog": false
+  },
+  {
+    "tick": 46,
+    "action": "talkToNpc",
+    "target": "Saba",
+    "outcome": "failed"
+  },
+  {
+    "tick": 51,
+    "action": "talkToNpc",
+    "target": "Saba",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 1
+  },
+  {
+    "tick": 150,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2825,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 152,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2823,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 154,
+    "action": "interactLoc",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 166,
+    "action": "talkToNpc",
+    "target": "Tenzing",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 2
+  },
+  {
+    "tick": 206,
+    "action": "interactLoc",
+    "fromTile": [
+      2821,
+      3556,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 212,
+    "action": "walkTo",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 215,
+    "action": "interactLoc",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 218,
+    "action": "interactLoc",
+    "fromTile": [
+      2822,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 222,
+    "action": "walkTo",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2825,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 224,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2827,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 225,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2828,
+      "z": 3556,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 314,
+    "action": "talkToNpc",
+    "target": "Dunstan",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 3
+  },
+  {
+    "tick": 386,
+    "action": "talkToNpc",
+    "target": "Denulth",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 4
+  },
+  {
+    "tick": 456,
+    "action": "talkToNpc",
+    "target": "Dunstan",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "check",
+    "name": "death-plateau-exchange",
+    "itemId": 3107,
+    "source": "Dunstan",
+    "carried": 1,
+    "tick": 480
+  },
+  {
+    "tick": 580,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2823,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 582,
+    "action": "interactLoc",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 584,
+    "action": "walkTo",
+    "fromTile": [
+      2822,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2821,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 584,
+    "action": "talkToNpc",
+    "target": "Tenzing",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-secret-way",
+    "journalStage": 7
+  },
+  {
+    "tick": 616,
+    "action": "walkTo",
+    "fromTile": [
+      2821,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2821,
+      "z": 3556,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 616,
+    "action": "interactLoc",
+    "fromTile": [
+      2821,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "locId": 3746,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 623,
+    "action": "walkTo",
+    "fromTile": [
+      2820,
+      3558,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 626,
+    "action": "interactLoc",
+    "fromTile": [
+      2820,
+      3558,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "locId": 3746,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 629,
+    "action": "interactLoc",
+    "fromTile": [
+      2820,
+      3557,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "locId": 3746,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 631,
+    "action": "walkTo",
+    "fromTile": [
+      2820,
+      3558,
+      0
+    ],
+    "parameters": {
+      "x": 2817,
+      "z": 3561,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "check",
+    "name": "death-plateau-scouted",
+    "tick": 694,
+    "map": 1
+  },
+  {
+    "kind": "check",
+    "name": "plateau-handoff",
+    "step": "path",
+    "tick": 694,
+    "player": [
+      2866,
+      3609,
+      0
+    ],
+    "hp": 99,
+    "lifeId": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": [
+      {
+        "id": 3104,
+        "count": 1
+      },
+      {
+        "id": 995,
+        "count": 3450
+      },
+      {
+        "id": 1905,
+        "count": 1
+      },
+      {
+        "id": 2028,
+        "count": 1
+      }
+    ],
+    "modal": -1,
+    "dialog": false
+  },
+  {
+    "tick": 750,
+    "action": "walkTo",
+    "fromTile": [
+      2820,
+      3557,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3558,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 753,
+    "action": "interactLoc",
+    "fromTile": [
+      2820,
+      3557,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "locId": 3746,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 756,
+    "action": "interactLoc",
+    "fromTile": [
+      2820,
+      3558,
+      0
+    ],
+    "parameters": {
+      "x": 2820,
+      "z": 3557,
+      "locId": 3746,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 758,
+    "action": "interactLoc",
+    "fromTile": [
+      2820,
+      3557,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 764,
+    "action": "walkTo",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 767,
+    "action": "interactLoc",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 770,
+    "action": "interactLoc",
+    "fromTile": [
+      2822,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2822,
+      "z": 3555,
+      "locId": 3745,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 772,
+    "action": "interactLoc",
+    "fromTile": [
+      2823,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2824,
+      "z": 3555,
+      "locId": 3725,
+      "optionIndex": 1
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 774,
+    "action": "walkTo",
+    "fromTile": [
+      2824,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2825,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 1
+  },
+  {
+    "tick": 780,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2827,
+      "z": 3555,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 780,
+    "action": "walkTo",
+    "fromTile": [
+      2825,
+      3555,
+      0
+    ],
+    "parameters": {
+      "x": 2828,
+      "z": 3556,
+      "running": true
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 875,
+    "action": "talkToNpc",
+    "target": "Eohric",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 2
+  },
+  {
+    "tick": 954,
+    "action": "talkToNpc",
+    "target": "Harold",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 3
+  },
+  {
+    "tick": 1025,
+    "action": "talkToNpc",
+    "target": "Eohric",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 4
+  },
+  {
+    "tick": 1095,
+    "action": "talkToNpc",
+    "target": "Harold",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 5
+  },
+  {
+    "tick": 1128,
+    "action": "talkToNpc",
+    "target": "Harold",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "milestone",
+    "name": "death-plateau-premade-served",
+    "item": 2028
+  },
+  {
+    "tick": 1161,
+    "action": "talkToNpc",
+    "target": "Harold",
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "check",
+    "name": "death-plateau-wager-result",
+    "bet": 101,
+    "coinsChanged": 100,
+    "iou": true
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 6
+  },
+  {
+    "kind": "phase",
+    "name": "death-plateau-equipment-room",
+    "journalStage": 7
+  },
+  {
+    "tick": 1303,
+    "action": "useItemOnLoc",
+    "item": 3110,
+    "parameters": {
+      "x": 2894,
+      "z": 3562,
+      "locId": 3676,
+      "itemSlot": 2
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 1321,
+    "action": "useItemOnLoc",
+    "item": 3111,
+    "parameters": {
+      "x": 2895,
+      "z": 3562,
+      "locId": 3676,
+      "itemSlot": 2
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 1336,
+    "action": "useItemOnLoc",
+    "item": 3109,
+    "parameters": {
+      "x": 2894,
+      "z": 3563,
+      "locId": 3677,
+      "itemSlot": 2
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 1357,
+    "action": "useItemOnLoc",
+    "item": 3112,
+    "parameters": {
+      "x": 2895,
+      "z": 3563,
+      "locId": 3677,
+      "itemSlot": 2
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "tick": 1376,
+    "action": "useItemOnLoc",
+    "item": 3113,
+    "parameters": {
+      "x": 2895,
+      "z": 3564,
+      "locId": 3676,
+      "itemSlot": 2
+    },
+    "outcome": "dispatched"
+  },
+  {
+    "kind": "check",
+    "name": "plateau-handoff",
+    "step": "equipment",
+    "tick": 1382,
+    "player": [
+      2896,
+      3564,
+      0
+    ],
+    "hp": 99,
+    "lifeId": 1,
+    "points": 0,
+    "journal": "in-progress",
+    "inventory": [
+      {
+        "id": 3104,
+        "count": 1
+      },
+      {
+        "id": 3102,
+        "count": 1
+      },
+      {
+        "id": 995,
+        "count": 3550
+      }
+    ],
+    "modal": -1,
+    "dialog": false
+  }
+]
