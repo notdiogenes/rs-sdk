@@ -55,3 +55,7 @@ The [receipt](../evidence/path--equipment/228-stocked-start/001-stocked-start.js
 The [ordered trace](../evidence/path--equipment/228-stocked-start/ordered-events.json) also shows an unnecessary return to Tenzing's east door. Interaction at 206 reached the outside by 212, followed by another approach to (2822,3555) and interactions at 215 and 218. The route continued at 222. Include this sequence in [N02](../stage-reports/applicability.md#path) checks before changing [the shared crossing](../../../../tasks/quests/burthorpe-quest.ts). The [map recovery replay](I02.md#missing-map) separately observed this behavior.
 
 The updated case checks a deterministic purse, exchange and save. Suppressing the roll or interrupting the wager is a separate [test of the dice queue](../stage-reports/applicability.md#wager-applicability). No additional full native run was used for this pair.
+
+## Fresh lockstep completed login on 7b2c4141
+
+The [unfiltered campaign](../evidence/completed/93650067511970/summary.json) used seed 93650067511970. Fixture [`clean`](../evidence/completed/93650067511970/002-clean.json) used seed 210957635049506 and passed in 24429 ms. At entry, exit and reload the client ticks were 4 → 6 → 5. The journal stayed complete with 1 quest point. The controller exited with zero gameplay actions. Position, inventory, equipment, experience and bank stock were unchanged through reload. [Run times](../evidence/completed/93650067511970/timing.json) · [Clock decision](../stage-reports/completed.md#fresh-lockstep-guard)

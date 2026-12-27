@@ -6,7 +6,7 @@ The completed guard is a new invocation at a safe bank after reward settlement. 
 
 ## Run from a prepared checkout
 
-Use new output directories on each launch. The first command runs the completed cohort with a fresh seed. The second replays just the reward control without qualification credit. [Recorded fresh inputs](evidence/completed/236253420880634/plan.json) · [Recorded replay inputs](evidence/report/216/plan.json)
+Use new output directories on each launch. The first command runs the completed cohort with a fresh seed. The second replays just the reward control without qualification credit. [Recorded fresh inputs](evidence/completed/93650067511970/plan.json) · [Recorded replay inputs](evidence/report/216/plan.json)
 
 ```sh
 suite=control/bench/projects/death-plateau/suite.json

@@ -1,6 +1,6 @@
 # Remaining Death Plateau checks
 
-The [primary suite](../suite.json) at [ebe6280a](../evidence/path--equipment/228-stocked-start/revision.json) had 35 case IDs, including two for the independent completed guard. Across the [stage reports](README.md), 20 of its 33 active IDs have a passing diagnostic on at least one recorded revision. Thirteen still lack a primary result. The table also includes seven proposed supply IDs, for **20 active case IDs without primary results** under the expanded plan. The two training dimensions add two more runs. The 89 open [scenario](../../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios) decisions are per-cohort review items. They may each require multiple fixtures. A result below counts the case identifier once across all published revisions. A targeted or historical result cannot qualify a stage. [Fresh gate rules](../../../../../docs/agents/script-project.md) · [Completed login](completed.md)
+The [primary suite](../suite.json) at [7b2c4141](../evidence/completed/93650067511970/revision.json) contains 42 case IDs. The [settled guard](completed.md) passed its two cases. Of the 40 active IDs, 20 have a diagnostic result on at least one recorded revision. **Twenty active IDs lack primary results.** Two training dimensions expand that queue to 22 runs. The 89 open [scenario](../../../../../docs/agents/fleet-desk-bench-suite.md#mandatory-scenarios) decisions are per-cohort review items. They may each require multiple fixtures. A result below counts the case identifier once across all published revisions. A targeted or historical result cannot qualify a stage. [Fresh gate rules](../../../../../docs/agents/script-project.md) · [Completed login](completed.md)
 
 | Cohort | Case IDs with verified outcomes | Missing case IDs | Open decisions |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ The [primary suite](../suite.json) at [ebe6280a](../evidence/path--equipment/228
 | [end-to-end](../suite.json) | 0/0 | No cases registered | N01, N02, T01, I01, I02, D01, A01, R01, R02, C01, Q01 |
 | [path--report](path--report.md) | 1/3 | clean, certificate | N01, N02, T01, I01, D01, A01, R01, R02, C01, Q01 |
 
-The expanded supplies row includes six [source cases](../supply/suite.json) and a [stocked training control](../training/suite.json). Count the new registrations only when present in the primary manifest. For the ten original supply IDs, only the bank-bread and stocked-start cases have passing primary results. The protected-pack case requires an expected lossless block.
+The expanded supplies row includes six [source cases](../supply/suite.json) and a [stocked training control](../training/suite.json). For the ten original supply IDs, only the bank-bread and stocked-start cases have passing primary results. The protected-pack case requires an expected lossless block.
 
 The [applicability proposal](applicability.md) describes the exact fault variants for each stage and pair. In the supplies plan, `raw-cook` and `catch` each expand to a ready and a train case. Both variants need verification. The [four-slot capacity cases](../capacity/stage-reports/supplies.md), [report exchange](../capacity/stage-reports/report.md) and [source-specific runs](../supply/README.md) supply independent evidence. Historical isolated runs do not count as primary-suite results.
 

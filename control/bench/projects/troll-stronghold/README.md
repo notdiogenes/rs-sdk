@@ -6,12 +6,12 @@ The completed guard is a new invocation at a safe bank after reward settlement. 
 
 ## Run from a prepared checkout
 
-Use new output directories on each launch. The first command runs the completed cohort with a fresh seed. The second replays just the reward control without qualification credit. [Recorded fresh inputs](evidence/completed/275435727787403/plan.json) · [Recorded replay inputs](evidence/dunstan/216/plan.json)
+Use new output directories on each launch. The first command runs the completed cohort with a fresh seed. The second replays just the reward control without qualification credit. [Recorded fresh inputs](evidence/completed/256477010463722/plan.json) · [Recorded replay inputs](evidence/dunstan/216/plan.json)
 
 ```sh
 suite=control/bench/projects/troll-stronghold/suite.json
 bench=control/bench/script-project/main.py
-python3 "$bench" run "$suite" completed ../troll-stronghold-completed --engine . --realtime
+python3 "$bench" run "$suite" completed ../troll-stronghold-completed --engine . --lockstep --qualify-lockstep
 python3 "$bench" run "$suite" dunstan ../troll-stronghold-dunstan --engine . --realtime --seed 216 --case clean
 ```
 

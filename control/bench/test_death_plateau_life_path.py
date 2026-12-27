@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'script-project'))
 sys.path.insert(0, str(HERE))
 import suite
+from main import verify_outcome
 
 PROJECT = HERE / 'projects/death-plateau/life-path'
 module = importlib.util.spec_from_file_location('plateau_life_path', PROJECT / 'adapter.py')
@@ -49,6 +50,29 @@ class PlateauLifePathTests(unittest.TestCase):
         broken['deaths'][0]['inventory'] = broken['deaths'][0]['inventory'][:-1]
         with self.assertRaises(ValueError):
             life.verify_kits(self.rows, broken)
+
+    def test_source_tick_and_exact_per_life_bank_batch(self):
+        rows = []
+        for i in range(2):
+            for j, (slot, amount) in enumerate([(0,3510),(1,1),(3,10),(2,10)]):
+                rows.append(dict(name='bankWithdraw', outcome='dispatched',
+                                 parameters=dict(slot=slot,amount=amount), before=dict(tick=50+100*i+j)))
+        stock = life.dt.counts(self.config['bank'])
+        proof = life.bank_sources(rows, self.rows, self.proof, stock)
+        self.assertEqual(proof['tick'], 210)
+        self.assertEqual(len(proof['withdrawals']), 2)
+        # Test the actual runner contract on source evidence, not just a mocked result.
+        result = dict(outcome='pass', checks={k: True for k in self.case['checks']},
+                      faults={'I02':proof,'C01':self.proof}, handoffs=[dict(step='path',tick=300,evidence=True)])
+        result['checks'].update({'source-bank':proof,'required-items':dict(id=333,count=10)})
+        verify_outcome(result,self.case)
+        bad = copy.deepcopy(result)
+        del bad['checks']['source-bank']['tick']
+        with self.assertRaises(ValueError):
+            verify_outcome(bad,self.case)
+        rows[-1]['parameters']['amount'] = 9
+        with self.assertRaises(ValueError):
+            life.bank_sources(rows,self.rows,self.proof,stock)
 
 
 if __name__ == '__main__':

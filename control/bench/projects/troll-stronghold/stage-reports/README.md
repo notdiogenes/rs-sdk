@@ -1,6 +1,6 @@
 # Troll Stronghold checkpoints
 
-The [manifest](../suite.json) lists the checkpoint graph. Active cases and pairs need all applicable scenarios and full fresh 400 ms campaigns. The [completed guard](completed.md) begins on a new client after reward settlement and has no same-invocation predecessor.
+The [manifest](../suite.json) lists the checkpoint graph. Active cases and pairs need all applicable scenarios in [fresh lockstep campaigns](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results). Reserve 400 ms replays for timing risks. The [completed guard](completed.md) begins on a new client after reward settlement and has no same-invocation predecessor.
 
 | Checkpoint or pair | Fresh result | Required observation or next case |
 | --- | --- | --- |

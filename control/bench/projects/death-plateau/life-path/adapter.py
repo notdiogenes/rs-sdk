@@ -43,6 +43,23 @@ def verify_kits(rows, proof):
     return kits
 
 
+def bank_sources(rows, kits, proof, bank_before):
+    require(bank_before == {item: qty * 2 for item, qty in KIT.items()}, 'Wrong replacement stock')
+    withdrawals = [e for e in rows if e['name'] == 'bankWithdraw' and e.get('outcome') == 'dispatched']
+    require(len(withdrawals) == 8, 'Expected four exact withdrawals per replacement kit')
+    batches = []
+    for i, recovery in enumerate(proof['recovery']):
+        batch = withdrawals[4*i:4*i+4]
+        require(sorted((e['parameters']['slot'], e['parameters']['amount']) for e in batch)
+                == [(0, KIT[995]), (1, 1), (2, 10), (3, 10)]
+                and all(recovery['resumed']['tick'] <= e['before']['tick'] <= kits[i+1]['tick'] for e in batch),
+                'Wrong quantity or order during replacement bank withdrawals')
+        batches.append([dict(tick=e['before']['tick'], **e['parameters']) for e in batch])
+    # The final observed exact restored kit proves the supplied trout count,
+    # after the second bank transaction and before the scouting handoff.
+    return dict(tick=kits[-1]['tick'], bankBefore=dict(bank_before), kits=kits, withdrawals=batches)
+
+
 def exercise(game, case, initial):
     cfg = seed_config(case)
     dt.check_entry(game, cfg, initial, JOURNAL, 'in-progress', 0)
@@ -65,8 +82,7 @@ def exercise(game, case, initial):
     require(dt.counts(game.state()['inventory']) == bag and dt.tile(game.state()) == mark['player'],
             'State changed after planned boundary')
     bank_before = dt.saved(game.directory / 'initial.sav')[2]
-    require(bank_before == {item: qty * 2 for item, qty in KIT.items()}, 'Wrong replacement stock')
-    source = dict(bankBefore=dict(bank_before), kits=kits)
+    source = bank_sources(rows, kits, proof, bank_before)
     return dict(outcome='pass', checks={'clock': dt_terminal.clock(game), 'recovery': proof, 'handoff': mark,
         'exchange': exchanges[0], 'source-bank': source, 'required-items': dict(id=333,count=10)},
         faults={'C01': proof, 'I02': source}, handoffs=[dict(step='path', tick=mark['tick'], evidence=mark)],

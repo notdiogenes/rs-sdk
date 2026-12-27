@@ -1,10 +1,19 @@
 # Death Plateau completed journal
 
+## Fresh lockstep guard
+
+The [unfiltered campaign](../evidence/completed/93650067511970/summary.json) passed 2/2 on [7b2c4141](../evidence/completed/93650067511970/revision.json) with seed 93650067511970 and gate `lockstep-pass`. [Dependency digest](../evidence/completed/93650067511970/dependencies.json) `54c6b39d909b89a130f8bba61ef6e65828cf14c04454295f4b1d83c5a371c1ff`. [Plan](../evidence/completed/93650067511970/plan.json) · [Coverage](../evidence/completed/93650067511970/coverage.json) · [Start and finish times](../evidence/completed/93650067511970/timing.json)
+
+Both [clean](../test-reports/clean.md#fresh-lockstep-completed-login-on-7b2c4141) and [Q01](../test-reports/Q01.md#fresh-lockstep-completed-login-on-7b2c4141) verify a new login after settlement. The [guard](../../../dt_terminal.py) requires exactly one completed-journal exit, zero gameplay dispatches and unchanged possessions and experience after reload. This entry has no pending interaction or race to time. No additional 400 ms replay is needed for the settled login. Active stages, turn-in and pairs require separate evidence. [Quest gates](../../../../../docs/agents/quest-development.md#count-local-stage-and-pair-results)
+
+## Earlier evidence
+
+
 A fresh client at the Falador bank must read the settled journal once, exit without gameplay actions and reload with inventory, equipment, bank, experience, tile, journal and points unchanged. [Controller](../../../../tasks/quests/toolkit-quest.ts) · [Guard checks](../../../dt_terminal.py)
 
 The [prior fresh lockstep campaign](../evidence/completed/236253420880634/summary.json) verified 2/2 on [83e6d188](../evidence/completed/236253420880634/revision.json), digest `5de2394572a54913a538757b7abc1843fdf8d8c8d18d812cc0ab30906a6a8c07`. One settled login and one full pack produced no actions and preserved the reward through reload. This path has no movement or delayed transaction to time. [Scope](../evidence/completed/236253420880634/dependencies.json) · [Clean result](../test-reports/clean.md) · [Full pack](../test-reports/Q01.md)
 
-New [stage helpers](../stages.py) and the [primary adapter](../adapter.py) changed since the recorded campaign. The result remains historical until a fresh run on the final inputs. [Scope rules](../../../../../docs/agents/scoped-validation.md)
+New [stage helpers](../stages.py) and the [primary adapter](../adapter.py) changed since the recorded campaign. The new run above supersedes that earlier guard. [Scope rules](../../../../../docs/agents/scoped-validation.md)
 
 ## Prior native campaigns
 
