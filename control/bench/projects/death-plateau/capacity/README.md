@@ -19,3 +19,5 @@ The report fixture uses both outstanding documents and 26 other protected slots.
 ```sh
 python3 -B control/bench/script-project/main.py run control/bench/projects/death-plateau/capacity/report/suite.json report "$(mktemp -d)/run" --engine . --lockstep --seed 228 --case full-report
 ```
+
+The current fixtures carry Harold’s initial purse and settled wager at their respective checkpoints. The [historical receipts and seed differences](../test-reports/I01.md#current-seed-differences) identify the earlier isolated inventory tests. The commands above select today’s fixture definitions.

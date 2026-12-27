@@ -22,7 +22,7 @@ def seed_config(case):
     bag = dt.items(*([333, 2309] * 10), 2351, (995, 3600), *extras)
     require(len(bag) == 28 - load['free'], 'Unexpected slot count')
     return dt.fixture(2809, 3441, bag, dt.items((385, 3), (556, 7)),
-                      varps={314: 10, 315: 1}, equipment=[dict(id=1101, count=1, slot=4)])
+                      varps={314: 10, 315: 1, 316: 100 << 9}, equipment=[dict(id=1101, count=1, slot=4)])
 
 
 def prepare_game(game, case):
