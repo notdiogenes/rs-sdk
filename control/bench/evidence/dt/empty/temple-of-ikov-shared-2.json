@@ -1,0 +1,92 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Client connection failed. Last state 191 seconds old, no new tick within 10 seconds.",
+  "error": "Controller failed before the first quest phase.",
+  "seconds": 223.387,
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/quests/temple-of-ikov.ts": "350136744536552ecba8959ae752024f3d92859847fd51aeb9348cefeb0f169f",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe",
+    "control/tasks/quests/artisan-training.ts": "550c572ddf37e63fdb9c36f8c7f4d5d992b9b938361fa031142c48b04c229997",
+    "control/tasks/quests/quest-combat.ts": "9cb84b408312158e0bd9533e7a99889ca213055bd16941ff5e40dbe04d595e55",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "9d18ffda14da31b101406a68c07dbfe3eaf9c28ad45ed91de5fa4a6a360a5d7f",
+    "control/tasks/quests/temple-of-ikov-ranged.ts": "14ea73ae63fa8ae963caea2f1e3d917c44f9feeefe282f5dc82e17bf7526b1e9",
+    "control/tasks/quests/heroes-quest/ice-kit.ts": "5288ff3e4c7184b7fbebc8da6dcf234cbf7813388914f2d08fdc51c9cb99729c",
+    "control/tasks/prayer-supply.ts": "b1b9d4815c43810e0d916ad0d8f159bc0b213e001f7e4843dafb18b4f7ea621c",
+    "control/tasks/light-source.ts": "b029ae522b1df94093f771bd8a038d1c926ba4e315d55f28db98b5225b9fed70",
+    "control/tasks/limpwurt-roots.ts": "ff89141eba398472f17c1dc98f773960c8d3c625d802b8f5dc65152804dc6f24",
+    "control/tasks/weight-loadout.ts": "31237facaa6aca39d18eb018630baf5180e4a1a1f912e8e76fffba48f0933e1f",
+    "control/tasks/quest-gear.ts": "9d85fa993330f38bc9b1c40ba1610759ded685d6efc5397f9ba19ef430d2c706",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e",
+    "control/tasks/quest-meals.ts": "472eb52920cec0a5cef1cdf268c679b64ed6f2ad00a8dd0c74d9849331599062",
+    "control/tasks/food.ts": "18c8779dd9eed35e3437920fa4f4ef5b2913c69bddcfc97b1c64061bf354db17",
+    "control/tasks/food-shop.ts": "c7d8af6760b4d4e267d90c03994a59755257a22522e1363afcd513f817e67f5d",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "dcf9fe6b0397b2cdd436126ec9c7605f4c681f784710d6cf1aa14bb22b5db600",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/throwing-knives.ts": "6be97b3bdef715e992b2681c61bd40ee6b05718183449ee1e93b49a110e23007",
+    "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8"
+  },
+  "auditSha256": "4722bbc2b00ff0c08cde1a298635ea5d7babfffcc6b37f1d9f4db15a598a5120",
+  "phases": [],
+  "satisfied": [],
+  "lastFrame": {
+    "tick": 4,
+    "revision": 3,
+    "player": {
+      "x": 2574,
+      "z": 3320,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    "modal": -1,
+    "dialog": false,
+    "rejected": 0,
+    "questPoints": 0
+  },
+  "warrior": [],
+  "rootDrops": [],
+  "training": [],
+  "callSites": []
+}

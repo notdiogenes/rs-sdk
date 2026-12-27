@@ -1,0 +1,583 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 42,
+      "Ranged": 1
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "STOPPED",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 130,
+  "reason": "Operator interrupt after three retreats for food and a fourth restock. No Warrior kill or completed journal observed.",
+  "lastFrame": {
+    "tick": 26740,
+    "revision": 35534,
+    "player": {
+      "x": 2622,
+      "z": 3328,
+      "plane": 0,
+      "hp": 95,
+      "inCombat": false
+    },
+    "modal": -1,
+    "dialog": false,
+    "rejected": 2196,
+    "questPoints": 0
+  },
+  "inputs": {
+    "control/tasks/quests/artisan-training.ts": "550c572ddf37e63fdb9c36f8c7f4d5d992b9b938361fa031142c48b04c229997",
+    "control/tasks/quests/quest-combat.ts": "b0ae9aedea5f29d236d617701d33025c7d5b0a9b2697a7d0181d39c752564cec",
+    "control/tasks/quests/temple-of-ikov-supplies.ts": "9d18ffda14da31b101406a68c07dbfe3eaf9c28ad45ed91de5fa4a6a360a5d7f",
+    "control/tasks/quests/temple-of-ikov-ranged.ts": "14ea73ae63fa8ae963caea2f1e3d917c44f9feeefe282f5dc82e17bf7526b1e9",
+    "control/tasks/light-source.ts": "b029ae522b1df94093f771bd8a038d1c926ba4e315d55f28db98b5225b9fed70",
+    "control/tasks/limpwurt-roots.ts": "ff89141eba398472f17c1dc98f773960c8d3c625d802b8f5dc65152804dc6f24",
+    "control/tasks/weight-loadout.ts": "31237facaa6aca39d18eb018630baf5180e4a1a1f912e8e76fffba48f0933e1f",
+    "control/tasks/quest-gear.ts": "6c035ea97416d725b578747e74361b83dba77dc100440c55bbf29b1a3dad8251",
+    "control/tasks/ordinary-supply.ts": "5a31665c6e458e09505233cf593d9b82a9d9f03cf0fb7df7ee40bb99f279d937",
+    "control/tasks/quest-meals.ts": "472eb52920cec0a5cef1cdf268c679b64ed6f2ad00a8dd0c74d9849331599062",
+    "control/tasks/food.ts": "18c8779dd9eed35e3437920fa4f4ef5b2913c69bddcfc97b1c64061bf354db17",
+    "control/tasks/food-shop.ts": "c7d8af6760b4d4e267d90c03994a59755257a22522e1363afcd513f817e67f5d",
+    "control/tasks/rune-supply.ts": "7863689cc2869fe151c545e913a239f55f6971a992769b7d9a93df6b267d7a6f",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/supply-requirements.ts": "ff08ab1e855c9e98a24919c0e765a0865462570480d2f6efcf6c8de66bfa3acf",
+    "control/tasks/bread.ts": "1a56e7228f361f4ad75593aa1bad3d3b5a93d3322136eb725b9a9e1cbea24436",
+    "control/tasks/throwing-knives.ts": "6be97b3bdef715e992b2681c61bd40ee6b05718183449ee1e93b49a110e23007",
+    "control/tasks/supply-sources.ts": "c2bfd9dbd486230c59fd76c99221c9e41fc61eaa32b19261b1c5ffacc8f59936",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678"
+  },
+  "auditSha256": "439d90f8268131810ce5d69762488c027fc78dae67c45d37603afbedf07c2767",
+  "satisfied": [
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 15,
+      "source": "citizens",
+      "carried": 15
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "4 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "Ikov training knives",
+      "target": 8,
+      "source": "smith-training-knives",
+      "carried": 100,
+      "remaining": 0
+    },
+    {
+      "goal": "Knife",
+      "itemId": 946,
+      "target": 1,
+      "source": "temple-knife",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "Candle",
+      "itemId": 36,
+      "target": 1,
+      "source": "candle-maker",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": 590,
+      "source": "arhein",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "goal": "Lit light source",
+      "target": 1,
+      "source": "light-candle-or-torch",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 3
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "8 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "1 × Bronze bar",
+      "attempts": 2
+    },
+    {
+      "goal": "throwing knives",
+      "target": 200,
+      "source": "smith-knives",
+      "carried": 200,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 153,
+      "source": "citizens",
+      "carried": 153
+    },
+    {
+      "goal": "food",
+      "target": 4,
+      "source": "bakery-stall",
+      "carried": 4
+    },
+    {
+      "goal": "Temple meals",
+      "target": 4,
+      "source": "mixed-meals",
+      "carried": 4,
+      "remaining": 0
+    },
+    {
+      "goal": "Quest gear",
+      "itemId": 88,
+      "target": 1,
+      "source": "ground-2654-9767",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "Quest gear",
+      "itemId": 83,
+      "target": 1,
+      "source": "ground-2637-9819",
+      "carried": 1,
+      "remaining": 0
+    },
+    {
+      "goal": "food",
+      "target": 20,
+      "source": "bakery-stall",
+      "carried": 20
+    },
+    {
+      "goal": "Temple meals",
+      "target": 20,
+      "source": "mixed-meals",
+      "carried": 20,
+      "remaining": 0
+    },
+    {
+      "goal": "food",
+      "target": 20,
+      "source": "chicken",
+      "carried": 20
+    },
+    {
+      "goal": "Temple meals",
+      "target": 20,
+      "source": "mixed-meals",
+      "carried": 20,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 153,
+      "source": "citizens",
+      "carried": 153
+    },
+    {
+      "goal": "food",
+      "target": 20,
+      "source": "cow",
+      "carried": 20
+    },
+    {
+      "goal": "Temple meals",
+      "target": 20,
+      "source": "mixed-meals",
+      "carried": 20,
+      "remaining": 0
+    },
+    {
+      "goal": "coins",
+      "itemId": 995,
+      "target": 101,
+      "source": "citizens",
+      "carried": 102
+    },
+    {
+      "goal": "food",
+      "target": 20,
+      "source": "baker",
+      "carried": 20
+    },
+    {
+      "goal": "Temple meals",
+      "target": 20,
+      "source": "mixed-meals",
+      "carried": 20,
+      "remaining": 0
+    }
+  ],
+  "warrior": [
+    {
+      "kind": "check",
+      "name": "light-source-lit",
+      "itemId": 33,
+      "action": {
+        "success": true,
+        "message": "Using slot 0 on 2",
+        "phase": "dispatch"
+      }
+    },
+    {
+      "kind": "check",
+      "name": "quest-gear-held",
+      "itemId": 88,
+      "tile": [
+        2654,
+        9767
+      ],
+      "source": "ground-2654-9767"
+    },
+    {
+      "kind": "check",
+      "name": "quest-gear-held",
+      "itemId": 83,
+      "tile": [
+        2637,
+        9819
+      ],
+      "source": "ground-2637-9819"
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 99,
+      "after": 99,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 186,
+      "knives": 186,
+      "meals": 20,
+      "hp": 99,
+      "ready": true,
+      "missing": []
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 186,
+      "arrows": 1
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "unavailable",
+      "prayerPoints": 1
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 12444,
+      "targetHp": null,
+      "hp": 99,
+      "ranged": 42,
+      "knives": 186,
+      "arrows": 1,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 12631,
+      "targetHp": 49,
+      "hp": 78,
+      "ranged": 43,
+      "knives": 172,
+      "arrows": 1,
+      "meals": 8
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 74,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 1,
+      "hp": 60,
+      "arrows": 1,
+      "knives": 175,
+      "knivesUsed": 11,
+      "rangedXpGained": 2700
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 61,
+      "after": 99,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 121,
+      "knives": 121,
+      "meals": 20,
+      "hp": 99,
+      "ready": true,
+      "missing": []
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 121,
+      "arrows": 1
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "unavailable",
+      "prayerPoints": 1
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 19723,
+      "targetHp": null,
+      "hp": 99,
+      "ranged": 48,
+      "knives": 121,
+      "arrows": 1,
+      "meals": 20
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 70,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 2,
+      "hp": 40,
+      "arrows": 1,
+      "knives": 110,
+      "knivesUsed": 11,
+      "rangedXpGained": 2100
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-food-ready",
+      "before": 40,
+      "after": 96,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-kit",
+      "pass": 1,
+      "before": 71,
+      "knives": 71,
+      "meals": 20,
+      "hp": 98,
+      "ready": true,
+      "missing": []
+    },
+    {
+      "kind": "check",
+      "name": "ikov-warrior-loadout",
+      "style": "knives",
+      "knives": 71,
+      "arrows": 1
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-overhead",
+      "outcome": "unavailable",
+      "prayerPoints": 1
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 26232,
+      "targetHp": null,
+      "hp": 99,
+      "ranged": 53,
+      "knives": 71,
+      "arrows": 1,
+      "meals": 20
+    },
+    {
+      "kind": "check",
+      "name": "ikov-knife-fight-progress",
+      "tick": 26415,
+      "targetHp": 50,
+      "hp": 83,
+      "ranged": 54,
+      "knives": 58,
+      "arrows": 1,
+      "meals": 9
+    },
+    {
+      "kind": "decision",
+      "name": "ikov-warrior-food-reserve",
+      "hp": 79,
+      "meals": 4,
+      "eatAt": 80
+    },
+    {
+      "kind": "setback",
+      "name": "ikov-fight-retreat",
+      "supply": "food",
+      "trip": 3,
+      "hp": 77,
+      "arrows": 1,
+      "knives": 59,
+      "knivesUsed": 12,
+      "rangedXpGained": 1500
+    }
+  ],
+  "rootDrops": [],
+  "training": [
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 100
+    },
+    {
+      "kind": "check",
+      "name": "ikov-ranged-training-batch",
+      "xpGained": 16000,
+      "recovered": 115,
+      "knives": 75
+    },
+    {
+      "kind": "milestone",
+      "name": "ikov-warrior-ranged-ready",
+      "ranged": 40,
+      "knives": 75
+    },
+    {
+      "kind": "milestone",
+      "name": "throwing-knives-ready",
+      "knives": 200
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-throwing-knives",
+    "quest-earn-coins",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-ranged-training",
+    "ikov-loadout-retreat",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-knife",
+    "temple-of-ikov-light",
+    "tool-acquisition",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "gather-ore",
+    "temple-of-ikov-throwing-knives",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "temple-of-ikov-lucien",
+    "temple-of-ikov-boots",
+    "temple-of-ikov-bridge",
+    "temple-of-ikov-lighten-pack",
+    "temple-of-ikov-ice-arrows",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "ikov-warrior-kit-retreat",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "quest-earn-coins",
+    "ikov-warrior-kit-retreat",
+    "temple-of-ikov-trap",
+    "temple-of-ikov-fire-warrior",
+    "temple-of-ikov-warrior-food",
+    "temple-of-ikov-food",
+    "food-acquisition",
+    "quest-earn-coins"
+  ],
+  "callSites": []
+}
