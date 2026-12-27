@@ -1,3 +1,4 @@
+import { ensureGroundGear as pickup } from '../quest-gear';
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { throwingKnifeIds as throwingKnives, throwingKnivesHeld } from '../throwing-knives';
@@ -161,21 +162,6 @@ async function speak(ctx: QuestContext, ids: readonly number[], choices: RegExp[
         return;
     }
     throw new Error(`Could not open the Temple of Ikov dialogue with NPC ${ids.join('/')}.`);
-}
-
-async function pickup(ctx: QuestContext, id: number, tile: Tile) {
-    if (has(ctx, id)) return;
-    await walk(ctx, ...tile, 2);
-    for (let poll = 0; poll < 28; poll++) {
-        const drop = (await ctx.sdk.scanGroundItems(8)).find(item => item.id === id && item.x === tile[0] && item.z === tile[1]);
-        if (drop) await ctx.bot.pickupItem(drop);
-        if (has(ctx, id)) {
-            auditEvent('check', 'ikov-pickup', { id, tile });
-            return;
-        }
-        await ctx.sdk.waitForTicks(5);
-    }
-    throw new Error(`Temple of Ikov could not collect item ${id} at ${tile.join(', ')}.`);
 }
 
 async function leaveTrapPit(ctx: QuestContext) {
