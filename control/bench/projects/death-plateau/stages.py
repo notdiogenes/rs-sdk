@@ -3,6 +3,7 @@ from pathlib import Path
 
 import dt_campaign as dt
 import dt_terminal
+import recovery
 from suite import require
 
 HERE = Path(__file__).resolve().parent
@@ -79,6 +80,10 @@ def exercise(game, case, initial, script):
             placed = [(e['item']['id'], e['parameters']['x'], e['parameters']['z']) for e in rows
                       if e['name'] == 'useItemOnLoc' and e['parameters']['locId'] in (3676, 3677)
                       and e['outcome'] == 'dispatched']
+            if fault := case['fixture'].get('fault'):
+                faults['A01'] = recovery.proof(game, fault)
+                require(placed[:2] == [STONES[0], STONES[0]], 'Missing dispatched retry')
+                placed = placed[1:]
             require(placed == STONES and not any(bag[i] for i, _, _ in STONES), 'Wrong stone placements')
             require(bag[MAP] == bag[COMBINATION] == 1 and any('door' in e['checkpoints'] for e in rows
                     if e['name'] == 'quest-journal-read'), 'Door, map or combination not confirmed')

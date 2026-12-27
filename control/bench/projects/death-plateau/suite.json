@@ -44,7 +44,10 @@
   "adapterFiles": [
     "engine.mjs",
     "stages.py",
-    "boundary.mjs"
+    "boundary.mjs",
+    "faults.mjs",
+    "recovery.py",
+    "reward-stop.mjs"
   ],
   "checkpoints": [
     {
@@ -466,7 +469,7 @@
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
+        "A01": "apply",
         "R01": null,
         "R02": null,
         "C01": null,
@@ -494,6 +497,42 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "stone-miss",
+          "scenarios": [
+            "A01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "staged": true,
+            "fault": "stone-miss"
+          }
+        },
+        {
+          "id": "stone-rejected",
+          "scenarios": [
+            "A01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "observed"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "staged": true,
+            "fault": "stone-rejected"
+          }
         }
       ]
     },
@@ -513,12 +552,12 @@
         "T01": null,
         "I01": null,
         "I02": "apply",
-        "D01": null,
+        "D01": "apply",
         "A01": null,
-        "R01": null,
+        "R01": "apply",
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": "apply",
         "S01": {
           "inapplicable": "One quest, with no production target or repeatable batch."
         },
@@ -614,6 +653,41 @@
             "saved-checkpoint"
           ],
           "outcome": "pass"
+        },
+        {
+          "id": "reward-restart",
+          "scenarios": [
+            "Q01",
+            "R01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "interrupt": true
+          }
+        },
+        {
+          "id": "denulth-delay",
+          "scenarios": [
+            "D01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "clock",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "fixture": {
+            "fault": "denulth-delay"
+          }
         }
       ]
     },

@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import dt_campaign as dt
 import dt_terminal
 import stages
+import recovery
 from suite import require
 
 SCRIPT = 'control/tasks/quests/death-plateau.ts'
@@ -14,6 +15,9 @@ MAP, COMBINATION = 3104, 3102
 
 
 def prepare_game(game, case):
+    if fault := case['fixture'].get('fault'):
+        helper, env = dt_terminal.prepare_game(game, Path(__file__).with_name('faults.mjs'))
+        return helper, dict(env, RS_BENCH_PLATEAU_FAULT=fault)
     return dt_terminal.prepare_game(game, Path(__file__).with_name('engine.mjs'))
 
 
@@ -49,7 +53,11 @@ def exercise(game, case, initial):
     if case['steps'] == ['completed']:
         return dt_terminal.exercise(game, case, initial, config, SCRIPT, JOURNAL, 1)
     dt.check_entry(game, config, initial, JOURNAL, 'in-progress', 0)
-    final, rows = dt.finish(game, SCRIPT, initial, JOURNAL, 1, {CLAWS: 1, MAP: 0, COMBINATION: 0})
+    cut = None
+    if case['fixture'].get('interrupt'):
+        final, rows, cut = recovery.restart(game, initial, SCRIPT, JOURNAL, CLAWS)
+    else:
+        final, rows = dt.finish(game, SCRIPT, initial, JOURNAL, 1, {CLAWS: 1, MAP: 0, COMBINATION: 0})
     x, z, level = dt.tile(final)
     require(not level and abs(x - 2898) <= 6 and abs(z - 3529) <= 6, 'Unexpected Denulth landing')
     def attack(state):
@@ -60,6 +68,11 @@ def exercise(game, case, initial):
     checks = {'handoff': proof, 'clock': dt_terminal.clock(game)}
     faults = {}
     recovered = [e for e in rows if e['name'] == 'death-plateau-document']
+    stops = {}
+    if cut:
+        faults['R01'] = faults['Q01'] = stops['1'] = cut
+    if fault := case['fixture'].get('fault'):
+        faults['D01'] = recovery.proof(game, fault)
     handoffs = []
     target = case.get('supplyTarget')
     if case['steps'][0] == 'path':
@@ -93,7 +106,7 @@ def exercise(game, case, initial):
     else:
         require(not recovered, 'Unexpected document replacement')
     handoffs.append(dict(step='report', tick=final['tick'], evidence=proof))
-    return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs)
+    return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs, plannedStops=stops)
 
 
 def verify_reload(game, case, live, reloaded):

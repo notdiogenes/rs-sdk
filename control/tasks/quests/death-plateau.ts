@@ -462,12 +462,44 @@ async function unlockEquipmentRoom(ctx: QuestContext) {
             if (!picked.success) throw new Error(picked.message);
             await travel(ctx, ball.stand, 0);
         }
-        const held = sdk.getInventory().find(item => item.id === ball.id)!;
-        const loc = await toolkitLoc(ctx, ball.at[0], ball.at[1], [ball.mechanism]);
-        const placed = await sdk.sendUseItemOnLoc(held.slot, loc.x, loc.z, loc.id);
-        if (!placed.success) throw new Error(placed.message);
-        await sdk.waitForCondition(() => !sdk.getInventory().some(item => item.slot === held.slot && item.id === ball.id), 7000);
+        await placePlateauStone(ctx, ball);
     }
+}
+
+// A written OPLOCU packet can be rejected or accepted without moving
+// the stone. Retry only the same held item, after rechecking its destination.
+export async function placePlateauStone(ctx: QuestContext, ball: { id: number; at: Tile; mechanism: number }) {
+    const { sdk } = ctx;
+    const life = position(ctx)?.lifeId;
+    const sameLife = () => {
+        const p = position(ctx);
+        if (!p || p.isDead || p.lifeId !== life) throw new Error('Lost player while placing a stone.');
+    };
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        if (attempt > 1) {
+            const ground = await sdk.scanGroundItems(12);
+            if (ground.some(item => item.id === ball.id && item.x === ball.at[0] && item.z === ball.at[1])) return;
+        }
+        const loc = await toolkitLoc(ctx, ball.at[0], ball.at[1], [ball.mechanism]);
+        sameLife();
+        const held = sdk.getInventory().find(item => item.id === ball.id);
+        if (!held) throw new Error('Lost stone ' + ball.id + ' before placement.');
+        const before = count(ctx, ball.id);
+        const placed = await sdk.sendUseItemOnLoc(held.slot, loc.x, loc.z, loc.id);
+        if (placed.success) {
+            await sdk.waitForCondition(state => state.player?.lifeId !== life || !!state.player?.isDead ||
+                count(ctx, ball.id) < before, 7000, { expectedTimeout: true }).catch(error => {
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            });
+        } else {
+            await sdk.waitForTicks(2);
+        }
+        sameLife();
+        if (count(ctx, ball.id) === before - 1) return;
+        auditEvent('setback', 'death-plateau-stone', { itemId: ball.id, attempt,
+            tick: sdk.getState()?.tick, outcome: placed.success ? 'unchanged' : 'rejected' });
+    }
+    throw new Error('Could not place stone ' + ball.id + ' on the equipment room mechanism.');
 }
 
 type Document = 'map' | 'combination';
