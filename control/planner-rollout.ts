@@ -2,7 +2,7 @@ import { hostMemory } from '../sdk/planner-memory';
 
 export const transportPath = 'sdk/navgrid/transports.json';
 export function toolkitPlannerInputChanged(path: string) {
-    if (path === 'sdk/navgrid/planner-client.ts' || path === 'sdk/navgrid/travel-executor.ts') return false;
+    if (path === 'sdk/navgrid/travel-capabilities.ts' || path === 'sdk/navgrid/planner-client.ts' || path === 'sdk/navgrid/travel-executor.ts') return false;
     return path.startsWith('sdk/navgrid/') || path === 'sdk/collision-data.json'
         || path === 'sdk/pathfinding.ts' || path === 'sdk/pathfinding-doors.ts'
         || path.startsWith('server/vendor/rsmod-pathfinder/')
@@ -20,7 +20,10 @@ export type Service = {
     compatibilityActive?(): boolean;
 };
 type Fallback = { revision: string; catalog: string; since: number };
-export type Saved = { good: string; rejected?: string; catalog?: string; fallback?: Fallback };
+export const rejectionReasons = ['sustained resource pressure', 'worker exited', 'recovery failed',
+    'repeated route service failures', 'startup or route probe failed'] as const;
+type Reason = typeof rejectionReasons[number];
+export type Saved = { good: string; rejected?: string; reason?: Reason; catalog?: string; fallback?: Fallback };
 type Source = {
     head(): Promise<string>;
     changedPaths(from: string, to: string): Promise<readonly string[]>;
@@ -66,12 +69,16 @@ export function plannerRollout(options: Options) {
     let good = options.saved?.good;
     let verified = !!good;
     let rejected = options.saved?.rejected;
+    let reason = options.saved?.reason;
+    function rejectionStatus() {
+        return 'Route planner rolled back · ' + (reason ? reason + ' · ' : '') + 'using ' + good!.slice(0, 8);
+    }
     let catalog = options.saved?.catalog ?? good;
     const now = options.now ?? Date.now;
     let fallback = options.saved?.fallback;
     let pressureSince: number | undefined;
     let failedAt: number[] = [];
-    let rollback = '';
+    let rollback: Reason | undefined;
     let checked: string | undefined;
     let retryAfter = 0;
     let deferred: string | undefined;
@@ -87,7 +94,7 @@ export function plannerRollout(options: Options) {
         until = Date.now() + duration;
     }
     function persist() {
-        if (good) options.save?.({ good, rejected, catalog, fallback });
+        if (good) options.save?.({ good, rejected, reason, catalog, fallback });
     }
     async function drain() {
         draining = true;
@@ -147,10 +154,10 @@ export function plannerRollout(options: Options) {
 
     function resetHealth() {
         pressureSince = undefined;
-        rollback = '';
+        rollback = undefined;
         failedAt = [];
     }
-    async function restore(previous: Fallback, reason: string) {
+    async function restore(previous: Fallback, cause: Reason) {
         // Resolve the immutable snapshot before draining. Never run two solvers.
         const target = await source.pinToolkitPlanner(previous.revision);
         const failed = pin;
@@ -162,6 +169,7 @@ export function plannerRollout(options: Options) {
             throw error;
         }
         rejected = good;
+        reason = cause;
         good = previous.revision;
         catalog = previous.catalog;
         pin = target;
@@ -170,7 +178,7 @@ export function plannerRollout(options: Options) {
         persist(); // A supervisor restart during recovery must not retry the bad release.
         await failed?.release();
         await recover();
-        show('Route planner rolled back · ' + reason + ' · using ' + good.slice(0, 8));
+        show(rejectionStatus());
     }
     async function reconcile() {
         if (fallback) {
@@ -207,13 +215,13 @@ export function plannerRollout(options: Options) {
                 }
                 catalog = head;
             }
-            if (rejected) { rejected = undefined; show(''); }
+            if (rejected) { rejected = reason = undefined; show(''); }
             persist();
             checked = head;
             return;
         }
         if (rejected && !solverChanged(await source.changedPaths(rejected, head))) {
-            show('Route planner rolled back · using ' + good.slice(0, 8));
+            show(rejectionStatus());
             checked = head;
             return;
         }
@@ -236,15 +244,17 @@ export function plannerRollout(options: Options) {
             } catch (error) {
                 console.error('[fleet-toolkit-planner] Rolling back', head, error);
                 const retry = available() < 512 * MiB || /memory/i.test(String(error));
-                if (!retry) rejected = head;
-                else {
+                if (!retry) {
+                    rejected = head;
+                    reason = 'startup or route probe failed';
+                } else {
                     deferred = head;
                     retryAfter = Date.now() + 120_000;
                 }
                 persist();
                 show('Updating route planner · restoring previous version');
                 await recover();
-                show(retry ? 'Route planner restored · waiting for memory' : 'Route planner rolled back · using ' + good.slice(0, 8));
+                show(retry ? 'Route planner restored · waiting for memory' : rejectionStatus());
                 return;
             }
             const previous = pin;
@@ -256,7 +266,7 @@ export function plannerRollout(options: Options) {
             pin = candidate;
             good = catalog = checked = head;
             deferred = undefined;
-            rejected = undefined;
+            rejected = reason = undefined;
             draining = false;
             persist();
             show('Route planner updated · ' + head.slice(0, 8), 60_000);
@@ -274,10 +284,10 @@ export function plannerRollout(options: Options) {
         }).finally(() => { operation = undefined; });
     }
     async function taskRevision() {
-        const head = await source.head();
-        const approved = good;
-        if (!approved || !verified) return undefined;
-        return solverChanged(await source.changedPaths(approved, head)) ? approved : head;
+        // The planner pin controls only the service behind the stable route socket.
+        // Task policy, entry points and adapter dependencies have their own checks.
+        if (!good || !verified) return undefined;
+        return source.head();
     }
     async function request(request: Request) {
         if (draining || !service?.live()) {

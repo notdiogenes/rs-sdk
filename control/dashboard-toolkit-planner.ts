@@ -1,7 +1,7 @@
 import { nativeRoutes, plannerAvailable, type NativePlanner } from './dashboard-native-routes';
 import { plannerInputs } from './planner-inputs';
 import { lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
-import { plannerRollout, probePlanner, type Pin, type Saved, type Service } from './planner-rollout';
+import { plannerRollout, probePlanner, rejectionReasons, type Pin, type Saved, type Service } from './planner-rollout';
 import type { MonitorProcess } from './dashboard-monitor';
 import type { dashboardRevisions } from './dashboard-revisions';
 export { toolkitPlannerInputChanged } from './planner-rollout';
@@ -23,6 +23,7 @@ function readState(path?: string): Saved | undefined {
         const valid = (id: string) => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(id);
         if (valid(value.good) && (!value.rejected || valid(value.rejected)) &&
             (!value.catalog || valid(value.catalog))) {
+            if (!value.rejected || !value.reason || !rejectionReasons.includes(value.reason)) delete value.reason;
             const old = value.fallback;
             if (old && (!valid(old.revision) || !valid(old.catalog) || !Number.isSafeInteger(old.since)
                 || old.revision === value.good)) delete value.fallback;
@@ -31,6 +32,26 @@ function readState(path?: string): Saved | undefined {
     } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') console.error('[fleet-toolkit-planner] State unavailable', error);
     }
+}
+
+// Older state files only recorded the rejected pin. Recover a known reason
+// from this service's own rollback notices when the journal is readable.
+// Never forward arbitrary journal messages or delay startup for diagnostics.
+async function previousRollback(saved: Saved) {
+    if (saved.reason || !saved.rejected || process.platform !== 'linux') return saved.reason;
+    const suffix = ' · using ' + saved.good.slice(0, 8);
+    const prefix = '[fleet-toolkit-planner] Route planner rolled back · ';
+    try {
+        const child = Bun.spawn(['/usr/bin/journalctl', '--unit=rs-sdk-fleet-runtime.service',
+            '--no-pager', '--output=cat', '--lines=1', '--since=7 days ago',
+            '--grep=^\\[fleet-toolkit-planner\\] Route planner rolled back · .+' + suffix + '$'],
+            { stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' });
+        const timeout = setTimeout(() => child.kill(), 2000);
+        try {
+            const line = (await new Response(child.stdout).text()).trim();
+            if (await child.exited === 0) return rejectionReasons.find(reason => line === prefix + reason + suffix);
+        } finally { clearTimeout(timeout); }
+    } catch { /* No journal on some installations. */ }
 }
 
 type PlannerTransport = {
@@ -167,6 +188,13 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
         return rollout.check().catch(error => console.error('[fleet-toolkit-planner] Release check failed', error));
     }
     async function prepare() {
+        if (saved?.rejected) {
+            void previousRollback(saved).then(reason => {
+                if (!reason) return;
+                events.push({ at: Date.now(), bot: 'Shared toolkit planner', kind: 'planner-start',
+                    label: 'Previous rollback of ' + saved.rejected!.slice(0, 8) + ' · ' + reason });
+            });
+        }
         transport.clear(socket);
         transport.listen(socket, request => rollout.request(request).catch(() => new Response(null, { status: 503 })));
         await native?.ready().catch(() => {});
@@ -179,7 +207,7 @@ export function dashboardToolkitPlanner(socket: string, revisions: ReturnType<ty
             return start ??= prepare();
         },
         // Existing task snapshots speak the stable route/validation protocol.
-        // New task policies only advance after their solver passes the probe.
+        // Solver recovery does not change which task snapshot owns a run.
         async socketFor(_taskRevision: string | undefined) {
             await (start ??= prepare());
             void check();

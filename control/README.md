@@ -1215,8 +1215,11 @@ The candidate must calculate a v3 walking route before it receives traffic.
 After a failed start or probe the previous worker and catalog are restored.
 Memory-related failures retry after two minutes. Other failed solver inputs
 are skipped until changed. The runtime records approved and rejected Git
-revisions in `planner-release.json` beside the task snapshot cache. New
-tasks stay on approved code while an incompatible solver is pending.
+revisions and the rejection reason in `planner-release.json` beside the task
+snapshot cache. Only the solver rolls back. New tasks use the latest compatible
+task policy and the shared route socket, even during a solver deferral or
+rollback. Adapter dependency checks still apply. Quest travel capabilities
+are calculated by the task and do not trigger a solver rollout.
 The roster displays update, deferral and rollback status. Monitor reports
 the planner PID. Use **Updates → Restart bot runtime** once when installing
 the supervisor itself. Future solver-only changes require no runtime restart.
