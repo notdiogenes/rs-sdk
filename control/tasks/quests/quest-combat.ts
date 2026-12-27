@@ -221,7 +221,7 @@ export class QuestFightRetreated extends Error {}
 
 export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight: Fight, plan: FightPlan, {
     retreat, won = () => false, protectedFromDamage = () => true, reposition, meals = questFood,
-    maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false, extendOnDamage = false, reengageDistance,
+    maxAttempts = 175, maxNoDamageChecks = 6, urgentFood = false, extendOnDamage = false, reengageDistance, targetFormIds,
 }: {
     retreat: () => Promise<void>; won?: () => boolean; protectedFromDamage?: () => boolean | Promise<boolean>;
     reposition?: (target: NearbyNpc, retry: number) => Promise<void>;
@@ -230,6 +230,8 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
     extendOnDamage?: boolean;
     /** A knockback can interrupt auto-attacking while the combat flag remains set. */
     reengageDistance?: number;
+    /** A scripted transformation can change the ID while keeping the same NPC index and name. */
+    targetFormIds?: readonly number[];
 }) {
     const { sdk, bot } = ctx;
     const reserve = fight.incomingHit * 2 + 2;
@@ -259,7 +261,9 @@ export async function fightQuestNpc(ctx: QuestContext, target: NearbyNpc, fight:
         const state = sdk.getState();
         const player = state?.player;
         if (!player || player.isDead || player.lifeId !== initialLife) throw new Error(`${target.name}: player died or changed sessions`);
-        const npc = state.nearbyNpcs.find(entry => entry.index === target.index && entry.id === target.id);
+        const npc = state.nearbyNpcs.find(entry => entry.index === target.index &&
+            (entry.id === target.id || (entry.name === target.name && targetFormIds?.includes(target.id) &&
+                targetFormIds.includes(entry.id))));
         if (npc?.hp === 0 || !npc && attacked) return;
         if (!npc) throw new Error(`${target.name} left the scene before an attack was verified`);
         const freshHit = state.combatEvents.findLast(event => event.type === 'damage_dealt' && event.damage > 0

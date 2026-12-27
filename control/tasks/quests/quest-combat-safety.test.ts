@@ -99,3 +99,26 @@ for (const mode of ['surrender', 'no damage', 'constant damage', 'lost protectio
         }
     });
 }
+
+for (const mode of ['wakes', 'sleeps', 'different index', 'different name', 'different guard', 'not enabled']) {
+    test('guard form tracking ' + mode, async () => {
+        const f = fixture(87, false);
+        const state = f.ctx.sdk.getState()!;
+        const first = mode === 'sleeps' ? 1126 : 1128;
+        Object.assign(f.target, { id: first, name: 'Twig', hp: null });
+        const attacks: number[] = [];
+        Object.assign(f.ctx.bot, { attack: async (npc: NearbyNpc) => {
+            attacks.push(npc.id);
+            state.nearbyNpcs[0] = attacks.length === 1 ? {
+                ...npc, id: mode === 'different guard' ? 1127 : first === 1128 ? 1126 : 1128,
+                index: mode === 'different index' ? npc.index + 1 : npc.index,
+                name: mode === 'different name' ? 'Berry' : npc.name, hp: 69,
+            } : { ...npc, hp: 0 };
+            return { success: true, message: 'Attacked' };
+        } });
+        await fightQuestNpc(f.ctx, f.target, { ...general, name: 'Twig', incomingHit: 13 }, { style: 'melee' }, {
+            retreat: f.retreat, targetFormIds: mode === 'not enabled' ? undefined : [1126, 1128],
+        });
+        expect(attacks).toEqual(mode === 'wakes' ? [1128, 1126] : mode === 'sleeps' ? [1126, 1128] : [first]);
+    });
+}

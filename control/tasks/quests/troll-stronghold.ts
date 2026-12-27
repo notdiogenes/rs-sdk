@@ -312,10 +312,11 @@ async function keyFight(ctx: QuestContext, ids: number[], fight: typeof dadFight
     const state = await ctx.sdk.waitForCondition(s => ids.some(id => !!availableQuestTarget(s, id)), 12_000);
     const target = ids.flatMap(id => availableQuestTarget(state, id) ?? []).sort((a, b) => a.distance - b.distance)[0]!;
     await withQuestProtection(ctx, ['protect_from_melee'], async () => {
-        const { threat, plan, stillProtected } = protectedFight(ctx, fight);
-        await fightQuestNpc(ctx, target, threat, plan, {
+        // Twig can wake mid-attack. Keep tracking the same guard and
+        // budget for unprotected hits even if a few Prayer points remain.
+        await fightQuestNpc(ctx, target, fight, planQuestFight(ctx, fight), {
             retreat: () => travel(ctx, retreat, 0),
-            protectedFromDamage: stillProtected,
+            targetFormIds: ids,
             won: () => hasItem(ctx, key) || !!ctx.sdk.getState()?.groundItems.some(item => item.id === key),
         });
     });
