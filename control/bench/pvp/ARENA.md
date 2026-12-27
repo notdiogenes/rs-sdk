@@ -1,4 +1,4 @@
-# Play against the frozen melee bot
+# Play against the PvP bot
 
 ## Fleet Desk on the VPS
 
@@ -9,10 +9,17 @@ are verified, click **Fight** and right-click the opponent to attack.
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab ends the round but leaves the service running for rematches.
 
-The guest always receives [mixed BIS](loadouts.py) with a whip, dragon dagger(p),
-Zamorak book, black dragonhide body, dragon platelegs and two sharks. The default
-opponent uses the [generation-four tick policy](TICK.md) on the same gear at
-safety 50. **Previous · BIS** selects the prior approved arena bot with its
+**Tribrid · BIS** opens at safety 50. Both players receive the same
+[kit](loadouts.py) including a whip, dragon dagger(p), Zamorak book, cape,
+black dragonhide body, dragon platelegs, two sharks, rune darts, Mystic
+robes, a Zamorak staff and runes. Both have 99 Ranged and Magic. Cast
+Charge once, wear the staff and Mystic robes, select Flames of Zamorak
+and click the opponent. Equip darts for ranged. Switch protection
+prayers as the opponent changes weapons.
+
+The [tribrid bot](TRIBRID.md) combines learned risk decisions with
+rules for choosing combat styles. **Tick · Mixed BIS** restores the
+[generation-four melee bot](TICK.md) and mixed melee guest. **Previous · BIS** selects the prior approved arena bot with its
 original gear. This choice is specific to the manual arena and leaves the
 existing default selection for local and SSH matches intact.
 
@@ -122,7 +129,7 @@ operate the match.
    of the bot, three tiles apart. Right-click the opponent and select
    Attack. Use inventory and prayers through the usual client controls.
 2. Both fighters start at 99 Attack, Strength, Defence and HP, with 70
-   Prayer, two sharks and a two-handed switch. Knockout ends the round.
+   Prayer, two sharks and the selected gear. Knockout ends the round.
    Either fighter can run south below world Z 3520 to escape. An exit
    does not award a win. If still in combat, keep moving south until
    the arena confirms the crossing. A disconnect ends the round separately.

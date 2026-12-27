@@ -6,7 +6,11 @@ from compare import read, project
 def mobile_view(obs, tick, kit=None):
     view = project(obs, tick)
     weapons = (kit['worn']['3'], kit['spare']) if kit else (1319, 1333)
-    spare, = [x for x in obs['inventory'] if x['id'] in weapons]
+    spares = [x for x in obs['inventory'] if x['id'] in weapons]
+    if kit and kit.get('tribrid'):
+        spare = spares[0]
+    else:
+        spare, = spares
     if kit:
         if 1231 in weapons:
             view.update(energy=obs['energy'], armed=obs['armed'])
@@ -14,10 +18,15 @@ def mobile_view(obs, tick, kit=None):
         shield = kit['worn'].get('5', 0)
         view.update(worn=[worn.get(i, -1) for i in range(14)], shield=shield,
                     shieldSlot=next((x['slot'] for x in obs['inventory'] if x['id'] == shield), -1))
+    allowed = [14, 10, 11, 9]
+    if kit and kit.get('tribrid'):
+        allowed.extend([12, 13])
+        view.update(pack=[[x['slot'], x['id'], x['count']] for x in obs['inventory']],
+                    overhead=obs['foe']['headicons'] & 56)
     prayers = obs['prayers']
     view.update(x=obs['player']['worldX'], z=obs['player']['worldZ'],
                 slot=spare['slot'], spare=spare['id'], points=prayers['prayerPoints'],
-                active=[n for n in (14, 10, 11, 9) if prayers['activePrayers'][n]])
+                active=[n for n in allowed if prayers['activePrayers'][n]])
     return view
 
 
@@ -34,6 +43,15 @@ def dispatch(action):
 
 
 def check_effect(view, act, after, following=None, previous=None, third=None):
+    if 'charge' in act:
+        def runes(v):
+            return {i: n for _, i, n in v['pack'] if i in (554, 565, 556)}
+        if len(runes(view)) != 3 or {i: n-3 for i, n in runes(view).items()} != runes(after):
+            raise ValueError('Unconfirmed Charge')
+    if 'equip' in act and 'pack' in view:
+        if act['equip'] not in after['worn'] and not after['dead']:
+            raise ValueError('Unconfirmed tribrid equipment')
+        return
     if 'equip' in act and act['equip'] == view.get('shield'):
         # A queued death can block a shield restore while regeneration shows
         # 1 HP. Require the same fighter's death, never infer it from low HP.

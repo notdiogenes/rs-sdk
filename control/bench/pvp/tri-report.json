@@ -1,0 +1,170 @@
+{
+  "0": {
+    "melee": {
+      "fights": 512,
+      "wins": 34,
+      "survived": 307,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 2,
+          "survived": 90
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 109
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 75
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 32,
+          "survived": 33
+        }
+      }
+    },
+    "released": {
+      "fights": 512,
+      "wins": 84,
+      "survived": 409,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 10,
+          "survived": 116
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 117
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 3,
+          "survived": 103
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 71,
+          "survived": 73
+        }
+      }
+    }
+  },
+  "50": {
+    "melee": {
+      "fights": 512,
+      "wins": 21,
+      "survived": 501,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 3,
+          "survived": 125
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 127
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 123
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 18,
+          "survived": 126
+        }
+      }
+    },
+    "released": {
+      "fights": 512,
+      "wins": 62,
+      "survived": 500,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 11,
+          "survived": 128
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 128
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 2,
+          "survived": 121
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 49,
+          "survived": 123
+        }
+      }
+    }
+  },
+  "100": {
+    "melee": {
+      "fights": 512,
+      "wins": 7,
+      "survived": 512,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 1,
+          "survived": 128
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 128
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 128
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 6,
+          "survived": 128
+        }
+      }
+    },
+    "released": {
+      "fights": 512,
+      "wins": 48,
+      "survived": 512,
+      "opponents": {
+        "melee50": {
+          "fights": 128,
+          "wins": 10,
+          "survived": 128
+        },
+        "melee100": {
+          "fights": 128,
+          "wins": 0,
+          "survived": 128
+        },
+        "magic": {
+          "fights": 128,
+          "wins": 1,
+          "survived": 128
+        },
+        "darts": {
+          "fights": 128,
+          "wins": 37,
+          "survived": 128
+        }
+      }
+    }
+  }
+}

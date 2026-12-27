@@ -18,7 +18,11 @@ ENGINE = ROOT / 'server/engine'
 
 
 def fleet_match(group, safety):
-    from loadouts import CONTENDERS, BIS
+    from loadouts import CONTENDERS, BIS, TRIBRID
+    if group == 'tri':
+        saved = json.loads((HERE/'tri-model.json').read_text())
+        return [TRIBRID, TRIBRID], dict(selection='tri', generation=saved['generation'],
+                                      policy=saved['champions'][str(safety)])
     guest = CONTENDERS['mixed']
     if group == 'mixed':
         saved = json.loads((HERE/'tick-model.json').read_text())
@@ -43,7 +47,7 @@ def play(root, port, group, safety, fleet=False):
         out.mkdir(mode=0o700)
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
-        gear, opponent = fleet_match(group, safety) if fleet else (kits(group, seed, 0), model[group][safety])
+        gear, opponent = fleet_match(group, safety) if fleet or group == 'tri' else (kits(group, seed, 0), model[group][safety])
         spec = dict(fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
         manifest.write_text(json.dumps(spec))
@@ -88,7 +92,7 @@ def play(root, port, group, safety, fleet=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8790)
-    parser.add_argument('--group', choices=SETS, default='bis')
+    parser.add_argument('--group', choices=[*SETS, 'tri'], default='bis')
     parser.add_argument('--safety', type=int, choices=SAFETY, default=50)
     parser.add_argument('--fleet', action='store_true')
     args = parser.parse_args()
@@ -103,7 +107,7 @@ def main():
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, terminate)
     try:
-        play(root, args.port, 'mixed' if args.fleet else args.group, args.safety, args.fleet)
+        play(root, args.port, 'tri' if args.fleet else args.group, args.safety, args.fleet)
     except KeyboardInterrupt:
         pass
 

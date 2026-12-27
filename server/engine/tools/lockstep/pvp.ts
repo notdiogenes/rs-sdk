@@ -5,7 +5,16 @@ import type Player from '#/engine/entity/Player.js';
 import { PlayerInfoProt } from '#/network/rsbuf/index.js';
 import { fighter, SHARK, HUMAN_DEATH, type View, type MealPolicy } from './duel.js';
 import { controller, recorder, type Match } from './experiment.js';
-import { PRAYERS, SCIMITAR, TWO_HAND, tactics, result, type Mobile, type MobileAction } from './tactics.js';
+import {
+    TRI_PRAYERS,
+    PRAYERS,
+    SCIMITAR,
+    TWO_HAND,
+    tactics,
+    result,
+    type Mobile,
+    type MobileAction
+} from './tactics.js';
 import World from '#/engine/World.js';
 import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import ClientSocket from '#/server/ClientSocket.js';
@@ -51,8 +60,10 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
             maxHp = other.baseLevels[3];
             visibleUntil = tick + 20; // Lite's 400 client cycles at 20 cycles per game tick
             if (facing === 32768 + other.slot) {
-                if (other.masks & PlayerInfoProt.DAMAGE) hits.push({ type: 'damage_dealt', damage: other.hitmarkDamage });
-                if (other.masks & PlayerInfoProt.DAMAGE2) hits.push({ type: 'damage_dealt', damage: other.hitmark2Damage });
+                if (other.masks & PlayerInfoProt.DAMAGE)
+                    hits.push({ type: 'damage_dealt', damage: other.hitmarkDamage });
+                if (other.masks & PlayerInfoProt.DAMAGE2)
+                    hits.push({ type: 'damage_dealt', damage: other.hitmark2Damage });
             }
         }
         const slot = mobile ? inv.items.findIndex(item => item && weapons.includes(item.id)) : -1;
@@ -64,7 +75,10 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                       ...(kit
                           ? {
                                 ...(daggerKit(kit)
-                                    ? { energy: Math.floor(Number(self.getVar(300)) / 10), armed: self.getVar(301) === 1 }
+                                    ? {
+                                          energy: Math.floor(Number(self.getVar(300)) / 10),
+                                          armed: self.getVar(301) === 1
+                                      }
                                     : {}),
                                 worn: Array.from({ length: 14 }, (_, i) => self.invGetSlot(94, i)?.id ?? -1),
                                 shield: kit.worn[5] ?? 0,
@@ -76,7 +90,13 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                       slot,
                       spare: inv.items[slot]?.id ?? -1,
                       points: self.levels[5],
-                      active: PRAYERS.filter(n => self.getVar(83 + n) === 1)
+                      ...(kit?.tribrid
+                          ? {
+                                pack: inv.items.flatMap((it, s) => (it ? [[s, it.id, it.count]] : [])),
+                                overhead: other.headicons & 56
+                            }
+                          : {}),
+                      active: (kit?.tribrid ? TRI_PRAYERS : PRAYERS).filter(n => self.getVar(83 + n) === 1)
                   }
                 : {}),
             dead: self.levels[3] === 0 || (!!(self.masks & PlayerInfoProt.ANIM) && self.animId === HUMAN_DEATH),
@@ -212,7 +232,8 @@ export async function trainBench(spec: {
         for (frame = 0; ; frame++) {
             if (
                 players.some(
-                    (p, i) => p.slot !== i + 1 || clients[i].state !== 1 || (!mobile && (p.x !== 3100 + i || p.z !== 3540))
+                    (p, i) =>
+                        p.slot !== i + 1 || clients[i].state !== 1 || (!mobile && (p.x !== 3100 + i || p.z !== 3540))
                 )
             )
                 throw Error('Lost fighter');
@@ -271,7 +292,20 @@ export async function trainBench(spec: {
                     );
                 if (a && 'eat' in a)
                     c.buffer(
-                        Buffer.from([ClientGameProt.OPHELD1.id, SHARK >> 8, SHARK & 255, 0, a.eat, 3214 >> 8, 3214 & 255])
+                        Buffer.from([
+                            ClientGameProt.OPHELD1.id,
+                            SHARK >> 8,
+                            SHARK & 255,
+                            0,
+                            a.eat,
+                            3214 >> 8,
+                            3214 & 255
+                        ])
+                    );
+                if (a && 'charge' in a) c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, 1193 >> 8, 1193 & 255]));
+                if (a && 'cast' in a)
+                    c.buffer(
+                        Buffer.from([ClientGameProt.OPPLAYERT.id, 0, a.cast, a.component >> 8, a.component & 255])
                     );
                 const target = actions[i];
                 if (target !== null) c.buffer(Buffer.from([ClientGameProt.OPPLAYER2.id, 0, target]));

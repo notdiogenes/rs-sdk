@@ -344,7 +344,7 @@ export function spellOnNpc(c: LiteClient, npcIndex: number, spellComponent: numb
     return { success: true };
 }
 
-export function spellOnPlayer(c: LiteClient, playerIndex: number, spellComponent: number): ClientActionResult {
+export function spellOnPlayer(c: LiteClient, playerIndex: number, spellComponent: number, approach = true): ClientActionResult {
     if (!c.isInGame() || !c.localPlayer) {
         return { success: false, reason: 'not_in_game' };
     }
@@ -352,7 +352,8 @@ export function spellOnPlayer(c: LiteClient, playerIndex: number, spellComponent
     if (!p) {
         return { success: false, reason: 'target_not_found' };
     }
-    tryMoveTo(c, p.routeX[0], p.routeZ[0], 1, 1, 0, 0, 0);
+    // Like interactPlayer, allow in-range casts without replacing the current route.
+    if (approach) tryMoveTo(c, p.routeX[0], p.routeZ[0], 1, 1, 0, 0, 0);
 
     c.writeOpcode(ClientProt.OPPLAYERT);
     c.out.p2(playerIndex);

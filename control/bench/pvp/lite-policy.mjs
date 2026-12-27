@@ -1,5 +1,5 @@
 import { SHARK, HUMAN_DEATH } from '../../../server/engine/tools/lockstep/duel.ts';
-import { PRAYERS, SCIMITAR, TWO_HAND } from '../../../server/engine/tools/lockstep/tactics.ts';
+import { TRI_PRAYERS, PRAYERS, SCIMITAR, TWO_HAND } from '../../../server/engine/tools/lockstep/tactics.ts';
 function spareWeapon(inventory, kit) {
     const item = inventory.find(it => it.id === (kit?.worn[3] ?? SCIMITAR) || it.id === (kit?.spare ?? TWO_HAND));
     return { slot: item?.slot ?? -1, spare: item?.id ?? -1 };
@@ -26,7 +26,11 @@ export function policyView(
                         }
                       : {}),
                   points: prayers.prayerPoints,
-                  active: PRAYERS.filter(n => prayers.activePrayers[n])
+                  ...(kit?.tribrid ? {
+                      pack: inventory.map(it => [it.slot, it.id, it.count]),
+                      overhead: foe.headicons & 56
+                  } : {}),
+                  active: (kit?.tribrid ? TRI_PRAYERS : PRAYERS).filter(n => prayers.activePrayers[n])
               }
             : {}),
         dead: player.isDead || player.animId === HUMAN_DEATH,
@@ -52,6 +56,8 @@ export function dispatch(client, obs, a) {
             throw Error('Missing gear action');
         return { ...a, result: { success: client.useInventoryItem(a.slot, 2) } };
     }
+    if ('charge' in a) return { ...a, result: { success: client.clickComponent(1193) } };
+    if ('cast' in a) return { ...a, result: client.spellOnPlayer(a.cast, a.component, false) };
     if ('attack' in a) return { target: a.attack, option: 2, result: client.interactPlayer(a.attack, 2, false) };
     const item = obs.inventory.find(item => item.slot === a.eat);
     if (!item?.optionsWithIndex.some(op => op.text === 'Eat' && op.opIndex === 1)) throw Error('Missing Eat');

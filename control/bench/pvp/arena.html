@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Wilderness • Melee arena</title>
+        <title>Wilderness • PvP arena</title>
         <link id="favicon" rel="icon" href="/favicon-disconnected.ico" />
         <style>
             * {
@@ -153,7 +153,7 @@
             <header>
                 <div>
                     <small>Wilderness &nbsp; / &nbsp; Private match</small>
-                    <h1>Melee arena</h1>
+                    <h1>PvP arena</h1>
                 </div>
                 <div id="phase" role="status">Connecting…</div>
             </header>
@@ -174,11 +174,12 @@
                 </div>
                 <aside>
                     <small>Current opponent</small>
-                    <div id="current">Trained melee bot</div>
+                    <div id="current">Connecting…</div>
                     <button id="fight" disabled>Fight</button>
                     <hr />
                     <label for="group">Next loadout</label>
                     <select id="group">
+                        <option value="tri">Tribrid · BIS</option>
                         <option value="low">Steel</option>
                         <option value="bis">BIS</option>
                         <option value="random">Random gear</option>
@@ -190,6 +191,8 @@
                         <option value="100">100 · Conservative</option>
                     </select>
                     <button id="reset" disabled>New round</button>
+                    <p id="kit" hidden>Switch between whip, dagger(p), rune darts and Zamorak staff. Equip Mystic robes for magic.
+                        Cast Charge, then select Flames of Zamorak and click the bot.</p>
                     <p>Start fresh with 99 HP, 70 Prayer and two sharks. Starting a new round ends this one.</p>
                 </aside>
             </section>
@@ -204,7 +207,7 @@
                 veil = byId('veil');
             let round,
                 changing = false;
-            const labels = { low: 'Steel', bis: 'BIS', random: 'Random gear' };
+            const labels = { tri: 'Tribrid · BIS', mixed: 'Tick · Mixed BIS', low: 'Steel', bis: 'BIS', random: 'Random gear' };
             async function action(path) {
                 const params = new URLSearchParams({ round, group: group.value, safety: safety.value });
                 const res = await fetch('/' + path + '?' + params, { method: 'POST' });
@@ -236,8 +239,10 @@
                     if (!round) {
                         round = state.round;
                         group.value = state.group;
+                        byId('kit').hidden = state.group !== 'tri';
+                        if (state.group === 'tri') document.querySelector('h1').textContent = 'Tribrid arena';
                         safety.value = String(state.safety);
-                        byId('current').textContent = labels[state.group] + ' · Safety ' + state.safety + ' · RL';
+                        byId('current').textContent = labels[state.group] + ' · Safety ' + state.safety + (state.group === 'tri' ? ' · RL + rules' : ' · RL');
                         byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
                         if (state.phase === 'loading') {
                             const client = new Client(state.node, 0, true);

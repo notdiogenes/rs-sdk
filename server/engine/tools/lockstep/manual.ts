@@ -3,7 +3,7 @@ import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { EDGE } from './tactics.js';
-import type { Pair } from './gear.js';
+import { triInventory, type Pair } from './gear.js';
 
 const spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, out, host, group, safety, round } = spec;
@@ -53,7 +53,9 @@ function referee() {
     if (phase === 'fighting') ticks = World.currentTick - start;
     if (existsSync(out + '/bot-lost')) return finish('Bot disconnected');
     const players = Array.from(World.playerLoop.all());
-    const pair = [0, 1].map(i => players.find(p => p.username === names[i] && isClientConnected(p) && p.client.state === 1));
+    const pair = [0, 1].map(i =>
+        players.find(p => p.username === names[i] && isClientConnected(p) && p.client.state === 1)
+    );
     for (const [i, p] of pair.entries()) {
         if (!p) {
             if (joined[i]) return finish(i ? 'Bot disconnected' : 'Player disconnected');
@@ -63,12 +65,23 @@ function referee() {
         if (
             p.x !== 3090 + i * 3 ||
             p.z !== 3525 ||
+            (gear[i].tribrid &&
+                (p.baseLevels[4] !== 99 ||
+                    p.baseLevels[6] !== 99 ||
+                    p.getVar(267) !== 8 ||
+                    p.getVar(270) !== 99 ||
+                    triInventory.some(({ id, count }, n) => {
+                        const item = p.invGetSlot(93, 3 + n);
+                        return item?.id !== id || item.count !== count;
+                    }))) ||
             p.levels[3] !== 99 ||
             p.levels[5] !== 70 ||
             !p.baseLevels.slice(0, 4).every(n => n === 99) ||
             [0, 1].some(slot => p.invGetSlot(93, slot)?.id !== SHARK) ||
             p.invGetSlot(93, 2)?.id !== gear[i].spare ||
-            Array.from({ length: 14 }, (_, slot) => slot).some(slot => p.invGetSlot(94, slot)?.id !== gear[i].worn[slot])
+            Array.from({ length: 14 }, (_, slot) => slot).some(
+                slot => p.invGetSlot(94, slot)?.id !== gear[i].worn[slot]
+            )
         )
             return finish('Wrong starting loadout');
         joined[i] = true;
@@ -80,8 +93,11 @@ function referee() {
         phase = 'ready';
         event('ready');
     }
-    const dead = [human, bot].map(p => p.levels[3] === 0 || (!!(p.masks & PlayerInfoProt.ANIM) && p.animId === HUMAN_DEATH));
-    if (dead.some(Boolean)) return finish(dead.every(Boolean) ? 'Double KO' : dead[0] ? 'Bot wins by KO' : 'You win by KO');
+    const dead = [human, bot].map(
+        p => p.levels[3] === 0 || (!!(p.masks & PlayerInfoProt.ANIM) && p.animId === HUMAN_DEATH)
+    );
+    if (dead.some(Boolean))
+        return finish(dead.every(Boolean) ? 'Double KO' : dead[0] ? 'Bot wins by KO' : 'You win by KO');
     if (human.z < EDGE || bot.z < EDGE) return finish(human.z < EDGE ? 'You escaped' : 'Bot escaped');
 }
 const guests = new Set<string>(names);
@@ -99,7 +115,10 @@ World.benchClock = {
         return false;
     }
 };
-if (!existsSync(Environment.build.srcDir + '/maps/free2play.csv') || !existsSync(Environment.build.srcDir + '/maps/multiway.csv')) {
+if (
+    !existsSync(Environment.build.srcDir + '/maps/free2play.csv') ||
+    !existsSync(Environment.build.srcDir + '/maps/multiway.csv')
+) {
     throw Error('Missing arena map metadata. Reinstall the arena snapshot.');
 }
 await World.start();
@@ -129,7 +148,8 @@ Bun.serve({
         const url = new URL(req.url);
         const path = url.pathname;
         const from = req.headers.get('origin');
-        if (url.origin !== origin || (from && from !== origin)) return new Response('Local arena only', { status: 403 });
+        if (url.origin !== origin || (from && from !== origin))
+            return new Response('Local arena only', { status: 403 });
         if (path === '/' && req.headers.get('upgrade')?.toLowerCase() === 'websocket')
             return handleWebSocketUpgrade(req, server, url);
         if (req.method === 'POST' && from === origin && url.searchParams.get('round') === String(round)) {
@@ -143,9 +163,16 @@ Bun.serve({
             if (path === '/reset' && !existsSync(out + '/reset')) {
                 const next = url.searchParams.get('group');
                 const risk = url.searchParams.get('safety');
-                if (next && (spec.fleet ? ['mixed', 'bis'] : ['low', 'bis', 'random']).includes(next) && risk && ['0', '50', '100'].includes(risk)) {
+                if (
+                    next &&
+                    (spec.fleet ? ['tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri']).includes(next) &&
+                    risk &&
+                    ['0', '50', '100'].includes(risk)
+                ) {
                     finish('Round reset');
-                    writeFileSync(out + '/reset', JSON.stringify({ group: next, safety: Number(risk) }), { flag: 'wx' });
+                    writeFileSync(out + '/reset', JSON.stringify({ group: next, safety: Number(risk) }), {
+                        flag: 'wx'
+                    });
                     return page();
                 }
             }

@@ -29,3 +29,5 @@ CONTENDERS = {
     'hide': kit(1149, 1052, 1704, 4151, 2503, 3842, 2497, 1495, 4131, 1231),
     'mixed': kit(1149, 1052, 1704, 4151, 2503, 3842, 4087, 1495, 4131, 1231),
 }
+
+TRIBRID = dict(CONTENDERS['mixed'], worn={**CONTENDERS['mixed']['worn'], '1': 2414}, tribrid=True)

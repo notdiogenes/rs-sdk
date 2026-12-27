@@ -14,7 +14,10 @@ export type Match = {
 };
 
 export function controller(match: Match) {
-    if (match.model && (match.model.length !== 3 || match.model.some(hp => !Number.isInteger(hp) || hp < 1 || hp > 99))) {
+    if (
+        match.model &&
+        (match.model.length !== 3 || match.model.some(hp => !Number.isInteger(hp) || hp < 1 || hp > 99))
+    ) {
         throw Error('Invalid meal policy');
     }
     return fighter(match.safety, match.model);
@@ -53,9 +56,11 @@ export function recorder() {
                 if (prior && last && !now.dead) {
                     if (
                         'equip' in last &&
-                        (last.equip === prior.view.shield
-                            ? now.shieldSlot !== -1 || now.worn?.[5] !== last.equip
-                            : now.weapon !== last.equip || now.spare !== prior.view.weapon)
+                        (now.pack
+                            ? !now.worn?.includes(last.equip)
+                            : last.equip === prior.view.shield
+                              ? now.shieldSlot !== -1 || now.worn?.[5] !== last.equip
+                              : now.weapon !== last.equip || now.spare !== prior.view.weapon)
                     ) {
                         // A lethal hit and regeneration can leave 1 HP until the death
                         // animation. Accept a blocked shield restore only if the next

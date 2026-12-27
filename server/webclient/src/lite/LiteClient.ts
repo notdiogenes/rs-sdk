@@ -892,8 +892,8 @@ export class LiteClient {
     spellOnNpc(npcIndex: number, spellComponent: number): ClientActionResult {
         return A.spellOnNpc(this, npcIndex, spellComponent);
     }
-    spellOnPlayer(playerIndex: number, spellComponent: number): ClientActionResult {
-        return A.spellOnPlayer(this, playerIndex, spellComponent);
+    spellOnPlayer(playerIndex: number, spellComponent: number, approach = true): ClientActionResult {
+        return A.spellOnPlayer(this, playerIndex, spellComponent, approach);
     }
     spellOnItem(slot: number, spellComponent: number, interfaceId?: number): boolean {
         return A.spellOnItem(this, slot, spellComponent, interfaceId);

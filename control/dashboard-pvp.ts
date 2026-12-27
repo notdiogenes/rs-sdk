@@ -200,7 +200,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
                 .replace('<option value="random">Random gear</option>', '')
                 .replace('Next loadout', 'Next opponent')
                 .replace('Start fresh with', 'Your BIS kit includes a whip, dagger(p) and Zamorak book. Start fresh with')
-                .replace("labels[state.group]", "(state.group === 'mixed' ? 'Tick · Mixed BIS' : 'Previous · BIS')"),
+                .replace("bis: 'BIS'", "bis: 'Previous · BIS'"),
                 { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8',
                     'Content-Security-Policy': "frame-ancestors 'none'; connect-src 'self'; worker-src 'self' blob:" } });
         }

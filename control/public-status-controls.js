@@ -8677,7 +8677,7 @@ function arenaMonitor(dialog) {
     panel.setAttribute('aria-label', 'PvP arena');
     panel.innerHTML = `<div class="monitor-panel-header" style="align-items:center;flex-wrap:wrap;gap:10px">
         <h3>PvP arena</h3><strong role="status">Checking…</strong>
-        <span style="margin-inline-end:auto">BIS guest · Tick RL · Safety 50</span>
+        <span style="margin-inline-end:auto">BIS guest · Melee or tribrid · Safety 50</span>
         <button type="button" data-start hidden>Start arena</button>
         <button type="button" data-play hidden>Play PvP ↗</button>
         <button type="button" data-stop hidden>Stop arena</button>

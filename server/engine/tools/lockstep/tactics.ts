@@ -4,6 +4,7 @@ export const EDGE = 3520;
 export const TWO_HAND = 1319;
 export const SCIMITAR = 1333;
 export const PRAYERS = [14, 10, 11, 9]; // melee protection, strength, reflexes, steel skin
+export const TRI_PRAYERS = [...PRAYERS, 12, 13];
 type Plan = {
     eat: number;
     finish: number;
@@ -18,9 +19,11 @@ type Plan = {
 // Rows for hidden/high HP, 56–75, 41–55, 26–40 and 1–25.
 // Each cell selects a current-tick action preference, never a timed combo.
 type TickRow = [burst: number, eat: number, retreat: number, strength: number];
-export type Tactic = Plan & { tickRows?: TickRow[]; openingAgainst?: { weapon: number; plan: Plan } };
+export type Tactic = Plan & { tri?: TriPlan; tickRows?: TickRow[]; openingAgainst?: { weapon: number; plan: Plan } };
 export type Mobile = [Tactic, Tactic];
 export type Position = {
+    pack?: number[][];
+    overhead?: number;
     x: number;
     z: number;
     spare: number;
@@ -34,6 +37,8 @@ export type Position = {
     active: number[];
 };
 export type MobileAction =
+    | { charge: true }
+    | { cast: number; component: number }
     | { attack: number }
     | { eat: number }
     | { walk: [number, number] }
@@ -51,6 +56,7 @@ export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
 export function tactics(plan: Tactic, side: number) {
+    if (plan.tri && plan.tickRows) return tribrid(plan.tri, plan.tickRows);
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
     const response = plan.openingAgainst;
@@ -184,7 +190,14 @@ function controller(plan: Plan, side: number) {
             resume = true;
             return { pray: prayer };
         }
-        if (started && switched < 0 && v.foe.hp !== null && v.foe.hp <= plan.finish && v.spare > 0 && v.weapon === primary) {
+        if (
+            started &&
+            switched < 0 &&
+            v.foe.hp !== null &&
+            v.foe.hp <= plan.finish &&
+            v.spare > 0 &&
+            v.weapon === primary
+        ) {
             switched = tick;
             resume = true;
             return { equip: v.spare, slot: v.slot };
@@ -201,6 +214,139 @@ function controller(plan: Plan, side: number) {
             started = true;
             resume = false;
             return { attack: v.foe.index };
+        }
+        return null;
+    };
+}
+
+// 0 melee, 1 darts, 2 Flames of Zamorak. Style commitments last through
+// the switch so two reacting players cannot cancel each other's attacks.
+type TriPlan = { order: number[]; dwell: number; robes: number; finish: number; chase: number };
+function tribrid(plan: TriPlan, rows: TickRow[]) {
+    tickController(rows); // validate the inherited food, burst and escape policy
+    if (
+        plan.order.slice().sort().join() !== '0,1,2' ||
+        !Number.isInteger(plan.dwell) ||
+        plan.dwell < 3 ||
+        plan.dwell > 30 ||
+        ![0, 1, 2].includes(plan.robes) ||
+        ![0, 1].includes(plan.chase) ||
+        !Number.isInteger(plan.finish) ||
+        plan.finish < 0 ||
+        plan.finish > 99
+    )
+        throw Error('Invalid tribrid policy');
+    let style = -1,
+        rotate = 0,
+        until = -1,
+        eat = 0,
+        priorEnergy = 0,
+        escape = false,
+        retry = 0;
+    let resume = true,
+        nextCast = 0,
+        lastPrayer = -3;
+    let pendingAir = 0,
+        hold = 0,
+        charged = false;
+    let lastHp = 99,
+        waitForDeath = -1;
+    return (tick: number, input: View): MobileAction => {
+        const v = input as MobileView;
+        if (v.dead || v.z < EDGE) return null;
+        if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
+            throw Error('Missing tribrid observation');
+        // A lethal hit coinciding with a regen tick can show 1 HP until
+        // the delayed death animation. Avoid issuing inputs while it resolves.
+        if (v.hp === 1 && v.hits.some(h => h.type === 'damage_taken' && h.damage >= lastHp)) waitForDeath = tick + 3;
+        lastHp = v.hp;
+        if (v.hp === 1 && tick < waitForDeath) return null;
+        const item = (id: number) => v.pack!.find(x => x[1] === id);
+        const enough = (id: number, n: number) => (item(id)?.[2] ?? 0) >= n;
+        const hp = v.foe.hp ?? 100;
+        const [burst, meal, retreat, strength] = rows[hp > 75 ? 0 : hp > 55 ? 1 : hp > 40 ? 2 : hp > 25 ? 3 : 4];
+        const busy = v.energy < priorEnergy;
+        priorEnergy = v.energy;
+        if (busy) return null;
+        if (!v.food.length && v.hp <= retreat) escape = true;
+        if (escape) {
+            if (tick < retry) return null;
+            retry = tick + 5;
+            return { walk: [v.x, EDGE - 1] };
+        }
+        if (v.hp <= meal && v.food.length && tick >= eat) {
+            eat = tick + EAT_INTERVAL;
+            resume = true;
+            return { eat: v.food[0] };
+        }
+        if (pendingAir && !enough(556, pendingAir)) {
+            pendingAir = 0;
+            nextCast = tick + 4;
+            hold = tick;
+        }
+        const foe = v.foe.weapon;
+        const protect = foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14;
+        if (v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
+            lastPrayer = tick;
+            resume = true;
+            return { pray: protect };
+        }
+        if (!charged && enough(554, 3) && enough(565, 3) && enough(556, 3)) {
+            charged = true;
+            return { charge: true };
+        }
+        const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];
+        const blocked = (s: number) => !!(v.overhead! & (8 << s));
+        const closing = hp <= plan.finish && v.foe.distance <= 1 && !blocked(0) && v.energy >= 25;
+        if (
+            style < 0 ||
+            !usable[style] ||
+            (until >= 0 && tick >= hold && (tick >= until || blocked(style) || (closing && style !== 0)))
+        ) {
+            const prefer = plan.order.slice(rotate).concat(plan.order.slice(0, rotate));
+            const choices = prefer.filter(s => usable[s] && !blocked(s));
+            style = closing ? 0 : (choices.find(s => s || plan.chase || v.foe.distance <= 1) ?? choices[0] ?? 0);
+            pendingAir = 0;
+            rotate = (plan.order.indexOf(style) + 1) % 3;
+            until = -1;
+            resume = true;
+        }
+        const spec = !style && v.energy >= 25 && (closing || burst === 2 || (burst === 1 && v.hp >= hp));
+        const weapon = style === 2 ? 2417 : style === 1 ? 811 : spec ? 1231 : 4151;
+        for (const [slot, id] of [
+            [4, style === 2 && plan.robes ? 4091 : 2503],
+            [7, style === 2 && plan.robes === 2 ? 4093 : 4087],
+            [3, weapon]
+        ]) {
+            const swap = item(id);
+            if (v.worn[slot] !== id && swap) {
+                resume = true;
+                return { equip: id, slot: swap[0] };
+            }
+        }
+        if (spec && !v.armed) {
+            resume = true;
+            return { special: true };
+        }
+        if (style === 2) {
+            if (tick < nextCast) return null;
+            pendingAir = item(556)![2];
+            nextCast = tick + 2;
+            if (until < 0) hold = tick + 6;
+            if (until < 0) until = tick + plan.dwell;
+            return { cast: v.foe.index, component: 1192 };
+        }
+        if (resume || (!style && v.foe.distance !== 1)) {
+            resume = false;
+            if (until < 0) {
+                until = tick + plan.dwell;
+                hold = tick + (style === 1 ? 3 : 2);
+            }
+            return { attack: v.foe.index };
+        }
+        if (!style && v.points && strength && !v.active.includes(10)) {
+            resume = true;
+            return { pray: 10 };
         }
         return null;
     };

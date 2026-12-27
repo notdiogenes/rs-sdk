@@ -117,6 +117,19 @@ class Capture {
 }
 
 describe('outgoing action encoding', () => {
+    test('in-range player spell keeps the route and writes only OPPLAYERT, player and component', () => {
+        const c = makeClient('caster');
+        c.players[17] = c.localPlayer!;
+        const start = c.out.pos;
+        expect(c.spellOnPlayer(17, 1192, false).success).toBe(true);
+        const r = new Capture(c.out, start);
+        expect(r.g1()).toBe(ClientProt.OPPLAYERT);
+        expect(r.g2()).toBe(17);
+        expect(r.g2()).toBe(1192);
+        expect(r.at).toBe(c.out.pos);
+    });
+
+
     test('OPHELDU field order matches OpHeldUDecoder (obj, slot, com, useObj, useSlot, useCom)', () => {
         if (!available) {
             console.warn(`[skip] ${ORIGIN} unreachable`);
