@@ -21,8 +21,8 @@
   },
   "troll-stronghold": {
     "needs": ["Climbing boots or 12 coins to buy them", "20 departure meals with resupply", "Combat gear and conditional prayer potion", "Prison key and cell key"],
-    "route": "Uses shared food, coins, Prayer training and combat equipment selection. The shared food helper still funds the baker at 55 coins per missing meal. The Tenzing purchase is a local source passed to the shared chooser. Potion use depends on available stock, with altar recovery handled separately. Verify available gear before the General. The quest handles both keys.",
-    "sources": ["control/tasks/quests/troll-stronghold.ts", "control/tasks/food.ts", "control/tasks/supply-requirements.ts"]
+    "route": "Uses shared food, coins, Prayer training and combat equipment selection. The shared food helper still funds the baker at 55 coins per missing meal. The Tenzing purchase is a local source passed to the shared chooser. Potion use depends on available stock, with altar recovery handled separately. The gear chooser equips items already carried or banked. There is no purchase or production fallback for an empty combat kit here. Check health and active threats before stopping to heal after the throwers. The quest handles both keys.",
+    "sources": ["control/tasks/quests/troll-stronghold.ts", "control/tasks/food.ts", "control/tasks/quests/troll-stronghold-pass.ts", "control/tasks/supply-requirements.ts"]
   },
   "temple-of-ikov": {
     "needs": ["20 unnoted limpwurt roots for Winelda", "Knife, light source and tinderbox if needed", "Yew or magic bow, or throwing knives on the supported alternative", "Food, coins and conditional production tools and materials", "Pendants, boots of lightness, ice arrows, shiny key, lever and staff according to route"],

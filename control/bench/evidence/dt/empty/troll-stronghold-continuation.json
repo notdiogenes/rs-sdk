@@ -1,0 +1,362 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2823,
+      "z": 3555,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Agility": 15,
+      "Thieving": 63
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 938
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 80,
+      "315": 8
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Player changed while eating food",
+  "error": "Controller failed, see task.log",
+  "seconds": 199.614,
+  "inputs": {
+    "control/bench/evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json": "63bf20c6af69265acb6b3ccd7f307f0be7a86003010b22702711c6595d6bd646",
+    "control/bench/troll-continuation.py": "6c5121192b660bdf571ada0f0153ecc7a3a7aeac963d43b036e5bdab162e9c07",
+    "control/bench/dt-lockstep.py": "9b58964cf116a423aac9e91df1cd08543fb951d1df26538c68eb0fce54f28b1d",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8",
+    "sdk/test/utils/save-generator.ts": "8781c233925685431ecb95e57cce8aaa9840de6c19d1bcacec557109e6156bc5",
+    "control/tasks/quests/troll-stronghold.ts": "551846f8733feca3b4a3a2c37c38302b70e1b16015028a1fb5ef3babcf2b6af4",
+    "control/tasks/quests/burthorpe-quest.ts": "d8c9f721f15b31ca19e052b79da1e91c9a1fbfdb0bb8bf6aeccbb13edd109995"
+  },
+  "auditSha256": "bec506815ec6badfff3f6253c909dd9dc88c46ac853c86ea36900710d043244c",
+  "checkpointTick": 59060,
+  "checkpointMatched": true,
+  "classification": "Targeted checkpoint with the missing Death Plateau scouting flag restored",
+  "phases": [
+    "quest-journal-preflight",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-dad",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-resupply",
+    "troll-stronghold-prayer",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-prison-key",
+    "troll-stronghold-throwers"
+  ],
+  "satisfied": [
+    {
+      "itemId": 3105,
+      "source": "tenzing",
+      "target": 1,
+      "carried": 1
+    }
+  ],
+  "prayer": [
+    {
+      "name": "troll-stronghold-prayer-restored",
+      "altarId": 411,
+      "before": 10,
+      "after": 10,
+      "outcome": "failed"
+    },
+    {
+      "name": "troll-stronghold-prayer-restored",
+      "altarId": 410,
+      "before": 10,
+      "after": 43,
+      "outcome": "complete"
+    }
+  ],
+  "crossing": [
+    {
+      "name": "troll-stronghold-pass-crossing",
+      "outcome": "protected",
+      "direction": "west",
+      "prayerPoints": 43,
+      "prayerLevel": 43,
+      "from": {
+        "worldX": 2913,
+        "worldZ": 3688,
+        "hp": 14,
+        "inCombat": true
+      }
+    },
+    {
+      "name": "troll-stronghold-pass-exit",
+      "outcome": "complete",
+      "health": 14,
+      "direction": "west",
+      "prayerPoints": 37
+    }
+  ],
+  "hpSamples": [
+    {
+      "tick": 2951,
+      "action": "walkTo",
+      "x": 2874,
+      "z": 3606,
+      "hp": 53,
+      "inCombat": true
+    },
+    {
+      "tick": 3095,
+      "action": "interactLoc",
+      "x": 2916,
+      "z": 3629,
+      "hp": 43,
+      "inCombat": true
+    },
+    {
+      "tick": 3135,
+      "action": "interactLoc",
+      "x": 2916,
+      "z": 3629,
+      "hp": 30,
+      "inCombat": true
+    },
+    {
+      "tick": 3155,
+      "action": "walkTo",
+      "x": 2916,
+      "z": 3629,
+      "hp": 18,
+      "inCombat": true
+    },
+    {
+      "tick": 3155,
+      "action": "interactLoc",
+      "x": 2916,
+      "z": 3629,
+      "hp": 16,
+      "inCombat": true
+    },
+    {
+      "tick": 3215,
+      "action": "walkTo",
+      "x": 2921,
+      "z": 10030,
+      "hp": 13,
+      "inCombat": true
+    },
+    {
+      "tick": 3225,
+      "action": "interactLoc",
+      "x": 2907,
+      "z": 10035,
+      "hp": 14,
+      "inCombat": true
+    },
+    {
+      "tick": 3286,
+      "action": "togglePrayer",
+      "x": 2876,
+      "z": 3693,
+      "hp": 14,
+      "inCombat": true
+    },
+    {
+      "tick": 3290,
+      "action": "useInventoryItem",
+      "x": 2876,
+      "z": 3693,
+      "hp": 14,
+      "inCombat": true,
+      "itemId": 1893
+    },
+    {
+      "tick": 3295,
+      "action": "useInventoryItem",
+      "x": 2879,
+      "z": 3696,
+      "hp": 14,
+      "inCombat": true,
+      "itemId": 1893
+    },
+    {
+      "tick": 3300,
+      "action": "useInventoryItem",
+      "x": 2880,
+      "z": 3696,
+      "hp": 4,
+      "inCombat": true,
+      "itemId": 1893
+    },
+    {
+      "tick": 3305,
+      "action": "useInventoryItem",
+      "x": 2880,
+      "z": 3696,
+      "hp": 1,
+      "inCombat": true,
+      "itemId": 1893
+    },
+    {
+      "tick": 3310,
+      "action": "useInventoryItem",
+      "x": 2880,
+      "z": 3696,
+      "hp": 5,
+      "inCombat": true,
+      "itemId": 1893
+    }
+  ],
+  "terminal": {
+    "tick": 3312,
+    "player": {
+      "x": 2880,
+      "z": 3696,
+      "plane": 0,
+      "hp": 0,
+      "inCombat": true
+    },
+    "questPoints": 1,
+    "equipment": [
+      {
+        "id": 3105,
+        "name": "Climbing boots"
+      }
+    ],
+    "journal": [
+      [
+        "191",
+        "in-progress"
+      ],
+      [
+        "8438",
+        "complete"
+      ]
+    ],
+    "inventoryCounts": {
+      "995": 926,
+      "1891": 0,
+      "1893": 3,
+      "1895": 15,
+      "2142": 2
+    }
+  }
+}

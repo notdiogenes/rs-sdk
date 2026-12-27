@@ -113,3 +113,9 @@ Run `python3 control/bench/death-bread.py "$(mktemp -d)/bread"` from the reposit
 
 - The [first replay](evidence/dt/empty/death-bread-partial.json) required two orders for nine loaves then one. The quest completed, but the single-order assertion failed. Its audit also captures the shorter walk after the out-of-range rejection near Burthorpe. The [isolated bank trip](evidence/dt/empty/death-bank-trip.json) reached Catherby from the same tile in a freshly loaded region.
 - The [corrected replay](evidence/dt/empty/death-bread.json) used the [baker’s configured delta](../../server/content/scripts/areas/area_ardougne_east/configs/ardougne_east.npc). It withdrew 109 coins, bought ten loaves for 126 and retained ten trout. The journal and one point persisted after reload.
+
+## Troll Stronghold prerequisite state
+
+The [first empty run](evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json) seeded only the completed Death Plateau journal. Tenzing’s [door](../../server/content/scripts/quests/quest_death/scripts/quest_death.rs2) also checks the scouting bits. The corrected setup uses 314 = 80 and 315 = 8, as observed in the completed Death Plateau save. Both bench drivers check the prerequisite before starting the world.
+
+Run `python3 control/bench/troll-continuation.py "$(mktemp -d)/door"` to replay the [door checkpoint](evidence/dt/empty/troll-stronghold-continuation.json). The replay restores the earlier run’s observed stats, position and backpack with the prerequisite corrected. It obtained climbing boots from Tenzing and crossed the thrower pass heading west at 14 HP. Health fell to zero with food still carried. Keep this checkpoint separate from the fresh empty run.
