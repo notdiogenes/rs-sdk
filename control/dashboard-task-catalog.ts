@@ -383,31 +383,31 @@ export const activityCatalog = {
     },
     'death-plateau': {
         label: 'Death Plateau', category: 'Quests', usage: 'once', script: 'quests/death-plateau.ts', provider: 'death-plateau', journal: 8438,
-        verification: 'unverified',
+        verification: 'lockstep-verified',
     },
     'priest-in-peril': {
         label: 'Priest in Peril', category: 'Quests', usage: 'once', script: 'quests/priest-in-peril.ts', journal: 8115,
-        verification: 'unverified',
+        verification: 'lockstep-verified',
     },
     'the-dig-site': {
         label: 'The Dig Site', category: 'Quests', usage: 'once', script: 'quests/the-dig-site.ts', journal: 7354,
-        verification: 'unverified', requirements: [level('Agility', 10), level('Herblore', 10), level('Thieving', 25)],
+        verification: 'lockstep-verified', requirements: [level('Agility', 10), level('Herblore', 10), level('Thieving', 25)],
     },
     'waterfall-quest': {
         label: 'Waterfall Quest', category: 'Quests', usage: 'once', script: 'quests/waterfall-quest.ts', journal: 7350,
-        verification: 'unverified',
+        verification: 'lockstep-verified',
     },
     'tourist-trap': {
         label: 'Tourist Trap', category: 'Quests', usage: 'once', script: 'quests/tourist-trap.ts', journal: 7379,
-        verification: 'unverified', requirements: [level('Fletching', 10), level('Smithing', 20)],
+        verification: 'lockstep-verified', requirements: [level('Fletching', 10), level('Smithing', 20)],
     },
     'temple-of-ikov': {
         label: 'Temple of Ikov', category: 'Quests', usage: 'once', script: 'quests/temple-of-ikov.ts', journal: 7378,
-        verification: 'unverified', requirements: [level('Thieving', 42), level('Ranged', 1), level('Hitpoints', 20)],
+        verification: 'lockstep-verified', requirements: [level('Thieving', 42), level('Ranged', 1), level('Hitpoints', 20)],
     },
     'troll-stronghold': {
         label: 'Troll Stronghold', category: 'Quests', usage: 'once', script: 'quests/troll-stronghold.ts', provider: 'troll-stronghold', journal: 191,
-        verification: 'unverified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
+        verification: 'lockstep-verified', requirements: [{ type: 'quest', task: 'death-plateau' }, level('Agility', 15)],
     },
     'merlins-crystal': {
         label: 'Merlin’s Crystal', category: 'Quests', usage: 'once', script: 'quests/merlins-crystal.ts', journal: 7368,

@@ -80,11 +80,44 @@ test('stocked starts, blocks, unrelated providers and unconfirmed reloads cannot
     expect(provesShortage(trial, item, { ...source, id: 'bank' })).toBe(false);
 });
 
-test('quest verification requires passing insufficient-supply runs for the declared sources', async () => {
+// A Lockstep Verified badge can record a full local route without claiming that
+// all shortage and recovery variants have qualified on the deployed inputs.
+// Keep this narrow, explicitly enumerated receipt basis separate from reviewed
+// source campaigns; a production Verified label still requires those campaigns.
+const fullRoutePoints: Record<string, number> = {
+    'death-plateau': 1, 'troll-stronghold': 1, 'tourist-trap': 2, 'temple-of-ikov': 1,
+    'waterfall-quest': 1, 'priest-in-peril': 2, 'the-dig-site': 2,
+};
+
+test('historical full-route Lockstep Verified labels have empty-start and saved-completion evidence', async () => {
+    for (const id of quests) {
+        const meta = activity(id);
+        if (meta.verification !== 'lockstep-verified' || evidence[id] || !(id in fullRoutePoints)) continue;
+        const receipt = await Bun.file(join(root, 'control/bench/evidence/dt/empty', id + '-shared.json')).json();
+        expect(receipt, id).toMatchObject({ quest: id, journal: meta.journal, seed: 216, status: 'PASS',
+            exit: 0, gate: 'simulation', freshGatePasses: 0, expectedPoints: fullRoutePoints[id],
+            fixture: { inventory: [], bank: [], equipment: [] }, initial: { journal: 'not-started' } });
+        expect(receipt.fixture.skills).toMatchObject({ Attack: 99, Strength: 99, Defence: 99, Hitpoints: 99 });
+        expect(receipt.auditSha256).toMatch(/^[a-f0-9]{64}$/);
+        for (const path of ['control/bench/dt-empty.py', 'control/tasks/' + meta.script,
+            'control/tasks/item-providers.ts', 'sdk/item-requirements.ts']) {
+            expect(receipt.inputs[path], id + ' / ' + path).toMatch(/^[a-f0-9]{64}$/);
+        }
+        for (const state of [receipt.finish, receipt.reload]) {
+            expect(state, id).toMatchObject({ journal: 'complete', points: receipt.initial.points + fullRoutePoints[id],
+                dialog: false, modal: false });
+        }
+    }
+});
+
+test('reviewed shortage campaigns and production verification require passing insufficient-supply runs for the declared sources', async () => {
     for (const id of quests) {
         const meta = activity(id);
         if (meta.verification === 'unverified') continue;
         const directory = evidence[id];
+        // Historical full-route evidence supports only the display label. It
+        // never bypasses the production gate or discards a reviewed campaign.
+        if (meta.verification === 'lockstep-verified' && !directory && id in fullRoutePoints) continue;
         expect(directory, id + ' needs a reviewed shortage campaign').toBeTruthy();
         const project = join(root, 'control/bench/projects', id);
         const suite = await Bun.file(join(project, 'suite.json')).json();

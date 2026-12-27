@@ -12,7 +12,7 @@ The case definitions in [dt-lockstep.py](dt-lockstep.py) specify initial stock, 
 
 ## Seed 216
 
-All seven routes completed individually from a fresh quest journal and retained their reward after reload. Each row reports its observed run. These are separate, stocked accounts. The status labels remain Unverified for the seven routes. See [quest progress](../../docs/agents/quest-progress.md).
+All seven routes completed individually from a fresh quest journal and retained their reward after reload. Each row reports its observed run. These are separate, stocked accounts. The seven routes now carry **Lockstep Verified** based on the documented [full empty-account completions](#empty-accounts-after-reload); these observations span revisions and earn no fresh cohort credit. See [quest progress](../../docs/agents/quest-progress.md).
 
 The attempt log contains 29 completed diagnostics across revisions, including 20 failures and nine passes. Seven passes cover whole quests. Two cover isolated checkpoints. The stopped Waterfall attempt without a result file is documented below and excluded from these counts.
 
@@ -149,7 +149,7 @@ The [Dunstan probe](evidence/dt/troll-loss.json) started after Godric’s rescue
 
 Run `python3 control/bench/dt-results.py` from the repository root to check the seven `-shared.json` receipts in [the evidence directory](evidence/dt/empty). The command exits nonzero if a full replay is missing or invalid. It checks the declared empty fixture, initial journal, exit, completion and point change before and after reload. Priest in Peril must also earn and retain Rune Mysteries. The checks include Wolfbane and the Waterfall exit and rewards. [Regression tests](test_dt_results.py) exercise invalid starts, lost rewards, stale journals and attempts to claim qualification.
 
-The receipts identify their actual launch inputs. Runs span revisions. Simulation outcomes do not promote an issue, award real-time credit or change the [release ledger](../../docs/agents/quest-progress.md). See [current work and individual issue status](https://github.com/notdiogenes/rs-sdk/issues/227).
+The receipts identify their actual launch inputs. Runs span revisions. The successful end-to-end simulations support the **Lockstep Verified** display label in the [quest tracker](../../docs/agents/quest-progress.md). They do not promote an issue to formal qualification, award real-time or fresh cohort credit, or grant production approval. Keep current-input rechecks and recovery gaps separate. See [current work and individual issue status](https://github.com/notdiogenes/rs-sdk/issues/227).
 
 ### Empty accounts after reload
 

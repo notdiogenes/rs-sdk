@@ -539,8 +539,11 @@ The versioned melee finish object is `{"version":1,"type":"melee-levels","levels
 Choose an optional preference using `options.meleeStyle`, for example `"Defensive"`.
 
 Plans are ordered. Quests finish when the live journal confirms completion.
-Toolkit quest ports carry an **Unverified** tag in the quest picker and on plan
-steps until they have been checked in a playthrough on this fork. Imp Catcher
+Toolkit quest ports show **Unverified** in the quest picker and on plan steps
+until there is documented local gameplay evidence. **Lockstep Verified** records
+a successful unassisted local full route and saved completion on reload; it is
+not formal stage/pair qualification or hosted approval. **Verified** requires
+the owner-confirmed hosted playthrough. See the [quest tracker](../docs/agents/quest-progress.md). Imp Catcher
 uses the four colored beads from the backpack or bank.
 
 For **Shield of Arrav**, queue the quest on two accounts. Enter the other

@@ -260,8 +260,12 @@ test('rejects invalid plans and respects the game finish condition of one-time q
 
 test('every quest publishes a verification level separately from journal completion', () => {
     const quests = planCatalog.filter(entry => entry.category === 'Quests');
+    const lockstepVerified = new Set([
+        'dorics-quest', 'death-plateau', 'troll-stronghold', 'tourist-trap',
+        'temple-of-ikov', 'waterfall-quest', 'priest-in-peril', 'the-dig-site',
+    ]);
     for (const entry of quests) {
-        expect(entry.verification).toBe(entry.id === 'dorics-quest' ? 'lockstep-verified' : 'unverified');
+        expect(entry.verification).toBe(lockstepVerified.has(entry.id) ? 'lockstep-verified' : 'unverified');
     }
 });
 
@@ -272,9 +276,9 @@ test.each([
     ['imp-catcher', 7340, 'unverified'], ['rune-mysteries', 7335, 'unverified'], ['witchs-potion', 7348, 'unverified'],
     ['dwarf-cannon', 7356, 'unverified'], ['demon-slayer', 7334, 'unverified'], ['knights-sword', 7346, 'unverified'],
     ['pirates-treasure', 7341, 'unverified'], ['prince-ali-rescue', 7342, 'unverified'], ['shield-of-arrav', 7345, 'unverified'],
-    ['priest-in-peril', 8115, 'unverified'], ['the-dig-site', 7354, 'unverified'],
-    ['waterfall-quest', 7350, 'unverified'],
-    ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'unverified'], ['troll-stronghold', 191, 'unverified'],
+    ['priest-in-peril', 8115, 'lockstep-verified'], ['the-dig-site', 7354, 'lockstep-verified'],
+    ['waterfall-quest', 7350, 'lockstep-verified'],
+    ['plague-city', 7372, 'unverified'], ['death-plateau', 8438, 'lockstep-verified'], ['troll-stronghold', 191, 'lockstep-verified'],
     ['underground-pass', 9927, 'unverified'], ['regicide', 8576, 'unverified'],
 ] as const)(
     '%s uses journal %i for completion with a %s label', (task, journal, verification) => {
