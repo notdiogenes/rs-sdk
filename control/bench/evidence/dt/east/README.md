@@ -23,7 +23,7 @@ The first two receipts retain the original launch inputs from the base runner. T
 
 ## Priest in Peril · #233
 
-Use `priest-bucket`, `priest-food` or `priest-essence` with the same command. Each starts at Varrock East Bank without coins or equipment. The other two requirements are in the bank. The report checks the last inventory snapshot before speaking to King Roald, both essence loads, the journal and points, and Wolfbane on the surface through reload.
+Use `priest-bucket`, `priest-food` or `priest-essence` with the same command. Each starts at Varrock East Bank without coins or equipment. The other two requirements are in the bank. The report checks the prepared kit before speaking to King Roald, both essence loads, the journal and points, and Wolfbane on the surface through reload.
 
 - [priest-bucket](priest-bucket.json) started on 8e4fbe47 with fifty banked rune essence and two sharks. The controller picked up a bucket at Catherby and retained it while withdrawing food. The tick 850 snapshot before speaking to Roald showed one bucket, two sharks and 23 unnoted essence. The second load was 27. The player returned to (3405, 3506) with one Wolfbane and one point, both retained at reload. The additional loadout checks and log digest were attached retrospectively to this receipt.
 
@@ -35,6 +35,8 @@ Run [the two loss fixtures](../../../dt-east-loss.py) in separate, private outpu
 python3 control/bench/dt-east-loss.py priest-in-peril "$(mktemp -d)/last-essence"
 python3 control/bench/dt-east-loss.py the-dig-site "$(mktemp -d)/tablet"
 ```
+
+- [priest-essence](priest-essence.json) completed Rune Mysteries and mined exactly fifty essence. The player took 23 and then 27 and reached the surface with one Wolfbane and two points at tick 4117. Both journals, points and reward persisted at reload tick 6. The controller exited 0. **The original report failed** because its last periodic snapshot before Roald was tick 2429, before the first withdrawal. The saved receipt retains that error. The separate `auditReview` checks the actual `quest-loadout-ready` event between withdrawal and dialogue against the original log digest. It confirms 23 unnoted essence, two sharks and one bucket before the tick 2500 conversation. This run predates the cell repair. Repeat the full case on the pinned candidate before qualification.
 
 ### Drezel beside the bed
 

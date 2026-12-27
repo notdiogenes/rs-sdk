@@ -1,0 +1,252 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3302,
+      "z": 3115,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10,
+      "Thieving": 53
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 2000
+      },
+      {
+        "id": 1848,
+        "count": 1
+      },
+      {
+        "id": 1844,
+        "count": 1
+      },
+      {
+        "id": 1845,
+        "count": 1
+      },
+      {
+        "id": 1846,
+        "count": 1
+      },
+      {
+        "id": 1839,
+        "count": 1
+      },
+      {
+        "id": 314,
+        "count": 50
+      },
+      {
+        "id": 2347,
+        "count": 1
+      },
+      {
+        "id": 1825,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 1333,
+        "count": 1
+      },
+      {
+        "id": 1852,
+        "count": 1
+      },
+      {
+        "id": 1850,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 2349,
+        "count": 15
+      },
+      {
+        "id": 314,
+        "count": 150
+      },
+      {
+        "id": 385,
+        "count": 20
+      },
+      {
+        "id": 995,
+        "count": 3000
+      }
+    ],
+    "varps": {
+      "197": 13
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1952,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 231.982,
+  "inputs": {
+    "control/bench/tourist-pass.py": "7854fc6cc7d87966c5807ef8da10c08ce19ab857ef7a78a7873fb418d8701876",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/tourist-trap.ts": "8272fffd9cdcf5719075b7f63405c6d654fd6e057276be99d07ce9953336952b",
+    "control/tasks/quests/tourist-trap-supplies.ts": "6017d66e392c88a2cc5e406fae58bb2c3a40beb1d2fe45d7eeeb36f3f451a241",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68"
+  },
+  "case": "tourist-pass",
+  "auditSha256": "a0ed02bca50f44abf02fd5ae8c18341be2e8cd4c0a9c58d9e2e69a78824d98b9",
+  "exits": [
+    {
+      "kind": "check",
+      "name": "tourist-trap-pass-exit",
+      "tx": 3303,
+      "crossed": true,
+      "result": {
+        "success": true,
+        "message": "Interacted with Shantay pass"
+      },
+      "x": 3303,
+      "z": 3118
+    },
+    {
+      "kind": "check",
+      "name": "tourist-trap-pass-exit",
+      "tx": 3303,
+      "crossed": true,
+      "result": {
+        "success": true,
+        "message": "Interacted with Shantay pass"
+      },
+      "x": 3303,
+      "z": 3118
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-pineapple-bribe",
+    "tourist-trap-camp-entry",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-rescue",
+    "tourist-trap-mine-exit",
+    "tourist-trap-rescue-lift",
+    "tourist-trap-reward"
+  ],
+  "restored": [
+    {
+      "id": 2349,
+      "name": "Bronze bar",
+      "count": 3,
+      "carried": 3
+    },
+    {
+      "id": 314,
+      "name": "Feather",
+      "count": 10,
+      "carried": 10
+    },
+    {
+      "id": 314,
+      "name": "Feather",
+      "count": 10,
+      "carried": 10
+    }
+  ],
+  "anvil": [
+    {
+      "kind": "setback",
+      "name": "tourist-trap-anvil-retry",
+      "rolls": 0,
+      "misses": 1,
+      "barsLeft": 3
+    },
+    {
+      "kind": "setback",
+      "name": "tourist-trap-anvil-retry",
+      "rolls": 1,
+      "misses": 0,
+      "barsLeft": 2
+    },
+    {
+      "kind": "setback",
+      "name": "tourist-trap-anvil-retry",
+      "rolls": 2,
+      "misses": 0,
+      "barsLeft": 1
+    }
+  ],
+  "agilityChoices": [
+    1930,
+    1934
+  ]
+}

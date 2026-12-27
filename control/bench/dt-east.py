@@ -98,21 +98,33 @@ def verify_case(case, events):
         acquired = [e for e in events if e['name'] == 'requirement-satisfied' and e.get('goal') == 1925]
         if len(acquired) != int(case == 'priest-bucket'):
             raise RuntimeError('Expected one non-bank bucket only on true deficit')
-        # Verify the last observed kit before the first royal briefing.
+        # Periodic snapshots can precede the last withdrawal. Match the
+        # actual kit reported by prepareQuestStep before the royal briefing.
         roald = next(i for i, event in enumerate(events) if event['name'] == 'talkToNpc'
                      and event.get('target', {}).get('id') == 648)
-        state = next(e for e in reversed(events[:roald]) if e['name'] == 'game-snapshot')
+        kit = next(e for e in reversed(events[:roald]) if e['name'] == 'quest-loadout-ready')
         pack = Counter()
-        for item in state['inventory']:
-            pack[item['id']] += item['count']
-        if ((meals[-1]['source'] == 'baker' and pack[1891] != 2)
-                or (meals[-1]['source'] == 'bank' and pack[385] != 2)
-                or pack[1436] != 23 or pack[1437] or pack[1925] != 1):
+        for name, quantity in kit['items']:
+            pack[name] += quantity
+        expected_meal = {'baker': 'Cake', 'bank': 'Shark'}.get(meals[-1]['source'])
+        if (not any(i['id'] == 1436 and i['carried'] == 23 for i in kit['supplies'])
+                or (expected_meal and pack[expected_meal] != 2)
+                or pack['Rune essence'] != 23 or pack['Bucket'] != 1):
             raise RuntimeError('Wrong briefing inventory: ' + str(pack))
         proof.update(meals=meals[-1]['carried'], mealSource=meals[-1]['source'], protected=meals[-1]['retained'],
                      bucketSource=acquired[0]['source'] if acquired else 'bank',
-                     briefing=dict(tick=state['tick'], pack=dict(pack), talkTick=events[roald]['before']['tick']))
+                     briefing=dict(pack=dict(pack), talkTick=events[roald]['before']['tick']))
     return proof
+
+
+def read_events(log):
+    events = []
+    for line in log.read_text(errors='replace').splitlines():
+        if line.startswith('[rs-activity-audit] {') and line.endswith('}'):
+            events.append(json.loads(line.split('] ', 1)[1]))
+        elif line.startswith('[pickpocket-demo] {"stage":"quest-loadout-ready"'):
+            events.append(dict(name='quest-loadout-ready', **json.loads(line.split('] ', 1)[1])))
+    return events
 
 
 def receipt(case, out, inputs):
@@ -123,10 +135,8 @@ def receipt(case, out, inputs):
     data = json.loads(path.read_text())
     data.update(case=case, inputs={**data.get('inputs', {}), **inputs}, auditSha256=sha256(log.read_bytes()).hexdigest())
     try:
-        events = [json.loads(line.split('] ', 1)[1]) for line in log.read_text(errors='replace').splitlines()
-                  if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
         if data['status'] == 'PASS':
-            data['proof'] = verify_case(case, events)
+            data['proof'] = verify_case(case, read_events(log))
     except Exception as error:
         data.update(status='FAIL', error=str(error))
         raise
