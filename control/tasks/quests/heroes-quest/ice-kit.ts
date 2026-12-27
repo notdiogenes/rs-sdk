@@ -7,6 +7,7 @@ import { PRAYER_INDICES, PRAYER_LEVELS, type BotWorldState } from '../../../../s
 import { mealCount, mealItems } from '../../food';
 import { onEntrana } from '../../food-ingredients';
 import { ensureUsablePickaxe, type PickaxeOptions } from '../../mining-pickaxes';
+import { restorePrayerAtAltar } from '../../prayer-supply';
 import { ensureQuestMeals, type QuestMealOptions } from '../../quest-meals';
 import { eligibleMiningPickaxes, miningPickaxes } from '../../supply-requirements';
 import { itemNamed, prepareQuestStep, questPhase, travel, type QuestContext } from '../shared';
@@ -33,42 +34,6 @@ function checkLevels(s: BotWorldState) {
     // The slide checks current Mining. Protection is the chosen combat plan.
     if (mining(s) < 50) throw new Error('The rockslide requires 50 current Mining.');
     if (s.prayers.prayerLevel < meleePrayer) throw new Error('The ice route uses Protect from Melee at Prayer 43.');
-}
-
-async function restorePrayer(ctx: QuestContext, current: () => BotWorldState) {
-    const { sdk, bot } = ctx;
-    if (current().prayers.activePrayers.some(Boolean)) {
-        if (current().player?.combat.inCombat) throw new Error('Cannot suspend protection during combat.');
-        const result = await bot.deactivateAllPrayers();
-        if (current().prayers.activePrayers.some(Boolean)) throw new Error(result.message);
-    }
-    const before = current().prayers;
-    if (before.prayerPoints >= before.prayerLevel) return;
-    // m45_54, local (45,27). Approach the outdoor 2x2 Guthix altar from
-    // the south. The Chaos altar at (2932,3513) triggers wilderness_warning.
-    questPhase('heroes-ice-prayer', 'Restoring Prayer at the altar of Guthix in Taverley');
-    await travel(ctx, 2925, 3482, 0);
-    function atAltar() {
-        const s = current();
-        if (s.player?.level !== 0 || s.player.worldX !== 2925 || s.player.worldZ !== 3482 ||
-            s.modalInterface !== -1 || s.modalOpen || s.dialog.isOpen || s.dialog.isWaiting || sdk.isBankOpen())
-            throw new Error('Could not verify the south approach to the Guthix altar.');
-        return s;
-    }
-    atAltar();
-    const altar = (await sdk.scanNearbyLocs(8)).find(loc =>
-        loc.id === 410 && loc.level === 0 && loc.x === 2925 && loc.z === 3483 && loc.reachable === true &&
-        loc.optionsWithIndex.some(o => o.opIndex === 1 && /^pray-at$/i.test(o.text)));
-    const start = atAltar();
-    if (!altar) throw new Error('Could not find a reachable Guthix altar.');
-    const action = await bot.interactLoc(altar, /^pray-at$/i);
-    await sdk.waitForCondition(s => s.prayers.prayerPoints >= s.prayers.prayerLevel, 8000,
-        { expectedTimeout: true }).catch(() => null);
-    const after = current().prayers;
-    auditEvent('check', 'heroes-ice-prayer', { before: before.prayerPoints, after: after.prayerPoints,
-        loc: altar.id, x: altar.x, z: altar.z, lifeId: start.player?.lifeId, state: auditState(start),
-        message: action.message, tick: current().tick });
-    if (after.prayerPoints < after.prayerLevel) throw new Error('Guthix altar did not restore Prayer.');
 }
 
 // The caller owns the life-scoped executionContext and restarts on a new life.
@@ -189,7 +154,7 @@ export async function prepareHeroesIceKit(ctx: QuestContext, page?: string, opti
             await sdk.waitForTicks(3);
             continue; // Recount the meal reserve even when the bite only reduced a cake.
         }
-        await restorePrayer(ctx, verify);
+        await restorePrayerAtAltar(ctx, 'heroes-ice-prayer', verify);
         checkLevels(verify());
         if (!atSlide(current())) {
             questPhase('heroes-ice-approach', 'Approaching the west side of the rockslide');

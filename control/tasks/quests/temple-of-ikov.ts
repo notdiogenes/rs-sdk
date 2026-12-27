@@ -1,3 +1,5 @@
+import { PRAYER_INDICES, PRAYER_LEVELS } from '../../../sdk/types';
+import { ensurePrayerLevel, restorePrayerAtAltar } from '../prayer-supply';
 import { ensureGroundGear as pickup } from '../quest-gear';
 import { auditEvent, auditFrame } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
@@ -378,7 +380,9 @@ async function armTrap(ctx: QuestContext) {
 const ammo = (ctx: QuestContext) => count(ctx, iceArrows) +
     (ctx.sdk.getEquipment().find(item => item.id === iceArrows)?.count ?? 0);
 const arrowBudget = (ctx: QuestContext) => questSkill(ctx, 'Ranged') >= 60 ? 30 : 65;
-const protectedLoadout = (ctx: QuestContext) => questSkill(ctx, 'Prayer') >= 37 &&
+const magicProtection = PRAYER_LEVELS[PRAYER_INDICES.protect_from_magic]!;
+const canProtect = (ctx: QuestContext) => questSkill(ctx, 'Prayer') >= magicProtection;
+const protectedLoadout = (ctx: QuestContext) => canProtect(ctx) &&
     (ctx.sdk.getPrayerState()?.prayerPoints ?? 0) >= 20;
 
 async function heal(ctx: QuestContext, threshold: number) {
@@ -389,7 +393,7 @@ async function heal(ctx: QuestContext, threshold: number) {
 async function sustainKnifeProtection(ctx: QuestContext, reactivate: boolean) {
     const { sdk, bot } = ctx;
     const prayer = sdk.getPrayerState();
-    if (!prayer || prayer.prayerLevel < 37 || prayer.prayerPoints > 8) return;
+    if (!prayer || prayer.prayerLevel < magicProtection || prayer.prayerPoints > 8) return;
     const potion = sdk.getInventory().find(item => [139, 141, 143, 2434, 3024, 3026, 3028, 3030].includes(item.id));
     const drink = potion?.optionsWithIndex.find(option => /^drink$/i.test(option.text));
     if (!potion || !drink) return;
@@ -561,16 +565,18 @@ async function retreatFromWarrior(ctx: QuestContext) {
 }
 
 async function approachWarrior(ctx: QuestContext, requiredArrows: number, style: 'knives' | 'bow') {
-    const extra = !protectedLoadout(ctx);
+    const extra = !canProtect(ctx);
+    const needsPrayer = () => canProtect(ctx) && (ctx.sdk.getPrayerState()?.prayerPoints ?? 0) < magicProtection;
     async function restock() {
         await leaveTemple(ctx);
         await stockWarriorKit(ctx, extra, style);
+        if (needsPrayer()) await restorePrayerAtAltar(ctx, 'ikov-warrior-prayer');
         await enter(ctx);
     }
     const needsKnives = () => style === 'knives' && throwingKnivesHeld(ctx) < warriorKnifeReserve;
     const needsFood = () => player(ctx).hp < Math.ceil(player(ctx).maxHp * 0.9) ||
         ctx.sdk.getInventory().filter(foodItem).length < (extra ? 15 : 4);
-    if (needsKnives() || (needsFood() && (!inTemple(ctx) || player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)))
+    if (needsPrayer() || needsKnives() || (needsFood() && (!inTemple(ctx) || player(ctx).hp < 40 || ammo(ctx) >= requiredArrows)))
         await restock();
     else if (!inTemple(ctx)) await enter(ctx);
     if (ammo(ctx) < requiredArrows) {
@@ -726,6 +732,15 @@ async function finish(ctx: QuestContext, lucienSide: boolean) {
     if (ctx.sdk.getDialog()?.isOpen) await continueDialog(ctx);
 }
 
+/** Prefer a usable weapon over adding an optional Prayer training goal. */
+export function ikovWarriorStocked(ctx: QuestContext, bank: readonly { id: number; count: number }[] = []) {
+    const ranged = Math.max(ikovWarriorRangedLevel, questSkill(ctx, 'Ranged'));
+    const bows = ikovItems.bows.filter(bow => bow.ranged <= ranged).map(bow => bow.id);
+    const stock = [...ctx.sdk.getInventory(), ...ctx.sdk.getEquipment(), ...bank];
+    return stock.some(item => item.count > 0 && bows.includes(item.id)) ||
+        stock.filter(item => throwingKnives.includes(item.id)).reduce((n, item) => n + item.count, 0) >= warriorKnifeReserve;
+}
+
 export const runFleetTask = defineToolkitQuest('Temple of Ikov', journal, async ctx => {
     phase('preflight', 'Check Temple of Ikov requirements and journal');
     for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 1], ['Hitpoints', 20]] as const) {
@@ -739,9 +754,20 @@ export const runFleetTask = defineToolkitQuest('Temple of Ikov', journal, async 
         return;
     }
     const beforeWarrior = stage === 'start' || stage === 'temple';
+    // Train before the first kit is assembled. Never deposit quest gear on a
+    // resumed journal or make Prayer a prerequisite for an existing route.
+    if (stage === 'start' && !canProtect(ctx) && !ikovWarriorStocked(ctx)) {
+        phase('protection', 'Check banked weapons before training Prayer for Protect from Magic');
+        await leaveTemple(ctx);
+        await ensurePrayerLevel(ctx, magicProtection, { x: 2809, z: 3441 },
+            () => ikovWarriorStocked(ctx, ctx.sdk.getBankItems()));
+    }
     if (beforeWarrior) await ensureIkovWarriorRanged(ctx, () => leaveTemple(ctx));
     if (stage === 'start') await prepareIkovRangedLoadout(ctx, false, () => leaveTemple(ctx));
-    const needsRoots = (beforeWarrior && protectedLoadout(ctx)) || stage === 'warrior-defeated' || stage === 'roots-requested';
+    // The knife kit needs slots for ore and smithing tools. Collect the
+    // roots after the Warrior for that route, keeping the bow shortcut.
+    const needsRoots = (beforeWarrior && protectedLoadout(ctx) && ikovBowIds(ctx).some(id => has(ctx, id))) ||
+        stage === 'warrior-defeated' || stage === 'roots-requested';
     await ensureIkovSupplies(ctx, { beforeWarrior, needsRoots, leaveTemple: () => leaveTemple(ctx) });
     if (stage === 'start' || (beforeWarrior && !has(ctx, lucienPendant))) {
         await leaveTemple(ctx);
