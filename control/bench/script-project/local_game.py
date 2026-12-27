@@ -141,7 +141,7 @@ class LocalGame:
         return process
 
     @contextmanager
-    def started(self, config):
+    def started(self, config, *, checkpoint=None):
         ports = (self.engine_port, self.web_port, self.management_port, self.hiscores_port, self.gateway_port)
         for port in ports:
             with socket.socket() as probe:
@@ -151,10 +151,15 @@ class LocalGame:
         self.bot_env.write_text("".join(f"{key}={value}\n" for key, value in self.task_env.items()))
         self.profile_dir.mkdir(parents=True)
         try:
-            write(self.directory / "seed-config.json", config)
-            seed = self._spawn([self.bun, TOOLS / "seed.ts", self.candidate, self.save,
-                                self.directory / "seed-config.json"], self.candidate, {}, "seed.log")
-            require(seed.wait(timeout=30) == 0, "Save generation failed; see seed.log")
+            if checkpoint is not None:
+                require(config is None and self.simulation and not self.scope,
+                        "Saved checkpoints are for unscoped simulations only")
+                shutil.copyfile(checkpoint, self.save)
+            else:
+                write(self.directory / "seed-config.json", config)
+                seed = self._spawn([self.bun, TOOLS / "seed.ts", self.candidate, self.save,
+                                    self.directory / "seed-config.json"], self.candidate, {}, "seed.log")
+                require(seed.wait(timeout=30) == 0, "Save generation failed; see seed.log")
             shutil.copyfile(self.save, self.directory / "initial.sav")
             entry = "tools/lockstep/engine.ts" if self.simulation else "src/app.ts"
             engine = self._spawn([self.bun, *self.engine_args, entry], self.engine / "server/engine", {

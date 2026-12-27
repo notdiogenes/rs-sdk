@@ -4,7 +4,7 @@ import { ensureQuestMeals } from '../quest-meals';
 import { mealItems } from '../food';
 import { resolveItemSupply } from '../supply-sources';
 import { questFood } from './quest-combat';
-import { defineToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, toolkitJournal, toolkitLoc, toolkitSupplies } from './toolkit-quest';
 import { routeActions } from './route-actions';
 import { pocketCooldown } from '../pickpocket-timing';
 import { journalEvidence, normalizeJournal } from '../../quest-progress';
@@ -436,5 +436,5 @@ async function digSite(ctx: QuestContext) {
     await give(699,619,expert,() => readQuest(ctx,journal)==='complete');
 }
 
-export const runFleetTask = defineToolkitQuest('The Dig Site', journal, digSite, null);
+export const runFleetTask = defineRecoverableToolkitQuest('The Dig Site', journal, digSite);
 if (import.meta.main) await runFleetTask();

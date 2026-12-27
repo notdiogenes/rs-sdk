@@ -1,6 +1,6 @@
 // Walking route adapted from rs-stun-toolkit q-waterfall.ts. See STUN-LICENSE.md.
 import { continueDialog, prepareQuestStep, questPhase, readQuest, talkAt, type QuestContext } from './shared';
-import { defineToolkitQuest, settleQuestReward, toolkitJournal } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, settleQuestReward, toolkitJournal } from './toolkit-quest';
 import { journalEvidence } from '../../quest-progress';
 import { routeActions } from './route-actions';
 
@@ -149,5 +149,5 @@ async function leaveFalls(ctx: QuestContext) {
     await confirm('Waterfall riverbank', () => x() === 2527 && z() === 3413);
 }
 
-export const runFleetTask = defineToolkitQuest('Waterfall Quest', journal, waterfall, null, leaveFalls);
+export const runFleetTask = defineRecoverableToolkitQuest('Waterfall Quest', journal, waterfall, leaveFalls);
 if (import.meta.main) await runFleetTask();

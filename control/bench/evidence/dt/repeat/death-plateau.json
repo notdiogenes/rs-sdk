@@ -1,0 +1,97 @@
+{
+  "quest": "death-plateau",
+  "journal": 8438,
+  "status": "PASS",
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "seed": 216,
+  "sourceFinish": {
+    "tick": 1605,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "sourceReload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "base": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Hitpoints": 99
+  },
+  "inputs": {
+    "control/tasks/quests/death-plateau.ts": "89a72ad2951fddc708410090c4c8be6a99a5d3237d9dc14153756c9ad7d4186c",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "e9620d3c238fcda98a4598d9e05080870837b3154210e1887dc4041f483ad47c",
+    "control/bench/dt-repeat.py": "9fe537320469ca1f671f65f7625585c284d1925d2a6bab9ba8dd0b79896cec9b",
+    "control/bench/script-project/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65"
+  },
+  "before": {
+    "journal": "complete",
+    "points": 1,
+    "inventory": [
+      [
+        995,
+        4100
+      ],
+      [
+        3097,
+        1
+      ]
+    ],
+    "equipment": [],
+    "position": [
+      2896,
+      3529,
+      0
+    ],
+    "xp": {
+      "Attack": 1073458,
+      "Defence": 998458,
+      "Strength": 998458,
+      "Hitpoints": 998458,
+      "Ranged": 0,
+      "Prayer": 0,
+      "Magic": 0,
+      "Cooking": 0,
+      "Woodcutting": 0,
+      "Fletching": 0,
+      "Fishing": 0,
+      "Firemaking": 0,
+      "Crafting": 0,
+      "Smithing": 0,
+      "Mining": 0,
+      "Herblore": 0,
+      "Agility": 0,
+      "Thieving": 0,
+      "Slayer": 0,
+      "Stat19": 0,
+      "Runecraft": 0
+    }
+  },
+  "exit": 0,
+  "auditSha256": "4adf6c657e4f28c97ec25b0f3e3bb759db75d3b2339dfeb8bb7c184a31b42897",
+  "alreadyComplete": true,
+  "finish": {
+    "tick": 6,
+    "hp": 99,
+    "points": 1,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  },
+  "reload": {
+    "tick": 4,
+    "hp": 99,
+    "points": 1,
+    "journal": "complete",
+    "unchanged": true,
+    "closed": true
+  }
+}

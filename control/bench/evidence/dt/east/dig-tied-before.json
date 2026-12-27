@@ -1,0 +1,73 @@
+{
+  "quest": "dig-permit",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 703,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "131": 6,
+      "133": 666
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/tasks/quests/the-dig-site.ts": "5392e0a8b6100548ffa3275a1cef1877cd22ba29b5045b72247e638a6c7c7c31",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e"
+  },
+  "exit": 1,
+  "failure": "Could not travel to 3352, 9820 on floor 0: No path to (3352, 9820) from (3365, 9829): no waypoints",
+  "error": "Controller failed, see task.log",
+  "auditSha256": "34296c83779c0082b2b2fe29dc7e4bedb9e33b1ad1451f0916c80519f45f68fa",
+  "satisfied": [],
+  "seconds": 36.763,
+  "case": "dig-tied"
+}

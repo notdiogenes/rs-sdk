@@ -3,7 +3,7 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { availableQuestTarget, fightQuestNpc, planQuestFight, questFood, questSkill, withQuestProtection } from './quest-combat';
 import { changeFloor, continueDialog, questLog, questPhase, readQuest, travel, type QuestContext } from './shared';
-import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { travelToTouristTrapCamp } from './tourist-trap-camp-route';
 import { campDialogueSafe, captainDefeatedSince, captainDuelActive, mercenaryCaptainId } from './tourist-trap-captain';
 import { crossTouristTrapMineDoor, approachTouristTrapCave } from './tourist-trap-mine-door';
@@ -893,6 +893,6 @@ async function touristTrap(ctx: QuestContext) {
     if (progress < 30) throw new Error('Tourist Trap exhausted its quest stage budget.');
 }
 
-export const runFleetTask = defineToolkitQuest('Tourist Trap', journal, touristTrap, null);
+export const runFleetTask = defineRecoverableToolkitQuest('Tourist Trap', journal, touristTrap);
 
 if (import.meta.main) await runFleetTask();

@@ -4,6 +4,7 @@ import { advanceItemRequirements } from '../item-providers';
 import { defineFleetTask } from '../../fleet-task';
 import type { NearbyNpc } from '../../../sdk/types';
 import { continueDialog, itemNamed, journalText, openNearestQuestBank, prepareQuestStep, questLog, questPhase, readQuest, waitForQuestJournal, type QuestContext } from './shared';
+import { recoverQuestLife } from './recover-life';
 import { questFood } from './quest-combat';
 
 // A completed journal can arrive with the reward still open. A final
@@ -45,6 +46,15 @@ export function defineToolkitQuest(quest: string, journal: number, body: (ctx: Q
     timeout: number | null = 1_800_000, afterComplete?: (ctx: QuestContext) => Promise<void>) {
     return defineFleetTask(ctx => executeToolkitQuest(ctx, quest, journal, body, afterComplete),
         { printState: false, timeout: timeout ?? undefined },
+        result => questLog('quest-failed', { quest, error: result.error?.message }));
+}
+
+// Opt in only when the route can rebuild its state from the journal after a
+// new life. Restart at preflight so a late reward can't run the body twice.
+export function defineRecoverableToolkitQuest(quest: string, journal: number,
+    body: (ctx: QuestContext) => Promise<void>, afterComplete?: (ctx: QuestContext) => Promise<void>) {
+    return defineFleetTask(ctx => recoverQuestLife(ctx, () => executeToolkitQuest(ctx, quest, journal, body, afterComplete)),
+        { printState: false, onDisconnect: 'wait' },
         result => questLog('quest-failed', { quest, error: result.error?.message }));
 }
 

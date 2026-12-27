@@ -6,7 +6,7 @@ import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { throwingKnifeIds as throwingKnives, throwingKnivesHeld } from '../throwing-knives';
 import { availableQuestTarget, questSkill, withQuestProtection } from './quest-combat';
 import { continueDialog, questPhase, readQuest, travel, walk, type QuestContext } from './shared';
-import { defineToolkitQuest, toolkitJournal } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { count, equip, ensureIkovSupplies, foodItem, has, ikovBowIds, ikovItems, ikovBridgeWeight, lightenForBridge, putAwayWarriorWeapon,
     stockWarriorKit, warriorKnifeReserve, prepareIkovRangedLoadout, type Tile } from './temple-of-ikov-supplies';
 import { ensureIkovWarriorRanged, ikovWarriorRangedLevel, recoverIkovProjectiles } from './temple-of-ikov-ranged';
@@ -741,7 +741,7 @@ export function ikovWarriorStocked(ctx: QuestContext, bank: readonly { id: numbe
         stock.filter(item => throwingKnives.includes(item.id)).reduce((n, item) => n + item.count, 0) >= warriorKnifeReserve;
 }
 
-export const runFleetTask = defineToolkitQuest('Temple of Ikov', journal, async ctx => {
+export const runFleetTask = defineRecoverableToolkitQuest('Temple of Ikov', journal, async ctx => {
     phase('preflight', 'Check Temple of Ikov requirements and journal');
     for (const [skill, minimum] of [['Thieving', 42], ['Ranged', 1], ['Hitpoints', 20]] as const) {
         const level = questSkill(ctx, skill);
@@ -789,6 +789,6 @@ export const runFleetTask = defineToolkitQuest('Temple of Ikov', journal, async 
     await guardian(ctx, stage);
     await leaveTemple(ctx);
     await finish(ctx, false);
-}, 5_400_000);
+});
 
 if (import.meta.main) await runFleetTask();

@@ -1,0 +1,129 @@
+{
+  "quest": "dig-permit",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3361,
+      "z": 3341,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 25,
+      "Agility": 10,
+      "Herblore": 10
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 705,
+        "count": 1
+      },
+      {
+        "id": 704,
+        "count": 1
+      },
+      {
+        "id": 590,
+        "count": 1
+      },
+      {
+        "id": 954,
+        "count": 1
+      }
+    ],
+    "varps": {
+      "131": 6,
+      "133": 666
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7354,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 0
+  },
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/tasks/quests/the-dig-site.ts": "53fc3ec9655c27aea4c5c96c0753c0d9bbd8f3ef00486228e907a0b19c9a9186",
+    "control/tasks/quests/toolkit-quest.ts": "338581a9e20b570cfb9cebac2af88651ae3c49e0665341e65a86a228cab58fba",
+    "sdk/item-requirements.ts": "9e761e6da514c16780a469710e3eef497edbeda5b3041af150c3f219110d248c",
+    "control/tasks/item-providers.ts": "ec3228899f763cad07514671e00e4a66d60a8380d5cf160031038e332066e1fe",
+    "control/tasks/ordinary-supply.ts": "d473c3d5f936c6de8817c3181bc5916801f2f387a71640f830f081480ca3c83e"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 728,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "reload": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false,
+    "goldBars": 2
+  },
+  "auditSha256": "88d355377596dfbd63d1059a2a5c71cbbec570f332da2fe4bf6597f12bef6cd1",
+  "satisfied": [],
+  "seconds": 78.521,
+  "case": "dig-mix",
+  "proof": {
+    "phases": [
+      "quest-journal-preflight",
+      "dig-site-key",
+      "dig-site-tablet"
+    ],
+    "loadouts": [
+      [
+        705,
+        1
+      ],
+      [
+        704,
+        1
+      ],
+      [
+        590,
+        1
+      ],
+      [
+        954,
+        1
+      ]
+    ],
+    "itemAndLoc": [
+      [
+        954,
+        2350
+      ],
+      [
+        707,
+        2362
+      ],
+      [
+        590,
+        2362
+      ]
+    ],
+    "mixed": [
+      704,
+      708
+    ]
+  }
+}

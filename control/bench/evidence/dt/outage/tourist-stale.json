@@ -1,0 +1,62 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Supply recovery requires fresh state from the same living player.",
+  "error": "Controller failed, see task.log",
+  "seconds": 185.327,
+  "outage": [
+    {
+      "shop": "shantayshop",
+      "id": 1823,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "d8ac54351d757db51c6129314ad2364b5f99e74e1dcccbedfbc542dc26b48242",
+  "sources": [],
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-start",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "gather-ore",
+    "gather-ore"
+  ]
+}

@@ -1,0 +1,107 @@
+"""Isolated Priest in Peril shortages and Dig Site checkpoint simulations."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import runpy
+
+HERE = Path(__file__).resolve().parent
+BENCH = runpy.run_path(str(HERE / 'dt-lockstep.py'))
+items, fixture = BENCH['items'], BENCH['fixture']
+SKILLS = dict(Thieving=25, Agility=10, Herblore=10)
+# quest_itexam.constant: tea, private winch rope, barrel, talisman, stamped letter.
+PERMIT = {131: 6, 133: sum(1 << bit for bit in (1, 3, 4, 7, 9))}
+CASES = {
+    'dig-mix': ('dig-permit', fixture(3361, 3341, [], items(705, 704, 590, 954), SKILLS, PERMIT)),
+    'dig-tied': ('dig-permit', fixture(3253, 3420, items(954), items(703, 704, 590), SKILLS, PERMIT)),
+    'priest-bucket': ('priest-in-peril', fixture(3253, 3420, [], items((1436, 50), (385, 2)))),
+    'priest-food': ('priest-in-peril', fixture(3253, 3420, [], items((1436, 50), 1925))),
+    'priest-essence': ('priest-in-peril', fixture(3253, 3420, [], items(1925, (385, 2)))),
+}
+
+
+def verify_case(case, events):
+    confirmed = [i for e in events if e['name'] == 'quest-bank-loadout' and e['outcome'] == 'complete'
+                 for i in e.get('supplies', [])]
+    stock = [(item['id'], item['carried']) for item in confirmed]
+    phases = [e['name'] for e in events if e.get('kind') == 'phase']
+    proof = dict(phases=phases, loadouts=stock)
+    if case.startswith('dig-'):
+        def uses(name):
+            return [e for e in events if e['name'] == name]
+
+        tools = [(e['item']['id'], e['parameters']['locId']) for e in uses('useItemOnLoc')]
+        mixed = [e['item']['id'] for e in uses('useItemOnItem')]
+        tied = case == 'dig-tied'
+        expected = [(703 if tied else 705, 1), (704, 1), (590, 1)] + ([] if tied else [(954, 1)])
+        if sorted(stock) != sorted(expected):
+            raise RuntimeError('Unexpected banked progress or duplicate inputs: ' + str(stock))
+        if tools != [(954, 2350), (707, 2362), (590, 2362)] and not (
+                tied and tools == [(709, 2361), (954, 2350), (707, 2362), (590, 2362)]):
+            raise RuntimeError('Unexpected object uses: ' + str(tools))
+        if mixed != ([703, 704, 708] if tied else [704, 708]):
+            raise RuntimeError('Repeated or missing mixture action: ' + str(mixed))
+        if tied and not any(e['parameters']['locId'] == 2351 for e in uses('interactLoc')):
+            raise RuntimeError('Private shaft not operated')
+        proof.update(itemAndLoc=tools, mixed=mixed)
+    else:
+        meals = [e for e in events if e['name'] == 'quest-meal-loadout']
+        if not meals or meals[-1]['carried'] != 2 or not any(
+                i['id'] == 1925 and i['carried'] == 1 for i in meals[-1]['retained']):
+            raise RuntimeError('Expected two meals and a protected bucket')
+        if [qty for item, qty in stock if item == 1436] != [23, 27]:
+            raise RuntimeError('Unexpected essence loads: ' + str(stock))
+        if ('mining-extract' in phases) != (case == 'priest-essence'):
+            raise RuntimeError('Unexpected essence mining decision')
+        if (meals[-1]['before'] == 0 and case == 'priest-food' and 'quest-earn-coins' not in phases):
+            raise RuntimeError('Unfunded meals did not trigger coin sourcing')
+        proof.update(meals=meals[-1]['carried'], protected=meals[-1]['retained'])
+    return proof
+
+
+def receipt(case, out, inputs):
+    path = out / 'result.json'
+    log = out / 'task.log'
+    if not path.exists() or not log.exists():
+        return
+    data = json.loads(path.read_text())
+    data.update(case=case, inputs={**data.get('inputs', {}), **inputs}, auditSha256=sha256(log.read_bytes()).hexdigest())
+    try:
+        events = [json.loads(line.split('] ', 1)[1]) for line in log.read_text(errors='replace').splitlines()
+                  if line.startswith('[rs-activity-audit] {') and line.endswith('}')]
+        if data['status'] == 'PASS':
+            data['proof'] = verify_case(case, events)
+    except Exception as error:
+        data.update(status='FAIL', error=str(error))
+        raise
+    finally:
+        path.write_text(json.dumps(data, indent=2) + '\n')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('case', choices=CASES)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--seed', type=int, default=216)
+    args = parser.parse_args()
+    args.timeout = None
+    args.quest, config = CASES[args.case]
+    config['equipment'] = []
+    journal, points, _ = BENCH['CASES'][args.quest]
+    BENCH['CASES'][args.quest] = journal, points, config
+    script = 'the-dig-site' if args.quest == 'dig-permit' else args.quest
+    root = BENCH['ROOT']
+    inputs = {name: sha256((root / name).read_bytes()).hexdigest() for name in (
+        'control/bench/dt-east.py', 'control/bench/dt-lockstep.py', 'control/tasks/quests/' + script + '.ts',
+        'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/recover-life.ts',
+        'control/tasks/quests/shared.ts', 'control/tasks/item-providers.ts', 'control/tasks/quest-meals.ts')}
+    if args.output.exists():
+        parser.error('Use a new private directory')
+    try:
+        BENCH['run'](args)
+    finally:
+        receipt(args.case, args.output, inputs)
+
+
+if __name__ == '__main__':
+    main()

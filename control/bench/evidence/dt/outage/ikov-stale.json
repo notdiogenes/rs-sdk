@@ -1,0 +1,92 @@
+{
+  "quest": "temple-of-ikov",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2574,
+      "z": 3320,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Thieving": 53,
+      "Ranged": 40,
+      "Prayer": 43
+    },
+    "inventory": [
+      {
+        "id": 857,
+        "count": 1
+      },
+      {
+        "id": 946,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      },
+      {
+        "id": 385,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 225,
+        "count": 20
+      },
+      {
+        "id": 385,
+        "count": 30
+      },
+      {
+        "id": 995,
+        "count": 2000
+      }
+    ],
+    "varps": {
+      "28": -1
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "FAIL",
+  "journal": 7378,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 1,
+  "failure": "Item supply requires fresh state from the same living player.",
+  "error": "Controller failed, see task.log",
+  "seconds": 85.45,
+  "outage": [
+    {
+      "shop": "arheinstore",
+      "id": 590,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "3179fd774f83f892004836c46fdda2b486531ca6cf9b3c7dd80e6973858e0be3",
+  "sources": [],
+  "phases": [
+    "quest-journal-preflight",
+    "temple-of-ikov-preflight",
+    "temple-of-ikov-supplies",
+    "temple-of-ikov-light"
+  ]
+}

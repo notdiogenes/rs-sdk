@@ -1,6 +1,6 @@
 // Quest route adapted from q-priest-in-peril.ts. See STUN-LICENSE.md.
 import { groundItem, questPhase, readQuest, talk, talkAt, type QuestContext } from './shared';
-import { defineToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossAt } from './burthorpe-quest';
 import { journalEvidence, normalizeJournal } from '../../quest-progress';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -246,5 +246,5 @@ async function priest(ctx: QuestContext) {
     await confirm('Drezel',() => readQuest(ctx,journal)==='complete');
 }
 
-export const runFleetTask = defineToolkitQuest('Priest in Peril', journal, priest, null, leaveMausoleum);
+export const runFleetTask = defineRecoverableToolkitQuest('Priest in Peril', journal, priest, leaveMausoleum);
 if (import.meta.main) await runFleetTask();
