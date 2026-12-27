@@ -1,0 +1,550 @@
+{
+  "quest": "troll-stronghold",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2823,
+      "z": 3555,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Agility": 15,
+      "Thieving": 63
+    },
+    "inventory": [
+      {
+        "id": 995,
+        "count": 938
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 1891,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      },
+      {
+        "id": 2142,
+        "count": 1
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "314": 80,
+      "315": 8
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 191,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 1,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 5775,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 643.642,
+  "inputs": {
+    "control/bench/evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json": "63bf20c6af69265acb6b3ccd7f307f0be7a86003010b22702711c6595d6bd646",
+    "control/bench/troll-continuation.py": "6c5121192b660bdf571ada0f0153ecc7a3a7aeac963d43b036e5bdab162e9c07",
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "sdk/actions.ts": "94a5158d9f75daf93dfb0220b04ee1f0a7c408f1bcecdb387368b02804f01678",
+    "sdk/actions-helpers.ts": "367f1459d95fef6d4ac226971ea20eccd0e89b3319b37fcfcb3844d230c1c7e8",
+    "sdk/test/utils/save-generator.ts": "8781c233925685431ecb95e57cce8aaa9840de6c19d1bcacec557109e6156bc5",
+    "control/tasks/quests/troll-stronghold.ts": "8b6ce22ca059d38751bec86729ca0f2413c68df707f8ea902064ed607edf83a5",
+    "control/tasks/quests/burthorpe-quest.ts": "d8c9f721f15b31ca19e052b79da1e91c9a1fbfdb0bb8bf6aeccbb13edd109995",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/melee-kit.ts": "c8d88715fdcf2127a6c7d49da84ced3f06023675705aa39319642de023e8bf8c",
+    "control/tasks/burthorpe-supplies.ts": "4b6445fe130c372751cf67fb980cae48f78caf2fa3b7818f384be326a28aba90",
+    "control/tasks/supply-requirements.ts": "dcf9fe6b0397b2cdd436126ec9c7605f4c681f784710d6cf1aa14bb22b5db600",
+    "control/tasks/food.ts": "18c8779dd9eed35e3437920fa4f4ef5b2913c69bddcfc97b1c64061bf354db17",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/quests/troll-stronghold-pass.ts": "bce94f0071d47620a841405047d71612cf17866a1ca77a7e7a0ee359722401a5",
+    "control/tasks/quests/death-plateau.ts": "6ac74e7a4a68dcafc4e145f1ca6fea7221955146e014ebddb28fe12fdc1369dd",
+    "control/tasks/train-cows.ts": "19d61bdb5862343e8251a25057e6ab18592e9179b3bb5b4d6ab5328e72c08bdb",
+    "control/tasks/active-combat.ts": "9491ab989afe6fe472c78d273aba486172dda4021bb122e7ff0844454c20055f",
+    "control/tasks/prayer-supply.ts": "90f6fbfd758b3471f68c8e37d79b11f91c4de3ac7584047a4d259917062d016c",
+    "control/tasks/quests/quest-combat.ts": "9cb84b408312158e0bd9533e7a99889ca213055bd16941ff5e40dbe04d595e55",
+    "control/tasks/quests/tenzing-path.ts": "7fb614d55571f0c094acca675e6d9f2a4993f699f2308630f43c537b8f9ae51c"
+  },
+  "auditSha256": "2321e3dbf4e6b0a769d3b621a05d659a8e42d937ed364a2816ea4c579379f9a5",
+  "checkpointTick": 59060,
+  "checkpointMatched": true,
+  "classification": "Targeted checkpoint with the missing Death Plateau scouting flag restored",
+  "phases": [
+    "quest-journal-preflight",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-dad",
+    "troll-stronghold-resupply",
+    "troll-stronghold-prayer",
+    "troll-stronghold-prayer",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-prison-key",
+    "troll-stronghold-throwers",
+    "troll-stronghold-resupply",
+    "troll-stronghold-throwers",
+    "troll-stronghold-prayer",
+    "troll-stronghold-prayer",
+    "troll-stronghold-heal",
+    "troll-stronghold-supplies",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-prison-key",
+    "troll-stronghold-throwers",
+    "troll-stronghold-route",
+    "troll-stronghold-route",
+    "troll-stronghold-godric",
+    "troll-stronghold-return"
+  ],
+  "satisfied": [
+    {
+      "itemId": 3105,
+      "source": "tenzing",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "flynn-mithril",
+      "target": 1,
+      "carried": 1
+    },
+    {
+      "itemId": null,
+      "source": "wayne",
+      "target": 1,
+      "carried": 1
+    }
+  ],
+  "scriptRevision": "70264c9cb475920f08e2e66603f572102e55430f",
+  "phaseCounts": {
+    "quest-journal-preflight": 1,
+    "troll-stronghold-heal": 3,
+    "troll-stronghold-supplies": 3,
+    "troll-stronghold-route": 26,
+    "troll-stronghold-dad": 1,
+    "troll-stronghold-resupply": 2,
+    "troll-stronghold-prayer": 4,
+    "troll-stronghold-prison-key": 2,
+    "troll-stronghold-throwers": 3,
+    "troll-stronghold-godric": 1,
+    "troll-stronghold-return": 1
+  },
+  "checkpoints": [
+    {
+      "kind": "milestone",
+      "name": "requirement-satisfied",
+      "source": "tenzing",
+      "itemId": 3105,
+      "goal": "Climbing boots",
+      "target": 1,
+      "carried": 1,
+      "tick": null
+    },
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "flynn-mithril",
+      "itemId": 1428,
+      "before": 0,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 585,
+      "tick": 1281,
+      "x": 2949,
+      "z": 3387,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-gear",
+      "outcome": "complete",
+      "equipped": true,
+      "slot": 3,
+      "item": "Mithril mace",
+      "tick": null
+    },
+    {
+      "kind": "milestone",
+      "name": "requirement-satisfied",
+      "source": "flynn-mithril",
+      "goal": "Melee weapon",
+      "target": 1,
+      "carried": 1,
+      "tick": null
+    },
+    {
+      "kind": "milestone",
+      "name": "supply-shop-purchase",
+      "source": "wayne",
+      "itemId": 1101,
+      "before": 0,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 210,
+      "tick": 1347,
+      "x": 2970,
+      "z": 3312,
+      "plane": 0,
+      "hp": 99,
+      "inCombat": false
+    },
+    {
+      "kind": "check",
+      "name": "quest-combat-gear",
+      "outcome": "complete",
+      "equipped": true,
+      "slot": 4,
+      "item": "Iron chainbody",
+      "tick": null
+    },
+    {
+      "kind": "milestone",
+      "name": "requirement-satisfied",
+      "source": "wayne",
+      "goal": "Body armour",
+      "target": 1,
+      "carried": 1,
+      "tick": null
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "north",
+      "before": 99,
+      "after": 99,
+      "outcome": "complete",
+      "tick": 1648
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "south",
+      "before": 89,
+      "after": 90,
+      "outcome": "complete",
+      "tick": 2109
+    },
+    {
+      "kind": "setback",
+      "name": "troll-stronghold-prayer",
+      "loc": 411,
+      "outcome": "unreachable",
+      "tick": 2266
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-prayer",
+      "loc": 410,
+      "before": 22,
+      "after": 43,
+      "lifeId": 1,
+      "outcome": "complete",
+      "tick": 2333,
+      "x": 2925,
+      "z": 3482,
+      "plane": 0,
+      "hp": 92,
+      "inCombat": false
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "north",
+      "before": 94,
+      "after": 98,
+      "outcome": "complete",
+      "tick": 2850
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-crossing",
+      "direction": "west",
+      "prayerPoints": 43,
+      "outcome": "protected",
+      "tick": null
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-exit",
+      "direction": "west",
+      "prayerPoints": 37,
+      "lifeId": 1,
+      "outcome": "complete",
+      "health": 79,
+      "tick": null
+    },
+    {
+      "kind": "intent",
+      "name": "quest-combat-retreat",
+      "outcome": "pending",
+      "tick": 3480,
+      "x": 2831,
+      "z": 10086,
+      "plane": 2,
+      "hp": 90,
+      "inCombat": true,
+      "reason": "required damage protection was lost"
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-general-exit",
+      "lifeId": 1,
+      "outcome": "complete",
+      "health": 90,
+      "tick": null
+    },
+    {
+      "kind": "result",
+      "name": "quest-combat-retreat",
+      "outcome": "complete",
+      "tick": 3523,
+      "x": 2840,
+      "z": 3690,
+      "plane": 0,
+      "hp": 90,
+      "inCombat": true
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-crossing",
+      "direction": "east",
+      "prayerPoints": 0,
+      "outcome": "food-backed-retreat",
+      "tick": null
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-exit",
+      "direction": "east",
+      "prayerPoints": 0,
+      "lifeId": 1,
+      "outcome": "complete",
+      "health": 34,
+      "tick": null
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "south",
+      "before": 35,
+      "after": 36,
+      "outcome": "complete",
+      "tick": 4046
+    },
+    {
+      "kind": "setback",
+      "name": "troll-stronghold-prayer",
+      "loc": 411,
+      "outcome": "unreachable",
+      "tick": 4210
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-prayer",
+      "loc": 410,
+      "before": 0,
+      "after": 43,
+      "lifeId": 1,
+      "outcome": "complete",
+      "tick": 4277,
+      "x": 2925,
+      "z": 3482,
+      "plane": 0,
+      "hp": 38,
+      "inCombat": false
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "north",
+      "before": 93,
+      "after": 96,
+      "outcome": "complete",
+      "tick": 4864
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-crossing",
+      "direction": "west",
+      "prayerPoints": 43,
+      "outcome": "protected",
+      "tick": null
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-pass-exit",
+      "direction": "west",
+      "prayerPoints": 38,
+      "lifeId": 1,
+      "outcome": "complete",
+      "health": 81,
+      "tick": null
+    },
+    {
+      "name": "pickupItem",
+      "itemId": 3135,
+      "tick": 5400
+    },
+    {
+      "name": "pickpocketTwig",
+      "npcId": 1128,
+      "tick": 5493
+    },
+    {
+      "kind": "check",
+      "name": "troll-stronghold-tenzing-path",
+      "direction": "south",
+      "before": 93,
+      "after": 94,
+      "outcome": "complete",
+      "tick": 5664
+    }
+  ],
+  "training": [
+    {
+      "tick": 5,
+      "skill": "Prayer",
+      "xp": 19687,
+      "level": 43
+    }
+  ],
+  "lastDamageVerified": {
+    "Dad": {
+      "tick": 1896,
+      "previousTargetHp": 32,
+      "targetHp": 18
+    },
+    "Troll General": {
+      "tick": 5394,
+      "previousTargetHp": 19,
+      "targetHp": 12,
+      "damage": 7
+    }
+  },
+  "journalCheckpoints": [
+    "champion",
+    "stronghold",
+    "prison",
+    "godric"
+  ]
+}
