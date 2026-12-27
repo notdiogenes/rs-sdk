@@ -134,3 +134,62 @@ for (const origin of ['restored', 'unreachable', 'approach blocked', 'no gain', 
         }
     });
 }
+
+for (const mode of ['warning', 'unrelated', 'still open', 'life changed'] as const) {
+    test('Chaos altar interface guard ' + mode, async () => {
+        const { ctx, state, bot, sdk, visits } = fixture();
+        bot.travelTo = async tile => {
+            const { x } = tile as { x: number };
+            visits.push('walk-' + x);
+            if (x === 2932) {
+                Object.assign(state.player, { worldX: 2934, worldZ: 3512 });
+                state.modalInterface = mode === 'unrelated' ? 1907 : 1908;
+                state.modalOpen = true;
+            } else Object.assign(state.player, { worldX: 2925, worldZ: 3482 });
+            return { success: true };
+        };
+        Object.assign(sdk, { sendCloseModal: async () => {
+            visits.push('close');
+            if (mode === 'life changed') state.player.lifeId++;
+            if (mode !== 'still open') {
+                state.modalInterface = -1;
+                state.modalOpen = false;
+            }
+            return { success: true };
+        } });
+        const visit = restorePrayerAtAltar(ctx, 'test-altar', undefined, 'burthorpe');
+        if (mode === 'warning') {
+            await visit;
+            expect(visits).toEqual(['walk-2932', 'close', 'walk-2925', 'restored']);
+        } else {
+            await expect(visit).rejects.toThrow(mode === 'life changed' ? 'same life' : /Chaos altar/);
+            expect(visits).toEqual(mode === 'unrelated' ? ['walk-2932'] : ['walk-2932', 'close']);
+        }
+    });
+}
+
+test.each([true, false])('restart with warning at Chaos approach (near=%s)', async near => {
+    const { ctx, state, sdk, visits, bot } = fixture();
+    if (near) Object.assign(state.player, { worldX: 2934, worldZ: 3512 });
+    state.modalInterface = 1908;
+    state.modalOpen = true;
+    Object.assign(sdk, { sendCloseModal: async () => {
+        visits.push('close');
+        state.modalInterface = -1;
+        state.modalOpen = false;
+        return { success: true };
+    } });
+    const travel = bot.travelTo;
+    bot.travelTo = async (tile, options) => {
+        Object.assign(state.player, { worldX: 2925, worldZ: 3482 });
+        return travel(tile, options);
+    };
+    const visit = restorePrayerAtAltar(ctx, 'test-altar', undefined, 'burthorpe');
+    if (near) {
+        await visit;
+        expect(visits).toEqual(['close', 'altar', 'restored']);
+    } else {
+        await expect(visit).rejects.toThrow('outside');
+        expect(visits).toEqual([]);
+    }
+});
