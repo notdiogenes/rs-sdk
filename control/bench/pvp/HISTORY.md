@@ -1,0 +1,69 @@
+# PvP training history
+
+![Win and survival by checkpoint](training-history.png)
+
+Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting depth and safety coverage changed between studies. The bars pool the counts reported for each benchmark. The black marks show its own comparison policy. Click a row for its original data.
+
+## Source counts
+
+| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| [Eating](report.json) | 1,536 | 754 | 754 | Script | 763 | 763 |
+| [Mobile G1](mobile-validation.json) | 432 | 181 | 394 | Validation | — | — |
+| [Mobile G2](mobile-validation.json) | 432 | 177 | 402 | Validation | — | — |
+| [Mobile test](mobile-report.json) | 2,304 | 898 | 2,154 | Script | 767 | 1978 |
+| [Loadouts G1](league-model.json) | 1,296 | 434 | 1,175 | Validation | — | — |
+| [Loadouts G2](league-model.json) | 1,296 | 375 | 1,223 | Validation | — | — |
+| [Loadouts test](league-report.json) | 3,456 | 1,062 | 3,142 | Script | 1095 | 2961 |
+| [Guard · 100](guard-report.json) | 2,304 | 648 | 2,304 | Incumbent | 458 | 2304 |
+| [Cover · 100](cover-report.json) | 2,880 | 762 | 2,880 | Incumbent | 539 | 2880 |
+| [Tempo · 0 / 50](tempo-report.json) | 7,680 | 3,419 | 6,898 | Incumbent | 2839 | 6430 |
+| [Balance · 50](balance-report.json) | 3,840 | 1,449 | 3,768 | Incumbent | 1382 | 3768 |
+| [Start](tick-history.json) | 2,016 | 251 | 1,831 | Start | — | — |
+| [Generation 1](tick-history.json) | 2,016 | 254 | 1,838 | Start | 251 | 1831 |
+| [Generation 2](tick-history.json) | 2,016 | 251 | 1,838 | Start | 251 | 1831 |
+| [Generation 3](tick-history.json) | 2,016 | 257 | 1,859 | Start | 251 | 1831 |
+| [Generation 4](tick-history.json) | 2,016 | 274 | 1,865 | Start | 251 | 1831 |
+| [Tick G4 test](tick-report.json) | 8,064 | 995 | 7,376 | Melee arena | 746 | 6813 |
+| [Style search](tri-validation.json) | 768 | 93 | 703 | Initial rules | 94 | 707 |
+| [Style retest](tri-gate.json) | 1,536 | 168 | 1,376 | Initial rules | 194 | 1429 |
+| [Style release](tri-report.json) | 1,536 | 194 | 1,421 | Melee | 62 | 1320 |
+| [Q model G1](tri-rl-model.json) | 768 | 162 | 714 | Q G1 validation | — | — |
+| [Q model G2](tri-rl-model.json) | 768 | 151 | 723 | Q G1 validation | 162 | 714 |
+| [Q model G3](tri-rl-model.json) | 768 | 161 | 720 | Q G1 validation | 162 | 714 |
+| [Q model G4](tri-rl-model.json) | 768 | 180 | 728 | Q G1 validation | 162 | 714 |
+| [Prayer forecast](tri-rl-first.json) | 2,304 | 549 | 2,208 | Tribrid arena | 380 | 2096 |
+| [Sequence forecast](tri-rl-report.json) | 2,304 | 511 | 2,191 | Tribrid arena | 415 | 2110 |
+| [Field G1](field-training.json) | 288 | 122 | 208 | In training | — | — |
+| [Field G2](field-training.json) | 288 | 115 | 203 | In training | — | — |
+| [Field test](field-evaluation.json) | 288 | 88 | 185 | Q policy | 124 | 219 |
+| [Entangle](freeze-test.json) | 576 | 217 | 416 | Pressure | 258 | 458 |
+| [Selective cast](freeze-final.json) | 576 | 206 | 404 | Pressure | 204 | 403 |
+| [Repeat · 50](safety50-results.json) | 1,536 | 611 | 1,176 | Pressure | 619 | 1175 |
+| [G1 · dagger](pursuit-training.json) | 196 | 76 | 145 | Original | 77 | 145 |
+| [G1 · darts](pursuit-training.json) | 196 | 73 | 142 | Original | 77 | 145 |
+| [G1 · flames](pursuit-training.json) | 196 | 73 | 142 | Original | 77 | 145 |
+| [G2 · dagger](pursuit-training.json) | 231 | 138 | 185 | Original | 139 | 188 |
+| [G2 · darts](pursuit-training.json) | 231 | 137 | 188 | Original | 139 | 188 |
+| [G2 · flames](pursuit-training.json) | 231 | 131 | 180 | Original | 139 | 188 |
+| [General pursuit](pursuit-results.json) | 2,304 | 930 | 1,663 | Selective | 930 | 1659 |
+| [Early retreat](runner-results.json) | 1,152 | 74 | 1,061 | Same cast | 58 | 1060 |
+| [Normal retreat](runner-normal.json) | 13,824 | 5,516 | 9,943 | Selective | 5513 | 9944 |
+
+## Reading the comparisons
+
+- Mobile and loadout G1 and G2 are validation results for varied opponents and self-play. The mobile counts come from 864 archived validation fights and reproduce all six [saved utility scores](mobile-model.json). [Mobile](MOBILE.md) · [Loadouts](LOADOUTS.md)
+- The [tick retrospective](tick_history.py) tests the starting table and four [saved generations](tick-model.json) against seven fixed opponents, three kits, three safeties and two seats on seeds 2352001–2352016. Every version sees identical assignments. The original [G4 release test](TICK.md) used 64 other seeds.
+- The two [style searches](TRIBRID.md) compare candidates with the initial rules. The four [Q generations](TRI-RL.md) share one validation set. Forecast tests use their own arena comparisons.
+- [Field G1 and G2](FIELD.md) show the tactics selected on training fights. The independent field test follows them. The [two Entangle training generations](freeze-training.json) recorded changes in win and survival counts against pressure, so the chart footer reports those differences. [Freeze study](FREEZE.md) · [Safety 50 replication](SAFETY50.md)
+- The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.
+
+## Reproduce
+
+With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.
+
+```sh
+python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history
+cmp /tmp/rs-tick-history/tick-history.json control/bench/pvp/tick-history.json
+python3 control/bench/pvp/history.py
+```

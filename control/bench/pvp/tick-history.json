@@ -1,0 +1,100 @@
+{
+  "firstSeed": 2352001,
+  "seeds": 16,
+  "opponents": [
+    "arena0",
+    "arena50",
+    "arena100",
+    "tick0",
+    "tick50",
+    "tick100",
+    "script"
+  ],
+  "generations": {
+    "0": {
+      "0": {
+        "fights": 672,
+        "wins": 112,
+        "survived": 494
+      },
+      "50": {
+        "fights": 672,
+        "wins": 87,
+        "survived": 665
+      },
+      "100": {
+        "fights": 672,
+        "wins": 52,
+        "survived": 672
+      }
+    },
+    "1": {
+      "0": {
+        "fights": 672,
+        "wins": 111,
+        "survived": 499
+      },
+      "50": {
+        "fights": 672,
+        "wins": 83,
+        "survived": 667
+      },
+      "100": {
+        "fights": 672,
+        "wins": 60,
+        "survived": 672
+      }
+    },
+    "2": {
+      "0": {
+        "fights": 672,
+        "wins": 111,
+        "survived": 499
+      },
+      "50": {
+        "fights": 672,
+        "wins": 83,
+        "survived": 667
+      },
+      "100": {
+        "fights": 672,
+        "wins": 57,
+        "survived": 672
+      }
+    },
+    "3": {
+      "0": {
+        "fights": 672,
+        "wins": 117,
+        "survived": 520
+      },
+      "50": {
+        "fights": 672,
+        "wins": 91,
+        "survived": 667
+      },
+      "100": {
+        "fights": 672,
+        "wins": 49,
+        "survived": 672
+      }
+    },
+    "4": {
+      "0": {
+        "fights": 672,
+        "wins": 130,
+        "survived": 523
+      },
+      "50": {
+        "fights": 672,
+        "wins": 87,
+        "survived": 670
+      },
+      "100": {
+        "fights": 672,
+        "wins": 57,
+        "survived": 672
+      }
+    }
+  }
+}

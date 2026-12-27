@@ -1,0 +1,32 @@
+{
+  "self0": {
+    "fights": 144,
+    "survived": 119,
+    "wins": 63
+  },
+  "self100": {
+    "fights": 144,
+    "survived": 141,
+    "wins": 55
+  },
+  "self50": {
+    "fights": 144,
+    "survived": 142,
+    "wins": 59
+  },
+  "varied0": {
+    "fights": 144,
+    "survived": 110,
+    "wins": 63
+  },
+  "varied100": {
+    "fights": 144,
+    "survived": 142,
+    "wins": 59
+  },
+  "varied50": {
+    "fights": 144,
+    "survived": 142,
+    "wins": 59
+  }
+}

@@ -1,0 +1,213 @@
+"""Build the issue's training history from archived benchmark counts."""
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+
+
+def load(name):
+    return json.loads((HERE/(name+'.json')).read_text())
+
+
+def mobile_validation(root):
+    from mobile import outcome, utility
+    model = load('mobile-model')
+    assert model == json.loads((root/'mobile-model.json').read_text())
+    scores = defaultdict(Counter)
+    seen = set()
+    for path in sorted((root/'validation').glob('*/schedule.json')):
+        matches = json.loads(path.read_text())
+        results = json.loads(path.with_name('result.json').read_text())['results']
+        for m, r in zip(matches, results, strict=True):
+            k = m['candidate'], m['seed'], m['side'], m['rival']
+            assert k not in seen and r['seed'] == m['seed']
+            seen.add(k)
+            win, survived, _ = outcome(r, m['side'])
+            scores[m['candidate']].update(wins=win, survived=survived, fights=1)
+    for s, entry in model.items():
+        for g, score in entry['validation'].items():
+            v = scores[g+s]
+            actual = utility((v['wins'], v['survived'], 0), int(s))/v['fights']
+            assert abs(actual-score) < 1e-10
+    assert len(seen) == 864
+    (HERE/'mobile-validation.json').write_text(json.dumps(scores, indent=2, sort_keys=True)+'\n')
+
+
+def pool(rows):
+    rows = list(rows)
+    return {k: sum(r[k] for r in rows) for k in ('fights', 'wins', 'survived')}
+
+
+def history():
+    data = []
+
+    def add(group, label, source, scores, ref=None, baseline=None):
+        item = pool(scores)
+        if baseline:
+            item.update(baseline=baseline)
+        if ref is not None:
+            prior = pool(ref)
+            assert prior['fights'] == item['fights']
+            item.update(prior=prior)
+        data.append(dict(group=group, label=label, source=source, **item))
+
+    def paired(group, label, source, rows, new, old, baseline):
+        rows = list(rows)
+        add(group, label, source, [r[new] for r in rows], [r[old] for r in rows], baseline)
+
+    a = 'Melee'
+    paired(a, 'Eating', 'report', load('report').values(), 'learned', 'script', 'Script')
+    mobile = load('mobile-validation')
+    league = load('league-model')
+    for i, name in enumerate(('varied', 'self'), 1):
+        add(a, f'Mobile G{i}', 'mobile-validation',
+            [mobile[name+s] for s in ('0','50','100')], baseline='Validation')
+    paired(a, 'Mobile test', 'mobile-report', load('mobile-report').values(), 'learned', 'script', 'Script')
+    for i, name in enumerate(('varied', 'self'), 1):
+        add(a, f'Loadouts G{i}', 'league-model',
+            [v['validation'][name] for kit in league.values() for v in kit.values()], baseline='Validation')
+    paired(a, 'Loadouts test', 'league-report', [s['all'] for s in load('league-report')['heldout'].values()],
+           'learned', 'script', 'Script')
+    for source, name, section in [('guard-report','Guard · 100','heldout'), ('cover-report','Cover · 100','final')]:
+        paired(a, name, source, [load(source)[section]['all']], 'challenger', 'incumbent', 'Incumbent')
+    paired(a, 'Tempo · 0 / 50', 'tempo-report', [s['all'] for s in load('tempo-report').values()],
+           'new', 'current', 'Incumbent')
+    paired(a, 'Balance · 50', 'balance-report', load('balance-report').values(), 'new', 'current', 'Incumbent')
+    b = 'Tick league  /  fixed replay panel'
+    tick = load('tick-history')['generations']
+    for i, scores in tick.items():
+        add(b, 'Start' if i == '0' else f'Generation {i}', 'tick-history', scores.values(),
+            None if i == '0' else tick['0'].values(), 'Start')
+    paired('Melee release', 'Tick G4 test', 'tick-report', load('tick-report')['results'].values(), 'tick', 'arena', 'Melee arena')
+    c = 'Tribrid'
+    paired(c, 'Style search', 'tri-validation', load('tri-validation').values(), 'candidate', 'initial', 'Initial rules')
+    paired(c, 'Style retest', 'tri-gate', load('tri-gate').values(), 'candidate', 'initial', 'Initial rules')
+    paired(c, 'Style release', 'tri-report', load('tri-report').values(), 'released', 'melee', 'Melee')
+    tri = load('tri-rl-model')
+    for i in range(1, 5):
+        add(c, f'Q model G{i}', 'tri-rl-model', [s['validation'][str(i)] for s in tri.values()],
+            [s['validation']['1'] for s in tri.values()] if i > 1 else None, 'Q G1 validation')
+    for name, source in [('Prayer forecast', 'tri-rl-first'), ('Sequence forecast', 'tri-rl-report')]:
+        paired(c, name, source, load(source).values(), 'rl', 'live', 'Tribrid arena')
+    d = 'Freeze timing and pursuit'
+    for i, stage in enumerate(load('field-training'), 1):
+        add(d, f'Field G{i}', 'field-training',
+            [scores[stage['choices'][k]] for k, scores in stage['scores'].items()], baseline='In training')
+    paired(d, 'Field test', 'field-evaluation', load('field-evaluation')['scores'].values(),
+           'field', 'base', 'Q policy')
+    for label, source in [('Entangle', 'freeze-test'), ('Selective cast', 'freeze-final')]:
+        paired(d, label, source, load(source)['scores'].values(), 'adaptive', 'pressure', 'Pressure')
+    paired(d, 'Repeat · 50', 'safety50-results',
+           [mode['both']['scores'] for mode in load('safety50-results')['panels'].values()],
+           'adaptive', 'pressure', 'Pressure')
+    for i, stage in enumerate(load('pursuit-training')['stages'].values(), 1):
+        n = stage['actionable']
+        outcomes = stage['results']
+        for tactic in ('dagger', 'darts', 'flames'):
+            add('Pursuit training  /  actionable impacts only', f'G{i} · {tactic}', 'pursuit-training',
+                [dict(outcomes[tactic], fights=n)], [dict(outcomes['base'], fights=n)], 'Original')
+    d = 'Pursuit tests  /  all fights'
+    paired(d, 'General pursuit', 'pursuit-results',
+           [p['scores'] for p in load('pursuit-results')['panels'].values()], 'pursuit', 'selective', 'Selective')
+    paired(d, 'Early retreat', 'runner-results', load('runner-results')['scores']['bySafety'].values(),
+           'all_specialist', 'all_base', 'Same cast')
+    paired(d, 'Normal retreat', 'runner-normal', [load('runner-normal')['pooled']['scores']],
+               'specialist', 'original', 'Selective')
+    return data
+
+
+def plot(data):
+    import matplotlib as mpl
+    mpl.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    from itertools import groupby
+
+    groups = [(g, list(rows)) for g, rows in groupby(data, lambda r: r['group'])]
+    height = 165 + len(data)*34 + len(groups)*44 + 151
+    fig = plt.figure(figsize=(13.2, height/100), dpi=140, facecolor='#ffffff')
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0,1320), ylim=(height,0))
+    ax.set_axis_off()
+    ink, muted, win, live = '#112e43', '#456177', '#1761bd', '#00766c'
+
+    def box(x, y, w, h, color):
+        ax.add_patch(Rectangle((x, y), w, h, color=color, lw=0))
+
+    def text(x, y, value, size=11, color=ink, weight='normal', align='left'):
+        ax.text(x, y, value, va='center', ha=align, color=color, weight=weight, fontsize=size)
+
+    box(0, 0, 1320, 104, ink)
+    text(30, 34, 'PvP training history', 21, 'white', 'bold')
+    text(1290, 34, 'RS SDK     /     #235', 12, '#a9dacf', 'bold', 'right')
+    text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
+    for x, title, color in [(30,'CHECKPOINT',muted), (306,'FIGHTS',muted), (335,'WIN RATE',win),
+                             (673,'SURVIVAL',live), (1010,'REFERENCE',muted)]:
+        text(x, 133, title, 11, color, 'bold', 'right' if x == 306 else 'left')
+    text(1290, 133, 'Δ W / S   (pp)', 11, muted, 'bold', 'right')
+    y = 157
+    for group, entries in groups:
+        box(0, y+3, 1320, 36, '#e1edf3')
+        text(30, y+21, group.upper(), 11, ink, 'bold')
+        y += 44
+        for i, r in enumerate(entries):
+            if i % 2:
+                box(0, y, 1320, 34, '#f5f8fa')
+            text(30, y+17, r['label'], 11.5)
+            text(306, y+17, f"{r['fights']:,}", 11, muted, align='right')
+            diff = []
+            for label, x, color in [('wins',335,win), ('survived',673,live)]:
+                v = r[label]/r['fights']
+                box(x, y+11, 231, 12, '#e4eaf0')
+                box(x, y+11, v*231, 12, color)
+                text(x+306, y+17, f'{v:.1%}', 11.5, color, 'bold', 'right')
+                if 'prior' in r:
+                    old = r['prior'][label]/r['fights']
+                    box(x+231*old-1.4, y+6, 2.8, 22, '#102939')
+                    diff.append(f'{(v-old)*100:+.2f}')
+            text(1010, y+17, r.get('baseline', '—'), 10.5, muted)
+            text(1290, y+17, ' / '.join(diff) or '—', 10.5, ink, align='right')
+            y += 34
+    box(0, y+6, 1320, 68, '#e1edf3')
+    text(30, y+29, 'ENTANGLE TRAINING', 11, ink, 'bold')
+    text(30, y+53, 'Change vs pressure', 11, muted)
+    for i, r in enumerate(load('freeze-training')):
+        x = 320 + i * 490
+        text(x, y+29, f"G{i+1}   {r['pairs']} pairs    ·    {r['impacts']} impacts", 11.5, ink, 'bold')
+        text(x, y+53, f"{100*r['wins']/r['pairs']:+.2f} pp wins     {100*r['survival']/r['pairs']:+.2f} pp survival", 11, muted)
+    y += 79
+    text(30, y+24, 'Bars run from 0 to 100%. Black markers show reference rates. Changes use unrounded counts.', 11.5, muted)
+    text(30, y+48, 'G = generation. Training and validation rows are separate from held-out results. Rates include both seats where available.', 10.5, muted)
+    fig.savefig(HERE/'training-history.png')
+    plt.close(fig)
+
+
+def notes(data):
+    lines = ['# PvP training history', '',
+             '![Win and survival by checkpoint](training-history.png)', '',
+             'Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting depth and safety coverage changed between studies. The bars pool the counts reported for each benchmark. The black marks show its own comparison policy. Click a row for its original data.', '',
+             '## Source counts', '',
+             '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
+             '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
+    for r in data:
+        old = r.get('prior', {})
+        lines.append(f"| [{r['label']}]({r['source']}.json) | {r['fights']:,} | {r['wins']:,} | "
+                     f"{r['survived']:,} | {r.get('baseline','—')} | {old.get('wins','—')} | {old.get('survived','—')} |")
+    lines += ['', '## Reading the comparisons', '',
+              '- Mobile and loadout G1 and G2 are validation results for varied opponents and self-play. The mobile counts come from 864 archived validation fights and reproduce all six [saved utility scores](mobile-model.json). [Mobile](MOBILE.md) · [Loadouts](LOADOUTS.md)',
+              '- The [tick retrospective](tick_history.py) tests the starting table and four [saved generations](tick-model.json) against seven fixed opponents, three kits, three safeties and two seats on seeds 2352001–2352016. Every version sees identical assignments. The original [G4 release test](TICK.md) used 64 other seeds.',
+              '- The two [style searches](TRIBRID.md) compare candidates with the initial rules. The four [Q generations](TRI-RL.md) share one validation set. Forecast tests use their own arena comparisons.',
+              '- [Field G1 and G2](FIELD.md) show the tactics selected on training fights. The independent field test follows them. The [two Entangle training generations](freeze-training.json) recorded changes in win and survival counts against pressure, so the chart footer reports those differences. [Freeze study](FREEZE.md) · [Safety 50 replication](SAFETY50.md)',
+              '- The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.',
+              '', '## Reproduce', '',
+              'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
+              '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',
+              'cmp /tmp/rs-tick-history/tick-history.json control/bench/pvp/tick-history.json',
+              'python3 control/bench/pvp/history.py', '```', '']
+    (HERE/'HISTORY.md').write_text('\n'.join(lines))
+
+
+if __name__ == '__main__':
+    rows = history()
+    notes(rows)
+    plot(rows)

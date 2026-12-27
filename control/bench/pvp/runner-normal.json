@@ -1,0 +1,448 @@
+{
+  "firstSeed": 80100000,
+  "seeds": 1152,
+  "matched": 13824,
+  "panels": {
+    "0/1/0": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 634,
+          "survived": 1628,
+          "draws": 994,
+          "exits": 0,
+          "casts": 849,
+          "impacts": 201,
+          "converted": 117,
+          "quick": 82,
+          "distant": 46,
+          "distantWins": 32,
+          "distantSurvived": 45,
+          "distantQuick": 29,
+          "distantDraws": 13,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 632,
+          "survived": 1627,
+          "draws": 995,
+          "exits": 0,
+          "casts": 849,
+          "impacts": 201,
+          "converted": 115,
+          "quick": 73,
+          "distant": 46,
+          "distantWins": 31,
+          "distantSurvived": 44,
+          "distantQuick": 28,
+          "distantDraws": 13,
+          "selected": 168
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 634,
+          "survived": 1626,
+          "draws": 992,
+          "exits": 0,
+          "casts": 849,
+          "impacts": 201,
+          "converted": 117,
+          "quick": 81,
+          "distant": 46,
+          "distantWins": 32,
+          "distantSurvived": 43,
+          "distantQuick": 28,
+          "distantDraws": 11,
+          "selected": 36
+        }
+      },
+      "distantGainPP": {
+        "estimate": 0.0,
+        "interval": [
+          -10.714,
+          10.811
+        ],
+        "draws": 10000
+      }
+    },
+    "50/1/0": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 433,
+          "survived": 1983,
+          "draws": 1474,
+          "exits": 76,
+          "casts": 1272,
+          "impacts": 314,
+          "converted": 90,
+          "quick": 26,
+          "distant": 18,
+          "distantWins": 8,
+          "distantSurvived": 17,
+          "distantQuick": 7,
+          "distantDraws": 7,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 440,
+          "survived": 1983,
+          "draws": 1471,
+          "exits": 72,
+          "casts": 1272,
+          "impacts": 314,
+          "converted": 97,
+          "quick": 25,
+          "distant": 18,
+          "distantWins": 8,
+          "distantSurvived": 18,
+          "distantQuick": 6,
+          "distantDraws": 9,
+          "selected": 178
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 434,
+          "survived": 1984,
+          "draws": 1475,
+          "exits": 75,
+          "casts": 1272,
+          "impacts": 314,
+          "converted": 91,
+          "quick": 27,
+          "distant": 18,
+          "distantWins": 9,
+          "distantSurvived": 18,
+          "distantQuick": 8,
+          "distantDraws": 8,
+          "selected": 14
+        }
+      },
+      "distantGainPP": {
+        "estimate": 5.556,
+        "interval": [
+          -13.636,
+          25.0
+        ],
+        "draws": 10000
+      }
+    },
+    "100/1/0": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 350,
+          "survived": 2237,
+          "draws": 1815,
+          "exits": 72,
+          "casts": 462,
+          "impacts": 121,
+          "converted": 68,
+          "quick": 54,
+          "distant": 23,
+          "distantWins": 17,
+          "distantSurvived": 23,
+          "distantQuick": 16,
+          "distantDraws": 6,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 343,
+          "survived": 2238,
+          "draws": 1824,
+          "exits": 71,
+          "casts": 462,
+          "impacts": 121,
+          "converted": 61,
+          "quick": 48,
+          "distant": 23,
+          "distantWins": 19,
+          "distantSurvived": 23,
+          "distantQuick": 18,
+          "distantDraws": 4,
+          "selected": 82
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 352,
+          "survived": 2237,
+          "draws": 1813,
+          "exits": 72,
+          "casts": 462,
+          "impacts": 121,
+          "converted": 70,
+          "quick": 56,
+          "distant": 23,
+          "distantWins": 19,
+          "distantSurvived": 23,
+          "distantQuick": 18,
+          "distantDraws": 4,
+          "selected": 15
+        }
+      },
+      "distantGainPP": {
+        "estimate": 8.696,
+        "interval": [
+          -8.0,
+          26.316
+        ],
+        "draws": 10000
+      }
+    },
+    "0/1/1": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 1379,
+          "survived": 1379,
+          "draws": 0,
+          "exits": 0,
+          "casts": 909,
+          "impacts": 198,
+          "converted": 156,
+          "quick": 120,
+          "distant": 1,
+          "distantWins": 1,
+          "distantSurvived": 1,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 1379,
+          "survived": 1379,
+          "draws": 0,
+          "exits": 0,
+          "casts": 909,
+          "impacts": 198,
+          "converted": 156,
+          "quick": 105,
+          "distant": 1,
+          "distantWins": 1,
+          "distantSurvived": 1,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 160
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 1379,
+          "survived": 1379,
+          "draws": 0,
+          "exits": 0,
+          "casts": 909,
+          "impacts": 198,
+          "converted": 156,
+          "quick": 120,
+          "distant": 1,
+          "distantWins": 1,
+          "distantSurvived": 1,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 0
+        }
+      },
+      "distantGainPP": {
+        "estimate": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "draws": 6387
+      }
+    },
+    "50/1/1": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 1287,
+          "survived": 1287,
+          "draws": 0,
+          "exits": 0,
+          "casts": 1111,
+          "impacts": 302,
+          "converted": 228,
+          "quick": 120,
+          "distant": 2,
+          "distantWins": 2,
+          "distantSurvived": 2,
+          "distantQuick": 1,
+          "distantDraws": 0,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 1286,
+          "survived": 1286,
+          "draws": 0,
+          "exits": 0,
+          "casts": 1111,
+          "impacts": 302,
+          "converted": 227,
+          "quick": 114,
+          "distant": 2,
+          "distantWins": 2,
+          "distantSurvived": 2,
+          "distantQuick": 1,
+          "distantDraws": 0,
+          "selected": 196
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 1287,
+          "survived": 1287,
+          "draws": 0,
+          "exits": 0,
+          "casts": 1111,
+          "impacts": 302,
+          "converted": 228,
+          "quick": 120,
+          "distant": 2,
+          "distantWins": 2,
+          "distantSurvived": 2,
+          "distantQuick": 1,
+          "distantDraws": 0,
+          "selected": 1
+        }
+      },
+      "distantGainPP": {
+        "estimate": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "draws": 8624
+      }
+    },
+    "100/1/1": {
+      "scores": {
+        "original": {
+          "fights": 2304,
+          "wins": 1430,
+          "survived": 1430,
+          "draws": 0,
+          "exits": 0,
+          "casts": 941,
+          "impacts": 220,
+          "converted": 174,
+          "quick": 133,
+          "distant": 1,
+          "distantWins": 0,
+          "distantSurvived": 0,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 0
+        },
+        "general": {
+          "fights": 2304,
+          "wins": 1429,
+          "survived": 1429,
+          "draws": 0,
+          "exits": 0,
+          "casts": 941,
+          "impacts": 220,
+          "converted": 173,
+          "quick": 126,
+          "distant": 1,
+          "distantWins": 0,
+          "distantSurvived": 0,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 162
+        },
+        "specialist": {
+          "fights": 2304,
+          "wins": 1430,
+          "survived": 1430,
+          "draws": 0,
+          "exits": 0,
+          "casts": 941,
+          "impacts": 220,
+          "converted": 174,
+          "quick": 133,
+          "distant": 1,
+          "distantWins": 0,
+          "distantSurvived": 0,
+          "distantQuick": 0,
+          "distantDraws": 0,
+          "selected": 0
+        }
+      },
+      "distantGainPP": {
+        "estimate": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "draws": 6290
+      }
+    }
+  },
+  "pooled": {
+    "scores": {
+      "original": {
+        "fights": 13824,
+        "wins": 5513,
+        "survived": 9944,
+        "draws": 4283,
+        "exits": 148,
+        "casts": 5544,
+        "impacts": 1356,
+        "converted": 833,
+        "quick": 535,
+        "distant": 91,
+        "distantWins": 60,
+        "distantSurvived": 88,
+        "distantQuick": 53,
+        "distantDraws": 26,
+        "selected": 0
+      },
+      "general": {
+        "fights": 13824,
+        "wins": 5509,
+        "survived": 9942,
+        "draws": 4290,
+        "exits": 143,
+        "casts": 5544,
+        "impacts": 1356,
+        "converted": 829,
+        "quick": 491,
+        "distant": 91,
+        "distantWins": 61,
+        "distantSurvived": 88,
+        "distantQuick": 53,
+        "distantDraws": 26,
+        "selected": 946
+      },
+      "specialist": {
+        "fights": 13824,
+        "wins": 5516,
+        "survived": 9943,
+        "draws": 4280,
+        "exits": 147,
+        "casts": 5544,
+        "impacts": 1356,
+        "converted": 836,
+        "quick": 537,
+        "distant": 91,
+        "distantWins": 63,
+        "distantSurvived": 87,
+        "distantQuick": 55,
+        "distantDraws": 23,
+        "selected": 66
+      }
+    },
+    "distantGainPP": {
+      "estimate": 3.297,
+      "interval": [
+        -4.547,
+        11.111
+      ],
+      "draws": 10000
+    }
+  }
+}
