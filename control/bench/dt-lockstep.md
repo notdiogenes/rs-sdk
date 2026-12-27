@@ -120,7 +120,15 @@ The [first empty run](evidence/dt/empty/troll-stronghold-incomplete-prerequisite
 
 Run `python3 control/bench/troll-continuation.py "$(mktemp -d)/door"` to replay the [door checkpoint](evidence/dt/empty/troll-stronghold-continuation.json). The replay restores the earlier run’s observed stats, position and backpack with the prerequisite corrected. It obtained climbing boots from Tenzing and crossed the thrower pass heading west at 14 HP. Health fell to zero with food still carried. Keep this checkpoint separate from the fresh empty run.
 
+## Shared resolver replays
+
+Run `python3 control/bench/dt-results.py` from the repository root to check the seven `-shared.json` receipts in [the evidence directory](evidence/dt/empty). The command exits nonzero if a full replay is missing or invalid. It checks the declared empty fixture, initial journal, exit, completion and point change before and after reload. Priest in Peril must also earn and retain Rune Mysteries. The checks include Wolfbane and the Waterfall exit and rewards. [Regression tests](test_dt_results.py) exercise invalid starts, lost rewards, stale journals and attempts to claim qualification.
+
+The receipts identify their actual launch inputs. Runs span revisions. Simulation outcomes do not promote an issue, award real-time credit or change the [release ledger](../../docs/agents/quest-progress.md). See [current work and individual issue status](https://github.com/notdiogenes/rs-sdk/issues/227).
+
 ## Empty-start results · seed 216
+
+The following table preserves the earlier diagnostic runs before the shared provider changes.
 
 [Tracking issue](https://github.com/notdiogenes/rs-sdk/issues/227) · [Item requirements and acquisition paths](../quest-dt-supplies.json)
 
