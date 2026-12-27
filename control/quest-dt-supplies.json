@@ -16,8 +16,8 @@
   },
   "death-plateau": {
     "needs": ["10 trout, 10 bread, 1 iron bar", "Fly fishing rod and feathers if fishing", "Coins for supplies and wagers", "Asgarnian ale and premade Blurberry Special as required", "Climbing boots, spiked boots, certificate, map, IOU and combination"],
-    "route": "Shared planning covers preliminary skills, iron, fishing tackle, feathers, fishing and cooking trout, bread, both drinks and coins. The quest reserves its wager and handles Harold’s game, the Tenzing and Dunstan exchanges, and documents.",
-    "sources": ["control/tasks/quests/death-plateau.ts", "control/tasks/quests/tenzing-path.ts", "control/tasks/bread.ts", "control/tasks/shop-supply.ts", "control/tasks/supply-requirements.ts", "control/tasks/fishing-tackle.ts", "control/tasks/river-fishing.ts", "control/tasks/burthorpe-supplies.ts", "control/tasks/coin-supply.ts"]
+    "route": "Shared planning covers preliminary skills, iron, fishing tackle, feathers, fishing and cooking trout, bread, both drinks and coins. The quest reserves its wager and handles Harold’s game, the Tenzing and Dunstan exchanges, and documents. At the final report, replace only the documents Denulth still needs. Check bank stock before asking Tenzing for a secret way map (3104) or Harold for the combination (3102).",
+    "sources": ["control/tasks/quests/death-plateau.ts", "control/tasks/quests/death-plateau-progress.ts", "control/tasks/quests/tenzing-path.ts", "control/tasks/bread.ts", "control/tasks/shop-supply.ts", "control/tasks/supply-requirements.ts", "control/tasks/fishing-tackle.ts", "control/tasks/river-fishing.ts", "control/tasks/burthorpe-supplies.ts", "control/tasks/coin-supply.ts"]
   },
   "troll-stronghold": {
     "needs": ["Climbing boots or 12 coins to buy them", "20 departure meals with resupply", "Melee weapon, body armour and Prayer for the crossing and General. Potions are optional.", "Prison key and cell key"],

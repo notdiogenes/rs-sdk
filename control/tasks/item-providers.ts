@@ -1,3 +1,4 @@
+import { requireFreshSupply } from './supply-freshness';
 import { fishRecipes } from '../../sdk/fish-recipes';
 import { auditEvent } from '../../sdk/audit-trace';
 import { coins, coinRequirement, itemCount, resolveItemRequirements, shopRunes, type ItemAcquisition, type SupplyGoal } from '../../sdk/item-requirements';
@@ -156,10 +157,11 @@ const providers: Record<ItemAcquisition['provider'], Acquire> = {
 
 function observe(ctx: ScriptContext, life?: number) {
     const state = ctx.sdk.getState();
-    if (!state?.inGame || !state.player || state.player.isDead || ctx.sdk.getStateAge() > 10_000 ||
+    if (!state?.inGame || !state.player || state.player.isDead ||
         (life !== undefined && state.player.lifeId !== life)) {
         throw new Error('Item acquisition requires fresh state from the same living player.');
     }
+    requireFreshSupply(ctx.sdk.getStateAge(), 'Item acquisition requires fresh state from the same living player.');
     return { state, life: state.player.lifeId };
 }
 

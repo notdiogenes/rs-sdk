@@ -1,3 +1,4 @@
+import { StaleSupplyState } from '../supply-freshness';
 import { auditEvent, auditState } from '../../../sdk/audit-trace';
 import { executionContext, executionWait, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import type { ScriptContext } from '../../../sdk/runner';
@@ -17,7 +18,8 @@ async function nextLife({sdk}: ScriptContext, previous: BotWorldState, reason: s
         throwIfExecutionAborted();
         const player = state?.player;
         if (state?.inGame && player && !player.isDead && player.hp > 0 &&
-            (reason !== 'death' || player.lifeId !== previous.player?.lifeId)) {
+            (reason !== 'death' || player.lifeId !== previous.player?.lifeId) &&
+            (reason !== 'stale' || (state !== previous && sdk.getStateAge() <= 10_000))) {
             if (first && first.player?.lifeId === player.lifeId && state.tick > first.tick) return state;
             first = state;
         } else {
@@ -71,6 +73,7 @@ export async function recoverQuestLife(ctx: ScriptContext, work: () => Promise<v
             return;
         } catch (error) {
             throwIfExecutionAborted();
+            if (!reason && error instanceof StaleSupplyState) interrupt('stale', sdk.getState() ?? undefined);
             if (!reason) throw error;
         } finally {
             off();

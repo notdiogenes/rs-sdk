@@ -1,0 +1,222 @@
+{
+  "itemCounts": {
+    "995": 7,
+    "1833": 1,
+    "1835": 1,
+    "1837": 1,
+    "2347": 1,
+    "1265": 1,
+    "2349": 1,
+    "314": 10,
+    "1823": 2,
+    "1935": 1
+  },
+  "observedTick": 3424,
+  "actionTick": 3609,
+  "action": "talkToNpc",
+  "target": 835,
+  "stage": {
+    "stage": "tourist-trap-stage",
+    "progress": 1,
+    "x": 3303,
+    "z": 3115,
+    "level": 0
+  },
+  "start": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "inputs": {
+    "control/bench/dt-lockstep.py": "fa225362ce1de8f32e4b258d047078ebb75520fa558b70745c0c58b51f050244",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/bench/dt-outage.mjs": "388393d710ae24bda5f246075d9f4b1b0e4a465e13f3f7cb1736fa200b3f6fb2",
+    "control/bench/dt-outage.py": "4b973a9a5b86fb80b7ed8896cc77dfaa16797207aefafd2287263452d2b4a073",
+    "control/tasks/quests/tourist-trap.ts": "df3728068a70143dd8f27f8927a8052ce647e9f6d50e40e8ca593dae75aeef44",
+    "control/tasks/quests/tourist-trap-supplies.ts": "6017d66e392c88a2cc5e406fae58bb2c3a40beb1d2fe45d7eeeb36f3f451a241",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "e9620d3c238fcda98a4598d9e05080870837b3154210e1887dc4041f483ad47c",
+    "control/tasks/desert-supply.ts": "4f1c3272d067e136790373aadbcd29fb5fa0b0afdebd62859a21e64cf59f8ad7",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "sdk/actions.ts": "ba3427a3caf0e884c06d7b6ad6739a75502f477e00808d5004416daeafa0ed4a"
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "scope": "From empty to accepting the request from Irena. Full quest and reload still pending.",
+  "seed": 216,
+  "auditThroughStageSha256": "650a58dd4080bb50d2f17cb553dddbd18029e399c4713d0e7985a2e0f81bc46a",
+  "outage": {
+    "shop": "shantayshop",
+    "id": 1823,
+    "count": 0,
+    "tick": 2
+  },
+  "supply": [
+    {
+      "name": "requirement-source-outcome",
+      "source": "refill-existing-waterskins",
+      "itemId": 1823,
+      "requested": 2,
+      "acquired": 0,
+      "after": 0,
+      "remaining": 2,
+      "reason": "No item gain observed"
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1823,
+      "stock": 0,
+      "requested": 2
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1823",
+      "itemId": 1823,
+      "requested": 2,
+      "acquired": 0,
+      "after": 0,
+      "remaining": 2,
+      "reason": "Zero stock for 1823"
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1831,
+      "stock": 100,
+      "requested": 2
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1831,
+      "stock": 100,
+      "requested": 2
+    },
+    {
+      "name": "supply-shop-purchase",
+      "source": "shantay",
+      "itemId": 1831,
+      "requested": 2,
+      "acquired": 2,
+      "coinsSpent": 30
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1831",
+      "itemId": 1831,
+      "requested": 2,
+      "acquired": 2,
+      "after": 2,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "ground-3212-3212",
+      "itemId": 1935,
+      "requested": 1,
+      "acquired": 0,
+      "after": 0,
+      "remaining": 1,
+      "reason": "No item gain observed"
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "ground-3272-3409",
+      "itemId": 1935,
+      "requested": 1,
+      "acquired": 0,
+      "after": 0,
+      "remaining": 1,
+      "reason": "No item gain observed"
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1937,
+      "stock": 10,
+      "requested": 1
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1937,
+      "stock": 10,
+      "requested": 1
+    },
+    {
+      "name": "supply-shop-purchase",
+      "source": "shantay",
+      "itemId": 1937,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 1
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1937",
+      "itemId": 1937,
+      "requested": 1,
+      "acquired": 1,
+      "after": 1,
+      "remaining": 0
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "buy-and-refill-empty-waterskins",
+      "itemId": 1823,
+      "requested": 2,
+      "acquired": 2,
+      "after": 2,
+      "remaining": 0
+    }
+  ],
+  "pours": [
+    [
+      3041,
+      1831
+    ],
+    [
+      3287,
+      1829
+    ],
+    [
+      3291,
+      1827
+    ],
+    [
+      3295,
+      1825
+    ],
+    [
+      3299,
+      1831
+    ],
+    [
+      3303,
+      1829
+    ],
+    [
+      3307,
+      1827
+    ],
+    [
+      3311,
+      1825
+    ]
+  ]
+}

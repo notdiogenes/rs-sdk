@@ -10,7 +10,7 @@ import { ensureFishingTackle } from '../fishing-tackle';
 import { resolveItemSupply } from '../supply-sources';
 import { auditEvent } from '../../../sdk/audit-trace';
 import { crossAt, hasItem, inTenzingHut, leaveTenzingHut, openTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
-import { deathPlateauProgress } from './death-plateau-progress';
+import { deathPlateauProgress, missingPlateauDocument } from './death-plateau-progress';
 import { questSkill } from './quest-combat';
 import { changeFloor, continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, talk, type QuestContext } from './shared';
 import { executeToolkitQuest, defineRecoverableToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
@@ -432,6 +432,54 @@ async function unlockEquipmentRoom(ctx: QuestContext) {
     }
 }
 
+type Document = 'map' | 'combination';
+
+async function recoverDocuments(ctx: QuestContext, missing: Set<Document>) {
+    await surface(ctx);
+    await prepareQuestStep(ctx, {
+        bank: catherbyBank, slots: missing.size, keep: questItems,
+        withdraw: [...missing].map(doc => ({
+            id: items[doc], name: doc === 'map' ? 'Secret way map' : 'Combination', count: 1,
+        })),
+    });
+    for (const doc of missing) {
+        const id = items[doc];
+        const banked = hasItem(ctx, id);
+        if (!banked && doc === 'map') {
+            await meetTenzing(ctx);
+            await leaveTenzingHut(ctx);
+        } else if (!banked) {
+            await visitHarold(ctx);
+            await talk(ctx, harold, [], 35);
+        }
+        if (!hasItem(ctx, id)) throw new Error('Failed to recover the Death Plateau ' + doc + '.');
+        auditEvent('check', 'death-plateau-document', {
+            outcome: 'recovered', itemId: id, source: banked ? 'bank' : doc === 'map' ? 'Tenzing' : 'Harold',
+            carried: count(ctx, id),
+        });
+    }
+}
+
+async function reportToDenulth(ctx: QuestContext) {
+    await surface(ctx);
+    await reachDenulth(ctx);
+    const missing = new Set<Document>();
+    const stop = ctx.sdk.onStateUpdate(({ dialog }) => {
+        if (!dialog?.isOpen) return;
+        const doc = missingPlateauDocument([dialog.text, ...(dialog.allComponents ?? []).map(c => c.text)].join(' '));
+        if (doc) missing.add(doc);
+    });
+    try {
+        await talk(ctx, denulth, finishTalking, 35);
+    } finally {
+        stop();
+    }
+    if (!missing.size) return;
+    await recoverDocuments(ctx, missing);
+    await surface(ctx);
+    await speak(ctx, [2896, 3528], denulth);
+}
+
 async function findCombination(ctx: QuestContext, start: number, knownStartingPurse: boolean) {
     const { sdk } = ctx;
     let stage = start;
@@ -486,12 +534,7 @@ async function findCombination(ctx: QuestContext, start: number, knownStartingPu
                 break;
             }
             case 7:
-                if (!hasItem(ctx, items.combination)) {
-                    await surface(ctx);
-                    await prepareQuestStep(ctx, { bank: catherbyBank, slots: 1, keep: questItems,
-                        withdraw: [{ name: 'Combination', id: items.combination, count: 1 }] });
-                }
-                if (!hasItem(ctx, items.combination)) throw new Error('The equipment room combination is missing.');
+                if (!hasItem(ctx, items.combination)) await recoverDocuments(ctx, new Set(['combination']));
                 await unlockEquipmentRoom(ctx);
                 break;
             default:
@@ -530,8 +573,7 @@ async function stagesForQuest(ctx: QuestContext) {
     }
     await findCombination(ctx, stage.equipment, stage.equipment < 5);
     questPhase('death-plateau-report', 'Report to Denulth');
-    await surface(ctx);
-    await speak(ctx, [2896, 3528], denulth);
+    await reportToDenulth(ctx);
 }
 
 export function deathPlateau(ctx: QuestContext) {

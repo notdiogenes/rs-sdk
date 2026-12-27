@@ -1,0 +1,164 @@
+{
+  "quest": "waterfall-quest",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2522,
+      "z": 3498,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 4952,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "seconds": 635.468,
+  "outage": [
+    {
+      "shop": "adventurershop",
+      "id": 954,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "54f5e9dae4750cd3e0b8137b19552d32ab61558acf45c867c0958c2cd1b1add8",
+  "sources": [
+    {
+      "name": "tool-shop-stock",
+      "source": "ardougne",
+      "itemId": 954,
+      "requested": 1,
+      "stock": 0
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "ardougne",
+      "itemId": 954,
+      "before": 0,
+      "requested": 1,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 1,
+      "outcome": "failed",
+      "reason": "Zero stock for 954"
+    },
+    {
+      "name": "tool-shop-stock",
+      "source": "khazard",
+      "itemId": 954,
+      "requested": 1,
+      "stock": 30
+    },
+    {
+      "name": "tool-shop-stock",
+      "source": "khazard",
+      "itemId": 954,
+      "requested": 1,
+      "stock": 30
+    },
+    {
+      "name": "tool-shop-purchase",
+      "source": "khazard",
+      "itemId": 954,
+      "before": 0,
+      "requested": 1,
+      "acquired": 1,
+      "coinsSpent": 25
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "khazard",
+      "itemId": 954,
+      "before": 0,
+      "requested": 1,
+      "after": 1,
+      "acquired": 1,
+      "remaining": 0,
+      "outcome": "complete"
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "waterfall-hudon",
+    "quest-earn-coins",
+    "waterfall-golrie",
+    "waterfall-tomb",
+    "waterfall-crossing",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "waterfall-pillars",
+    "waterfall-treasure",
+    "waterfall-exit"
+  ],
+  "handoff": {
+    "itemCounts": {
+      "295": 1,
+      "954": 1,
+      "292": 1,
+      "296": 1,
+      "294": 1,
+      "995": 2,
+      "556": 6,
+      "557": 6,
+      "555": 6
+    },
+    "observedTick": 4602,
+    "actionTick": 4742,
+    "action": "useItemOnLoc",
+    "target": 2020
+  }
+}

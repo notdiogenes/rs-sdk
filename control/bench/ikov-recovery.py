@@ -62,7 +62,7 @@ def verify(out, case, inputs):
             if len(replacements) != int(loss):
                 raise RuntimeError('Unconfirmed or duplicate replacement dialogue')
             owned = [e['tick'] for e in segment if e['name'] == 'game-snapshot'
-                     and sum(i['count'] for i in e['inventory'] + e['equipment'] if i['id'] == token) == 1]
+                     and sum(i.get('count', 1) for i in e['inventory'] + e['equipment'] if i['id'] == token) == 1]
             if not owned:
                 raise RuntimeError('No observation with exactly one journal token')
             checks.append(dict(item=token, banked=bank[0]['banked'], sourceNpc=replacements, tick=owned[0]))

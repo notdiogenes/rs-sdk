@@ -120,6 +120,19 @@ The [first empty run](evidence/dt/empty/troll-stronghold-incomplete-prerequisite
 
 Run `python3 control/bench/troll-continuation.py "$(mktemp -d)/door"` to replay the [door checkpoint](evidence/dt/empty/troll-stronghold-continuation.json). The replay restores the earlier run’s observed stats, position and backpack with the prerequisite corrected. It obtained climbing boots from Tenzing and crossed the thrower pass heading west at 14 HP. Health fell to zero with food still carried. Keep this checkpoint separate from the fresh empty run.
 
+### Troll Stronghold fallback and interrupted reward
+
+Run each probe with a separate output directory.
+
+```sh
+python3 control/bench/troll-branches.py "$(mktemp -d)/branches"
+python3 control/bench/troll-loss.py "$(mktemp -d)/dunstan"
+```
+
+The [stocked combat probe](evidence/dt/troll-branches.json) used level 1 Thieving and held the original Denulth script for ten server ticks. The SDK recognized his conversation at tick 255 after one Talk-to dispatch at 241. The controller attacked sleeping Twig (1128) at tick 1207, defeated awake Twig (1126) at 1254 on the same NPC index, collected cell key 3136 and confirmed Godric’s rescue. It finished with 99 HP and one law talisman. The journal and second quest point persisted at reload tick 8.
+
+The [Dunstan probe](evidence/dt/troll-loss.json) started after Godric’s rescue with an empty bank. The first death at tick 13 removed the backpack and worn equipment. The second occurred during the next conversation at tick 382. The same controller observed new lives at ticks 21 and 390, read the rescue on each and returned directly to Dunstan. It received one law talisman and gained one point. The completed journal and two points persisted at reload tick 5. This checks interrupted delivery only. Both probes are simulations with zero qualification credit.
+
 ## Shared resolver replays
 
 Run `python3 control/bench/dt-results.py` from the repository root to check the seven `-shared.json` receipts in [the evidence directory](evidence/dt/empty). The command exits nonzero if a full replay is missing or invalid. It checks the declared empty fixture, initial journal, exit, completion and point change before and after reload. Priest in Peril must also earn and retain Rune Mysteries. The checks include Wolfbane and the Waterfall exit and rewards. [Regression tests](test_dt_results.py) exercise invalid starts, lost rewards, stale journals and attempts to claim qualification.

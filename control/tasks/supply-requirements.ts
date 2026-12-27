@@ -1,3 +1,4 @@
+import { requireFreshSupply } from './supply-freshness';
 import { explainSupply } from '../activity-explanations';
 import { bronzeBar as bronze, bronzeOres, planBronzeLoad, type BronzeMode } from '../../sdk/bronze';
 import type { Ore } from '../../sdk/item-requirements';
@@ -371,8 +372,9 @@ async function ensureSupply(ctx: ScriptContext, goal: Supply, options: Options, 
     function state() {
         throwIfExecutionAborted();
         const current = sdk.getState();
-        if (!current?.inGame || !current.player || current.player.isDead || current.player.lifeId !== life ||
-            sdk.getStateAge() > 10_000) throw new Error('Supply recovery requires fresh state from the same living player.');
+        if (!current?.inGame || !current.player || current.player.isDead || current.player.lifeId !== life)
+            throw new Error('Supply recovery requires fresh state from the same living player.');
+        requireFreshSupply(sdk.getStateAge(), 'Supply recovery requires fresh state from the same living player.');
         return current as BotWorldState & { player: NonNullable<BotWorldState['player']> };
     }
     const count = (id: number) => countItems(state().inventory, id);

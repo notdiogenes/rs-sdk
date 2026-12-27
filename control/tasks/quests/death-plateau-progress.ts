@@ -11,3 +11,13 @@ export function deathPlateauProgress(text: string) {
     };
     return { equipment: stageOf(equipment), secretWay: stageOf(secretWay) };
 }
+
+// The journal remembers both milestones, but not which documents have
+// already been handed in. Only the player's missing-document lines are
+// requests for replacements. A receipt from Denulth must never match.
+export function missingPlateauDocument(text: string) {
+    const page = text.replace(/\s+/g, ' ');
+    if (/I don['’]t have the map on me/i.test(page)) return 'map';
+    if (/I don['’]t have the combination on me/i.test(page)) return 'combination';
+    return undefined;
+}

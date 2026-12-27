@@ -1,3 +1,4 @@
+import { requireFreshSupply } from './supply-freshness';
 import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
@@ -46,9 +47,10 @@ export async function resolveItemSupply(ctx: ScriptContext, {
         throwIfExecutionAborted();
         const current = ctx.sdk.getState?.();
         if (entry && (current?.inGame === false || !current?.player || current.player.isDead ||
-            current.player.lifeId !== lifeId || (ctx.sdk.getStateAge?.() ?? 0) > 10_000)) {
+            current.player.lifeId !== lifeId)) {
             throw new Error('Item supply requires fresh state from the same living player.');
         }
+        if (entry) requireFreshSupply(ctx.sdk.getStateAge?.() ?? 0, 'Item supply requires fresh state from the same living player.');
         return count();
     }
     let held = read();

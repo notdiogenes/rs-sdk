@@ -85,7 +85,7 @@ def handoff(quest, events):
         state = next(e for e in reversed(events[:index]) if e['name'] == 'game-snapshot')
         stock = Counter()
         for entry in state['inventory'] + state['equipment']:
-            stock[entry['id']] += entry['count']
+            stock[entry['id']] += entry.get('count', 1)
         return dict(itemCounts=dict(stock), observedTick=state['tick'], actionTick=events[index]['before']['tick'],
                     action=name, target=target)
 

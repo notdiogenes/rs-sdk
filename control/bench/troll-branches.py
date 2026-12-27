@@ -118,15 +118,13 @@ def main():
     fixture['skills']['Thieving'] = 1
     fixture['bank'].extend(BENCH['items'](1101))  # Supply armour here to isolate the two quest branches.
     fixture['position'] = dict(x=2809, z=3441, level=0)
-    run = BENCH['run']
-    run.__globals__['LocalGame'] = LateDenulth
     inputs = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in (
         'sdk/actions.ts', 'control/tasks/quests/troll-stronghold.ts', 'control/tasks/quests/quest-combat.ts',
         'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/recover-life.ts',
         'control/bench/dt-lockstep.py', 'control/bench/script-project/local_game.py')}
     inputs['engineFixture'] = sha256(DELAY.encode()).hexdigest()
     try:
-        run(args)
+        BENCH['run'](args, engine=LateDenulth)
     finally:
         if (args.output / 'task.log').exists() and (args.output / 'result.json').exists():
             report(args.output, inputs)

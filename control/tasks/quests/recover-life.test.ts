@@ -88,3 +88,27 @@ test('waiting longer than 900,000 game milliseconds does not cancel a valid hand
     await publish(2261, 1);
     await result;
 });
+
+test('a stale receipt waits for fresh ticks and replans without duplicating a purchased item', async () => {
+    const { resolveItemSupply } = await import('../supply-sources');
+    const {ctx, publish, listeners} = fixture();
+    let age = 0, purchases = 0, attempts = 0;
+    ctx.sdk.getStateAge = () => age;
+    const work = recoverQuestLife(ctx, async () => {
+        attempts++;
+        await resolveItemSupply(ctx, { name: 'Rope', itemId: 954, target: 1, count: () => purchases,
+            sources: [{ id: 'shop', async acquire() {
+                purchases++;
+                age = 10_001;
+            } }] });
+    });
+    await Bun.sleep(0);
+    await publish(11, 1);
+    age = 0;
+    await publish(12, 1);
+    await publish(12, 1);
+    expect(attempts).toBe(1);
+    await publish(13, 1);
+    await work;
+    expect([attempts, purchases, listeners.size]).toEqual([2, 1, 0]);
+});
