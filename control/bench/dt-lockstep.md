@@ -118,7 +118,13 @@ Run `python3 control/bench/death-bread.py "$(mktemp -d)/bread"` from the reposit
 
 Run `python3 control/bench/death-report-loss.py empty "$(mktemp -d)/report"` to exercise [loss of both documents](evidence/dt/death-report-loss.json). The journal began at the final report with the equipment room unlocked and the path scouted. A death at tick 14 during Denulth’s dialogue removed both documents. The same controller resumed at tick 22, identified both shortages from dialogue, checked Catherby bank and collected one map from Tenzing and one combination from Harold. It handed both to Denulth, finished at tick 1210 with 99 HP and one set of steel claws, and retained one point and the completed journal at reload tick 4.
 
-The [receipt](evidence/dt/death-report-loss.json) also records five retries at Harold’s door while the dialogue was already open. The next probe should approach from the adjacent tile and check for a single knock. The `map-delivered`, `combination-delivered` and `bank-map` cases in the [driver](death-report-loss.py) remain untested. This simulation has no real-time credit.
+The original run retried Harold’s door while dialogue was open. Asking the walker to approach an adjacent tile still caused [extra knocks](evidence/dt/death-knock-before.json). The controller now walks directly to the approach tile before interacting. Each [replay](death-report-loss.py) below lost its carried document during Denulth’s dialogue and finished with steel claws and one point. These simulations have no real-time credit.
+
+| Case | Replacement | Entry knocks | Finish tick | Reload tick |
+| --- | --- | --- | --- | --- |
+| [map-delivered](evidence/dt/death-map-delivered.json) | Harold supplied the combination | 1 | 905 | 6 |
+| [combination-delivered](evidence/dt/death-combination-delivered.json) | Tenzing supplied the map | 0 | 1003 | 7 |
+| [bank-map](evidence/dt/death-bank-map.json) | Bank supplied the map and Harold supplied the combination | 1 | 921 | 5 |
 
 ## Troll Stronghold prerequisite state
 
