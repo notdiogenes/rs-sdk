@@ -120,6 +120,8 @@ class World {
     // Installed only by tools/lockstep in a disposable world. Production has no
     // simulator imports, environment switch or additional network endpoints.
     benchClock?: {
+        arena?: { x: number; z: number };
+        beforePlayers?(): void;
         begin(): void;
         schedule(next: () => void): void;
         holdInput(player: NetworkPlayer): boolean;
@@ -355,7 +357,7 @@ class World {
         this.reload();
 
         if (!skipMaps) {
-            this.gameMap.init();
+            this.gameMap.init(this.benchClock?.arena);
         }
 
         setTimeout(() => {
@@ -435,6 +437,7 @@ class World {
             // - interactions
             // - movement
             // - close interface if attempting to logout
+            this.benchClock?.beforePlayers?.();
             this.processPlayers();
 
             // player logout
