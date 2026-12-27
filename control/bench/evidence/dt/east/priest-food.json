@@ -1,0 +1,147 @@
+{
+  "quest": "priest-in-peril",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 50
+      },
+      {
+        "id": 1925,
+        "count": 1
+      }
+    ],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "runeMysteries": "not-started"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 4037,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "reload": {
+    "tick": 8,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "seconds": 463.3,
+  "case": "priest-food",
+  "inputs": {
+    "control/bench/dt-east.py": "8525c1f6864a1796081a056d40f34bcf9b8f18f26f7f21db0427a5110c6a98a4",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "control/tasks/item-providers.ts": "f9a726cb6abf882cd6fc1f421f5885eee9032235173bff02866ff5543721210e",
+    "control/tasks/quest-meals.ts": "472eb52920cec0a5cef1cdf268c679b64ed6f2ad00a8dd0c74d9849331599062"
+  },
+  "auditSha256": "72e34cf733c3c1a9ecaecc9010fff6b2e19cb0b864c3ae7b93488b8cfffe5ef7",
+  "proof": {
+    "phases": [
+      "quest-journal-preflight",
+      "priest-guardian",
+      "food-acquisition",
+      "food-acquisition",
+      "quest-earn-coins",
+      "priest-key",
+      "priest-coffin",
+      "priest-essence",
+      "priest-return",
+      "priest-essence",
+      "priest-return"
+    ],
+    "loadouts": [
+      [
+        1925,
+        1
+      ],
+      [
+        1436,
+        23
+      ],
+      [
+        1436,
+        27
+      ]
+    ],
+    "mined": [],
+    "purchase": {
+      "source": "baker",
+      "itemId": 1891,
+      "requested": 2,
+      "acquired": 2,
+      "coinsSpent": 101
+    },
+    "funding": [
+      {
+        "source": "citizens",
+        "target": 101,
+        "carried": 102
+      }
+    ],
+    "meals": 2,
+    "mealSource": "baker",
+    "protected": [
+      {
+        "id": 1925,
+        "carried": 1,
+        "worn": 0
+      }
+    ],
+    "bucketSource": "bank",
+    "briefing": {
+      "pack": {
+        "Bucket": 1,
+        "Rune essence": 23,
+        "Cake": 2
+      },
+      "talkTick": 2305
+    }
+  }
+}

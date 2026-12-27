@@ -1,0 +1,312 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Fletching": 10,
+      "Smithing": 20
+    },
+    "inventory": [
+      {
+        "id": 1854,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1823,
+        "count": 1
+      },
+      {
+        "id": 1265,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1854,
+        "count": 2
+      }
+    ],
+    "varps": {
+      "197": 27
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 591,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 6,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 88.274,
+  "plan": {
+    "varp": 197,
+    "value": 27,
+    "item": 1854,
+    "walking": true,
+    "deaths": 2
+  },
+  "deaths": [
+    {
+      "tick": 11,
+      "attempt": 1,
+      "stage": 27,
+      "walking": true,
+      "tile": [
+        3253,
+        3422,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          1854,
+          1
+        ],
+        [
+          1823,
+          1
+        ],
+        [
+          1823,
+          1
+        ],
+        [
+          1265,
+          1
+        ]
+      ],
+      "equipment": []
+    },
+    {
+      "tick": 267,
+      "attempt": 2,
+      "stage": 27,
+      "walking": true,
+      "tile": [
+        3271,
+        3166,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          1854,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "f602ff6e00d8750bf1941b743b7164c31044d3980ea81d7206f7fa3c2cee3908",
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-reward",
+    "quest-journal-preflight",
+    "tourist-trap-reward",
+    "tourist-trap-bank",
+    "quest-journal-preflight",
+    "tourist-trap-reward",
+    "tourist-trap-bank"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 11,
+        "revision": 13,
+        "player": {
+          "x": 3253,
+          "z": 3422,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 1854,
+            "name": "Shantay pass",
+            "count": 1
+          },
+          {
+            "id": 1823,
+            "name": "Waterskin(4)",
+            "count": 1
+          },
+          {
+            "id": 1823,
+            "name": "Waterskin(4)",
+            "count": 1
+          },
+          {
+            "id": 1265,
+            "name": "Bronze pickaxe",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7379",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 19,
+        "revision": 21,
+        "player": {
+          "x": 3220,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "7379",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "before": {
+        "tick": 267,
+        "revision": 331,
+        "player": {
+          "x": 3271,
+          "z": 3166,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 3,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 1854,
+            "name": "Shantay pass",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7379",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 275,
+        "revision": 339,
+        "player": {
+          "x": 3221,
+          "z": 3218,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 3,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "7379",
+            "in-progress"
+          ]
+        ],
+        "life": 3,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/tourist-reward-loss.py": "1292611565dce2bc198028174c36fc3270679c1aa79ab377dfa030832d5babfc",
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/tourist-trap.ts": "8272fffd9cdcf5719075b7f63405c6d654fd6e057276be99d07ce9953336952b",
+    "control/tasks/quests/tourist-trap-supplies.ts": "6017d66e392c88a2cc5e406fae58bb2c3a40beb1d2fe45d7eeeb36f3f451a241",
+    "control/tasks/quests/shared.ts": "8a8506691bf67743cd1721725aabf9fa697b1ca5c1a426f2b3e15fe54f96255e",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68"
+  },
+  "passes": [
+    {
+      "source": "bank",
+      "acquired": 1
+    },
+    {
+      "source": "bank",
+      "acquired": 1
+    }
+  ],
+  "irena": 559,
+  "agilityChoices": [
+    565,
+    569
+  ]
+}
