@@ -36,7 +36,7 @@ The [probe](ikov-chest.ts) uses the production chest search with the second ches
 
 ## Scope and provenance
 
-Waterfall Quest, The Dig Site and Priest in Peril are available by explicit selection in Fleet Desk. Fresh-account sourcing, interrupted journal recovery and full real-time qualification remain open.
+Waterfall Quest, The Dig Site and Priest in Peril are available by explicit selection in Fleet Desk. See [shared resolver replays](#shared-resolver-replays) for empty accounts and partial journals. Full real-time qualification remains open.
 
 ### Banked starts
 
@@ -125,6 +125,22 @@ Run `python3 control/bench/troll-continuation.py "$(mktemp -d)/door"` to replay 
 Run `python3 control/bench/dt-results.py` from the repository root to check the seven `-shared.json` receipts in [the evidence directory](evidence/dt/empty). The command exits nonzero if a full replay is missing or invalid. It checks the declared empty fixture, initial journal, exit, completion and point change before and after reload. Priest in Peril must also earn and retain Rune Mysteries. The checks include Wolfbane and the Waterfall exit and rewards. [Regression tests](test_dt_results.py) exercise invalid starts, lost rewards, stale journals and attempts to claim qualification.
 
 The receipts identify their actual launch inputs. Runs span revisions. Simulation outcomes do not promote an issue, award real-time credit or change the [release ledger](../../docs/agents/quest-progress.md). See [current work and individual issue status](https://github.com/notdiogenes/rs-sdk/issues/227).
+
+### Empty accounts after reload
+
+Use a separate output directory for each [empty run](dt-empty.py), for example `python3 control/bench/dt-empty.py death-plateau ../dp-empty --seed 216`. The driver sets melee skills and Hitpoints to 99 and supplies the listed entry skills and quest state. Every account starts without equipment, inventory, bank items or coins. Priest in Peril includes Rune Mysteries in its point total.
+
+| Quest | Full run | Finish tick | Quest points before → after reload |
+| --- | --- | ---: | ---: |
+| [Death Plateau](https://github.com/notdiogenes/rs-sdk/issues/228) | Pending | — | — |
+| [Troll Stronghold](https://github.com/notdiogenes/rs-sdk/issues/229) | Pending | — | — |
+| [The Tourist Trap](https://github.com/notdiogenes/rs-sdk/issues/230) | [Completed](evidence/dt/empty/tourist-trap-shared.json) | 14462 | 0 → 2 |
+| [Temple of Ikov](https://github.com/notdiogenes/rs-sdk/issues/231) | Pending | — | — |
+| [Waterfall Quest](https://github.com/notdiogenes/rs-sdk/issues/232) | [Completed](evidence/dt/empty/waterfall-quest-shared.json) | 4611 | 0 → 1 |
+| [Priest in Peril](https://github.com/notdiogenes/rs-sdk/issues/233) | [Completed](evidence/dt/empty/priest-in-peril-shared.json) | 6741 | 0 → 2 |
+| [Digsite Quest](https://github.com/notdiogenes/rs-sdk/issues/234) | [Completed](evidence/dt/empty/the-dig-site-shared.json) | 6993 | 0 → 2 |
+
+The [Priest delivery](evidence/dt/priest-delivery-shared.json) and [Dig Site permit](evidence/dt/dig-permit-shared.json) checks start from partial journals. Neither counts as an additional full run.
 
 ## Empty-start results · seed 216
 
