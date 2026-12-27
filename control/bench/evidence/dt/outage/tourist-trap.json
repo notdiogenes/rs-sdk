@@ -1,0 +1,425 @@
+{
+  "quest": "tourist-trap",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3303,
+      "z": 3119,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Smithing": 20,
+      "Fletching": 10
+    },
+    "inventory": [],
+    "bank": [],
+    "varps": {},
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7379,
+  "expectedPoints": 2,
+  "initial": {
+    "tick": 4,
+    "journal": "not-started",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 13963,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "reload": {
+    "tick": 5,
+    "journal": "complete",
+    "points": 2,
+    "dialog": false,
+    "modal": false
+  },
+  "seconds": 1491.345,
+  "inputs": {
+    "control/bench/dt-outage.py": "d4568acf3b5da2c3d9c6eb1429409bdeadade71641b409a78531bc7d48eed765",
+    "control/bench/dt-outage.mjs": "388393d710ae24bda5f246075d9f4b1b0e4a465e13f3f7cb1736fa200b3f6fb2",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/bench/dt-empty.py": "825a69e96a4998ec9399edbc15e004d79d0d3c29ca79f0d6aa2b59f22038addc",
+    "control/tasks/shop-supply.ts": "007bc8c9ed74e6ac7e5b0a2a0726440f1bfe027465286f2092b4273109461356",
+    "control/tasks/quests/tourist-trap.ts": "8272fffd9cdcf5719075b7f63405c6d654fd6e057276be99d07ce9953336952b",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
+    "control/tasks/supply-sources.ts": "1351a28430003de35f328435758661122ff6b8928f50c3804d92bfa6d73978f0",
+    "control/tasks/desert-supply.ts": "4f1c3272d067e136790373aadbcd29fb5fa0b0afdebd62859a21e64cf59f8ad7",
+    "control/tasks/quests/tourist-trap-supplies.ts": "6017d66e392c88a2cc5e406fae58bb2c3a40beb1d2fe45d7eeeb36f3f451a241",
+    "sdk/actions.ts": "b5552a89fb14b57ec82835569a53a68601cb26fef4c6ab1fbdf19d556b8e6b46"
+  },
+  "outage": [
+    {
+      "shop": "shantayshop",
+      "id": 1823,
+      "count": 0,
+      "tick": 2
+    }
+  ],
+  "auditSha256": "e24455101e239f4bd97293949b8bf323c6d86aa9f957f7c5a957dbace25c71fa",
+  "sources": [
+    {
+      "name": "requirement-source-outcome",
+      "source": "refill-existing-waterskins",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 2,
+      "outcome": "failed",
+      "reason": "No item gain observed"
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1823,
+      "requested": 2,
+      "stock": 0
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1823",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 0,
+      "acquired": 0,
+      "remaining": 2,
+      "outcome": "failed",
+      "reason": "Zero stock for 1823"
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1831,
+      "requested": 2,
+      "stock": 100
+    },
+    {
+      "name": "supply-shop-stock",
+      "source": "shantay",
+      "itemId": 1831,
+      "requested": 2,
+      "stock": 100
+    },
+    {
+      "name": "supply-shop-purchase",
+      "source": "shantay",
+      "itemId": 1831,
+      "before": 0,
+      "requested": 2,
+      "acquired": 2,
+      "coinsSpent": 30
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "shantay-1831",
+      "itemId": 1831,
+      "before": 0,
+      "requested": 2,
+      "after": 2,
+      "acquired": 2,
+      "remaining": 0,
+      "outcome": "complete"
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "buy-and-refill-empty-waterskins",
+      "itemId": 1823,
+      "before": 0,
+      "requested": 2,
+      "after": 2,
+      "acquired": 2,
+      "remaining": 0,
+      "outcome": "complete"
+    },
+    {
+      "name": "requirement-source-outcome",
+      "source": "refill-existing-waterskins",
+      "itemId": 1823,
+      "before": 1,
+      "requested": 1,
+      "after": 2,
+      "acquired": 1,
+      "remaining": 0,
+      "outcome": "complete"
+    }
+  ],
+  "phases": [
+    "quest-journal-preflight",
+    "tourist-trap-start",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-captain",
+    "food-acquisition",
+    "quest-earn-coins",
+    "food-acquisition",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-camp-approach",
+    "tourist-trap-captain",
+    "tourist-trap-captain",
+    "tourist-trap-camp-entry",
+    "tourist-trap-slave-disguise",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-pineapple-request",
+    "tourist-trap-bedabin-key",
+    "tourist-trap-mine-exit",
+    "tourist-trap-camp-exit",
+    "tourist-trap-plans",
+    "tourist-trap-camp-entry",
+    "tourist-trap-plans",
+    "tourist-trap-plans-distract",
+    "tourist-trap-prototype-permission",
+    "tourist-trap-camp-exit",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "gather-ore",
+    "gather-ore",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-bank",
+    "tourist-trap-bank",
+    "quest-earn-coins",
+    "tourist-trap-prototype-dart",
+    "tourist-trap-pineapple-bribe",
+    "tourist-trap-camp-entry",
+    "tourist-trap-mine-entrance",
+    "tourist-trap-rescue",
+    "tourist-trap-mine-exit",
+    "tourist-trap-rescue-lift",
+    "tourist-trap-reward"
+  ],
+  "handoff": {
+    "itemCounts": {
+      "995": 7,
+      "1833": 1,
+      "1835": 1,
+      "1837": 1,
+      "2347": 1,
+      "1265": 1,
+      "2349": 1,
+      "314": 10,
+      "1823": 2,
+      "1935": 1
+    },
+    "observedTick": 3580,
+    "actionTick": 3771,
+    "action": "talkToNpc",
+    "target": 835
+  },
+  "reviewSha256": "4c826e52fb618a8c3f82f205e07a249bad8262656aa678e3c4427880bee383a1",
+  "poursBeforeIrena": [
+    [
+      3223,
+      1831
+    ],
+    [
+      3467,
+      1829
+    ],
+    [
+      3471,
+      1827
+    ],
+    [
+      3475,
+      1825
+    ],
+    [
+      3479,
+      1831
+    ],
+    [
+      3483,
+      1829
+    ],
+    [
+      3487,
+      1827
+    ],
+    [
+      3491,
+      1825
+    ]
+  ],
+  "fletching": [
+    {
+      "tick": 12104,
+      "held": 10
+    },
+    {
+      "tick": 12441,
+      "held": 10
+    },
+    {
+      "tick": 12661,
+      "held": 10
+    },
+    {
+      "tick": 12888,
+      "held": 10
+    }
+  ],
+  "exits": [
+    {
+      "tick": 3825,
+      "tx": 3303,
+      "crossed": true,
+      "landing": [
+        3303,
+        3118
+      ]
+    },
+    {
+      "tick": 9260,
+      "tx": 3303,
+      "crossed": true,
+      "landing": [
+        3303,
+        3118
+      ]
+    },
+    {
+      "tick": 10279,
+      "tx": 3303,
+      "crossed": true,
+      "landing": [
+        3303,
+        3118
+      ]
+    },
+    {
+      "tick": 11224,
+      "tx": 3303,
+      "crossed": true,
+      "landing": [
+        3303,
+        3118
+      ]
+    },
+    {
+      "tick": 12207,
+      "tx": 3303,
+      "crossed": true,
+      "landing": [
+        3303,
+        3118
+      ]
+    }
+  ],
+  "anvil": [
+    {
+      "rolls": 0,
+      "misses": 1,
+      "barsLeft": 1
+    },
+    {
+      "rolls": 1,
+      "misses": 0,
+      "barsLeft": 0
+    },
+    {
+      "rolls": 2,
+      "misses": 0,
+      "barsLeft": 0
+    },
+    {
+      "rolls": 2,
+      "misses": 1,
+      "barsLeft": 1
+    },
+    {
+      "rolls": 3,
+      "misses": 0,
+      "barsLeft": 0
+    },
+    {
+      "rolls": 3,
+      "misses": 1,
+      "barsLeft": 1
+    }
+  ],
+  "food": [
+    {
+      "source": "baker",
+      "before": 0,
+      "requested": 5,
+      "after": 3,
+      "acquired": 3,
+      "remaining": 2,
+      "outcome": "partial"
+    },
+    {
+      "source": "bakery-stall",
+      "before": 3,
+      "requested": 2,
+      "after": 5,
+      "acquired": 2,
+      "remaining": 0,
+      "outcome": "complete"
+    }
+  ],
+  "smeltedBronzeOperations": [
+    4,
+    8,
+    11,
+    14
+  ],
+  "agilityChoices": [
+    13935,
+    13939
+  ]
+}
