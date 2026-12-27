@@ -1,0 +1,16 @@
+[
+  {
+    "case": "full",
+    "startedAt": "2026-12-27T16:03:12.362536+00:00",
+    "finishedAt": "2026-12-27T16:03:42.317657+00:00",
+    "elapsedMs": 29955,
+    "receipt": "001-full.json"
+  },
+  {
+    "case": "clean",
+    "startedAt": "2026-12-27T16:03:42.381846+00:00",
+    "finishedAt": "2026-12-27T16:04:11.196576+00:00",
+    "elapsedMs": 28815,
+    "receipt": "002-clean.json"
+  }
+]

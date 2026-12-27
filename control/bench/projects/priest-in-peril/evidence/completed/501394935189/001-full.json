@@ -1,0 +1,1316 @@
+{
+  "case": {
+    "id": "full",
+    "outcome": "pass",
+    "fixture": {
+      "start": "loaded"
+    },
+    "scenarios": [
+      "Q01"
+    ],
+    "checks": [
+      "entry",
+      "observed",
+      "clock"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 68669627061754,
+    "steps": [
+      "completed"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 4,
+        "points": 1,
+        "settled": true
+      },
+      "observed": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "inventory": {
+          "2952": 1,
+          "1925": 26,
+          "995": 55
+        },
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "Priest in Peril"
+        },
+        "actions": 0,
+        "auditSha256": "8299eb2b03746684d6b53a903e7010e0696f0b13792cde81d05abb3221265062"
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 137,
+        "tickMs": 400,
+        "simulation": true
+      }
+    },
+    "faults": {
+      "Q01": {
+        "quest": "complete",
+        "points": 1,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "inventory": {
+          "2952": 1,
+          "1925": 26,
+          "995": 55
+        },
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "Priest in Peril"
+        },
+        "actions": 0,
+        "auditSha256": "8299eb2b03746684d6b53a903e7010e0696f0b13792cde81d05abb3221265062"
+      }
+    },
+    "handoffs": [
+      {
+        "step": "completed",
+        "tick": 5,
+        "evidence": {
+          "quest": "complete",
+          "points": 1,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2952": 1,
+            "1925": 26,
+            "995": 55
+          },
+          "equipment": {},
+          "marker": {
+            "stage": "quest-already-complete",
+            "quest": "Priest in Peril"
+          },
+          "actions": 0,
+          "auditSha256": "8299eb2b03746684d6b53a903e7010e0696f0b13792cde81d05abb3221265062"
+        }
+      }
+    ]
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 1,
+      "tile": [
+        3253,
+        3420,
+        0
+      ],
+      "inventory": {
+        "2952": 1,
+        "1925": 26,
+        "995": 55
+      },
+      "equipment": {},
+      "bankUnchanged": true
+    }
+  },
+  "elapsedMs": 27835,
+  "exerciseMs": 5471,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "602b65e1eef1c9ee1c567536d46653b6bd7bd81a101777e9c87a139ac36d4716",
+  "checkpointSaveSha256": "76f6dabd625cc7c149b4f0b756215050791e51a8522dfca2d2684bdac4df752a",
+  "sdkCalls": [
+    "sdk/index.ts#BotSDK.connect",
+    "sdk/index.ts#BotSDK.disconnect",
+    "sdk/index.ts#BotSDK.getState",
+    "sdk/index.ts#BotSDK.handleMessage",
+    "sdk/index.ts#BotSDK.onConnectionStateChange",
+    "sdk/index.ts#BotSDK.onStateUpdate",
+    "sdk/index.ts#BotSDK.send",
+    "sdk/index.ts#BotSDK.setConnectionState",
+    "sdk/index.ts#BotSDK.updateDeliveryMode",
+    "sdk/index.ts#BotSDK.waitForCondition",
+    "sdk/index.ts#BotSDK.waitForObservation",
+    "sdk/index.ts#BotSDK.waitForReady"
+  ],
+  "caseDigest": "fe03517240da05d991148227df7790ec2b540f3684c484fc3df0131a565f57aa",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 68669627061754,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 7,
+        "acks": 6
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "complete",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2952,
+        "name": "Wolfbane",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wield",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 55,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 52,
+        "xp": 37616
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 5,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "complete",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2952,
+        "name": "Wolfbane",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wield",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 55,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 52,
+        "xp": 37616
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 6,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "not-started",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "complete",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 1,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2952,
+        "name": "Wolfbane",
+        "count": 1,
+        "optionsWithIndex": [
+          {
+            "text": "Wield",
+            "opIndex": 2
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 1925,
+        "name": "Bucket",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 55,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 52,
+        "xp": 37616
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 1,
+        "xp": 0
+      },
+      "Herblore": {
+        "base": 1,
+        "xp": 0
+      },
+      "Agility": {
+        "base": 1,
+        "xp": 0
+      },
+      "Thieving": {
+        "base": 1,
+        "xp": 0
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "01e3b8dfdd53525f8dbf6cfe62f521c8a3cf54eb7e41c88fe77b0557341f00aa",
+  "auditLogSha256": "8299eb2b03746684d6b53a903e7010e0696f0b13792cde81d05abb3221265062",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": 0
+    }
+  ]
+}

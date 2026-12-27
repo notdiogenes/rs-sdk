@@ -15,12 +15,12 @@ Begin at (3379, 9826) with the compound already poured. Verify the ignition land
 ```sh
 bench=control/bench/script-project/main.py
 project=control/bench/projects/the-dig-site
-python3 "$bench" "$project/suite.json" blockage--dig-site-tablet "$(mktemp -d)/clean" --engine . --lockstep --case clean --seed 216
-python3 "$bench" "$project/suite.json" dig-site-tablet "$(mktemp -d)/cleared-cave" --engine . --lockstep --case cleared-cave --seed 216
-python3 "$bench" "$project/suite.json" dig-site-tablet "$(mktemp -d)/expert-loss-twice" --engine . --lockstep --case expert-loss-twice --seed 216
-python3 "$bench" "$project/supply/suite.json" supply-finish "$(mktemp -d)/dig-tied" --engine . --lockstep --case dig-tied --seed 216
+python3 "$bench" run "$project/suite.json" blockage--dig-site-tablet "$(mktemp -d)/clean" --engine . --lockstep --case clean --seed 216
+python3 "$bench" run "$project/suite.json" dig-site-tablet "$(mktemp -d)/cleared-cave" --engine . --lockstep --case cleared-cave --seed 216
+python3 "$bench" run "$project/suite.json" dig-site-tablet "$(mktemp -d)/expert-loss-twice" --engine . --lockstep --case expert-loss-twice --seed 216
+python3 "$bench" run "$project/supply/suite.json" supply-finish "$(mktemp -d)/dig-tied" --engine . --lockstep --case dig-tied --seed 216
 ```
 
-To reproduce the earlier settled-login timing check, use `python3 "$bench" run "$project/suite.json" completed "$(mktemp -d)/guard" --engine . --realtime`. Keep the recorded checks separate from the full active quest.
+Run the [settled guard](stage-reports/completed.md) with `python3 "$bench" run "$project/suite.json" completed "$(mktemp -d)/guard" --engine . --lockstep --qualify-lockstep`. The [earlier native runs](test-reports/clean.md) remain separate timing evidence.
 
 The completed guard begins on a new client at a safe bank with the journal and reward already settled. No prior worker, pending task, dialogue or travel is present. The two cases cover the ordinary reward pack and a full pack. The inactive guard has no successor within this invocation. Inherited menus, late work from a different task and client interruption during gameplay remain separate launch and active-route obligations. A null fixture or scenario in the manifest means pending work. No full quest or adjacent pair is qualified by these results.

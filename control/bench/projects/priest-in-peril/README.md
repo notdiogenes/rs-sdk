@@ -15,10 +15,10 @@ Compare the two starts beside Drezel with 49 essence already credited. The first
 ```sh
 bench=control/bench/script-project/main.py
 project=control/bench/projects/priest-in-peril
-python3 "$bench" "$project/suite.json" priest-essence "$(mktemp -d)/last-bank" --engine . --lockstep --case last-bank --seed 216
-python3 "$bench" "$project/suite.json" priest-essence "$(mktemp -d)/clean" --engine . --lockstep --case clean --seed 216
+python3 "$bench" run "$project/suite.json" priest-essence "$(mktemp -d)/last-bank" --engine . --lockstep --case last-bank --seed 216
+python3 "$bench" run "$project/suite.json" priest-essence "$(mktemp -d)/clean" --engine . --lockstep --case clean --seed 216
 ```
 
-To reproduce the earlier settled-login timing check, use `python3 "$bench" run "$project/suite.json" completed "$(mktemp -d)/guard" --engine . --realtime`. Keep the recorded checks separate from the full active quest.
+Run the [settled guard](stage-reports/completed.md) with `python3 "$bench" run "$project/suite.json" completed "$(mktemp -d)/guard" --engine . --lockstep --qualify-lockstep`. The [earlier native runs](test-reports/clean.md) remain separate timing evidence.
 
 The completed guard begins on a new client at a safe bank with the journal and reward already settled. No prior worker, pending task, dialogue or travel is present. The two cases cover the ordinary reward pack and a full pack. The inactive guard has no successor within this invocation. Inherited menus, late work from a different task and client interruption during gameplay remain separate launch and active-route obligations. A null fixture or scenario in the manifest means pending work. No full quest or adjacent pair is qualified by these results.

@@ -23,4 +23,4 @@ The [manifest](../suite.json) records the required effects, allowed successors a
 | priest-coffin → salve | 🟡 Pending | Bless the water, use it on the coffin and send Drezel downstairs. Meet Drezel and confirm that a first load of unnoted essence was accepted. |
 | salve → priest-essence | 🟡 Pending | Meet Drezel and confirm that a first load of unnoted essence was accepted. Deliver the balance, confirm journal 8115 and Wolfbane, then exit on the surface. |
 | end-to-end | 🟡 Pending | Verify fresh entry through saved reward, including task replacement and interruption variants. |
-| completed | 🟢 [2 / 2](../test-reports/evidence/a32f4c43-completed/summary.json) | Exit through the completed-journal guard without gameplay or further rewards. |
+| completed | 🟢 [2 / 2 lockstep](completed.md) | [Settled login on 7b2c4141](../evidence/completed/501394935189/summary.json) preserved rewards and state without gameplay. |

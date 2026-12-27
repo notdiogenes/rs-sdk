@@ -1,0 +1,1301 @@
+{
+  "case": {
+    "id": "full",
+    "outcome": "pass",
+    "fixture": {
+      "start": "loaded"
+    },
+    "scenarios": [
+      "Q01"
+    ],
+    "checks": [
+      "entry",
+      "observed",
+      "clock"
+    ],
+    "reloadChecks": [
+      "saved-checkpoint"
+    ],
+    "values": {},
+    "seed": 220613185678156,
+    "steps": [
+      "completed"
+    ]
+  },
+  "outcome": "pass",
+  "observation": {
+    "outcome": "pass",
+    "checks": {
+      "entry": {
+        "tick": 4,
+        "points": 2,
+        "settled": true
+      },
+      "observed": {
+        "quest": "complete",
+        "points": 2,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "inventory": {
+          "2357": 2,
+          "954": 25,
+          "995": 57
+        },
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "The Dig Site"
+        },
+        "actions": 0,
+        "auditSha256": "40ced349e5a84db9f92cebe75ba6aa629edccfa61041c4c45df1ed277982cbbc"
+      },
+      "clock": {
+        "first": 2,
+        "tick": 3,
+        "elapsedMs": 101,
+        "tickMs": 400,
+        "simulation": true
+      }
+    },
+    "faults": {
+      "Q01": {
+        "quest": "complete",
+        "points": 2,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "inventory": {
+          "2357": 2,
+          "954": 25,
+          "995": 57
+        },
+        "equipment": {},
+        "marker": {
+          "stage": "quest-already-complete",
+          "quest": "The Dig Site"
+        },
+        "actions": 0,
+        "auditSha256": "40ced349e5a84db9f92cebe75ba6aa629edccfa61041c4c45df1ed277982cbbc"
+      }
+    },
+    "handoffs": [
+      {
+        "step": "completed",
+        "tick": 6,
+        "evidence": {
+          "quest": "complete",
+          "points": 2,
+          "tile": [
+            3253,
+            3420,
+            0
+          ],
+          "inventory": {
+            "2357": 2,
+            "954": 25,
+            "995": 57
+          },
+          "equipment": {},
+          "marker": {
+            "stage": "quest-already-complete",
+            "quest": "The Dig Site"
+          },
+          "actions": 0,
+          "auditSha256": "40ced349e5a84db9f92cebe75ba6aa629edccfa61041c4c45df1ed277982cbbc"
+        }
+      }
+    ]
+  },
+  "reloadChecks": {
+    "saved-checkpoint": {
+      "quest": "complete",
+      "points": 2,
+      "tile": [
+        3253,
+        3420,
+        0
+      ],
+      "inventory": {
+        "2357": 2,
+        "954": 25,
+        "995": 57
+      },
+      "equipment": {},
+      "bankUnchanged": true
+    }
+  },
+  "elapsedMs": 29955,
+  "exerciseMs": 3930,
+  "gameVersion": {
+    "revision": 289
+  },
+  "saveSha256": "7bafac9551d6ea36a968d9e3c17f2e12a8f5f5e74c50a364903e77d881734b9c",
+  "checkpointSaveSha256": "16b8e35d5c099c0a9dd39a66c79dd51618563deb951431554e178f75914f452e",
+  "sdkCalls": [
+    "sdk/index.ts#BotSDK.connect",
+    "sdk/index.ts#BotSDK.disconnect",
+    "sdk/index.ts#BotSDK.getState",
+    "sdk/index.ts#BotSDK.handleMessage",
+    "sdk/index.ts#BotSDK.onConnectionStateChange",
+    "sdk/index.ts#BotSDK.onStateUpdate",
+    "sdk/index.ts#BotSDK.send",
+    "sdk/index.ts#BotSDK.setConnectionState",
+    "sdk/index.ts#BotSDK.updateDeliveryMode",
+    "sdk/index.ts#BotSDK.waitForCondition",
+    "sdk/index.ts#BotSDK.waitForObservation",
+    "sdk/index.ts#BotSDK.waitForReady"
+  ],
+  "caseDigest": "7b5803cb5f439225b3f9caba31f5eaaf0796b0b9e40d8b23071cfd8c1d92d087",
+  "simulation": {
+    "confirmed": true,
+    "lateTicks": [],
+    "events": [
+      {
+        "kind": "engine",
+        "tick": 0,
+        "seed": 220613185678156,
+        "faults": []
+      },
+      {
+        "kind": "anchor",
+        "tick": 2
+      },
+      {
+        "kind": "barrier",
+        "tick": 2,
+        "acks": 1,
+        "clients": 1
+      },
+      {
+        "kind": "checkpoint",
+        "tick": 8,
+        "acks": 7
+      }
+    ]
+  },
+  "initial": {
+    "tick": 4,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "complete",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 2,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 57,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 86,
+        "xp": 405251
+      },
+      "Herblore": {
+        "base": 57,
+        "xp": 53593
+      },
+      "Agility": {
+        "base": 10,
+        "xp": 980
+      },
+      "Thieving": {
+        "base": 25,
+        "xp": 4863
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "final": {
+    "tick": 6,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "complete",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 2,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 57,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 86,
+        "xp": 405251
+      },
+      "Herblore": {
+        "base": 57,
+        "xp": 53593
+      },
+      "Agility": {
+        "base": 10,
+        "xp": 980
+      },
+      "Thieving": {
+        "base": 25,
+        "xp": 4863
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "reloaded": {
+    "tick": 5,
+    "player": {
+      "worldX": 3253,
+      "worldZ": 3420,
+      "level": 0,
+      "hp": 99,
+      "isDead": false,
+      "lifeId": 1
+    },
+    "journal": {
+      "191": "not-started",
+      "673": "not-started",
+      "1740": "not-started",
+      "6518": "not-started",
+      "7332": "not-started",
+      "7333": "not-started",
+      "7334": "not-started",
+      "7335": "not-started",
+      "7336": "not-started",
+      "7337": "not-started",
+      "7338": "not-started",
+      "7339": "not-started",
+      "7340": "not-started",
+      "7341": "not-started",
+      "7342": "not-started",
+      "7343": "not-started",
+      "7344": "not-started",
+      "7345": "not-started",
+      "7346": "not-started",
+      "7347": "not-started",
+      "7348": "not-started",
+      "7349": "not-started",
+      "7350": "not-started",
+      "7351": "not-started",
+      "7352": "not-started",
+      "7353": "not-started",
+      "7354": "complete",
+      "7355": "not-started",
+      "7356": "not-started",
+      "7357": "not-started",
+      "7358": "not-started",
+      "7359": "not-started",
+      "7360": "not-started",
+      "7361": "not-started",
+      "7362": "not-started",
+      "7363": "not-started",
+      "7364": "not-started",
+      "7365": "not-started",
+      "7366": "not-started",
+      "7367": "not-started",
+      "7368": "not-started",
+      "7369": "not-started",
+      "7370": "not-started",
+      "7371": "not-started",
+      "7372": "not-started",
+      "7373": "not-started",
+      "7374": "not-started",
+      "7375": "not-started",
+      "7376": "not-started",
+      "7378": "not-started",
+      "7379": "not-started",
+      "7380": "not-started",
+      "7381": "not-started",
+      "7383": "not-started",
+      "7459": "not-started",
+      "8115": "not-started",
+      "8137": "not-started",
+      "8438": "not-started",
+      "8576": "not-started",
+      "8679": "not-started",
+      "8969": "not-started",
+      "9927": "not-started",
+      "10115": "not-started",
+      "10135": "not-started",
+      "11132": "not-started",
+      "11857": "not-started",
+      "11858": "not-started",
+      "11907": "not-started",
+      "12129": "not-started"
+    },
+    "points": 2,
+    "inventory": [
+      {
+        "slot": 0,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 1,
+        "id": 2357,
+        "name": "Gold bar",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 2,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 3,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 4,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 5,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 6,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 7,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 8,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 9,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 10,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 11,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 12,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 13,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 14,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 15,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 16,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 17,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 18,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 19,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 20,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 21,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 22,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 23,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 24,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 25,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 26,
+        "id": 954,
+        "name": "Rope",
+        "count": 1,
+        "optionsWithIndex": []
+      },
+      {
+        "slot": 27,
+        "id": 995,
+        "name": "Coins",
+        "count": 57,
+        "optionsWithIndex": []
+      }
+    ],
+    "equipment": [],
+    "skills": {
+      "Attack": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Defence": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Strength": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Hitpoints": {
+        "base": 99,
+        "xp": 998458
+      },
+      "Ranged": {
+        "base": 1,
+        "xp": 0
+      },
+      "Prayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Magic": {
+        "base": 1,
+        "xp": 0
+      },
+      "Cooking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Woodcutting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fletching": {
+        "base": 1,
+        "xp": 0
+      },
+      "Fishing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Firemaking": {
+        "base": 1,
+        "xp": 0
+      },
+      "Crafting": {
+        "base": 1,
+        "xp": 0
+      },
+      "Smithing": {
+        "base": 1,
+        "xp": 0
+      },
+      "Mining": {
+        "base": 86,
+        "xp": 405251
+      },
+      "Herblore": {
+        "base": 57,
+        "xp": 53593
+      },
+      "Agility": {
+        "base": 10,
+        "xp": 980
+      },
+      "Thieving": {
+        "base": 25,
+        "xp": 4863
+      },
+      "Slayer": {
+        "base": 1,
+        "xp": 0
+      },
+      "Stat19": {
+        "base": 1,
+        "xp": 0
+      },
+      "Runecraft": {
+        "base": 1,
+        "xp": 0
+      }
+    },
+    "dialog": false,
+    "modal": -1
+  },
+  "originalReceiptSha256": "8b406cf02ff887f58dbfeba4755c1d6c97cb67cae5eb3a130557272f68a0b2ca",
+  "auditLogSha256": "40ced349e5a84db9f92cebe75ba6aa629edccfa61041c4c45df1ed277982cbbc",
+  "scriptExits": [
+    {
+      "exit": 0
+    },
+    {
+      "exit": 0
+    }
+  ]
+}
