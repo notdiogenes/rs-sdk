@@ -1,0 +1,115 @@
+{
+  "gate": "replay",
+  "freshGatePasses": 0,
+  "scenarios": {
+    "H01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "H02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "N02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "T01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "I02": {
+      "policy": "apply",
+      "planned": 1,
+      "triggered": 1,
+      "verified": 1
+    },
+    "D01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "A01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "R02": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "C01": {
+      "policy": "apply",
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "Q01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "S01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    },
+    "V01": {
+      "policy": null,
+      "planned": 0,
+      "triggered": 0,
+      "verified": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "shortage",
+      "seed": 34640118210943,
+      "scenarios": [
+        "I02"
+      ],
+      "observed": [
+        "I02"
+      ],
+      "outcome": "pass",
+      "disturbances": {},
+      "notObserved": []
+    }
+  ],
+  "correctness": "PASS",
+  "status": "PASS",
+  "coverageTargets": [],
+  "coverageGaps": []
+}
