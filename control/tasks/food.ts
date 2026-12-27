@@ -88,11 +88,20 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         await prepareQuestStep(ctx, { ...bank, slots: deficit(), selectWithdrawals,
             withdraw: [{ id: 1891, name: 'Cake', count: cakeTarget() }] });
     }
+    let balance = 0;
     const merchant = (id: string, npc: RegExp, tile: readonly [number, number], itemId: number): FoodSource => ({
         id,
         blocked: () => itemId !== 1891 && !count(995) ? 'No coins for trade'
             : id.startsWith('brimhaven-') && !onKaramja(ctx) ? 'Requires access on Karamja' : undefined,
-        work: () => buyFood(ctx, { id, npc, tile, itemId }, deficit),
+        work: () => buyFood(ctx, { id, npc, tile, itemId,
+            ...(id === 'baker' ? { baseStock: 3, shopDelta: 20 } : {}),
+        }, deficit, id === 'baker' ? {
+            async fund(amount) {
+                await ensureQuestCoins(ctx, amount, { ...bank, slots: deficit() + Number(!count(995)) },
+                    options.coinSpots, { reserveBread: true, protectFood: true });
+                balance = count(995);
+            },
+        } : undefined),
     });
     const sources: FoodSource[] = [
         { id: 'bank', work: withdraw },
@@ -144,15 +153,9 @@ export async function ensureFood(ctx: QuestContext, target = 3, options: FoodOpt
         auditEvent('decision', 'requirement-source', parameters);
         if (source !== 'bank') await options.beforeTravel?.();
         if (!deficit()) break;
-        let balance = count(995);
+        balance = count(995);
         let reason: string | undefined;
         try {
-            if (source === 'baker' && balance < 55 * deficit()) {
-                await ensureQuestCoins(ctx, 55 * deficit(), { ...bank, slots: deficit() + Number(!balance) },
-                    options.coinSpots, { reserveBread: true, protectFood: true });
-                // Funding the visit must not offset what the Baker actually charges.
-                balance = count(995);
-            }
             await step.source.work();
         } catch (error) {
             state();

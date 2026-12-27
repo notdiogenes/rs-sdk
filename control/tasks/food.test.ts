@@ -129,11 +129,13 @@ test('a bank top-up before the Baker purchase does not offset the purchase cost'
         getBankItems: () => [{ id: 995, name: 'Coins', count: 50 }],
     });
     Object.assign(f.ctx.bot, { withdrawItem: async (_item: unknown, amount: number) => {
+        expect(f.data.shop).toBe('');
+        expect(amount).toBe(45);
         f.data.coins += amount;
         return { success: true };
     } });
     const unavailable = new Map([['bank', 'No banked meals']]);
     expect(await ensureFood(f.ctx, 3, { unavailable })).toEqual({ source: 'baker', coinsSpent: 50 });
-    expect(f.data.coins).toBe(5);
+    expect(f.data.coins).toBe(0);
     expect(merlinsLoadoutReady(f.ctx)).toBe(true);
 });
