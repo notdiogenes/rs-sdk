@@ -29,13 +29,13 @@ def seed(case):
             stock += [3107]
             stock.remove(2351)
         return dt.fixture(2809, 3441, dt.items(*stock), dt.items(*bank),
-                          varps={314: 10, 315: 5 if 'path' in case['steps'] else 1})
+                          varps={314: 10, 315: 5 if 'path' in case['steps'] else 1, 316: 100 << 9})
     if start == 'path':
         # West of the zone trigger 0_44_56_48_24. Entering it must advance
         # scouting; neither the route nor the room is pre-credited.
-        return dt.fixture(2859, 3608, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 7})
+        return dt.fixture(2859, 3608, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 7, 316: chain.AFTER_WAGER})
     if start == 'equipment':
-        return dt.fixture(2893, 3562, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 8})
+        return dt.fixture(2893, 3562, dt.items(MAP, COMBINATION), [], varps={314: 60, 315: 8, 316: chain.AFTER_WAGER})
     raise ValueError('Unknown stage ' + start)
 
 
@@ -94,7 +94,7 @@ def exercise(game, case, initial, script):
                     if e['name'] == 'quest-journal-read'), 'Door, map or combination not confirmed')
             checks['placements'] = placed
         if early:
-            checks['chain'] = chain.verify(step, rows, bag)
+            checks.setdefault('chain', {})[step] = chain.verify(step, rows, bag)
         handoffs.append(dict(step=step, tick=mark['tick'], evidence=mark))
         if step == final:
             require(dt.tile(live) == mark['player'] and dt.counts(live['inventory']) == bag,
@@ -116,5 +116,8 @@ def reload(game, case, live, saved):
             'Position or interface changed on reload')
     for key in ('inventory', 'equipment'):
         require(dt.counts(live[key]) == dt.counts(saved[key]), f'Changed {key} at reload')
-    return {'saved-checkpoint': dict(tile=dt.tile(saved), journal='in-progress', points=0, bankEmpty=True,
-                                     inventory=dt.counts(saved['inventory']))}
+    proof = dict(tile=dt.tile(saved), journal='in-progress', points=0, bankEmpty=True,
+                 inventory=dt.counts(saved['inventory']))
+    if case['fixture'].get('early'):
+        proof['varps'] = chain.verify_saves(game.directory, case)
+    return {'saved-checkpoint': proof}

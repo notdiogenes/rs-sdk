@@ -21,7 +21,7 @@ def seed_config(case):
     if case['fixture']['full']:
         bag += dt.items(*([333, 2309] * 10), (995, 3600), 2351, 309, (314, 40), 1905, 2028)
     return dt.fixture(2896, 3528, bag, dt.items((385, 3), (556, 7)),
-                      varps={314: 70, 315: 8, 316: 0}, equipment=[dict(id=1101, count=1, slot=4)])
+                      varps={314: 70, 315: 8, 316: 0x03000193}, equipment=[dict(id=1101, count=1, slot=4)])
 
 
 def prepare_game(game, case):

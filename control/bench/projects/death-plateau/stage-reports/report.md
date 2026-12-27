@@ -19,3 +19,7 @@ The [banked combination](../test-reports/I02.md#other-stored-items) was recovere
 ## Full backpack and completed rerun
 
 The [full report case](../test-reports/I01.md#report) consumed both documents from a 28-slot backpack. The [same account](../test-reports/Q01.md#same-player-rerun-after-a-full-backpack-exchange) received one reward, then reloaded twice around another invocation. This seeded diagnostic verifies the observed exchange. The [primary fixture](../suite.json) awaits fresh qualification.
+
+## Partial document delivery
+
+The two empty-bank diagnostics resumed after an earlier delivery. Only the missing [map](../test-reports/I02.md#missing-map) or [combination](../test-reports/I02.md#missing-combination) was recovered. Both quests finished once and reloaded successfully. The [case notes](../test-reports/I02.md#partial-documents-after-the-other-hand-in) distinguish those submission-only seeds from the corrected prior wager and record a redundant hut crossing.

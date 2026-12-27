@@ -1,0 +1,18 @@
+{
+  "initial": {
+    "sha256": "3cbe77fc908dba866a0ac5a5ede00871419e08f2dbfdb92360115f4badc76a87",
+    "varps": {
+      "314": 10,
+      "315": 0,
+      "316": 0
+    }
+  },
+  "checkpoint": {
+    "sha256": "930e8a1b4ed45dcef2d8b662600e9bc305c38a8f624c4361abaa0ed2c2f78e66",
+    "varps": {
+      "314": 10,
+      "315": 8,
+      "316": 0
+    }
+  }
+}

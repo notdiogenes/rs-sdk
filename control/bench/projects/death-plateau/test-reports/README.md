@@ -15,3 +15,4 @@ The [completed matrix](../evidence/completed/236253420880634/coverage.json) reco
 - [Other bank deficits](I02.md#other-stored-items)
 
 - [Remaining scenarios and checks](remaining.md)
+- [I02 missing map or combination after partial submission](I02.md#partial-documents-after-the-other-hand-in)

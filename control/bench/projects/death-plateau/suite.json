@@ -1087,6 +1087,23 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "stocked-start",
+          "scenarios": [],
+          "outcome": "pass",
+          "fixture": {
+            "staged": true,
+            "early": true
+          },
+          "checks": [
+            "observed",
+            "clock",
+            "chain"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1283,7 +1300,8 @@
         "faults.mjs",
         "recovery.py",
         "reward-stop.mjs",
-        "capacity/report/adapter.py"
+        "capacity/report/adapter.py",
+        "chain.py"
       ],
       "completed": [
         "engine.mjs"

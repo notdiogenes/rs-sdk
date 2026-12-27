@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import dt_campaign as dt
 import dt_terminal
 import stages
+import chain
 import recovery
 import capacity.adapter as supply_capacity
 import capacity.report.adapter as report_capacity
@@ -50,13 +51,13 @@ def seed_config(case):
             bag += dt.items(3105)
         if not load.get('lostCertificate'):
             bag += dt.items(3114)
-        return dt.fixture(2809, 3441, bag, [], varps={314: 70, 315: 4})
+        return dt.fixture(2809, 3441, bag, [], varps={314: 70, 315: 4, 316: chain.AFTER_WAGER})
     require(case['steps'] == ['report'], 'Unwired Death Plateau stage')
     missing = load.get('missing')
     bank = dt.items(missing) if load.get('bank') else []
     submitted = (1 << (27 if missing == MAP else 26)) if load.get('delivered') else 0
     bag = [] if submitted else dt.items(*(i for i in (MAP, COMBINATION) if i != missing))
-    return dt.fixture(2896, 3528, bag, bank, varps={314: 70, 315: 8, 316: submitted})
+    return dt.fixture(2896, 3528, bag, bank, varps={314: 70, 315: 8, 316: chain.AFTER_WAGER | submitted})
 
 
 def exercise(game, case, initial):
@@ -115,7 +116,7 @@ def exercise(game, case, initial):
                 and event['carried'] == 1 and event['outcome'] == 'recovered', 'Wrong replacement')
         require(not dt.counts(initial['inventory'])[target['id']], 'Document already held')
         faults['I02'] = dict(missing=target['id'], banked=dt.counts(config['bank'])[target['id']],
-                             previousDelivery=config['varps'][316])
+                             previousDelivery=config['varps'][316] & (3 << 26))
         checks['source-' + target['source']] = dict(tick=event['tick'], event=event)
         checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
     else:

@@ -1,0 +1,86 @@
+{
+  "varps": {
+    "314": 70,
+    "315": 8,
+    "316": 67108864
+  },
+  "bankBefore": {},
+  "inventoryBefore": {},
+  "journal": [
+    "boots",
+    "combination",
+    "delivery",
+    "door",
+    "drink",
+    "eohric",
+    "harold",
+    "iou",
+    "map",
+    "proof",
+    "route",
+    "tenzing"
+  ],
+  "firstContact": {
+    "tick": 9,
+    "target": 1060,
+    "name": "Denulth",
+    "tile": [
+      2896,
+      3528,
+      0
+    ]
+  },
+  "booth": {
+    "tick": 237,
+    "target": 2213,
+    "name": "Bank booth",
+    "tile": [
+      2807,
+      3441,
+      0
+    ]
+  },
+  "shortage": {
+    "id": 3102,
+    "name": "Combination",
+    "count": 1,
+    "carried": 0
+  },
+  "withdrawals": 0,
+  "deposits": 0,
+  "wagers": 0,
+  "contact": {
+    "tick": 485,
+    "target": 1078,
+    "name": "Harold",
+    "tile": [
+      2906,
+      3542,
+      1
+    ]
+  },
+  "replacement": {
+    "kind": "check",
+    "name": "death-plateau-document",
+    "outcome": "recovered",
+    "itemId": 3102,
+    "source": "Harold",
+    "carried": 1,
+    "tick": 501
+  },
+  "finalReport": {
+    "tick": 535,
+    "target": 1060,
+    "name": "Denulth",
+    "tile": [
+      2896,
+      3530,
+      0
+    ]
+  },
+  "bankAfter": {},
+  "inventoryAfter": {
+    "3097": 1
+  },
+  "attackReward": 75000
+}

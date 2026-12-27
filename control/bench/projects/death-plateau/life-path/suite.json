@@ -1,0 +1,179 @@
+{
+  "version": 2,
+  "slug": "death-plateau-life-path",
+  "title": "Death Plateau repeated native loss before Tenzing handoff",
+  "kind": "quest",
+  "goal": "Verify two actual deaths, banked replacement of an ordinary kit, and one scouting handoff in the original invocation.",
+  "script": "control/tasks/quests/death-plateau.ts",
+  "sources": [
+    "https://github.com/notdiogenes/rs-sdk/issues/228",
+    "https://github.com/notdiogenes/rs-sdk/issues/216",
+    "server/content/scripts/quests/quest_death/scripts/death_ig_commander.rs2",
+    "server/content/scripts/quests/quest_death/scripts/quest_death.rs2",
+    "control/quest-dt-supplies.json",
+    "docs/agents/script-project.md",
+    "control/tasks/quests/death-plateau.ts",
+    "control/fishing-methods.ts",
+    "sdk/fish-recipes.ts"
+  ],
+  "checksumFiles": [
+    "control/bench/dt_campaign.py",
+    "control/bench/dt_terminal.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/fleet-task.ts",
+    "control/tasks/bread.ts",
+    "control/tasks/burthorpe-supplies.ts",
+    "control/tasks/coin-supply.ts",
+    "control/tasks/fishing-tackle.ts",
+    "control/tasks/item-providers.ts",
+    "control/tasks/loadout.ts",
+    "control/tasks/quests/burthorpe-quest.ts",
+    "control/tasks/quests/death-plateau-progress.ts",
+    "control/tasks/quests/quest-combat.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/quests/shared.ts",
+    "control/tasks/quests/tenzing-path.ts",
+    "control/tasks/quests/toolkit-quest.ts",
+    "control/tasks/river-fishing.ts",
+    "control/tasks/shop-supply.ts",
+    "control/tasks/supply-requirements.ts",
+    "sdk/actions.ts",
+    "sdk/execution-context.ts",
+    "sdk/index.ts",
+    "sdk/item-requirements.ts",
+    "sdk/runner.ts",
+    "sdk/test/utils/save-generator.ts",
+    "control/bench/dt_terminal.mjs",
+    "control/activity-requirements.ts",
+    "control/dashboard-task-catalog.ts",
+    "control/fishing-methods.ts",
+    "control/tasks/activity-providers.ts",
+    "control/tasks/fish-sharks.ts",
+    "control/tasks/food-cooking.ts",
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/skill-training.ts",
+    "sdk/fish-recipes.ts",
+    "control/bench/dt_loss.py",
+    "control/bench/dt_realtime_loss.py",
+    "control/bench/dt_realtime_loss.mjs",
+    "control/bench/projects/death-plateau/boundary.mjs"
+  ],
+  "adapterFiles": [
+    "engine.mjs",
+    "boundary.mjs"
+  ],
+  "checkpoints": [
+    {
+      "id": "path",
+      "kind": "journal",
+      "entry": "In progress before scouting",
+      "effect": "Trade for spiked boots, obtain the map and scout the path",
+      "resume": "Check scouting progress and worn, held and banked equipment",
+      "next": []
+    }
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "path",
+      "item": "Trout",
+      "itemId": 333,
+      "count": 10,
+      "sourceCoverage": "behavior",
+      "resolver": "control/tasks/quests/death-plateau.ts#loadMapKit",
+      "limits": "Two ordinary kits banked; no quest-item duplicate seeds. Actual death before Tenzing issues boots.",
+      "handoff": "Verify all three Tenzing-ready inventory states, two fresh life recoveries, the exact boot trade and scouting; reload.",
+      "sources": [
+        {
+          "id": "bank",
+          "behavior": "banked-loadout",
+          "requires": "Two replacement kits of iron, bread, trout and coins in bank",
+          "fault": "Two native deaths before boots first issued",
+          "case": "bank-kit-death-twice"
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "path": {
+      "steps": [
+        "path"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": "apply",
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "bank-kit-death-twice",
+          "fixture": {
+            "loss": {
+              "varp": 315,
+              "value": 1,
+              "item": 2351,
+              "deaths": 2,
+              "dialogue": true,
+              "near": {
+                "x": 2823,
+                "z": 3555,
+                "level": 0,
+                "radius": 6
+              }
+            }
+          },
+          "outcome": "pass",
+          "scenarios": [
+            "C01",
+            "I02"
+          ],
+          "checks": [
+            "clock",
+            "recovery",
+            "exchange",
+            "handoff",
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": []
+    }
+  }
+}
