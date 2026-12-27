@@ -111,6 +111,11 @@ test('only process-owner changes match the worker restart condition after activa
         expect(worker('changed')).toBe(1);
         expect(web('record')).toBe(0);
 
+        update('dashboard-worker-restart.ts');
+        expect(web('changed')).toBe(0);
+        expect(worker('changed')).toBe(1);
+        expect(web('record')).toBe(0);
+
         update('dashboard-web.ts');
         expect(web('changed')).toBe(0);
         expect(worker('changed')).toBe(1);

@@ -1,5 +1,6 @@
 import { lstat } from 'node:fs/promises';
 import { createConnection } from 'node:net';
+import { connectDashboardRuntime, type RuntimeHealth } from './dashboard-runtime-transport';
 
 const cooldownMs = 30_000;
 const restartTargets = ['supervisor', 'runtime'] as const;
@@ -24,10 +25,34 @@ function maintenanceSocket(path: string): RestartTransport {
     };
 }
 
+// The systemd helper can finish its curl retries while the new runtime is
+// still restoring plans. Check the private health socket without issuing
+// another restart. An unchanged, healthy process proves nothing.
+export function runtimeRestartTransport(maintenance: RestartTransport,
+    health: () => Promise<RuntimeHealth>, graceMs = 60_000): RestartTransport {
+    const readPid = () => health().then(status => status.pid, () => undefined);
+    return {
+        available: () => maintenance.available(),
+        async restart() {
+            const previous = await readPid();
+            const acknowledged = await maintenance.restart().catch(() => false);
+            if (!previous && !acknowledged) return false;
+            const deadline = performance.now() + graceMs;
+            for (;;) {
+                const current = await readPid();
+                if (current && current !== previous) return true;
+                if (performance.now() >= deadline) return false;
+                await Bun.sleep(1000);
+            }
+        },
+    };
+}
+
 const legacySocket = maintenanceSocket('/run/rs-sdk-fleet-maintenance.sock');
 const targetedSockets = {
     supervisor: maintenanceSocket('/run/rs-sdk-fleet-maintenance-supervisor.sock'),
-    runtime: maintenanceSocket('/run/rs-sdk-fleet-maintenance-runtime.sock'),
+    runtime: runtimeRestartTransport(maintenanceSocket('/run/rs-sdk-fleet-maintenance-runtime.sock'),
+        connectDashboardRuntime('/run/rs-sdk-fleet-runtime/runtime.sock').health),
 };
 
 export function dashboardWorkerRestart(authenticate: (request: Request) => Promise<string | undefined>,

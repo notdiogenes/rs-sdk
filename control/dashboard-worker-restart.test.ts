@@ -3,7 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { dashboardSessions } from './dashboard-session';
 import { dashboardWebHandler } from './dashboard-web';
-import { dashboardWorkerRestart } from './dashboard-worker-restart';
+import { dashboardRuntimeClient } from './dashboard-runtime-transport';
+import { dashboardWorkerRestart, runtimeRestartTransport } from './dashboard-worker-restart';
 
 test('the web restart route requires a same-origin dashboard session and reports the service result', async () => {
     const directory = await mkdtemp(join(process.cwd(), '.restart-test-'));
@@ -95,4 +96,46 @@ test('named restarts use only installed targets and share the restart lock', asy
         available: true, state: 'restarted', targets: ['supervisor', 'runtime'], target: 'runtime',
     });
     expect(starts).toEqual(['runtime']);
+});
+
+test('runtime restart stays pending after the helper times out until a new healthy PID answers', async () => {
+    let starts = 0;
+    const responses = [Response.json({ protocol: 1, pid: 101 }), new Response(null, { status: 503 }),
+        Response.json({ protocol: 1, pid: 102 })];
+    const runtime = dashboardRuntimeClient(async () => responses.shift()!);
+    const transport = runtimeRestartTransport({
+        available: async () => true,
+        restart: async () => { starts++; return false; },
+    }, runtime.health);
+    const handle = dashboardWorkerRestart(async () => 'session', transport, { runtime: transport });
+    const url = 'https://example.test/bots/activity?view=worker-restart';
+    const post = () => handle(new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'restart', target: 'runtime' }) }));
+    const read = async () => (await handle(new Request(url))).json();
+    expect((await post()).status).toBe(202);
+    await Bun.sleep(10);
+    expect((await read()).state).toBe('restarting');
+    expect((await post()).status).toBe(409);
+    await Bun.sleep(1100);
+    expect(await read()).toMatchObject({ target: 'runtime', state: 'restarted' });
+    expect(starts).toBe(1);
+});
+
+test('runtime confirmation rejects unchanged, incompatible or unreachable processes', async () => {
+    for (const [before, after, acknowledged, expected] of [
+        [101, 101, false, false], [101, 101, true, false], [101, 102, true, true],
+        [101, 102, false, true], [101, 0, true, false], [101, -1, true, false],
+        [0, 102, false, false], [0, 102, true, true],
+    ] as const) {
+        const pids = [before, after];
+        const runtime = dashboardRuntimeClient(async () => {
+            const pid = pids.shift();
+            if (!pid) throw new Error('Unavailable');
+            return Response.json({ protocol: pid < 0 ? 2 : 1, pid: Math.abs(pid) });
+        });
+        const transport = runtimeRestartTransport({
+            available: async () => true, restart: async () => acknowledged,
+        }, runtime.health, 0);
+        expect(await transport.restart()).toBe(expected);
+    }
 });
