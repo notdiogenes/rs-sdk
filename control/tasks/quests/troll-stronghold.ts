@@ -1,3 +1,4 @@
+import { enterTenzingPath, leaveTenzingPath, onSecretPath } from './tenzing-path';
 import { climbingBootsWithdrawal } from '../burthorpe-supplies';
 import { combatStillActive } from '../active-combat';
 import { createSupplyResolver } from '../supply-requirements';
@@ -6,12 +7,12 @@ import { auditEvent } from '../../../sdk/audit-trace';
 import { PRAYER_INDICES, PRAYER_LEVELS } from '../../../sdk/types';
 import { withExecutionDeadline } from '../../../sdk/execution-context';
 import { equipMeleeUpgrades } from '../melee-kit';
-import { advanceBankedRequirement } from '../resolve-activity';
+import { ensurePrayerLevel, restorePrayerAtAltar } from '../prayer-supply';
 import { withVerifiedQuestCrossing } from '../../../sdk/obstacle';
-import { crossAt, hasItem, leaveTenzingHut, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
+import { crossAt, hasItem, position, reachDenulth, travel, type Tile } from './burthorpe-quest';
 import { availableQuestTarget, equipQuestMeleeWeapon, fightQuestNpc, planQuestFight, QuestFightRetreated, questFood, questSkill, withQuestProtection } from './quest-combat';
-import { continueDialog, openNearestQuestBank, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
-import { executeToolkitQuest, defineToolkitQuest, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { continueDialog, prepareQuestStep, questPhase, readQuest, talk, travel as travelToDestination, waitForQuestJournal, type QuestContext } from './shared';
+import { executeToolkitQuest, defineToolkitQuest, toolkitJournal } from './toolkit-quest';
 import { crossingPrayerPoints, crossThrowerTrolls, missilePrayerLevel, prayerPotion } from './troll-stronghold-pass';
 
 const journal = 191;
@@ -61,16 +62,12 @@ function region(ctx: QuestContext): Region {
     if (x >= 2861 && x <= 2877 && z >= 3615 && z <= 3628) return 'mid';
     if (x >= 2821 && x <= 2836 && z >= 3629 && z <= 3647) return 'shortcut';
     if (x >= 2826 && x <= 2858 && z >= 3612 && z <= 3628) return 'band';
-    // The southern shelf and the corridor above the rocks are separate walkable regions.
-    if (x >= 2830 && x <= 2885 && z >= 3585 && z <= 3611 &&
-        (z >= 3607 || (z >= 3596 && (x >= 2880 || x + z >= 6478)) || z - x >= 761)) return 'plateau';
+    if (onSecretPath(ctx)) return 'plateau';
     return 'south';
 }
 
 type Passage = { from: Tile; loc: Tile; id: number | readonly number[]; to: Region; heal?: boolean };
 
-const up: Passage = { from: [2880, 3593], loc: [2880, 3594], id: 3723, to: 'plateau' };
-const down: Passage = { from: [2880, 3596], loc: [2880, 3595], id: 3722, to: 'south' };
 const rockslideNorth: Passage = { from: [2856, 3611], loc: [2856, 3612], id: 3748, to: 'band', heal: true };
 const rockslideSouth: Passage = { from: [2856, 3613], loc: [2856, 3612], id: 3748, to: 'plateau', heal: true };
 const shortcut: Passage = { from: [2834, 3629], loc: [2834, 3628], id: 3748, to: 'band', heal: true };
@@ -97,12 +94,12 @@ const descendPrison: Passage = { from: [2852, 10109], loc: [2852, 10107], id: 37
 const leavePrison: Passage = { from: [2823, 10050], loc: [2823, 10048], id: 3761, to: 'shortcut' };
 
 const climbRoute: Partial<Record<Region, Passage>> = {
-    south: up, plateau: rockslideNorth, band: firstCliff, shortcut, mid: secondCliff, east: enterArena,
+    plateau: rockslideNorth, band: firstCliff, shortcut, mid: secondCliff, east: enterArena,
     arena: leaveArenaNorth, north: enterPass, pass: leavePass, mountain: enterStronghold,
     stronghold: descendStronghold, westLanding: prisonDoor, eastLanding: descendPrison,
 };
 const returnRoute: Partial<Record<Region, Passage>> = {
-    prison: leavePrison, shortcut, band: rockslideSouth, plateau: down,
+    prison: leavePrison, shortcut, band: rockslideSouth,
     arena: leaveArenaWest, east: secondCliffBack, mid: firstCliffBack,
     stronghold: leaveStrongholdTop, mountain: enterPassNorth, pass: leavePassSouth,
     north: enterArenaNorth, westLanding: ascendStronghold, eastLanding: descendPrison,
@@ -206,43 +203,30 @@ async function restoreHitpoints(ctx: QuestContext) {
 export async function ensureGeneralProtection(ctx: QuestContext) {
     if (questSkill(ctx, 'Prayer') >= meleeProtectionLevel) return;
     questPhase('troll-stronghold-melee-protection', 'Train Prayer for Protect from Melee');
-    await openNearestQuestBank(ctx);
-    try {
-        await advanceBankedRequirement(ctx, [{ type: 'level', skill: 'Prayer', level: meleeProtectionLevel }],
-            { x: 2809, z: 3441 });
-    } finally {
-        if (ctx.sdk.isBankOpen()) await ctx.bot.closeBank();
-    }
-    if (questSkill(ctx, 'Prayer') < meleeProtectionLevel) throw new Error('Could not verify Protect from Melee eligibility.');
+    await ensurePrayerLevel(ctx, meleeProtectionLevel, { x: 2809, z: 3441 });
 }
 
 async function restoreBeforeClimb(ctx: QuestContext) {
-    const { sdk, bot } = ctx;
     if (needsPrayerRefill(ctx)) {
-        questPhase('troll-stronghold-prayer', 'Recharge Prayer at the Burthorpe altar');
-        const altars: readonly { tile: Tile; id: number }[] = [
-            { tile: [2932, 3513], id: 411 },
-            { tile: [2925, 3483], id: 410 },
-        ];
-        for (const { tile, id } of altars) {
-            const [x, z] = tile;
-            await travel(ctx, tile, 2);
-            const altar = await toolkitLoc(ctx, x, z, [id]);
-            const before = prayerPoints(ctx);
-            const action = await bot.interactLoc(altar, /^pray-at$/i);
-            await sdk.waitForCondition(() => !needsPrayerRefill(ctx), 8000, { expectedTimeout: true })
-                .catch(() => null);
-            const restored = !needsPrayerRefill(ctx);
-            auditEvent('check', 'troll-stronghold-prayer-restored', {
-                altarId: id, before, after: prayerPoints(ctx), outcome: restored ? 'complete' : 'failed', message: action.message,
-            });
-            if (restored) break;
-        }
-        if (needsPrayerRefill(ctx)) throw new Error('The Burthorpe altars did not replenish enough Prayer for the route.');
+        await restorePrayerAtAltar(ctx, 'troll-stronghold-prayer', undefined, 'burthorpe');
     }
-
     questPhase('troll-stronghold-heal', 'Restore hitpoints before climbing');
     await restoreHitpoints(ctx);
+}
+
+export async function crossTenzingRoute(ctx: QuestContext, direction: 'north' | 'south') {
+    const before = position(ctx);
+    if (!before || before.isDead) throw new Error('Cannot cross the stile without a living player.');
+    const { lifeId, hp } = before;
+    if (direction === 'north') await enterTenzingPath(ctx);
+    else await leaveTenzingPath(ctx);
+    const after = position(ctx);
+    if (!after || after.isDead || after.lifeId !== lifeId || region(ctx) !== (direction === 'north' ? 'plateau' : 'south')) {
+        throw new Error('Could not confirm the same living player beyond Tenzing’s path.');
+    }
+    auditEvent('check', 'troll-stronghold-tenzing-path', {
+        direction, outcome: 'complete', before: hp, after: after.hp, tick: ctx.sdk.getState()?.tick,
+    });
 }
 
 // Keep the confirmed journal checkpoint through this uninterrupted route.
@@ -250,9 +234,9 @@ async function restoreBeforeClimb(ctx: QuestContext) {
 export async function returnSouthForSupplies(ctx: QuestContext, dadDefeated: boolean) {
     while (region(ctx) !== 'south') {
         const current = region(ctx);
+        if (current === 'plateau') return crossTenzingRoute(ctx, 'south');
         const next = returnRoute[current];
         if (!next) throw new Error('Could not return from ' + current + ' to replenish supplies.');
-        if (current === 'plateau') await readyBoots(ctx, false);
         await pass(ctx, next, dadDefeated);
     }
 }
@@ -496,7 +480,7 @@ export async function prepareDeparture(ctx: QuestContext) {
     const started = readQuest(ctx, journal) === 'in-progress';
     const bankForPotion = (needBoots || foodNeeded > 0 || started) &&
         questSkill(ctx, 'Prayer') >= missilePrayerLevel && !sdk.findInventoryItem(prayerPotion);
-    await leaveTenzingHut(ctx);
+    await leaveTenzingPath(ctx);
     await leaveGnomeStronghold(ctx);
     await prepareQuestStep(ctx, {
         bank: [2809, 3441], slots: 4 + foodNeeded + Number(bankForPotion),
@@ -622,6 +606,10 @@ async function stagesForQuest(ctx: QuestContext) {
             continue;
         }
         if (current === 'south' || current === 'plateau') await readyBoots(ctx, current === 'south');
+        if (current === 'south') {
+            await crossTenzingRoute(ctx, 'north');
+            continue;
+        }
         const next = climbRoute[current];
         if (!next) throw new Error('Could not place the character on the Troll Stronghold route (' + current + ').');
         await pass(ctx, next, stage.dadDefeated);
@@ -630,9 +618,12 @@ async function stagesForQuest(ctx: QuestContext) {
     questPhase('troll-stronghold-return', 'Return to Dunstan');
     if (position(ctx)?.combat.inCombat === false) await restoreHitpoints(ctx);
     while ((current = region(ctx)) !== 'south') {
+        if (current === 'plateau') {
+            await crossTenzingRoute(ctx, 'south');
+            continue;
+        }
         const next = returnRoute[current] ?? climbRoute[current];
         if (!next) throw new Error('Could not find the return route from ' + current + '.');
-        if (current === 'plateau') await readyBoots(ctx, false);
         if (current === 'westLanding' && !stage.prisonEntered) throw new Error('The prison route is still locked.');
         await pass(ctx, next, stage.dadDefeated);
     }

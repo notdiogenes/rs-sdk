@@ -96,3 +96,41 @@ test('active protection stays on in combat and a changed life stops the altar ac
     expect(visits).toEqual(['altar']);
 });
 
+
+for (const origin of ['restored', 'unreachable', 'approach blocked', 'no gain', 'life changed'] as const) {
+    test('Burthorpe Prayer source and exact Guthix fallback ' + origin, async () => {
+        const { ctx, state, sdk, bot, altar } = fixture();
+        const route: number[] = [];
+        const actions: number[] = [];
+        const chaos = { ...altar, id: 411, x: 2932, z: 3513, reachable: origin !== 'unreachable' };
+        bot.travelTo = async (tile, options) => {
+            const first = !route.length;
+            expect(tile).toEqual(first ? { x: 2932, z: 3513, level: 0 } : { x: 2925, z: 3482, level: 0 });
+            expect(options).toEqual({ tolerance: first ? 2 : 0 });
+            route.push(first ? 411 : 410);
+            if (first && origin === 'approach blocked') return { success: false };
+            Object.assign(state.player, first ? { worldX: 2931, worldZ: 3512 } : { worldX: 2925, worldZ: 3482 });
+            return { success: true };
+        };
+        sdk.scanNearbyLocs = async () => {
+            if (origin === 'life changed') state.player.lifeId++;
+            return [chaos, altar];
+        };
+        Object.assign(bot, { interactLoc: async ({ id }: { id: number }) => {
+            actions.push(id);
+            if (id === 410 || origin === 'restored') state.prayers.prayerPoints = 37;
+            return { success: true, message: 'ok' };
+        } });
+        const visit = restorePrayerAtAltar(ctx, 'test-altar', undefined, 'burthorpe');
+        if (origin === 'life changed') {
+            await expect(visit).rejects.toThrow('same life');
+            expect(route).toEqual([411]);
+            expect(actions).toEqual([]);
+        } else {
+            await visit;
+            expect(route).toEqual(origin === 'restored' ? [411] : [411, 410]);
+            expect(actions).toEqual(origin === 'unreachable' || origin === 'approach blocked' ? [410] : route);
+            expect(state.prayers.prayerPoints).toBe(37);
+        }
+    });
+}

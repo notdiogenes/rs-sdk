@@ -3,7 +3,7 @@ import * as supplies from '../supply-requirements';
 import * as activity from '../resolve-activity';
 import * as shared from './shared';
 import * as route from './burthorpe-quest';
-import { ensureGeneralProtection, escapeGeneral, getPrisonKey, prepareDeparture, prepareGeneralGear, returnSouthForSupplies } from './troll-stronghold';
+import { crossTenzingRoute, ensureGeneralProtection, escapeGeneral, getPrisonKey, prepareDeparture, prepareGeneralGear, returnSouthForSupplies } from './troll-stronghold';
 import * as trollPass from './troll-stronghold-pass';
 import * as toolkit from './toolkit-quest';
 import { PRAYER_INDICES } from '../../../sdk/types';
@@ -218,20 +218,42 @@ test('the upstairs checkpoint has a retreat to the supply area without entering 
         { id: 3790, landing: [2877, 3622, 0] },
         { id: 3791, landing: [2858, 3626, 0] },
         { id: 3748, landing: [2856, 3611, 0] },
-        { id: 3722, landing: [2880, 3593, 0] },
+        { id: 3730, landing: [2817, 3561, 0] },
+        { id: [3746, 1532], landing: [2820, 3557, 0] },
     ];
     const cross = spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
         const leg = legs.shift()!;
-        expect(id).toBe(leg.id);
+        expect(id).toEqual(leg.id);
         const [worldX, worldZ, level] = leg.landing;
         Object.assign(player, { worldX, worldZ, level });
         expect(landed()).toBeTrue();
     });
+    spyOn(route, 'leaveTenzingHut').mockImplementation(async () => {
+        Object.assign(player, { worldX: 2825, worldZ: 3555 });
+    });
     await returnSouthForSupplies(ctx, true);
     expect(read).not.toHaveBeenCalled();
-    expect(cross).toHaveBeenCalledTimes(9);
+    expect(cross).toHaveBeenCalledTimes(10);
     expect(legs).toHaveLength(0);
     expect(reverse).toHaveBeenCalledWith(ctx, 'east');
+});
+
+test.each([false, true])('north climb takes the stile and checks life (changed=%s)', async changed => {
+    const { ctx, player } = fixture();
+    spyOn(route, 'openTenzingHut').mockImplementation(async () => {
+        Object.assign(player, { worldX: 2820, worldZ: 3557 });
+    });
+    const routeIds: unknown[] = [];
+    spyOn(route, 'crossAt').mockImplementation(async (_, _stand, _tile, id, landed) => {
+        routeIds.push(id);
+        Object.assign(player, id === 3730 ? { worldX: 2817, worldZ: 3564, lifeId: changed ? 2 : 1 } :
+            { worldX: 2820, worldZ: 3558 });
+        expect(landed()).toBeTrue();
+    });
+    const crossed = crossTenzingRoute(ctx, 'north');
+    if (changed) await expect(crossed).rejects.toThrow('same living player');
+    else await crossed;
+    expect(routeIds).toEqual([[3746, 1532], 3730]);
 });
 
 test('an unconfirmed Dad checkpoint does not attempt the north gate', async () => {

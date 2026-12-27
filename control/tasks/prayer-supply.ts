@@ -20,7 +20,8 @@ export async function ensurePrayerLevel(ctx: QuestContext, level: number, return
     if (!trained()) throw new Error('Could not confirm Prayer ' + level + ' after training.');
 }
 
-export async function restorePrayerAtAltar(ctx: QuestContext, phase: string, verify?: () => BotWorldState) {
+export async function restorePrayerAtAltar(ctx: QuestContext, phase: string, verify?: () => BotWorldState,
+    route: 'guthix' | 'burthorpe' = 'guthix') {
     const life = ctx.sdk.getState()?.player?.lifeId;
     function current() {
         throwIfExecutionAborted();
@@ -37,32 +38,52 @@ export async function restorePrayerAtAltar(ctx: QuestContext, phase: string, ver
     }
     const before = current().prayers;
     if (before.prayerPoints >= before.prayerLevel) return;
-    // m45_54, local (45,27). Approach the outdoor 2x2 Guthix altar from
-    // the south. The Chaos altar at (2932,3513) triggers wilderness_warning.
-    questPhase(phase, 'Restoring Prayer at the altar of Guthix in Taverley');
-    await travel(ctx, 2925, 3482, 0);
-    function atAltar() {
-        const s = current();
-        if (s.player?.level !== 0 || s.player.worldX !== 2925 || s.player.worldZ !== 3482 ||
-            s.modalInterface !== -1 || s.modalOpen || s.dialog.isOpen || s.dialog.isWaiting || sdk.isBankOpen())
-            throw new Error('Could not verify the south approach to the Guthix altar.');
-        return s;
+    // The outdoor Guthix altar has a reliable south approach. Burthorpe
+    // callers can try their local altar first. Skip unreachable locations.
+    const guthix = { id: 410, name: 'Guthix', x: 2925, z: 3483, standZ: 3482, tolerance: 0 };
+    const chaos = { id: 411, name: 'Chaos', x: 2932, z: 3513, standZ: 3513, tolerance: 2 };
+    const sources = route === 'burthorpe' ? [chaos, guthix] : [guthix];
+    for (const source of sources) {
+        const { id, x, z, standZ, tolerance, name } = source;
+        questPhase(phase, 'Restoring Prayer at the ' + name + ' altar');
+        try {
+            await travel(ctx, x, standZ, tolerance);
+        } catch (error) {
+            const state = current();
+            if (source === guthix || !(error instanceof Error) || !error.message.startsWith('Could not travel to ') ||
+                state.modalOpen || state.modalInterface !== -1 || state.dialog.isOpen || state.dialog.isWaiting || sdk.isBankOpen()) throw error;
+            auditEvent('setback', phase, { loc: id, x, z, outcome: 'approach-failed', tick: state.tick });
+            continue;
+        }
+        function atAltar() {
+            const s = current();
+            if (s.player?.level !== 0 || Math.max(Math.abs(s.player.worldX - x), Math.abs(s.player.worldZ - standZ)) > tolerance ||
+                s.modalInterface !== -1 || s.modalOpen || s.dialog.isOpen || s.dialog.isWaiting || sdk.isBankOpen())
+                throw new Error('Could not verify the approach to the ' + name + ' altar.');
+            return s;
+        }
+        atAltar();
+        const altar = (await sdk.scanNearbyLocs(8)).find(loc =>
+            loc.id === id && loc.level === 0 && loc.x === x && loc.z === z && loc.reachable === true &&
+            loc.optionsWithIndex.some(o => o.opIndex === 1 && /^pray-at$/i.test(o.text)));
+        const start = atAltar();
+        if (!altar) {
+            if (source === guthix) throw new Error('Could not find a reachable Guthix altar.');
+            auditEvent('setback', phase, { loc: id, x, z, outcome: 'unreachable', tick: start.tick });
+            continue;
+        }
+        const action = await bot.interactLoc(altar, /^pray-at$/i);
+        await sdk.waitForCondition(s => s.prayers.prayerPoints >= s.prayers.prayerLevel, 8000,
+            { expectedTimeout: true }).catch(error => {
+                throwIfExecutionAborted();
+                if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
+            });
+        const after = current().prayers;
+        const restored = after.prayerPoints >= after.prayerLevel;
+        auditEvent('check', phase, { before: before.prayerPoints, after: after.prayerPoints,
+            loc: id, x, z, lifeId: start.player?.lifeId, state: auditState(start),
+            message: action.message, tick: current().tick, outcome: restored ? 'complete' : 'failed' });
+        if (restored) return;
     }
-    atAltar();
-    const altar = (await sdk.scanNearbyLocs(8)).find(loc =>
-        loc.id === 410 && loc.level === 0 && loc.x === 2925 && loc.z === 3483 && loc.reachable === true &&
-        loc.optionsWithIndex.some(o => o.opIndex === 1 && /^pray-at$/i.test(o.text)));
-    const start = atAltar();
-    if (!altar) throw new Error('Could not find a reachable Guthix altar.');
-    const action = await bot.interactLoc(altar, /^pray-at$/i);
-    await sdk.waitForCondition(s => s.prayers.prayerPoints >= s.prayers.prayerLevel, 8000,
-        { expectedTimeout: true }).catch(error => {
-            throwIfExecutionAborted();
-            if (!(error instanceof Error) || error.message !== 'waitForCondition timed out') throw error;
-        });
-    const after = current().prayers;
-    auditEvent('check', phase, { before: before.prayerPoints, after: after.prayerPoints,
-        loc: altar.id, x: altar.x, z: altar.z, lifeId: start.player?.lifeId, state: auditState(start),
-        message: action.message, tick: current().tick });
-    if (after.prayerPoints < after.prayerLevel) throw new Error('Guthix altar did not restore Prayer.');
+    throw new Error('Guthix altar did not restore Prayer.');
 }
