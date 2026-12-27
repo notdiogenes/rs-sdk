@@ -47,3 +47,5 @@ python3 control/bench/dt-east-loss.py the-dig-site "$(mktemp -d)/tablet"
 ```
 
 [Dig Site tablet loss](dig-loss.json) interrupted the expert dialogue at ticks 13 and 313. Each time the character lost the sole tablet and resumed with an empty backpack and no equipment, at ticks 21 and 321. Each life recovered one tablet at (3374, 9747). The third hand-in began at tick 598. Journal 7354, two points and two gold bars persisted from tick 638 through reload tick 7.
+
+[Priest in Peril final essence loss](priest-loss.json) interrupted walks at ticks 11 and 532 with the last essence in the backpack. After respawning at ticks 19 and 540, the controller asked Drezel, heard one remaining, requested one from the bank and confirmed one carried each time. The only delivery began at tick 1249. Journal 8115, one point and Wolfbane persisted on the surface from tick 1338 through reload tick 4.

@@ -1,0 +1,286 @@
+{
+  "quest": "priest-in-peril",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 3253,
+      "z": 3420,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 1436,
+        "count": 1
+      }
+    ],
+    "bank": [
+      {
+        "id": 1436,
+        "count": 2
+      }
+    ],
+    "varps": {
+      "302": 59
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 8115,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false,
+    "runeMysteries": "not-started"
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 1338,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "reload": {
+    "tick": 4,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      3405,
+      3506,
+      0
+    ],
+    "wolfbane": 1,
+    "runeMysteries": "not-started"
+  },
+  "seconds": 137.269,
+  "plan": {
+    "varp": 302,
+    "value": 59,
+    "item": 1436,
+    "walking": true,
+    "deaths": 2
+  },
+  "deaths": [
+    {
+      "tick": 11,
+      "attempt": 1,
+      "stage": 59,
+      "walking": true,
+      "tile": [
+        3253,
+        3422,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          1436,
+          1
+        ]
+      ],
+      "equipment": []
+    },
+    {
+      "tick": 532,
+      "attempt": 2,
+      "stage": 59,
+      "walking": true,
+      "tile": [
+        3253,
+        3423,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          1436,
+          1
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "382a15341100b61fd22d0bdd3696167849227d9596307c694c0b4b04c98da099",
+  "phases": [
+    "quest-journal-preflight",
+    "priest-essence",
+    "quest-journal-preflight",
+    "priest-essence",
+    "priest-return",
+    "quest-journal-preflight",
+    "priest-essence",
+    "priest-return",
+    "priest-return"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 11,
+        "revision": 13,
+        "player": {
+          "x": 3253,
+          "z": 3422,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 1436,
+            "name": "Rune essence",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8115",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 19,
+        "revision": 21,
+        "player": {
+          "x": 3220,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "8115",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    },
+    {
+      "before": {
+        "tick": 532,
+        "revision": 740,
+        "player": {
+          "x": 3253,
+          "z": 3423,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 11,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 1436,
+            "name": "Rune essence",
+            "count": 1
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "8115",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 540,
+        "revision": 748,
+        "player": {
+          "x": 3223,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 11,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "8115",
+            "in-progress"
+          ]
+        ],
+        "life": 3,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "inputs": {
+    "control/bench/dt_loss.py": "52ec577e27ed4f3557750052cfc7d366ca387ec96db6ede701589f37c83487cf",
+    "control/bench/dt-east.py": "e081a7bb1444859d39012f49e1772d64d77f9aa9e90b518a21f854f5f2c25a46",
+    "control/bench/dt-east-loss.py": "a82b4fc9603f8f4aec08d957e13e6e2352e791fac5a54bc478d54189a730c6bd",
+    "control/bench/dt-loss.mjs": "3bf53651b681cf009263d32e6a81b35505d59fd1a251d627d0fb462852eaf1c3",
+    "control/bench/dt-lockstep.py": "7f1f00fbb26848b5b00d3432f705d401a7bc8bd4e05300dd8ae0dd53977c313e",
+    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
+    "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68"
+  },
+  "deliveryTicks": [
+    1249
+  ],
+  "replacements": [
+    {
+      "drezel": 1,
+      "requested": 1,
+      "carried": 1
+    },
+    {
+      "drezel": 1,
+      "requested": 1,
+      "carried": 1
+    }
+  ]
+}

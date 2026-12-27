@@ -1,0 +1,256 @@
+{
+  "quest": "waterfall-quest",
+  "seed": 216,
+  "fixture": {
+    "position": {
+      "x": 2557,
+      "z": 3444,
+      "level": 0
+    },
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99
+    },
+    "inventory": [
+      {
+        "id": 954,
+        "count": 1
+      },
+      {
+        "id": 295,
+        "count": 1
+      },
+      {
+        "id": 296,
+        "count": 1
+      },
+      {
+        "id": 556,
+        "count": 6
+      },
+      {
+        "id": 557,
+        "count": 6
+      },
+      {
+        "id": 555,
+        "count": 6
+      }
+    ],
+    "bank": [],
+    "varps": {
+      "65": 4
+    },
+    "equipment": []
+  },
+  "gate": "simulation",
+  "freshGatePasses": 0,
+  "status": "PASS",
+  "journal": 7350,
+  "expectedPoints": 1,
+  "initial": {
+    "tick": 4,
+    "journal": "in-progress",
+    "points": 0,
+    "dialog": false,
+    "modal": false
+  },
+  "exit": 0,
+  "finish": {
+    "tick": 5363,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "reload": {
+    "tick": 7,
+    "journal": "complete",
+    "points": 1,
+    "dialog": false,
+    "modal": false,
+    "landing": [
+      2527,
+      3413,
+      0
+    ],
+    "rewards": {
+      "1601": 2,
+      "2357": 2,
+      "299": 40
+    }
+  },
+  "seconds": 548.871,
+  "plan": {
+    "varp": 65,
+    "value": 4,
+    "item": 296,
+    "walking": true,
+    "deaths": 1,
+    "partial": false
+  },
+  "deaths": [
+    {
+      "tick": 11,
+      "attempt": 1,
+      "stage": 4,
+      "walking": true,
+      "tile": [
+        2557,
+        3446,
+        0
+      ],
+      "modal": -1,
+      "inventory": [
+        [
+          954,
+          1
+        ],
+        [
+          295,
+          1
+        ],
+        [
+          296,
+          1
+        ],
+        [
+          556,
+          6
+        ],
+        [
+          557,
+          6
+        ],
+        [
+          555,
+          6
+        ]
+      ],
+      "equipment": []
+    }
+  ],
+  "auditSha256": "044fdca488afce44c30c337f235a5e9783385900c91efb6f5cebe362c41a5683",
+  "phases": [
+    "quest-journal-preflight",
+    "waterfall-crossing",
+    "quest-journal-preflight",
+    "waterfall-recover",
+    "waterfall-golrie",
+    "waterfall-tomb",
+    "quest-earn-coins",
+    "waterfall-crossing",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "quest-earn-coins",
+    "waterfall-pillars",
+    "waterfall-treasure",
+    "waterfall-exit"
+  ],
+  "recovery": [
+    {
+      "before": {
+        "tick": 11,
+        "revision": 13,
+        "player": {
+          "x": 2557,
+          "z": 3446,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [
+          {
+            "id": 954,
+            "name": "Rope",
+            "count": 1
+          },
+          {
+            "id": 295,
+            "name": "Glarial's amulet",
+            "count": 1
+          },
+          {
+            "id": 296,
+            "name": "Glarial's urn",
+            "count": 1
+          },
+          {
+            "id": 556,
+            "name": "Air rune",
+            "count": 6
+          },
+          {
+            "id": 557,
+            "name": "Earth rune",
+            "count": 6
+          },
+          {
+            "id": 555,
+            "name": "Water rune",
+            "count": 6
+          }
+        ],
+        "equipment": [],
+        "journal": [
+          [
+            "7350",
+            "in-progress"
+          ]
+        ],
+        "life": 1,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      },
+      "resumed": {
+        "tick": 19,
+        "revision": 21,
+        "player": {
+          "x": 3220,
+          "z": 3219,
+          "plane": 0,
+          "hp": 99,
+          "inCombat": true
+        },
+        "modal": -1,
+        "dialog": false,
+        "rejected": 0,
+        "questPoints": 0,
+        "inventory": [],
+        "equipment": [],
+        "journal": [
+          [
+            "7350",
+            "in-progress"
+          ]
+        ],
+        "life": 2,
+        "hp": 99,
+        "dead": false,
+        "points": 0
+      }
+    }
+  ],
+  "runesPlaced": {
+    "556": 6,
+    "557": 6,
+    "555": 6
+  }
+}
