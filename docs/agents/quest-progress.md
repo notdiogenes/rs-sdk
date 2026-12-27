@@ -57,7 +57,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Shield of Arrav | Existing script | — | — | Unverified | — |
 | Shilo Village | Untracked | — | — | — | — |
 | Tai Bwo Wannai Trio | Untracked | — | — | — | — |
-| Temple of Ikov | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start failure](../../control/bench/evidence/dt/empty/temple-of-ikov.json) | — | Unverified | [#231](https://github.com/notdiogenes/rs-sdk/issues/231) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Temple of Ikov | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Last full failure](../../control/bench/evidence/dt/empty/temple-of-ikov-final.json) · [Recovery checks](../../control/bench/dt-lockstep.md#temple-of-ikov-recovery-checks) | — | Unverified | [#231](https://github.com/notdiogenes/rs-sdk/issues/231) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | The Fremennik Trials | Untracked | — | — | — | — |
 | The Grand Tree | Untracked | — | — | — | — |
 | The Knight's Sword | Existing script | — | — | Unverified | — |
@@ -67,7 +67,7 @@ For new quest work, follow [Quest Development](quest-development.md) and link th
 | Tree Gnome Village | Untracked | — | — | — | — |
 | Tribal Totem | Untracked | — | — | — | — |
 | Troll Romance | Untracked | — | — | — | — |
-| Troll Stronghold | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) | — | Unverified | [#229](https://github.com/notdiogenes/rs-sdk/issues/229) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
+| Troll Stronghold | Existing script | [Stocked simulation](../../control/bench/dt-lockstep.md) · [Empty start interrupted](../../control/bench/dt-lockstep.md#troll-stronghold-prerequisite-state) | — | Unverified | [#229](https://github.com/notdiogenes/rs-sdk/issues/229) · [#227](https://github.com/notdiogenes/rs-sdk/issues/227) |
 | Underground Pass | Existing script | — | — | Unverified | — |
 | Vampire Slayer | Existing script | — | — | Unverified | — |
 | Watch Tower | Untracked | — | — | — | — |

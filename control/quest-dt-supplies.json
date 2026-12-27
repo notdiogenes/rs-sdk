@@ -26,8 +26,8 @@
   },
   "temple-of-ikov": {
     "needs": ["20 unnoted limpwurt roots for Winelda", "Knife, light source and tinderbox if needed", "Yew or magic bow, or throwing knives on the supported alternative", "Food, coins and conditional production tools and materials", "Pendants, boots of lightness, ice arrows, shiny key, lever and staff according to route"],
-    "route": "Shared coin, bow and throwing knife production helpers are used. Ranged preparation uses the shared combat retreat before banking. Gathering roots and food, knife spawn, buying and lighting a candle or torch, and the equipment and weight decisions still use quest-specific logic. Dungeon objects stay local.",
-    "sources": ["control/tasks/quests/temple-of-ikov.ts", "control/tasks/quests/quest-combat.ts", "control/tasks/quests/temple-of-ikov-supplies.ts", "control/tasks/quests/temple-of-ikov-ranged.ts"]
+    "route": "Shared coin, bow and throwing knife production helpers are used. Ranged preparation and the Warrior kit use the shared combat retreat. Recheck food, health and the 20-knife reserve after collection. Refill a low reserve to 200 through the shared throwing knife provider. Gathering roots and food, knife spawn, buying and lighting a candle or torch, and the equipment and weight decisions still use quest-specific logic. Dungeon objects stay local.",
+    "sources": ["control/tasks/quests/temple-of-ikov.ts", "control/tasks/quests/quest-combat.ts", "control/tasks/throwing-knives.ts", "control/tasks/quests/temple-of-ikov-supplies.ts", "control/tasks/quests/temple-of-ikov-ranged.ts"]
   },
   "tourist-trap": {
     "needs": ["Shantay pass per entry, coins, desert shirt, robe and boots", "2 waterskins with refill options", "Hammer, bronze bar per attempt, 10 feathers per dart attempt and a pickaxe when required", "Food, melee weapon or combat runes for the captain", "Slave clothes, camp and Bedabin keys, technical plans, prototype tip and dart, Tenti pineapple, barrel, Ana and conditional punishment rocks"],

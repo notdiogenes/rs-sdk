@@ -119,3 +119,32 @@ Run `python3 control/bench/death-bread.py "$(mktemp -d)/bread"` from the reposit
 The [first empty run](evidence/dt/empty/troll-stronghold-incomplete-prerequisite.json) seeded only the completed Death Plateau journal. Tenzing’s [door](../../server/content/scripts/quests/quest_death/scripts/quest_death.rs2) also checks the scouting bits. The corrected setup uses 314 = 80 and 315 = 8, as observed in the completed Death Plateau save. Both bench drivers check the prerequisite before starting the world.
 
 Run `python3 control/bench/troll-continuation.py "$(mktemp -d)/door"` to replay the [door checkpoint](evidence/dt/empty/troll-stronghold-continuation.json). The replay restores the earlier run’s observed stats, position and backpack with the prerequisite corrected. It obtained climbing boots from Tenzing and crossed the thrower pass heading west at 14 HP. Health fell to zero with food still carried. Keep this checkpoint separate from the fresh empty run.
+
+## Empty-start results · seed 216
+
+[Tracking issue](https://github.com/notdiogenes/rs-sdk/issues/227) · [Item requirements and acquisition paths](../quest-dt-supplies.json)
+
+The [driver](dt-empty.py) gives each account 99 Attack, Strength, Defence and Hitpoints. Inventory, equipment, bank and starting funds are empty. Each case starts at its own quest location. The driver supplies the listed entry skills and prior quest state. Lockstep results do not change release labels.
+
+| Quest | Additional entry state | Last full test and open work |
+| --- | --- | --- |
+| [Death Plateau](https://github.com/notdiogenes/rs-sdk/issues/228) | None | [Passed](evidence/dt/empty/death-plateau-replay.json) after the bread and travel fixes. One point persisted. |
+| [Troll Stronghold](https://github.com/notdiogenes/rs-sdk/issues/229) | Agility 15 and Death Plateau complete with the map scouted | Both corrected attempts were interrupted during Prayer training. The [door checkpoint](evidence/dt/empty/troll-stronghold-continuation.json) acquired boots and later reached zero HP. |
+| [The Tourist Trap](https://github.com/notdiogenes/rs-sdk/issues/230) | Smithing 20, Fletching 10 | [Passed](evidence/dt/empty/tourist-trap.json). Two points persisted. |
+| [Temple of Ikov](https://github.com/notdiogenes/rs-sdk/issues/231) | Thieving 42, Ranged 1, unset ice chest | [Last full attempt](evidence/dt/empty/temple-of-ikov-final.json) stopped at 85 HP with 96 knives and 20 meals. Repeat the full route after the recovery changes. |
+| [Waterfall Quest](https://github.com/notdiogenes/rs-sdk/issues/232) | None | [Passed](evidence/dt/empty/waterfall-quest.json). One point, the exit tile and all rewards persisted. |
+| [Priest in Peril](https://github.com/notdiogenes/rs-sdk/issues/233) | None | [Failed](evidence/dt/empty/priest-in-peril.json) on the first 23 essence, bucket and two sharks. |
+| [The Dig Site](https://github.com/notdiogenes/rs-sdk/issues/234) | Thieving 25, Agility 10, Herblore 10 | [Failed](evidence/dt/empty/the-dig-site.json) after obtaining both ropes. Tea, vial, pestle and mortar and tinderbox were still missing. |
+
+### Temple of Ikov recovery checks
+
+The [first attempt](evidence/dt/empty/temple-of-ikov.json) stalled after Ranged training. The [second](evidence/dt/empty/temple-of-ikov-replay.json) failed near the ladder. The [third](evidence/dt/empty/temple-of-ikov-waypoint.json) ran out of knives after a food trip. The latest full failure above preceded the following focused checks. Neither checkpoint finishes the quest.
+
+```sh
+out="$(mktemp -d)"
+python3 control/bench/ikov-knives.py "$out/knives"
+python3 control/bench/ikov-health.py "$out/health"
+```
+
+- [No knives](evidence/dt/empty/temple-of-ikov-knives-final.json) started with smithing materials and banked food. The account produced and equipped 200 bronze knives and retained 18 meals after reload.
+- [Post-collection damage](evidence/dt/empty/temple-of-ikov-health.json) started at 85 HP in combat. After retreat and healing, the saved account retained 90 HP, 96 knives and 19 meals.
