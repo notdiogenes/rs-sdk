@@ -43,6 +43,7 @@
     "sdk/actions.ts",
     "sdk/execution-context.ts",
     "sdk/index.ts",
+    "sdk/state-stream.ts",
     "sdk/item-requirements.ts",
     "sdk/runner.ts",
     "sdk/test/utils/save-generator.ts",
@@ -71,6 +72,8 @@
     "capacity/adapter.py",
     "capacity/boundary.mjs",
     "capacity/report/adapter.py",
+    "report/adapter.py",
+    "report/observe.mjs",
     "supply/adapter.py",
     "supply/boundary.mjs",
     "training/adapter.py",
@@ -1579,7 +1582,9 @@
           "checks": [
             "handoff",
             "source-bank",
-            "required-items"
+            "required-items",
+            "documents",
+            "clock"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1598,7 +1603,9 @@
           "checks": [
             "handoff",
             "source-tenzing",
-            "required-items"
+            "required-items",
+            "documents",
+            "clock"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1617,7 +1624,9 @@
           "checks": [
             "handoff",
             "source-bank",
-            "required-items"
+            "required-items",
+            "documents",
+            "clock"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1636,7 +1645,9 @@
           "checks": [
             "handoff",
             "source-harold",
-            "required-items"
+            "required-items",
+            "documents",
+            "clock"
           ],
           "reloadChecks": [
             "saved-checkpoint"
@@ -1698,6 +1709,325 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "map-only",
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "documents": [
+              "held",
+              "sent"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "combination-only",
+          "scenarios": [
+            "Q01"
+          ],
+          "fixture": {
+            "documents": [
+              "sent",
+              "held"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "stored-map-after-combination",
+          "scenarios": [
+            "Q01",
+            "I02",
+            "I01"
+          ],
+          "fixture": {
+            "documents": [
+              "bank",
+              "sent"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff",
+            "space"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass",
+          "dimensions": {
+            "free": [
+              "0",
+              "1",
+              "2"
+            ]
+          }
+        },
+        {
+          "id": "stored-combination-after-map",
+          "scenarios": [
+            "Q01",
+            "I02"
+          ],
+          "fixture": {
+            "documents": [
+              "sent",
+              "bank"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "both-stored",
+          "scenarios": [
+            "Q01",
+            "I02",
+            "I01"
+          ],
+          "fixture": {
+            "documents": [
+              "bank",
+              "bank"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff",
+            "space"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass",
+          "dimensions": {
+            "free": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        {
+          "id": "both-lost",
+          "scenarios": [
+            "Q01",
+            "I02"
+          ],
+          "fixture": {
+            "documents": [
+              "lost",
+              "lost"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "stored-map-lost-combination",
+          "scenarios": [
+            "Q01",
+            "I02"
+          ],
+          "fixture": {
+            "documents": [
+              "bank",
+              "lost"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "lost-map-stored-combination",
+          "scenarios": [
+            "Q01",
+            "I02"
+          ],
+          "fixture": {
+            "documents": [
+              "lost",
+              "bank"
+            ]
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "protected-one",
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "documents": [
+              "bank",
+              "sent"
+            ],
+            "protected": true
+          },
+          "checks": [
+            "clock",
+            "block"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "block",
+          "dimensions": {
+            "free": [
+              "0"
+            ]
+          },
+          "reason": "Need 1 free inventory slots for this quest step; the carried quest items fill the backpack"
+        },
+        {
+          "id": "protected-two",
+          "scenarios": [
+            "I01"
+          ],
+          "fixture": {
+            "documents": [
+              "bank",
+              "bank"
+            ],
+            "protected": true
+          },
+          "checks": [
+            "clock",
+            "block"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "block",
+          "dimensions": {
+            "free": [
+              "0"
+            ]
+          },
+          "reason": "Need 2 free inventory slots for this quest step; the carried quest items fill the backpack"
+        },
+        {
+          "id": "withhold-map",
+          "scenarios": [
+            "Q01",
+            "R01"
+          ],
+          "fixture": {
+            "documents": [
+              "held",
+              "held"
+            ],
+            "hold": "map"
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff",
+            "restart"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "withhold-combination",
+          "scenarios": [
+            "Q01",
+            "R01"
+          ],
+          "fixture": {
+            "documents": [
+              "held",
+              "held"
+            ],
+            "hold": "combination"
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff",
+            "restart"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
+        },
+        {
+          "id": "withhold-award",
+          "scenarios": [
+            "Q01",
+            "R01"
+          ],
+          "fixture": {
+            "documents": [
+              "held",
+              "held"
+            ],
+            "hold": "award"
+          },
+          "checks": [
+            "clock",
+            "documents",
+            "handoff",
+            "restart"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ],
+          "outcome": "pass"
         }
       ]
     },
@@ -2149,6 +2479,8 @@
         "recovery.py",
         "reward-stop.mjs",
         "capacity/report/adapter.py",
+        "report/adapter.py",
+        "report/observe.mjs",
         "chain.py"
       ],
       "completed": [

@@ -176,9 +176,12 @@ def restart(game, initial, cut, rows):
             (game.directory / name).rename(game.directory / (cut + '-' + name))
     else:
         require(marker['previousPoints'] == 0 and marker['previousClaws'] == 0 and
-                marker['previousJournal'] == 'in-progress', 'Controller already received reward')
+                marker['previousJournal'] == 'in-progress' and marker['previousAttack'] == xp(initial)['Attack'],
+                'Controller already received reward')
         committed = game.wait_for_state(lambda s: s['questJournal']['8438'] == 'complete' and
-                                        s['questPoints'] == 1 and dt.counts(s['inventory']) == {CLAWS: 1})
+                                        s['questPoints'] == 1 and dt.counts(s['inventory']) == {CLAWS: 1} and
+                                        xp(s)['Attack'] == xp(initial)['Attack'] + 75000)
+        require(xp(committed)['Attack'] == xp(initial)['Attack'] + 75000, 'Missing committed Attack reward')
         proof.update(points=committed['questPoints'], attack=xp(committed)['Attack'], observed=committed['tick'])
     resumed = invoke(game)
     if cut == 'award':

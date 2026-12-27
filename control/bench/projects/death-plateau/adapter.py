@@ -9,6 +9,7 @@ import dt_terminal
 import stages
 import chain
 import recovery
+import report.adapter as report_checks
 import supply.adapter as supplies
 import training.adapter as training
 import capacity.adapter as supply_capacity
@@ -80,6 +81,8 @@ def supply_variant(case):
 
 
 def seed_config(case):
+    if report_checks.handles(case):
+        return report_checks.seed_config(case)
     if 'bankFault' in case['fixture']:
         require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
         return bank_fault.seed_config(case)
@@ -108,14 +111,13 @@ def seed_config(case):
             bag += dt.items(3114)
         return dt.fixture(2809, 3441, bag, [], varps={314: 70, 315: 4, 316: chain.AFTER_WAGER})
     require(case['steps'] == ['report'], 'Unwired Death Plateau stage')
-    missing = load.get('missing')
-    bank = dt.items(missing) if load.get('bank') else []
-    submitted = (1 << (27 if missing == MAP else 26)) if load.get('delivered') else 0
-    bag = [] if submitted else dt.items(*(i for i in (MAP, COMBINATION) if i != missing))
-    return dt.fixture(2896, 3528, bag, bank, varps={314: 70, 315: 8, 316: chain.AFTER_WAGER | submitted})
+    return dt.fixture(2896, 3528, dt.items(MAP, COMBINATION), [],
+                      varps={314: 70, 315: 8, 316: chain.AFTER_WAGER})
 
 
 def exercise(game, case, initial):
+    if report_checks.handles(case):
+        return report_checks.exercise(game, case, initial)
     if 'bankFault' in case['fixture']:
         require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
         return bank_fault.exercise(game, case, initial)
@@ -181,22 +183,17 @@ def exercise(game, case, initial):
             faults['I02'] = dict(missing=expected[:-1], bankEmpty=not config['bank'])
             checks['source-' + target['source']] = dict(tick=event['tick'], event=event)
             checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
-    elif target:
-        event, = recovered
-        require(event['itemId'] == target['id'] and event['source'].lower() == target['source']
-                and event['carried'] == 1 and event['outcome'] == 'recovered', 'Wrong replacement')
-        require(not dt.counts(initial['inventory'])[target['id']], 'Document already held')
-        faults['I02'] = dict(missing=target['id'], banked=dt.counts(config['bank'])[target['id']],
-                             previousDelivery=config['varps'][316] & (3 << 26))
-        checks['source-' + target['source']] = dict(tick=event['tick'], event=event)
-        checks['required-items'] = dict(id=event['itemId'], count=event['carried'])
     else:
-        require(not recovered, 'Unexpected document replacement')
+        require(not recovered and not target, 'Unexpected document replacement')
+        require(earned == 75000 and dt.counts(final['inventory']) == {CLAWS: 1},
+                'Wrong report reward or remaining documents')
     handoffs.append(dict(step='report', tick=final['tick'], evidence=proof))
     return dict(outcome='pass', checks=checks, faults=faults, handoffs=handoffs, plannedStops=stops)
 
 
 def verify_reload(game, case, live, reloaded):
+    if report_checks.handles(case):
+        return report_checks.verify_reload(game, case, live, reloaded)
     if 'bankFault' in case['fixture']:
         require(case['steps'] == ['supplies'] and case['scenarios'] == ['A01'], 'Invalid bank fault boundary')
         return bank_fault.verify_reload(game, case, live, reloaded)
@@ -207,11 +204,17 @@ def verify_reload(game, case, live, reloaded):
         provider, variant = selected
         return provider.verify_reload(game, variant, live, reloaded)
     if adapter := capacity_adapter(case):
-        return adapter.verify_reload(game, case, live, reloaded)
+        proof = adapter.verify_reload(game, case, live, reloaded)
+        if case['steps'] == ['report']:
+            report_checks.verify_saves(game, case, proof)
+        return proof
     if case['fixture'].get('staged'):
         return stages.reload(game, case, live, reloaded)
     if case['steps'] == ['completed']:
         return dt_terminal.verify_reload(game, case, live, reloaded, JOURNAL)
     proof = dt.reload_check(live, reloaded, JOURNAL, {CLAWS: 1, MAP: 0, COMBINATION: 0})
     require(not dt.saved(game.directory / 'checkpoint.sav')[2], 'Document left in storage')
-    return {'saved-checkpoint': proof}
+    evidence = {'saved-checkpoint': proof}
+    if case['steps'] == ['report']:
+        report_checks.verify_saves(game, case, evidence)
+    return evidence

@@ -23,6 +23,7 @@ BotSDK.prototype.sendBankWithdraw = function (slot, amount = 1) {
 };
 
 const count = (s, id) => s.inventory.reduce((n, item) => n + (item.id === id ? item.count : 0), 0);
+const attack = s => s.skills.find(skill => skill.name === 'Attack')?.experience;
 const receive = BotSDK.prototype.handleMessage;
 const receiver = new StateReceiver();
 BotSDK.prototype.handleMessage = function (data) {
@@ -46,10 +47,10 @@ BotSDK.prototype.handleMessage = function (data) {
             }
         }
         if (cut === 'award' && (state.questPoints > 0 || state.questJournal[8438] === 'complete' ||
-                count(state, 3097) > 0 || state.modalInterface === 297)) {
+                count(state, 3097) > 0 || state.modalInterface === 297 || attack(state) > attack(before))) {
             record('report-award-held', { tick: state.tick, previous: before.tick, withheld: true,
                 previousPoints: before.questPoints, previousJournal: before.questJournal[8438],
-                previousClaws: count(before, 3097), points: state.questPoints, journal: state.questJournal[8438],
+                previousClaws: count(before, 3097), previousAttack: attack(before), points: state.questPoints, journal: state.questJournal[8438],
                 modal: state.modalInterface, claws: count(state, 3097) });
             process.exit(86);
         }
