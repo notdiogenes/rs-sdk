@@ -41,7 +41,7 @@
   },
   "sourceAuditSha256": "bf2516688f6e3045679572f159a25ef7bff14117be35e06480b57f2f6b3effc2",
   "inputs": {
-    "control/tasks/quests/priest-in-peril.ts": "cd6db623be68b8df82cc30b13b27b483223b5310e55d1a5117ce798f31fad4e7",
+    "control/tasks/quests/priest-in-peril.ts": "2af845b964f485f98538b891006079e58aab072177404316312166717007a826",
     "control/tasks/quests/toolkit-quest.ts": "0c6bf754e209e28761c249273184d1a648d4687200983bd2b4a5fd18c9f6ec68",
     "control/tasks/quests/recover-life.ts": "73c018dc7be6e01b198eb22a171c22d5d953b0f78e954d33bbe911a765d93aeb",
     "control/tasks/quests/route-actions.ts": "0e6a591fcb7f8ad082dcd585550534d369a022507ce74b1aebde946d53252bbb",
@@ -92,10 +92,10 @@
     }
   },
   "exit": 0,
-  "auditSha256": "883303c2b4e28af843aaf724bab4b90e73a36291469b5e8b382d61fc990bbb68",
+  "auditSha256": "0be4b90ff892bbd73224645989a76f5f4f3d5e201d9500aebb6cf571d0cc6d6f",
   "alreadyComplete": true,
   "finish": {
-    "tick": 5,
+    "tick": 6,
     "hp": 99,
     "points": 2,
     "journal": "complete",
@@ -103,7 +103,7 @@
     "closed": true
   },
   "reload": {
-    "tick": 8,
+    "tick": 6,
     "hp": 99,
     "points": 2,
     "journal": "complete",

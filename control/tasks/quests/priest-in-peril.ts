@@ -70,7 +70,7 @@ export async function leaveMausoleum(ctx: QuestContext) {
     await loc(1755,3405,9907,() => player().worldZ < 6400,{stand:[3405,9906]});
 }
 
-export function drezelApproach(x: number, z: number) {
+export function drezelApproach(x: number, z: number): readonly [number, number] | undefined {
     if (x !== 3416) return undefined;
     // The bed starts at (3417,3491). Stay on Drezel’s side of the bars
     // and approach along the entry column unless he occupies the landing.
