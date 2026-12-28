@@ -5,7 +5,7 @@ export type Field = 'pressure' | 'under' | 'hug' | 'kite' | 'catch';
 
 // Decisions use Lite-visible graphics, inventory deltas and map landmarks.
 // undefined hands control back to the learned combat policy. null holds position.
-export function fieldController(mode: Field) {
+export function fieldController(initial: Field) {
     let thaw = 0,
         retry = 0,
         root = 0,
@@ -38,7 +38,7 @@ export function fieldController(mode: Field) {
             lastAir = air;
             return t < root;
         },
-        act(t: number, v: MobileView): MobileAction | undefined {
+        act(t: number, v: MobileView, mode = initial): MobileAction | undefined {
             if (mode === 'pressure') return;
             const item = (id: number) => v.pack!.find(it => it[1] === id);
             const enough = (id: number, n: number) => (item(id)?.[2] ?? 0) >= n;

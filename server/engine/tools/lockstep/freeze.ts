@@ -43,13 +43,13 @@ export function state(v: MobileView, deathmatch: boolean) {
     ];
 }
 
-export function freezeDecision(plan: Freeze, log?: FreezeLog) {
-    const queue = plan.queue && entangleQueue(plan.queue);
+export function freezeDecision(initial: Freeze, log?: FreezeLog) {
+    const queue = initial.queue && entangleQueue(initial.queue);
     let spent = false,
-        remaining = 'probe' in plan ? plan.probe.skip : 0;
+        remaining = 'probe' in initial ? initial.probe.skip : 0;
     let before = 0,
         pending = 0;
-    const choose = (tick: number, v: MobileView, retreat = 0, early = false): MobileAction | undefined => {
+    const choose = (tick: number, v: MobileView, retreat = 0, early = false, plan = initial): MobileAction | undefined => {
         const count = (id: number) => v.pack!.find(it => it[1] === id)?.[2] ?? 0;
         const eligible = () =>
             !v.armed && v.foe.hp !== null && v.foe.hp > 0 && v.foe.distance >= 1 && v.foe.distance <= 9 &&

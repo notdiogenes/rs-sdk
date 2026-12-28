@@ -1,3 +1,4 @@
+import { rushRead, type RushRead } from './rush-read.js';
 import { timing } from './timing.js';
 import { castPressure, readRival, type Hybrid } from './hybrid.js';
 import { offense, type Offense } from './style-offense.js';
@@ -33,6 +34,7 @@ type TickRow = [burst: number, eat: number, retreat: number, strength: number];
 export type Intervention = 'style' | 'eat' | 'protect' | 'freeze' | 'dagger';
 export type Tactic = Plan & {
     hybrid?: Hybrid;
+    rushRead?: RushRead;
     offense?: Offense;
     intercept?: InterceptPlan;
     interventions?: Intervention[];
@@ -103,6 +105,10 @@ export function hasLead(v: View) {
 export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: StepLog) {
     if (plan.hybrid && (plan.field || !plan.freeze || !plan.walkUnder || plan.offense !== 'feint' || !plan.network))
         throw Error('Hybrid requires a feint policy and one Tactical opening');
+    if (plan.rushRead && (!plan.tri || !plan.tickRows || plan.hybrid?.pressure !== 'guard' ||
+        !plan.freeze || 'probe' in plan.freeze || plan.freeze.deathmatch || plan.rushRead.freeze.deathmatch ||
+        plan.freeze.queue !== plan.rushRead.freeze.queue))
+        throw Error('Rush read requires compatible escape policies');
     if (plan.pursuit && (!plan.freeze || !plan.network)) throw Error('Pursuit requires freeze and Q policies');
     if (plan.freeze && plan.field) throw Error('Conflicting freeze policies');
     if (plan.tri && plan.tickRows)
@@ -122,7 +128,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.retreatOnBind,
             plan.offense,
             plan.confirmProtection,
-            plan.hybrid
+            plan.hybrid,
+            plan.rushRead && rushRead(plan.rushRead, step)
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -305,7 +312,8 @@ function tribrid(
     retreatOnBind = false,
     attackPlan?: Offense,
     confirmProtection = false,
-    hybrid?: Hybrid
+    hybrid?: Hybrid,
+    read?: ReturnType<typeof rushRead>
 ) {
     const attacks = attackPlan && offense(attackPlan);
     let previousProtection = -1, protectionAt = -2;
@@ -355,6 +363,8 @@ function tribrid(
             throw Error('Missing tribrid observation');
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
+        const rush = read?.(tick, v);
+        const pressure = rush ? 'rush' : hybrid?.pressure;
         const response = tempo?.observe(tick, v);
         const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v), tempo?.pressure(tick, v));
         const close = advance && advance(tick, v, !tactical);
@@ -405,7 +415,7 @@ function tribrid(
             hold = forecast ? tick + 2 : tick;
         }
         const foe = v.foe.weapon;
-        const guard = !tactical && hybrid?.pressure === 'guard' && v.foe.distance <= 1
+        const guard = !tactical && pressure === 'guard' && v.foe.distance <= 1
             && (foe === 4151 || foe === 811 || foe === 1231);
         const protect = response ?? (guard ? 14 :
             risk && use('protect') && risk.special >= 0.6
@@ -413,7 +423,7 @@ function tribrid(
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14)));
         // Rival stress test. Require the same recommendation on consecutive
         // visible frames before replacing an existing protection prayer.
-        const confirmed = !confirmProtection || !v.active.some(p => p >= 12 && p <= 14)
+        const confirmed = !!rush || !confirmProtection || !v.active.some(p => p >= 12 && p <= 14)
             || (previousProtection === protect && protectionAt === tick - 1);
         previousProtection = protect;
         protectionAt = tick;
@@ -423,7 +433,7 @@ function tribrid(
             resume = true;
             return { pray: protect };
         }
-        const action = !tactical && footwork ? footwork.act(tick, v) : movement?.act(tick, v);
+        const action = !tactical && footwork ? footwork.act(tick, v) : movement?.act(tick, v, rush ? 'catch' : undefined);
         if (action !== undefined) {
             style = -1;
             resume = true;
@@ -440,7 +450,7 @@ function tribrid(
         const stop =
             tactical || waiting || chasing
                 ? undefined
-                : interrupt?.(tick, v, use('freeze') ? risk?.retreat : undefined, approach === 'bind');
+                : interrupt?.(tick, v, use('freeze') ? risk?.retreat : undefined, approach === 'bind', rush);
         if (stop !== undefined) {
             early?.finish();
             style = -1;
@@ -450,7 +460,7 @@ function tribrid(
         }
         if (!tactical && attacks && !waiting) {
             const pick = attacks.act(tick, v, chasing || !!close ||
-                (hybrid?.pressure === 'rush' && v.foe.distance <= 3));
+                (pressure === 'rush' && v.foe.distance <= 3));
             if (pick !== undefined) {
                 style = -1;
                 resume = true;

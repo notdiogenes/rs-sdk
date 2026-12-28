@@ -2,7 +2,7 @@
 
 **Keep Frontier as the general fighter. Save Rush with learned Entangle as a specialist against Red Open.** The [permanent training pool](league_pool.py) now includes Red in escape. The [selected response](blue-response-model.json) retained Frontier at both escape depths, so the primary score against Red was unchanged by construction. The separately frozen Rush option earned 31 additional wins against Red but lost 26 wins and 17 survivals against the five earlier releases. No Fleet release changed.
 
-[Full results](response-eval-results.json) · [Previous Red study](RED-OPEN.md) · [Selection rule](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8158469128)
+[Follow-up on switching from visible behavior](RUSH-GATE.md) · [Full results](response-eval-results.json) · [Previous Red study](RED-OPEN.md) · [Selection rule](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8158469128)
 
 ## Escape against Red Open
 

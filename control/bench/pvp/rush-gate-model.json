@@ -1,0 +1,245 @@
+{
+  "safety": 50,
+  "openingSha256": "a1128443474a818ea0faa523c28aef0b57c8172e0284f10b678a649e84010f54",
+  "validationSha256": "8d0f656720288ccb84fd7e0f8169f8e81e5f5ec36a6c2da6308d280a711cf7c9",
+  "rules": {
+    "escape/1": {
+      "covered": 80,
+      "tick": 5,
+      "prefixes": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0,
+          3,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          3,
+          0,
+          0,
+          2,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          3,
+          0,
+          0,
+          3,
+          0,
+          3,
+          0,
+          0
+        ]
+      ],
+      "choice": "late",
+      "validation": {
+        "frontier": {
+          "red": {
+            "starts": 48,
+            "wins": 2,
+            "survived": 45,
+            "score5": 190,
+            "switches": 0
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 58,
+            "survived": 288,
+            "score5": 1442,
+            "switches": 0
+          },
+          "changed": 0
+        },
+        "early": {
+          "red": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 45,
+            "score5": 185,
+            "switches": 48
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 58,
+            "survived": 288,
+            "score5": 1442,
+            "switches": 0
+          },
+          "changed": 0
+        },
+        "late": {
+          "red": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 47,
+            "score5": 193,
+            "switches": 48
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 58,
+            "survived": 288,
+            "score5": 1442,
+            "switches": 0
+          },
+          "changed": 0
+        }
+      }
+    },
+    "escape/30": {
+      "covered": 80,
+      "tick": 3,
+      "prefixes": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "choice": "early",
+      "validation": {
+        "frontier": {
+          "red": {
+            "starts": 48,
+            "wins": 6,
+            "survived": 37,
+            "score5": 178,
+            "switches": 0
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 95,
+            "survived": 279,
+            "score5": 1591,
+            "switches": 0
+          },
+          "changed": 0
+        },
+        "early": {
+          "red": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 42,
+            "score5": 208,
+            "switches": 48
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 95,
+            "survived": 279,
+            "score5": 1591,
+            "switches": 0
+          },
+          "changed": 0
+        },
+        "late": {
+          "red": {
+            "starts": 48,
+            "wins": 3,
+            "survived": 31,
+            "score5": 139,
+            "switches": 48
+          },
+          "panel": {
+            "starts": 288,
+            "wins": 95,
+            "survived": 279,
+            "score5": 1591,
+            "switches": 0
+          },
+          "changed": 0
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { rushRead } from '../tools/lockstep/rush-read.js';
 import { timing } from '../tools/lockstep/timing.js';
 import { castPressure, readRival } from '../tools/lockstep/hybrid.js';
 import { offense } from '../tools/lockstep/style-offense.js';
@@ -1116,4 +1117,38 @@ test('Frontier confirms a manual caster from two visible casts and keeps pressin
     expect(watch.observe(7, whip)).toBe(12);
     expect(watch.observe(13, whip)).toBeUndefined();
     expect(route(13, whip, false, watch.pressure(13, whip))).toBe(true);
+});
+
+test('Rush waits for the entire visible prefix, and commits once per duel', () => {
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const plan = { tick: 1, delay: 2, prefixes: [[3, 0, 1, 0, 0, 2, 0, 1, 0, 0]], freeze };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    const v = probeView(4151);
+    const near = { ...v, foe: { ...v.foe, distance: 2 } };
+    expect(read(0, v)).toBeUndefined();
+    expect(read(1, near)).toBeUndefined();
+    expect(read(2, v)).toBeUndefined();
+    expect(read(3, v)).toBe(freeze);
+    expect(read(4, probeView(811))).toBe(freeze);
+    expect(log.rushTick).toBe(3);
+    const other = rushRead(plan);
+    other(0, probeView(2417));
+    other(1, near);
+    expect(other(3, v)).toBeUndefined();
+    expect(rushRead(plan)(1, near)).toBeUndefined();
+    expect(() => rushRead({ ...plan, prefixes: [[1]] })).toThrow();
+});
+
+test('a Rush switch changes Entangle eligibility without replenishing the cast', () => {
+    const weights = Array(25).fill(0);
+    const hold = { deathmatch: false, weights, margin: 1 };
+    const rush = { ...hold, margin: -1 };
+    const choose = freezeDecision(hold);
+    expect(choose(0, castView)).toBeUndefined();
+    expect(choose(1, castView, 0, false, rush)).toEqual(entangle);
+    expect(choose(10, castView, 0, false, rush)).toBeUndefined();
+    const spent = freezeDecision(rush);
+    expect(spent(0, castView)).toEqual(entangle);
+    expect(spent(10, castView, 0, false, { ...rush })).toBeUndefined();
 });
