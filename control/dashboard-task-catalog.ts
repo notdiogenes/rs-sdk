@@ -242,6 +242,10 @@ export const activityCatalog = {
     },
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
+    'yanille-lockpicks': {
+        label: 'Yanille lockpicks — bank backpack and collect 4 loads', category: 'Setup',
+        usage: 'once', script: 'yanille-lockpicks.ts', verification: 'unverified',
+    },
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',
     },
