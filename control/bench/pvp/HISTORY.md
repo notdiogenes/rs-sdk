@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 23 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 24 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -33,7 +33,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 19:12 | [Train level 30 walk-under timing and benchmark return-click delays](https://github.com/notdiogenes/rs-sdk/commit/d99b4239ed963ae6d04720f67622716b41ee23be) |
 | 19:23 | [Train adaptive walking under and independently evaluate fixed late step-outs](https://github.com/notdiogenes/rs-sdk/commit/8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27) |
 | 19:36 | [Train five opponent forecasts, test combat decisions and chart PvP milestones](https://github.com/notdiogenes/rs-sdk/commit/fd10fce385068836f6ab1a019f8d606351155f3f) |
-| Latest | [Isolated forecast interventions](ISOLATION.md) |
+| 19:48 | [Isolate five forecast decisions and reproduce the safety 50 escape regression](https://github.com/notdiogenes/rs-sdk/commit/2eafddeaa9ec30b087f63bebe3f43ced3cb197d8) |
+| Latest | [Independent safety 50 escape retest](CONFIRMATION.md) |
 
 ## Source counts
 
@@ -104,6 +105,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Dagger timing](isolation.json) | 768 | 159 | 679 | Adaptive | 159 | 679 |
 | [All five](isolation.json) | 768 | 137 | 670 | Adaptive | 159 | 679 |
 | [Style + protect off](isolation.json) | 768 | 157 | 672 | All five | 137 | 670 |
+| [Adaptive walking](escape-confirmation.json) | 3,072 | 597 | 2,658 | All five | 563 | 2623 |
+| [Style + protect off](escape-confirmation.json) | 3,072 | 598 | 2,657 | All five | 563 | 2623 |
 
 ## Reading the comparisons
 
@@ -116,6 +119,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.
 - [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.
 - [Isolated interventions](ISOLATION.md) use a common 120-seed panel plus expanded safety 50 escape coverage. The final follow-up uses the combined policy as its reference and was chosen after inspecting individual results.
+- [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.
 
 ## Reproduce
 

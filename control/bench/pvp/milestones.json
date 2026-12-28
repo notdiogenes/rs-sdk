@@ -113,5 +113,10 @@
     "sha": "fd10fce385068836f6ab1a019f8d606351155f3f",
     "when": "2026-12-27T19:36:35-05:00",
     "title": "Train five opponent forecasts, test combat decisions and chart PvP milestones"
+  },
+  {
+    "sha": "2eafddeaa9ec30b087f63bebe3f43ced3cb197d8",
+    "when": "2026-12-27T19:48:05-05:00",
+    "title": "Isolate five forecast decisions and reproduce the safety 50 escape regression"
   }
 ]

@@ -138,6 +138,10 @@ def history():
             paired(title, label, 'isolation', [cell['scores']], arm, 'adaptive', 'Adaptive')
     paired('Safety 50 escape  /  exploratory follow-up', 'Style + protect off', 'isolation',
            [isolated['panels']['50/1/0']['scores']], 'neither', 'full', 'All five')
+    confirm = load('escape-confirmation')['scores']
+    title = 'Safety 50 escape  /  independent confirmation on 1,536 new seeds'
+    for arm, label in [('adaptive', 'Adaptive walking'), ('neither', 'Style + protect off')]:
+        paired(title, label, 'escape-confirmation', [confirm], arm, 'full', 'All five')
     return data
 
 
@@ -167,17 +171,17 @@ def plot(data):
     text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
     events = load('milestones')
     timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
-                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
+                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'), (12, 'Arena trim'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (None, 'Isolation')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (None, 'Retest')]
     box(0,104,1320,279,'#eef5f8')
     text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
     for j, (idx, label) in enumerate(timeline):
-        row, col = divmod(j,8)
-        x, y = 107 + col*158, 196 + row*106
-        if col < 7:
-            box(x, y-1, 158, 2, '#96b7c6')
+        row, col = divmod(j,9)
+        x, y = 88 + col*143, 196 + row*106
+        if col < 8:
+            box(x, y-1, 143, 2, '#96b7c6')
         color = live if row else win
         ax.scatter([x],[y],s=81,color=color,zorder=4)
         text(x,y-21,events[idx]['when'][11:16] if idx is not None else 'Latest',11,color,'bold','center')
@@ -231,12 +235,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 23 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 24 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [Isolated forecast interventions](ISOLATION.md) |', '']
+    timeline += ['| Latest | [Independent safety 50 escape retest](CONFIRMATION.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -252,6 +256,7 @@ def notes(data):
               '- [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.',
               '- [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.',
               '- [Isolated interventions](ISOLATION.md) use a common 120-seed panel plus expanded safety 50 escape coverage. The final follow-up uses the combined policy as its reference and was chosen after inspecting individual results.',
+              '- [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

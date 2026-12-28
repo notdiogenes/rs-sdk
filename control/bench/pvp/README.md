@@ -2,7 +2,7 @@
 
 **[Play a private browser match against the frozen bot](ARENA.md)** · [Current arena selections](ARENA.md#promoted-policies) · [Training and safety results](LOADOUTS.md) · [Offline tick league and dagger timing](TICK.md)
 
-[Training history](HISTORY.md) · [Isolated forecast tests](ISOLATION.md) · [Opponent forecasts](OPPONENT.md) · [Adaptive walking and fixed timing](ADAPTIVE.md) · [Walking under and opponent reactions](WALK.md) · [Specialist under normal rules](RUNNER-NORMAL.md) · [Level 30 pursuit](PURSUIT.md) · [Safety 50 at levels 1 and 30](SAFETY50.md) · [Learning when to freeze](FREEZE.md) · [Entangle, cover and deathmatch trials](FIELD.md) · [Learned tribrid challenger](TRI-RL.md) · [Current tribrid release](TRIBRID.md)
+[Training history](HISTORY.md) · [Safety 50 escape retest](CONFIRMATION.md) · [Isolated forecast tests](ISOLATION.md) · [Opponent forecasts](OPPONENT.md) · [Adaptive walking and fixed timing](ADAPTIVE.md) · [Walking under and opponent reactions](WALK.md) · [Specialist under normal rules](RUNNER-NORMAL.md) · [Level 30 pursuit](PURSUIT.md) · [Safety 50 at levels 1 and 30](SAFETY50.md) · [Learning when to freeze](FREEZE.md) · [Entangle, cover and deathmatch trials](FIELD.md) · [Learned tribrid challenger](TRI-RL.md) · [Current tribrid release](TRIBRID.md)
 
 See [Mobile Wilderness melee](MOBILE.md) for movement, disengagement, weapon switches, prayers and self-play. The sections below cover the stationary fixture.
 
