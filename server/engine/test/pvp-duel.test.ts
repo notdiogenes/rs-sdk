@@ -1,3 +1,4 @@
+import { profile, probabilities, opponentForecast } from '../tools/lockstep/opponent.js';
 import { response } from '../tools/lockstep/adaptive.js';
 import { reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
 import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
@@ -471,4 +472,40 @@ test('returning to pressure is conditional on an observed separation', () => {
     const bad = response({ weights: [] }, 50);
     bad(0, near, true, 10);
     expect(() => bad(3, near, false, 7)).toThrow();
+});
+
+test('opponent profile tracks only prior observations and resets between fights', () => {
+    const read = profile();
+    const x = read(0, near);
+    expect(x).toHaveLength(33);
+    const hit = { ...near, hits: [{ type: 'damage_taken' as const, damage: 4 }] };
+    expect(read(1, hit)[10]).toBe(0);
+    expect(read(2, near)[10]).toBe(1);
+    expect(read(3, hit)[11]).toBe(2);
+    expect(profile()(0, near)).toEqual(x);
+    const split = [
+        [0, 10, 1, 2],
+        [-1, 0.1, 0.9],
+        [-1, 0.8, 0.2]
+    ];
+    expect(probabilities(split, [10])).toEqual([0.1, 0.9]);
+    expect(probabilities(split, [11])).toEqual([0.8, 0.2]);
+    expect(() => probabilities(split, [])).toThrow();
+});
+
+test('deathmatches disable early retreats even at high forecast risk', () => {
+    const yes = [[-1, 0, 1]];
+    const forecaster = opponentForecast({
+        meal: yes,
+        hit: yes,
+        special: yes,
+        prayer: [[-1, 0, 1, 0, 0]],
+        retreat: yes
+    });
+    expect(forecaster(0, { ...near, breakContact: false }).retreat).toBe(0);
+    expect(forecaster(1, { ...near, breakContact: true }).retreat).toBe(1);
+    const v = { ...near, foe: { ...near.foe, hp: 40 } };
+    const policy = { weights: Array(state(v, false).length).fill(0), margin: 1 };
+    expect(freezeDecision({ ...policy, deathmatch: true })(0, v, 0.2)).toBeUndefined();
+    expect(freezeDecision({ ...policy, deathmatch: false })(0, v, 0.2)).toEqual({ cast: 2, component: 1592 });
 });

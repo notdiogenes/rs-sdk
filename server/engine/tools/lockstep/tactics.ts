@@ -1,3 +1,4 @@
+import { opponentForecast } from './opponent.js';
 import { reaction, walkUnder, type StepLog, type WalkPlan } from './walk-under.js';
 import { EDGE_Z, southStep } from './arena-map.js';
 import { pursuitController, type Pursuit } from './pursuit.js';
@@ -97,7 +98,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.freeze && freezeDecision(plan.freeze, log),
             plan.pursuit && pursuitController(plan.pursuit, log),
             plan.walkUnder && walkUnder(plan.walkUnder, step),
-            plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step)
+            plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step),
+            step
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -273,10 +275,12 @@ function tribrid(
     interrupt?: ReturnType<typeof freezeDecision>,
     pursuit?: ReturnType<typeof pursuitController>,
     footwork?: ReturnType<typeof walkUnder>,
-    delayed?: ReturnType<typeof reaction>
+    delayed?: ReturnType<typeof reaction>,
+    step?: StepLog
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
+    const profile = network?.opponent && opponentForecast(network.opponent);
     let option = -1;
     tickController(rows); // validate the inherited food, burst and escape policy
     if (
@@ -314,7 +318,8 @@ function tribrid(
         footwork?.observe(tick, v);
         const waiting = delayed?.(tick, v);
         const rooted = movement?.observe(tick, v);
-        const forecast = predict?.(tick, v);
+        const risk = profile?.(tick, v);
+        const forecast = predict?.(tick, v, risk?.prayer);
         if (pursuit?.observe(tick, v)) {
             style = -1;
             resume = true;
@@ -334,11 +339,16 @@ function tribrid(
         if (busy) return null;
         if (!v.food.length && v.hp <= retreat) escape = true;
         if (escape && !rooted) {
+            if (step) step.retreatTick ??= tick;
             if (tick < retry) return null;
             retry = tick + 5;
             return exitStep(v);
         }
-        if (v.hp <= meal && v.food.length && tick >= eat) {
+        // The experimental forecast network is opt-in. Keep the normal
+        // action order and only advance an existing meal under burst risk.
+        const extra = risk && risk.special >= 0.4 && risk.hit >= 0.3 ? 8 : 0;
+        if (v.hp <= meal + extra && v.food.length && tick >= eat) {
+            if (step && v.hp > meal) step.earlyMeals = (step.earlyMeals ?? 0) + 1;
             eat = tick + EAT_INTERVAL;
             resume = true;
             return { eat: v.food[0] };
@@ -349,8 +359,12 @@ function tribrid(
             hold = forecast ? tick + 2 : tick;
         }
         const foe = v.foe.weapon;
-        const protect = forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14);
+        const protect =
+            risk && risk.special >= 0.6
+                ? 14
+                : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14));
         if (v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
+            if (step && risk && protect !== forecast?.protect) step.specialPrayers = (step.specialPrayers ?? 0) + 1;
             lastPrayer = tick;
             resume = true;
             return { pray: protect };
@@ -367,7 +381,7 @@ function tribrid(
             charged = true;
             return { charge: true };
         }
-        const stop = waiting ? undefined : interrupt?.(tick, v);
+        const stop = waiting ? undefined : interrupt?.(tick, v, risk?.retreat);
         if (stop !== undefined) {
             style = -1;
             resume = true;
@@ -380,6 +394,10 @@ function tribrid(
         if (forecast) {
             if (style < 0 || !usable[style] || (until >= 0 && tick >= hold)) {
                 option = pursuit?.choose(tick, v, usable) ?? forecast.choose(usable);
+                if (risk && risk.meal >= 0.45 && closing && risk.prayer[1] < 0.3 && option !== 3) {
+                    if (step) step.mealBursts = (step.mealBursts ?? 0) + 1;
+                    option = 3;
+                }
                 style = option === 3 ? 0 : option;
                 pendingAir = 0;
                 until = -1;

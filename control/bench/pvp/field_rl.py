@@ -47,19 +47,21 @@ def schedule(start, count, learned=None, test=False):
                                gear=[kit, kit], mobile=[round_policy(p, dm) for p in (plan, rival)][order])
 
 
-def episodes(root, matches, jobs, size=480):
+def episodes(root, matches, jobs, size=480, networks=None):
+    if networks is None:
+        networks = NETS
     for chunk in range(0, len(matches), size):
         group = matches[chunk:chunk+size]
         # Concurrent Bun startup can race recovery of the engine's shared WAL.
         # Retry the same seeds once, only for this startup error.
         before = set(root.glob('failed-*'))
         try:
-            rows = batch(root, group, NETS, jobs)
+            rows = batch(root, group, networks, jobs)
         except RuntimeError:
             logs = [f for folder in set(root.glob('failed-*')) - before for f in folder.glob('*/engine.log')]
             if not any('SQLITE_BUSY_RECOVERY' in f.read_text() for f in logs):
                 raise
-            rows = batch(root, group, NETS, 1)
+            rows = batch(root, group, networks, 1)
         yield from zip(group, rows, strict=True)
 
 

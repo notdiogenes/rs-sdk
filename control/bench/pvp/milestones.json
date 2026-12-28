@@ -1,0 +1,112 @@
+[
+  {
+    "sha": "4f2878610e515607fed7adac961557d5f8ca5a00",
+    "when": "2026-12-27T13:04:04-05:00",
+    "title": "Add local lockstep PvP arena, melee replays and in-process throughput benchmark"
+  },
+  {
+    "sha": "f30233a174d7420d6c4819544668dd9f215f43c3",
+    "when": "2026-12-27T13:21:20-05:00",
+    "title": "Verify PvP eating decisions against Lite and speed up stationary rollouts"
+  },
+  {
+    "sha": "f7b8c40eafef026c58d8bcff80a52063de401f7b",
+    "when": "2026-12-27T13:44:12-05:00",
+    "title": "Train and evaluate local PvP eating policies with paired rollouts"
+  },
+  {
+    "sha": "11840ac8aa357fd9a6e9a89f9f8408c0927e835d",
+    "when": "2026-12-27T14:03:38-05:00",
+    "title": "Train mobile PvP tactics with Lite-verified escapes, weapon swaps, prayers and frozen self-play"
+  },
+  {
+    "sha": "0dbd3ea83f7ce9619e104395761f6d146cf2a40d",
+    "when": "2026-12-27T14:25:34-05:00",
+    "title": "Constrain maximum safety and train local PvP loadout policies"
+  },
+  {
+    "sha": "0eaa889d7210ff745a7f22c43f8cc0f8b879078b",
+    "when": "2026-12-27T14:53:44-05:00",
+    "title": "Run private real-time melee rounds against a frozen Lite bot"
+  },
+  {
+    "sha": "ddd17cdef97c516d1e40225a1249529e41f22e7d",
+    "when": "2026-12-27T15:22:25-05:00",
+    "title": "Stream prebuilt PvP data over SSH and scope arena Lite maps"
+  },
+  {
+    "sha": "3ecefc2567441fa86c8a97008c18c3799fe15400",
+    "when": "2026-12-27T15:37:36-05:00",
+    "title": "Train and verify offline safety-100 PvP policies with a visible whip response"
+  },
+  {
+    "sha": "1bf19bc69a0821064b1a0a9520815208ce734e3d",
+    "when": "2026-12-27T15:51:20-05:00",
+    "title": "Train safety 0 and 50 melee challengers and verify BIS gains in paired PvP simulations"
+  },
+  {
+    "sha": "fbc38ee2ea5b0e146c2d3df4bada7a479b7218b7",
+    "when": "2026-12-27T16:00:32-05:00",
+    "title": "Promote trained melee policies for all arena loadouts and verify Lite replays"
+  },
+  {
+    "sha": "6a948675affb6313039a29f03c809fdebffb97a5",
+    "when": "2026-12-27T16:18:10-05:00",
+    "title": "Train resumable tick-level melee league and measure pre-exit dagger KOs"
+  },
+  {
+    "sha": "7521cd3406489a35736f2ac3f82e0741f92e2721",
+    "when": "2026-12-27T16:34:37-05:00",
+    "title": "Host the private tick PvP arena from Fleet Desk with a fresh BIS guest"
+  },
+  {
+    "sha": "3ff9c1ecce638376c5c53a4eaa36fa6cad1380a1",
+    "when": "2026-12-27T16:41:37-05:00",
+    "title": "Trim the Fleet arena using Castle Wars engine optimizations"
+  },
+  {
+    "sha": "60d5bf777cfba7fb1ceaf556a1f6a6d9e92ed836",
+    "when": "2026-12-27T16:58:00-05:00",
+    "title": "Add tribrid combat, paired style evaluation and playable BIS gear to Fleet Desk"
+  },
+  {
+    "sha": "8e041f07a3695e8633d55a438fa78fc39b4d8f9d",
+    "when": "2026-12-27T17:13:23-05:00",
+    "title": "Train local tribrid action values and prayer forecasts with self-play"
+  },
+  {
+    "sha": "9f58d9db02a5a861e48da21c21402c7e331dd4c1",
+    "when": "2026-12-27T17:42:48-05:00",
+    "title": "Add level 7 and KO-only rounds, train and replay Entangle tactics"
+  },
+  {
+    "sha": "0f5bf71d8812a7775aae4b355a2d7fef6e3467bb",
+    "when": "2026-12-27T17:55:54-05:00",
+    "title": "Learn Entangle timing from paired pressure rollouts and align first-login poison timers"
+  },
+  {
+    "sha": "01a60b8a54b90fade455f96691b4d888c318aaaf",
+    "when": "2026-12-27T18:10:42-05:00",
+    "title": "Move deep arena to level 30 and replicate safety 50 comparisons by rule set"
+  },
+  {
+    "sha": "37cdee922d10fd7c315050926b8fb19fbca0f2c1",
+    "when": "2026-12-27T18:28:16-05:00",
+    "title": "Train level 30 post-Entangle pursuit and compare early-retreat and standard fights"
+  },
+  {
+    "sha": "aa8681e0a0ecddf9cb7d3164b9cdccaac44c093a",
+    "when": "2026-12-27T18:42:30-05:00",
+    "title": "Evaluate normal level 30 pursuit and chart PvP training history"
+  },
+  {
+    "sha": "d99b4239ed963ae6d04720f67622716b41ee23be",
+    "when": "2026-12-27T19:12:43-05:00",
+    "title": "Train level 30 walk-under timing and benchmark return-click delays"
+  },
+  {
+    "sha": "8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27",
+    "when": "2026-12-27T19:23:16-05:00",
+    "title": "Train adaptive walking under and independently evaluate fixed late step-outs"
+  }
+]

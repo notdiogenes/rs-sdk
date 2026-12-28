@@ -10,6 +10,7 @@ export type Match = {
     opponent: number;
     agents?: [string | null, string | null];
     epsilon?: number;
+    recordOpponent?: boolean;
     mobile?: Mobile;
     gear?: Pair;
     model?: MealPolicy;

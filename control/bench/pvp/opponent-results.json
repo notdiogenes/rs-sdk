@@ -1,0 +1,1431 @@
+{
+  "panels": {
+    "train": {
+      "firstSeed": 83100000,
+      "seeds": 240,
+      "fights": 2880,
+      "ticks": 484139
+    },
+    "test": {
+      "firstSeed": 83200000,
+      "seeds": 192,
+      "fights": 2304,
+      "ticks": 395068
+    }
+  },
+  "forecasts": {
+    "retreat": {
+      "horizon": 6,
+      "pooled": {
+        "frames": 173046,
+        "classes": [
+          170146,
+          2900
+        ],
+        "snapshot": {
+          "brier": 0.0160195,
+          "averagePrecision": 0.076555
+        },
+        "history": {
+          "brier": 0.0161297,
+          "averagePrecision": 0.093332
+        },
+        "snapshotMinusHistory95": [
+          -0.0003531,
+          0.0001521
+        ]
+      },
+      "panels": {
+        "0/1/0": {
+          "frames": 58134,
+          "classes": [
+            56977,
+            1157
+          ],
+          "snapshot": {
+            "brier": 0.0187993,
+            "averagePrecision": 0.087085
+          },
+          "history": {
+            "brier": 0.0186491,
+            "averagePrecision": 0.110553
+          },
+          "snapshotMinusHistory95": [
+            -0.000263,
+            0.0005988
+          ]
+        },
+        "50/1/0": {
+          "frames": 59705,
+          "classes": [
+            58718,
+            987
+          ],
+          "snapshot": {
+            "brier": 0.0159307,
+            "averagePrecision": 0.070782
+          },
+          "history": {
+            "brier": 0.0161965,
+            "averagePrecision": 0.087605
+          },
+          "snapshotMinusHistory95": [
+            -0.0006561,
+            0.0001415
+          ]
+        },
+        "100/1/0": {
+          "frames": 55207,
+          "classes": [
+            54451,
+            756
+          ],
+          "snapshot": {
+            "brier": 0.0131883,
+            "averagePrecision": 0.073299
+          },
+          "history": {
+            "brier": 0.0134044,
+            "averagePrecision": 0.083623
+          },
+          "snapshotMinusHistory95": [
+            -0.0005527,
+            0.0001352
+          ]
+        }
+      }
+    },
+    "meal": {
+      "horizon": 4,
+      "pooled": {
+        "frames": 388156,
+        "classes": [
+          371242,
+          16914
+        ],
+        "snapshot": {
+          "brier": 0.0384616,
+          "averagePrecision": 0.156747
+        },
+        "history": {
+          "brier": 0.0320392,
+          "averagePrecision": 0.386631
+        },
+        "snapshotMinusHistory95": [
+          0.0060462,
+          0.0067712
+        ]
+      },
+      "panels": {
+        "0/1/0": {
+          "frames": 63554,
+          "classes": [
+            60663,
+            2891
+          ],
+          "snapshot": {
+            "brier": 0.0399592,
+            "averagePrecision": 0.161011
+          },
+          "history": {
+            "brier": 0.0333205,
+            "averagePrecision": 0.392322
+          },
+          "snapshotMinusHistory95": [
+            0.006005,
+            0.0072526
+          ]
+        },
+        "50/1/0": {
+          "frames": 67046,
+          "classes": [
+            64267,
+            2779
+          ],
+          "snapshot": {
+            "brier": 0.0363728,
+            "averagePrecision": 0.165993
+          },
+          "history": {
+            "brier": 0.0306895,
+            "averagePrecision": 0.380418
+          },
+          "snapshotMinusHistory95": [
+            0.005095,
+            0.0062685
+          ]
+        },
+        "100/1/0": {
+          "frames": 60469,
+          "classes": [
+            57943,
+            2526
+          ],
+          "snapshot": {
+            "brier": 0.0366043,
+            "averagePrecision": 0.163696
+          },
+          "history": {
+            "brier": 0.0309285,
+            "averagePrecision": 0.377007
+          },
+          "snapshotMinusHistory95": [
+            0.0050272,
+            0.0063406
+          ]
+        },
+        "0/1/1": {
+          "frames": 64916,
+          "classes": [
+            62012,
+            2904
+          ],
+          "snapshot": {
+            "brier": 0.039776,
+            "averagePrecision": 0.148525
+          },
+          "history": {
+            "brier": 0.0331839,
+            "averagePrecision": 0.381207
+          },
+          "snapshotMinusHistory95": [
+            0.0059565,
+            0.007218
+          ]
+        },
+        "50/1/1": {
+          "frames": 66677,
+          "classes": [
+            63779,
+            2898
+          ],
+          "snapshot": {
+            "brier": 0.0385292,
+            "averagePrecision": 0.152611
+          },
+          "history": {
+            "brier": 0.0317109,
+            "averagePrecision": 0.395205
+          },
+          "snapshotMinusHistory95": [
+            0.0062808,
+            0.0073273
+          ]
+        },
+        "100/1/1": {
+          "frames": 65494,
+          "classes": [
+            62578,
+            2916
+          ],
+          "snapshot": {
+            "brier": 0.0394897,
+            "averagePrecision": 0.151621
+          },
+          "history": {
+            "brier": 0.0324024,
+            "averagePrecision": 0.394346
+          },
+          "snapshotMinusHistory95": [
+            0.0064597,
+            0.007731
+          ]
+        }
+      }
+    },
+    "prayer": {
+      "horizon": 2,
+      "pooled": {
+        "frames": 392764,
+        "classes": [
+          3877,
+          259176,
+          31684,
+          98027
+        ],
+        "snapshot": {
+          "brier": 0.2043417,
+          "accuracy": 0.871999
+        },
+        "history": {
+          "brier": 0.1180046,
+          "accuracy": 0.921291
+        },
+        "legacy": {
+          "brier": 0.2597879,
+          "accuracy": 0.852675
+        },
+        "snapshotMinusHistory95": [
+          0.0785465,
+          0.094231
+        ],
+        "legacyMinusHistory95": [
+          0.1253772,
+          0.1582093
+        ]
+      },
+      "panels": {
+        "0/1/0": {
+          "frames": 64322,
+          "classes": [
+            195,
+            43525,
+            4841,
+            15761
+          ],
+          "snapshot": {
+            "brier": 0.1931552,
+            "accuracy": 0.877398
+          },
+          "history": {
+            "brier": 0.1138281,
+            "accuracy": 0.923821
+          },
+          "legacy": {
+            "brier": 0.2544726,
+            "accuracy": 0.854311
+          },
+          "snapshotMinusHistory95": [
+            0.071568,
+            0.0873562
+          ],
+          "legacyMinusHistory95": [
+            0.1229478,
+            0.1584999
+          ]
+        },
+        "50/1/0": {
+          "frames": 67814,
+          "classes": [
+            1763,
+            40900,
+            7386,
+            17765
+          ],
+          "snapshot": {
+            "brier": 0.2356507,
+            "accuracy": 0.852361
+          },
+          "history": {
+            "brier": 0.1375163,
+            "accuracy": 0.907512
+          },
+          "legacy": {
+            "brier": 0.2976073,
+            "accuracy": 0.825154
+          },
+          "snapshotMinusHistory95": [
+            0.088297,
+            0.1085919
+          ],
+          "legacyMinusHistory95": [
+            0.1399021,
+            0.1805308
+          ]
+        },
+        "100/1/0": {
+          "frames": 61237,
+          "classes": [
+            745,
+            42385,
+            3444,
+            14663
+          ],
+          "snapshot": {
+            "brier": 0.1577557,
+            "accuracy": 0.901922
+          },
+          "history": {
+            "brier": 0.0928671,
+            "accuracy": 0.939367
+          },
+          "legacy": {
+            "brier": 0.212642,
+            "accuracy": 0.881265
+          },
+          "snapshotMinusHistory95": [
+            0.0594769,
+            0.0702946
+          ],
+          "legacyMinusHistory95": [
+            0.1055623,
+            0.13442
+          ]
+        },
+        "0/1/1": {
+          "frames": 65684,
+          "classes": [
+            383,
+            45154,
+            4534,
+            15613
+          ],
+          "snapshot": {
+            "brier": 0.1942381,
+            "accuracy": 0.878235
+          },
+          "history": {
+            "brier": 0.1123296,
+            "accuracy": 0.925659
+          },
+          "legacy": {
+            "brier": 0.2473161,
+            "accuracy": 0.863163
+          },
+          "snapshotMinusHistory95": [
+            0.0740486,
+            0.0900398
+          ],
+          "legacyMinusHistory95": [
+            0.1187429,
+            0.1516872
+          ]
+        },
+        "50/1/1": {
+          "frames": 67445,
+          "classes": [
+            307,
+            40883,
+            7618,
+            18637
+          ],
+          "snapshot": {
+            "brier": 0.2614176,
+            "accuracy": 0.835985
+          },
+          "history": {
+            "brier": 0.1469047,
+            "accuracy": 0.900586
+          },
+          "legacy": {
+            "brier": 0.3147288,
+            "accuracy": 0.81929
+          },
+          "snapshotMinusHistory95": [
+            0.1023253,
+            0.1269674
+          ],
+          "legacyMinusHistory95": [
+            0.146553,
+            0.189771
+          ]
+        },
+        "100/1/1": {
+          "frames": 66262,
+          "classes": [
+            484,
+            46329,
+            3861,
+            15588
+          ],
+          "snapshot": {
+            "brier": 0.178132,
+            "accuracy": 0.88968
+          },
+          "history": {
+            "brier": 0.1015309,
+            "accuracy": 0.932978
+          },
+          "legacy": {
+            "brier": 0.2262544,
+            "accuracy": 0.876415
+          },
+          "snapshotMinusHistory95": [
+            0.0696363,
+            0.0839948
+          ],
+          "legacyMinusHistory95": [
+            0.1097687,
+            0.1397639
+          ]
+        }
+      }
+    },
+    "hit": {
+      "horizon": 1,
+      "pooled": {
+        "frames": 395068,
+        "classes": [
+          325311,
+          69757
+        ],
+        "snapshot": {
+          "brier": 0.1303567,
+          "averagePrecision": 0.336684
+        },
+        "history": {
+          "brier": 0.0756525,
+          "averagePrecision": 0.760463
+        },
+        "snapshotMinusHistory95": [
+          0.0535383,
+          0.0558998
+        ]
+      },
+      "panels": {
+        "0/1/0": {
+          "frames": 64706,
+          "classes": [
+            53501,
+            11205
+          ],
+          "snapshot": {
+            "brier": 0.1277941,
+            "averagePrecision": 0.335745
+          },
+          "history": {
+            "brier": 0.0747013,
+            "averagePrecision": 0.756381
+          },
+          "snapshotMinusHistory95": [
+            0.0513487,
+            0.054852
+          ]
+        },
+        "50/1/0": {
+          "frames": 68198,
+          "classes": [
+            57286,
+            10912
+          ],
+          "snapshot": {
+            "brier": 0.1189074,
+            "averagePrecision": 0.33561
+          },
+          "history": {
+            "brier": 0.0739974,
+            "averagePrecision": 0.730093
+          },
+          "snapshotMinusHistory95": [
+            0.0427794,
+            0.0470492
+          ]
+        },
+        "100/1/0": {
+          "frames": 61621,
+          "classes": [
+            51503,
+            10118
+          ],
+          "snapshot": {
+            "brier": 0.1205118,
+            "averagePrecision": 0.342147
+          },
+          "history": {
+            "brier": 0.0683232,
+            "averagePrecision": 0.772396
+          },
+          "snapshotMinusHistory95": [
+            0.0499748,
+            0.054289
+          ]
+        },
+        "0/1/1": {
+          "frames": 66068,
+          "classes": [
+            53634,
+            12434
+          ],
+          "snapshot": {
+            "brier": 0.1386096,
+            "averagePrecision": 0.336441
+          },
+          "history": {
+            "brier": 0.0785472,
+            "averagePrecision": 0.770142
+          },
+          "snapshotMinusHistory95": [
+            0.0584674,
+            0.0617066
+          ]
+        },
+        "50/1/1": {
+          "frames": 67829,
+          "classes": [
+            55243,
+            12586
+          ],
+          "snapshot": {
+            "brier": 0.1375378,
+            "averagePrecision": 0.334081
+          },
+          "history": {
+            "brier": 0.0816813,
+            "averagePrecision": 0.749854
+          },
+          "snapshotMinusHistory95": [
+            0.0544362,
+            0.0573999
+          ]
+        },
+        "100/1/1": {
+          "frames": 66646,
+          "classes": [
+            54144,
+            12502
+          ],
+          "snapshot": {
+            "brier": 0.1381731,
+            "averagePrecision": 0.336205
+          },
+          "history": {
+            "brier": 0.0760411,
+            "averagePrecision": 0.780885
+          },
+          "snapshotMinusHistory95": [
+            0.0604336,
+            0.0638626
+          ]
+        }
+      }
+    },
+    "special": {
+      "horizon": 4,
+      "pooled": {
+        "frames": 388156,
+        "classes": [
+          352219,
+          35937
+        ],
+        "snapshot": {
+          "brier": 0.0563107,
+          "averagePrecision": 0.506962
+        },
+        "history": {
+          "brier": 0.0409489,
+          "averagePrecision": 0.741363
+        },
+        "snapshotMinusHistory95": [
+          0.0138469,
+          0.0169085
+        ]
+      },
+      "panels": {
+        "0/1/0": {
+          "frames": 63554,
+          "classes": [
+            57740,
+            5814
+          ],
+          "snapshot": {
+            "brier": 0.0565333,
+            "averagePrecision": 0.49629
+          },
+          "history": {
+            "brier": 0.0408691,
+            "averagePrecision": 0.738268
+          },
+          "snapshotMinusHistory95": [
+            0.0138769,
+            0.0174498
+          ]
+        },
+        "50/1/0": {
+          "frames": 67046,
+          "classes": [
+            61263,
+            5783
+          ],
+          "snapshot": {
+            "brier": 0.0526353,
+            "averagePrecision": 0.502966
+          },
+          "history": {
+            "brier": 0.0387611,
+            "averagePrecision": 0.732846
+          },
+          "snapshotMinusHistory95": [
+            0.0120474,
+            0.0157993
+          ]
+        },
+        "100/1/0": {
+          "frames": 60469,
+          "classes": [
+            54873,
+            5596
+          ],
+          "snapshot": {
+            "brier": 0.0547478,
+            "averagePrecision": 0.532442
+          },
+          "history": {
+            "brier": 0.038942,
+            "averagePrecision": 0.761802
+          },
+          "snapshotMinusHistory95": [
+            0.0140836,
+            0.0176073
+          ]
+        },
+        "0/1/1": {
+          "frames": 64916,
+          "classes": [
+            58652,
+            6264
+          ],
+          "snapshot": {
+            "brier": 0.0595844,
+            "averagePrecision": 0.493264
+          },
+          "history": {
+            "brier": 0.043531,
+            "averagePrecision": 0.735869
+          },
+          "snapshotMinusHistory95": [
+            0.0142972,
+            0.0178729
+          ]
+        },
+        "50/1/1": {
+          "frames": 66677,
+          "classes": [
+            60421,
+            6256
+          ],
+          "snapshot": {
+            "brier": 0.0573812,
+            "averagePrecision": 0.49832
+          },
+          "history": {
+            "brier": 0.042129,
+            "averagePrecision": 0.73274
+          },
+          "snapshotMinusHistory95": [
+            0.0134386,
+            0.017078
+          ]
+        },
+        "100/1/1": {
+          "frames": 65494,
+          "classes": [
+            59270,
+            6224
+          ],
+          "snapshot": {
+            "brier": 0.0569654,
+            "averagePrecision": 0.52049
+          },
+          "history": {
+            "brier": 0.0413579,
+            "averagePrecision": 0.74923
+          },
+          "snapshotMinusHistory95": [
+            0.0140486,
+            0.017274
+          ]
+        }
+      }
+    }
+  },
+  "combat": {
+    "0/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 112,
+          "survived": 283,
+          "draws": 171,
+          "hits": 4866,
+          "received": 4481,
+          "impacts": 41,
+          "converted": 28,
+          "quick": 14,
+          "post": 83,
+          "returns": 45,
+          "damage": 536,
+          "taken": 348,
+          "shared": 163,
+          "peeks": 45,
+          "used": 33,
+          "delayed": 95
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 95,
+          "survived": 279,
+          "draws": 184,
+          "hits": 4735,
+          "received": 4554,
+          "impacts": 54,
+          "converted": 26,
+          "quick": 11,
+          "post": 123,
+          "returns": 53,
+          "damage": 804,
+          "taken": 481,
+          "shared": 299,
+          "peeks": 87,
+          "used": 49,
+          "delayed": 193
+        }
+      },
+      "win95": [
+        -9.6354,
+        0.7812
+      ],
+      "survival95": [
+        -7.0312,
+        4.9479
+      ]
+    },
+    "pooled": {
+      "scores": {
+        "adaptive": {
+          "fights": 2304,
+          "wins": 957,
+          "survived": 1693,
+          "draws": 703,
+          "hits": 29761,
+          "received": 27936,
+          "impacts": 247,
+          "converted": 159,
+          "quick": 87,
+          "post": 450,
+          "returns": 254,
+          "damage": 2631,
+          "taken": 2101,
+          "shared": 1463,
+          "peeks": 462,
+          "used": 233,
+          "delayed": 820
+        },
+        "forecast": {
+          "fights": 2304,
+          "wins": 948,
+          "survived": 1702,
+          "draws": 726,
+          "hits": 29055,
+          "received": 28287,
+          "impacts": 275,
+          "converted": 163,
+          "quick": 76,
+          "post": 512,
+          "returns": 294,
+          "damage": 3099,
+          "taken": 2543,
+          "shared": 1646,
+          "peeks": 502,
+          "used": 263,
+          "delayed": 853
+        }
+      },
+      "win95": [
+        -2.9514,
+        2.258
+      ],
+      "survival95": [
+        -2.4316,
+        3.2552
+      ]
+    },
+    "50/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 80,
+          "survived": 333,
+          "draws": 233,
+          "hits": 4660,
+          "received": 4409,
+          "impacts": 57,
+          "converted": 11,
+          "quick": 1,
+          "post": 107,
+          "returns": 76,
+          "damage": 725,
+          "taken": 717,
+          "shared": 328,
+          "peeks": 111,
+          "used": 55,
+          "delayed": 205
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 64,
+          "survived": 320,
+          "draws": 239,
+          "hits": 4538,
+          "received": 4569,
+          "impacts": 58,
+          "converted": 11,
+          "quick": 3,
+          "post": 109,
+          "returns": 70,
+          "damage": 715,
+          "taken": 647,
+          "shared": 343,
+          "peeks": 114,
+          "used": 56,
+          "delayed": 199
+        }
+      },
+      "win95": [
+        -9.1146,
+        0.7812
+      ],
+      "survival95": [
+        -8.0729,
+        1.3086
+      ]
+    },
+    "100/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 61,
+          "survived": 373,
+          "draws": 299,
+          "hits": 4221,
+          "received": 3995,
+          "impacts": 16,
+          "converted": 12,
+          "quick": 9,
+          "post": 29,
+          "returns": 10,
+          "damage": 114,
+          "taken": 93,
+          "shared": 108,
+          "peeks": 36,
+          "used": 15,
+          "delayed": 62
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 60,
+          "survived": 374,
+          "draws": 303,
+          "hits": 4116,
+          "received": 4008,
+          "impacts": 24,
+          "converted": 14,
+          "quick": 9,
+          "post": 44,
+          "returns": 20,
+          "damage": 285,
+          "taken": 177,
+          "shared": 104,
+          "peeks": 29,
+          "used": 20,
+          "delayed": 36
+        }
+      },
+      "win95": [
+        -4.9479,
+        4.6875
+      ],
+      "survival95": [
+        -2.0833,
+        2.6042
+      ]
+    },
+    "0/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 238,
+          "survived": 238,
+          "draws": 0,
+          "hits": 5281,
+          "received": 5002,
+          "impacts": 38,
+          "converted": 33,
+          "quick": 21,
+          "post": 63,
+          "returns": 36,
+          "damage": 341,
+          "taken": 311,
+          "shared": 234,
+          "peeks": 73,
+          "used": 37,
+          "delayed": 120
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 247,
+          "survived": 247,
+          "draws": 0,
+          "hits": 5144,
+          "received": 4990,
+          "impacts": 40,
+          "converted": 34,
+          "quick": 18,
+          "post": 71,
+          "returns": 39,
+          "damage": 384,
+          "taken": 293,
+          "shared": 258,
+          "peeks": 75,
+          "used": 40,
+          "delayed": 114
+        }
+      },
+      "win95": [
+        -3.9062,
+        8.8542
+      ],
+      "survival95": [
+        -3.9062,
+        8.8542
+      ]
+    },
+    "50/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 227,
+          "survived": 227,
+          "draws": 0,
+          "hits": 5393,
+          "received": 5103,
+          "impacts": 61,
+          "converted": 47,
+          "quick": 19,
+          "post": 109,
+          "returns": 68,
+          "damage": 633,
+          "taken": 509,
+          "shared": 365,
+          "peeks": 110,
+          "used": 60,
+          "delayed": 181
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 226,
+          "survived": 226,
+          "draws": 0,
+          "hits": 5233,
+          "received": 5138,
+          "impacts": 60,
+          "converted": 42,
+          "quick": 16,
+          "post": 102,
+          "returns": 70,
+          "damage": 597,
+          "taken": 656,
+          "shared": 358,
+          "peeks": 108,
+          "used": 59,
+          "delayed": 201
+        }
+      },
+      "win95": [
+        -6.7708,
+        5.7292
+      ],
+      "survival95": [
+        -6.7708,
+        5.7292
+      ]
+    },
+    "100/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 239,
+          "survived": 239,
+          "draws": 0,
+          "hits": 5340,
+          "received": 4946,
+          "impacts": 34,
+          "converted": 28,
+          "quick": 23,
+          "post": 59,
+          "returns": 19,
+          "damage": 282,
+          "taken": 123,
+          "shared": 265,
+          "peeks": 87,
+          "used": 33,
+          "delayed": 157
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 256,
+          "survived": 256,
+          "draws": 0,
+          "hits": 5289,
+          "received": 5028,
+          "impacts": 39,
+          "converted": 36,
+          "quick": 19,
+          "post": 63,
+          "returns": 42,
+          "damage": 314,
+          "taken": 289,
+          "shared": 284,
+          "peeks": 89,
+          "used": 39,
+          "delayed": 110
+        }
+      },
+      "win95": [
+        -1.5625,
+        10.4167
+      ],
+      "survival95": [
+        -1.5625,
+        10.4167
+      ]
+    }
+  },
+  "actions": {
+    "earlyMeals": 738,
+    "specialPrayers": 514,
+    "mealBursts": 4,
+    "durationChangedWithRetreat": 137
+  },
+  "withoutRetreat": {
+    "0/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 112,
+          "survived": 283,
+          "draws": 171,
+          "hits": 4866,
+          "received": 4481,
+          "impacts": 41,
+          "converted": 28,
+          "quick": 14,
+          "post": 83,
+          "returns": 45,
+          "damage": 536,
+          "taken": 348,
+          "shared": 163,
+          "peeks": 45,
+          "used": 33,
+          "delayed": 95
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 93,
+          "survived": 274,
+          "draws": 181,
+          "hits": 4709,
+          "received": 4558,
+          "impacts": 41,
+          "converted": 21,
+          "quick": 11,
+          "post": 87,
+          "returns": 32,
+          "damage": 571,
+          "taken": 297,
+          "shared": 227,
+          "peeks": 63,
+          "used": 35,
+          "delayed": 140
+        }
+      },
+      "win95": [
+        -10.1562,
+        0.2604
+      ],
+      "survival95": [
+        -8.3333,
+        3.3919
+      ]
+    },
+    "pooled": {
+      "scores": {
+        "adaptive": {
+          "fights": 2304,
+          "wins": 957,
+          "survived": 1693,
+          "draws": 703,
+          "hits": 29761,
+          "received": 27936,
+          "impacts": 247,
+          "converted": 159,
+          "quick": 87,
+          "post": 450,
+          "returns": 254,
+          "damage": 2631,
+          "taken": 2101,
+          "shared": 1463,
+          "peeks": 462,
+          "used": 233,
+          "delayed": 820
+        },
+        "forecast": {
+          "fights": 2304,
+          "wins": 949,
+          "survived": 1700,
+          "draws": 721,
+          "hits": 29028,
+          "received": 28282,
+          "impacts": 262,
+          "converted": 158,
+          "quick": 78,
+          "post": 467,
+          "returns": 277,
+          "damage": 2782,
+          "taken": 2365,
+          "shared": 1559,
+          "peeks": 475,
+          "used": 246,
+          "delayed": 793
+        }
+      },
+      "win95": [
+        -2.9514,
+        2.3014
+      ],
+      "survival95": [
+        -2.5608,
+        3.2118
+      ]
+    },
+    "50/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 80,
+          "survived": 333,
+          "draws": 233,
+          "hits": 4660,
+          "received": 4409,
+          "impacts": 57,
+          "converted": 11,
+          "quick": 1,
+          "post": 107,
+          "returns": 76,
+          "damage": 725,
+          "taken": 717,
+          "shared": 328,
+          "peeks": 111,
+          "used": 55,
+          "delayed": 205
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 66,
+          "survived": 322,
+          "draws": 238,
+          "hits": 4541,
+          "received": 4560,
+          "impacts": 58,
+          "converted": 11,
+          "quick": 3,
+          "post": 109,
+          "returns": 70,
+          "damage": 715,
+          "taken": 647,
+          "shared": 343,
+          "peeks": 114,
+          "used": 56,
+          "delayed": 199
+        }
+      },
+      "win95": [
+        -8.3333,
+        1.3021
+      ],
+      "survival95": [
+        -7.5521,
+        2.0833
+      ]
+    },
+    "100/1/0": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 61,
+          "survived": 373,
+          "draws": 299,
+          "hits": 4221,
+          "received": 3995,
+          "impacts": 16,
+          "converted": 12,
+          "quick": 9,
+          "post": 29,
+          "returns": 10,
+          "damage": 114,
+          "taken": 93,
+          "shared": 108,
+          "peeks": 36,
+          "used": 15,
+          "delayed": 62
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 61,
+          "survived": 375,
+          "draws": 302,
+          "hits": 4112,
+          "received": 4008,
+          "impacts": 24,
+          "converted": 14,
+          "quick": 11,
+          "post": 35,
+          "returns": 24,
+          "damage": 201,
+          "taken": 183,
+          "shared": 89,
+          "peeks": 26,
+          "used": 17,
+          "delayed": 29
+        }
+      },
+      "win95": [
+        -4.4271,
+        4.4271
+      ],
+      "survival95": [
+        -1.5625,
+        2.8646
+      ]
+    },
+    "0/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 238,
+          "survived": 238,
+          "draws": 0,
+          "hits": 5281,
+          "received": 5002,
+          "impacts": 38,
+          "converted": 33,
+          "quick": 21,
+          "post": 63,
+          "returns": 36,
+          "damage": 341,
+          "taken": 311,
+          "shared": 234,
+          "peeks": 73,
+          "used": 37,
+          "delayed": 120
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 247,
+          "survived": 247,
+          "draws": 0,
+          "hits": 5144,
+          "received": 4990,
+          "impacts": 40,
+          "converted": 34,
+          "quick": 18,
+          "post": 71,
+          "returns": 39,
+          "damage": 384,
+          "taken": 293,
+          "shared": 258,
+          "peeks": 75,
+          "used": 40,
+          "delayed": 114
+        }
+      },
+      "win95": [
+        -3.9062,
+        8.8542
+      ],
+      "survival95": [
+        -3.9062,
+        8.8542
+      ]
+    },
+    "50/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 227,
+          "survived": 227,
+          "draws": 0,
+          "hits": 5393,
+          "received": 5103,
+          "impacts": 61,
+          "converted": 47,
+          "quick": 19,
+          "post": 109,
+          "returns": 68,
+          "damage": 633,
+          "taken": 509,
+          "shared": 365,
+          "peeks": 110,
+          "used": 60,
+          "delayed": 181
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 226,
+          "survived": 226,
+          "draws": 0,
+          "hits": 5233,
+          "received": 5138,
+          "impacts": 60,
+          "converted": 42,
+          "quick": 16,
+          "post": 102,
+          "returns": 70,
+          "damage": 597,
+          "taken": 656,
+          "shared": 358,
+          "peeks": 108,
+          "used": 59,
+          "delayed": 201
+        }
+      },
+      "win95": [
+        -6.7708,
+        5.7292
+      ],
+      "survival95": [
+        -6.7708,
+        5.7292
+      ]
+    },
+    "100/1/1": {
+      "scores": {
+        "adaptive": {
+          "fights": 384,
+          "wins": 239,
+          "survived": 239,
+          "draws": 0,
+          "hits": 5340,
+          "received": 4946,
+          "impacts": 34,
+          "converted": 28,
+          "quick": 23,
+          "post": 59,
+          "returns": 19,
+          "damage": 282,
+          "taken": 123,
+          "shared": 265,
+          "peeks": 87,
+          "used": 33,
+          "delayed": 157
+        },
+        "forecast": {
+          "fights": 384,
+          "wins": 256,
+          "survived": 256,
+          "draws": 0,
+          "hits": 5289,
+          "received": 5028,
+          "impacts": 39,
+          "converted": 36,
+          "quick": 19,
+          "post": 63,
+          "returns": 42,
+          "damage": 314,
+          "taken": 289,
+          "shared": 284,
+          "peeks": 89,
+          "used": 39,
+          "delayed": 110
+        }
+      },
+      "win95": [
+        -1.5625,
+        10.4167
+      ],
+      "survival95": [
+        -1.5625,
+        10.4167
+      ]
+    }
+  }
+}

@@ -8,6 +8,10 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
+    earlyMeals?: number;
+    specialPrayers?: number;
+    mealBursts?: number;
+    retreatTick?: number;
     readout?: Readout;
     choice?: Step | 'base';
     shared: number;

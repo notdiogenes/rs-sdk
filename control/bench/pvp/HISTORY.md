@@ -4,6 +4,36 @@
 
 Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting depth and safety coverage changed between studies. The bars pool the counts reported for each benchmark. The black marks show its own comparison policy. Click a row for its original data.
 
+## Development timeline
+
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 22 earlier commits tagged with the issue.
+
+| Time | Milestone |
+| --- | --- |
+| 13:04 | [Add local lockstep PvP arena, melee replays and in-process throughput benchmark](https://github.com/notdiogenes/rs-sdk/commit/4f2878610e515607fed7adac961557d5f8ca5a00) |
+| 13:21 | [Verify PvP eating decisions against Lite and speed up stationary rollouts](https://github.com/notdiogenes/rs-sdk/commit/f30233a174d7420d6c4819544668dd9f215f43c3) |
+| 13:44 | [Train and evaluate local PvP eating policies with paired rollouts](https://github.com/notdiogenes/rs-sdk/commit/f7b8c40eafef026c58d8bcff80a52063de401f7b) |
+| 14:03 | [Train mobile PvP tactics with Lite-verified escapes, weapon swaps, prayers and frozen self-play](https://github.com/notdiogenes/rs-sdk/commit/11840ac8aa357fd9a6e9a89f9f8408c0927e835d) |
+| 14:25 | [Constrain maximum safety and train local PvP loadout policies](https://github.com/notdiogenes/rs-sdk/commit/0dbd3ea83f7ce9619e104395761f6d146cf2a40d) |
+| 14:53 | [Run private real-time melee rounds against a frozen Lite bot](https://github.com/notdiogenes/rs-sdk/commit/0eaa889d7210ff745a7f22c43f8cc0f8b879078b) |
+| 15:22 | [Stream prebuilt PvP data over SSH and scope arena Lite maps](https://github.com/notdiogenes/rs-sdk/commit/ddd17cdef97c516d1e40225a1249529e41f22e7d) |
+| 15:37 | [Train and verify offline safety-100 PvP policies with a visible whip response](https://github.com/notdiogenes/rs-sdk/commit/3ecefc2567441fa86c8a97008c18c3799fe15400) |
+| 15:51 | [Train safety 0 and 50 melee challengers and verify BIS gains in paired PvP simulations](https://github.com/notdiogenes/rs-sdk/commit/1bf19bc69a0821064b1a0a9520815208ce734e3d) |
+| 16:00 | [Promote trained melee policies for all arena loadouts and verify Lite replays](https://github.com/notdiogenes/rs-sdk/commit/fbc38ee2ea5b0e146c2d3df4bada7a479b7218b7) |
+| 16:18 | [Train resumable tick-level melee league and measure pre-exit dagger KOs](https://github.com/notdiogenes/rs-sdk/commit/6a948675affb6313039a29f03c809fdebffb97a5) |
+| 16:34 | [Host the private tick PvP arena from Fleet Desk with a fresh BIS guest](https://github.com/notdiogenes/rs-sdk/commit/7521cd3406489a35736f2ac3f82e0741f92e2721) |
+| 16:41 | [Trim the Fleet arena using Castle Wars engine optimizations](https://github.com/notdiogenes/rs-sdk/commit/3ff9c1ecce638376c5c53a4eaa36fa6cad1380a1) |
+| 16:58 | [Add tribrid combat, paired style evaluation and playable BIS gear to Fleet Desk](https://github.com/notdiogenes/rs-sdk/commit/60d5bf777cfba7fb1ceaf556a1f6a6d9e92ed836) |
+| 17:13 | [Train local tribrid action values and prayer forecasts with self-play](https://github.com/notdiogenes/rs-sdk/commit/8e041f07a3695e8633d55a438fa78fc39b4d8f9d) |
+| 17:42 | [Add level 7 and KO-only rounds, train and replay Entangle tactics](https://github.com/notdiogenes/rs-sdk/commit/9f58d9db02a5a861e48da21c21402c7e331dd4c1) |
+| 17:55 | [Learn Entangle timing from paired pressure rollouts and align first-login poison timers](https://github.com/notdiogenes/rs-sdk/commit/0f5bf71d8812a7775aae4b355a2d7fef6e3467bb) |
+| 18:10 | [Move deep arena to level 30 and replicate safety 50 comparisons by rule set](https://github.com/notdiogenes/rs-sdk/commit/01a60b8a54b90fade455f96691b4d888c318aaaf) |
+| 18:28 | [Train level 30 post-Entangle pursuit and compare early-retreat and standard fights](https://github.com/notdiogenes/rs-sdk/commit/37cdee922d10fd7c315050926b8fb19fbca0f2c1) |
+| 18:42 | [Evaluate normal level 30 pursuit and chart PvP training history](https://github.com/notdiogenes/rs-sdk/commit/aa8681e0a0ecddf9cb7d3164b9cdccaac44c093a) |
+| 19:12 | [Train level 30 walk-under timing and benchmark return-click delays](https://github.com/notdiogenes/rs-sdk/commit/d99b4239ed963ae6d04720f67622716b41ee23be) |
+| 19:23 | [Train adaptive walking under and independently evaluate fixed late step-outs](https://github.com/notdiogenes/rs-sdk/commit/8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27) |
+| Latest | [Opponent forecasts and offline combat comparison](OPPONENT.md) |
+
 ## Source counts
 
 | Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |
@@ -59,6 +89,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 | [Prior walk](adaptive-results.json) | 18,432 | 7,451 | 13,451 | Pressure | 7452 | 13432 |
 | [Fixed late](adaptive-results.json) | 18,432 | 7,461 | 13,454 | Pressure | 7452 | 13432 |
 | [Adaptive](adaptive-results.json) | 18,432 | 7,455 | 13,464 | Pressure | 7452 | 13432 |
+| [Five forecasts](opponent-results.json) | 2,304 | 948 | 1,702 | Adaptive | 957 | 1693 |
 
 ## Reading the comparisons
 
@@ -69,6 +100,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 - The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.
 - [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.
 - [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.
+- [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.
 
 ## Reproduce
 

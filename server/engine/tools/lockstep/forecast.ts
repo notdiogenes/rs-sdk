@@ -1,7 +1,9 @@
+import type { OpponentModel } from './opponent.js';
 import type { MobileView } from './tactics.js';
 
 // Whip, darts, Flames, dagger special. The learner never receives server objects.
 export type Network = {
+    opponent?: OpponentModel;
     q: number[][];
     anticipate?: Record<string, number>;
     forecast: Record<string, number[]>;
@@ -21,7 +23,7 @@ export function predictor(network: Network, trial?: Trial) {
     let lastWeapon = 3,
         before = 3,
         equipped = 0;
-    return (tick: number, v: MobileView) => {
+    return (tick: number, v: MobileView, overheadForecast?: number[]) => {
         const foe = weapon(v.foe.weapon);
         const overhead = [8, 16, 32].indexOf(v.overhead ?? 0);
         const self = weapon(v.weapon);
@@ -68,7 +70,7 @@ export function predictor(network: Network, trial?: Trial) {
                 const legal = [...usable, v.energy! >= 25];
                 const mask = legal.reduce((m, ok, i) => m | (Number(ok) << i), 0);
                 const indices = [0, 1, 2, 3].filter(i => legal[i]);
-                const input = [...x, ...p];
+                const input = [...x, ...(overheadForecast ?? p.slice(0, 4)), ...p.slice(4)];
                 let action = indices[0],
                     best = -Infinity;
                 if (trial && random() < trial.epsilon) {

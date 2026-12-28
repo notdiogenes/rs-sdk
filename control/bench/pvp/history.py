@@ -127,6 +127,8 @@ def history():
     scores = load('adaptive-results')['pooled']['scores']
     for actor, label in [('previous', 'Prior walk'), ('fixed', 'Fixed late'), ('adaptive', 'Adaptive')]:
         paired(group, label, 'adaptive-results', [scores], actor, 'pressure', 'Pressure')
+    paired('Opponent forecasts  /  new level 30 seeds', 'Five forecasts', 'opponent-results',
+           [load('opponent-results')['combat']['pooled']['scores']], 'forecast', 'adaptive', 'Adaptive')
     return data
 
 
@@ -138,7 +140,7 @@ def plot(data):
     from itertools import groupby
 
     groups = [(g, list(rows)) for g, rows in groupby(data, lambda r: r['group'])]
-    height = 165 + len(data)*34 + len(groups)*44 + 151
+    height = 165 + 292 + len(data)*34 + len(groups)*44 + 151
     fig = plt.figure(figsize=(13.2, height/100), dpi=140, facecolor='#ffffff')
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0,1320), ylim=(height,0))
     ax.set_axis_off()
@@ -154,11 +156,28 @@ def plot(data):
     text(30, 34, 'PvP training history', 21, 'white', 'bold')
     text(1290, 34, 'RS SDK     /     #235', 12, '#a9dacf', 'bold', 'right')
     text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
+    events = load('milestones')
+    timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
+                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'),
+                (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
+                (20, 'Walk under'), (21, 'Adaptive steps'), (None, 'Five forecasts')]
+    box(0,104,1320,279,'#eef5f8')
+    text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
+    text(1290,133,'Selected milestones in commit order',11,muted,align='right')
+    for j, (idx, label) in enumerate(timeline):
+        row, col = divmod(j,7)
+        x, y = 118 + col*180, 196 + row*106
+        if col < 6:
+            box(x, y-1, 180, 2, '#96b7c6')
+        color = live if row else win
+        ax.scatter([x],[y],s=81,color=color,zorder=4)
+        text(x,y-21,events[idx]['when'][11:16] if idx is not None else 'Latest',11,color,'bold','center')
+        text(x,y+25,label,10.8,ink,'bold','center')
     for x, title, color in [(30,'CHECKPOINT',muted), (306,'FIGHTS',muted), (335,'WIN RATE',win),
                              (673,'SURVIVAL',live), (1010,'REFERENCE',muted)]:
-        text(x, 133, title, 11, color, 'bold', 'right' if x == 306 else 'left')
-    text(1290, 133, 'Δ W / S   (pp)', 11, muted, 'bold', 'right')
-    y = 157
+        text(x, 425, title, 11, color, 'bold', 'right' if x == 306 else 'left')
+    text(1290, 425, 'Δ W / S   (pp)', 11, muted, 'bold', 'right')
+    y = 449
     for group, entries in groups:
         box(0, y+3, 1320, 36, '#e1edf3')
         text(30, y+21, group.upper(), 11, ink, 'bold')
@@ -202,6 +221,14 @@ def notes(data):
              '## Source counts', '',
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
+    timeline = ['## Development timeline', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 22 earlier commits tagged with the issue.', '',
+                '| Time | Milestone |', '| --- | --- |']
+    for event in load('milestones'):
+        url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
+        timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
+    timeline += ['| Latest | [Opponent forecasts and offline combat comparison](OPPONENT.md) |', '']
+    lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
         lines.append(f"| [{r['label']}]({r['source']}.json) | {r['fights']:,} | {r['wins']:,} | "
@@ -214,6 +241,7 @@ def notes(data):
               '- The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.',
               '- [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.',
               '- [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.',
+              '- [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',
