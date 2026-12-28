@@ -1,10 +1,20 @@
+import { response, type AdaptPlan, type Readout } from './adaptive.js';
 import { DEEP } from './arena-map.js';
 import { pursuitState } from './pursuit.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
 export type Step = 'tight' | 'early';
-export type WalkPlan = { safety: number } & ({ probe: Step } | { weights: number[][]; margin: number });
-export type StepLog = { choice?: Step | 'base'; shared: number; peeks: number; blocked: number; casts: number };
+export type WalkPlan = { safety: number; adaptive?: AdaptPlan } & (
+    { probe: Step } | { weights: number[][]; margin: number }
+);
+export type StepLog = {
+    readout?: Readout;
+    choice?: Step | 'base';
+    shared: number;
+    peeks: number;
+    blocked: number;
+    casts: number;
+};
 export const stepLog = (): StepLog => ({ shared: 0, peeks: 0, blocked: 0, casts: 0 });
 
 // Opponent simulation only. A delayed player must see the target step off
@@ -45,6 +55,7 @@ export function selectStep(plan: WalkPlan, view: MobileView): Step | 'base' {
 // Estimate spell recovery from rune use. Stay on the target tile until
 // one or two ticks before the next cast, then return as soon as it launches.
 export function walkUnder(plan: WalkPlan, log?: StepLog) {
+    const read = plan.adaptive && response(plan.adaptive, plan.safety);
     let end = 0,
         ready = 0,
         root = 0,
@@ -87,6 +98,9 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             air = now;
             if (log && v.foe.distance === 0) log.shared++;
             if (log && shared && v.foe.distance > 0) log.peeks++;
+            const decision = read?.(t, v, shared && v.foe.distance > 0, end - t);
+            if (decision && log) log.readout = decision;
+            if (decision?.release) end = t;
             shared = v.foe.distance === 0;
         },
         act(t: number, v: MobileView): MobileAction | undefined {

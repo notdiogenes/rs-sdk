@@ -1,3 +1,4 @@
+import { response } from '../tools/lockstep/adaptive.js';
 import { reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
 import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
 import { pursuitController, pursuitState } from '../tools/lockstep/pursuit.js';
@@ -444,4 +445,30 @@ test('reaction delay restarts after each separation following a freeze', () => {
         expect(wait(27, stacked)).toBeFalse();
     }
     expect(() => reaction(4)).toThrow();
+});
+
+test('first step-out measures visible responses once and distinguishes a block from damage', () => {
+    const weights = Array(22).fill(0);
+    weights[13] = 1;
+    for (const fast of [true, false]) {
+        const read = response({ weights }, 50);
+        const v = { ...near, foe: { ...near.foe, hp: 20, weapon: 2417 }, hits: [] };
+        expect(read(0, v, false, 20)).toBeUndefined();
+        expect(read(1, { ...v, foe: { ...v.foe, hp: 35, weapon: 811 }, overhead: 16 }, true, 19)).toBeUndefined();
+        const block: MobileView = { ...v, hits: [{ type: 'damage_taken', damage: 0 }] };
+        expect(read(2, fast ? block : v, false, 18)).toBeUndefined();
+        expect(read(3, fast ? v : block, false, 17)).toBeUndefined();
+        const result = read(4, v, false, 16)!;
+        expect(result.features.slice(12)).toEqual([1, +fast, 0, 0, 0, 1, 1, 1, 1, 0]);
+        expect(result.release).toBe(fast);
+        expect(read(5, v, true, 15)).toBeUndefined();
+    }
+});
+
+test('returning to pressure is conditional on an observed separation', () => {
+    const read = response('release', 0);
+    for (let t = 0; t < 12; t++) expect(read(t, stacked, false, 22 - t)).toBeUndefined();
+    const bad = response({ weights: [] }, 50);
+    bad(0, near, true, 10);
+    expect(() => bad(3, near, false, 7)).toThrow();
 });

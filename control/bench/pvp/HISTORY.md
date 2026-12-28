@@ -55,6 +55,10 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 | [Delay 1 tick](walk-results.json) | 4,608 | 1,826 | 3,316 | Selective | 1826 | 3316 |
 | [Delay 2 ticks](walk-results.json) | 4,608 | 1,829 | 3,321 | Selective | 1826 | 3316 |
 | [Delay 3 ticks](walk-results.json) | 4,608 | 1,831 | 3,318 | Selective | 1826 | 3316 |
+| [Break off or hold](adaptive-training.json) | 1,523 | 990 | 1,355 | Fixed late | 959 | 1345 |
+| [Prior walk](adaptive-results.json) | 18,432 | 7,451 | 13,451 | Pressure | 7452 | 13432 |
+| [Fixed late](adaptive-results.json) | 18,432 | 7,461 | 13,454 | Pressure | 7452 | 13432 |
+| [Adaptive](adaptive-results.json) | 18,432 | 7,455 | 13,464 | Pressure | 7452 | 13432 |
 
 ## Reading the comparisons
 
@@ -64,6 +68,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 - [Field G1 and G2](FIELD.md) show the tactics selected on training fights. The independent field test follows them. The [two Entangle training generations](freeze-training.json) recorded changes in win and survival counts against pressure, so the chart footer reports those differences. [Freeze study](FREEZE.md) · [Safety 50 replication](SAFETY50.md)
 - The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.
 - [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.
+- [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.
 
 ## Reproduce
 
