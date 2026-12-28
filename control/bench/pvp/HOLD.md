@@ -1,6 +1,6 @@
 # Does holding an attack help Blue?
 
-**Keep Frontier as the general fighter and Rush for level 30 escape. Fleet is unchanged.** A repeated hold increased the frequency of attacks and lowered direct DPS. Giving Blue one learned attack and then returning to Rush was the strongest of the new choices, but it did not establish a score improvement over Rush. [Study design](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8165481171) · [Paired estimates](hold-results.json)
+**Keep Frontier as the general fighter and Rush for level 30 escape. Fleet is unchanged.** A repeated hold increased the frequency of attacks and lowered direct DPS. Giving Blue one learned attack and then returning to Rush was the strongest of the new choices, but it did not establish a score improvement over Rush. [Study design](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8165481171) · [Paired estimates](hold-results.json) · [Learning when to intervene](INTERVENE.md)
 
 ## Primary test
 

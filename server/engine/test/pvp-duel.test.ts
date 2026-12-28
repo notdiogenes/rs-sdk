@@ -1,3 +1,4 @@
+import { intervention } from '../tools/lockstep/intervention.js';
 import { attackHold } from '../tools/lockstep/attack-hold.js';
 import { rushRead } from '../tools/lockstep/rush-read.js';
 import { timing } from '../tools/lockstep/timing.js';
@@ -1323,4 +1324,51 @@ test('selective hold leaves inherited dart feints free and keeps explicit darts 
     const engine = offense('feint');
     expect(engine.act(4, v, true, 'darts', held.current())).toEqual({ attack: v.foe.index });
     expect(engine.act(4, { ...v, armed: true }, true, 'darts', held.current())).toBeUndefined();
+});
+
+test('a late learned intervention waits through ties and returns to Rush after one swing', () => {
+    const weights = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => Array(18).fill(0)));
+    weights[0][2][0] = .02;
+    weights[1][1][0] = weights[1][2][0] = .03;
+    weights[2][0][0] = 1;
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const recheck = { tick: 5, delay: 0, cues: [[3, 2, 1, 0, 0]], intervene: { weights, margin: .02 } };
+    const plan = { tick: 0, delay: 0, prefixes: [[3, 0, 1, 0, 0]], freeze, recheck };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    const missed = rushRead(plan);
+    for (let t = 0; t <= 17; t++) {
+        const v = probeView(t === 5 ? 2417 : 4151);
+        if (t === 14) v.swing = 811;
+        expect(read(t, v)).toBe(freeze);
+        missed(t, probeView(4151));
+        expect(missed.reply(t)).toBeUndefined();
+        const expected = t === 12 || t === 13 ? 'darts' : undefined;
+        expect(read.reply(t)?.attack).toBe(expected);
+        expect(read.reply(t)?.protect).toBeUndefined();
+        expect(read.committed()).toBe(expected);
+        if (t === 12) read.hold!.dispatch({ equip: 811, slot: 4 }, v, true);
+    }
+    expect(log.intervention?.choice).toBe('12/darts');
+    expect(log.intervention?.frames).toHaveLength(2);
+    expect(log.holdStats).toEqual({ started: 1, completed: 1, heldTicks: 1 });
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, tick: 6 } })).toThrow();
+});
+
+test('the intervention uses only recent visible changes and supports a forced abstention', () => {
+    const probe = intervention({ force: 'rush' });
+    for (let t = 5; t <= 16; t++) {
+        const view = probeView(t < 7 ? 4151 : 811);
+        view.elementalCast = t === 5;
+        expect(probe.observe(t, view)).toBeUndefined();
+    }
+    expect(probe.log.choice).toBe('rush');
+    expect(probe.log.frames.map(x => x.slice(14, 16))).toEqual([[1, 1], [0, 0], [0, 0]]);
+    expect(probe.log.frames.every(x => x.length === 18)).toBe(true);
+    const forced = intervention({ force: '16/flames' });
+    for (let t = 5; t < 16; t++) expect(forced.observe(t, near)).toBeUndefined();
+    expect(forced.observe(16, near)).toBe('flames');
+    expect(() => intervention({ force: '12/switch' })).toThrow();
+    expect(() => intervention({ weights: [], margin: 0 })).toThrow();
+    expect(() => intervention({ weights: [], margin: NaN })).toThrow();
 });

@@ -1,3 +1,4 @@
+import type { InterventionLog } from './intervention.js';
 import type { HoldStats } from './attack-hold.js';
 import type { TickStats } from './tick-reply.js';
 import type { Switch } from './hybrid.js';
@@ -45,6 +46,7 @@ export type StepLog = {
     endSecond?: number;
     tickStats?: TickStats;
     holdStats?: HoldStats;
+    intervention?: InterventionLog;
     backTick?: number;
     intercept?: InterceptLog;
     chaseBind?: number;

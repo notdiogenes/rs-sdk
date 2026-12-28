@@ -477,7 +477,7 @@ function tribrid(
         }
         if (!tactical && attacks && !waiting) {
             const rushMelee = pressure === 'rush' && v.foe.distance <= 3 && !reply?.attack;
-            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack, read?.hold?.current());
+            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack, read?.committed());
             if (pick !== undefined) {
                 style = -1;
                 resume = true;
