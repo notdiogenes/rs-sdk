@@ -1,0 +1,4546 @@
+{
+  "safety": 50,
+  "starts": 7232,
+  "combined": {
+    "escape": {
+      "panel": {
+        "frontier": {
+          "starts": 640,
+          "wins": 197,
+          "losses": 7,
+          "mutual": 0,
+          "exits": 276,
+          "separation": 160,
+          "ticks": 74508,
+          "dealt": 81054,
+          "taken": 38626,
+          "poisonDealt": 0,
+          "poisonTaken": 1066,
+          "winPct": 30.78125,
+          "survivalPct": 98.90625,
+          "dps": 2.719641,
+          "incomingDps": 1.296035,
+          "withPoison": 2.719641,
+          "draws": 436,
+          "utility50": 1.099063
+        },
+        "previous": {
+          "starts": 640,
+          "wins": 197,
+          "losses": 7,
+          "mutual": 0,
+          "exits": 276,
+          "separation": 160,
+          "ticks": 74508,
+          "dealt": 81054,
+          "taken": 38626,
+          "poisonDealt": 0,
+          "poisonTaken": 1066,
+          "winPct": 30.78125,
+          "survivalPct": 98.90625,
+          "dps": 2.719641,
+          "incomingDps": 1.296035,
+          "withPoison": 2.719641,
+          "draws": 436,
+          "utility50": 1.099063
+        },
+        "current": {
+          "starts": 640,
+          "wins": 197,
+          "losses": 7,
+          "mutual": 0,
+          "exits": 276,
+          "separation": 160,
+          "ticks": 74508,
+          "dealt": 81054,
+          "taken": 38626,
+          "poisonDealt": 0,
+          "poisonTaken": 1066,
+          "winPct": 30.78125,
+          "survivalPct": 98.90625,
+          "dps": 2.719641,
+          "incomingDps": 1.296035,
+          "withPoison": 2.719641,
+          "draws": 436,
+          "utility50": 1.099063
+        }
+      },
+      "direct": {
+        "previous": {
+          "starts": 128,
+          "wins": 8,
+          "losses": 8,
+          "mutual": 0,
+          "exits": 68,
+          "separation": 44,
+          "ticks": 20270,
+          "dealt": 13466,
+          "taken": 13466,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 6.25,
+          "survivalPct": 93.75,
+          "dps": 1.660829,
+          "incomingDps": 1.660829,
+          "withPoison": 1.660829,
+          "draws": 112,
+          "utility50": 0.8125
+        },
+        "current": {
+          "starts": 128,
+          "wins": 8,
+          "losses": 8,
+          "mutual": 0,
+          "exits": 68,
+          "separation": 44,
+          "ticks": 20270,
+          "dealt": 13466,
+          "taken": 13466,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 6.25,
+          "survivalPct": 93.75,
+          "dps": 1.660829,
+          "incomingDps": 1.660829,
+          "withPoison": 1.660829,
+          "draws": 112,
+          "utility50": 0.8125
+        }
+      }
+    },
+    "deathmatch": {
+      "panel": {
+        "frontier": {
+          "starts": 640,
+          "wins": 597,
+          "losses": 41,
+          "mutual": 2,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 76248,
+          "dealt": 88070,
+          "taken": 44476,
+          "poisonDealt": 0,
+          "poisonTaken": 1187,
+          "winPct": 93.28125,
+          "survivalPct": 93.28125,
+          "dps": 2.887617,
+          "incomingDps": 1.458268,
+          "withPoison": 2.887617,
+          "draws": 2,
+          "utility50": 1.679062
+        },
+        "previous": {
+          "starts": 640,
+          "wins": 597,
+          "losses": 41,
+          "mutual": 2,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 76248,
+          "dealt": 88070,
+          "taken": 44476,
+          "poisonDealt": 0,
+          "poisonTaken": 1187,
+          "winPct": 93.28125,
+          "survivalPct": 93.28125,
+          "dps": 2.887617,
+          "incomingDps": 1.458268,
+          "withPoison": 2.887617,
+          "draws": 2,
+          "utility50": 1.679062
+        },
+        "current": {
+          "starts": 640,
+          "wins": 597,
+          "losses": 41,
+          "mutual": 2,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 76248,
+          "dealt": 88070,
+          "taken": 44476,
+          "poisonDealt": 0,
+          "poisonTaken": 1187,
+          "winPct": 93.28125,
+          "survivalPct": 93.28125,
+          "dps": 2.887617,
+          "incomingDps": 1.458268,
+          "withPoison": 2.887617,
+          "draws": 2,
+          "utility50": 1.679062
+        }
+      },
+      "direct": {
+        "previous": {
+          "starts": 128,
+          "wins": 64,
+          "losses": 64,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 23260,
+          "dealt": 15616,
+          "taken": 15616,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.678418,
+          "incomingDps": 1.678418,
+          "withPoison": 1.678418,
+          "draws": 0,
+          "utility50": 0.9
+        },
+        "current": {
+          "starts": 128,
+          "wins": 64,
+          "losses": 64,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 23260,
+          "dealt": 15616,
+          "taken": 15616,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.678418,
+          "incomingDps": 1.678418,
+          "withPoison": 1.678418,
+          "draws": 0,
+          "utility50": 0.9
+        }
+      }
+    }
+  },
+  "primary": {
+    "starts": 1536,
+    "first": 980100000,
+    "last": 980100127,
+    "sha256": "07f4e68991a89fa5c116a5cb4ad8b9598766186e45dae2f3b46c8a4c6d49edc4",
+    "opponents": {
+      "4/switch": {
+        "fighters": {
+          "frontier": {
+            "starts": 256,
+            "wins": 26,
+            "losses": 40,
+            "mutual": 0,
+            "exits": 3,
+            "separation": 187,
+            "ticks": 45816,
+            "dealt": 27939,
+            "taken": 26915,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 10.15625,
+            "survivalPct": 84.375,
+            "dps": 1.524522,
+            "incomingDps": 1.468646,
+            "withPoison": 1.524522,
+            "draws": 190,
+            "utility50": 0.776563,
+            "rush": {},
+            "pivot": {
+              "4": 256
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 256,
+            "wins": 31,
+            "losses": 50,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 171,
+            "ticks": 34803,
+            "dealt": 27891,
+            "taken": 28182,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 12.109375,
+            "survivalPct": 80.46875,
+            "dps": 2.003491,
+            "incomingDps": 2.024394,
+            "withPoison": 2.003491,
+            "draws": 175,
+            "utility50": 0.764844,
+            "rush": {
+              "3": 256
+            },
+            "pivot": {
+              "4": 256
+            },
+            "back": {},
+            "changedFromFrontier": 256
+          },
+          "current": {
+            "starts": 256,
+            "wins": 28,
+            "losses": 56,
+            "mutual": 0,
+            "exits": 10,
+            "separation": 162,
+            "ticks": 36235,
+            "dealt": 28505,
+            "taken": 28884,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 10.9375,
+            "survivalPct": 78.125,
+            "dps": 1.966676,
+            "incomingDps": 1.992825,
+            "withPoison": 1.966676,
+            "draws": 172,
+            "utility50": 0.734375,
+            "rush": {
+              "3": 256
+            },
+            "pivot": {
+              "4": 256
+            },
+            "back": {
+              "11": 256
+            },
+            "changedFromFrontier": 256
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": 1.953125,
+              "interval95": [
+                -2.734375,
+                6.640625
+              ]
+            },
+            "survivalPct": {
+              "delta": -3.90625,
+              "interval95": [
+                -9.775391,
+                2.34375
+              ]
+            },
+            "dps": {
+              "delta": 0.478969,
+              "interval95": [
+                0.394062,
+                0.563942
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.555748,
+              "interval95": [
+                0.45054,
+                0.659697
+              ]
+            },
+            "withPoison": {
+              "delta": 0.478969,
+              "interval95": [
+                0.394062,
+                0.563942
+              ]
+            },
+            "utility50": {
+              "delta": -0.011719,
+              "interval95": [
+                -0.085156,
+                0.060156
+              ]
+            }
+          },
+          "current-frontier": {
+            "winPct": {
+              "delta": 0.78125,
+              "interval95": [
+                -4.296875,
+                5.46875
+              ]
+            },
+            "survivalPct": {
+              "delta": -6.25,
+              "interval95": [
+                -12.5,
+                0.390625
+              ]
+            },
+            "dps": {
+              "delta": 0.442154,
+              "interval95": [
+                0.351959,
+                0.537047
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.524178,
+              "interval95": [
+                0.418189,
+                0.631787
+              ]
+            },
+            "withPoison": {
+              "delta": 0.442154,
+              "interval95": [
+                0.351959,
+                0.537047
+              ]
+            },
+            "utility50": {
+              "delta": -0.042188,
+              "interval95": [
+                -0.114844,
+                0.03125
+              ]
+            }
+          },
+          "current-previous": {
+            "winPct": {
+              "delta": -1.171875,
+              "interval95": [
+                -5.46875,
+                3.125
+              ]
+            },
+            "survivalPct": {
+              "delta": -2.34375,
+              "interval95": [
+                -8.203125,
+                3.515625
+              ]
+            },
+            "dps": {
+              "delta": -0.036815,
+              "interval95": [
+                -0.114732,
+                0.039386
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.03157,
+              "interval95": [
+                -0.124491,
+                0.062354
+              ]
+            },
+            "withPoison": {
+              "delta": -0.036815,
+              "interval95": [
+                -0.114732,
+                0.039386
+              ]
+            },
+            "utility50": {
+              "delta": -0.030469,
+              "interval95": [
+                -0.096875,
+                0.03752
+              ]
+            }
+          }
+        }
+      },
+      "red_open": {
+        "fighters": {
+          "frontier": {
+            "starts": 256,
+            "wins": 19,
+            "losses": 55,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 178,
+            "ticks": 32573,
+            "dealt": 24965,
+            "taken": 29504,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 7.421875,
+            "survivalPct": 78.515625,
+            "dps": 1.916081,
+            "incomingDps": 2.264452,
+            "withPoison": 1.916081,
+            "draws": 182,
+            "utility50": 0.702344,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 256,
+            "wins": 52,
+            "losses": 38,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 161,
+            "ticks": 34981,
+            "dealt": 29860,
+            "taken": 24140,
+            "poisonDealt": 362,
+            "poisonTaken": 568,
+            "winPct": 20.3125,
+            "survivalPct": 85.15625,
+            "dps": 2.134016,
+            "incomingDps": 1.725222,
+            "withPoison": 2.159887,
+            "draws": 166,
+            "utility50": 0.884375,
+            "rush": {
+              "3": 256
+            },
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 256
+          },
+          "current": {
+            "starts": 256,
+            "wins": 52,
+            "losses": 38,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 161,
+            "ticks": 34981,
+            "dealt": 29860,
+            "taken": 24140,
+            "poisonDealt": 362,
+            "poisonTaken": 568,
+            "winPct": 20.3125,
+            "survivalPct": 85.15625,
+            "dps": 2.134016,
+            "incomingDps": 1.725222,
+            "withPoison": 2.159887,
+            "draws": 166,
+            "utility50": 0.884375,
+            "rush": {
+              "3": 256
+            },
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 256
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": 12.890625,
+              "interval95": [
+                7.8125,
+                18.359375
+              ]
+            },
+            "survivalPct": {
+              "delta": 6.640625,
+              "interval95": [
+                0.380859,
+                12.890625
+              ]
+            },
+            "dps": {
+              "delta": 0.217935,
+              "interval95": [
+                0.098472,
+                0.343569
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.53923,
+              "interval95": [
+                -0.6557,
+                -0.423921
+              ]
+            },
+            "withPoison": {
+              "delta": 0.243806,
+              "interval95": [
+                0.124136,
+                0.368607
+              ]
+            },
+            "utility50": {
+              "delta": 0.182031,
+              "interval95": [
+                0.10625,
+                0.259395
+              ]
+            }
+          },
+          "current-frontier": {
+            "winPct": {
+              "delta": 12.890625,
+              "interval95": [
+                7.8125,
+                18.359375
+              ]
+            },
+            "survivalPct": {
+              "delta": 6.640625,
+              "interval95": [
+                0.380859,
+                12.890625
+              ]
+            },
+            "dps": {
+              "delta": 0.217935,
+              "interval95": [
+                0.098472,
+                0.343569
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.53923,
+              "interval95": [
+                -0.6557,
+                -0.423921
+              ]
+            },
+            "withPoison": {
+              "delta": 0.243806,
+              "interval95": [
+                0.124136,
+                0.368607
+              ]
+            },
+            "utility50": {
+              "delta": 0.182031,
+              "interval95": [
+                0.10625,
+                0.259395
+              ]
+            }
+          },
+          "current-previous": {
+            "winPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "survivalPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "dps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "withPoison": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "utility50": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "finalists": {
+    "starts": 576,
+    "first": 983100000,
+    "last": 983100031,
+    "sha256": "5a99b23612cd9ba56bbef1d4dcc466c2cf2cb5c27b40a542b6b68d02d463ecf9",
+    "opponents": {
+      "4/wave": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 25,
+            "losses": 3,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 36,
+            "ticks": 11954,
+            "dealt": 8457,
+            "taken": 3638,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 39.0625,
+            "survivalPct": 95.3125,
+            "dps": 1.768655,
+            "incomingDps": 0.760833,
+            "withPoison": 1.768655,
+            "draws": 36,
+            "utility50": 1.153125,
+            "rush": {},
+            "pivot": {
+              "4": 64
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 16,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 1,
+            "separation": 47,
+            "ticks": 8942,
+            "dealt": 8249,
+            "taken": 3850,
+            "poisonDealt": 167,
+            "poisonTaken": 0,
+            "winPct": 25.0,
+            "survivalPct": 100.0,
+            "dps": 2.306251,
+            "incomingDps": 1.076381,
+            "withPoison": 2.352941,
+            "draws": 48,
+            "utility50": 1.05,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "4": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          },
+          "current": {
+            "starts": 64,
+            "wins": 16,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 1,
+            "separation": 47,
+            "ticks": 8942,
+            "dealt": 8249,
+            "taken": 3850,
+            "poisonDealt": 167,
+            "poisonTaken": 0,
+            "winPct": 25.0,
+            "survivalPct": 100.0,
+            "dps": 2.306251,
+            "incomingDps": 1.076381,
+            "withPoison": 2.352941,
+            "draws": 48,
+            "utility50": 1.05,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "4": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": -14.0625,
+              "interval95": [
+                -25.0,
+                -3.125
+              ]
+            },
+            "survivalPct": {
+              "delta": 4.6875,
+              "interval95": [
+                0.0,
+                10.9375
+              ]
+            },
+            "dps": {
+              "delta": 0.537597,
+              "interval95": [
+                0.362162,
+                0.730982
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.315548,
+              "interval95": [
+                0.152794,
+                0.475172
+              ]
+            },
+            "withPoison": {
+              "delta": 0.584286,
+              "interval95": [
+                0.40626,
+                0.779361
+              ]
+            },
+            "utility50": {
+              "delta": -0.103125,
+              "interval95": [
+                -0.228125,
+                0.034375
+              ]
+            }
+          },
+          "current-frontier": {
+            "winPct": {
+              "delta": -14.0625,
+              "interval95": [
+                -25.0,
+                -3.125
+              ]
+            },
+            "survivalPct": {
+              "delta": 4.6875,
+              "interval95": [
+                0.0,
+                10.9375
+              ]
+            },
+            "dps": {
+              "delta": 0.537597,
+              "interval95": [
+                0.362162,
+                0.730982
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.315548,
+              "interval95": [
+                0.152794,
+                0.475172
+              ]
+            },
+            "withPoison": {
+              "delta": 0.584286,
+              "interval95": [
+                0.40626,
+                0.779361
+              ]
+            },
+            "utility50": {
+              "delta": -0.103125,
+              "interval95": [
+                -0.228125,
+                0.034375
+              ]
+            }
+          },
+          "current-previous": {
+            "winPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "survivalPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "dps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "withPoison": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "utility50": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "12/counter": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 2,
+            "losses": 19,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 43,
+            "ticks": 7967,
+            "dealt": 4992,
+            "taken": 7855,
+            "poisonDealt": 0,
+            "poisonTaken": 256,
+            "winPct": 3.125,
+            "survivalPct": 70.3125,
+            "dps": 1.566462,
+            "incomingDps": 2.464855,
+            "withPoison": 1.566462,
+            "draws": 43,
+            "utility50": 0.59375,
+            "rush": {},
+            "pivot": {
+              "12": 64
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 5,
+            "losses": 14,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 45,
+            "ticks": 9827,
+            "dealt": 6562,
+            "taken": 7073,
+            "poisonDealt": 163,
+            "poisonTaken": 332,
+            "winPct": 7.8125,
+            "survivalPct": 78.125,
+            "dps": 1.66938,
+            "incomingDps": 1.799379,
+            "withPoison": 1.710848,
+            "draws": 45,
+            "utility50": 0.703125,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "12": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          },
+          "current": {
+            "starts": 64,
+            "wins": 5,
+            "losses": 14,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 45,
+            "ticks": 9827,
+            "dealt": 6562,
+            "taken": 7073,
+            "poisonDealt": 163,
+            "poisonTaken": 332,
+            "winPct": 7.8125,
+            "survivalPct": 78.125,
+            "dps": 1.66938,
+            "incomingDps": 1.799379,
+            "withPoison": 1.710848,
+            "draws": 45,
+            "utility50": 0.703125,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "12": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": 4.6875,
+              "interval95": [
+                -1.5625,
+                10.9375
+              ]
+            },
+            "survivalPct": {
+              "delta": 7.8125,
+              "interval95": [
+                -6.25,
+                20.3125
+              ]
+            },
+            "dps": {
+              "delta": 0.102919,
+              "interval95": [
+                -0.091385,
+                0.300458
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.665476,
+              "interval95": [
+                -0.88909,
+                -0.431823
+              ]
+            },
+            "withPoison": {
+              "delta": 0.144386,
+              "interval95": [
+                -0.043048,
+                0.33473
+              ]
+            },
+            "utility50": {
+              "delta": 0.109375,
+              "interval95": [
+                -0.01875,
+                0.24375
+              ]
+            }
+          },
+          "current-frontier": {
+            "winPct": {
+              "delta": 4.6875,
+              "interval95": [
+                -1.5625,
+                10.9375
+              ]
+            },
+            "survivalPct": {
+              "delta": 7.8125,
+              "interval95": [
+                -6.25,
+                20.3125
+              ]
+            },
+            "dps": {
+              "delta": 0.102919,
+              "interval95": [
+                -0.091385,
+                0.300458
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.665476,
+              "interval95": [
+                -0.88909,
+                -0.431823
+              ]
+            },
+            "withPoison": {
+              "delta": 0.144386,
+              "interval95": [
+                -0.043048,
+                0.33473
+              ]
+            },
+            "utility50": {
+              "delta": 0.109375,
+              "interval95": [
+                -0.01875,
+                0.24375
+              ]
+            }
+          },
+          "current-previous": {
+            "winPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "survivalPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "dps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "withPoison": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "utility50": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "8/counter": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 0,
+            "losses": 24,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 40,
+            "ticks": 7295,
+            "dealt": 4247,
+            "taken": 7916,
+            "poisonDealt": 0,
+            "poisonTaken": 464,
+            "winPct": 0.0,
+            "survivalPct": 62.5,
+            "dps": 1.455449,
+            "incomingDps": 2.712817,
+            "withPoison": 1.455449,
+            "draws": 40,
+            "utility50": 0.5,
+            "rush": {},
+            "pivot": {
+              "8": 64
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 10,
+            "mutual": 0,
+            "exits": 3,
+            "separation": 48,
+            "ticks": 10312,
+            "dealt": 6785,
+            "taken": 6790,
+            "poisonDealt": 224,
+            "poisonTaken": 351,
+            "winPct": 4.6875,
+            "survivalPct": 84.375,
+            "dps": 1.644928,
+            "incomingDps": 1.64614,
+            "withPoison": 1.699234,
+            "draws": 51,
+            "utility50": 0.721875,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "8": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          },
+          "current": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 10,
+            "mutual": 0,
+            "exits": 3,
+            "separation": 48,
+            "ticks": 10312,
+            "dealt": 6785,
+            "taken": 6790,
+            "poisonDealt": 224,
+            "poisonTaken": 351,
+            "winPct": 4.6875,
+            "survivalPct": 84.375,
+            "dps": 1.644928,
+            "incomingDps": 1.64614,
+            "withPoison": 1.699234,
+            "draws": 51,
+            "utility50": 0.721875,
+            "rush": {
+              "3": 64
+            },
+            "pivot": {
+              "8": 64
+            },
+            "back": {},
+            "changedFromFrontier": 64
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": 4.6875,
+              "interval95": [
+                0.0,
+                9.375
+              ]
+            },
+            "survivalPct": {
+              "delta": 21.875,
+              "interval95": [
+                6.25,
+                37.5
+              ]
+            },
+            "dps": {
+              "delta": 0.189479,
+              "interval95": [
+                0.020611,
+                0.356926
+              ]
+            },
+            "incomingDps": {
+              "delta": -1.066677,
+              "interval95": [
+                -1.283506,
+                -0.853803
+              ]
+            },
+            "withPoison": {
+              "delta": 0.243785,
+              "interval95": [
+                0.070726,
+                0.416767
+              ]
+            },
+            "utility50": {
+              "delta": 0.221875,
+              "interval95": [
+                0.09375,
+                0.346875
+              ]
+            }
+          },
+          "current-frontier": {
+            "winPct": {
+              "delta": 4.6875,
+              "interval95": [
+                0.0,
+                9.375
+              ]
+            },
+            "survivalPct": {
+              "delta": 21.875,
+              "interval95": [
+                6.25,
+                37.5
+              ]
+            },
+            "dps": {
+              "delta": 0.189479,
+              "interval95": [
+                0.020611,
+                0.356926
+              ]
+            },
+            "incomingDps": {
+              "delta": -1.066677,
+              "interval95": [
+                -1.283506,
+                -0.853803
+              ]
+            },
+            "withPoison": {
+              "delta": 0.243785,
+              "interval95": [
+                0.070726,
+                0.416767
+              ]
+            },
+            "utility50": {
+              "delta": 0.221875,
+              "interval95": [
+                0.09375,
+                0.346875
+              ]
+            }
+          },
+          "current-previous": {
+            "winPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "survivalPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "dps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "withPoison": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "utility50": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "escape1": {
+    "starts": 1088,
+    "first": 981100000,
+    "last": 981100031,
+    "sha256": "9defeaa847ef6451134d3bc4b0bce17f759474b857ef9cb7e5b39f41a752f1fd",
+    "opponents": {
+      "feint": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 2,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 62,
+            "separation": 0,
+            "ticks": 8144,
+            "dealt": 7476,
+            "taken": 5521,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 3.125,
+            "survivalPct": 100.0,
+            "dps": 2.294941,
+            "incomingDps": 1.694806,
+            "withPoison": 2.294941,
+            "draws": 62,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 2,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 62,
+            "separation": 0,
+            "ticks": 8144,
+            "dealt": 7476,
+            "taken": 5521,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 3.125,
+            "survivalPct": 100.0,
+            "dps": 2.294941,
+            "incomingDps": 1.694806,
+            "withPoison": 2.294941,
+            "draws": 62,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 2,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 62,
+            "separation": 0,
+            "ticks": 8144,
+            "dealt": 7476,
+            "taken": 5521,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 3.125,
+            "survivalPct": 100.0,
+            "dps": 2.294941,
+            "incomingDps": 1.694806,
+            "withPoison": 2.294941,
+            "draws": 62,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "field": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 61,
+            "separation": 0,
+            "ticks": 8086,
+            "dealt": 7908,
+            "taken": 3881,
+            "poisonDealt": 0,
+            "poisonTaken": 224,
+            "winPct": 4.6875,
+            "survivalPct": 100.0,
+            "dps": 2.444967,
+            "incomingDps": 1.199913,
+            "withPoison": 2.444967,
+            "draws": 61,
+            "utility50": 0.846875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 61,
+            "separation": 0,
+            "ticks": 8086,
+            "dealt": 7908,
+            "taken": 3881,
+            "poisonDealt": 0,
+            "poisonTaken": 224,
+            "winPct": 4.6875,
+            "survivalPct": 100.0,
+            "dps": 2.444967,
+            "incomingDps": 1.199913,
+            "withPoison": 2.444967,
+            "draws": 61,
+            "utility50": 0.846875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 61,
+            "separation": 0,
+            "ticks": 8086,
+            "dealt": 7908,
+            "taken": 3881,
+            "poisonDealt": 0,
+            "poisonTaken": 224,
+            "winPct": 4.6875,
+            "survivalPct": 100.0,
+            "dps": 2.444967,
+            "incomingDps": 1.199913,
+            "withPoison": 2.444967,
+            "draws": 61,
+            "utility50": 0.846875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "tri": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 60,
+            "separation": 0,
+            "ticks": 8375,
+            "dealt": 7588,
+            "taken": 5002,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 4.6875,
+            "survivalPct": 98.4375,
+            "dps": 2.265075,
+            "incomingDps": 1.493134,
+            "withPoison": 2.265075,
+            "draws": 60,
+            "utility50": 0.834375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 60,
+            "separation": 0,
+            "ticks": 8375,
+            "dealt": 7588,
+            "taken": 5002,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 4.6875,
+            "survivalPct": 98.4375,
+            "dps": 2.265075,
+            "incomingDps": 1.493134,
+            "withPoison": 2.265075,
+            "draws": 60,
+            "utility50": 0.834375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 3,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 60,
+            "separation": 0,
+            "ticks": 8375,
+            "dealt": 7588,
+            "taken": 5002,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 4.6875,
+            "survivalPct": 98.4375,
+            "dps": 2.265075,
+            "incomingDps": 1.493134,
+            "withPoison": 2.265075,
+            "draws": 60,
+            "utility50": 0.834375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "mixed": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 29,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 35,
+            "separation": 0,
+            "ticks": 5052,
+            "dealt": 8460,
+            "taken": 2637,
+            "poisonDealt": 0,
+            "poisonTaken": 244,
+            "winPct": 45.3125,
+            "survivalPct": 100.0,
+            "dps": 4.186461,
+            "incomingDps": 1.304929,
+            "withPoison": 4.186461,
+            "draws": 35,
+            "utility50": 1.253125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 29,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 35,
+            "separation": 0,
+            "ticks": 5052,
+            "dealt": 8460,
+            "taken": 2637,
+            "poisonDealt": 0,
+            "poisonTaken": 244,
+            "winPct": 45.3125,
+            "survivalPct": 100.0,
+            "dps": 4.186461,
+            "incomingDps": 1.304929,
+            "withPoison": 4.186461,
+            "draws": 35,
+            "utility50": 1.253125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 29,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 35,
+            "separation": 0,
+            "ticks": 5052,
+            "dealt": 8460,
+            "taken": 2637,
+            "poisonDealt": 0,
+            "poisonTaken": 244,
+            "winPct": 45.3125,
+            "survivalPct": 100.0,
+            "dps": 4.186461,
+            "incomingDps": 1.304929,
+            "withPoison": 4.186461,
+            "draws": 35,
+            "utility50": 1.253125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "bis": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 26,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 38,
+            "separation": 0,
+            "ticks": 4883,
+            "dealt": 8440,
+            "taken": 1841,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 40.625,
+            "survivalPct": 100.0,
+            "dps": 4.321114,
+            "incomingDps": 0.942556,
+            "withPoison": 4.321114,
+            "draws": 38,
+            "utility50": 1.20625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 26,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 38,
+            "separation": 0,
+            "ticks": 4883,
+            "dealt": 8440,
+            "taken": 1841,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 40.625,
+            "survivalPct": 100.0,
+            "dps": 4.321114,
+            "incomingDps": 0.942556,
+            "withPoison": 4.321114,
+            "draws": 38,
+            "utility50": 1.20625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 26,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 38,
+            "separation": 0,
+            "ticks": 4883,
+            "dealt": 8440,
+            "taken": 1841,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 40.625,
+            "survivalPct": 100.0,
+            "dps": 4.321114,
+            "incomingDps": 0.942556,
+            "withPoison": 4.321114,
+            "draws": 38,
+            "utility50": 1.20625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      }
+    },
+    "panel": {
+      "fighters": {
+        "frontier": {
+          "starts": 320,
+          "wins": 63,
+          "losses": 1,
+          "mutual": 0,
+          "exits": 256,
+          "separation": 0,
+          "ticks": 34540,
+          "dealt": 39872,
+          "taken": 18882,
+          "poisonDealt": 0,
+          "poisonTaken": 468,
+          "winPct": 19.6875,
+          "survivalPct": 99.6875,
+          "dps": 2.885929,
+          "incomingDps": 1.366676,
+          "withPoison": 2.885929,
+          "draws": 256,
+          "utility50": 0.994375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "previous": {
+          "starts": 320,
+          "wins": 63,
+          "losses": 1,
+          "mutual": 0,
+          "exits": 256,
+          "separation": 0,
+          "ticks": 34540,
+          "dealt": 39872,
+          "taken": 18882,
+          "poisonDealt": 0,
+          "poisonTaken": 468,
+          "winPct": 19.6875,
+          "survivalPct": 99.6875,
+          "dps": 2.885929,
+          "incomingDps": 1.366676,
+          "withPoison": 2.885929,
+          "draws": 256,
+          "utility50": 0.994375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "current": {
+          "starts": 320,
+          "wins": 63,
+          "losses": 1,
+          "mutual": 0,
+          "exits": 256,
+          "separation": 0,
+          "ticks": 34540,
+          "dealt": 39872,
+          "taken": 18882,
+          "poisonDealt": 0,
+          "poisonTaken": 468,
+          "winPct": 19.6875,
+          "survivalPct": 99.6875,
+          "dps": 2.885929,
+          "incomingDps": 1.366676,
+          "withPoison": 2.885929,
+          "draws": 256,
+          "utility50": 0.994375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        }
+      },
+      "differences": {
+        "previous-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "direct": {
+      "fighters": {
+        "previous": {
+          "starts": 64,
+          "wins": 0,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 64,
+          "separation": 0,
+          "ticks": 9534,
+          "dealt": 6700,
+          "taken": 6700,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 0.0,
+          "survivalPct": 100.0,
+          "dps": 1.75687,
+          "incomingDps": 1.75687,
+          "withPoison": 1.75687,
+          "draws": 64,
+          "utility50": 0.8,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        },
+        "current": {
+          "starts": 64,
+          "wins": 0,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 64,
+          "separation": 0,
+          "ticks": 9534,
+          "dealt": 6700,
+          "taken": 6700,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 0.0,
+          "survivalPct": 100.0,
+          "dps": 1.75687,
+          "incomingDps": 1.75687,
+          "withPoison": 1.75687,
+          "draws": 64,
+          "utility50": 0.8,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        }
+      },
+      "differences": {
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "escape30": {
+    "starts": 1088,
+    "first": 981100032,
+    "last": 981100063,
+    "sha256": "32b6b303a56e8b567ffb4298c8c2d1701e1a26d04fe2148b19dcb813fdb6639a",
+    "opponents": {
+      "feint": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 20,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 9,
+            "separation": 35,
+            "ticks": 10245,
+            "dealt": 8081,
+            "taken": 5462,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 31.25,
+            "survivalPct": 100.0,
+            "dps": 1.971938,
+            "incomingDps": 1.332845,
+            "withPoison": 1.971938,
+            "draws": 44,
+            "utility50": 1.1125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 20,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 9,
+            "separation": 35,
+            "ticks": 10245,
+            "dealt": 8081,
+            "taken": 5462,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 31.25,
+            "survivalPct": 100.0,
+            "dps": 1.971938,
+            "incomingDps": 1.332845,
+            "withPoison": 1.971938,
+            "draws": 44,
+            "utility50": 1.1125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 20,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 9,
+            "separation": 35,
+            "ticks": 10245,
+            "dealt": 8081,
+            "taken": 5462,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 31.25,
+            "survivalPct": 100.0,
+            "dps": 1.971938,
+            "incomingDps": 1.332845,
+            "withPoison": 1.971938,
+            "draws": 44,
+            "utility50": 1.1125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "field": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 14,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 44,
+            "ticks": 9351,
+            "dealt": 7934,
+            "taken": 4463,
+            "poisonDealt": 0,
+            "poisonTaken": 414,
+            "winPct": 21.875,
+            "survivalPct": 98.4375,
+            "dps": 2.121164,
+            "incomingDps": 1.193188,
+            "withPoison": 2.121164,
+            "draws": 49,
+            "utility50": 1.00625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 14,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 44,
+            "ticks": 9351,
+            "dealt": 7934,
+            "taken": 4463,
+            "poisonDealt": 0,
+            "poisonTaken": 414,
+            "winPct": 21.875,
+            "survivalPct": 98.4375,
+            "dps": 2.121164,
+            "incomingDps": 1.193188,
+            "withPoison": 2.121164,
+            "draws": 49,
+            "utility50": 1.00625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 14,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 44,
+            "ticks": 9351,
+            "dealt": 7934,
+            "taken": 4463,
+            "poisonDealt": 0,
+            "poisonTaken": 414,
+            "winPct": 21.875,
+            "survivalPct": 98.4375,
+            "dps": 2.121164,
+            "incomingDps": 1.193188,
+            "withPoison": 2.121164,
+            "draws": 49,
+            "utility50": 1.00625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "tri": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 6,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 6,
+            "separation": 47,
+            "ticks": 9956,
+            "dealt": 7735,
+            "taken": 5346,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 9.375,
+            "survivalPct": 92.1875,
+            "dps": 1.942296,
+            "incomingDps": 1.342407,
+            "withPoison": 1.942296,
+            "draws": 53,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 6,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 6,
+            "separation": 47,
+            "ticks": 9956,
+            "dealt": 7735,
+            "taken": 5346,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 9.375,
+            "survivalPct": 92.1875,
+            "dps": 1.942296,
+            "incomingDps": 1.342407,
+            "withPoison": 1.942296,
+            "draws": 53,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 6,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 6,
+            "separation": 47,
+            "ticks": 9956,
+            "dealt": 7735,
+            "taken": 5346,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 9.375,
+            "survivalPct": 92.1875,
+            "dps": 1.942296,
+            "incomingDps": 1.342407,
+            "withPoison": 1.942296,
+            "draws": 53,
+            "utility50": 0.83125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "mixed": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5386,
+            "dealt": 8708,
+            "taken": 2585,
+            "poisonDealt": 0,
+            "poisonTaken": 184,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.041961,
+            "incomingDps": 1.19987,
+            "withPoison": 4.041961,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5386,
+            "dealt": 8708,
+            "taken": 2585,
+            "poisonDealt": 0,
+            "poisonTaken": 184,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.041961,
+            "incomingDps": 1.19987,
+            "withPoison": 4.041961,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5386,
+            "dealt": 8708,
+            "taken": 2585,
+            "poisonDealt": 0,
+            "poisonTaken": 184,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.041961,
+            "incomingDps": 1.19987,
+            "withPoison": 4.041961,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "bis": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5030,
+            "dealt": 8724,
+            "taken": 1888,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.335984,
+            "incomingDps": 0.93837,
+            "withPoison": 4.335984,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5030,
+            "dealt": 8724,
+            "taken": 1888,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.335984,
+            "incomingDps": 0.93837,
+            "withPoison": 4.335984,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 47,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 17,
+            "ticks": 5030,
+            "dealt": 8724,
+            "taken": 1888,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 73.4375,
+            "survivalPct": 100.0,
+            "dps": 4.335984,
+            "incomingDps": 0.93837,
+            "withPoison": 4.335984,
+            "draws": 17,
+            "utility50": 1.534375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      }
+    },
+    "panel": {
+      "fighters": {
+        "frontier": {
+          "starts": 320,
+          "wins": 134,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 20,
+          "separation": 160,
+          "ticks": 39968,
+          "dealt": 41182,
+          "taken": 19744,
+          "poisonDealt": 0,
+          "poisonTaken": 598,
+          "winPct": 41.875,
+          "survivalPct": 98.125,
+          "dps": 2.575936,
+          "incomingDps": 1.234988,
+          "withPoison": 2.575936,
+          "draws": 180,
+          "utility50": 1.20375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "previous": {
+          "starts": 320,
+          "wins": 134,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 20,
+          "separation": 160,
+          "ticks": 39968,
+          "dealt": 41182,
+          "taken": 19744,
+          "poisonDealt": 0,
+          "poisonTaken": 598,
+          "winPct": 41.875,
+          "survivalPct": 98.125,
+          "dps": 2.575936,
+          "incomingDps": 1.234988,
+          "withPoison": 2.575936,
+          "draws": 180,
+          "utility50": 1.20375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "current": {
+          "starts": 320,
+          "wins": 134,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 20,
+          "separation": 160,
+          "ticks": 39968,
+          "dealt": 41182,
+          "taken": 19744,
+          "poisonDealt": 0,
+          "poisonTaken": 598,
+          "winPct": 41.875,
+          "survivalPct": 98.125,
+          "dps": 2.575936,
+          "incomingDps": 1.234988,
+          "withPoison": 2.575936,
+          "draws": 180,
+          "utility50": 1.20375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        }
+      },
+      "differences": {
+        "previous-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "direct": {
+      "fighters": {
+        "previous": {
+          "starts": 64,
+          "wins": 8,
+          "losses": 8,
+          "mutual": 0,
+          "exits": 4,
+          "separation": 44,
+          "ticks": 10736,
+          "dealt": 6766,
+          "taken": 6766,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 12.5,
+          "survivalPct": 87.5,
+          "dps": 1.57554,
+          "incomingDps": 1.57554,
+          "withPoison": 1.57554,
+          "draws": 48,
+          "utility50": 0.825,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        },
+        "current": {
+          "starts": 64,
+          "wins": 8,
+          "losses": 8,
+          "mutual": 0,
+          "exits": 4,
+          "separation": 44,
+          "ticks": 10736,
+          "dealt": 6766,
+          "taken": 6766,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 12.5,
+          "survivalPct": 87.5,
+          "dps": 1.57554,
+          "incomingDps": 1.57554,
+          "withPoison": 1.57554,
+          "draws": 48,
+          "utility50": 0.825,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        }
+      },
+      "differences": {
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "deathmatch1": {
+    "starts": 1088,
+    "first": 981100064,
+    "last": 981100095,
+    "sha256": "6da8224583a2cbce993fd2811c5032a58786675c692ac97c429792f2767e5fd1",
+    "opponents": {
+      "feint": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 53,
+            "losses": 10,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9801,
+            "dealt": 8689,
+            "taken": 6169,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 82.8125,
+            "survivalPct": 82.8125,
+            "dps": 2.216355,
+            "incomingDps": 1.573564,
+            "withPoison": 2.216355,
+            "draws": 1,
+            "utility50": 1.490625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 53,
+            "losses": 10,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9801,
+            "dealt": 8689,
+            "taken": 6169,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 82.8125,
+            "survivalPct": 82.8125,
+            "dps": 2.216355,
+            "incomingDps": 1.573564,
+            "withPoison": 2.216355,
+            "draws": 1,
+            "utility50": 1.490625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 53,
+            "losses": 10,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9801,
+            "dealt": 8689,
+            "taken": 6169,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 82.8125,
+            "survivalPct": 82.8125,
+            "dps": 2.216355,
+            "incomingDps": 1.573564,
+            "withPoison": 2.216355,
+            "draws": 1,
+            "utility50": 1.490625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "field": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 61,
+            "losses": 3,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9127,
+            "dealt": 8908,
+            "taken": 4864,
+            "poisonDealt": 0,
+            "poisonTaken": 328,
+            "winPct": 95.3125,
+            "survivalPct": 95.3125,
+            "dps": 2.440013,
+            "incomingDps": 1.332311,
+            "withPoison": 2.440013,
+            "draws": 0,
+            "utility50": 1.715625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 61,
+            "losses": 3,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9127,
+            "dealt": 8908,
+            "taken": 4864,
+            "poisonDealt": 0,
+            "poisonTaken": 328,
+            "winPct": 95.3125,
+            "survivalPct": 95.3125,
+            "dps": 2.440013,
+            "incomingDps": 1.332311,
+            "withPoison": 2.440013,
+            "draws": 0,
+            "utility50": 1.715625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 61,
+            "losses": 3,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9127,
+            "dealt": 8908,
+            "taken": 4864,
+            "poisonDealt": 0,
+            "poisonTaken": 328,
+            "winPct": 95.3125,
+            "survivalPct": 95.3125,
+            "dps": 2.440013,
+            "incomingDps": 1.332311,
+            "withPoison": 2.440013,
+            "draws": 0,
+            "utility50": 1.715625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "tri": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 60,
+            "losses": 4,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10135,
+            "dealt": 8925,
+            "taken": 4964,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 93.75,
+            "survivalPct": 93.75,
+            "dps": 2.201529,
+            "incomingDps": 1.22447,
+            "withPoison": 2.201529,
+            "draws": 0,
+            "utility50": 1.6875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 60,
+            "losses": 4,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10135,
+            "dealt": 8925,
+            "taken": 4964,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 93.75,
+            "survivalPct": 93.75,
+            "dps": 2.201529,
+            "incomingDps": 1.22447,
+            "withPoison": 2.201529,
+            "draws": 0,
+            "utility50": 1.6875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 60,
+            "losses": 4,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10135,
+            "dealt": 8925,
+            "taken": 4964,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 93.75,
+            "survivalPct": 93.75,
+            "dps": 2.201529,
+            "incomingDps": 1.22447,
+            "withPoison": 2.201529,
+            "draws": 0,
+            "utility50": 1.6875,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "mixed": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4580,
+            "dealt": 8901,
+            "taken": 2893,
+            "poisonDealt": 0,
+            "poisonTaken": 280,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.858624,
+            "incomingDps": 1.579148,
+            "withPoison": 4.858624,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4580,
+            "dealt": 8901,
+            "taken": 2893,
+            "poisonDealt": 0,
+            "poisonTaken": 280,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.858624,
+            "incomingDps": 1.579148,
+            "withPoison": 4.858624,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4580,
+            "dealt": 8901,
+            "taken": 2893,
+            "poisonDealt": 0,
+            "poisonTaken": 280,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.858624,
+            "incomingDps": 1.579148,
+            "withPoison": 4.858624,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "bis": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4037,
+            "dealt": 8902,
+            "taken": 2270,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.512757,
+            "incomingDps": 1.405747,
+            "withPoison": 5.512757,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4037,
+            "dealt": 8902,
+            "taken": 2270,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.512757,
+            "incomingDps": 1.405747,
+            "withPoison": 5.512757,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4037,
+            "dealt": 8902,
+            "taken": 2270,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.512757,
+            "incomingDps": 1.405747,
+            "withPoison": 5.512757,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      }
+    },
+    "panel": {
+      "fighters": {
+        "frontier": {
+          "starts": 320,
+          "wins": 302,
+          "losses": 17,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 37680,
+          "dealt": 44325,
+          "taken": 21160,
+          "poisonDealt": 0,
+          "poisonTaken": 608,
+          "winPct": 94.375,
+          "survivalPct": 94.375,
+          "dps": 2.940884,
+          "incomingDps": 1.403928,
+          "withPoison": 2.940884,
+          "draws": 1,
+          "utility50": 1.69875,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "previous": {
+          "starts": 320,
+          "wins": 302,
+          "losses": 17,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 37680,
+          "dealt": 44325,
+          "taken": 21160,
+          "poisonDealt": 0,
+          "poisonTaken": 608,
+          "winPct": 94.375,
+          "survivalPct": 94.375,
+          "dps": 2.940884,
+          "incomingDps": 1.403928,
+          "withPoison": 2.940884,
+          "draws": 1,
+          "utility50": 1.69875,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "current": {
+          "starts": 320,
+          "wins": 302,
+          "losses": 17,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 37680,
+          "dealt": 44325,
+          "taken": 21160,
+          "poisonDealt": 0,
+          "poisonTaken": 608,
+          "winPct": 94.375,
+          "survivalPct": 94.375,
+          "dps": 2.940884,
+          "incomingDps": 1.403928,
+          "withPoison": 2.940884,
+          "draws": 1,
+          "utility50": 1.69875,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        }
+      },
+      "differences": {
+        "previous-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "direct": {
+      "fighters": {
+        "previous": {
+          "starts": 64,
+          "wins": 32,
+          "losses": 32,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 11398,
+          "dealt": 7738,
+          "taken": 7738,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.697228,
+          "incomingDps": 1.697228,
+          "withPoison": 1.697228,
+          "draws": 0,
+          "utility50": 0.9,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        },
+        "current": {
+          "starts": 64,
+          "wins": 32,
+          "losses": 32,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 11398,
+          "dealt": 7738,
+          "taken": 7738,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.697228,
+          "incomingDps": 1.697228,
+          "withPoison": 1.697228,
+          "draws": 0,
+          "utility50": 0.9,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        }
+      },
+      "differences": {
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "deathmatch30": {
+    "starts": 1088,
+    "first": 981100096,
+    "last": 981100127,
+    "sha256": "311b11bc7c3f55972d5a2c6fe8fffdacdadae670af2542e531fc8cfd2f6b3b3e",
+    "opponents": {
+      "feint": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 50,
+            "losses": 13,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9717,
+            "dealt": 8426,
+            "taken": 6747,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 78.125,
+            "survivalPct": 78.125,
+            "dps": 2.16785,
+            "incomingDps": 1.735875,
+            "withPoison": 2.16785,
+            "draws": 1,
+            "utility50": 1.40625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 50,
+            "losses": 13,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9717,
+            "dealt": 8426,
+            "taken": 6747,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 78.125,
+            "survivalPct": 78.125,
+            "dps": 2.16785,
+            "incomingDps": 1.735875,
+            "withPoison": 2.16785,
+            "draws": 1,
+            "utility50": 1.40625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 50,
+            "losses": 13,
+            "mutual": 1,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9717,
+            "dealt": 8426,
+            "taken": 6747,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 78.125,
+            "survivalPct": 78.125,
+            "dps": 2.16785,
+            "incomingDps": 1.735875,
+            "withPoison": 2.16785,
+            "draws": 1,
+            "utility50": 1.40625,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "field": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 58,
+            "losses": 6,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9268,
+            "dealt": 8762,
+            "taken": 5313,
+            "poisonDealt": 0,
+            "poisonTaken": 291,
+            "winPct": 90.625,
+            "survivalPct": 90.625,
+            "dps": 2.363509,
+            "incomingDps": 1.433157,
+            "withPoison": 2.363509,
+            "draws": 0,
+            "utility50": 1.63125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 58,
+            "losses": 6,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9268,
+            "dealt": 8762,
+            "taken": 5313,
+            "poisonDealt": 0,
+            "poisonTaken": 291,
+            "winPct": 90.625,
+            "survivalPct": 90.625,
+            "dps": 2.363509,
+            "incomingDps": 1.433157,
+            "withPoison": 2.363509,
+            "draws": 0,
+            "utility50": 1.63125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 58,
+            "losses": 6,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 9268,
+            "dealt": 8762,
+            "taken": 5313,
+            "poisonDealt": 0,
+            "poisonTaken": 291,
+            "winPct": 90.625,
+            "survivalPct": 90.625,
+            "dps": 2.363509,
+            "incomingDps": 1.433157,
+            "withPoison": 2.363509,
+            "draws": 0,
+            "utility50": 1.63125,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "tri": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 59,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10419,
+            "dealt": 8749,
+            "taken": 5326,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 92.1875,
+            "survivalPct": 92.1875,
+            "dps": 2.09929,
+            "incomingDps": 1.277954,
+            "withPoison": 2.09929,
+            "draws": 0,
+            "utility50": 1.659375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 59,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10419,
+            "dealt": 8749,
+            "taken": 5326,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 92.1875,
+            "survivalPct": 92.1875,
+            "dps": 2.09929,
+            "incomingDps": 1.277954,
+            "withPoison": 2.09929,
+            "draws": 0,
+            "utility50": 1.659375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 59,
+            "losses": 5,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 10419,
+            "dealt": 8749,
+            "taken": 5326,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 92.1875,
+            "survivalPct": 92.1875,
+            "dps": 2.09929,
+            "incomingDps": 1.277954,
+            "withPoison": 2.09929,
+            "draws": 0,
+            "utility50": 1.659375,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "mixed": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4917,
+            "dealt": 8908,
+            "taken": 3554,
+            "poisonDealt": 0,
+            "poisonTaken": 288,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.529184,
+            "incomingDps": 1.806996,
+            "withPoison": 4.529184,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4917,
+            "dealt": 8908,
+            "taken": 3554,
+            "poisonDealt": 0,
+            "poisonTaken": 288,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.529184,
+            "incomingDps": 1.806996,
+            "withPoison": 4.529184,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4917,
+            "dealt": 8908,
+            "taken": 3554,
+            "poisonDealt": 0,
+            "poisonTaken": 288,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 4.529184,
+            "incomingDps": 1.806996,
+            "withPoison": 4.529184,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      },
+      "bis": {
+        "fighters": {
+          "frontier": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4247,
+            "dealt": 8900,
+            "taken": 2376,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.238992,
+            "incomingDps": 1.398634,
+            "withPoison": 5.238992,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4247,
+            "dealt": 8900,
+            "taken": 2376,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.238992,
+            "incomingDps": 1.398634,
+            "withPoison": 5.238992,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "current": {
+            "starts": 64,
+            "wins": 64,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 4247,
+            "dealt": 8900,
+            "taken": 2376,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 5.238992,
+            "incomingDps": 1.398634,
+            "withPoison": 5.238992,
+            "draws": 0,
+            "utility50": 1.8,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        }
+      }
+    },
+    "panel": {
+      "fighters": {
+        "frontier": {
+          "starts": 320,
+          "wins": 295,
+          "losses": 24,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 38568,
+          "dealt": 43745,
+          "taken": 23316,
+          "poisonDealt": 0,
+          "poisonTaken": 579,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 2.835576,
+          "incomingDps": 1.511357,
+          "withPoison": 2.835576,
+          "draws": 1,
+          "utility50": 1.659375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "previous": {
+          "starts": 320,
+          "wins": 295,
+          "losses": 24,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 38568,
+          "dealt": 43745,
+          "taken": 23316,
+          "poisonDealt": 0,
+          "poisonTaken": 579,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 2.835576,
+          "incomingDps": 1.511357,
+          "withPoison": 2.835576,
+          "draws": 1,
+          "utility50": 1.659375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        },
+        "current": {
+          "starts": 320,
+          "wins": 295,
+          "losses": 24,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 38568,
+          "dealt": 43745,
+          "taken": 23316,
+          "poisonDealt": 0,
+          "poisonTaken": 579,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 2.835576,
+          "incomingDps": 1.511357,
+          "withPoison": 2.835576,
+          "draws": 1,
+          "utility50": 1.659375,
+          "rush": {},
+          "pivot": {},
+          "back": {},
+          "changedFromFrontier": 0
+        }
+      },
+      "differences": {
+        "previous-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-frontier": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "direct": {
+      "fighters": {
+        "previous": {
+          "starts": 64,
+          "wins": 32,
+          "losses": 32,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 11862,
+          "dealt": 7878,
+          "taken": 7878,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.660344,
+          "incomingDps": 1.660344,
+          "withPoison": 1.660344,
+          "draws": 0,
+          "utility50": 0.9,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        },
+        "current": {
+          "starts": 64,
+          "wins": 32,
+          "losses": 32,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 11862,
+          "dealt": 7878,
+          "taken": 7878,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.660344,
+          "incomingDps": 1.660344,
+          "withPoison": 1.660344,
+          "draws": 0,
+          "utility50": 0.9,
+          "rush": {},
+          "pivot": {},
+          "back": {}
+        }
+      },
+      "differences": {
+        "current-previous": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "utility50": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "waiting": {
+    "starts": 768,
+    "first": 984100000,
+    "last": 984100063,
+    "sha256": "e2cf59a6076658e4f3eb80d0deecafb8ec5c7b034cbb3f8f8e13adb943d32cd6",
+    "opponents": {
+      "4/switch": {
+        "fighters": {
+          "frontier": {
+            "starts": 128,
+            "wins": 14,
+            "losses": 20,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 90,
+            "ticks": 24022,
+            "dealt": 14192,
+            "taken": 13643,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 10.9375,
+            "survivalPct": 84.375,
+            "dps": 1.476979,
+            "incomingDps": 1.419844,
+            "withPoison": 1.476979,
+            "draws": 94,
+            "utility50": 0.784375,
+            "rush": {},
+            "pivot": {
+              "4": 128
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 128,
+            "wins": 9,
+            "losses": 35,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 80,
+            "ticks": 17684,
+            "dealt": 13567,
+            "taken": 14853,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 7.03125,
+            "survivalPct": 72.65625,
+            "dps": 1.917977,
+            "incomingDps": 2.099779,
+            "withPoison": 1.917977,
+            "draws": 84,
+            "utility50": 0.651563,
+            "rush": {
+              "3": 128
+            },
+            "pivot": {
+              "4": 128
+            },
+            "back": {},
+            "changedFromFrontier": 128
+          },
+          "wait": {
+            "starts": 128,
+            "wins": 14,
+            "losses": 20,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 90,
+            "ticks": 24022,
+            "dealt": 14192,
+            "taken": 13643,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 10.9375,
+            "survivalPct": 84.375,
+            "dps": 1.476979,
+            "incomingDps": 1.419844,
+            "withPoison": 1.476979,
+            "draws": 94,
+            "utility50": 0.784375,
+            "rush": {},
+            "pivot": {
+              "4": 128
+            },
+            "back": {},
+            "changedFromFrontier": 0
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": -3.90625,
+              "interval95": [
+                -10.15625,
+                2.34375
+              ]
+            },
+            "survivalPct": {
+              "delta": -11.71875,
+              "interval95": [
+                -21.875,
+                -0.78125
+              ]
+            },
+            "dps": {
+              "delta": 0.440997,
+              "interval95": [
+                0.312167,
+                0.567374
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.679935,
+              "interval95": [
+                0.528104,
+                0.83061
+              ]
+            },
+            "withPoison": {
+              "delta": 0.440997,
+              "interval95": [
+                0.312167,
+                0.567374
+              ]
+            },
+            "utility50": {
+              "delta": -0.132812,
+              "interval95": [
+                -0.243789,
+                -0.015625
+              ]
+            }
+          },
+          "wait-frontier": {
+            "winPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "survivalPct": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "dps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "withPoison": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            },
+            "utility50": {
+              "delta": 0.0,
+              "interval95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "wait-previous": {
+            "winPct": {
+              "delta": 3.90625,
+              "interval95": [
+                -2.34375,
+                10.15625
+              ]
+            },
+            "survivalPct": {
+              "delta": 11.71875,
+              "interval95": [
+                0.78125,
+                21.875
+              ]
+            },
+            "dps": {
+              "delta": -0.440997,
+              "interval95": [
+                -0.567374,
+                -0.312167
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.679935,
+              "interval95": [
+                -0.83061,
+                -0.528104
+              ]
+            },
+            "withPoison": {
+              "delta": -0.440997,
+              "interval95": [
+                -0.567374,
+                -0.312167
+              ]
+            },
+            "utility50": {
+              "delta": 0.132812,
+              "interval95": [
+                0.015625,
+                0.243789
+              ]
+            }
+          }
+        }
+      },
+      "red_open": {
+        "fighters": {
+          "frontier": {
+            "starts": 128,
+            "wins": 3,
+            "losses": 28,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 97,
+            "ticks": 16281,
+            "dealt": 12346,
+            "taken": 15148,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 2.34375,
+            "survivalPct": 78.125,
+            "dps": 1.895768,
+            "incomingDps": 2.326024,
+            "withPoison": 1.895768,
+            "draws": 97,
+            "utility50": 0.648438,
+            "rush": {},
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 0
+          },
+          "previous": {
+            "starts": 128,
+            "wins": 23,
+            "losses": 17,
+            "mutual": 0,
+            "exits": 4,
+            "separation": 84,
+            "ticks": 17612,
+            "dealt": 14866,
+            "taken": 13021,
+            "poisonDealt": 285,
+            "poisonTaken": 203,
+            "winPct": 17.96875,
+            "survivalPct": 86.71875,
+            "dps": 2.110209,
+            "incomingDps": 1.848314,
+            "withPoison": 2.150664,
+            "draws": 88,
+            "utility50": 0.873437,
+            "rush": {
+              "3": 128
+            },
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 128
+          },
+          "wait": {
+            "starts": 128,
+            "wins": 4,
+            "losses": 39,
+            "mutual": 0,
+            "exits": 5,
+            "separation": 80,
+            "ticks": 17617,
+            "dealt": 11426,
+            "taken": 15795,
+            "poisonDealt": 44,
+            "poisonTaken": 0,
+            "winPct": 3.125,
+            "survivalPct": 69.53125,
+            "dps": 1.621445,
+            "incomingDps": 2.241443,
+            "withPoison": 1.627689,
+            "draws": 85,
+            "utility50": 0.5875,
+            "rush": {
+              "5": 128
+            },
+            "pivot": {},
+            "back": {},
+            "changedFromFrontier": 128
+          }
+        },
+        "differences": {
+          "previous-frontier": {
+            "winPct": {
+              "delta": 15.625,
+              "interval95": [
+                9.375,
+                22.65625
+              ]
+            },
+            "survivalPct": {
+              "delta": 8.59375,
+              "interval95": [
+                -1.5625,
+                17.96875
+              ]
+            },
+            "dps": {
+              "delta": 0.214441,
+              "interval95": [
+                0.051377,
+                0.380495
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.477711,
+              "interval95": [
+                -0.623109,
+                -0.326914
+              ]
+            },
+            "withPoison": {
+              "delta": 0.254896,
+              "interval95": [
+                0.088462,
+                0.421608
+              ]
+            },
+            "utility50": {
+              "delta": 0.225,
+              "interval95": [
+                0.120273,
+                0.326562
+              ]
+            }
+          },
+          "wait-frontier": {
+            "winPct": {
+              "delta": 0.78125,
+              "interval95": [
+                -3.125,
+                4.6875
+              ]
+            },
+            "survivalPct": {
+              "delta": -8.59375,
+              "interval95": [
+                -19.53125,
+                1.5625
+              ]
+            },
+            "dps": {
+              "delta": -0.274323,
+              "interval95": [
+                -0.419825,
+                -0.132029
+              ]
+            },
+            "incomingDps": {
+              "delta": -0.084581,
+              "interval95": [
+                -0.251548,
+                0.093313
+              ]
+            },
+            "withPoison": {
+              "delta": -0.268079,
+              "interval95": [
+                -0.415014,
+                -0.125445
+              ]
+            },
+            "utility50": {
+              "delta": -0.060937,
+              "interval95": [
+                -0.156289,
+                0.034375
+              ]
+            }
+          },
+          "wait-previous": {
+            "winPct": {
+              "delta": -14.84375,
+              "interval95": [
+                -22.65625,
+                -7.8125
+              ]
+            },
+            "survivalPct": {
+              "delta": -17.1875,
+              "interval95": [
+                -27.34375,
+                -7.8125
+              ]
+            },
+            "dps": {
+              "delta": -0.488764,
+              "interval95": [
+                -0.656899,
+                -0.327267
+              ]
+            },
+            "incomingDps": {
+              "delta": 0.393129,
+              "interval95": [
+                0.235718,
+                0.552313
+              ]
+            },
+            "withPoison": {
+              "delta": -0.522975,
+              "interval95": [
+                -0.692965,
+                -0.356599
+              ]
+            },
+            "utility50": {
+              "delta": -0.285937,
+              "interval95": [
+                -0.40625,
+                -0.167188
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

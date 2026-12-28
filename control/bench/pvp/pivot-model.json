@@ -1,0 +1,200 @@
+{
+  "safety": 50,
+  "red": {
+    "screen": {
+      "4/switch": {
+        "frontier": 75,
+        "previous": 58,
+        "objective": -41
+      },
+      "12/counter": {
+        "frontier": 52,
+        "previous": 53,
+        "objective": -54
+      },
+      "4/wave": {
+        "frontier": 119,
+        "previous": 89,
+        "objective": -59
+      },
+      "8/counter": {
+        "frontier": 44,
+        "previous": 52,
+        "objective": -60
+      },
+      "12/network": {
+        "frontier": 48,
+        "previous": 54,
+        "objective": -60
+      },
+      "12/flames": {
+        "frontier": 99,
+        "previous": 80,
+        "objective": -61
+      },
+      "8/flames": {
+        "frontier": 85,
+        "previous": 74,
+        "objective": -63
+      },
+      "8/switch": {
+        "frontier": 57,
+        "previous": 60,
+        "objective": -63
+      },
+      "8/wave": {
+        "frontier": 94,
+        "previous": 79,
+        "objective": -64
+      },
+      "4/counter": {
+        "frontier": 66,
+        "previous": 66,
+        "objective": -66
+      },
+      "8/weave": {
+        "frontier": 80,
+        "previous": 74,
+        "objective": -68
+      },
+      "4/weave": {
+        "frontier": 84,
+        "previous": 80,
+        "objective": -76
+      },
+      "4/network": {
+        "frontier": 66,
+        "previous": 72,
+        "objective": -78
+      },
+      "8/whip": {
+        "frontier": 52,
+        "previous": 65,
+        "objective": -78
+      },
+      "12/wave": {
+        "frontier": 90,
+        "previous": 84,
+        "objective": -78
+      },
+      "4/flames": {
+        "frontier": 89,
+        "previous": 84,
+        "objective": -79
+      },
+      "12/switch": {
+        "frontier": 53,
+        "previous": 67,
+        "objective": -81
+      },
+      "4/whip": {
+        "frontier": 52,
+        "previous": 70,
+        "objective": -88
+      },
+      "4/darts": {
+        "frontier": 79,
+        "previous": 84,
+        "objective": -89
+      },
+      "12/feint": {
+        "frontier": 58,
+        "previous": 74,
+        "objective": -90
+      },
+      "8/network": {
+        "frontier": 48,
+        "previous": 70,
+        "objective": -92
+      },
+      "4/feint": {
+        "frontier": 40,
+        "previous": 69,
+        "objective": -98
+      },
+      "12/darts": {
+        "frontier": 57,
+        "previous": 79,
+        "objective": -101
+      },
+      "8/darts": {
+        "frontier": 56,
+        "previous": 84,
+        "objective": -112
+      },
+      "12/whip": {
+        "frontier": 64,
+        "previous": 89,
+        "objective": -114
+      },
+      "8/feint": {
+        "frontier": 40,
+        "previous": 79,
+        "objective": -118
+      },
+      "12/weave": {
+        "frontier": 57,
+        "previous": 99,
+        "objective": -141
+      }
+    },
+    "validation": {
+      "4/switch": {
+        "frontier": 271,
+        "previous": 260,
+        "objective": -249
+      },
+      "4/wave": {
+        "frontier": 391,
+        "previous": 331,
+        "objective": -271
+      },
+      "12/counter": {
+        "frontier": 207,
+        "previous": 268,
+        "objective": -329
+      },
+      "8/counter": {
+        "frontier": 152,
+        "previous": 254,
+        "objective": -356
+      }
+    },
+    "choice": "4/switch"
+  },
+  "rule": {
+    "tick": 5,
+    "covered": 96,
+    "cues": [
+      [
+        1,
+        2,
+        3,
+        0,
+        0
+      ]
+    ]
+  },
+  "blue": {
+    "scores": {
+      "previous": {
+        "4/switch": 359,
+        "red_open": 407
+      },
+      "now": {
+        "4/switch": 358,
+        "red_open": 407
+      },
+      "short": {
+        "4/switch": 345,
+        "red_open": 407
+      },
+      "long": {
+        "4/switch": 371,
+        "red_open": 407
+      }
+    },
+    "choice": "long",
+    "exploratory": "long"
+  }
+}

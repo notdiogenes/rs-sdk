@@ -1152,3 +1152,43 @@ test('a Rush switch changes Entangle eligibility without replenishing the cast',
     expect(spent(0, castView)).toEqual(entangle);
     expect(spent(10, castView, 0, false, { ...rush })).toBeUndefined();
 });
+
+test('a visible post-Rush cue schedules exactly one return and never re-enters', () => {
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const recheck = { tick: 2, delay: 2, cues: [[3, 2, 1, 0, 0]] };
+    const plan = { tick: 0, delay: 0, prefixes: [[3, 0, 1, 0, 0]], freeze, recheck };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    const whip = probeView(4151), staff = probeView(2417);
+    expect(read(0, whip)).toBe(freeze);
+    expect(read(1, whip)).toBe(freeze);
+    expect(read(2, staff)).toBe(freeze);
+    expect(read(3, whip)).toBe(freeze);
+    expect(read(4, whip)).toBeUndefined();
+    expect(read(5, staff)).toBeUndefined();
+    expect(log.rushTick).toBe(0);
+    expect(log.backTick).toBe(4);
+
+    const ordinary = rushRead(plan);
+    ordinary(0, whip);
+    ordinary(1, staff);
+    ordinary(2, whip);
+    expect(ordinary(4, staff)).toBe(freeze);
+    const mismatch = rushRead(plan);
+    mismatch(0, staff);
+    mismatch(2, staff);
+    expect(mismatch(4, whip)).toBeUndefined();
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, tick: 0 } })).toThrow();
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, cues: [[1]] } })).toThrow();
+});
+
+test('the return cannot spend Entangle again or bypass a pending retry', () => {
+    const weights = Array(25).fill(0);
+    const original = { deathmatch: false, queue: 'retry' as const, weights, margin: -1 };
+    const decide = freezeDecision(original);
+    const alternate = { ...original, margin: -2 };
+    decide.observe?.(0, castView);
+    expect(decide(0, castView, 0, false, alternate)).toEqual(entangle);
+    expect(decide.reserved(1, castView)).toBeTrue();
+    expect(decide(10, castView)).toBeUndefined();
+});

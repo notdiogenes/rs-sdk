@@ -1,6 +1,6 @@
 # When should Blue switch from Frontier to Rush?
 
-**Keep Frontier as the Fleet default. Advance the level 30 escape switch for further testing.** Against Red Open at level 30, switching on tick 3 produced 44 more wins and 10 fewer deaths in 256 starts. The level 1 switch lost one win and two survivals. The switch stayed off against all five earlier releases and Frontier. [Full paired results](rush-gate-results.json) · [Frozen choices](rush-gate-model.json)
+**Keep Frontier as the Fleet default. Advance the level 30 escape switch for further testing.** Against Red Open at level 30, switching on tick 3 produced 44 more wins and 10 fewer deaths in 256 starts. The level 1 switch lost one win and two survivals. The switch stayed off against all five earlier releases and Frontier. [Full paired results](rush-gate-results.json) · [Frozen choices](rush-gate-model.json) · [Follow-up on imitated openings](PIVOT.md)
 
 The [previous experiment](RESPONSE.md) found that always using Rush with learned Entangle gained 31 wins against Red Open but cost 26 wins and 17 survivals against the five earlier releases. This experiment asks whether Blue can recognize an opening from visible behavior and use Rush selectively. [Registered comparison](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8161195359)
 

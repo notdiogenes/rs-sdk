@@ -37,6 +37,8 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Di
 export type StepLog = {
     switch?: Switch;
     rushTick?: number;
+    pivotTick?: number;
+    backTick?: number;
     intercept?: InterceptLog;
     chaseBind?: number;
     earlyMeals?: number;

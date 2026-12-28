@@ -1,3 +1,4 @@
+import type { Offense } from './style-offense.js';
 import type { Timing } from './timing.js';
 import type { Field } from './field.js';
 import type { MobileView } from './tactics.js';
@@ -7,6 +8,8 @@ export type Hybrid = {
     signal: 'weapon' | 'either' | 'probe';
     pressure?: 'advance' | 'guard' | 'rush';
     timing?: Timing;
+    // Escape sparring only. Keep the opening and all combat timers intact.
+    pivot?: { tick: number; attack: Offense | 'network' };
 };
 export type Switch = { tick: number; cue: 'weapon' | 'prayer' | 'spell' | 'probe'; fallback?: number };
 

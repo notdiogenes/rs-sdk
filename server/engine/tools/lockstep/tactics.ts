@@ -105,6 +105,10 @@ export function hasLead(v: View) {
 export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: StepLog) {
     if (plan.hybrid && (plan.field || !plan.freeze || !plan.walkUnder || plan.offense !== 'feint' || !plan.network))
         throw Error('Hybrid requires a feint policy and one Tactical opening');
+    const pivot = plan.hybrid?.pivot;
+    if (pivot && (!plan.tri || !plan.tickRows || plan.freeze?.deathmatch || plan.hybrid?.pressure !== 'rush' ||
+        !Number.isInteger(pivot.tick) || pivot.tick < 4))
+        throw Error('Pivot requires a completed Rush opening in escape');
     if (plan.rushRead && (!plan.tri || !plan.tickRows || plan.hybrid?.pressure !== 'guard' ||
         !plan.freeze || 'probe' in plan.freeze || plan.freeze.deathmatch || plan.rushRead.freeze.deathmatch ||
         plan.freeze.queue !== plan.rushRead.freeze.queue))
@@ -315,7 +319,9 @@ function tribrid(
     hybrid?: Hybrid,
     read?: ReturnType<typeof rushRead>
 ) {
-    const attacks = attackPlan && offense(attackPlan);
+    const openingAttack = attackPlan && offense(attackPlan);
+    const pivot = hybrid?.pivot;
+    const follow = pivot && pivot.attack !== 'network' ? offense(pivot.attack) : undefined;
     let previousProtection = -1, protectionAt = -2;
     const switchStyle = hybrid && readRival(hybrid, step);
     const advance = hybrid?.pressure && castPressure();
@@ -364,11 +370,15 @@ function tribrid(
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
         const rush = read?.(tick, v);
-        const pressure = rush ? 'rush' : hybrid?.pressure;
+        const changed = pivot && tick >= pivot.tick;
+        if (changed && step) step.pivotTick ??= tick;
+        const attacks = changed ? follow : openingAttack;
+        const pressure = changed ? 'guard' : rush ? 'rush' : hybrid?.pressure;
         const response = tempo?.observe(tick, v);
         const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v), tempo?.pressure(tick, v));
         const close = advance && advance(tick, v, !tactical);
-        attacks?.observe(tick, v);
+        if (!changed) openingAttack?.observe(tick, v);
+        follow?.observe(tick, v);
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
         const risk = profile?.(tick, v);
@@ -423,7 +433,7 @@ function tribrid(
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14)));
         // Rival stress test. Require the same recommendation on consecutive
         // visible frames before replacing an existing protection prayer.
-        const confirmed = !!rush || !confirmProtection || !v.active.some(p => p >= 12 && p <= 14)
+        const confirmed = !!rush || (!changed && !confirmProtection) || !v.active.some(p => p >= 12 && p <= 14)
             || (previousProtection === protect && protectionAt === tick - 1);
         previousProtection = protect;
         protectionAt = tick;
@@ -433,7 +443,7 @@ function tribrid(
             resume = true;
             return { pray: protect };
         }
-        const action = !tactical && footwork ? footwork.act(tick, v) : movement?.act(tick, v, rush ? 'catch' : undefined);
+        const action = !tactical && footwork ? footwork.act(tick, v) : movement?.act(tick, v, changed ? 'kite' : rush ? 'catch' : undefined);
         if (action !== undefined) {
             style = -1;
             resume = true;
