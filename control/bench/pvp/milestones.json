@@ -143,5 +143,10 @@
     "sha": "e29337490a6e4dcd503ed84ab8e5919b207d9246",
     "when": "2026-12-27T22:00:08-05:00",
     "title": "Train post-freeze PvP timing with Entangle recovery at safety 50"
+  },
+  {
+    "sha": "e3ccac6d47096ff6f6118c8982cf6d02b8a1f911",
+    "when": "2026-12-27T22:27:28-05:00",
+    "title": "Train first-return PvP pressure against low-HP and retreating targets"
   }
 ]

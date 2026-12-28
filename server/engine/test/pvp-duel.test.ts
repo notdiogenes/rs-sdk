@@ -1,3 +1,4 @@
+import { selectLead } from '../tools/lockstep/single-strike.js';
 import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
 import { interception, selectIntercept } from '../tools/lockstep/intercept.js';
 import { profile, probabilities, opponentForecast } from '../tools/lockstep/opponent.js';
@@ -826,4 +827,77 @@ test('release requires a real step-out and a free return input', () => {
         expect(c.act(7, after)).toEqual(expected);
         expect(log.release?.tick).toBe(6);
     }
+});
+
+test('single-attack timing chooses the first maximum and rejects ambiguous plans', () => {
+    expect(selectLead({ weights: [[1], [1], [0]] }, [1])).toBe(1);
+    expect(selectLead({ weights: [[1], [2], [0]] }, [1])).toBe(2);
+    expect(selectLead({ weights: [[0], [1], [2]] }, [1])).toBe(0);
+    expect(() => selectLead({ weights: [[0], [], [1]] }, [1])).toThrow();
+    expect(() => selectLead({ weights: [[0], [NaN], [1]] }, [1])).toThrow();
+    expect(() => walkUnder({ safety: 50, probe: 'tight', release: 'press', strike: 0 })).toThrow();
+});
+
+function startStrike(lead: 0 | 1 | 2) {
+    const log = stepLog();
+    const c = walkUnder({ safety: 50, probe: 'tight', strike: lead, adaptive: 'release' }, log);
+    c.observe(0, { ...near, impact: true });
+    expect(c.act(0, near)).toEqual({ walk: [3110, 3753] });
+    expect(log.strike).toBeUndefined();
+    return { log, c };
+}
+
+test('each lead starts from cover, waits for a launch and returns after a priority input', () => {
+    for (const lead of [1, 2, 0] as const) {
+        const { log, c } = startStrike(lead);
+        const out = 4 - lead;
+        for (let t = 1; t <= out; t++) {
+            c.observe(t, stacked);
+            expect(c.act(t, stacked)).toEqual(t === out ? { walk: [3109, 3753] } : null);
+        }
+        expect(log.strike?.tick).toBe(1);
+        const cast = Math.max(out + 1, 4);
+        for (let t = out + 1; t <= cast + 1; t++) {
+            c.observe(t, near);
+            expect(c.act(t, near)).toEqual(t < cast ? null : { cast: 2, component: 1192 });
+        }
+        const after = { ...near, pack: near.pack!.slice() };
+        after.pack[5] = [5, 556, 199];
+        c.observe(cast + 2, after); // No hitmark on a miss. A prayer uses this tick.
+        c.observe(cast + 3, after);
+        expect(c.act(cast + 3, after)).toEqual({ walk: [3110, 3753] });
+        c.observe(cast + 4, { ...stacked, pack: after.pack });
+        expect(log.strike?.trips[0]).toEqual({ out, fired: cast + 1, back: cast + 3, covered: cast + 4 });
+    }
+});
+
+test('equip under cover and return on the first visible automatic staff swing', () => {
+    const { log, c } = startStrike(2);
+    const swap = { ...stacked, weapon: 4151, pack: [...stacked.pack!, [6, 2417, 1]] };
+    c.observe(1, swap);
+    expect(c.act(1, swap)).toEqual({ equip: 2417, slot: 6 });
+    c.observe(2, stacked);
+    expect(c.act(2, stacked)).toEqual({ walk: [3109, 3753] });
+    c.observe(3, near);
+    expect(c.act(3, near)).toBeNull();
+    c.observe(4, { ...near, staffSwing: true });
+    expect(c.act(4, near)).toEqual({ walk: [3110, 3753] });
+    c.observe(5, stacked);
+    expect(c.act(5, stacked)).toEqual({ walk: [3109, 3753] });
+    expect(log.strike?.trips).toEqual([{ out: 2, fired: 3, back: 4, covered: 5 }, { out: 5 }]);
+    c.observe(6, { ...near, caught: true });
+    expect(c.act(6, near)).toBeUndefined();
+    expect(log.strike?.stopped).toBe(6);
+});
+
+test('one attack returns even after consuming the final air rune', () => {
+    const { c } = startStrike(1);
+    c.observe(1, stacked);
+    c.observe(3, stacked);
+    expect(c.act(3, stacked)).toEqual({ walk: [3109, 3753] });
+    c.observe(4, near);
+    expect(c.act(4, near)).toEqual({ cast: 2, component: 1192 });
+    const empty = { ...near, pack: near.pack!.filter(item => item[1] !== 556) };
+    c.observe(5, empty);
+    expect(c.act(5, empty)).toEqual({ walk: [3110, 3753] });
 });

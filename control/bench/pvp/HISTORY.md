@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 29 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 30 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -39,7 +39,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 21:11 | [Measure combat rolls and compare matched PvP interception options at safety 50](https://github.com/notdiogenes/rs-sdk/commit/1fba9d26ae262ead7fa51e39457ad4f08b3ef713) |
 | 21:36 | [Test prayer-switch Entangle recovery and delayed casting at safety 50](https://github.com/notdiogenes/rs-sdk/commit/44c3ae23bc204eee1fcc694d66b1c1dc4b570dee) |
 | 22:00 | [Train post-freeze PvP timing with Entangle recovery at safety 50](https://github.com/notdiogenes/rs-sdk/commit/e29337490a6e4dcd503ed84ab8e5919b207d9246) |
-| Latest | [Press or return at safety 50](RELEASE.md) |
+| 22:27 | [Train first-return PvP pressure against low-HP and retreating targets](https://github.com/notdiogenes/rs-sdk/commit/e3ccac6d47096ff6f6118c8982cf6d02b8a1f911) |
+| Latest | [One-attack walk-under at safety 50](STRIKE.md) |
 
 ## Source counts
 
@@ -162,6 +163,27 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Return as before](release-results.json) | 524 | 135 | 466 | Reference | — | — |
 | [Always press](release-results.json) | 524 | 129 | 471 | Return | 135 | 466 |
 | [Learned choice](release-results.json) | 524 | 135 | 463 | Return | 135 | 466 |
+| [Adaptive walking](strike-results.json) | 3,072 | 564 | 2,652 | Reference | — | — |
+| [Reduced](strike-results.json) | 3,072 | 580 | 2,643 | Adaptive | 564 | 2652 |
+| [All five](strike-results.json) | 3,072 | 571 | 2,637 | Adaptive | 564 | 2652 |
+| [Early pursuit · best](strike-results.json) | 3,072 | 615 | 2,638 | Adaptive | 564 | 2652 |
+| [Retreat signals](strike-results.json) | 3,072 | 568 | 2,646 | Adaptive | 564 | 2652 |
+| [Recovery](strike-results.json) | 3,072 | 552 | 2,646 | Adaptive | 564 | 2652 |
+| [Post-freeze](strike-results.json) | 3,072 | 552 | 2,646 | Adaptive | 564 | 2652 |
+| [Press or return · prev](strike-results.json) | 3,072 | 553 | 2,646 | Adaptive | 564 | 2652 |
+| [One attack](strike-results.json) | 3,072 | 564 | 2,654 | Adaptive | 564 | 2652 |
+| [Press or return](strike-results.json) | 565 | 121 | 512 | Reference | — | — |
+| [Always press](strike-results.json) | 565 | 136 | 520 | Previous | 121 | 512 |
+| [Two ticks early](strike-results.json) | 565 | 140 | 512 | Previous | 121 | 512 |
+| [One tick early](strike-results.json) | 565 | 129 | 511 | Previous | 121 | 512 |
+| [At readiness](strike-results.json) | 565 | 134 | 523 | Previous | 121 | 512 |
+| [One attack](strike-results.json) | 565 | 132 | 520 | Previous | 121 | 512 |
+| [Press or return](strike-retreat.json) | 267 | 87 | 265 | Reference | — | — |
+| [Always press](strike-retreat.json) | 267 | 87 | 264 | Previous | 87 | 265 |
+| [Two ticks early](strike-retreat.json) | 267 | 51 | 267 | Previous | 87 | 265 |
+| [One tick early](strike-retreat.json) | 267 | 53 | 267 | Previous | 87 | 265 |
+| [At readiness](strike-retreat.json) | 267 | 53 | 267 | Previous | 87 | 265 |
+| [One attack](strike-retreat.json) | 267 | 54 | 267 | Previous | 87 | 265 |
 
 ## Reading the comparisons
 
@@ -180,6 +202,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.
 - [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.
 - [Press or return](RELEASE.md) retains recovery and the previous impact choice. The last three rows are restricted to actual opportunities to return underneath. Always press is a paired control. The early-retreat diagnostic is separate.
+- [One attack](STRIKE.md) compares nine models on the ordinary panel. Its two timing comparisons show eligible first covers and confirmed retreat orders separately.
 
 ## Reproduce
 

@@ -37,6 +37,8 @@ export type Tactic = Plan & {
     freeze?: Freeze;
     walkUnder?: WalkPlan;
     reacquire?: number;
+    // Retreat stress fixture only. React to the same visible spot animation as Lite.
+    retreatOnBind?: boolean;
     pursuit?: Pursuit & { safety: number };
     tri?: TriPlan;
     tickRows?: TickRow[];
@@ -49,6 +51,7 @@ export type Position = {
     foeZ?: number;
     impact?: boolean;
     caught?: boolean;
+    staffSwing?: boolean;
     incoming?: boolean;
     pack?: number[][];
     overhead?: number;
@@ -105,7 +108,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step),
             step,
             plan.interventions,
-            plan.intercept
+            plan.intercept,
+            plan.retreatOnBind
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -284,7 +288,8 @@ function tribrid(
     delayed?: ReturnType<typeof reaction>,
     step?: StepLog,
     interventions?: Intervention[],
-    intercept?: InterceptPlan
+    intercept?: InterceptPlan,
+    retreatOnBind = false
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
@@ -350,7 +355,7 @@ function tribrid(
         const busy = v.energy < priorEnergy;
         priorEnergy = v.energy;
         if (busy) return null;
-        if (!v.food.length && v.hp <= retreat) escape = true;
+        if ((retreatOnBind && v.caught) || (!v.food.length && v.hp <= retreat)) escape = true;
         if (escape && !rooted) {
             if (step) step.retreatTick ??= tick;
             if (tick < retry) return null;

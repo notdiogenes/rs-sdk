@@ -1,3 +1,4 @@
+import { strikeTiming, type StrikeLog, type StrikePlan } from './single-strike.js';
 import { pressureChoice, type ReleaseDecision, type ReleasePlan } from './offensive-release.js';
 import type { InterceptLog } from './intercept.js';
 import { response, type AdaptPlan, type Readout } from './adaptive.js';
@@ -27,7 +28,7 @@ export function postFreezeChoice(plan: Differential, features: number[]): Option
     return choice;
 }
 
-export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential; release?: ReleasePlan } & (
+export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential; release?: ReleasePlan; strike?: StrikePlan } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
@@ -41,6 +42,7 @@ export type StepLog = {
     choice?: Step | 'base';
     differential?: { tick: number; features: number[]; option: Option };
     release?: ReleaseDecision;
+    strike?: StrikeLog;
     shared: number;
     peeks: number;
     blocked: number;
@@ -86,6 +88,9 @@ export function selectStep(plan: WalkPlan, view: MobileView): Step | 'base' {
 // Estimate spell recovery from rune use. Stay on the target tile until
 // one or two ticks before the next cast, then return as soon as it launches.
 export function walkUnder(plan: WalkPlan, log?: StepLog) {
+    if (plan.strike !== undefined && plan.release) throw Error('Conflicting return policies');
+    const timing = plan.strike !== undefined ? strikeTiming(plan.strike) : undefined;
+    let strike: StrikeLog | undefined;
     const finish = plan.release && pressureChoice(plan.release);
     let read = plan.adaptive && response(plan.adaptive, plan.safety);
     let end = 0,
@@ -101,6 +106,7 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
     const count = (v: MobileView, id: number) => v.pack!.find(i => i[1] === id)?.[2] ?? 0;
     return {
         observe(t: number, v: MobileView, retreat = 0) {
+            if (!strike) timing?.observe(t, v, retreat);
             finish?.observe(t, v, retreat, shared && v.foe.distance > 0);
             if (v.caught || (v.incoming && v.impact)) root = t + (v.active.includes(12) ? 13 : 25);
             if (v.impact && !choice) {
@@ -124,11 +130,27 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             }
             if (t >= end) return;
             if (v.foeX !== x || v.foeZ !== z || t < root) {
+                if (strike) strike.stopped = t;
                 end = 0;
                 return;
             }
             const now = count(v, 556);
+            if (timing && !strike && v.foe.distance === 0) {
+                strike = timing.choose(t, v, end - t, ready - t);
+                if (log) log.strike = strike;
+                read = undefined;
+            }
+            const trip = strike?.trips.at(-1);
+            if (trip?.back !== undefined && trip.covered === undefined && v.foe.distance === 0) trip.covered = t;
+            // An automatic staff swing also uses the one attack. Animation
+            // 401 is human_blunt_pound (Zamorak staff), visible on a miss.
+            if (trip && trip.fired === undefined && v.staffSwing && v.weapon === 2417) {
+                trip.fired = t - 1;
+                ready = t + 3;
+                retry = 0;
+            }
             if (now < air) {
+                if (trip && trip.fired === undefined) trip.fired = t - 1;
                 ready = t + 4;
                 retry = 0;
                 if (log) log.casts++;
@@ -142,7 +164,30 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             shared = v.foe.distance === 0;
         },
         act(t: number, v: MobileView): MobileAction | undefined {
-            if (t >= end || v.armed || air < 1 || count(v, 554) < 4 || count(v, 565) < 2) return;
+            if (t >= end || v.armed) return;
+            const trip = strike?.trips.at(-1);
+            if (!shared && trip?.fired !== undefined) {
+                trip.back ??= t;
+                return { walk: [x, z] };
+            }
+            if (air < 1 || count(v, 554) < 4 || count(v, 565) < 2) return;
+            if (strike) {
+                if (shared) {
+                    if (v.weapon !== 2417) {
+                        const staff = v.pack!.find(item => item[1] === 2417);
+                        return staff ? { equip: 2417, slot: staff[0] } : undefined;
+                    }
+                    // Leave room for the outward step, cast and return.
+                    const departure = ready - strike.lead;
+                    if (t < departure || Math.max(t + 1, ready) + 2 >= end) return null;
+                    strike.trips.push({ out: t });
+                    return { walk: [peek, z] };
+                }
+                if (!trip) return;
+                if (t < ready || t < retry) return null;
+                retry = t + 1;
+                return { cast: v.foe.index, component: 1192 };
+            }
             const wait = t < ready - (choice === 'early' ? 2 : 1) && t < end - 1;
             if (wait && !shared) {
                 const decision = finish?.decide(t, v, end - t, ready - t);

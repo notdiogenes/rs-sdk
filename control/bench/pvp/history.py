@@ -151,6 +151,9 @@ def history():
             labels.update(signal='Retreat signals', previous='Recovery', latest='Post-freeze RL')
         if source == 'release-results':
             labels.update(signal='Retreat signals', recovery='Recovery', previous='Post-freeze', latest='Press or return')
+        if source == 'strike-results':
+            labels.update(signal='Retreat signals', recovery='Recovery', postfreeze='Post-freeze',
+                          previous='Press or return', latest='One attack')
         for arm in study['scores']:
             label = labels[arm]
             if arm == study['previous']:
@@ -185,6 +188,16 @@ def history():
     add(title, 'Return as before', 'release-results', [choices['previous']], baseline='Reference')
     for arm, name in [('press', 'Always press'), ('latest', 'Learned choice')]:
         paired(title, name, 'release-results', [choices], arm, 'previous', 'Return')
+    models('strike-results', 'one attack')
+    for source, title in [('strike-results', 'first cover in ordinary fights'),
+                          ('strike-retreat', 'confirmed orders in the retreat test')]:
+        rows = load(source)
+        g = rows['panel']['strata']['all'] if source == 'strike-results' else rows['strata']['ordered']
+        title = 'Safety 50 escape  /  '+title
+        add(title, 'Press or return', source, [g['previous']], baseline='Reference')
+        for arm, name in [('press', 'Always press'), ('lead2', 'Two ticks early'), ('lead1', 'One tick early'),
+                          ('lead0', 'At readiness'), ('latest', 'One attack')]:
+            paired(title, name, source, [g], arm, 'previous', 'Previous')
     return data
 
 
@@ -213,10 +226,10 @@ def plot(data):
     text(1290, 34, 'RS SDK     /     #235', 12, '#a9dacf', 'bold', 'right')
     text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
     events = load('milestones')
-    timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
+    timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (4, 'Loadouts'),
                 (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (27, 'Queue retry'), (28, 'Post-freeze RL'), (None, 'Press or return')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (27, 'Queue retry'), (28, 'Post-freeze RL'), (29, 'Press or return'), (None, 'One attack')]
     box(0,104,1320,279,'#eef5f8')
     text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
@@ -278,12 +291,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 29 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 30 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [Press or return at safety 50](RELEASE.md) |', '']
+    timeline += ['| Latest | [One-attack walk-under at safety 50](STRIKE.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -305,6 +318,7 @@ def notes(data):
               '- [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.',
               '- [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.',
               '- [Press or return](RELEASE.md) retains recovery and the previous impact choice. The last three rows are restricted to actual opportunities to return underneath. Always press is a paired control. The early-retreat diagnostic is separate.',
+              '- [One attack](STRIKE.md) compares nine models on the ordinary panel. Its two timing comparisons show eligible first covers and confirmed retreat orders separately.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

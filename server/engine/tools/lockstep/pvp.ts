@@ -105,6 +105,7 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                                 foeZ: other.z,
                                 incoming: !!(other.masks & PlayerInfoProt.ANIM) && [710, 1161].includes(other.animId),
                                 impact: !!(other.masks & PlayerInfoProt.SPOT_ANIM) && other.spotanimId === 179,
+                                ...(self.masks & PlayerInfoProt.ANIM && self.animId === 401 ? { staffSwing: true } : {}),
                                 caught: !!(self.masks & PlayerInfoProt.SPOT_ANIM) && self.spotanimId === 179
                             }
                           : {}),

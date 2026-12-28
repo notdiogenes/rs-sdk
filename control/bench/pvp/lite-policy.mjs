@@ -10,8 +10,9 @@ function spareWeapon(inventory, kit) {
 const last = new WeakMap();
 function impacts(kit, player, foe) {
     const prev = last.get(kit);
-    last.set(kit, [player.spotanimId, foe.spotanimId, foe.animId]);
+    last.set(kit, [player.spotanimId, foe.spotanimId, foe.animId, player.animId]);
     return { foeX: foe.x, foeZ: foe.z,
+        ...(player.animId === 401 && prev?.[3] !== 401 ? { staffSwing: true } : {}),
         incoming: [710, 1161].includes(foe.animId) && prev?.[2] !== foe.animId,
         impact: foe.spotanimId === 179 && prev?.[1] !== 179,
         caught: player.spotanimId === 179 && prev?.[0] !== 179 };

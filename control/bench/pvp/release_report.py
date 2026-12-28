@@ -140,7 +140,7 @@ def collect(root, model, stress=False):
     return summary, totals, records
 
 
-def conditional(subset, count):
+def conditional(subset, count, strata=STRATA):
     """Paired percentage-point changes on identical opportunities.
 
     Count parent seeds with opportunities once even if both seats qualify.
@@ -148,7 +148,7 @@ def conditional(subset, count):
     """
     result = {}
     rng = np.random.default_rng(235)
-    for name in STRATA:
+    for name in strata:
         group = [(i, c) for i, labels, c in subset if name in labels]
         seeds = sorted(set(i for i, _ in group))
         if not seeds:

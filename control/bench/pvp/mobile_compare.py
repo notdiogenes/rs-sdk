@@ -23,6 +23,8 @@ def mobile_view(obs, tick, kit=None, prev=None):
     if kit and kit.get('field'):
         def impact(who):
             return obs[who]['spotanimId'] == 179 and (not prev or prev[who]['spotanimId'] != 179)
+        if obs['player']['animId'] == 401 and (not prev or prev['player']['animId'] != 401):
+            view['staffSwing'] = True
         anim = obs['foe']['animId']
         view.update(incoming=anim in (710, 1161) and (not prev or prev['foe']['animId'] != anim),
                     foeX=obs['foe']['x'], foeZ=obs['foe']['z'], impact=impact('foe'), caught=impact('player'))
