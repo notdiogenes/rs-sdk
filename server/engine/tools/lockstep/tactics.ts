@@ -1,6 +1,6 @@
 import { rushRead, type RushRead } from './rush-read.js';
 import { timing } from './timing.js';
-import { castPressure, readRival, type Hybrid } from './hybrid.js';
+import { castPressure, readRival, secondPhase, type Hybrid } from './hybrid.js';
 import { offense, type Offense } from './style-offense.js';
 import { interception, type InterceptPlan } from './intercept.js';
 import { opponentForecast } from './opponent.js';
@@ -325,6 +325,7 @@ function tribrid(
     const pivot = hybrid?.pivot;
     const follow = pivot && pivot.attack !== 'network' ? offense(pivot.attack) : undefined;
     const second = pivot?.second && offense(pivot.second.attack);
+    const inSecond = pivot?.second && secondPhase(pivot.second, step);
     let previousProtection = -1, protectionAt = -2;
     const switchStyle = hybrid && readRival(hybrid, step);
     const advance = hybrid?.pressure && castPressure();
@@ -375,8 +376,7 @@ function tribrid(
         const rush = read?.(tick, v);
         const reply = read?.reply(tick);
         const changed = pivot && tick >= pivot.tick;
-        const again = pivot?.second && tick >= pivot.second.tick;
-        if (again && step) step.secondTick ??= tick;
+        const again = inSecond?.(tick, v);
         if (changed && step) step.pivotTick ??= tick;
         const attacks = again ? second : changed ? follow : openingAttack;
         const pressure = changed ? 'guard' : rush ? 'rush' : hybrid?.pressure;
@@ -384,7 +384,7 @@ function tribrid(
         const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v), tempo?.pressure(tick, v));
         const close = advance && advance(tick, v, !tactical);
         if (!changed) openingAttack?.observe(tick, v);
-        if (!again) follow?.observe(tick, v);
+        follow?.observe(tick, v);
         second?.observe(tick, v);
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);

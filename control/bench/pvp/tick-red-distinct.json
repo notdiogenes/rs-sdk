@@ -1,0 +1,26 @@
+{
+  "unique": [
+    "9/weave/11",
+    "9/darts/11",
+    "9/whip/11",
+    "6/darts/3"
+  ],
+  "scores": {
+    "9/weave/11": {
+      "rush": 182,
+      "dynamic": 155,
+      "objective": -128
+    },
+    "9/darts/11": {
+      "rush": 204,
+      "dynamic": 194,
+      "objective": -184
+    },
+    "9/whip/11": {
+      "rush": 226,
+      "dynamic": 158,
+      "objective": -90
+    }
+  },
+  "selected": "9/whip/11"
+}

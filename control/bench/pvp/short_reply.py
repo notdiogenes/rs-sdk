@@ -78,7 +78,7 @@ def checked(raw, batch):
         if row.get('second') != (second and second['tick']):
             raise ValueError('Wrong second change')
         cue = own.get('rushRead', {}).get('recheck', {})
-        if row.get('reply') is not None and (not cue.get('reply') or row['rush'] != 3 or
+        if row.get('reply') is not None and (not (cue.get('reply') or cue.get('dynamic')) or row['rush'] != 3 or
                                              row['reply'] != cue['tick'] or row['back'] is not None):
             raise ValueError('Invalid reply')
     return rows

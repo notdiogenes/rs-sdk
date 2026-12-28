@@ -83,6 +83,10 @@ def collect(root, name, batch, jobs, observe=False, *, size=1200):
                 row['reply'] = step['replyTick']
             if 'secondTick' in foe:
                 row['second'] = foe['secondTick']
+            if 'endSecond' in foe:
+                row['endSecond'] = foe['endSecond']
+            if 'tickStats' in step:
+                row['tickStats'] = step['tickStats']
             if observe:
                 row['frames'] = [[x[j] for j in gate.FEATURES] for x in r['observations'][:25]]
             out.write(json.dumps(row, separators=(',', ':'))+'\n')

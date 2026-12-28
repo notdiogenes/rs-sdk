@@ -1,6 +1,6 @@
 # Can Blue keep early pressure and change just one decision?
 
-**Keep Frontier as the general fighter and immediate Rush as the level 30 escape specialist.** A short switch to darts improved survival against Red’s first change, and the effect repeated on independent seeds. Red then changed tactics again after showing the same cue. Against that opponent, darts lost 16 wins and four survivals relative to Rush. A tick 5 observation alone does not distinguish those opponents. No Fleet release changed. [Results](short-reply-results.json) · [Frozen policies](short-reply-model.json) · [Study design](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8164249721)
+**Keep Frontier as the general fighter and immediate Rush as the level 30 escape specialist.** A short switch to darts improved survival against Red’s first change, and the effect repeated on independent seeds. Red then changed tactics again after showing the same cue. Against that opponent, darts lost 16 wins and four survivals relative to Rush. A tick 5 observation alone does not distinguish those opponents. No Fleet release changed. [Results](short-reply-results.json) · [Frozen policies](short-reply-model.json) · [Study design](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8164249721) · [Per-tick follow-up](TICK-REPLY.md)
 
 ## What held up on independent seeds
 

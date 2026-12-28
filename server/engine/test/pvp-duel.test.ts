@@ -1,6 +1,6 @@
 import { rushRead } from '../tools/lockstep/rush-read.js';
 import { timing } from '../tools/lockstep/timing.js';
-import { castPressure, readRival } from '../tools/lockstep/hybrid.js';
+import { castPressure, readRival, secondPhase } from '../tools/lockstep/hybrid.js';
 import { offense } from '../tools/lockstep/style-offense.js';
 import { selectLead } from '../tools/lockstep/single-strike.js';
 import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
@@ -1222,4 +1222,54 @@ test('overriding the next weapon respects armed specials and reuses the feint sw
     expect(attacks.act(4, v, false)).toEqual({ equip: 811, slot: 6 });
     expect(attacks.act(5, v, false, 'darts')).toEqual({ equip: 811, slot: 6 });
     expect(attacks.act(5, { ...v, armed: true }, false, 'darts')).toBeUndefined();
+});
+
+test('the learned read can change both preferences every tick and does not expire after six ticks', () => {
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const weights = (n: number): number[][] => Array.from({ length: n }, () => Array(18).fill(0));
+    const dynamic = { attack: weights(4), protect: weights(3) };
+    dynamic.attack[1][2] = 1;
+    dynamic.protect[0][2] = 1;
+    dynamic.attack[2][1] = 1;
+    dynamic.protect[1][1] = 1;
+    const recheck = { tick: 2, delay: 0, cues: [[3, 2, 1, 0, 0]], dynamic };
+    const plan = { tick: 0, delay: 0, prefixes: [[3, 0, 1, 0, 0]], freeze, recheck };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    const missed = rushRead(plan);
+    for (let t = 0; t < 12; t++) {
+        const v = probeView(t < 2 ? 4151 : t % 2 ? 811 : 2417);
+        expect(read(t, v)).toBe(freeze);
+        if (t < 2) expect(read.reply(t)).toBeUndefined();
+        else expect(read.reply(t)).toEqual(t % 2 ? { attack: 'flames', protect: 13 } : { attack: 'darts', protect: 12 });
+        missed(t, t === 2 ? probeView(4151) : v);
+        expect(missed.reply(t)).toBeUndefined();
+    }
+    expect(log.tickStats).toEqual({ ticks: 10, attacks: [0, 0, 5, 5, 0], prayers: [0, 5, 5, 0],
+        attackChanges: 9, prayerChanges: 9 });
+    expect(log.backTick).toBeUndefined();
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, reply: { protect: 14 } } })).toThrow();
+    dynamic.attack[1][0] = NaN;
+    expect(() => rushRead(plan)).toThrow();
+});
+
+test('Red can end a temporary attack on a public cue or timeout, without restarting it', () => {
+    const log = stepLog();
+    const active = secondPhase({ tick: 7, attack: 'counter', duration: 12, reactTo: 'weapon' }, log);
+    const darts = probeView(811), whip = probeView(4151);
+    expect(active(6, darts)).toBeFalse();
+    expect(active(7, darts)).toBeTrue();
+    expect(active(8, darts)).toBeTrue();
+    expect(active(9, darts)).toBeFalse();
+    expect(active(10, whip)).toBeFalse();
+    expect([log.secondTick, log.endSecond]).toEqual([7, 9]);
+    const spell = secondPhase({ tick: 6, attack: 'wave', duration: 14, reactTo: 'cast' });
+    expect(spell(6, whip)).toBeTrue();
+    expect(spell(9, { ...whip, incoming: true })).toBeFalse();
+    const prayer = secondPhase({ tick: 8, attack: 'flames', duration: 9, reactTo: 'prayer' });
+    expect(prayer(10, whip)).toBeFalse();
+    const expiry = secondPhase({ tick: 6, attack: 'wave', duration: 3 });
+    expect(expiry(8, whip)).toBeTrue();
+    expect(expiry(9, whip)).toBeFalse();
+    expect(() => secondPhase({ tick: 6, attack: 'weave', duration: 0 })).toThrow();
 });

@@ -12,7 +12,7 @@ export type Hybrid = {
     pivot?: {
         tick: number;
         attack: Offense | 'network';
-        second?: { tick: number; attack: Offense };
+        second?: { tick: number; attack: Offense; duration?: number; reactTo?: 'weapon' | 'prayer' | 'cast' };
     };
 };
 export type Switch = { tick: number; cue: 'weapon' | 'prayer' | 'spell' | 'probe'; fallback?: number };
@@ -62,5 +62,28 @@ export function castPressure() {
         else if (blood - left === 2 && v.overhead === 32) closeUntil = tick + 4;
         blood = left;
         return tick < closeUntil;
+    };
+}
+
+// A brief second attack can expire early in response to the other fighter.
+// Observe only after the transition. Never restart a completed sequence.
+export function secondPhase(plan: NonNullable<NonNullable<Hybrid['pivot']>['second']>,
+                            log?: { secondTick?: number; endSecond?: number }) {
+    if (plan.duration !== undefined && (!Number.isInteger(plan.duration) || plan.duration < 1))
+        throw Error('Invalid second attack duration');
+    let done = false;
+    return (tick: number, v: MobileView) => {
+        if (done || tick < plan.tick) return false;
+        const age = tick - plan.tick;
+        const react = plan.reactTo === 'weapon' ? v.foe.weapon === 811 :
+            plan.reactTo === 'prayer' ? v.overhead === 8 :
+            plan.reactTo === 'cast' ? v.elementalCast || v.incoming : false;
+        if (age >= (plan.duration ?? Infinity) || (age >= 2 && react)) {
+            done = true;
+            if (log) log.endSecond = tick;
+            return false;
+        }
+        if (log) log.secondTick ??= tick;
+        return true;
     };
 }

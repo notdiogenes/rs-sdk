@@ -1,3 +1,4 @@
+import type { TickStats } from './tick-reply.js';
 import type { Switch } from './hybrid.js';
 import { coverStyle, selectCover, type CoverLog, type CoverPlan } from './cover-style.js';
 import { equip, weapons } from './style-offense.js';
@@ -40,6 +41,8 @@ export type StepLog = {
     pivotTick?: number;
     replyTick?: number;
     secondTick?: number;
+    endSecond?: number;
+    tickStats?: TickStats;
     backTick?: number;
     intercept?: InterceptLog;
     chaseBind?: number;

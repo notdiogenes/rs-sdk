@@ -1,3 +1,4 @@
+import { tickReply, type TickModel, type TickStats } from './tick-reply.js';
 import type { Freeze } from './freeze.js';
 import { profile } from './opponent.js';
 import type { MobileView } from './tactics.js';
@@ -7,13 +8,13 @@ export type RushRead = {
     tick: number;
     delay: number;
     prefixes: number[][];
-    recheck?: { tick: number; delay: number; cues: number[][]; reply?: Reply };
+    recheck?: { tick: number; delay: number; cues: number[][]; reply?: Reply; dynamic?: TickModel };
     freeze: Extract<Freeze, { weights: number[] }>;
 };
 
 // The opener was fitted on Frontier. The optional second read was fitted
 // separately on post-switch observations. Never re-enter after returning.
-export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: number; replyTick?: number }) {
+export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: number; replyTick?: number; tickStats?: TickStats }) {
     const { tick, delay, prefixes, recheck } = plan;
     if (!Number.isInteger(tick) || tick < 0 || tick > 10 || ![0, 2].includes(delay) ||
         !prefixes.length || prefixes.some(p => p.length !== 5 * (tick + 1) || !p.every(Number.isFinite)))
@@ -27,6 +28,9 @@ export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: n
         (reply.attack !== undefined && !['whip', 'darts', 'flames', 'switch'].includes(reply.attack)) ||
         (reply.protect !== undefined && ![12, 14].includes(reply.protect))))
         throw Error('Invalid short Rush reply');
+    if (recheck?.dynamic && (reply || recheck.delay !== 0)) throw Error('Conflicting Rush replies');
+    const dynamic = recheck?.dynamic && tickReply(recheck.dynamic, log);
+    let decision: ReturnType<ReturnType<typeof tickReply>> | undefined;
     const observe = profile();
     const cue = (t: number, v: MobileView) => {
         const x = observe(t, v);
@@ -48,18 +52,20 @@ export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: n
         if (recheck && t === recheck.tick) {
             const frame = cue(t, v);
             if (recheck.cues.some(c => c.every((x, i) => x === frame[i]))) {
-                if (reply) {
+                if (reply || dynamic) {
                     replyAt = t;
                     if (log) log.replyTick = t;
                 } else backAt = t + recheck.delay;
             }
         }
+        if (dynamic && t >= replyAt) decision = dynamic(t, v);
         if (t >= backAt) {
             if (log) log.backTick ??= t;
             return;
         }
         return plan.freeze;
     };
-    // Limit changes to six ticks. Rush and the shared combat state stay active.
-    return Object.assign(read, { reply: (t: number) => t >= replyAt && t < replyAt + 6 ? reply : undefined });
+    // The fixed control expires after six ticks. The learned reply refreshes every observation.
+    return Object.assign(read, { reply: (t: number) => dynamic ? decision :
+        t >= replyAt && t < replyAt + 6 ? reply : undefined });
 }
