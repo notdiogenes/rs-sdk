@@ -1,3 +1,4 @@
+import { interception, selectIntercept } from '../tools/lockstep/intercept.js';
 import { profile, probabilities, opponentForecast } from '../tools/lockstep/opponent.js';
 import { response } from '../tools/lockstep/adaptive.js';
 import { reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
@@ -531,4 +532,56 @@ test('seed 84100006 delayed death must follow a blocked prayer after split letha
     const record = recorder();
     record.check(189, one, pray, false);
     expect(() => record.check(190, one, null, false)).toThrow('Unconfirmed prayer');
+});
+
+test('interception requires escape mode, observes southward separation and ends on impact', () => {
+    const log = stepLog();
+    const control = interception({ probe: 'chase' }, log);
+    const v = { ...fieldView, foe: { ...fieldView.foe, hp: 52 } };
+    expect(control.choose(1, v, 1, 0)).toBe('base');
+    const live = { ...v, breakContact: true };
+    control.observe(2, live);
+    expect(control.choose(2, live, 0, 0)).toBe('base');
+    expect(control.choose(3, live, 0.2, 0)).toBe('chase');
+    control.observe(4, { ...live, foeZ: v.foeZ! - 1 });
+    expect(control.choose(4, live, 0, 0)).toBe('bind');
+    control.observe(5, { ...live, impact: true });
+    expect(control.choose(5, live, 1, 0)).toBe('base');
+    expect(log.intercept?.tick).toBe(3);
+});
+
+test('interception keeps adaptive pressure at a tie and checks dimensions', () => {
+    const choose = (weights: number[][]) => selectIntercept({ weights, margin: 0 }, [1]);
+    expect(choose([[0], [-1]])).toBe('base');
+    expect(choose([[1], [2]])).toBe('chase');
+    expect(choose([[2], [1]])).toBe('bind');
+    expect(() => choose([[1], []])).toThrow();
+    expect(() => choose([[1]])).toThrow();
+});
+
+test('early bind preserves range, rune, special and single cast checks', () => {
+    const v = { ...fieldView, foe: { ...fieldView.foe, hp: 52 } };
+    const plan = { weights: state(v, false).map(() => 0), margin: 1, ceiling: 20, deathmatch: false };
+    const decide = freezeDecision(plan);
+    expect(decide(1, v)).toBeUndefined();
+    expect(decide(2, { ...v, pack: [] }, 0, true)).toBeUndefined();
+    expect(decide(3, { ...v, armed: true }, 0, true)).toBeUndefined();
+    expect(decide(4, { ...v, foe: { ...v.foe, distance: 10 } }, 0, true)).toBeUndefined();
+    expect(decide(5, v, 0, true)).toEqual({ cast: 2, component: 1592 });
+    expect(decide(12, v, 0, true)).toBeUndefined();
+    expect(freezeDecision({ ...plan, deathmatch: true })(1, v, 0, true)).toBeUndefined();
+});
+
+test('signal model reserves its decision for a forecast or observed southward step', () => {
+    const control = interception({ signal: true, probe: 'bind' });
+    const v = { ...fieldView, breakContact: true, foe: { ...fieldView.foe, hp: 25 } };
+    control.observe(1, v);
+    expect(control.choose(1, v, 0.14, 0)).toBe('base');
+    const moving = { ...v, foeZ: v.foeZ! - 2, foe: { ...v.foe, hp: 60 } };
+    control.observe(2, moving);
+    expect(control.choose(2, moving, 0, 0)).toBe('bind');
+    expect(control.choose(3, moving, 0.4, 0)).toBe('base');
+    const predicted = interception({ signal: true, probe: 'chase' });
+    expect(predicted.choose(1, v, 0.15, 0)).toBe('chase');
+    expect(predicted.choose(9, v, 0.15, 0)).toBe('base');
 });

@@ -70,22 +70,22 @@ def totals(rows):
     return scores
 
 
-def paired(rows):
+def paired(rows, *, policies=POLICIES, count=COUNT, first=FIRST, pairs=PAIRS, include_utility=False):
     # Each seed is one independent unit. Draw both seats and all policies
     # together, recomputing the changing conversion denominator in each draw.
-    cells = {a: np.zeros((COUNT, 2, len(COLS)), dtype=int) for a in POLICIES}
+    cells = {a: np.zeros((count, 2, len(COLS)), dtype=int) for a in policies}
     for row in rows:
-        cells[row['arm']][row['seed']-FIRST, row['side']] = [row['counts'][k] for k in COLS]
+        cells[row['arm']][row['seed']-first, row['side']] = [row['counts'][k] for k in COLS]
     rng = np.random.default_rng(235)
     blocks = {a: data.sum(axis=1) for a, data in cells.items()}
-    draws = {a: [] for a in POLICIES}
+    draws = {a: [] for a in policies}
     for _ in range(50):
-        idx = rng.integers(COUNT, size=(200, COUNT))
+        idx = rng.integers(count, size=(200, count))
         for a, data in blocks.items():
             draws[a].append(data[idx].sum(axis=1))
     draws = {a: np.vstack(parts) for a, parts in draws.items()}
     comparisons = {}
-    for a, b in PAIRS:
+    for a, b in pairs:
         result = {}
         for i, name in enumerate(COLS[2:], 2):
             den = int(i >= 4)
@@ -95,6 +95,11 @@ def paired(rows):
             delta = cells[a][:, :, i] - cells[b][:, :, i]
             result[name] = dict(gained=int((delta > 0).sum()), lost=int((delta < 0).sum()),
                                 diffPP95=interval.round(3).tolist())
+        if include_utility:
+            def value(arm):
+                table = draws[arm]
+                return (table[:, 2] + 0.8*table[:, 3])/table[:, 0]
+            result['utility95'] = np.quantile(value(a)-value(b), [.025, .975]).round(6).tolist()
         comparisons[f'{a}-{b}'] = result
     return comparisons
 

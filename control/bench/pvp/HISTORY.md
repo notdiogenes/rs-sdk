@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 24 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 25 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -34,7 +34,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 19:23 | [Train adaptive walking under and independently evaluate fixed late step-outs](https://github.com/notdiogenes/rs-sdk/commit/8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27) |
 | 19:36 | [Train five opponent forecasts, test combat decisions and chart PvP milestones](https://github.com/notdiogenes/rs-sdk/commit/fd10fce385068836f6ab1a019f8d606351155f3f) |
 | 19:48 | [Isolate five forecast decisions and reproduce the safety 50 escape regression](https://github.com/notdiogenes/rs-sdk/commit/2eafddeaa9ec30b087f63bebe3f43ced3cb197d8) |
-| Latest | [Independent safety 50 escape retest](CONFIRMATION.md) |
+| 19:57 | [Retest safety 50 escape interventions on 1,536 independent seeds](https://github.com/notdiogenes/rs-sdk/commit/6c9534de6af485d636c7fb0244f36f481034f675) |
+| Latest | [Early pursuit and interception at safety 50](INTERCEPT.md) |
 
 ## Source counts
 
@@ -107,6 +108,15 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Style + protect off](isolation.json) | 768 | 157 | 672 | All five | 137 | 670 |
 | [Adaptive walking](escape-confirmation.json) | 3,072 | 597 | 2,658 | All five | 563 | 2623 |
 | [Style + protect off](escape-confirmation.json) | 3,072 | 598 | 2,657 | All five | 563 | 2623 |
+| [Adaptive walking](intercept-results.json) | 3,072 | 592 | 2,635 | Reference | — | — |
+| [Reduced · prev](intercept-results.json) | 3,072 | 575 | 2,640 | Adaptive | 592 | 2635 |
+| [All five · best](intercept-results.json) | 3,072 | 607 | 2,668 | Adaptive | 592 | 2635 |
+| [Early pursuit](intercept-results.json) | 3,072 | 574 | 2,650 | Adaptive | 592 | 2635 |
+| [Adaptive walking · best](intercept-signal-results.json) | 3,072 | 606 | 2,672 | Reference | — | — |
+| [Reduced](intercept-signal-results.json) | 3,072 | 614 | 2,658 | Adaptive | 606 | 2672 |
+| [All five](intercept-signal-results.json) | 3,072 | 598 | 2,670 | Adaptive | 606 | 2672 |
+| [Early pursuit · prev](intercept-signal-results.json) | 3,072 | 578 | 2,673 | Adaptive | 606 | 2672 |
+| [Retreat signals](intercept-signal-results.json) | 3,072 | 602 | 2,671 | Adaptive | 606 | 2672 |
 
 ## Reading the comparisons
 
@@ -120,6 +130,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.
 - [Isolated interventions](ISOLATION.md) use a common 120-seed panel plus expanded safety 50 escape coverage. The final follow-up uses the combined policy as its reference and was chosen after inspecting individual results.
 - [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.
+- [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.
 
 ## Reproduce
 

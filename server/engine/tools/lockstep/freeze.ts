@@ -47,7 +47,7 @@ export function freezeDecision(plan: Freeze, log?: FreezeLog) {
         remaining = 'probe' in plan ? plan.probe.skip : 0;
     let before = 0,
         pending = 0;
-    return (tick: number, v: MobileView, retreat = 0): MobileAction | undefined => {
+    return (tick: number, v: MobileView, retreat = 0, early = false): MobileAction | undefined => {
         const count = (id: number) => v.pack!.find(it => it[1] === id)?.[2] ?? 0;
         if (spent) {
             if (tick < pending && count(561) === before) return null;
@@ -68,7 +68,7 @@ export function freezeDecision(plan: Freeze, log?: FreezeLog) {
         const x = state(v, plan.deathmatch);
         if ('probe' in plan) {
             if (v.foe.hp > plan.probe.hp || remaining-- > 0) return;
-        } else if (plan.deathmatch || retreat < 0.15 || v.weapon !== 2417 || v.foe.hp > 45) {
+        } else if (plan.deathmatch || (!early && (retreat < 0.15 || v.weapon !== 2417 || v.foe.hp > 45))) {
             if (v.foe.hp > (plan.ceiling ?? 99) || (plan.staff && v.weapon !== 2417)) return;
             if (plan.weights.length !== x.length) throw Error('Wrong freeze model dimension');
             const advantage = x.reduce((a, f, i) => a + f * plan.weights[i], 0);

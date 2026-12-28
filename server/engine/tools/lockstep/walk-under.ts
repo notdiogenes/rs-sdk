@@ -1,3 +1,4 @@
+import type { InterceptLog } from './intercept.js';
 import { response, type AdaptPlan, type Readout } from './adaptive.js';
 import { DEEP } from './arena-map.js';
 import { pursuitState } from './pursuit.js';
@@ -8,6 +9,7 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
+    intercept?: InterceptLog;
     earlyMeals?: number;
     specialPrayers?: number;
     mealBursts?: number;

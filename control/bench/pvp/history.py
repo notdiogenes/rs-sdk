@@ -142,6 +142,21 @@ def history():
     title = 'Safety 50 escape  /  independent confirmation on 1,536 new seeds'
     for arm, label in [('adaptive', 'Adaptive walking'), ('neither', 'Style + protect off')]:
         paired(title, label, 'escape-confirmation', [confirm], arm, 'full', 'All five')
+    for source, stage in [('intercept-results', 'early pursuit'), ('intercept-signal-results', 'retreat signals')]:
+        study = load(source)
+        title = f'Safety 50 escape  /  {stage} vs adaptive walking on 1,536 new seeds'
+        labels = {'adaptive': 'Adaptive walking', 'full': 'All five', 'neither': 'Reduced', 'early': 'Early pursuit',
+                  'latest': 'Retreat signals' if 'early' in study['scores'] else 'Early pursuit'}
+        for arm in study['scores']:
+            label = labels[arm]
+            if arm == study['previous']:
+                label += ' · prev'
+            if arm == study['best']:
+                label += ' · best'
+            if arm == 'adaptive':
+                add(title, label, source, [study['scores'][arm]], baseline='Reference')
+            else:
+                paired(title, label, source, [study['scores']], arm, 'adaptive', 'Adaptive')
     return data
 
 
@@ -171,9 +186,9 @@ def plot(data):
     text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
     events = load('milestones')
     timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
-                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'), (12, 'Arena trim'),
+                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (None, 'Retest')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (24, 'Retest'), (None, 'Interception')]
     box(0,104,1320,279,'#eef5f8')
     text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
@@ -235,12 +250,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 24 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 25 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [Independent safety 50 escape retest](CONFIRMATION.md) |', '']
+    timeline += ['| Latest | [Early pursuit and interception at safety 50](INTERCEPT.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -257,6 +272,7 @@ def notes(data):
               '- [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.',
               '- [Isolated interventions](ISOLATION.md) use a common 120-seed panel plus expanded safety 50 escape coverage. The final follow-up uses the combined policy as its reference and was chosen after inspecting individual results.',
               '- [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.',
+              '- [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

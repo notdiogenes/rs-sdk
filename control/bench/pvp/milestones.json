@@ -118,5 +118,10 @@
     "sha": "2eafddeaa9ec30b087f63bebe3f43ced3cb197d8",
     "when": "2026-12-27T19:48:05-05:00",
     "title": "Isolate five forecast decisions and reproduce the safety 50 escape regression"
+  },
+  {
+    "sha": "6c9534de6af485d636c7fb0244f36f481034f675",
+    "when": "2026-12-27T19:57:14-05:00",
+    "title": "Retest safety 50 escape interventions on 1,536 independent seeds"
   }
 ]

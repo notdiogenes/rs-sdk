@@ -1,3 +1,4 @@
+import { interception, type InterceptPlan } from './intercept.js';
 import { opponentForecast } from './opponent.js';
 import { reaction, walkUnder, type StepLog, type WalkPlan } from './walk-under.js';
 import { EDGE_Z, southStep } from './arena-map.js';
@@ -28,6 +29,7 @@ type Plan = {
 type TickRow = [burst: number, eat: number, retreat: number, strength: number];
 export type Intervention = 'style' | 'eat' | 'protect' | 'freeze' | 'dagger';
 export type Tactic = Plan & {
+    intercept?: InterceptPlan;
     interventions?: Intervention[];
     network?: Network;
     trial?: Trial;
@@ -102,7 +104,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.walkUnder && walkUnder(plan.walkUnder, step),
             plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step),
             step,
-            plan.interventions
+            plan.interventions,
+            plan.intercept
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -280,11 +283,14 @@ function tribrid(
     footwork?: ReturnType<typeof walkUnder>,
     delayed?: ReturnType<typeof reaction>,
     step?: StepLog,
-    interventions?: Intervention[]
+    interventions?: Intervention[],
+    intercept?: InterceptPlan
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
     const profile = network?.opponent && opponentForecast(network.opponent);
+    if (intercept && (!profile || !interrupt)) throw Error('Interception requires forecasts and Entangle');
+    const early = intercept && interception(intercept, step);
     const use = (name: Intervention) => interventions === undefined || interventions.includes(name);
     let option = -1;
     tickController(rows); // validate the inherited food, burst and escape policy
@@ -320,6 +326,7 @@ function tribrid(
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        early?.observe(tick, v);
         footwork?.observe(tick, v);
         const waiting = delayed?.(tick, v);
         const rooted = movement?.observe(tick, v);
@@ -386,8 +393,14 @@ function tribrid(
             charged = true;
             return { charge: true };
         }
-        const stop = waiting ? undefined : interrupt?.(tick, v, use('freeze') ? risk?.retreat : undefined);
+        const approach = !waiting && risk ? early?.choose(tick, v, risk.retreat, risk.meal) : undefined;
+        const chasing = approach === 'chase';
+        const stop =
+            waiting || chasing
+                ? undefined
+                : interrupt?.(tick, v, use('freeze') ? risk?.retreat : undefined, approach === 'bind');
         if (stop !== undefined) {
+            early?.finish();
             style = -1;
             resume = true;
             pendingAir = 0;
@@ -397,8 +410,8 @@ function tribrid(
         const blocked = (s: number) => !!(v.overhead! & (8 << s));
         const closing = hp <= plan.finish && v.foe.distance <= 1 && !blocked(0) && v.energy >= 25;
         if (forecast) {
-            if (style < 0 || !usable[style] || (until >= 0 && tick >= hold)) {
-                option = pursuit?.choose(tick, v, usable) ?? forecast.choose(usable);
+            if (style < 0 || !usable[style] || (chasing && style !== 0) || (until >= 0 && tick >= hold)) {
+                option = chasing ? (closing ? 3 : 0) : (pursuit?.choose(tick, v, usable) ?? forecast.choose(usable));
                 if (risk && use('dagger') && risk.meal >= 0.45 && closing && risk.prayer[1] < 0.3 && option !== 3) {
                     if (step) step.mealBursts = (step.mealBursts ?? 0) + 1;
                     option = 3;
