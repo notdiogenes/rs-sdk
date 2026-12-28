@@ -23,7 +23,7 @@ export function offense(base: Offense) {
             }
             if (v.swing === 4151) swing = t - 1;
         },
-        act(t: number, v: MobileView, chase: boolean, override?: 'whip' | 'darts' | 'flames' | 'switch', locked?: Style): MobileAction | undefined {
+        act(t: number, v: MobileView, chase: boolean, override?: Style | 'switch' | 'feint' | 'wave', locked?: Style): MobileAction | undefined {
             const policy = override ?? base;
             if (v.armed) return;
             const target = v.foe.index;

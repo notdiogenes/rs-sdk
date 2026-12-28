@@ -1,3 +1,4 @@
+import { population, type PopulationPlan } from './population.js';
 import { rushRead, type RushRead } from './rush-read.js';
 import { timing } from './timing.js';
 import { castPressure, readRival, secondPhase, type Hybrid } from './hybrid.js';
@@ -34,6 +35,7 @@ type TickRow = [burst: number, eat: number, retreat: number, strength: number];
 export type Intervention = 'style' | 'eat' | 'protect' | 'freeze' | 'dagger';
 export type Tactic = Plan & {
     hybrid?: Hybrid;
+    population?: PopulationPlan;
     rushRead?: RushRead;
     offense?: Offense;
     intercept?: InterceptPlan;
@@ -105,6 +107,8 @@ export function hasLead(v: View) {
 export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: StepLog) {
     if (plan.hybrid && (plan.field || !plan.freeze || !plan.walkUnder || plan.offense !== 'feint' || !plan.network))
         throw Error('Hybrid requires a feint policy and one Tactical opening');
+    if (plan.population && (!plan.tri || !plan.tickRows || !plan.hybrid || plan.hybrid.pivot || plan.rushRead?.recheck))
+        throw Error('Population requires an unmodified tribrid opening');
     const pivot = plan.hybrid?.pivot;
     if (pivot && (!plan.tri || !plan.tickRows || plan.freeze?.deathmatch || plan.hybrid?.pressure !== 'rush' ||
         !Number.isInteger(pivot.tick) || pivot.tick < 4))
@@ -135,7 +139,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.offense,
             plan.confirmProtection,
             plan.hybrid,
-            plan.rushRead && rushRead(plan.rushRead, step)
+            plan.rushRead && rushRead(plan.rushRead, step),
+            plan.population && population(plan.population, step)
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -319,7 +324,8 @@ function tribrid(
     attackPlan?: Offense,
     confirmProtection = false,
     hybrid?: Hybrid,
-    read?: ReturnType<typeof rushRead>
+    read?: ReturnType<typeof rushRead>,
+    league?: ReturnType<typeof population>
 ) {
     const openingAttack = attackPlan && offense(attackPlan);
     const pivot = hybrid?.pivot;
@@ -373,6 +379,7 @@ function tribrid(
             throw Error('Missing tribrid observation');
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
+        league?.observe(tick, v);
         const rush = read?.(tick, v);
         const reply = read?.reply(tick);
         const changed = pivot && tick >= pivot.tick;
@@ -475,14 +482,18 @@ function tribrid(
             pendingAir = 0;
             return stop;
         }
-        if (!tactical && attacks && !waiting) {
+        if (attacks && !waiting && (!tactical || league)) {
+            const option = league?.decide(tick, v);
             const rushMelee = pressure === 'rush' && v.foe.distance <= 3 && !reply?.attack;
-            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack, read?.committed());
+            const pick = option
+                ? attacks.act(tick, v, false, option, league?.committed())
+                : tactical ? undefined : attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack, read?.committed());
             if (pick !== undefined) {
                 style = -1;
                 resume = true;
                 pendingAir = 0;
                 const sent = tempo ? tempo.dispatch(tick, v, pick) : pick;
+                league?.dispatch(sent, v);
                 if (reply) read?.hold?.dispatch(sent, v, !!reply.attack);
                 return sent;
             }

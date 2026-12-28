@@ -1,3 +1,4 @@
+import { population } from '../tools/lockstep/population.js';
 import { intervention } from '../tools/lockstep/intervention.js';
 import { attackHold } from '../tools/lockstep/attack-hold.js';
 import { rushRead } from '../tools/lockstep/rush-read.js';
@@ -1371,4 +1372,65 @@ test('the intervention uses only recent visible changes and supports a forced ab
     expect(() => intervention({ force: '12/switch' })).toThrow();
     expect(() => intervention({ weights: [], margin: 0 })).toThrow();
     expect(() => intervention({ weights: [], margin: NaN })).toThrow();
+});
+
+function populationWeights() {
+    return Array.from({ length: 6 }, () => Array<number>(20).fill(0));
+}
+
+test('Red can feint, react to a protection change, and return to the inherited attack', () => {
+    const weights = populationWeights();
+    weights[4][17] = 2;
+    weights[5][15] = 1;
+    weights[0][6] = 3;
+    const log = stepLog();
+    const actor = population({ role: 'red', weights }, log);
+    const use = (t: number, v: MobileView) => {
+        actor.observe(t, v);
+        return actor.decide(t, v);
+    };
+    const v = { ...near, weapon: 4151, overhead: 8, armed: false, pack: [...near.pack!, [6, 811, 50]] };
+    expect(use(0, v)).toBeUndefined();
+    expect(use(1, { ...v, swing: 4151 })).toBe('feint');
+    expect(use(2, { ...v, overhead: 16 })).toBe('wave');
+    expect(use(3, { ...v, overhead: 32 })).toBe('whip');
+    expect(use(4, v)).toBe('wave');
+    expect(use(7, v)).toBeUndefined();
+    expect(log.population).toEqual({ turns: 6, changes: 5, actions: [2, 1, 0, 0, 0, 1, 2] });
+    const engine = offense('feint');
+    engine.observe(1, { ...v, swing: 4151 });
+    expect(engine.act(1, v, false, 'feint')).toEqual({ equip: 811, slot: 6 });
+});
+
+test('Blue waits for information, commits once and skips Red-only actions', () => {
+    const weights = populationWeights();
+    weights[1][14] = 1;
+    weights[2][16] = 1;
+    weights[0][18] = 2;
+    weights[5][0] = 100;
+    const log = stepLog();
+    const actor = population({ role: 'blue', weights }, log);
+    const initial = probeView(4151);
+    const view = probeView(811);
+    actor.observe(0, initial);
+    expect(actor.decide(0, initial)).toBeUndefined();
+    actor.observe(1, view);
+    // A meal preempts the first offensive input, retaining the pending cue.
+    actor.observe(2, view);
+    expect(actor.decide(2, view)).toBe('darts');
+    actor.dispatch({ equip: 811, slot: 4 }, view);
+    actor.observe(3, { ...view, swing: 4151 });
+    expect(actor.decide(3, view)).toBe('darts');
+    actor.observe(4, { ...view, swing: 811 });
+    expect(actor.decide(4, view)).toBeUndefined();
+    expect(actor.committed()).toBeUndefined();
+    actor.observe(5, { ...view, elementalCast: true });
+    expect(actor.decide(5, view)).toBe('flames');
+    expect(log.population).toEqual({ turns: 2, changes: 1, actions: [0, 0, 1, 1, 0, 0, 0] });
+    const other = population({ role: 'blue', weights });
+    other.observe(1, { ...view, hits: [{ type: 'damage_taken', damage: 6 }] });
+    expect(other.decide(1, view)).toBe('whip');
+    expect(() => population({ role: 'red', weights: weights.slice(1) })).toThrow();
+    weights[0][0] = NaN;
+    expect(() => population({ role: 'blue', weights })).toThrow();
 });

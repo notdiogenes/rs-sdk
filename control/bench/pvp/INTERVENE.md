@@ -1,6 +1,6 @@
 # When should Blue interrupt Rush?
 
-**Keep Frontier as the general fighter and immediate Rush for level 30 escape.** Blue learned to defer or choose a single attack. Against three unseen Red tactics it scored 0.7786, behind Rush at 0.7984 and Frontier at 0.7964. Neither paired difference established a gain. An apparent advantage against reactive darts reversed on fresh seeds. Fleet is unchanged. [Protocol](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8165837282) · [Frozen choices](intervene-model.json) · [Results](intervene-results.json)
+**Keep Frontier as the general fighter and immediate Rush for level 30 escape.** Blue learned to defer or choose a single attack. Against three unseen Red tactics it scored 0.7786, behind Rush at 0.7984 and Frontier at 0.7964. Neither paired difference established a gain. An apparent advantage against reactive darts reversed on fresh seeds. Fleet is unchanged. [Protocol](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8165837282) · [Frozen choices](intervene-model.json) · [Results](intervene-results.json) · [Population self-play](POPULATION.md)
 
 ## Primary test at safety 50
 

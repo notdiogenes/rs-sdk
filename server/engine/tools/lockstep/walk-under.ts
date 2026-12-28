@@ -1,3 +1,4 @@
+import type { PopulationLog } from './population.js';
 import type { InterventionLog } from './intervention.js';
 import type { HoldStats } from './attack-hold.js';
 import type { TickStats } from './tick-reply.js';
@@ -38,6 +39,7 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Di
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
+    population?: PopulationLog;
     switch?: Switch;
     rushTick?: number;
     pivotTick?: number;
