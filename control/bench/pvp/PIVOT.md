@@ -1,6 +1,6 @@
 # Can Red fool Blue’s opening read?
 
-**Yes. Keep Frontier as the general fighter and retain the previous tick 3 Blue as the level 30 specialist.** Red copied the opening, then changed its attacks on tick 4. Blue entered Rush in 256/256 fights. The new Blue recognized the change every time, but returning to Frontier on tick 11 cost three wins and six survivals compared with staying in Rush. The interval for the score difference includes zero. No Fleet release changed. [Frozen model](pivot-model.json) · [Paired results](pivot-results.json) · [Previous study](RUSH-GATE.md)
+**Yes. Keep Frontier as the general fighter and retain the previous tick 3 Blue as the level 30 specialist.** Red copied the opening, then changed its attacks on tick 4. Blue entered Rush in 256/256 fights. The new Blue recognized the change every time, but returning to Frontier on tick 11 cost three wins and six survivals compared with staying in Rush. The interval for the score difference includes zero. No Fleet release changed. [Frozen model](pivot-model.json) · [Paired results](pivot-results.json) · [Previous study](RUSH-GATE.md) · [Short attack and protection responses](SHORT-REPLY.md)
 
 ## Main test at safety 50
 

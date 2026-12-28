@@ -11,19 +11,20 @@ export function equip(v: MobileView, id: number): MobileAction | undefined {
 
 // One input per tick. Only use visible attack animations to time a feint.
 // Leave healing, defense, escaping and the Entangle queue to the caller.
-export function offense(policy: Offense) {
+export function offense(base: Offense) {
     let swing = -100;
     let air = 0, lastWave = -100;
     return {
         observe(t: number, v: MobileView) {
-            if (policy === 'weave') {
+            if (base === 'weave') {
                 const left = v.pack!.find(it => it[1] === 556)?.[2] ?? 0;
                 if (air - left === 5) lastWave = t;
                 air = left;
             }
             if (v.swing === 4151) swing = t - 1;
         },
-        act(t: number, v: MobileView, chase: boolean): MobileAction | undefined {
+        act(t: number, v: MobileView, chase: boolean, override?: 'whip' | 'darts' | 'flames' | 'switch'): MobileAction | undefined {
+            const policy = override ?? base;
             if (v.armed) return;
             const target = v.foe.index;
             const distance = v.foe.distance;

@@ -109,6 +109,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
     if (pivot && (!plan.tri || !plan.tickRows || plan.freeze?.deathmatch || plan.hybrid?.pressure !== 'rush' ||
         !Number.isInteger(pivot.tick) || pivot.tick < 4))
         throw Error('Pivot requires a completed Rush opening in escape');
+    if (pivot?.second && (!Number.isInteger(pivot.second.tick) || pivot.second.tick <= Math.max(5, pivot.tick)))
+        throw Error('Second change must follow the visible cue');
     if (plan.rushRead && (!plan.tri || !plan.tickRows || plan.hybrid?.pressure !== 'guard' ||
         !plan.freeze || 'probe' in plan.freeze || plan.freeze.deathmatch || plan.rushRead.freeze.deathmatch ||
         plan.freeze.queue !== plan.rushRead.freeze.queue))
@@ -322,6 +324,7 @@ function tribrid(
     const openingAttack = attackPlan && offense(attackPlan);
     const pivot = hybrid?.pivot;
     const follow = pivot && pivot.attack !== 'network' ? offense(pivot.attack) : undefined;
+    const second = pivot?.second && offense(pivot.second.attack);
     let previousProtection = -1, protectionAt = -2;
     const switchStyle = hybrid && readRival(hybrid, step);
     const advance = hybrid?.pressure && castPressure();
@@ -370,15 +373,19 @@ function tribrid(
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
         const rush = read?.(tick, v);
+        const reply = read?.reply(tick);
         const changed = pivot && tick >= pivot.tick;
+        const again = pivot?.second && tick >= pivot.second.tick;
+        if (again && step) step.secondTick ??= tick;
         if (changed && step) step.pivotTick ??= tick;
-        const attacks = changed ? follow : openingAttack;
+        const attacks = again ? second : changed ? follow : openingAttack;
         const pressure = changed ? 'guard' : rush ? 'rush' : hybrid?.pressure;
         const response = tempo?.observe(tick, v);
         const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v), tempo?.pressure(tick, v));
         const close = advance && advance(tick, v, !tactical);
         if (!changed) openingAttack?.observe(tick, v);
-        follow?.observe(tick, v);
+        if (!again) follow?.observe(tick, v);
+        second?.observe(tick, v);
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
         const risk = profile?.(tick, v);
@@ -427,7 +434,7 @@ function tribrid(
         const foe = v.foe.weapon;
         const guard = !tactical && pressure === 'guard' && v.foe.distance <= 1
             && (foe === 4151 || foe === 811 || foe === 1231);
-        const protect = response ?? (guard ? 14 :
+        const protect = reply?.protect ?? response ?? (guard ? 14 :
             risk && use('protect') && risk.special >= 0.6
                 ? 14
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14)));
@@ -469,8 +476,8 @@ function tribrid(
             return stop;
         }
         if (!tactical && attacks && !waiting) {
-            const pick = attacks.act(tick, v, chasing || !!close ||
-                (pressure === 'rush' && v.foe.distance <= 3));
+            const rushMelee = pressure === 'rush' && v.foe.distance <= 3 && !reply?.attack;
+            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack);
             if (pick !== undefined) {
                 style = -1;
                 resume = true;

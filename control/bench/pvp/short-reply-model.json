@@ -1,0 +1,364 @@
+{
+  "screen": {
+    "normal/normal": {
+      "wins": 4,
+      "deaths": 4,
+      "score5": 132,
+      "replies": 0
+    },
+    "normal/magic": {
+      "wins": 4,
+      "deaths": 6,
+      "score5": 124,
+      "replies": 32
+    },
+    "normal/melee": {
+      "wins": 7,
+      "deaths": 5,
+      "score5": 143,
+      "replies": 32
+    },
+    "whip/normal": {
+      "wins": 2,
+      "deaths": 11,
+      "score5": 94,
+      "replies": 32
+    },
+    "whip/magic": {
+      "wins": 2,
+      "deaths": 6,
+      "score5": 114,
+      "replies": 32
+    },
+    "whip/melee": {
+      "wins": 5,
+      "deaths": 3,
+      "score5": 141,
+      "replies": 32
+    },
+    "darts/normal": {
+      "wins": 4,
+      "deaths": 5,
+      "score5": 128,
+      "replies": 32
+    },
+    "darts/magic": {
+      "wins": 3,
+      "deaths": 1,
+      "score5": 139,
+      "replies": 32
+    },
+    "darts/melee": {
+      "wins": 5,
+      "deaths": 5,
+      "score5": 133,
+      "replies": 32
+    },
+    "flames/normal": {
+      "wins": 3,
+      "deaths": 4,
+      "score5": 127,
+      "replies": 32
+    },
+    "flames/magic": {
+      "wins": 3,
+      "deaths": 6,
+      "score5": 119,
+      "replies": 32
+    },
+    "flames/melee": {
+      "wins": 4,
+      "deaths": 6,
+      "score5": 124,
+      "replies": 32
+    },
+    "switch/normal": {
+      "wins": 4,
+      "deaths": 10,
+      "score5": 108,
+      "replies": 32
+    },
+    "switch/magic": {
+      "wins": 1,
+      "deaths": 10,
+      "score5": 93,
+      "replies": 32
+    },
+    "switch/melee": {
+      "wins": 4,
+      "deaths": 9,
+      "score5": 112,
+      "replies": 32
+    }
+  },
+  "arms": [
+    "normal/normal",
+    "darts/normal",
+    "normal/melee",
+    "whip/melee"
+  ],
+  "validation": {
+    "normal/normal": {
+      "wins": 12,
+      "deaths": 16,
+      "score5": 380,
+      "replies": 0
+    },
+    "darts/normal": {
+      "wins": 8,
+      "deaths": 15,
+      "score5": 364,
+      "replies": 96
+    },
+    "normal/melee": {
+      "wins": 7,
+      "deaths": 16,
+      "score5": 355,
+      "replies": 96
+    },
+    "whip/melee": {
+      "wins": 9,
+      "deaths": 16,
+      "score5": 365,
+      "replies": 96
+    }
+  },
+  "challenger": "whip/melee",
+  "choice": "normal/normal",
+  "red": {
+    "6/darts": {
+      "previous": {
+        "wins": 10,
+        "deaths": 0,
+        "score5": 146,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 4,
+        "deaths": 0,
+        "score5": 116,
+        "replies": 24
+      },
+      "objective": -86
+    },
+    "10/weave": {
+      "previous": {
+        "wins": 6,
+        "deaths": 1,
+        "score5": 122,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 3,
+        "deaths": 1,
+        "score5": 107,
+        "replies": 24
+      },
+      "objective": -92
+    },
+    "6/weave": {
+      "previous": {
+        "wins": 5,
+        "deaths": 0,
+        "score5": 121,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 3,
+        "deaths": 1,
+        "score5": 107,
+        "replies": 24
+      },
+      "objective": -93
+    },
+    "6/counter": {
+      "previous": {
+        "wins": 4,
+        "deaths": 2,
+        "score5": 108,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 2,
+        "deaths": 1,
+        "score5": 102,
+        "replies": 24
+      },
+      "objective": -96
+    },
+    "10/flames": {
+      "previous": {
+        "wins": 6,
+        "deaths": 1,
+        "score5": 122,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 3,
+        "deaths": 0,
+        "score5": 111,
+        "replies": 24
+      },
+      "objective": -100
+    },
+    "10/darts": {
+      "previous": {
+        "wins": 7,
+        "deaths": 0,
+        "score5": 131,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 4,
+        "deaths": 0,
+        "score5": 116,
+        "replies": 24
+      },
+      "objective": -101
+    },
+    "6/feint": {
+      "previous": {
+        "wins": 3,
+        "deaths": 9,
+        "score5": 75,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 1,
+        "deaths": 2,
+        "score5": 93,
+        "replies": 24
+      },
+      "objective": -111
+    },
+    "10/feint": {
+      "previous": {
+        "wins": 3,
+        "deaths": 9,
+        "score5": 75,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 1,
+        "deaths": 2,
+        "score5": 93,
+        "replies": 24
+      },
+      "objective": -111
+    },
+    "10/counter": {
+      "previous": {
+        "wins": 2,
+        "deaths": 4,
+        "score5": 90,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 2,
+        "deaths": 1,
+        "score5": 102,
+        "replies": 24
+      },
+      "objective": -114
+    },
+    "6/wave": {
+      "previous": {
+        "wins": 6,
+        "deaths": 0,
+        "score5": 126,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 5,
+        "deaths": 0,
+        "score5": 121,
+        "replies": 24
+      },
+      "objective": -116
+    },
+    "10/wave": {
+      "previous": {
+        "wins": 6,
+        "deaths": 0,
+        "score5": 126,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 5,
+        "deaths": 0,
+        "score5": 121,
+        "replies": 24
+      },
+      "objective": -116
+    },
+    "6/flames": {
+      "previous": {
+        "wins": 3,
+        "deaths": 3,
+        "score5": 99,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 3,
+        "deaths": 0,
+        "score5": 111,
+        "replies": 24
+      },
+      "objective": -123
+    }
+  },
+  "finalists": [
+    "6/darts",
+    "10/weave",
+    "6/weave"
+  ],
+  "safety": 50,
+  "redcheck": {
+    "6/weave": {
+      "previous": {
+        "wins": 14,
+        "deaths": 0,
+        "score5": 326,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 15,
+        "deaths": 0,
+        "score5": 331,
+        "replies": 64
+      },
+      "objective": -336
+    },
+    "10/weave": {
+      "previous": {
+        "wins": 11,
+        "deaths": 2,
+        "score5": 303,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 15,
+        "deaths": 0,
+        "score5": 331,
+        "replies": 64
+      },
+      "objective": -359
+    },
+    "6/darts": {
+      "previous": {
+        "wins": 16,
+        "deaths": 0,
+        "score5": 336,
+        "replies": 0
+      },
+      "reply": {
+        "wins": 24,
+        "deaths": 0,
+        "score5": 376,
+        "replies": 64
+      },
+      "objective": -416
+    }
+  },
+  "opponent": "6/weave"
+}

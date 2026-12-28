@@ -66,7 +66,7 @@ def red_schedule(arms):
     return schedule(first, count, controls(), {a: rival(a) for a in arms})
 
 
-def collect(root, name, batch, jobs, observe=False):
+def collect(root, name, batch, jobs, observe=False, *, size=1200):
     games, networks = batch
     if observe:
         for g in games:
@@ -74,11 +74,15 @@ def collect(root, name, batch, jobs, observe=False):
     print(name, len(games), flush=True)
     path = root/f'pivot-{name}.jsonl'
     with path.open('x') as out:
-        for g, r in episodes(root, games, jobs, size=1200, networks=networks):
+        for g, r in episodes(root, games, jobs, size=size, networks=networks):
             i = g['side']
             step, foe = r['step'][i], r['step'][1-i]
             row = dict(record(g, r), rush=step.get('rushTick'), pivot=foe.get('pivotTick'),
                        back=step.get('backTick'))
+            if 'replyTick' in step:
+                row['reply'] = step['replyTick']
+            if 'secondTick' in foe:
+                row['second'] = foe['secondTick']
             if observe:
                 row['frames'] = [[x[j] for j in gate.FEATURES] for x in r['observations'][:25]]
             out.write(json.dumps(row, separators=(',', ':'))+'\n')

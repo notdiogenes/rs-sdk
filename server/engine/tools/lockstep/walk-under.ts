@@ -38,6 +38,8 @@ export type StepLog = {
     switch?: Switch;
     rushTick?: number;
     pivotTick?: number;
+    replyTick?: number;
+    secondTick?: number;
     backTick?: number;
     intercept?: InterceptLog;
     chaseBind?: number;

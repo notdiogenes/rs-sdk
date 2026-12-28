@@ -9,7 +9,11 @@ export type Hybrid = {
     pressure?: 'advance' | 'guard' | 'rush';
     timing?: Timing;
     // Escape sparring only. Keep the opening and all combat timers intact.
-    pivot?: { tick: number; attack: Offense | 'network' };
+    pivot?: {
+        tick: number;
+        attack: Offense | 'network';
+        second?: { tick: number; attack: Offense };
+    };
 };
 export type Switch = { tick: number; cue: 'weapon' | 'prayer' | 'spell' | 'probe'; fallback?: number };
 

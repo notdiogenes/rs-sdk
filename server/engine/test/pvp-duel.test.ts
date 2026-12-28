@@ -1192,3 +1192,34 @@ test('the return cannot spend Entangle again or bypass a pending retry', () => {
     expect(decide.reserved(1, castView)).toBeTrue();
     expect(decide(10, castView)).toBeUndefined();
 });
+
+test('the short response needs the public cue, expires after six ticks and never abandons Rush', () => {
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const reply = { attack: 'darts', protect: 14 } as const;
+    const recheck = { tick: 2, delay: 0, cues: [[3, 2, 1, 0, 0]], reply };
+    const plan = { tick: 0, delay: 0, prefixes: [[3, 0, 1, 0, 0]], freeze, recheck };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    const whip = probeView(4151), staff = probeView(2417);
+    const other = rushRead(plan);
+    for (let t = 0; t < 12; t++) {
+        expect(read(t, t === 2 ? staff : whip)).toBe(freeze);
+        expect(read.reply(t)).toBe(t >= 2 && t < 8 ? reply : undefined);
+        expect(other(t, t === 3 ? staff : whip)).toBe(freeze);
+        expect(other.reply(t)).toBeUndefined();
+    }
+    expect(log.replyTick).toBe(2);
+    expect(log.backTick).toBeUndefined();
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, delay: 2 } })).toThrow();
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, reply: {} } })).toThrow();
+});
+
+test('overriding the next weapon respects armed specials and reuses the feint swing history', () => {
+    const attacks = offense('feint');
+    const v = { ...near, weapon: 4151, armed: false, pack: [...near.pack!, [6, 811, 80]] };
+    attacks.observe(4, { ...v, swing: 4151 });
+    expect(attacks.act(4, v, false, 'whip')).not.toEqual({ equip: 811, slot: 6 });
+    expect(attacks.act(4, v, false)).toEqual({ equip: 811, slot: 6 });
+    expect(attacks.act(5, v, false, 'darts')).toEqual({ equip: 811, slot: 6 });
+    expect(attacks.act(5, { ...v, armed: true }, false, 'darts')).toBeUndefined();
+});

@@ -1,0 +1,3052 @@
+{
+  "safety": 50,
+  "starts": 8704,
+  "combined": {
+    "escape": {
+      "panel": {
+        "frontier": {
+          "starts": 640,
+          "wins": 182,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 294,
+          "separation": 158,
+          "ticks": 74916,
+          "dealt": 81137,
+          "taken": 38831,
+          "poisonDealt": 0,
+          "poisonTaken": 1116,
+          "winPct": 28.4375,
+          "survivalPct": 99.0625,
+          "dps": 2.707599,
+          "incomingDps": 1.295818,
+          "withPoison": 2.707599,
+          "draws": 452,
+          "utility50": 1.076875
+        },
+        "previous": {
+          "starts": 640,
+          "wins": 182,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 294,
+          "separation": 158,
+          "ticks": 74916,
+          "dealt": 81137,
+          "taken": 38831,
+          "poisonDealt": 0,
+          "poisonTaken": 1116,
+          "winPct": 28.4375,
+          "survivalPct": 99.0625,
+          "dps": 2.707599,
+          "incomingDps": 1.295818,
+          "withPoison": 2.707599,
+          "draws": 452,
+          "utility50": 1.076875
+        },
+        "reply": {
+          "starts": 640,
+          "wins": 182,
+          "losses": 6,
+          "mutual": 0,
+          "exits": 294,
+          "separation": 158,
+          "ticks": 74916,
+          "dealt": 81137,
+          "taken": 38831,
+          "poisonDealt": 0,
+          "poisonTaken": 1116,
+          "winPct": 28.4375,
+          "survivalPct": 99.0625,
+          "dps": 2.707599,
+          "incomingDps": 1.295818,
+          "withPoison": 2.707599,
+          "draws": 452,
+          "utility50": 1.076875
+        }
+      },
+      "direct": {
+        "previous": {
+          "starts": 128,
+          "wins": 3,
+          "losses": 3,
+          "mutual": 0,
+          "exits": 74,
+          "separation": 48,
+          "ticks": 21732,
+          "dealt": 13713,
+          "taken": 13713,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 2.34375,
+          "survivalPct": 97.65625,
+          "dps": 1.577512,
+          "incomingDps": 1.577512,
+          "withPoison": 1.577512,
+          "draws": 122,
+          "utility50": 0.804688
+        },
+        "reply": {
+          "starts": 128,
+          "wins": 3,
+          "losses": 3,
+          "mutual": 0,
+          "exits": 74,
+          "separation": 48,
+          "ticks": 21732,
+          "dealt": 13713,
+          "taken": 13713,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 2.34375,
+          "survivalPct": 97.65625,
+          "dps": 1.577512,
+          "incomingDps": 1.577512,
+          "withPoison": 1.577512,
+          "draws": 122,
+          "utility50": 0.804688
+        }
+      }
+    },
+    "deathmatch": {
+      "panel": {
+        "frontier": {
+          "starts": 640,
+          "wins": 579,
+          "losses": 60,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 77467,
+          "dealt": 87727,
+          "taken": 44983,
+          "poisonDealt": 0,
+          "poisonTaken": 1065,
+          "winPct": 90.46875,
+          "survivalPct": 90.46875,
+          "dps": 2.831109,
+          "incomingDps": 1.451683,
+          "withPoison": 2.831109,
+          "draws": 1,
+          "utility50": 1.628437
+        },
+        "previous": {
+          "starts": 640,
+          "wins": 579,
+          "losses": 60,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 77467,
+          "dealt": 87727,
+          "taken": 44983,
+          "poisonDealt": 0,
+          "poisonTaken": 1065,
+          "winPct": 90.46875,
+          "survivalPct": 90.46875,
+          "dps": 2.831109,
+          "incomingDps": 1.451683,
+          "withPoison": 2.831109,
+          "draws": 1,
+          "utility50": 1.628437
+        },
+        "reply": {
+          "starts": 640,
+          "wins": 579,
+          "losses": 60,
+          "mutual": 1,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 77467,
+          "dealt": 87727,
+          "taken": 44983,
+          "poisonDealt": 0,
+          "poisonTaken": 1065,
+          "winPct": 90.46875,
+          "survivalPct": 90.46875,
+          "dps": 2.831109,
+          "incomingDps": 1.451683,
+          "withPoison": 2.831109,
+          "draws": 1,
+          "utility50": 1.628437
+        }
+      },
+      "direct": {
+        "previous": {
+          "starts": 128,
+          "wins": 64,
+          "losses": 64,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 22434,
+          "dealt": 15982,
+          "taken": 15982,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.781002,
+          "incomingDps": 1.781002,
+          "withPoison": 1.781002,
+          "draws": 0,
+          "utility50": 0.9
+        },
+        "reply": {
+          "starts": 128,
+          "wins": 64,
+          "losses": 64,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 22434,
+          "dealt": 15982,
+          "taken": 15982,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 50.0,
+          "survivalPct": 50.0,
+          "dps": 1.781002,
+          "incomingDps": 1.781002,
+          "withPoison": 1.781002,
+          "draws": 0,
+          "utility50": 0.9
+        }
+      }
+    }
+  },
+  "rawSha256": {
+    "screen": "54311e37efec11702d9a69439120b098308c48d6e1c32a2c2b6e72cba2020559",
+    "validation": "088a8c84967cbf4d5badd4f0e1729bdebddc0e6d00dcf825beb796cde358f0fe",
+    "red": "db852019832dba13bf2fa9cf2aaa8d3f4e53411e8d02c4d1c3d20a2f1afc61f7",
+    "redcheck": "afb51ec66ffff828a6bacf856530a19b00004ac324db0b1851e4fcb3d53c3a65",
+    "pivot": "14a6579c3a80b08fd01f105c5d8becf0d8aa436be673bd34690b2d8b656ea1c8",
+    "rematch": "84dabc96317922f1489fe63593843f2ad6c7cba6242f756cf263c6f024d30543",
+    "open": "fa36471054a33e3ceafffeba9c05aabcecc4735d64f3830aed90ce5c817f8ba3",
+    "escape1": "c905d943787be59532c20b8ad6342ba7f810290a59a9246dfa2b3bf528add316",
+    "escape30": "66edc95abda550b37578e794880a7cd36d65f1bd7e22c555557292d128868164",
+    "deathmatch1": "3f0aaeaf7dc18a0f7e11eee2b01cd8f6fd65a1d7c661cbc6a831df7cc45150a9",
+    "deathmatch30": "762aee259dbd8527acf819d9ebf4d329b1312b1f3791b124003d17b492d97aed",
+    "confirm": "e27e474abf2cae5b7363e81c67b1ba6f6e185fe2d6ccc776eee0101bf5d8050b",
+    "pivot-components": "3683f7ac49839821cefbf6ee4500e3989e4ea73bc4c7f67c91f5c78b5e8b7df9",
+    "rematch-components": "f4c86601c621b4652847649c5bf019a5c5a63524a59bc03bf9351fdfbebae98c"
+  },
+  "pivot": {
+    "starts": 1792,
+    "first": 985100000,
+    "last": 985100127,
+    "opponents": [
+      "4/switch"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 256,
+        "wins": 34,
+        "losses": 40,
+        "mutual": 0,
+        "exits": 9,
+        "separation": 173,
+        "ticks": 47399,
+        "dealt": 29065,
+        "taken": 26178,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 13.28125,
+        "survivalPct": 84.375,
+        "dps": 1.532996,
+        "incomingDps": 1.380725,
+        "withPoison": 1.532996,
+        "draws": 182,
+        "utility50": 0.807813,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "previous": {
+        "starts": 256,
+        "wins": 26,
+        "losses": 52,
+        "mutual": 0,
+        "exits": 9,
+        "separation": 169,
+        "ticks": 34730,
+        "dealt": 27412,
+        "taken": 28707,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 10.15625,
+        "survivalPct": 79.6875,
+        "dps": 1.973222,
+        "incomingDps": 2.066441,
+        "withPoison": 1.973222,
+        "draws": 178,
+        "utility50": 0.739062,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      },
+      "reply": {
+        "starts": 256,
+        "wins": 16,
+        "losses": 35,
+        "mutual": 0,
+        "exits": 5,
+        "separation": 200,
+        "ticks": 42958,
+        "dealt": 28050,
+        "taken": 27418,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 6.25,
+        "survivalPct": 86.328125,
+        "dps": 1.632408,
+        "incomingDps": 1.595628,
+        "withPoison": 1.632408,
+        "draws": 205,
+        "utility50": 0.753125,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      },
+      "return": {
+        "starts": 256,
+        "wins": 23,
+        "losses": 48,
+        "mutual": 0,
+        "exits": 9,
+        "separation": 176,
+        "ticks": 35080,
+        "dealt": 27848,
+        "taken": 29118,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 8.984375,
+        "survivalPct": 81.25,
+        "dps": 1.984607,
+        "incomingDps": 2.075114,
+        "withPoison": 1.984607,
+        "draws": 185,
+        "utility50": 0.739844,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {
+            "11": 256
+          },
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      },
+      "darts/normal": {
+        "starts": 256,
+        "wins": 30,
+        "losses": 35,
+        "mutual": 0,
+        "exits": 6,
+        "separation": 185,
+        "ticks": 46432,
+        "dealt": 28659,
+        "taken": 25722,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 11.71875,
+        "survivalPct": 86.328125,
+        "dps": 1.543063,
+        "incomingDps": 1.384928,
+        "withPoison": 1.543063,
+        "draws": 191,
+        "utility50": 0.807813,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      },
+      "normal/melee": {
+        "starts": 256,
+        "wins": 25,
+        "losses": 32,
+        "mutual": 0,
+        "exits": 6,
+        "separation": 193,
+        "ticks": 44784,
+        "dealt": 28647,
+        "taken": 25625,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 9.765625,
+        "survivalPct": 87.5,
+        "dps": 1.599176,
+        "incomingDps": 1.430477,
+        "withPoison": 1.599176,
+        "draws": 199,
+        "utility50": 0.797656,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      },
+      "whip/normal": {
+        "starts": 256,
+        "wins": 19,
+        "losses": 43,
+        "mutual": 0,
+        "exits": 5,
+        "separation": 189,
+        "ticks": 42862,
+        "dealt": 27310,
+        "taken": 27613,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 7.421875,
+        "survivalPct": 83.203125,
+        "dps": 1.592903,
+        "incomingDps": 1.610576,
+        "withPoison": 1.592903,
+        "draws": 194,
+        "utility50": 0.739844,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 256
+      }
+    },
+    "differences": {
+      "previous-frontier": {
+        "winPct": {
+          "delta": -3.125,
+          "interval95": [
+            -8.59375,
+            2.34375
+          ]
+        },
+        "survivalPct": {
+          "delta": -4.6875,
+          "interval95": [
+            -11.71875,
+            2.34375
+          ]
+        },
+        "dps": {
+          "delta": 0.440226,
+          "interval95": [
+            0.347112,
+            0.533302
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.685716,
+          "interval95": [
+            0.566024,
+            0.804873
+          ]
+        },
+        "withPoison": {
+          "delta": 0.440226,
+          "interval95": [
+            0.347112,
+            0.533302
+          ]
+        },
+        "utility50": {
+          "delta": -0.06875,
+          "interval95": [
+            -0.152344,
+            0.014844
+          ]
+        }
+      },
+      "reply-frontier": {
+        "winPct": {
+          "delta": -7.03125,
+          "interval95": [
+            -12.109375,
+            -2.333984
+          ]
+        },
+        "survivalPct": {
+          "delta": 1.953125,
+          "interval95": [
+            -4.296875,
+            8.203125
+          ]
+        },
+        "dps": {
+          "delta": 0.099412,
+          "interval95": [
+            0.023034,
+            0.179127
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.214903,
+          "interval95": [
+            0.120632,
+            0.309862
+          ]
+        },
+        "withPoison": {
+          "delta": 0.099412,
+          "interval95": [
+            0.023034,
+            0.179127
+          ]
+        },
+        "utility50": {
+          "delta": -0.054688,
+          "interval95": [
+            -0.128906,
+            0.01875
+          ]
+        }
+      },
+      "reply-previous": {
+        "winPct": {
+          "delta": -3.90625,
+          "interval95": [
+            -8.203125,
+            0.390625
+          ]
+        },
+        "survivalPct": {
+          "delta": 6.640625,
+          "interval95": [
+            0.0,
+            13.28125
+          ]
+        },
+        "dps": {
+          "delta": -0.340814,
+          "interval95": [
+            -0.443888,
+            -0.239459
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.470813,
+          "interval95": [
+            -0.594448,
+            -0.353076
+          ]
+        },
+        "withPoison": {
+          "delta": -0.340814,
+          "interval95": [
+            -0.443888,
+            -0.239459
+          ]
+        },
+        "utility50": {
+          "delta": 0.014063,
+          "interval95": [
+            -0.0625,
+            0.0875
+          ]
+        }
+      },
+      "return-frontier": {
+        "winPct": {
+          "delta": -4.296875,
+          "interval95": [
+            -9.765625,
+            1.171875
+          ]
+        },
+        "survivalPct": {
+          "delta": -3.125,
+          "interval95": [
+            -9.765625,
+            3.515625
+          ]
+        },
+        "dps": {
+          "delta": 0.45161,
+          "interval95": [
+            0.357828,
+            0.543727
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.694389,
+          "interval95": [
+            0.573436,
+            0.814284
+          ]
+        },
+        "withPoison": {
+          "delta": 0.45161,
+          "interval95": [
+            0.357828,
+            0.543727
+          ]
+        },
+        "utility50": {
+          "delta": -0.067969,
+          "interval95": [
+            -0.146895,
+            0.0125
+          ]
+        }
+      },
+      "return-previous": {
+        "winPct": {
+          "delta": -1.171875,
+          "interval95": [
+            -5.859375,
+            3.515625
+          ]
+        },
+        "survivalPct": {
+          "delta": 1.5625,
+          "interval95": [
+            -4.6875,
+            8.203125
+          ]
+        },
+        "dps": {
+          "delta": 0.011385,
+          "interval95": [
+            -0.072913,
+            0.097602
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.008673,
+          "interval95": [
+            -0.105698,
+            0.122447
+          ]
+        },
+        "withPoison": {
+          "delta": 0.011385,
+          "interval95": [
+            -0.072913,
+            0.097602
+          ]
+        },
+        "utility50": {
+          "delta": 0.000781,
+          "interval95": [
+            -0.075,
+            0.075781
+          ]
+        }
+      },
+      "darts/normal-frontier": {
+        "winPct": {
+          "delta": -1.5625,
+          "interval95": [
+            -7.03125,
+            3.90625
+          ]
+        },
+        "survivalPct": {
+          "delta": 1.953125,
+          "interval95": [
+            -4.296875,
+            8.203125
+          ]
+        },
+        "dps": {
+          "delta": 0.010066,
+          "interval95": [
+            -0.066131,
+            0.088112
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.004203,
+          "interval95": [
+            -0.096163,
+            0.103464
+          ]
+        },
+        "withPoison": {
+          "delta": 0.010066,
+          "interval95": [
+            -0.066131,
+            0.088112
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            -0.082031,
+            0.083594
+          ]
+        }
+      },
+      "darts/normal-previous": {
+        "winPct": {
+          "delta": 1.5625,
+          "interval95": [
+            -3.90625,
+            7.03125
+          ]
+        },
+        "survivalPct": {
+          "delta": 6.640625,
+          "interval95": [
+            0.0,
+            13.28125
+          ]
+        },
+        "dps": {
+          "delta": -0.430159,
+          "interval95": [
+            -0.525957,
+            -0.332615
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.681513,
+          "interval95": [
+            -0.803974,
+            -0.560455
+          ]
+        },
+        "withPoison": {
+          "delta": -0.430159,
+          "interval95": [
+            -0.525957,
+            -0.332615
+          ]
+        },
+        "utility50": {
+          "delta": 0.06875,
+          "interval95": [
+            -0.013281,
+            0.151563
+          ]
+        }
+      },
+      "normal/melee-frontier": {
+        "winPct": {
+          "delta": -3.515625,
+          "interval95": [
+            -8.984375,
+            1.953125
+          ]
+        },
+        "survivalPct": {
+          "delta": 3.125,
+          "interval95": [
+            -2.734375,
+            8.984375
+          ]
+        },
+        "dps": {
+          "delta": 0.06618,
+          "interval95": [
+            -0.013196,
+            0.147113
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.049752,
+          "interval95": [
+            -0.051027,
+            0.147892
+          ]
+        },
+        "withPoison": {
+          "delta": 0.06618,
+          "interval95": [
+            -0.013196,
+            0.147113
+          ]
+        },
+        "utility50": {
+          "delta": -0.010156,
+          "interval95": [
+            -0.086719,
+            0.067187
+          ]
+        }
+      },
+      "normal/melee-previous": {
+        "winPct": {
+          "delta": -0.390625,
+          "interval95": [
+            -5.859375,
+            5.078125
+          ]
+        },
+        "survivalPct": {
+          "delta": 7.8125,
+          "interval95": [
+            1.171875,
+            14.84375
+          ]
+        },
+        "dps": {
+          "delta": -0.374046,
+          "interval95": [
+            -0.479745,
+            -0.269176
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.635964,
+          "interval95": [
+            -0.763313,
+            -0.503766
+          ]
+        },
+        "withPoison": {
+          "delta": -0.374046,
+          "interval95": [
+            -0.479745,
+            -0.269176
+          ]
+        },
+        "utility50": {
+          "delta": 0.058594,
+          "interval95": [
+            -0.024219,
+            0.140625
+          ]
+        }
+      },
+      "whip/normal-frontier": {
+        "winPct": {
+          "delta": -5.859375,
+          "interval95": [
+            -10.9375,
+            -0.390625
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.171875,
+          "interval95": [
+            -7.421875,
+            4.6875
+          ]
+        },
+        "dps": {
+          "delta": 0.059906,
+          "interval95": [
+            -0.023329,
+            0.146253
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.22985,
+          "interval95": [
+            0.124416,
+            0.339185
+          ]
+        },
+        "withPoison": {
+          "delta": 0.059906,
+          "interval95": [
+            -0.023329,
+            0.146253
+          ]
+        },
+        "utility50": {
+          "delta": -0.067969,
+          "interval95": [
+            -0.142187,
+            0.007812
+          ]
+        }
+      },
+      "whip/normal-previous": {
+        "winPct": {
+          "delta": -2.734375,
+          "interval95": [
+            -7.8125,
+            2.734375
+          ]
+        },
+        "survivalPct": {
+          "delta": 3.515625,
+          "interval95": [
+            -3.125,
+            10.546875
+          ]
+        },
+        "dps": {
+          "delta": -0.380319,
+          "interval95": [
+            -0.482203,
+            -0.273532
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.455865,
+          "interval95": [
+            -0.579404,
+            -0.330192
+          ]
+        },
+        "withPoison": {
+          "delta": -0.380319,
+          "interval95": [
+            -0.482203,
+            -0.273532
+          ]
+        },
+        "utility50": {
+          "delta": 0.000781,
+          "interval95": [
+            -0.085938,
+            0.085938
+          ]
+        }
+      },
+      "reply-whip/normal": {
+        "winPct": {
+          "delta": -1.171875,
+          "interval95": [
+            -5.46875,
+            2.734375
+          ]
+        },
+        "survivalPct": {
+          "delta": 3.125,
+          "interval95": [
+            -2.34375,
+            8.59375
+          ]
+        },
+        "dps": {
+          "delta": 0.039506,
+          "interval95": [
+            -0.035085,
+            0.112151
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.014948,
+          "interval95": [
+            -0.105601,
+            0.073003
+          ]
+        },
+        "withPoison": {
+          "delta": 0.039506,
+          "interval95": [
+            -0.035085,
+            0.112151
+          ]
+        },
+        "utility50": {
+          "delta": 0.013281,
+          "interval95": [
+            -0.048438,
+            0.071875
+          ]
+        }
+      },
+      "reply-normal/melee": {
+        "winPct": {
+          "delta": -3.515625,
+          "interval95": [
+            -8.203125,
+            1.171875
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.171875,
+          "interval95": [
+            -6.640625,
+            4.296875
+          ]
+        },
+        "dps": {
+          "delta": 0.033232,
+          "interval95": [
+            -0.043898,
+            0.107304
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.165151,
+          "interval95": [
+            0.054801,
+            0.273358
+          ]
+        },
+        "withPoison": {
+          "delta": 0.033232,
+          "interval95": [
+            -0.043898,
+            0.107304
+          ]
+        },
+        "utility50": {
+          "delta": -0.044531,
+          "interval95": [
+            -0.110156,
+            0.021113
+          ]
+        }
+      }
+    },
+    "direct": {}
+  },
+  "rematch": {
+    "starts": 1792,
+    "first": 986100000,
+    "last": 986100127,
+    "opponents": [
+      "6/weave"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 256,
+        "wins": 54,
+        "losses": 2,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 200,
+        "ticks": 48505,
+        "dealt": 33537,
+        "taken": 13587,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 21.09375,
+        "survivalPct": 99.21875,
+        "dps": 1.728533,
+        "incomingDps": 0.700289,
+        "withPoison": 1.728533,
+        "draws": 200,
+        "utility50": 1.004687,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 0
+      },
+      "previous": {
+        "starts": 256,
+        "wins": 62,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 194,
+        "ticks": 36765,
+        "dealt": 33557,
+        "taken": 12992,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 24.21875,
+        "survivalPct": 100.0,
+        "dps": 2.281858,
+        "incomingDps": 0.883449,
+        "withPoison": 2.281858,
+        "draws": 194,
+        "utility50": 1.042188,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      },
+      "reply": {
+        "starts": 256,
+        "wins": 60,
+        "losses": 5,
+        "mutual": 0,
+        "exits": 3,
+        "separation": 188,
+        "ticks": 44362,
+        "dealt": 32818,
+        "taken": 17508,
+        "poisonDealt": 0,
+        "poisonTaken": 1215,
+        "winPct": 23.4375,
+        "survivalPct": 98.046875,
+        "dps": 1.849443,
+        "incomingDps": 0.986655,
+        "withPoison": 1.849443,
+        "draws": 191,
+        "utility50": 1.01875,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      },
+      "return": {
+        "starts": 256,
+        "wins": 65,
+        "losses": 2,
+        "mutual": 0,
+        "exits": 4,
+        "separation": 185,
+        "ticks": 35626,
+        "dealt": 33559,
+        "taken": 14495,
+        "poisonDealt": 0,
+        "poisonTaken": 589,
+        "winPct": 25.390625,
+        "survivalPct": 99.21875,
+        "dps": 2.354951,
+        "incomingDps": 1.017164,
+        "withPoison": 2.354951,
+        "draws": 189,
+        "utility50": 1.047656,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {
+            "11": 256
+          },
+          "reply": {},
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      },
+      "darts/normal": {
+        "starts": 256,
+        "wins": 46,
+        "losses": 4,
+        "mutual": 0,
+        "exits": 1,
+        "separation": 205,
+        "ticks": 50685,
+        "dealt": 33459,
+        "taken": 13913,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 17.96875,
+        "survivalPct": 98.4375,
+        "dps": 1.65034,
+        "incomingDps": 0.686248,
+        "withPoison": 1.65034,
+        "draws": 206,
+        "utility50": 0.967187,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      },
+      "normal/melee": {
+        "starts": 256,
+        "wins": 43,
+        "losses": 4,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 209,
+        "ticks": 49045,
+        "dealt": 33265,
+        "taken": 14020,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 16.796875,
+        "survivalPct": 98.4375,
+        "dps": 1.695637,
+        "incomingDps": 0.71465,
+        "withPoison": 1.695637,
+        "draws": 209,
+        "utility50": 0.955469,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      },
+      "whip/normal": {
+        "starts": 256,
+        "wins": 71,
+        "losses": 8,
+        "mutual": 0,
+        "exits": 4,
+        "separation": 173,
+        "ticks": 46196,
+        "dealt": 33172,
+        "taken": 17571,
+        "poisonDealt": 0,
+        "poisonTaken": 1038,
+        "winPct": 27.734375,
+        "survivalPct": 96.875,
+        "dps": 1.795177,
+        "incomingDps": 0.950894,
+        "withPoison": 1.795177,
+        "draws": 177,
+        "utility50": 1.052344,
+        "events": {
+          "rush": {
+            "3": 256
+          },
+          "back": {},
+          "reply": {
+            "5": 256
+          },
+          "pivot": {
+            "4": 256
+          },
+          "second": {
+            "6": 256
+          }
+        },
+        "changedFromFrontier": 256
+      }
+    },
+    "differences": {
+      "previous-frontier": {
+        "winPct": {
+          "delta": 3.125,
+          "interval95": [
+            -3.90625,
+            9.765625
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.78125,
+          "interval95": [
+            0.0,
+            1.953125
+          ]
+        },
+        "dps": {
+          "delta": 0.553325,
+          "interval95": [
+            0.467712,
+            0.637679
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.18316,
+          "interval95": [
+            0.131144,
+            0.234394
+          ]
+        },
+        "withPoison": {
+          "delta": 0.553325,
+          "interval95": [
+            0.467712,
+            0.637679
+          ]
+        },
+        "utility50": {
+          "delta": 0.0375,
+          "interval95": [
+            -0.03125,
+            0.104688
+          ]
+        }
+      },
+      "reply-frontier": {
+        "winPct": {
+          "delta": 2.34375,
+          "interval95": [
+            -4.6875,
+            9.765625
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.171875,
+          "interval95": [
+            -3.125,
+            0.78125
+          ]
+        },
+        "dps": {
+          "delta": 0.12091,
+          "interval95": [
+            0.026766,
+            0.21044
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.286367,
+          "interval95": [
+            0.231368,
+            0.342901
+          ]
+        },
+        "withPoison": {
+          "delta": 0.12091,
+          "interval95": [
+            0.026766,
+            0.21044
+          ]
+        },
+        "utility50": {
+          "delta": 0.014063,
+          "interval95": [
+            -0.060937,
+            0.089844
+          ]
+        }
+      },
+      "reply-previous": {
+        "winPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -7.03125,
+            5.859375
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.953125,
+          "interval95": [
+            -3.90625,
+            -0.390625
+          ]
+        },
+        "dps": {
+          "delta": -0.432415,
+          "interval95": [
+            -0.528801,
+            -0.336753
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.103206,
+          "interval95": [
+            0.04252,
+            0.165776
+          ]
+        },
+        "withPoison": {
+          "delta": -0.432415,
+          "interval95": [
+            -0.528801,
+            -0.336753
+          ]
+        },
+        "utility50": {
+          "delta": -0.023438,
+          "interval95": [
+            -0.090625,
+            0.04375
+          ]
+        }
+      },
+      "return-frontier": {
+        "winPct": {
+          "delta": 4.296875,
+          "interval95": [
+            -2.34375,
+            10.9375
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            -1.5625,
+            1.5625
+          ]
+        },
+        "dps": {
+          "delta": 0.626418,
+          "interval95": [
+            0.509991,
+            0.742376
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.316876,
+          "interval95": [
+            0.254473,
+            0.379065
+          ]
+        },
+        "withPoison": {
+          "delta": 0.626418,
+          "interval95": [
+            0.509991,
+            0.742376
+          ]
+        },
+        "utility50": {
+          "delta": 0.042969,
+          "interval95": [
+            -0.02502,
+            0.1125
+          ]
+        }
+      },
+      "return-previous": {
+        "winPct": {
+          "delta": 1.171875,
+          "interval95": [
+            -5.46875,
+            7.8125
+          ]
+        },
+        "survivalPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -1.953125,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.073094,
+          "interval95": [
+            -0.030927,
+            0.17582
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.133715,
+          "interval95": [
+            0.061179,
+            0.202993
+          ]
+        },
+        "withPoison": {
+          "delta": 0.073094,
+          "interval95": [
+            -0.030927,
+            0.17582
+          ]
+        },
+        "utility50": {
+          "delta": 0.005469,
+          "interval95": [
+            -0.060957,
+            0.074219
+          ]
+        }
+      },
+      "darts/normal-frontier": {
+        "winPct": {
+          "delta": -3.125,
+          "interval95": [
+            -9.375,
+            2.734375
+          ]
+        },
+        "survivalPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -2.734375,
+            1.171875
+          ]
+        },
+        "dps": {
+          "delta": -0.078193,
+          "interval95": [
+            -0.161678,
+            0.005834
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.01404,
+          "interval95": [
+            -0.057968,
+            0.030493
+          ]
+        },
+        "withPoison": {
+          "delta": -0.078193,
+          "interval95": [
+            -0.161678,
+            0.005834
+          ]
+        },
+        "utility50": {
+          "delta": -0.0375,
+          "interval95": [
+            -0.102344,
+            0.025781
+          ]
+        }
+      },
+      "darts/normal-previous": {
+        "winPct": {
+          "delta": -6.25,
+          "interval95": [
+            -12.890625,
+            0.390625
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.5625,
+          "interval95": [
+            -3.125,
+            -0.390625
+          ]
+        },
+        "dps": {
+          "delta": -0.631517,
+          "interval95": [
+            -0.724683,
+            -0.538567
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.197201,
+          "interval95": [
+            -0.243738,
+            -0.1509
+          ]
+        },
+        "withPoison": {
+          "delta": -0.631517,
+          "interval95": [
+            -0.724683,
+            -0.538567
+          ]
+        },
+        "utility50": {
+          "delta": -0.075,
+          "interval95": [
+            -0.141406,
+            -0.00625
+          ]
+        }
+      },
+      "normal/melee-frontier": {
+        "winPct": {
+          "delta": -4.296875,
+          "interval95": [
+            -10.15625,
+            1.5625
+          ]
+        },
+        "survivalPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -2.734375,
+            1.171875
+          ]
+        },
+        "dps": {
+          "delta": -0.032896,
+          "interval95": [
+            -0.11441,
+            0.048779
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.014361,
+          "interval95": [
+            -0.031901,
+            0.061998
+          ]
+        },
+        "withPoison": {
+          "delta": -0.032896,
+          "interval95": [
+            -0.11441,
+            0.048779
+          ]
+        },
+        "utility50": {
+          "delta": -0.049219,
+          "interval95": [
+            -0.109375,
+            0.009395
+          ]
+        }
+      },
+      "normal/melee-previous": {
+        "winPct": {
+          "delta": -7.421875,
+          "interval95": [
+            -13.671875,
+            -1.171875
+          ]
+        },
+        "survivalPct": {
+          "delta": -1.5625,
+          "interval95": [
+            -3.125,
+            -0.390625
+          ]
+        },
+        "dps": {
+          "delta": -0.586221,
+          "interval95": [
+            -0.682568,
+            -0.485236
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.168799,
+          "interval95": [
+            -0.220224,
+            -0.118007
+          ]
+        },
+        "withPoison": {
+          "delta": -0.586221,
+          "interval95": [
+            -0.682568,
+            -0.485236
+          ]
+        },
+        "utility50": {
+          "delta": -0.086719,
+          "interval95": [
+            -0.151563,
+            -0.021875
+          ]
+        }
+      },
+      "whip/normal-frontier": {
+        "winPct": {
+          "delta": 6.640625,
+          "interval95": [
+            0.0,
+            13.291016
+          ]
+        },
+        "survivalPct": {
+          "delta": -2.34375,
+          "interval95": [
+            -4.6875,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.066644,
+          "interval95": [
+            -0.008704,
+            0.14487
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.250605,
+          "interval95": [
+            0.197632,
+            0.306512
+          ]
+        },
+        "withPoison": {
+          "delta": 0.066644,
+          "interval95": [
+            -0.008704,
+            0.14487
+          ]
+        },
+        "utility50": {
+          "delta": 0.047656,
+          "interval95": [
+            -0.021094,
+            0.119531
+          ]
+        }
+      },
+      "whip/normal-previous": {
+        "winPct": {
+          "delta": 3.515625,
+          "interval95": [
+            -3.515625,
+            10.546875
+          ]
+        },
+        "survivalPct": {
+          "delta": -3.125,
+          "interval95": [
+            -5.46875,
+            -1.171875
+          ]
+        },
+        "dps": {
+          "delta": -0.486681,
+          "interval95": [
+            -0.580998,
+            -0.391698
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.067445,
+          "interval95": [
+            0.003023,
+            0.131428
+          ]
+        },
+        "withPoison": {
+          "delta": -0.486681,
+          "interval95": [
+            -0.580998,
+            -0.391698
+          ]
+        },
+        "utility50": {
+          "delta": 0.010156,
+          "interval95": [
+            -0.064844,
+            0.085156
+          ]
+        }
+      },
+      "reply-whip/normal": {
+        "winPct": {
+          "delta": -4.296875,
+          "interval95": [
+            -10.15625,
+            1.181641
+          ]
+        },
+        "survivalPct": {
+          "delta": 1.171875,
+          "interval95": [
+            -1.171875,
+            3.90625
+          ]
+        },
+        "dps": {
+          "delta": 0.054266,
+          "interval95": [
+            -0.030431,
+            0.13987
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.035761,
+          "interval95": [
+            -0.016225,
+            0.087983
+          ]
+        },
+        "withPoison": {
+          "delta": 0.054266,
+          "interval95": [
+            -0.030431,
+            0.13987
+          ]
+        },
+        "utility50": {
+          "delta": -0.033594,
+          "interval95": [
+            -0.095312,
+            0.028125
+          ]
+        }
+      },
+      "reply-normal/melee": {
+        "winPct": {
+          "delta": 6.640625,
+          "interval95": [
+            0.0,
+            13.671875
+          ]
+        },
+        "survivalPct": {
+          "delta": -0.390625,
+          "interval95": [
+            -2.34375,
+            1.5625
+          ]
+        },
+        "dps": {
+          "delta": 0.153807,
+          "interval95": [
+            0.072471,
+            0.233534
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.272005,
+          "interval95": [
+            0.216031,
+            0.328704
+          ]
+        },
+        "withPoison": {
+          "delta": 0.153807,
+          "interval95": [
+            0.072471,
+            0.233534
+          ]
+        },
+        "utility50": {
+          "delta": 0.063281,
+          "interval95": [
+            -0.007051,
+            0.136719
+          ]
+        }
+      }
+    },
+    "direct": {}
+  },
+  "open": {
+    "starts": 384,
+    "first": 987100000,
+    "last": 987100063,
+    "opponents": [
+      "red_open"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 128,
+        "wins": 9,
+        "losses": 39,
+        "mutual": 0,
+        "exits": 5,
+        "separation": 75,
+        "ticks": 16715,
+        "dealt": 12209,
+        "taken": 15551,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 7.03125,
+        "survivalPct": 69.53125,
+        "dps": 1.826054,
+        "incomingDps": 2.325905,
+        "withPoison": 1.826054,
+        "draws": 80,
+        "utility50": 0.626563,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "previous": {
+        "starts": 128,
+        "wins": 22,
+        "losses": 20,
+        "mutual": 0,
+        "exits": 4,
+        "separation": 82,
+        "ticks": 17969,
+        "dealt": 15053,
+        "taken": 12736,
+        "poisonDealt": 164,
+        "poisonTaken": 237,
+        "winPct": 17.1875,
+        "survivalPct": 84.375,
+        "dps": 2.094301,
+        "incomingDps": 1.771941,
+        "withPoison": 2.117118,
+        "draws": 86,
+        "utility50": 0.846875,
+        "events": {
+          "rush": {
+            "3": 128
+          },
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 128
+      },
+      "reply": {
+        "starts": 128,
+        "wins": 22,
+        "losses": 20,
+        "mutual": 0,
+        "exits": 4,
+        "separation": 82,
+        "ticks": 17969,
+        "dealt": 15053,
+        "taken": 12736,
+        "poisonDealt": 164,
+        "poisonTaken": 237,
+        "winPct": 17.1875,
+        "survivalPct": 84.375,
+        "dps": 2.094301,
+        "incomingDps": 1.771941,
+        "withPoison": 2.117118,
+        "draws": 86,
+        "utility50": 0.846875,
+        "events": {
+          "rush": {
+            "3": 128
+          },
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 128
+      }
+    },
+    "differences": {
+      "previous-frontier": {
+        "winPct": {
+          "delta": 10.15625,
+          "interval95": [
+            1.5625,
+            18.75
+          ]
+        },
+        "survivalPct": {
+          "delta": 14.84375,
+          "interval95": [
+            5.46875,
+            24.21875
+          ]
+        },
+        "dps": {
+          "delta": 0.268247,
+          "interval95": [
+            0.107652,
+            0.430344
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.553964,
+          "interval95": [
+            -0.72756,
+            -0.38428
+          ]
+        },
+        "withPoison": {
+          "delta": 0.291064,
+          "interval95": [
+            0.129049,
+            0.454868
+          ]
+        },
+        "utility50": {
+          "delta": 0.220313,
+          "interval95": [
+            0.095273,
+            0.353125
+          ]
+        }
+      },
+      "reply-frontier": {
+        "winPct": {
+          "delta": 10.15625,
+          "interval95": [
+            1.5625,
+            18.75
+          ]
+        },
+        "survivalPct": {
+          "delta": 14.84375,
+          "interval95": [
+            5.46875,
+            24.21875
+          ]
+        },
+        "dps": {
+          "delta": 0.268247,
+          "interval95": [
+            0.107652,
+            0.430344
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.553964,
+          "interval95": [
+            -0.72756,
+            -0.38428
+          ]
+        },
+        "withPoison": {
+          "delta": 0.291064,
+          "interval95": [
+            0.129049,
+            0.454868
+          ]
+        },
+        "utility50": {
+          "delta": 0.220313,
+          "interval95": [
+            0.095273,
+            0.353125
+          ]
+        }
+      },
+      "reply-previous": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "direct": {}
+  },
+  "escape1": {
+    "starts": 704,
+    "first": 988100000,
+    "last": 988100031,
+    "opponents": [
+      "feint",
+      "field",
+      "tri",
+      "mixed",
+      "bis"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 320,
+        "wins": 45,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 275,
+        "separation": 0,
+        "ticks": 35023,
+        "dealt": 39936,
+        "taken": 19034,
+        "poisonDealt": 0,
+        "poisonTaken": 472,
+        "winPct": 14.0625,
+        "survivalPct": 100.0,
+        "dps": 2.850698,
+        "incomingDps": 1.358679,
+        "withPoison": 2.850698,
+        "draws": 275,
+        "utility50": 0.940625,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "reply": {
+        "starts": 320,
+        "wins": 45,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 275,
+        "separation": 0,
+        "ticks": 35023,
+        "dealt": 39936,
+        "taken": 19034,
+        "poisonDealt": 0,
+        "poisonTaken": 472,
+        "winPct": 14.0625,
+        "survivalPct": 100.0,
+        "dps": 2.850698,
+        "incomingDps": 1.358679,
+        "withPoison": 2.850698,
+        "draws": 275,
+        "utility50": 0.940625,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      }
+    },
+    "differences": {
+      "reply-frontier": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "direct": {
+      "reply": {
+        "starts": 64,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 64,
+        "separation": 0,
+        "ticks": 9448,
+        "dealt": 6828,
+        "taken": 6828,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 0.0,
+        "survivalPct": 100.0,
+        "dps": 1.806732,
+        "incomingDps": 1.806732,
+        "withPoison": 1.806732,
+        "draws": 64,
+        "utility50": 0.8
+      }
+    }
+  },
+  "escape30": {
+    "starts": 1088,
+    "first": 988100032,
+    "last": 988100063,
+    "opponents": [
+      "feint",
+      "field",
+      "tri",
+      "mixed",
+      "bis"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 320,
+        "wins": 137,
+        "losses": 6,
+        "mutual": 0,
+        "exits": 19,
+        "separation": 158,
+        "ticks": 39893,
+        "dealt": 41201,
+        "taken": 19797,
+        "poisonDealt": 0,
+        "poisonTaken": 644,
+        "winPct": 42.8125,
+        "survivalPct": 98.125,
+        "dps": 2.581969,
+        "incomingDps": 1.240631,
+        "withPoison": 2.581969,
+        "draws": 177,
+        "utility50": 1.213125,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "previous": {
+        "starts": 320,
+        "wins": 137,
+        "losses": 6,
+        "mutual": 0,
+        "exits": 19,
+        "separation": 158,
+        "ticks": 39893,
+        "dealt": 41201,
+        "taken": 19797,
+        "poisonDealt": 0,
+        "poisonTaken": 644,
+        "winPct": 42.8125,
+        "survivalPct": 98.125,
+        "dps": 2.581969,
+        "incomingDps": 1.240631,
+        "withPoison": 2.581969,
+        "draws": 177,
+        "utility50": 1.213125,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "reply": {
+        "starts": 320,
+        "wins": 137,
+        "losses": 6,
+        "mutual": 0,
+        "exits": 19,
+        "separation": 158,
+        "ticks": 39893,
+        "dealt": 41201,
+        "taken": 19797,
+        "poisonDealt": 0,
+        "poisonTaken": 644,
+        "winPct": 42.8125,
+        "survivalPct": 98.125,
+        "dps": 2.581969,
+        "incomingDps": 1.240631,
+        "withPoison": 2.581969,
+        "draws": 177,
+        "utility50": 1.213125,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      }
+    },
+    "differences": {
+      "previous-frontier": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reply-frontier": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reply-previous": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "direct": {
+      "previous": {
+        "starts": 64,
+        "wins": 3,
+        "losses": 3,
+        "mutual": 0,
+        "exits": 10,
+        "separation": 48,
+        "ticks": 12284,
+        "dealt": 6885,
+        "taken": 6885,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 4.6875,
+        "survivalPct": 95.3125,
+        "dps": 1.401213,
+        "incomingDps": 1.401213,
+        "withPoison": 1.401213,
+        "draws": 58,
+        "utility50": 0.809375
+      },
+      "reply": {
+        "starts": 64,
+        "wins": 3,
+        "losses": 3,
+        "mutual": 0,
+        "exits": 10,
+        "separation": 48,
+        "ticks": 12284,
+        "dealt": 6885,
+        "taken": 6885,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 4.6875,
+        "survivalPct": 95.3125,
+        "dps": 1.401213,
+        "incomingDps": 1.401213,
+        "withPoison": 1.401213,
+        "draws": 58,
+        "utility50": 0.809375
+      }
+    }
+  },
+  "deathmatch1": {
+    "starts": 704,
+    "first": 988100064,
+    "last": 988100095,
+    "opponents": [
+      "feint",
+      "field",
+      "tri",
+      "mixed",
+      "bis"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 320,
+        "wins": 294,
+        "losses": 25,
+        "mutual": 1,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 37810,
+        "dealt": 44057,
+        "taken": 21254,
+        "poisonDealt": 0,
+        "poisonTaken": 462,
+        "winPct": 91.875,
+        "survivalPct": 91.875,
+        "dps": 2.913052,
+        "incomingDps": 1.405316,
+        "withPoison": 2.913052,
+        "draws": 1,
+        "utility50": 1.65375,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "reply": {
+        "starts": 320,
+        "wins": 294,
+        "losses": 25,
+        "mutual": 1,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 37810,
+        "dealt": 44057,
+        "taken": 21254,
+        "poisonDealt": 0,
+        "poisonTaken": 462,
+        "winPct": 91.875,
+        "survivalPct": 91.875,
+        "dps": 2.913052,
+        "incomingDps": 1.405316,
+        "withPoison": 2.913052,
+        "draws": 1,
+        "utility50": 1.65375,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      }
+    },
+    "differences": {
+      "reply-frontier": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "direct": {
+      "reply": {
+        "starts": 64,
+        "wins": 32,
+        "losses": 32,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 10942,
+        "dealt": 7879,
+        "taken": 7879,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 50.0,
+        "survivalPct": 50.0,
+        "dps": 1.800174,
+        "incomingDps": 1.800174,
+        "withPoison": 1.800174,
+        "draws": 0,
+        "utility50": 0.9
+      }
+    }
+  },
+  "deathmatch30": {
+    "starts": 704,
+    "first": 988100096,
+    "last": 988100127,
+    "opponents": [
+      "feint",
+      "field",
+      "tri",
+      "mixed",
+      "bis"
+    ],
+    "reply": "whip/melee",
+    "fighters": {
+      "frontier": {
+        "starts": 320,
+        "wins": 285,
+        "losses": 35,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 39657,
+        "dealt": 43670,
+        "taken": 23729,
+        "poisonDealt": 0,
+        "poisonTaken": 603,
+        "winPct": 89.0625,
+        "survivalPct": 89.0625,
+        "dps": 2.752982,
+        "incomingDps": 1.49589,
+        "withPoison": 2.752982,
+        "draws": 0,
+        "utility50": 1.603125,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "reply": {
+        "starts": 320,
+        "wins": 285,
+        "losses": 35,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 39657,
+        "dealt": 43670,
+        "taken": 23729,
+        "poisonDealt": 0,
+        "poisonTaken": 603,
+        "winPct": 89.0625,
+        "survivalPct": 89.0625,
+        "dps": 2.752982,
+        "incomingDps": 1.49589,
+        "withPoison": 2.752982,
+        "draws": 0,
+        "utility50": 1.603125,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {},
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      }
+    },
+    "differences": {
+      "reply-frontier": {
+        "winPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "survivalPct": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "withPoison": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        },
+        "utility50": {
+          "delta": 0.0,
+          "interval95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "direct": {
+      "reply": {
+        "starts": 64,
+        "wins": 32,
+        "losses": 32,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 11492,
+        "dealt": 8103,
+        "taken": 8103,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 50.0,
+        "survivalPct": 50.0,
+        "dps": 1.762748,
+        "incomingDps": 1.762748,
+        "withPoison": 1.762748,
+        "draws": 0,
+        "utility50": 0.9
+      }
+    }
+  },
+  "confirm": {
+    "starts": 1536,
+    "first": 989100000,
+    "last": 989100255,
+    "opponents": [
+      "4/switch"
+    ],
+    "reply": "darts/normal",
+    "fighters": {
+      "frontier": {
+        "starts": 512,
+        "wins": 63,
+        "losses": 77,
+        "mutual": 0,
+        "exits": 12,
+        "separation": 360,
+        "ticks": 93598,
+        "dealt": 57505,
+        "taken": 52512,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 12.304688,
+        "survivalPct": 84.960938,
+        "dps": 1.535957,
+        "incomingDps": 1.402594,
+        "withPoison": 1.535957,
+        "draws": 372,
+        "utility50": 0.802734,
+        "events": {
+          "rush": {},
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 512
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 0
+      },
+      "previous": {
+        "starts": 512,
+        "wins": 52,
+        "losses": 104,
+        "mutual": 0,
+        "exits": 20,
+        "separation": 336,
+        "ticks": 70884,
+        "dealt": 56739,
+        "taken": 56562,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 10.15625,
+        "survivalPct": 79.6875,
+        "dps": 2.001122,
+        "incomingDps": 1.994879,
+        "withPoison": 2.001122,
+        "draws": 356,
+        "utility50": 0.739062,
+        "events": {
+          "rush": {
+            "3": 512
+          },
+          "back": {},
+          "reply": {},
+          "pivot": {
+            "4": 512
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 512
+      },
+      "reply": {
+        "starts": 512,
+        "wins": 59,
+        "losses": 68,
+        "mutual": 0,
+        "exits": 13,
+        "separation": 372,
+        "ticks": 94217,
+        "dealt": 56800,
+        "taken": 53558,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 11.523438,
+        "survivalPct": 86.71875,
+        "dps": 1.507159,
+        "incomingDps": 1.421134,
+        "withPoison": 1.507159,
+        "draws": 385,
+        "utility50": 0.808984,
+        "events": {
+          "rush": {
+            "3": 512
+          },
+          "back": {},
+          "reply": {
+            "5": 512
+          },
+          "pivot": {
+            "4": 512
+          },
+          "second": {}
+        },
+        "changedFromFrontier": 512
+      }
+    },
+    "differences": {
+      "previous-frontier": {
+        "winPct": {
+          "delta": -2.148438,
+          "interval95": [
+            -5.859375,
+            1.5625
+          ]
+        },
+        "survivalPct": {
+          "delta": -5.273438,
+          "interval95": [
+            -9.960938,
+            -0.390625
+          ]
+        },
+        "dps": {
+          "delta": 0.465165,
+          "interval95": [
+            0.397855,
+            0.534918
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.592285,
+          "interval95": [
+            0.508738,
+            0.677038
+          ]
+        },
+        "withPoison": {
+          "delta": 0.465165,
+          "interval95": [
+            0.397855,
+            0.534918
+          ]
+        },
+        "utility50": {
+          "delta": -0.063672,
+          "interval95": [
+            -0.121484,
+            -0.002734
+          ]
+        }
+      },
+      "reply-frontier": {
+        "winPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -5.078125,
+            3.320312
+          ]
+        },
+        "survivalPct": {
+          "delta": 1.757812,
+          "interval95": [
+            -2.34375,
+            5.859375
+          ]
+        },
+        "dps": {
+          "delta": -0.028798,
+          "interval95": [
+            -0.078022,
+            0.019891
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.01854,
+          "interval95": [
+            -0.050147,
+            0.088047
+          ]
+        },
+        "withPoison": {
+          "delta": -0.028798,
+          "interval95": [
+            -0.078022,
+            0.019891
+          ]
+        },
+        "utility50": {
+          "delta": 0.00625,
+          "interval95": [
+            -0.05,
+            0.0629
+          ]
+        }
+      },
+      "reply-previous": {
+        "winPct": {
+          "delta": 1.367188,
+          "interval95": [
+            -2.34375,
+            5.078125
+          ]
+        },
+        "survivalPct": {
+          "delta": 7.03125,
+          "interval95": [
+            2.143555,
+            11.914062
+          ]
+        },
+        "dps": {
+          "delta": -0.493963,
+          "interval95": [
+            -0.558956,
+            -0.429482
+          ]
+        },
+        "incomingDps": {
+          "delta": -0.573745,
+          "interval95": [
+            -0.655594,
+            -0.488447
+          ]
+        },
+        "withPoison": {
+          "delta": -0.493963,
+          "interval95": [
+            -0.558956,
+            -0.429482
+          ]
+        },
+        "utility50": {
+          "delta": 0.069922,
+          "interval95": [
+            0.011709,
+            0.127344
+          ]
+        }
+      }
+    },
+    "direct": {}
+  }
+}
