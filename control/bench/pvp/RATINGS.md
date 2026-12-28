@@ -1,62 +1,66 @@
 # Fleet Desk PvP power ratings
 
-[Play in Fleet Desk](ARENA.md) · [Selector values](arena-ratings.json) · [Scores and matchups by depth](arena-tournament.json) · [Tournament code](arena_ratings.py) · [Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150816330)
+[Play in Fleet Desk](ARENA.md) · [Selector values](arena-ratings.json) · [Scores and matchups](arena-tournament.json) · [Tournament code](arena_ratings.py) · [Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
-**Tribrid v2 · Tactical led all six pools.** In their direct safety 50 deathmatches, **Tribrid v3 · Whip Feint beat Tactical 230–26**. Tactical won 509 of 512 deathmatches against the two melee entries combined. Whip Feint won 140 of those 512 matchups. Opponent mix matters. [Match data](arena-tournament.json)
+**[Tribrid v4 · Frontier](FRONTIER.md) leads all six pools.** At safety 50, Frontier won 1,175 of 1,280 deathmatches. It won 383 escape fights, drew 883 and lost 14. At safety 100 in escape, Frontier's four-point lead over Tactical is small relative to the uncertainty. [Results](arena-tournament.json)
 
-Versions follow the [arena releases](arena.py) within melee and tribrid. Elo measures performance of the bot with its usual kit against these four other opponents. A higher rating indicates a higher fitted score in the selected pool. It does not predict a win rate against a human. The default is still Tribrid v1 · Classic at safety 50. The previous [checkpoint comparison](STYLE.md) used a different opponent panel, safety objective and starting depth.
+Versions track [arena releases](arena.py) within melee and tribrid. Elo measures each fighter with its own kit against the other five bots in that pool. Human matches are outside this tournament. The default remains Tribrid v1 · Classic at safety 50. The [previous five-way ratings](https://github.com/notdiogenes/rs-sdk/blob/1cd2ab190b49ec0155b37ccfb56ae1dc009e52df/control/bench/pvp/RATINGS.md) used a different opponent mix.
 
 ## Tournament results
 
-Each row covers 1,024 fights per mode. W / D / L means wins, draws and losses, including escapes as draws. Parentheses show 95% bootstrap intervals. Each safety and mode has its own 1500 average before rounding. The five-point gap between the top two in the safety 100 deathmatch is small compared with the uncertainty. [Scores](arena-tournament.json)
+Each row covers 1,280 fights per mode. W / D / L means wins, draws and losses, counting escapes as draws. Parentheses give 95% bootstrap intervals. Each pool averages 1500 before rounding.
 
 ### Safety 50
 
-| Opponent | Escape Elo (95%) | W / D / L | Deathmatch Elo (95%) | W / D / L |
+| Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v3 · Whip Feint | 1510 (1504–1516) | 84 / 892 / 48 | 1535 (1521–1550) | 570 / 6 / 448 |
-| Tribrid v2 · Tactical | 1581 (1573–1589) | 339 / 633 / 52 | 1584 (1574–1595) | 656 / 1 / 367 |
-| Tribrid v1 · Classic | 1536 (1529–1543) | 163 / 828 / 33 | 1571 (1555–1587) | 633 / 4 / 387 |
-| Melee v2 · Tick | 1446 (1437–1454) | 34 / 763 / 227 | 1383 (1367–1399) | 309 / 7 / 708 |
-| Melee v1 · Classic | 1427 (1420–1434) | 13 / 738 / 273 | 1426 (1413–1439) | 383 / 0 / 641 |
+| Tribrid v4 · Frontier | 1588 (1581–1596) | 383 / 883 / 14 | 1863 (1836–1893) | 1,175 / 4 / 101 |
+| Tribrid v3 · Whip Feint | 1502 (1496–1508) | 84 / 1,120 / 76 | 1480 (1464–1497) | 624 / 7 / 649 |
+| Tribrid v2 · Tactical | 1564 (1557–1572) | 345 / 859 / 76 | 1507 (1495–1518) | 676 / 2 / 602 |
+| Tribrid v1 · Classic | 1529 (1523–1534) | 169 / 1,063 / 48 | 1498 (1481–1513) | 657 / 6 / 617 |
+| Melee v2 · Tick | 1418 (1408–1428) | 36 / 865 / 379 | 1306 (1288–1323) | 312 / 7 / 961 |
+| Melee v1 · Classic | 1398 (1390–1407) | 13 / 830 / 437 | 1346 (1333–1359) | 383 / 0 / 897 |
 
 ### Safety 0
 
-| Opponent | Escape Elo (95%) | W / D / L | Deathmatch Elo (95%) | W / D / L |
+| Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v3 · Whip Feint | 1539 (1524–1556) | 558 / 45 / 421 | 1535 (1519–1550) | 571 / 4 / 449 |
-| Tribrid v2 · Tactical | 1607 (1594–1621) | 681 / 28 / 315 | 1600 (1586–1613) | 682 / 3 / 339 |
-| Tribrid v1 · Classic | 1535 (1520–1550) | 560 / 27 / 437 | 1544 (1529–1560) | 588 / 2 / 434 |
-| Melee v2 · Tick | 1395 (1377–1412) | 318 / 29 / 677 | 1398 (1378–1417) | 331 / 10 / 683 |
-| Melee v1 · Classic | 1423 (1411–1436) | 371 / 15 / 638 | 1423 (1411–1436) | 375 / 7 / 642 |
+| Tribrid v4 · Frontier | 1820 (1798–1846) | 1,123 / 45 / 112 | 1862 (1834–1894) | 1,173 / 8 / 99 |
+| Tribrid v3 · Whip Feint | 1486 (1469–1502) | 604 / 52 / 624 | 1480 (1462–1497) | 623 / 10 / 647 |
+| Tribrid v2 · Tactical | 1544 (1531–1558) | 715 / 48 / 517 | 1521 (1507–1533) | 701 / 3 / 576 |
+| Tribrid v1 · Classic | 1473 (1458–1488) | 589 / 34 / 657 | 1472 (1455–1489) | 612 / 3 / 665 |
+| Melee v2 · Tick | 1328 (1308–1345) | 321 / 40 / 919 | 1322 (1300–1342) | 335 / 11 / 934 |
+| Melee v1 · Classic | 1349 (1337–1363) | 371 / 15 / 894 | 1344 (1330–1357) | 375 / 7 / 898 |
 
 ### Safety 100
 
-| Opponent | Escape Elo (95%) | W / D / L | Deathmatch Elo (95%) | W / D / L |
+| Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v3 · Whip Feint | 1510 (1507–1513) | 37 / 986 / 1 | 1574 (1558–1592) | 638 / 4 / 382 |
-| Tribrid v2 · Tactical | 1557 (1549–1564) | 214 / 802 / 8 | 1579 (1568–1590) | 646 / 2 / 376 |
-| Tribrid v1 · Classic | 1510 (1506–1513) | 44 / 972 / 8 | 1544 (1529–1560) | 584 / 8 / 432 |
-| Melee v2 · Tick | 1468 (1463–1472) | 1 / 905 / 118 | 1395 (1374–1414) | 331 / 1 / 692 |
-| Melee v1 · Classic | 1456 (1449–1462) | 0 / 863 / 161 | 1408 (1391–1425) | 351 / 5 / 668 |
+| Tribrid v4 · Frontier | 1551 (1544–1557) | 224 / 1,051 / 5 | 1852 (1825–1883) | 1,169 / 2 / 109 |
+| Tribrid v3 · Whip Feint | 1507 (1504–1510) | 39 / 1,233 / 8 | 1515 (1497–1535) | 688 / 5 / 587 |
+| Tribrid v2 · Tactical | 1547 (1542–1554) | 216 / 1,054 / 10 | 1502 (1491–1515) | 665 / 3 / 612 |
+| Tribrid v1 · Classic | 1507 (1504–1510) | 45 / 1,221 / 14 | 1472 (1457–1487) | 607 / 8 / 665 |
+| Melee v2 · Tick | 1452 (1446–1459) | 1 / 1,070 / 209 | 1327 (1305–1349) | 348 / 1 / 931 |
+| Melee v1 · Classic | 1436 (1426–1445) | 0 / 1,001 / 279 | 1330 (1312–1347) | 351 / 5 / 924 |
 
-## Whip Feint head-to-head at safety 50
+## Frontier at safety 50
 
-Each column shows wins / draws / losses for Whip Feint in 256 games. The [full report](arena-tournament.json) lists all ten pairings with separate counts for each start, the first named opponent's wins and losses, exits, contact draws and mutual knockouts.
+Each column shows wins / draws / losses for Frontier in 256 matches. The [full results](arena-tournament.json) break down all 15 pairings by depth, including exits, separation draws and mutual knockouts.
 
 | Rival | Escape | Deathmatch |
 | --- | ---: | ---: |
-| Tribrid v2 · Tactical | 32 / 213 / 11 | 230 / 0 / 26 |
-| Tribrid v1 · Classic | 16 / 230 / 10 | 200 / 1 / 55 |
-| Melee v2 · Tick | 17 / 218 / 21 | 72 / 5 / 179 |
-| Melee v1 · Classic | 19 / 231 / 6 | 68 / 0 / 188 |
+| Tribrid v3 · Whip Feint | 28 / 228 / 0 | 201 / 1 / 54 |
+| Tribrid v2 · Tactical | 24 / 226 / 6 | 235 / 1 / 20 |
+| Tribrid v1 · Classic | 15 / 235 / 6 | 230 / 2 / 24 |
+| Melee v2 · Tick | 152 / 102 / 2 | 253 / 0 / 3 |
+| Melee v1 · Classic | 164 / 92 / 0 | 256 / 0 / 0 |
 
 ## Design
 
-- [Registered plan](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150511285) and [separate pilot](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150554942). The local lockstep tournament has 15,360 fights. Safeties 50, 0 and 100 run in that order, each with escape followed by deathmatch. Each pool receives 128 consecutive fresh seeds from 89,000,000 through 89,000,767. The first 64 use level 1, the rest level 30. All pairs play both seats on every seed.
+- [Registered plan](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150511285) and [separate pilot](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150554942). The local lockstep tournament has 23,040 fights. The extension reused 15,360 archived fights after matching each previous pool summary exactly and added 7,680 Frontier fights. Safeties 50, 0 and 100 run in that order, each with escape followed by deathmatch. Each pool receives 128 consecutive seeds from 89,000,000 through 89,000,767. The first 64 use level 1, the rest level 30. All pairs play both seats on every seed.
 - The [schedule](arena_ratings.py) loads the actual opponents from [Fleet Desk](arena.py), including each bot's own starting kit. The arena's deathmatch transformation disables retreat. [Whip Feint](STYLE.md) uses the winning offense and cover choices with the selected safety's base policy, network, freeze thresholds and mode flag. The safety 50 escape configuration matches the training checkpoint. Tactical uses automatic model choice. Manually selected drills are unrated.
 - A surviving knockout winner earns one point and the loser zero. Exits, separation draws and simultaneous deaths split a point. All deathmatches ended by KO. The [fit](arena_ratings.py) solves the Elo expected score equation `1 / (1 + 10^((opponent − own) / 400))` for the whole balanced schedule. A single half-point pseudo-game per pair regularizes the fit. The numbers are independent of game order. Score counts exclude pseudo-games.
-- Each interval resamples 4,000 times within starting depth, preserving all ten matchups and both seats for each sampled seed. Ratings are refit on each sample. These intervals quantify variation across seeds for this roster. They do not measure the effect of changing opponents or varying the share of melee fights. [Estimator and validation](arena_ratings.py)
+- Each interval resamples 4,000 times within starting depth, preserving all 15 matchups and both seats for each sampled seed. Ratings are refit on each sample. These intervals quantify variation across seeds for this roster. They do not measure the effect of changing opponents or varying the share of melee fights. [Estimator and validation](arena_ratings.py)
 
 ## Reproduce locally
 

@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 
 from arena import fleet_match, round_policy
-from arena_ratings import GROUPS
 from field_rl import episodes
+
+# Keep the original, fixed five-opponent panel for all historical comparisons.
+GROUPS = ('feint', 'field', 'tri', 'mixed', 'bis')
 
 PARENTS = ('field', 'feint')
 MODES = ('escape', 'deathmatch')

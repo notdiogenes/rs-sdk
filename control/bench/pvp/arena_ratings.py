@@ -10,7 +10,7 @@ import numpy as np
 from arena import fleet_match, round_policy
 from field_rl import episodes
 
-GROUPS = ('feint', 'field', 'tri', 'mixed', 'bis')
+GROUPS = ('frontier', 'feint', 'field', 'tri', 'mixed', 'bis')
 PAIRS = list(combinations(GROUPS, 2))
 SETTINGS = list(product((50, 0, 100), ('escape', 'deathmatch')))
 FIRST, COUNT = 89000000, 64
@@ -40,22 +40,39 @@ def schedule(safety, mode, count=COUNT, start=FIRST):
     return games, networks
 
 
-def collect(root, safety, mode, jobs, count=COUNT, start=FIRST):
+def collect(root, safety, mode, jobs, count=COUNT, start=FIRST, previous=None):
     games, networks = schedule(safety, mode, count, start)
-    rows = []
-    for m, r in episodes(root, games, jobs, size=1280, networks=networks):
-        if mode == 'deathmatch' and r['outcome'] != 'ko':
-            raise ValueError('Deathmatch ended without a KO')
-        rows.append([m['seed'], m['candidate'], m['rival'], m['side'], r['outcome'], *r['dead'], r['ticks']])
-    path = root/f'{mode}-{safety}.json'
-    with path.open('x') as f:
-        json.dump(rows, f, separators=(',', ':'))
-    print(mode, safety, len(rows), Counter(r[4] for r in rows), flush=True)
+    # Preserve batch boundaries for the original ten pairs. A full rerun
+    # and an extension from validated local records use the same order.
+    def play(frontier):
+        matches = [m for m in games if (m['candidate'] == 'frontier') == frontier]
+        for m, r in episodes(root, matches, jobs, size=1280, networks=networks):
+            if mode == 'deathmatch' and r['outcome'] != 'ko':
+                raise ValueError('Deathmatch ended without a KO')
+            yield [m['seed'], m['candidate'], m['rival'], m['side'], r['outcome'], *r['dead'], r['ticks']]
+
+    filename = f'{mode}-{safety}.json'
+    if previous is None:
+        prior = list(play(False))
+    else:
+        prior = json.loads((previous/filename).read_text())
+    rows = {}
+    for row in prior + list(play(True)):
+        key = tuple(row[:4])
+        if key in rows:
+            raise ValueError('Duplicate tournament row')
+        rows[key] = row
+    if len(rows) != len(games):
+        raise ValueError('Incomplete tournament')
+    ordered = [rows[(g['seed'], g['candidate'], g['rival'], g['side'])] for g in games]
+    with (root/filename).open('x') as f:
+        json.dump(ordered, f, separators=(',', ':'))
+    print(mode, safety, len(ordered), Counter(r[4] for r in ordered), flush=True)
 
 
 def elo(points, per_pair):
     """Fit equal-schedule Elo in a batch, adding one neutral result per pair."""
-    # Rescale to log odds. The five row totals suffice in a balanced league.
+    # Rescale to log odds. The row totals suffice in a balanced league.
     n = len(GROUPS)
     targets = (np.atleast_2d(points) + (n-1)*.5) / (per_pair+1)
     strength = np.zeros_like(targets)
@@ -128,11 +145,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('--jobs', type=int, default=6, choices=range(1, 9))
+    parser.add_argument('--previous', type=Path, help='Original five-way raw results from the same seed schedule')
     parser.add_argument('--report-only', action='store_true')
     args = parser.parse_args()
     target = args.root.resolve()
     if not args.report_only:
         target.mkdir(mode=0o700)
         for safety, mode in SETTINGS:
-            collect(target, safety, mode, args.jobs)
+            collect(target, safety, mode, args.jobs, previous=args.previous)
     report(target)

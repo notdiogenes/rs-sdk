@@ -1,3 +1,4 @@
+import type { Timing } from './timing.js';
 import type { Field } from './field.js';
 import type { MobileView } from './tactics.js';
 
@@ -5,6 +6,7 @@ export type Hybrid = {
     opening: Field;
     signal: 'weapon' | 'either' | 'probe';
     pressure?: 'advance' | 'guard' | 'rush';
+    timing?: Timing;
 };
 export type Switch = { tick: number; cue: 'weapon' | 'prayer' | 'spell' | 'probe'; fallback?: number };
 
@@ -13,13 +15,13 @@ export type Switch = { tick: number; cue: 'weapon' | 'prayer' | 'spell' | 'probe
 export function readRival(plan: Hybrid, log?: { switch?: Switch }) {
     let feint = false, confirmed = false, lastStyle = -2, deadline = -1;
     let previousGap = 0;
-    return (tick: number, v: MobileView, reserved = false) => {
+    return (tick: number, v: MobileView, reserved = false, repeatedCast = false) => {
         const weapon = v.foe.weapon;
         const style = weapon === 2417 || weapon === 811 || weapon === 861;
         const probe = plan.signal === 'probe';
         const holding = v.foe.distance > 1 && v.foe.distance === previousGap;
         previousGap = v.foe.distance;
-        const cue = v.incoming || v.caught ? 'spell'
+        const cue = repeatedCast || v.incoming || v.caught ? 'spell'
             : style ? 'weapon'
             : plan.signal === 'either' && (v.overhead === 16 || v.overhead === 32) ? 'prayer'
             : probe && tick === 1 && holding && v.overhead === 8 ? 'probe'

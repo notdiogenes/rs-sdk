@@ -103,6 +103,8 @@ function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
                           ? {
                                 foeX: other.x,
                                 foeZ: other.z,
+                                ...(other.masks & PlayerInfoProt.ANIM && [711, 727, 1162, 1167].includes(other.animId)
+                                    ? { elementalCast: true } : {}),
                                 incoming: !!(other.masks & PlayerInfoProt.ANIM) && [710, 1161].includes(other.animId),
                                 impact: !!(other.masks & PlayerInfoProt.SPOT_ANIM) && other.spotanimId === 179,
                                 ...(self.masks & PlayerInfoProt.ANIM && (self.animId === 1658 || self.animId === 929)

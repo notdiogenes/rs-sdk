@@ -3,60 +3,150 @@
     "50": {
       "firstSeed": 89000000,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
+        "frontier": {
+          "wins": 383,
+          "draws": 883,
+          "losses": 14,
+          "elo": 1588,
+          "interval95": [
+            1581,
+            1596
+          ]
+        },
         "feint": {
           "wins": 84,
-          "draws": 892,
-          "losses": 48,
-          "elo": 1510,
+          "draws": 1120,
+          "losses": 76,
+          "elo": 1502,
           "interval95": [
-            1504,
-            1516
+            1496,
+            1508
           ]
         },
         "field": {
-          "wins": 339,
-          "draws": 633,
-          "losses": 52,
-          "elo": 1581,
+          "wins": 345,
+          "draws": 859,
+          "losses": 76,
+          "elo": 1564,
           "interval95": [
-            1573,
-            1589
+            1557,
+            1572
           ]
         },
         "tri": {
-          "wins": 163,
-          "draws": 828,
-          "losses": 33,
-          "elo": 1536,
+          "wins": 169,
+          "draws": 1063,
+          "losses": 48,
+          "elo": 1529,
           "interval95": [
-            1529,
-            1543
+            1523,
+            1534
           ]
         },
         "mixed": {
-          "wins": 34,
-          "draws": 763,
-          "losses": 227,
-          "elo": 1446,
+          "wins": 36,
+          "draws": 865,
+          "losses": 379,
+          "elo": 1418,
           "interval95": [
-            1437,
-            1454
+            1408,
+            1428
           ]
         },
         "bis": {
           "wins": 13,
-          "draws": 738,
-          "losses": 273,
-          "elo": 1427,
+          "draws": 830,
+          "losses": 437,
+          "elo": 1398,
           "interval95": [
-            1420,
-            1434
+            1390,
+            1407
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 4,
+            "losses": 0,
+            "exit": 124,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 24,
+            "losses": 0,
+            "exit": 15,
+            "draw": 89,
+            "mutual": 0
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 8,
+            "losses": 0,
+            "exit": 120,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 16,
+            "losses": 6,
+            "exit": 4,
+            "draw": 102,
+            "mutual": 0
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 3,
+            "losses": 2,
+            "exit": 123,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 12,
+            "losses": 4,
+            "exit": 9,
+            "draw": 103,
+            "mutual": 0
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 51,
+            "losses": 0,
+            "exit": 77,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 101,
+            "losses": 2,
+            "exit": 1,
+            "draw": 24,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 56,
+            "losses": 0,
+            "exit": 72,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 108,
+            "losses": 0,
+            "exit": 0,
+            "draw": 20,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 8,
@@ -222,60 +312,150 @@
     "0": {
       "firstSeed": 89000256,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
-        "feint": {
-          "wins": 558,
+        "frontier": {
+          "wins": 1123,
           "draws": 45,
-          "losses": 421,
-          "elo": 1539,
+          "losses": 112,
+          "elo": 1820,
           "interval95": [
-            1524,
-            1556
+            1798,
+            1846
+          ]
+        },
+        "feint": {
+          "wins": 604,
+          "draws": 52,
+          "losses": 624,
+          "elo": 1486,
+          "interval95": [
+            1469,
+            1502
           ]
         },
         "field": {
-          "wins": 681,
-          "draws": 28,
-          "losses": 315,
-          "elo": 1607,
+          "wins": 715,
+          "draws": 48,
+          "losses": 517,
+          "elo": 1544,
           "interval95": [
-            1594,
-            1621
+            1531,
+            1558
           ]
         },
         "tri": {
-          "wins": 560,
-          "draws": 27,
-          "losses": 437,
-          "elo": 1535,
+          "wins": 589,
+          "draws": 34,
+          "losses": 657,
+          "elo": 1473,
           "interval95": [
-            1520,
-            1550
+            1458,
+            1488
           ]
         },
         "mixed": {
-          "wins": 318,
-          "draws": 29,
-          "losses": 677,
-          "elo": 1395,
+          "wins": 321,
+          "draws": 40,
+          "losses": 919,
+          "elo": 1328,
           "interval95": [
-            1377,
-            1412
+            1308,
+            1345
           ]
         },
         "bis": {
           "wins": 371,
           "draws": 15,
-          "losses": 638,
-          "elo": 1423,
+          "losses": 894,
+          "elo": 1349,
           "interval95": [
-            1411,
-            1436
+            1337,
+            1363
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 102,
+            "losses": 22,
+            "exit": 3,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 101,
+            "losses": 24,
+            "exit": 0,
+            "draw": 3,
+            "mutual": 0
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 100,
+            "losses": 15,
+            "exit": 13,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 102,
+            "losses": 19,
+            "exit": 0,
+            "draw": 7,
+            "mutual": 0
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 109,
+            "losses": 17,
+            "exit": 2,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 111,
+            "losses": 12,
+            "exit": 0,
+            "draw": 5,
+            "mutual": 0
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 117,
+            "losses": 0,
+            "exit": 10,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 103,
@@ -441,60 +621,150 @@
     "100": {
       "firstSeed": 89000512,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
-        "feint": {
-          "wins": 37,
-          "draws": 986,
-          "losses": 1,
-          "elo": 1510,
+        "frontier": {
+          "wins": 224,
+          "draws": 1051,
+          "losses": 5,
+          "elo": 1551,
           "interval95": [
-            1507,
-            1513
+            1544,
+            1557
+          ]
+        },
+        "feint": {
+          "wins": 39,
+          "draws": 1233,
+          "losses": 8,
+          "elo": 1507,
+          "interval95": [
+            1504,
+            1510
           ]
         },
         "field": {
-          "wins": 214,
-          "draws": 802,
-          "losses": 8,
-          "elo": 1557,
+          "wins": 216,
+          "draws": 1054,
+          "losses": 10,
+          "elo": 1547,
           "interval95": [
-            1549,
-            1564
+            1542,
+            1554
           ]
         },
         "tri": {
-          "wins": 44,
-          "draws": 972,
-          "losses": 8,
-          "elo": 1510,
+          "wins": 45,
+          "draws": 1221,
+          "losses": 14,
+          "elo": 1507,
           "interval95": [
-            1506,
-            1513
+            1504,
+            1510
           ]
         },
         "mixed": {
           "wins": 1,
-          "draws": 905,
-          "losses": 118,
-          "elo": 1468,
+          "draws": 1070,
+          "losses": 209,
+          "elo": 1452,
           "interval95": [
-            1463,
-            1472
+            1446,
+            1459
           ]
         },
         "bis": {
           "wins": 0,
-          "draws": 863,
-          "losses": 161,
-          "elo": 1456,
+          "draws": 1001,
+          "losses": 279,
+          "elo": 1436,
           "interval95": [
-            1449,
-            1462
+            1426,
+            1445
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 7,
+            "losses": 2,
+            "exit": 2,
+            "draw": 117,
+            "mutual": 0
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 1,
+            "losses": 0,
+            "exit": 127,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 1,
+            "losses": 2,
+            "exit": 2,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 6,
+            "losses": 1,
+            "exit": 2,
+            "draw": 119,
+            "mutual": 0
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 25,
+            "losses": 0,
+            "exit": 103,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 66,
+            "losses": 0,
+            "exit": 0,
+            "draw": 62,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 43,
+            "losses": 0,
+            "exit": 85,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 75,
+            "losses": 0,
+            "exit": 0,
+            "draw": 53,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 1,
@@ -662,60 +932,150 @@
     "50": {
       "firstSeed": 89000128,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
-        "feint": {
-          "wins": 570,
-          "draws": 6,
-          "losses": 448,
-          "elo": 1535,
+        "frontier": {
+          "wins": 1175,
+          "draws": 4,
+          "losses": 101,
+          "elo": 1863,
           "interval95": [
-            1521,
-            1550
+            1836,
+            1893
+          ]
+        },
+        "feint": {
+          "wins": 624,
+          "draws": 7,
+          "losses": 649,
+          "elo": 1480,
+          "interval95": [
+            1464,
+            1497
           ]
         },
         "field": {
-          "wins": 656,
-          "draws": 1,
-          "losses": 367,
-          "elo": 1584,
+          "wins": 676,
+          "draws": 2,
+          "losses": 602,
+          "elo": 1507,
           "interval95": [
-            1574,
-            1595
+            1495,
+            1518
           ]
         },
         "tri": {
-          "wins": 633,
-          "draws": 4,
-          "losses": 387,
-          "elo": 1571,
+          "wins": 657,
+          "draws": 6,
+          "losses": 617,
+          "elo": 1498,
           "interval95": [
-            1555,
-            1587
+            1481,
+            1513
           ]
         },
         "mixed": {
-          "wins": 309,
+          "wins": 312,
           "draws": 7,
-          "losses": 708,
-          "elo": 1383,
+          "losses": 961,
+          "elo": 1306,
           "interval95": [
-            1367,
-            1399
+            1288,
+            1323
           ]
         },
         "bis": {
           "wins": 383,
           "draws": 0,
-          "losses": 641,
-          "elo": 1426,
+          "losses": 897,
+          "elo": 1346,
           "interval95": [
-            1413,
-            1439
+            1333,
+            1359
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 97,
+            "losses": 30,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 104,
+            "losses": 24,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 8,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 117,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 113,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 115,
@@ -881,60 +1241,150 @@
     "0": {
       "firstSeed": 89000384,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
-        "feint": {
-          "wins": 571,
-          "draws": 4,
-          "losses": 449,
-          "elo": 1535,
+        "frontier": {
+          "wins": 1173,
+          "draws": 8,
+          "losses": 99,
+          "elo": 1862,
           "interval95": [
-            1519,
-            1550
+            1834,
+            1894
+          ]
+        },
+        "feint": {
+          "wins": 623,
+          "draws": 10,
+          "losses": 647,
+          "elo": 1480,
+          "interval95": [
+            1462,
+            1497
           ]
         },
         "field": {
-          "wins": 682,
+          "wins": 701,
           "draws": 3,
-          "losses": 339,
-          "elo": 1600,
+          "losses": 576,
+          "elo": 1521,
           "interval95": [
-            1586,
-            1613
+            1507,
+            1533
           ]
         },
         "tri": {
-          "wins": 588,
-          "draws": 2,
-          "losses": 434,
-          "elo": 1544,
+          "wins": 612,
+          "draws": 3,
+          "losses": 665,
+          "elo": 1472,
           "interval95": [
-            1529,
-            1560
+            1455,
+            1489
           ]
         },
         "mixed": {
-          "wins": 331,
-          "draws": 10,
-          "losses": 683,
-          "elo": 1398,
+          "wins": 335,
+          "draws": 11,
+          "losses": 934,
+          "elo": 1322,
           "interval95": [
-            1378,
-            1417
+            1300,
+            1342
           ]
         },
         "bis": {
           "wins": 375,
           "draws": 7,
-          "losses": 642,
-          "elo": 1423,
+          "losses": 898,
+          "elo": 1344,
           "interval95": [
-            1411,
-            1436
+            1330,
+            1357
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 99,
+            "losses": 29,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 99,
+            "losses": 23,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 6
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 118,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 118,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 113,
+            "losses": 15,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 126,
+            "losses": 1,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 111,
@@ -1100,60 +1550,150 @@
     "100": {
       "firstSeed": 89000640,
       "seeds": 128,
-      "games": 2560,
+      "games": 3840,
       "scores": {
-        "feint": {
-          "wins": 638,
-          "draws": 4,
-          "losses": 382,
-          "elo": 1574,
+        "frontier": {
+          "wins": 1169,
+          "draws": 2,
+          "losses": 109,
+          "elo": 1852,
           "interval95": [
-            1558,
-            1592
+            1825,
+            1883
+          ]
+        },
+        "feint": {
+          "wins": 688,
+          "draws": 5,
+          "losses": 587,
+          "elo": 1515,
+          "interval95": [
+            1497,
+            1535
           ]
         },
         "field": {
-          "wins": 646,
-          "draws": 2,
-          "losses": 376,
-          "elo": 1579,
+          "wins": 665,
+          "draws": 3,
+          "losses": 612,
+          "elo": 1502,
           "interval95": [
-            1568,
-            1590
+            1491,
+            1515
           ]
         },
         "tri": {
-          "wins": 584,
+          "wins": 607,
           "draws": 8,
-          "losses": 432,
-          "elo": 1544,
+          "losses": 665,
+          "elo": 1472,
           "interval95": [
-            1529,
-            1560
+            1457,
+            1487
           ]
         },
         "mixed": {
-          "wins": 331,
+          "wins": 348,
           "draws": 1,
-          "losses": 692,
-          "elo": 1395,
+          "losses": 931,
+          "elo": 1327,
           "interval95": [
-            1374,
-            1414
+            1305,
+            1349
           ]
         },
         "bis": {
           "wins": 351,
           "draws": 5,
-          "losses": 668,
-          "elo": 1408,
+          "losses": 924,
+          "elo": 1330,
           "interval95": [
-            1391,
-            1425
+            1312,
+            1347
           ]
         }
       },
       "pairs": {
+        "frontier-feint": {
+          "1": {
+            "wins": 101,
+            "losses": 26,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 104,
+            "losses": 24,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-field": {
+          "1": {
+            "wins": 120,
+            "losses": 7,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-tri": {
+          "1": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 114,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-mixed": {
+          "1": {
+            "wins": 122,
+            "losses": 6,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "frontier-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "feint-field": {
           "1": {
             "wins": 120,

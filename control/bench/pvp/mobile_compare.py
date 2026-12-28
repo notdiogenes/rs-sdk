@@ -29,6 +29,8 @@ def mobile_view(obs, tick, kit=None, prev=None):
         if obs['player']['animId'] == 401 and (not prev or prev['player']['animId'] != 401):
             view['staffSwing'] = True
         anim = obs['foe']['animId']
+        if anim in (711, 727, 1162, 1167) and (not prev or prev['foe']['animId'] != anim):
+            view['elementalCast'] = True
         view.update(incoming=anim in (710, 1161) and (not prev or prev['foe']['animId'] != anim),
                     foeX=obs['foe']['x'], foeZ=obs['foe']['z'], impact=impact('foe'), caught=impact('player'))
     allowed = [14, 10, 11, 9]

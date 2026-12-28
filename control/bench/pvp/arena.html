@@ -229,6 +229,7 @@
                     <hr />
                     <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
+                        <option value="frontier">Tribrid v4 · Frontier</option>
                         <option value="feint">Tribrid v3 · Whip Feint</option>
                         <option value="field">Tribrid v2 · Tactical</option>
                         <option value="tri">Tribrid v1 · Classic</option>
@@ -352,11 +353,11 @@
                         byId('deathmatch').value = state.deathmatch ? '1' : '0';
                         drill.value = state.drill || 'auto';
                         syncSelection();
-                        const tribrid = ['tri', 'field', 'feint'].includes(state.group);
+                        const tribrid = ['tri', 'field', 'feint', 'frontier'].includes(state.group);
                         byId('rules').textContent = (state.deathmatch
                             ? 'KO only. Leaving the fighting area returns you to your start.'
                             : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
-                            (['field', 'feint'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
+                            (['field', 'feint', 'frontier'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
                         byId('kit').hidden = !tribrid;
                         if (ladder) byId('gear').textContent = tribrid
                             ? 'Both fighters use the tribrid BIS kit. '

@@ -1,8 +1,10 @@
 # Guarded hybrid at safety 50
 
+The subsequent [Frontier v4 release](FRONTIER.md) adds timing changes and brings this hybrid to Fleet Desk. Results below are from the earlier five-opponent study.
+
 [Confirmation data](hybrid-confirm.json) · [Development screen](hybrid-screen.json) · [First comparison](hybrid-first.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8152079412)
 
-**Keep the guarded hybrid for both modes in the local benchmark.** The [loader](hybrid.py) returns the evaluated kit and policy via `guarded_policy(deep, deathmatch)`. The [Fleet Desk lineup, ratings and default](RATINGS.md) are unchanged. This study combines frozen policies and screens decision rules. No network weights were updated.
+**Keep the guarded hybrid for both modes in the local benchmark.** The [loader](hybrid.py) returns the evaluated kit and policy via `guarded_policy(deep, deathmatch)`. This study kept the [then-current Fleet Desk lineup, ratings and default](https://github.com/notdiogenes/rs-sdk/blob/1cd2ab190b49ec0155b37ccfb56ae1dc009e52df/control/bench/pvp/RATINGS.md). This study combines frozen policies and screens decision rules. No network weights were updated.
 
 ## Independent confirmation
 

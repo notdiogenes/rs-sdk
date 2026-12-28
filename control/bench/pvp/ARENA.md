@@ -16,6 +16,17 @@ rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent changes only after **New round**.
 
+For **[Tribrid v4 · Frontier](FRONTIER.md)**, choose it under **Next opponent**
+and press **New round**. It opens with Tactical, can switch to Whip Feint
+pressure and keeps queued Entangle recovery. Both players receive Entangle
+runes. To practice the matchup, keep your whip equipped, select Fire Wave and
+click the bot. Try several quick casts, then try alternating with melee.
+[Spell data](../../../server/content/scripts/skill_combat/configs/magic/magic_combat_spells.dbrow) · [Timing](../../../server/engine/tools/lockstep/timing.ts)
+
+A [running arena](fleet_launch.py) uses the files copied when it started.
+If the list still has five entries after a sync, finish the current game,
+choose **Stop arena**, then **Start arena** and open **Play PvP** again.
+
 Choose **Tribrid v3 · Whip Feint** for [whip pressure, dart displays and
 Entangle recovery](STYLE.md). Its safety 50 escape policy matches the selected
 checkpoint. Other settings use the corresponding safety's base policy and the

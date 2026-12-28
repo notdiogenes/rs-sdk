@@ -49,7 +49,9 @@ class ArenaRatingsTest(unittest.TestCase):
                             self.assertTrue(all(not row[2] for row in plan['tickRows']))
 
     def test_elo_is_centered_and_symmetric(self):
-        neutral, skew = elo(np.array([[20]*5, [35, 5, 20, 20, 20]]), 10)
+        center = 5*(len(GROUPS)-1)
+        neutral, skew = elo(np.array([[center]*len(GROUPS),
+                                      [center+15, center-15]+[center]*(len(GROUPS)-2)]), 10)
         np.testing.assert_allclose(neutral, 1500)
         self.assertGreater(skew[0], 1500)
         self.assertAlmostEqual(skew[0]+skew[1], 3000)
@@ -60,7 +62,7 @@ class ArenaRatingsTest(unittest.TestCase):
         rows = [[m['seed'], m['candidate'], m['rival'], m['side'], 'exit', False, False, 12] for m in games]
         rows[0][-4:] = ['ko', True, True, 10]
         r = summarize(rows, 50, 'escape')
-        self.assertTrue(all(v['elo'] == 1500 and v['draws'] == 1024 for v in r['scores'].values()))
+        self.assertTrue(all(v['elo'] == 1500 and v['draws'] == COUNT*4*(len(GROUPS)-1) for v in r['scores'].values()))
         with self.assertRaises(ValueError):
             summarize(rows[:-1], 50, 'escape')
         rows[0][3] = 1

@@ -15,6 +15,7 @@ function impacts(kit, player, foe) {
         ...([1658, 929].includes(player.animId) && prev?.[3] !== player.animId
             ? { swing: player.animId === 1658 ? 4151 : 811 } : {}),
         ...(player.animId === 401 && prev?.[3] !== 401 ? { staffSwing: true } : {}),
+        ...([711, 727, 1162, 1167].includes(foe.animId) && prev?.[2] !== foe.animId ? { elementalCast: true } : {}),
         incoming: [710, 1161].includes(foe.animId) && prev?.[2] !== foe.animId,
         impact: foe.spotanimId === 179 && prev?.[1] !== 179,
         caught: player.spotanimId === 179 && prev?.[0] !== 179 };

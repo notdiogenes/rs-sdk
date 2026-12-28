@@ -1,0 +1,1890 @@
+{
+  "firstSeed": 92100000,
+  "seedsPerDepth": 32,
+  "starts": 4096,
+  "safety": 50,
+  "escape": {
+    "arena": {
+      "scores": {
+        "guarded": {
+          "starts": 640,
+          "wins": 181,
+          "losses": 11,
+          "mutual": 0,
+          "exits": 272,
+          "separation": 176,
+          "ticks": 74894,
+          "dealt": 80371,
+          "taken": 39839,
+          "poisonDealt": 0,
+          "poisonTaken": 1033,
+          "winPct": 28.28125,
+          "survivalPct": 98.28125,
+          "dps": 2.682825,
+          "incomingDps": 1.329846,
+          "withPoison": 2.682825,
+          "inputs": 59339,
+          "inputsPer100": 79.2306,
+          "attackInputs": 29917,
+          "attackInputsPer100": 39.9458,
+          "prayers": 4991,
+          "prayersPer100": 6.6641,
+          "rolls": 15761,
+          "rollsPer100": 21.0444,
+          "readyTicks": 21669,
+          "readyTicksPer100": 28.9329,
+          "ranged": {
+            "rolls": 3047,
+            "protected": 1,
+            "pct": 0.0328
+          },
+          "melee": {
+            "rolls": 6236,
+            "protected": 5753,
+            "pct": 92.2547
+          },
+          "flames": {
+            "rolls": 2042,
+            "protected": 1179,
+            "pct": 57.7375
+          },
+          "bind": {
+            "rolls": 370,
+            "protected": 168,
+            "pct": 45.4054
+          },
+          "dagger": {
+            "rolls": 1813,
+            "protected": 1768,
+            "pct": 97.5179
+          },
+          "byRival": {
+            "feint": {
+              "starts": 128,
+              "wins": 16,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 67,
+              "separation": 45,
+              "ticks": 18891,
+              "dealt": 14820,
+              "taken": 11931,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 12.5,
+              "survivalPct": 100.0,
+              "dps": 1.961251,
+              "incomingDps": 1.578926,
+              "withPoison": 1.961251,
+              "inputs": 17451,
+              "inputsPer100": 92.3773,
+              "attackInputs": 8947,
+              "attackInputsPer100": 47.3612,
+              "prayers": 542,
+              "prayersPer100": 2.8691,
+              "rolls": 4070,
+              "rollsPer100": 21.5447,
+              "readyTicks": 5956,
+              "readyTicksPer100": 31.5282,
+              "ranged": {
+                "rolls": 17,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 3605,
+                "protected": 3605,
+                "pct": 100.0
+              },
+              "flames": {
+                "rolls": 144,
+                "protected": 128,
+                "pct": 88.8889
+              },
+              "bind": {
+                "rolls": 88,
+                "protected": 0,
+                "pct": 0.0
+              }
+            },
+            "field": {
+              "starts": 128,
+              "wins": 12,
+              "losses": 3,
+              "mutual": 0,
+              "exits": 61,
+              "separation": 52,
+              "ticks": 17780,
+              "dealt": 15723,
+              "taken": 8657,
+              "poisonDealt": 0,
+              "poisonTaken": 547,
+              "winPct": 9.375,
+              "survivalPct": 97.65625,
+              "dps": 2.210771,
+              "incomingDps": 1.217238,
+              "withPoison": 2.210771,
+              "inputs": 16926,
+              "inputsPer100": 95.1969,
+              "attackInputs": 8316,
+              "attackInputsPer100": 46.7717,
+              "prayers": 1878,
+              "prayersPer100": 10.5624,
+              "rolls": 3801,
+              "rollsPer100": 21.378,
+              "readyTicks": 5394,
+              "readyTicksPer100": 30.3375,
+              "ranged": {
+                "rolls": 196,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 902,
+                "protected": 451,
+                "pct": 50.0
+              },
+              "flames": {
+                "rolls": 894,
+                "protected": 739,
+                "pct": 82.6622
+              },
+              "bind": {
+                "rolls": 282,
+                "protected": 168,
+                "pct": 59.5745
+              },
+              "dagger": {
+                "rolls": 994,
+                "protected": 956,
+                "pct": 96.1771
+              }
+            },
+            "tri": {
+              "starts": 128,
+              "wins": 14,
+              "losses": 8,
+              "mutual": 0,
+              "exits": 60,
+              "separation": 46,
+              "ticks": 18339,
+              "dealt": 15610,
+              "taken": 10462,
+              "poisonDealt": 0,
+              "poisonTaken": 6,
+              "winPct": 10.9375,
+              "survivalPct": 93.75,
+              "dps": 2.127979,
+              "incomingDps": 1.426196,
+              "withPoison": 2.127979,
+              "inputs": 17582,
+              "inputsPer100": 95.8722,
+              "attackInputs": 8649,
+              "attackInputsPer100": 47.1618,
+              "prayers": 2315,
+              "prayersPer100": 12.6234,
+              "rolls": 4096,
+              "rollsPer100": 22.3349,
+              "readyTicks": 5457,
+              "readyTicksPer100": 29.7563,
+              "ranged": {
+                "rolls": 2834,
+                "protected": 1,
+                "pct": 0.0353
+              },
+              "melee": {
+                "rolls": 145,
+                "protected": 113,
+                "pct": 77.931
+              },
+              "flames": {
+                "rolls": 1004,
+                "protected": 312,
+                "pct": 31.0757
+              },
+              "dagger": {
+                "rolls": 77,
+                "protected": 70,
+                "pct": 90.9091
+              }
+            },
+            "mixed": {
+              "starts": 128,
+              "wins": 65,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 44,
+              "separation": 19,
+              "ticks": 10283,
+              "dealt": 17032,
+              "taken": 5364,
+              "poisonDealt": 0,
+              "poisonTaken": 480,
+              "winPct": 50.78125,
+              "survivalPct": 100.0,
+              "dps": 4.140815,
+              "incomingDps": 1.304094,
+              "withPoison": 4.140815,
+              "inputs": 3856,
+              "inputsPer100": 37.4988,
+              "attackInputs": 2098,
+              "attackInputsPer100": 20.4026,
+              "prayers": 128,
+              "prayersPer100": 1.2448,
+              "rolls": 1943,
+              "rollsPer100": 18.8953,
+              "readyTicks": 2480,
+              "readyTicksPer100": 24.1175,
+              "melee": {
+                "rolls": 762,
+                "protected": 762,
+                "pct": 100.0
+              },
+              "dagger": {
+                "rolls": 742,
+                "protected": 742,
+                "pct": 100.0
+              }
+            },
+            "bis": {
+              "starts": 128,
+              "wins": 74,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 40,
+              "separation": 14,
+              "ticks": 9601,
+              "dealt": 17186,
+              "taken": 3425,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 57.8125,
+              "survivalPct": 100.0,
+              "dps": 4.475055,
+              "incomingDps": 0.891834,
+              "withPoison": 4.475055,
+              "inputs": 3524,
+              "inputsPer100": 36.7045,
+              "attackInputs": 1907,
+              "attackInputsPer100": 19.8625,
+              "prayers": 128,
+              "prayersPer100": 1.3332,
+              "rolls": 1851,
+              "rollsPer100": 19.2792,
+              "readyTicks": 2382,
+              "readyTicksPer100": 24.8099,
+              "melee": {
+                "rolls": 822,
+                "protected": 822,
+                "pct": 100.0
+              }
+            }
+          }
+        },
+        "clock": {
+          "starts": 640,
+          "wins": 184,
+          "losses": 11,
+          "mutual": 0,
+          "exits": 273,
+          "separation": 172,
+          "ticks": 74282,
+          "dealt": 80398,
+          "taken": 39727,
+          "poisonDealt": 0,
+          "poisonTaken": 1029,
+          "winPct": 28.75,
+          "survivalPct": 98.28125,
+          "dps": 2.705837,
+          "incomingDps": 1.337033,
+          "withPoison": 2.705837,
+          "inputs": 55275,
+          "inputsPer100": 74.4124,
+          "attackInputs": 26037,
+          "attackInputsPer100": 35.0516,
+          "prayers": 4936,
+          "prayersPer100": 6.6449,
+          "rolls": 15660,
+          "rollsPer100": 21.0818,
+          "readyTicks": 21382,
+          "readyTicksPer100": 28.7849,
+          "ranged": {
+            "rolls": 3049,
+            "protected": 4,
+            "pct": 0.1312
+          },
+          "melee": {
+            "rolls": 6220,
+            "protected": 5748,
+            "pct": 92.4116
+          },
+          "flames": {
+            "rolls": 2001,
+            "protected": 1145,
+            "pct": 57.2214
+          },
+          "bind": {
+            "rolls": 366,
+            "protected": 168,
+            "pct": 45.9016
+          },
+          "dagger": {
+            "rolls": 1813,
+            "protected": 1769,
+            "pct": 97.5731
+          },
+          "byRival": {
+            "feint": {
+              "starts": 128,
+              "wins": 17,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 67,
+              "separation": 44,
+              "ticks": 18883,
+              "dealt": 14841,
+              "taken": 11931,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 13.28125,
+              "survivalPct": 100.0,
+              "dps": 1.964863,
+              "incomingDps": 1.579595,
+              "withPoison": 1.964863,
+              "inputs": 16952,
+              "inputsPer100": 89.7739,
+              "attackInputs": 8449,
+              "attackInputsPer100": 44.7439,
+              "prayers": 542,
+              "prayersPer100": 2.8703,
+              "rolls": 4063,
+              "rollsPer100": 21.5167,
+              "readyTicks": 5956,
+              "readyTicksPer100": 31.5416,
+              "ranged": {
+                "rolls": 17,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 3605,
+                "protected": 3605,
+                "pct": 100.0
+              },
+              "flames": {
+                "rolls": 144,
+                "protected": 128,
+                "pct": 88.8889
+              },
+              "bind": {
+                "rolls": 88,
+                "protected": 0,
+                "pct": 0.0
+              }
+            },
+            "field": {
+              "starts": 128,
+              "wins": 11,
+              "losses": 3,
+              "mutual": 0,
+              "exits": 62,
+              "separation": 52,
+              "ticks": 17220,
+              "dealt": 15706,
+              "taken": 8548,
+              "poisonDealt": 0,
+              "poisonTaken": 543,
+              "winPct": 8.59375,
+              "survivalPct": 97.65625,
+              "dps": 2.280197,
+              "incomingDps": 1.240999,
+              "withPoison": 2.280197,
+              "inputs": 14963,
+              "inputsPer100": 86.8931,
+              "attackInputs": 6527,
+              "attackInputsPer100": 37.9036,
+              "prayers": 1823,
+              "prayersPer100": 10.5865,
+              "rolls": 3718,
+              "rollsPer100": 21.5912,
+              "readyTicks": 5119,
+              "readyTicksPer100": 29.7271,
+              "ranged": {
+                "rolls": 199,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 886,
+                "protected": 446,
+                "pct": 50.3386
+              },
+              "flames": {
+                "rolls": 853,
+                "protected": 705,
+                "pct": 82.6495
+              },
+              "bind": {
+                "rolls": 278,
+                "protected": 168,
+                "pct": 60.4317
+              },
+              "dagger": {
+                "rolls": 994,
+                "protected": 957,
+                "pct": 96.2777
+              }
+            },
+            "tri": {
+              "starts": 128,
+              "wins": 17,
+              "losses": 8,
+              "mutual": 0,
+              "exits": 60,
+              "separation": 43,
+              "ticks": 18295,
+              "dealt": 15633,
+              "taken": 10459,
+              "poisonDealt": 0,
+              "poisonTaken": 6,
+              "winPct": 13.28125,
+              "survivalPct": 93.75,
+              "dps": 2.136239,
+              "incomingDps": 1.429216,
+              "withPoison": 2.136239,
+              "inputs": 15980,
+              "inputsPer100": 87.3463,
+              "attackInputs": 7056,
+              "attackInputsPer100": 38.5679,
+              "prayers": 2315,
+              "prayersPer100": 12.6537,
+              "rolls": 4085,
+              "rollsPer100": 22.3285,
+              "readyTicks": 5445,
+              "readyTicksPer100": 29.7622,
+              "ranged": {
+                "rolls": 2833,
+                "protected": 4,
+                "pct": 0.1412
+              },
+              "melee": {
+                "rolls": 145,
+                "protected": 113,
+                "pct": 77.931
+              },
+              "flames": {
+                "rolls": 1004,
+                "protected": 312,
+                "pct": 31.0757
+              },
+              "dagger": {
+                "rolls": 77,
+                "protected": 70,
+                "pct": 90.9091
+              }
+            },
+            "mixed": {
+              "starts": 128,
+              "wins": 65,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 44,
+              "separation": 19,
+              "ticks": 10283,
+              "dealt": 17032,
+              "taken": 5364,
+              "poisonDealt": 0,
+              "poisonTaken": 480,
+              "winPct": 50.78125,
+              "survivalPct": 100.0,
+              "dps": 4.140815,
+              "incomingDps": 1.304094,
+              "withPoison": 4.140815,
+              "inputs": 3856,
+              "inputsPer100": 37.4988,
+              "attackInputs": 2098,
+              "attackInputsPer100": 20.4026,
+              "prayers": 128,
+              "prayersPer100": 1.2448,
+              "rolls": 1943,
+              "rollsPer100": 18.8953,
+              "readyTicks": 2480,
+              "readyTicksPer100": 24.1175,
+              "melee": {
+                "rolls": 762,
+                "protected": 762,
+                "pct": 100.0
+              },
+              "dagger": {
+                "rolls": 742,
+                "protected": 742,
+                "pct": 100.0
+              }
+            },
+            "bis": {
+              "starts": 128,
+              "wins": 74,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 40,
+              "separation": 14,
+              "ticks": 9601,
+              "dealt": 17186,
+              "taken": 3425,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 57.8125,
+              "survivalPct": 100.0,
+              "dps": 4.475055,
+              "incomingDps": 0.891834,
+              "withPoison": 4.475055,
+              "inputs": 3524,
+              "inputsPer100": 36.7045,
+              "attackInputs": 1907,
+              "attackInputsPer100": 19.8625,
+              "prayers": 128,
+              "prayersPer100": 1.3332,
+              "rolls": 1851,
+              "rollsPer100": 19.2792,
+              "readyTicks": 2382,
+              "readyTicksPer100": 24.8099,
+              "melee": {
+                "rolls": 822,
+                "protected": 822,
+                "pct": 100.0
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": 0.46875,
+            "interval95": [
+              -0.46875,
+              1.71875
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.023012,
+            "interval95": [
+              0.007596,
+              0.042812
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.007187,
+            "interval95": [
+              -0.001408,
+              0.016904
+            ]
+          },
+          "withPoison": {
+            "delta": 0.023012,
+            "interval95": [
+              0.007596,
+              0.042812
+            ]
+          }
+        }
+      }
+    },
+    "wave": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 14,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 61,
+          "separation": 53,
+          "ticks": 22368,
+          "dealt": 15315,
+          "taken": 8516,
+          "poisonDealt": 725,
+          "poisonTaken": 0,
+          "winPct": 10.9375,
+          "survivalPct": 100.0,
+          "dps": 1.711709,
+          "incomingDps": 0.951806,
+          "withPoison": 1.79274,
+          "inputs": 13187,
+          "inputsPer100": 58.9548,
+          "attackInputs": 5608,
+          "attackInputsPer100": 25.0715,
+          "prayers": 255,
+          "prayersPer100": 1.14,
+          "rolls": 4675,
+          "rollsPer100": 20.9004,
+          "readyTicks": 8032,
+          "readyTicksPer100": 35.9084,
+          "wave": {
+            "rolls": 3440,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 433,
+            "protected": 426,
+            "pct": 98.3834
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 12,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 65,
+          "separation": 51,
+          "ticks": 26238,
+          "dealt": 14797,
+          "taken": 8599,
+          "poisonDealt": 897,
+          "poisonTaken": 0,
+          "winPct": 9.375,
+          "survivalPct": 100.0,
+          "dps": 1.409883,
+          "incomingDps": 0.819327,
+          "withPoison": 1.49535,
+          "inputs": 15584,
+          "inputsPer100": 59.3948,
+          "attackInputs": 5950,
+          "attackInputsPer100": 22.677,
+          "prayers": 1114,
+          "prayersPer100": 4.2458,
+          "rolls": 5539,
+          "rollsPer100": 21.1106,
+          "readyTicks": 9667,
+          "readyTicksPer100": 36.8435,
+          "wave": {
+            "rolls": 4176,
+            "protected": 3323,
+            "pct": 79.5738
+          },
+          "melee": {
+            "rolls": 617,
+            "protected": 341,
+            "pct": 55.2674
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": -1.5625,
+            "interval95": [
+              -7.8125,
+              4.6875
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": -0.301826,
+            "interval95": [
+              -0.423804,
+              -0.184151
+            ]
+          },
+          "incomingDps": {
+            "delta": -0.132479,
+            "interval95": [
+              -0.214982,
+              -0.053137
+            ]
+          },
+          "withPoison": {
+            "delta": -0.297389,
+            "interval95": [
+              -0.417919,
+              -0.181434
+            ]
+          }
+        }
+      }
+    },
+    "weave": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 16,
+          "losses": 5,
+          "mutual": 0,
+          "exits": 59,
+          "separation": 48,
+          "ticks": 22600,
+          "dealt": 13961,
+          "taken": 11950,
+          "poisonDealt": 804,
+          "poisonTaken": 0,
+          "winPct": 12.5,
+          "survivalPct": 96.09375,
+          "dps": 1.544358,
+          "incomingDps": 1.321903,
+          "withPoison": 1.633296,
+          "inputs": 12858,
+          "inputsPer100": 56.8938,
+          "attackInputs": 5301,
+          "attackInputsPer100": 23.4558,
+          "prayers": 254,
+          "prayersPer100": 1.1239,
+          "rolls": 4759,
+          "rollsPer100": 21.0575,
+          "readyTicks": 7923,
+          "readyTicksPer100": 35.0575,
+          "wave": {
+            "rolls": 1794,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 2455,
+            "protected": 2442,
+            "pct": 99.4705
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 16,
+          "losses": 5,
+          "mutual": 0,
+          "exits": 59,
+          "separation": 48,
+          "ticks": 22600,
+          "dealt": 13961,
+          "taken": 11950,
+          "poisonDealt": 804,
+          "poisonTaken": 0,
+          "winPct": 12.5,
+          "survivalPct": 96.09375,
+          "dps": 1.544358,
+          "incomingDps": 1.321903,
+          "withPoison": 1.633296,
+          "inputs": 12858,
+          "inputsPer100": 56.8938,
+          "attackInputs": 5301,
+          "attackInputsPer100": 23.4558,
+          "prayers": 254,
+          "prayersPer100": 1.1239,
+          "rolls": 4759,
+          "rollsPer100": 21.0575,
+          "readyTicks": 7923,
+          "readyTicksPer100": 35.0575,
+          "wave": {
+            "rolls": 1794,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 2455,
+            "protected": 2442,
+            "pct": 99.4705
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "darts": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 24,
+          "losses": 4,
+          "mutual": 0,
+          "exits": 66,
+          "separation": 34,
+          "ticks": 19409,
+          "dealt": 16288,
+          "taken": 9370,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 18.75,
+          "survivalPct": 96.875,
+          "dps": 2.097996,
+          "incomingDps": 1.206914,
+          "withPoison": 2.097996,
+          "inputs": 18371,
+          "inputsPer100": 94.652,
+          "attackInputs": 9186,
+          "attackInputsPer100": 47.3286,
+          "prayers": 598,
+          "prayersPer100": 3.081,
+          "rolls": 4331,
+          "rollsPer100": 22.3144,
+          "readyTicks": 5808,
+          "readyTicksPer100": 29.9243,
+          "ranged": {
+            "rolls": 5269,
+            "protected": 257,
+            "pct": 4.8776
+          },
+          "flames": {
+            "rolls": 3,
+            "protected": 0,
+            "pct": 0.0
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 24,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 61,
+          "separation": 43,
+          "ticks": 18210,
+          "dealt": 16518,
+          "taken": 5356,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 18.75,
+          "survivalPct": 100.0,
+          "dps": 2.26771,
+          "incomingDps": 0.73531,
+          "withPoison": 2.26771,
+          "inputs": 17423,
+          "inputsPer100": 95.6782,
+          "attackInputs": 8608,
+          "attackInputsPer100": 47.2707,
+          "prayers": 640,
+          "prayersPer100": 3.5146,
+          "rolls": 4248,
+          "rollsPer100": 23.3278,
+          "readyTicks": 5077,
+          "readyTicksPer100": 27.8803,
+          "ranged": {
+            "rolls": 5058,
+            "protected": 4515,
+            "pct": 89.2645
+          },
+          "flames": {
+            "rolls": 3,
+            "protected": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              -8.59375,
+              8.59375
+            ]
+          },
+          "survivalPct": {
+            "delta": 3.125,
+            "interval95": [
+              0.78125,
+              6.25
+            ]
+          },
+          "dps": {
+            "delta": 0.169714,
+            "interval95": [
+              0.036735,
+              0.311833
+            ]
+          },
+          "incomingDps": {
+            "delta": -0.471604,
+            "interval95": [
+              -0.535472,
+              -0.405302
+            ]
+          },
+          "withPoison": {
+            "delta": 0.169714,
+            "interval95": [
+              0.036735,
+              0.311833
+            ]
+          }
+        }
+      }
+    }
+  },
+  "deathmatch": {
+    "arena": {
+      "scores": {
+        "guarded": {
+          "starts": 640,
+          "wins": 575,
+          "losses": 61,
+          "mutual": 4,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 75210,
+          "dealt": 87458,
+          "taken": 44928,
+          "poisonDealt": 0,
+          "poisonTaken": 1157,
+          "winPct": 89.84375,
+          "survivalPct": 89.84375,
+          "dps": 2.907127,
+          "incomingDps": 1.493418,
+          "withPoison": 2.907127,
+          "inputs": 62709,
+          "inputsPer100": 83.3785,
+          "attackInputs": 31020,
+          "attackInputsPer100": 41.2445,
+          "prayers": 6553,
+          "prayersPer100": 8.7129,
+          "rolls": 16592,
+          "rollsPer100": 22.0609,
+          "readyTicks": 20497,
+          "readyTicksPer100": 27.253,
+          "ranged": {
+            "rolls": 3391,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 7601,
+            "protected": 7218,
+            "pct": 94.9612
+          },
+          "flames": {
+            "rolls": 2478,
+            "protected": 2171,
+            "pct": 87.611
+          },
+          "bind": {
+            "rolls": 317,
+            "protected": 230,
+            "pct": 72.5552
+          },
+          "dagger": {
+            "rolls": 2051,
+            "protected": 2034,
+            "pct": 99.1711
+          },
+          "byRival": {
+            "feint": {
+              "starts": 128,
+              "wins": 94,
+              "losses": 32,
+              "mutual": 2,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 19281,
+              "dealt": 16788,
+              "taken": 13203,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 73.4375,
+              "survivalPct": 73.4375,
+              "dps": 2.176754,
+              "incomingDps": 1.711918,
+              "withPoison": 2.176754,
+              "inputs": 18991,
+              "inputsPer100": 98.4959,
+              "attackInputs": 9802,
+              "attackInputsPer100": 50.8376,
+              "prayers": 640,
+              "prayersPer100": 3.3193,
+              "rolls": 4555,
+              "rollsPer100": 23.6243,
+              "readyTicks": 5129,
+              "readyTicksPer100": 26.6013,
+              "melee": {
+                "rolls": 4210,
+                "protected": 4131,
+                "pct": 98.1235
+              },
+              "flames": {
+                "rolls": 128,
+                "protected": 128,
+                "pct": 100.0
+              },
+              "bind": {
+                "rolls": 75,
+                "protected": 0,
+                "pct": 0.0
+              }
+            },
+            "field": {
+              "starts": 128,
+              "wins": 114,
+              "losses": 13,
+              "mutual": 1,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 18618,
+              "dealt": 17597,
+              "taken": 10252,
+              "poisonDealt": 0,
+              "poisonTaken": 585,
+              "winPct": 89.0625,
+              "survivalPct": 89.0625,
+              "dps": 2.362901,
+              "incomingDps": 1.376625,
+              "withPoison": 2.362901,
+              "inputs": 18463,
+              "inputsPer100": 99.1675,
+              "attackInputs": 8944,
+              "attackInputsPer100": 48.0395,
+              "prayers": 2877,
+              "prayersPer100": 15.4528,
+              "rolls": 4227,
+              "rollsPer100": 22.7038,
+              "readyTicks": 5269,
+              "readyTicksPer100": 28.3006,
+              "ranged": {
+                "rolls": 228,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 1062,
+                "protected": 772,
+                "pct": 72.693
+              },
+              "flames": {
+                "rolls": 1191,
+                "protected": 1000,
+                "pct": 83.9631
+              },
+              "bind": {
+                "rolls": 242,
+                "protected": 230,
+                "pct": 95.0413
+              },
+              "dagger": {
+                "rolls": 1027,
+                "protected": 1015,
+                "pct": 98.8315
+              }
+            },
+            "tri": {
+              "starts": 128,
+              "wins": 113,
+              "losses": 15,
+              "mutual": 0,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 19606,
+              "dealt": 17487,
+              "taken": 9951,
+              "poisonDealt": 0,
+              "poisonTaken": 4,
+              "winPct": 88.28125,
+              "survivalPct": 88.28125,
+              "dps": 2.229802,
+              "incomingDps": 1.268872,
+              "withPoison": 2.229802,
+              "inputs": 19383,
+              "inputsPer100": 98.8626,
+              "attackInputs": 8887,
+              "attackInputsPer100": 45.328,
+              "prayers": 2780,
+              "prayersPer100": 14.1793,
+              "rolls": 4516,
+              "rollsPer100": 23.0338,
+              "readyTicks": 5780,
+              "readyTicksPer100": 29.4808,
+              "ranged": {
+                "rolls": 3163,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 128,
+                "protected": 114,
+                "pct": 89.0625
+              },
+              "flames": {
+                "rolls": 1159,
+                "protected": 1043,
+                "pct": 89.9914
+              },
+              "dagger": {
+                "rolls": 86,
+                "protected": 81,
+                "pct": 94.186
+              }
+            },
+            "mixed": {
+              "starts": 128,
+              "wins": 126,
+              "losses": 1,
+              "mutual": 1,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 9329,
+              "dealt": 17789,
+              "taken": 6913,
+              "poisonDealt": 0,
+              "poisonTaken": 568,
+              "winPct": 98.4375,
+              "survivalPct": 98.4375,
+              "dps": 4.767124,
+              "incomingDps": 1.852557,
+              "withPoison": 4.767124,
+              "inputs": 3117,
+              "inputsPer100": 33.4119,
+              "attackInputs": 1817,
+              "attackInputsPer100": 19.4769,
+              "prayers": 128,
+              "prayersPer100": 1.3721,
+              "rolls": 1731,
+              "rollsPer100": 18.555,
+              "readyTicks": 2193,
+              "readyTicksPer100": 23.5073,
+              "melee": {
+                "rolls": 981,
+                "protected": 981,
+                "pct": 100.0
+              },
+              "dagger": {
+                "rolls": 938,
+                "protected": 938,
+                "pct": 100.0
+              }
+            },
+            "bis": {
+              "starts": 128,
+              "wins": 128,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 8376,
+              "dealt": 17797,
+              "taken": 4609,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 100.0,
+              "survivalPct": 100.0,
+              "dps": 5.311903,
+              "incomingDps": 1.375657,
+              "withPoison": 5.311903,
+              "inputs": 2755,
+              "inputsPer100": 32.8916,
+              "attackInputs": 1570,
+              "attackInputsPer100": 18.744,
+              "prayers": 128,
+              "prayersPer100": 1.5282,
+              "rolls": 1563,
+              "rollsPer100": 18.6605,
+              "readyTicks": 2126,
+              "readyTicksPer100": 25.382,
+              "melee": {
+                "rolls": 1220,
+                "protected": 1220,
+                "pct": 100.0
+              }
+            }
+          }
+        },
+        "clock": {
+          "starts": 640,
+          "wins": 574,
+          "losses": 62,
+          "mutual": 4,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 75226,
+          "dealt": 87413,
+          "taken": 45004,
+          "poisonDealt": 0,
+          "poisonTaken": 1145,
+          "winPct": 89.6875,
+          "survivalPct": 89.6875,
+          "dps": 2.905013,
+          "incomingDps": 1.495627,
+          "withPoison": 2.905013,
+          "inputs": 59425,
+          "inputsPer100": 78.9953,
+          "attackInputs": 27721,
+          "attackInputsPer100": 36.8503,
+          "prayers": 6566,
+          "prayersPer100": 8.7284,
+          "rolls": 16596,
+          "rollsPer100": 22.0615,
+          "readyTicks": 20502,
+          "readyTicksPer100": 27.2539,
+          "ranged": {
+            "rolls": 3379,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 7609,
+            "protected": 7226,
+            "pct": 94.9665
+          },
+          "flames": {
+            "rolls": 2483,
+            "protected": 2174,
+            "pct": 87.5554
+          },
+          "bind": {
+            "rolls": 317,
+            "protected": 230,
+            "pct": 72.5552
+          },
+          "dagger": {
+            "rolls": 2051,
+            "protected": 2034,
+            "pct": 99.1711
+          },
+          "byRival": {
+            "feint": {
+              "starts": 128,
+              "wins": 94,
+              "losses": 32,
+              "mutual": 2,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 19281,
+              "dealt": 16788,
+              "taken": 13203,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 73.4375,
+              "survivalPct": 73.4375,
+              "dps": 2.176754,
+              "incomingDps": 1.711918,
+              "withPoison": 2.176754,
+              "inputs": 18609,
+              "inputsPer100": 96.5147,
+              "attackInputs": 9420,
+              "attackInputsPer100": 48.8564,
+              "prayers": 640,
+              "prayersPer100": 3.3193,
+              "rolls": 4555,
+              "rollsPer100": 23.6243,
+              "readyTicks": 5129,
+              "readyTicksPer100": 26.6013,
+              "melee": {
+                "rolls": 4210,
+                "protected": 4131,
+                "pct": 98.1235
+              },
+              "flames": {
+                "rolls": 128,
+                "protected": 128,
+                "pct": 100.0
+              },
+              "bind": {
+                "rolls": 75,
+                "protected": 0,
+                "pct": 0.0
+              }
+            },
+            "field": {
+              "starts": 128,
+              "wins": 113,
+              "losses": 14,
+              "mutual": 1,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 18634,
+              "dealt": 17552,
+              "taken": 10328,
+              "poisonDealt": 0,
+              "poisonTaken": 573,
+              "winPct": 88.28125,
+              "survivalPct": 88.28125,
+              "dps": 2.354835,
+              "incomingDps": 1.385639,
+              "withPoison": 2.354835,
+              "inputs": 16597,
+              "inputsPer100": 89.0684,
+              "attackInputs": 7063,
+              "attackInputsPer100": 37.9038,
+              "prayers": 2890,
+              "prayersPer100": 15.5093,
+              "rolls": 4231,
+              "rollsPer100": 22.7058,
+              "readyTicks": 5274,
+              "readyTicksPer100": 28.3031,
+              "ranged": {
+                "rolls": 216,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 1070,
+                "protected": 780,
+                "pct": 72.8972
+              },
+              "flames": {
+                "rolls": 1196,
+                "protected": 1003,
+                "pct": 83.8629
+              },
+              "bind": {
+                "rolls": 242,
+                "protected": 230,
+                "pct": 95.0413
+              },
+              "dagger": {
+                "rolls": 1027,
+                "protected": 1015,
+                "pct": 98.8315
+              }
+            },
+            "tri": {
+              "starts": 128,
+              "wins": 113,
+              "losses": 15,
+              "mutual": 0,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 19606,
+              "dealt": 17487,
+              "taken": 9951,
+              "poisonDealt": 0,
+              "poisonTaken": 4,
+              "winPct": 88.28125,
+              "survivalPct": 88.28125,
+              "dps": 2.229802,
+              "incomingDps": 1.268872,
+              "withPoison": 2.229802,
+              "inputs": 18347,
+              "inputsPer100": 93.5785,
+              "attackInputs": 7851,
+              "attackInputsPer100": 40.0439,
+              "prayers": 2780,
+              "prayersPer100": 14.1793,
+              "rolls": 4516,
+              "rollsPer100": 23.0338,
+              "readyTicks": 5780,
+              "readyTicksPer100": 29.4808,
+              "ranged": {
+                "rolls": 3163,
+                "protected": 0,
+                "pct": 0.0
+              },
+              "melee": {
+                "rolls": 128,
+                "protected": 114,
+                "pct": 89.0625
+              },
+              "flames": {
+                "rolls": 1159,
+                "protected": 1043,
+                "pct": 89.9914
+              },
+              "dagger": {
+                "rolls": 86,
+                "protected": 81,
+                "pct": 94.186
+              }
+            },
+            "mixed": {
+              "starts": 128,
+              "wins": 126,
+              "losses": 1,
+              "mutual": 1,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 9329,
+              "dealt": 17789,
+              "taken": 6913,
+              "poisonDealt": 0,
+              "poisonTaken": 568,
+              "winPct": 98.4375,
+              "survivalPct": 98.4375,
+              "dps": 4.767124,
+              "incomingDps": 1.852557,
+              "withPoison": 4.767124,
+              "inputs": 3117,
+              "inputsPer100": 33.4119,
+              "attackInputs": 1817,
+              "attackInputsPer100": 19.4769,
+              "prayers": 128,
+              "prayersPer100": 1.3721,
+              "rolls": 1731,
+              "rollsPer100": 18.555,
+              "readyTicks": 2193,
+              "readyTicksPer100": 23.5073,
+              "melee": {
+                "rolls": 981,
+                "protected": 981,
+                "pct": 100.0
+              },
+              "dagger": {
+                "rolls": 938,
+                "protected": 938,
+                "pct": 100.0
+              }
+            },
+            "bis": {
+              "starts": 128,
+              "wins": 128,
+              "losses": 0,
+              "mutual": 0,
+              "exits": 0,
+              "separation": 0,
+              "ticks": 8376,
+              "dealt": 17797,
+              "taken": 4609,
+              "poisonDealt": 0,
+              "poisonTaken": 0,
+              "winPct": 100.0,
+              "survivalPct": 100.0,
+              "dps": 5.311903,
+              "incomingDps": 1.375657,
+              "withPoison": 5.311903,
+              "inputs": 2755,
+              "inputsPer100": 32.8916,
+              "attackInputs": 1570,
+              "attackInputsPer100": 18.744,
+              "prayers": 128,
+              "prayersPer100": 1.5282,
+              "rolls": 1563,
+              "rollsPer100": 18.6605,
+              "readyTicks": 2126,
+              "readyTicksPer100": 25.382,
+              "melee": {
+                "rolls": 1220,
+                "protected": 1220,
+                "pct": 100.0
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": -0.15625,
+            "interval95": [
+              -0.46875,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": -0.15625,
+            "interval95": [
+              -0.46875,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": -0.002114,
+            "interval95": [
+              -0.005807,
+              0.001429
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.002208,
+            "interval95": [
+              7.8e-05,
+              0.005624
+            ]
+          },
+          "withPoison": {
+            "delta": -0.002114,
+            "interval95": [
+              -0.005807,
+              0.001429
+            ]
+          }
+        }
+      }
+    },
+    "wave": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 118,
+          "losses": 10,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 22951,
+          "dealt": 16677,
+          "taken": 9986,
+          "poisonDealt": 1098,
+          "poisonTaken": 0,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 1.816588,
+          "incomingDps": 1.087752,
+          "withPoison": 1.93619,
+          "inputs": 12652,
+          "inputsPer100": 55.1261,
+          "attackInputs": 4924,
+          "attackInputsPer100": 21.4544,
+          "prayers": 255,
+          "prayersPer100": 1.1111,
+          "rolls": 5075,
+          "rollsPer100": 22.1123,
+          "readyTicks": 7109,
+          "readyTicksPer100": 30.9747,
+          "wave": {
+            "rolls": 3784,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 570,
+            "protected": 516,
+            "pct": 90.5263
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 111,
+          "losses": 17,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 27495,
+          "dealt": 16249,
+          "taken": 9735,
+          "poisonDealt": 1405,
+          "poisonTaken": 0,
+          "winPct": 86.71875,
+          "survivalPct": 86.71875,
+          "dps": 1.47745,
+          "incomingDps": 0.885161,
+          "withPoison": 1.605201,
+          "inputs": 15838,
+          "inputsPer100": 57.6032,
+          "attackInputs": 5827,
+          "attackInputsPer100": 21.1929,
+          "prayers": 1161,
+          "prayersPer100": 4.2226,
+          "rolls": 6001,
+          "rollsPer100": 21.8258,
+          "readyTicks": 9094,
+          "readyTicksPer100": 33.0751,
+          "wave": {
+            "rolls": 4508,
+            "protected": 3482,
+            "pct": 77.2405
+          },
+          "melee": {
+            "rolls": 800,
+            "protected": 403,
+            "pct": 50.375
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": -5.46875,
+            "interval95": [
+              -13.28125,
+              1.5625
+            ]
+          },
+          "survivalPct": {
+            "delta": -5.46875,
+            "interval95": [
+              -13.28125,
+              1.5625
+            ]
+          },
+          "dps": {
+            "delta": -0.339137,
+            "interval95": [
+              -0.436436,
+              -0.243737
+            ]
+          },
+          "incomingDps": {
+            "delta": -0.202591,
+            "interval95": [
+              -0.293885,
+              -0.113798
+            ]
+          },
+          "withPoison": {
+            "delta": -0.330989,
+            "interval95": [
+              -0.428902,
+              -0.233968
+            ]
+          }
+        }
+      }
+    },
+    "weave": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 103,
+          "losses": 25,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 23599,
+          "dealt": 16206,
+          "taken": 12738,
+          "poisonDealt": 967,
+          "poisonTaken": 0,
+          "winPct": 80.46875,
+          "survivalPct": 80.46875,
+          "dps": 1.71681,
+          "incomingDps": 1.349422,
+          "withPoison": 1.819251,
+          "inputs": 12552,
+          "inputsPer100": 53.1887,
+          "attackInputs": 4968,
+          "attackInputsPer100": 21.0517,
+          "prayers": 254,
+          "prayersPer100": 1.0763,
+          "rolls": 5258,
+          "rollsPer100": 22.2806,
+          "readyTicks": 7063,
+          "readyTicksPer100": 29.9292,
+          "wave": {
+            "rolls": 1952,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 2775,
+            "protected": 2754,
+            "pct": 99.2432
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 103,
+          "losses": 25,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 23599,
+          "dealt": 16206,
+          "taken": 12738,
+          "poisonDealt": 967,
+          "poisonTaken": 0,
+          "winPct": 80.46875,
+          "survivalPct": 80.46875,
+          "dps": 1.71681,
+          "incomingDps": 1.349422,
+          "withPoison": 1.819251,
+          "inputs": 12552,
+          "inputsPer100": 53.1887,
+          "attackInputs": 4968,
+          "attackInputsPer100": 21.0517,
+          "prayers": 254,
+          "prayersPer100": 1.0763,
+          "rolls": 5258,
+          "rollsPer100": 22.2806,
+          "readyTicks": 7063,
+          "readyTicksPer100": 29.9292,
+          "wave": {
+            "rolls": 1952,
+            "protected": 0,
+            "pct": 0.0
+          },
+          "melee": {
+            "rolls": 2775,
+            "protected": 2754,
+            "pct": 99.2432
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "survivalPct": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "incomingDps": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "withPoison": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "darts": {
+      "scores": {
+        "guarded": {
+          "starts": 128,
+          "wins": 114,
+          "losses": 14,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 19500,
+          "dealt": 17535,
+          "taken": 9940,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 89.0625,
+          "survivalPct": 89.0625,
+          "dps": 2.248077,
+          "incomingDps": 1.274359,
+          "withPoison": 2.248077,
+          "inputs": 19230,
+          "inputsPer100": 98.6154,
+          "attackInputs": 9710,
+          "attackInputsPer100": 49.7949,
+          "prayers": 512,
+          "prayersPer100": 2.6256,
+          "rolls": 4674,
+          "rollsPer100": 23.9692,
+          "readyTicks": 5211,
+          "readyTicksPer100": 26.7231,
+          "ranged": {
+            "rolls": 5777,
+            "protected": 192,
+            "pct": 3.3235
+          }
+        },
+        "clock": {
+          "starts": 128,
+          "wins": 128,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 19117,
+          "dealt": 17936,
+          "taken": 5660,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 100.0,
+          "survivalPct": 100.0,
+          "dps": 2.345556,
+          "incomingDps": 0.740179,
+          "withPoison": 2.345556,
+          "inputs": 18834,
+          "inputsPer100": 98.5196,
+          "attackInputs": 9287,
+          "attackInputsPer100": 48.5798,
+          "prayers": 640,
+          "prayersPer100": 3.3478,
+          "rolls": 4655,
+          "rollsPer100": 24.3501,
+          "readyTicks": 5176,
+          "readyTicksPer100": 27.0754,
+          "ranged": {
+            "rolls": 5641,
+            "protected": 5127,
+            "pct": 90.8881
+          }
+        }
+      },
+      "paired": {
+        "clock-guarded": {
+          "winPct": {
+            "delta": 10.9375,
+            "interval95": [
+              6.25,
+              16.40625
+            ]
+          },
+          "survivalPct": {
+            "delta": 10.9375,
+            "interval95": [
+              6.25,
+              16.40625
+            ]
+          },
+          "dps": {
+            "delta": 0.097479,
+            "interval95": [
+              -0.007823,
+              0.198163
+            ]
+          },
+          "incomingDps": {
+            "delta": -0.53418,
+            "interval95": [
+              -0.598498,
+              -0.470653
+            ]
+          },
+          "withPoison": {
+            "delta": 0.097479,
+            "interval95": [
+              -0.007823,
+              0.198163
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'flames' | 'bind';
+    style: 'melee' | 'dagger' | 'ranged' | 'flames' | 'bind' | 'wave';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -62,14 +62,17 @@ export function combatAudit(players: Player[], side: number) {
                 target = players[1 - i];
             const kind = dagger ? 0 : s.intLocals[0];
             const magic = kind === 4;
-            const bind = magic && s.frames[s.fp - 1].script.info.scriptName === '[proc,pvp_default_spell]';
+            const spell = s.frames[s.fp - 1];
+            const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
+            const wave = ordinary && spell.intLocals[0] === 15; // Fire Wave, even with a whip
+            const bind = ordinary && !wave;
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === 2414 && source.invGetSlot(94, 3)?.id === 2417;
             const normal = Number(source.getVar(57));
-            const max = magic ? (bind ? 5 : charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
+            const max = magic ? (bind ? 5 : !wave && charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
-                style: dagger ? 'dagger' : bind ? 'bind' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,

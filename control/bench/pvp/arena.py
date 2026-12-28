@@ -18,6 +18,7 @@ ENGINE = ROOT / 'server/engine'
 
 # Player-facing releases are independent of each trainer's generation count.
 FLEET_OPPONENTS = {
+    'frontier': 'Tribrid v4 · Frontier',
     'feint': 'Tribrid v3 · Whip Feint',
     'field': 'Tribrid v2 · Tactical',
     'tri': 'Tribrid v1 · Classic',
@@ -66,6 +67,13 @@ def feint_policy(safety, deathmatch):
 
 def fleet_match(group, safety, deep=False, deathmatch=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
+    if group == 'frontier':
+        # The Fleet runtime contains no NumPy or benchmark dependencies.
+        gear, tactical = fleet_match('field', safety, deep, deathmatch)
+        policy = dict(feint_policy(safety, deathmatch), confirmProtection=not deathmatch,
+                      hybrid=dict(opening=tactical['policy']['field'], signal='probe', pressure='guard',
+                                  timing='punish'))
+        return gear, dict(selection='frontier', generation=4, policy=policy)
     if group == 'feint':
         return [dict(TRIBRID, field=True)] * 2, dict(selection='feint', generation=3,
                                                     policy=feint_policy(safety, deathmatch))
@@ -106,7 +114,7 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
         gear, opponent = (fleet_match(group, safety, deep, deathmatch)
-                          if fleet or group in ('tri', 'field', 'feint') else (kits(group, seed, 0), model[group][safety]))
+                          if fleet or group in ('tri', 'field', 'feint', 'frontier') else (kits(group, seed, 0), model[group][safety]))
         gear = [dict(k, deep=deep, deathmatch=deathmatch) for k in gear]
         opponent = dict(opponent, policy=round_policy(opponent['policy'], deathmatch))
         if group == 'field' and drill != 'auto':
@@ -157,7 +165,7 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8790)
-    parser.add_argument('--group', choices=[*SETS, 'tri', 'field', 'feint'], default='bis')
+    parser.add_argument('--group', choices=[*SETS, 'tri', 'field', 'feint', 'frontier'], default='bis')
     parser.add_argument('--safety', type=int, choices=SAFETY, default=50)
     parser.add_argument('--fleet', action='store_true')
     parser.add_argument('--deep', action='store_true')

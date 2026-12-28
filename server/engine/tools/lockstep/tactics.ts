@@ -1,3 +1,4 @@
+import { timing } from './timing.js';
 import { castPressure, readRival, type Hybrid } from './hybrid.js';
 import { offense, type Offense } from './style-offense.js';
 import { interception, type InterceptPlan } from './intercept.js';
@@ -59,6 +60,7 @@ export type Position = {
     staffSwing?: boolean;
     swing?: 4151 | 811;
     incoming?: boolean;
+    elementalCast?: boolean;
     pack?: number[][];
     overhead?: number;
     x: number;
@@ -309,6 +311,7 @@ function tribrid(
     let previousProtection = -1, protectionAt = -2;
     const switchStyle = hybrid && readRival(hybrid, step);
     const advance = hybrid?.pressure && castPressure();
+    const tempo = hybrid?.timing && timing(hybrid.timing);
     const opening = field ?? hybrid?.opening;
     const movement = opening && fieldController(opening);
     const predict = network && predictor(network, trial);
@@ -352,7 +355,8 @@ function tribrid(
             throw Error('Missing tribrid observation');
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
-        const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v));
+        const response = tempo?.observe(tick, v);
+        const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v), tempo?.pressure(tick, v));
         const close = advance && advance(tick, v, !tactical);
         attacks?.observe(tick, v);
         interrupt?.observe?.(tick, v);
@@ -403,10 +407,10 @@ function tribrid(
         const foe = v.foe.weapon;
         const guard = !tactical && hybrid?.pressure === 'guard' && v.foe.distance <= 1
             && (foe === 4151 || foe === 811 || foe === 1231);
-        const protect = guard ? 14 :
+        const protect = response ?? (guard ? 14 :
             risk && use('protect') && risk.special >= 0.6
                 ? 14
-                : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14));
+                : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14)));
         // Rival stress test. Require the same recommendation on consecutive
         // visible frames before replacing an existing protection prayer.
         const confirmed = !confirmProtection || !v.active.some(p => p >= 12 && p <= 14)
@@ -451,7 +455,7 @@ function tribrid(
                 style = -1;
                 resume = true;
                 pendingAir = 0;
-                return pick;
+                return tempo ? tempo.dispatch(tick, v, pick) : pick;
             }
         }
         const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];

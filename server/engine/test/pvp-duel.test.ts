@@ -1,3 +1,4 @@
+import { timing } from '../tools/lockstep/timing.js';
 import { castPressure, readRival } from '../tools/lockstep/hybrid.js';
 import { offense } from '../tools/lockstep/style-offense.js';
 import { selectLead } from '../tools/lockstep/single-strike.js';
@@ -1057,4 +1058,62 @@ test('a false signal cannot interrupt an Entangle retry after a visible prayer s
     const spent = view.pack!.map(q => q[1] === 561 ? [q[0], 561, q[2]-4] : q);
     expect(play(7, { ...view, pack: spent })).not.toEqual(cast);
     expect(log.switch?.fallback).toBe(7);
+});
+
+test('Frontier waits for repeated elemental casts and cannot react on the cast tick', () => {
+    const clock = timing('clock');
+    const whip = { ...fieldView, active: [14], foe: { ...fieldView.foe, weapon: 4151 } };
+    const cast = { ...whip, elementalCast: true };
+    expect(clock.observe(0, cast)).toBeUndefined();
+    expect(clock.observe(4, whip)).toBeUndefined();
+    expect(clock.observe(5, cast)).toBeUndefined();
+    expect(clock.observe(6, whip)).toBeUndefined();
+    expect(clock.observe(7, whip)).toBe(12);
+    expect(clock.observe(8, { ...whip, foe: { ...whip.foe, weapon: 1231 } })).toBeUndefined();
+    expect(clock.observe(11, whip)).toBe(12);
+    expect(clock.observe(12, whip)).toBeUndefined();
+    expect(clock.observe(14, cast)).toBeUndefined();
+    expect(clock.observe(16, whip)).toBeUndefined();
+});
+
+test('Frontier ignores brief dart displays, resetting its count when the whip returns', () => {
+    const clock = timing('clock');
+    const darts = { ...fieldView, foe: { ...fieldView.foe, weapon: 811 } };
+    for (let t = 0; t < 17; t++) expect(clock.observe(t, darts)).toBeUndefined();
+    expect(clock.observe(17, { ...darts, foe: { ...darts.foe, weapon: 4151 } })).toBeUndefined();
+    for (let t = 18; t < 35; t++) expect(clock.observe(t, darts)).toBeUndefined();
+    expect(clock.observe(35, darts)).toBe(13);
+});
+
+test('Frontier suppresses duplicate offense during recovery and preserves the next ready tick', () => {
+    const clock = timing('clock');
+    const cast = { cast: 1, component: 1192 };
+    const bind = { cast: 1, component: 1592 };
+    const attack = { attack: 1 };
+    const whip = { ...near, weapon: 4151 };
+    clock.observe(0, { ...fieldView, pack: [[0, 565, 20]] });
+    clock.observe(1, { ...fieldView, pack: [[0, 565, 17]] });
+    expect(clock.dispatch(1, fieldView, cast)).toBe(cast);
+    clock.observe(2, { ...fieldView, pack: [[0, 565, 15]] });
+    expect(clock.dispatch(2, fieldView, bind)).toBe(bind);
+    expect(clock.dispatch(5, fieldView, cast)).toBeNull();
+    expect(clock.dispatch(6, fieldView, cast)).toBe(cast);
+    clock.observe(8, { ...whip, swing: 4151 });
+    expect(clock.dispatch(10, whip, attack)).toBeNull();
+    expect(clock.dispatch(10, { ...fieldView, weapon: 4151 }, attack)).toBe(attack);
+    expect(clock.dispatch(11, whip, attack)).toBe(attack);
+});
+
+test('Frontier confirms a manual caster from two visible casts and keeps pressing past prayer expiry', () => {
+    const watch = timing('punish');
+    const route = readRival({ opening: 'catch', pressure: 'guard', signal: 'probe' });
+    const whip = { ...fieldView, foe: { ...fieldView.foe, weapon: 4151 }, active: [14] };
+    const cast = { ...whip, elementalCast: true };
+    expect(watch.observe(0, cast)).toBeUndefined();
+    expect(route(0, cast, false, watch.pressure(0, cast))).toBe(false);
+    expect(watch.observe(5, cast)).toBeUndefined();
+    expect(route(5, cast, false, watch.pressure(5, cast))).toBe(true);
+    expect(watch.observe(7, whip)).toBe(12);
+    expect(watch.observe(13, whip)).toBeUndefined();
+    expect(route(13, whip, false, watch.pressure(13, whip))).toBe(true);
 });

@@ -190,7 +190,7 @@ Bun.serve({
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
                     [deep, deathmatch].every(v => v === '0' || v === '1') &&
-                    (spec.fleet ? ['feint', 'field', 'tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri', 'field', 'feint']).includes(
+                    (spec.fleet ? ['frontier', 'feint', 'field', 'tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier']).includes(
                         next
                     ) &&
                     risk &&
