@@ -1,0 +1,547 @@
+{
+  "safety": 50,
+  "routes": {
+    "escape/1": "rush",
+    "escape/30": "rush",
+    "deathmatch/1": "frontier",
+    "deathmatch/30": "rush"
+  },
+  "screen": {
+    "escape/1": {
+      "frontier": {
+        "history": {
+          "starts": 120,
+          "wins": 10,
+          "survived": 120,
+          "damageMargin": 7503
+        },
+        "red": {
+          "starts": 20,
+          "wins": 0,
+          "survived": 17,
+          "damageMargin": 446
+        },
+        "wins": 10,
+        "weightedFifths": 734,
+        "margin": 8841
+      },
+      "guard": {
+        "history": {
+          "starts": 120,
+          "wins": 9,
+          "survived": 120,
+          "damageMargin": 4309
+        },
+        "red": {
+          "starts": 20,
+          "wins": 1,
+          "survived": 18,
+          "damageMargin": 14
+        },
+        "wins": 10,
+        "weightedFifths": 756,
+        "margin": 4351
+      },
+      "rush": {
+        "history": {
+          "starts": 120,
+          "wins": 13,
+          "survived": 120,
+          "damageMargin": 7112
+        },
+        "red": {
+          "starts": 20,
+          "wins": 0,
+          "survived": 20,
+          "damageMargin": 929
+        },
+        "wins": 13,
+        "weightedFifths": 785,
+        "margin": 9899
+      }
+    },
+    "escape/30": {
+      "frontier": {
+        "history": {
+          "starts": 120,
+          "wins": 45,
+          "survived": 118,
+          "damageMargin": 6754
+        },
+        "red": {
+          "starts": 20,
+          "wins": 1,
+          "survived": 13,
+          "damageMargin": -160
+        },
+        "wins": 46,
+        "weightedFifths": 868,
+        "margin": 6274
+      },
+      "guard": {
+        "history": {
+          "starts": 120,
+          "wins": 41,
+          "survived": 112,
+          "damageMargin": 3398
+        },
+        "red": {
+          "starts": 20,
+          "wins": 2,
+          "survived": 12,
+          "damageMargin": -1029
+        },
+        "wins": 43,
+        "weightedFifths": 827,
+        "margin": 311
+      },
+      "rush": {
+        "history": {
+          "starts": 120,
+          "wins": 45,
+          "survived": 114,
+          "damageMargin": 4889
+        },
+        "red": {
+          "starts": 20,
+          "wins": 4,
+          "survived": 19,
+          "damageMargin": -62
+        },
+        "wins": 49,
+        "weightedFifths": 969,
+        "margin": 4703
+      }
+    },
+    "deathmatch/1": {
+      "frontier": {
+        "history": {
+          "starts": 120,
+          "wins": 102,
+          "survived": 102,
+          "damageMargin": 7027
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 102,
+        "weightedFifths": 918,
+        "margin": 7027
+      },
+      "guard": {
+        "history": {
+          "starts": 120,
+          "wins": 72,
+          "survived": 72,
+          "damageMargin": 2434
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 72,
+        "weightedFifths": 648,
+        "margin": 2434
+      },
+      "rush": {
+        "history": {
+          "starts": 120,
+          "wins": 89,
+          "survived": 89,
+          "damageMargin": 5288
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 89,
+        "weightedFifths": 801,
+        "margin": 5288
+      }
+    },
+    "deathmatch/30": {
+      "frontier": {
+        "history": {
+          "starts": 120,
+          "wins": 97,
+          "survived": 97,
+          "damageMargin": 6912
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 97,
+        "weightedFifths": 873,
+        "margin": 6912
+      },
+      "guard": {
+        "history": {
+          "starts": 120,
+          "wins": 68,
+          "survived": 68,
+          "damageMargin": 2629
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 68,
+        "weightedFifths": 612,
+        "margin": 2629
+      },
+      "rush": {
+        "history": {
+          "starts": 120,
+          "wins": 98,
+          "survived": 98,
+          "damageMargin": 6227
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 98,
+        "weightedFifths": 882,
+        "margin": 6227
+      }
+    }
+  },
+  "regression": {
+    "escape": {
+      "samples": 252,
+      "changedReturns": 41,
+      "weights": [
+        -0.133362989,
+        -0.05442026,
+        0.0,
+        0.009549718,
+        -0.029936767,
+        -0.002953009,
+        0.048455973,
+        -0.004944768,
+        0.017532437,
+        0.027807154,
+        -0.011184499,
+        0.05454849,
+        0.053063916,
+        -0.007079224,
+        0.00790756,
+        -0.008432834,
+        -0.005984342,
+        0.0,
+        0.0,
+        0.009549718,
+        0.069466231,
+        0.088160232,
+        -0.005984342,
+        0.047189656,
+        0.110731632
+      ]
+    },
+    "deathmatch": {
+      "samples": 217,
+      "changedReturns": 56,
+      "weights": [
+        -0.111609171,
+        -0.05522011,
+        0.0,
+        -0.141966879,
+        0.008960503,
+        0.0822029,
+        -0.098323304,
+        0.080641159,
+        -0.015767616,
+        0.192319766,
+        0.003325957,
+        0.159144136,
+        -0.105980652,
+        0.127092357,
+        0.047418279,
+        -0.106645389,
+        -0.13028043,
+        0.0,
+        0.0,
+        0.0,
+        0.003325957,
+        0.06504731,
+        0.000716455,
+        0.102290218,
+        0.059833688
+      ]
+    }
+  },
+  "choices": {
+    "escape/1": "frontier",
+    "escape/30": "frontier",
+    "deathmatch/1": "blue2",
+    "deathmatch/30": "frontier"
+  },
+  "challengers": {
+    "escape/1": "rush/learned",
+    "escape/30": "rush/learned",
+    "deathmatch/1": "frontier/learned",
+    "deathmatch/30": "rush/inherited"
+  },
+  "validation": {
+    "escape/1": {
+      "frontier": {
+        "history": {
+          "starts": 192,
+          "wins": 31,
+          "survived": 192,
+          "damageMargin": 10998
+        },
+        "red": {
+          "starts": 32,
+          "wins": 0,
+          "survived": 32,
+          "damageMargin": 1024
+        },
+        "wins": 31,
+        "weightedFifths": 1307,
+        "margin": 14070
+      },
+      "blue2": {
+        "history": {
+          "starts": 192,
+          "wins": 30,
+          "survived": 192,
+          "damageMargin": 11216
+        },
+        "red": {
+          "starts": 32,
+          "wins": 2,
+          "survived": 31,
+          "damageMargin": 1017
+        },
+        "wins": 32,
+        "weightedFifths": 1320,
+        "margin": 14267
+      },
+      "rush/learned": {
+        "history": {
+          "starts": 192,
+          "wins": 32,
+          "survived": 189,
+          "damageMargin": 9909
+        },
+        "red": {
+          "starts": 32,
+          "wins": 1,
+          "survived": 32,
+          "damageMargin": 1488
+        },
+        "wins": 33,
+        "weightedFifths": 1315,
+        "margin": 14373
+      },
+      "rush/inherited": {
+        "history": {
+          "starts": 192,
+          "wins": 33,
+          "survived": 190,
+          "damageMargin": 9753
+        },
+        "red": {
+          "starts": 32,
+          "wins": 0,
+          "survived": 31,
+          "damageMargin": 1390
+        },
+        "wins": 33,
+        "weightedFifths": 1297,
+        "margin": 13923
+      }
+    },
+    "escape/30": {
+      "frontier": {
+        "history": {
+          "starts": 192,
+          "wins": 79,
+          "survived": 189,
+          "damageMargin": 12055
+        },
+        "red": {
+          "starts": 32,
+          "wins": 1,
+          "survived": 25,
+          "damageMargin": -629
+        },
+        "wins": 80,
+        "weightedFifths": 1466,
+        "margin": 10168
+      },
+      "blue2": {
+        "history": {
+          "starts": 192,
+          "wins": 78,
+          "survived": 187,
+          "damageMargin": 11319
+        },
+        "red": {
+          "starts": 32,
+          "wins": 4,
+          "survived": 26,
+          "damageMargin": -638
+        },
+        "wins": 82,
+        "weightedFifths": 1510,
+        "margin": 9405
+      },
+      "rush/learned": {
+        "history": {
+          "starts": 192,
+          "wins": 78,
+          "survived": 184,
+          "damageMargin": 10309
+        },
+        "red": {
+          "starts": 32,
+          "wins": 8,
+          "survived": 27,
+          "damageMargin": -221
+        },
+        "wins": 86,
+        "weightedFifths": 1570,
+        "margin": 9646
+      },
+      "rush/inherited": {
+        "history": {
+          "starts": 192,
+          "wins": 82,
+          "survived": 181,
+          "damageMargin": 10200
+        },
+        "red": {
+          "starts": 32,
+          "wins": 6,
+          "survived": 25,
+          "damageMargin": -185
+        },
+        "wins": 88,
+        "weightedFifths": 1524,
+        "margin": 9645
+      }
+    },
+    "deathmatch/1": {
+      "frontier": {
+        "history": {
+          "starts": 96,
+          "wins": 81,
+          "survived": 81,
+          "damageMargin": 5259
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 81,
+        "weightedFifths": 729,
+        "margin": 5259
+      },
+      "blue2": {
+        "history": {
+          "starts": 96,
+          "wins": 82,
+          "survived": 82,
+          "damageMargin": 5509
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 82,
+        "weightedFifths": 738,
+        "margin": 5509
+      },
+      "frontier/learned": {
+        "history": {
+          "starts": 96,
+          "wins": 81,
+          "survived": 81,
+          "damageMargin": 5314
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 81,
+        "weightedFifths": 729,
+        "margin": 5314
+      }
+    },
+    "deathmatch/30": {
+      "frontier": {
+        "history": {
+          "starts": 96,
+          "wins": 81,
+          "survived": 81,
+          "damageMargin": 5045
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 81,
+        "weightedFifths": 729,
+        "margin": 5045
+      },
+      "rush/learned": {
+        "history": {
+          "starts": 96,
+          "wins": 75,
+          "survived": 75,
+          "damageMargin": 4290
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 75,
+        "weightedFifths": 675,
+        "margin": 4290
+      },
+      "rush/inherited": {
+        "history": {
+          "starts": 96,
+          "wins": 77,
+          "survived": 77,
+          "damageMargin": 4426
+        },
+        "red": {
+          "starts": 0,
+          "wins": 0,
+          "survived": 0,
+          "damageMargin": 0
+        },
+        "wins": 77,
+        "weightedFifths": 693,
+        "margin": 4426
+      }
+    }
+  }
+}
