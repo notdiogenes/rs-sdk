@@ -1,3 +1,4 @@
+import { readRival } from '../tools/lockstep/hybrid.js';
 import { offense } from '../tools/lockstep/style-offense.js';
 import { selectLead } from '../tools/lockstep/single-strike.js';
 import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
@@ -954,4 +955,22 @@ test('dart feint needs a visible adjacent whip swing and does not steal a pendin
     expect(c.act(4, v, false)).toEqual({ equip: 811, slot: 6 });
     expect(c.act(5, { ...v, weapon: 811, pack: [[6, 4151, 1]] }, false)).toEqual({ equip: 4151, slot: 6 });
     expect(c.act(6, v, false)).toEqual({ attack: 2 });
+});
+
+test('hybrid reads visible style once per fight and keeps the first cue', () => {
+    const log = stepLog();
+    const plan = { opening: 'kite', signal: 'weapon' } as const;
+    const decide = readRival(plan, log);
+    const view = (weapon: number | null) => ({ ...fieldView, foe: { ...fieldView.foe, weapon } });
+    for (const [tick, weapon] of [null, 4151, 1231].entries()) expect(decide(tick, view(weapon))).toBeFalse();
+    expect(decide(3, view(811))).toBeTrue();
+    expect(decide(4, view(4151))).toBeTrue();
+    expect(decide(5, view(2417))).toBeTrue();
+    expect(log.switch).toEqual({ tick: 3, cue: 'weapon' });
+    expect(readRival(plan)(0, view(4151))).toBeFalse();
+    expect(readRival(plan)(0, { ...view(null), incoming: true })).toBeTrue();
+    expect(readRival(plan)(0, { ...view(null), caught: true })).toBeTrue();
+    const prayer = readRival({ ...plan, signal: 'either' });
+    expect(prayer(0, { ...view(4151), overhead: 8 })).toBeFalse();
+    expect(prayer(1, view(4151))).toBeTrue();
 });

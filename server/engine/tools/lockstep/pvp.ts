@@ -177,6 +177,8 @@ export async function trainBench(spec: {
     let subjects: Player[] = [];
     const combatMark = [false, false];
     let landed: number[][][] | undefined;
+    // Count poison separately from direct DPS for each attacking seat.
+    let poison: number[] | undefined;
     let frame = -1;
     let skipPublication = false;
     let observers: ReturnType<typeof observe>[] = [];
@@ -191,6 +193,10 @@ export async function trainBench(spec: {
                 views = observers.map(read => read(frame + 1));
                 landed?.forEach((events, i) => {
                     const victim = subjects[1 - i];
+                    if (poison) {
+                        if (victim.masks & PlayerInfoProt.DAMAGE && victim.hitmarkType === 2) poison[i] += victim.hitmarkDamage;
+                        if (victim.masks & PlayerInfoProt.DAMAGE2 && victim.hitmark2Type === 2) poison[i] += victim.hitmark2Damage;
+                    }
                     combatMark[1 - i] = !!(
                         (victim.masks & PlayerInfoProt.DAMAGE && victim.hitmarkType <= 1) ||
                         (victim.masks & PlayerInfoProt.DAMAGE2 && victim.hitmark2Type <= 1)
@@ -294,6 +300,7 @@ export async function trainBench(spec: {
         // A tournament can pair an Entangle kit with a melee kit in either seat.
         const field = gear?.some(kit => kit.field);
         landed = field ? [[], []] : undefined;
+        poison = field ? [0, 0] : undefined;
         const trial: Trial | undefined =
             match?.epsilon === undefined
                 ? undefined
@@ -433,6 +440,7 @@ export async function trainBench(spec: {
                     stats,
                     freezeLog,
                     landed,
+                    poison,
                     step,
                     differentAt,
                     audit: audit?.finish(),

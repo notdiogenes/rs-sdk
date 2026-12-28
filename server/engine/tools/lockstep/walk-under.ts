@@ -1,3 +1,4 @@
+import type { Switch } from './hybrid.js';
 import { coverStyle, selectCover, type CoverLog, type CoverPlan } from './cover-style.js';
 import { equip, weapons } from './style-offense.js';
 import { strikeTiming, type StrikeLog, type StrikePlan } from './single-strike.js';
@@ -34,6 +35,7 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Di
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
+    switch?: Switch;
     intercept?: InterceptLog;
     chaseBind?: number;
     earlyMeals?: number;
