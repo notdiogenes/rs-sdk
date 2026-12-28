@@ -25,6 +25,9 @@ export const SOUTH_ROUTE = [
 ] as const;
 
 export function southStep(x: number, z: number): [number, number] {
+    // Auto-retaliation can push a stacked fighter north into the cover
+    // pocket. Return to the clear spawn row before crossing the obstacle.
+    if (z > DEEP.z) return [x, DEEP.z];
     for (const [lane, turn] of SOUTH_ROUTE) {
         if (z > turn) return x === lane ? [x, Math.max(turn, z - 24)] : [lane, z];
     }

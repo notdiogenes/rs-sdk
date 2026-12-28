@@ -114,6 +114,13 @@ def history():
            'all_specialist', 'all_base', 'Same cast')
     paired(d, 'Normal retreat', 'runner-normal', [load('runner-normal')['pooled']['scores']],
                'specialist', 'original', 'Selective')
+    for i, stage in enumerate(load('walk-training')['stages'].values(), 1):
+        paired('Walk under  /  training at adjacent impacts', f'Walk G{i}', 'walk-training',
+               [stage['scores']], 'learned', 'original', 'Selective')
+    walk = load('walk-results')['pooled']
+    group = 'Walk under  /  held-out fights by reaction delay'
+    for delay, scores in walk['byDelay'].items():
+        paired(group, f"Delay {delay} tick{'s' if delay != '1' else ''}", 'walk-results', [scores], 'learned', 'original', 'Selective')
     return data
 
 
@@ -199,6 +206,7 @@ def notes(data):
               '- The two [style searches](TRIBRID.md) compare candidates with the initial rules. The four [Q generations](TRI-RL.md) share one validation set. Forecast tests use their own arena comparisons.',
               '- [Field G1 and G2](FIELD.md) show the tactics selected on training fights. The independent field test follows them. The [two Entangle training generations](freeze-training.json) recorded changes in win and survival counts against pressure, so the chart footer reports those differences. [Freeze study](FREEZE.md) · [Safety 50 replication](SAFETY50.md)',
               '- The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.',
+              '- [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

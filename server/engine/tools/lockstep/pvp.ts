@@ -1,3 +1,4 @@
+import { stepLog } from './walk-under.js';
 import { arenaMap, DEEP, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
@@ -165,6 +166,10 @@ export async function trainBench(spec: {
         if (!saves.has(path)) saves.set(path, readFileSync(path));
         return new Packet(saves.get(path)!.slice());
     }
+    // Referee-only positive combat hitmarks. Read both slots before masks
+    // clear. Poison (type 2) and splashes/blocks do not count as hits.
+    let subjects: Player[] = [];
+    let landed: number[][][] | undefined;
     let frame = -1;
     let skipPublication = false;
     let observers: ReturnType<typeof observe>[] = [];
@@ -175,7 +180,16 @@ export async function trainBench(spec: {
         arena: arenaMap(!!spec.mobile, deep),
         begin() {},
         directFrame() {
-            if (frame >= 0) views = observers.map(read => read(frame + 1));
+            if (frame >= 0) {
+                views = observers.map(read => read(frame + 1));
+                landed?.forEach((events, i) => {
+                    const victim = subjects[1 - i];
+                    if (victim.masks & PlayerInfoProt.DAMAGE && victim.hitmarkType === 1 && victim.hitmarkDamage > 0)
+                        events.push([frame + 1, victim.hitmarkDamage]);
+                    if (victim.masks & PlayerInfoProt.DAMAGE2 && victim.hitmark2Type === 1 && victim.hitmark2Damage > 0)
+                        events.push([frame + 1, victim.hitmark2Damage]);
+                });
+            }
             return skipPublication;
         },
         beforePlayers() {
@@ -264,22 +278,26 @@ export async function trainBench(spec: {
         views = observers.map(read => read(0));
         if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
+        subjects = players;
+        landed = gear?.[0].field ? [[], []] : undefined;
         const trial: Trial | undefined =
             match?.epsilon === undefined
                 ? undefined
                 : { choices: [], history: [], seed: mix(seed, 871), epsilon: match.epsilon };
         const health: number[][] = [];
         const freezeLog = match && mobile?.[match.side].freeze ? { offered: 0 } : undefined;
+        const step = mobile?.some(p => p.walkUnder || p.reacquire !== undefined) ? [stepLog(), stepLog()] : undefined;
         const decide = mobile
             ? mobile.map((plan, i) => {
                   const name = match?.agents?.[i];
                   const log = i === match?.side ? freezeLog : undefined;
-                  if (!name) return tactics(plan, i, log);
+                  if (!name) return tactics(plan, i, log, step?.[i]);
                   if (!networks[name] || !plan.tri) throw Error('Unknown tribrid agent');
                   return tactics(
                       { ...plan, network: networks[name], trial: i === match?.side ? trial : undefined },
                       i,
-                      log
+                      log,
+                      step?.[i]
                   );
               })
             : match
@@ -359,6 +377,8 @@ export async function trainBench(spec: {
                     records,
                     stats,
                     freezeLog,
+                    landed,
+                    step,
                     ...(trial ? { trial, health } : {}),
                     gear,
                     outcome: mobile ? outcome : undefined,

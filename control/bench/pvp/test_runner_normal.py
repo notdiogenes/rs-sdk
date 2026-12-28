@@ -44,4 +44,4 @@ class NormalTest(unittest.TestCase):
             self.assertTrue(0 <= row['wins'] <= row['survived'] <= row['fights'])
             if 'prior' in row:
                 self.assertEqual(row['fights'], row['prior']['fights'])
-        self.assertEqual(history()[-1]['wins'], report['pooled']['scores']['specialist']['wins'])
+        self.assertEqual(next(r['wins'] for r in history() if r['source'] == 'runner-normal'), report['pooled']['scores']['specialist']['wins'])

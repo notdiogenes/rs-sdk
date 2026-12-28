@@ -1,3 +1,4 @@
+import { reaction, walkUnder, type StepLog, type WalkPlan } from './walk-under.js';
 import { EDGE_Z, southStep } from './arena-map.js';
 import { pursuitController, type Pursuit } from './pursuit.js';
 import { freezeDecision, type Freeze, type FreezeLog } from './freeze.js';
@@ -29,6 +30,8 @@ export type Tactic = Plan & {
     trial?: Trial;
     field?: Field;
     freeze?: Freeze;
+    walkUnder?: WalkPlan;
+    reacquire?: number;
     pursuit?: Pursuit & { safety: number };
     tri?: TriPlan;
     tickRows?: TickRow[];
@@ -81,7 +84,7 @@ function exitStep(v: MobileView): MobileAction {
 export function hasLead(v: View) {
     return v.foe.hp !== null && v.hp >= v.foe.hp;
 }
-export function tactics(plan: Tactic, side: number, log?: FreezeLog) {
+export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: StepLog) {
     if (plan.pursuit && (!plan.freeze || !plan.network)) throw Error('Pursuit requires freeze and Q policies');
     if (plan.freeze && plan.field) throw Error('Conflicting freeze policies');
     if (plan.tri && plan.tickRows)
@@ -92,7 +95,9 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog) {
             plan.trial,
             plan.field,
             plan.freeze && freezeDecision(plan.freeze, log),
-            plan.pursuit && pursuitController(plan.pursuit, log)
+            plan.pursuit && pursuitController(plan.pursuit, log),
+            plan.walkUnder && walkUnder(plan.walkUnder, step),
+            plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step)
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -266,7 +271,9 @@ function tribrid(
     trial?: Trial,
     field?: Field,
     interrupt?: ReturnType<typeof freezeDecision>,
-    pursuit?: ReturnType<typeof pursuitController>
+    pursuit?: ReturnType<typeof pursuitController>,
+    footwork?: ReturnType<typeof walkUnder>,
+    delayed?: ReturnType<typeof reaction>
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
@@ -304,6 +311,8 @@ function tribrid(
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        footwork?.observe(tick, v);
+        const waiting = delayed?.(tick, v);
         const rooted = movement?.observe(tick, v);
         const forecast = predict?.(tick, v);
         if (pursuit?.observe(tick, v)) {
@@ -346,18 +355,19 @@ function tribrid(
             resume = true;
             return { pray: protect };
         }
-        const action = movement?.act(tick, v);
+        const action = footwork ? footwork.act(tick, v) : movement?.act(tick, v);
         if (action !== undefined) {
             style = -1;
             resume = true;
             pendingAir = 0;
+            if (waiting && action && 'cast' in action) return null;
             return action;
         }
         if (!charged && enough(554, 3) && enough(565, 3) && enough(556, 3)) {
             charged = true;
             return { charge: true };
         }
-        const stop = interrupt?.(tick, v);
+        const stop = waiting ? undefined : interrupt?.(tick, v);
         if (stop !== undefined) {
             style = -1;
             resume = true;
@@ -408,6 +418,7 @@ function tribrid(
             resume = true;
             return { special: true };
         }
+        if (waiting) return null;
         if (style === 2) {
             if (tick < nextCast) return null;
             pendingAir = item(556)![2];

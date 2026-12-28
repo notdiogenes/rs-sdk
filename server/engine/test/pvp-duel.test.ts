@@ -1,3 +1,4 @@
+import { reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
 import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
 import { pursuitController, pursuitState } from '../tools/lockstep/pursuit.js';
 import { freezeDecision, state } from '../tools/lockstep/freeze.js';
@@ -397,4 +398,50 @@ test('pursuit keeps the Q policy at a tie and rejects wrong dimensions', () => {
     expect(c.observe(10, fv)).toBeFalse();
     expect(c.choose(11, fv, [true, true, true])).toBeUndefined();
     expect(() => pursuitController({ weights: [], margin: 0, safety: 50 }).observe(10, fv)).toThrow();
+});
+
+const near = { ...fieldView, x: 3109, foe: { ...fieldView.foe, distance: 1 } };
+const stacked = { ...near, x: 3110, foe: { ...near.foe, distance: 0 } };
+
+test('walk under during recovery and step out on schedule only after impact', () => {
+    for (const probe of ['tight', 'early'] as const) {
+        const log = stepLog();
+        const c = walkUnder({ probe, safety: 50 }, log);
+        c.observe(0, near);
+        expect(c.act(0, near)).toBeUndefined();
+        c.observe(1, { ...near, impact: true });
+        expect(c.act(1, near)).toEqual({ walk: [3110, 3753] });
+        const step = probe === 'tight' ? 4 : 3;
+        for (let t = 2; t <= step; t++) {
+            c.observe(t, stacked);
+            expect(c.act(t, stacked)).toEqual(t === step ? { walk: [3109, 3753] } : null);
+        }
+        c.observe(5, near);
+        expect(c.act(5, near)).toEqual({ cast: 2, component: 1192 });
+        const cast = { ...near, pack: near.pack!.slice() };
+        cast.pack[5] = [5, 556, 199];
+        c.observe(6, cast);
+        expect(c.act(6, cast)).toEqual({ walk: [3110, 3753] });
+        expect(log.peeks).toBe(1);
+        expect(log.casts).toBe(1);
+        c.observe(7, { ...stacked, caught: true });
+        expect(c.act(7, stacked)).toBeUndefined();
+    }
+    expect(southStep(3110, 3754)).toEqual([3110, 3753]);
+});
+
+test('reaction delay restarts after each separation following a freeze', () => {
+    for (let d = 0; d <= 3; d++) {
+        const log = stepLog();
+        const wait = reaction(d, log);
+        expect(wait(0, stacked)).toBeFalse();
+        expect(wait(1, { ...near, caught: true })).toBeFalse();
+        for (const t of [2, 8]) {
+            expect(wait(t, stacked)).toBeTrue();
+            for (let i = 0; i <= d; i++) expect(wait(t + 1 + i, near)).toBe(i < d);
+        }
+        expect(log.blocked).toBe(2 * d);
+        expect(wait(27, stacked)).toBeFalse();
+    }
+    expect(() => reaction(4)).toThrow();
 });

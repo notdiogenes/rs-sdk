@@ -49,6 +49,12 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 | [General pursuit](pursuit-results.json) | 2,304 | 930 | 1,663 | Selective | 930 | 1659 |
 | [Early retreat](runner-results.json) | 1,152 | 74 | 1,061 | Same cast | 58 | 1060 |
 | [Normal retreat](runner-normal.json) | 13,824 | 5,516 | 9,943 | Selective | 5513 | 9944 |
+| [Walk G1](walk-training.json) | 588 | 370 | 503 | Selective | 336 | 484 |
+| [Walk G2](walk-training.json) | 840 | 540 | 714 | Selective | 516 | 708 |
+| [Delay 0 ticks](walk-results.json) | 4,608 | 1,820 | 3,312 | Selective | 1826 | 3316 |
+| [Delay 1 tick](walk-results.json) | 4,608 | 1,826 | 3,316 | Selective | 1826 | 3316 |
+| [Delay 2 ticks](walk-results.json) | 4,608 | 1,829 | 3,321 | Selective | 1826 | 3316 |
+| [Delay 3 ticks](walk-results.json) | 4,608 | 1,831 | 3,318 | Selective | 1826 | 3316 |
 
 ## Reading the comparisons
 
@@ -57,6 +63,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 - The two [style searches](TRIBRID.md) compare candidates with the initial rules. The four [Q generations](TRI-RL.md) share one validation set. Forecast tests use their own arena comparisons.
 - [Field G1 and G2](FIELD.md) show the tactics selected on training fights. The independent field test follows them. The [two Entangle training generations](freeze-training.json) recorded changes in win and survival counts against pressure, so the chart footer reports those differences. [Freeze study](FREEZE.md) · [Safety 50 replication](SAFETY50.md)
 - The [pursuit training rows](pursuit-training.json) cover paired post-impact choices. The [standard and early-retreat panels](PURSUIT.md) and [normal specialist study](RUNNER-NORMAL.md) cover whole fights. Only the early-retreat panel advances the retreat threshold and changes the cast rule.
+- [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.
 
 ## Reproduce
 
