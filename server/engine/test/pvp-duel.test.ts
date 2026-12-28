@@ -627,3 +627,76 @@ test('a missed retry, expired signal, ordinary freeze or impact consumes the opp
         expect(log.intercept?.second).toBeUndefined();
     }
 });
+
+const castView = { ...fieldView, energy: 100, armed: false, active: [14], foe: { ...fieldView.foe, hp: 35 } };
+const switched = { ...castView, active: [12] };
+const entangle = { cast: 2, component: 1592 };
+
+function casting(queue: 'current' | 'retry' | 'delay') {
+    return freezeDecision({ deathmatch: false, queue, probe: { hp: 45, skip: 0 } });
+}
+
+test('recovery needs an observed protection switch and can send exactly one extra request', () => {
+    for (const queue of ['current', 'retry', 'delay'] as const) {
+        const play = casting(queue);
+        play.observe!(1, castView);
+        expect(play(1, castView)).toEqual(entangle);
+        play.observe!(2, { ...castView, active: [14, 10] });
+        expect(play(2, castView)).toBeNull();
+        play.observe!(3, castView); // priority prayer input
+        play.observe!(4, switched);
+        expect(play(4, switched)).toEqual(queue === 'retry' ? entangle : null);
+        play.observe!(5, castView);
+        expect(play(5, castView)).toBeNull();
+        expect(play(7, castView)).toBeUndefined();
+    }
+});
+
+test('recovery respects rune spend even on a splash, impact, range, weapon and HP visibility', () => {
+    const spent = { ...switched, pack: [[0, 561, 196], [1, 555, 245], [2, 557, 245]] };
+    for (const v of [
+        spent,
+        { ...switched, impact: true },
+        { ...switched, armed: true },
+        { ...switched, foe: { ...switched.foe, distance: 10 } },
+        { ...switched, foe: { ...switched.foe, hp: null } },
+        { ...switched, pack: [[0, 561, 200]] }
+    ]) {
+        const play = casting('retry');
+        play.observe!(1, castView);
+        expect(play(1, castView)).toEqual(entangle);
+        play.observe!(2, castView);
+        play.observe!(3, v);
+        expect(play(3, v) == null).toBeTrue();
+    }
+});
+
+test('delayed first cast and recovery share the same visible Flames estimate and deadline', () => {
+    const after = { ...castView, pack: castView.pack!.map(it => (it[1] === 565 ? [it[0], 565, 398] : it)) };
+    for (const queue of ['retry', 'delay'] as const) {
+        const play = casting(queue);
+        play.observe!(0, castView);
+        play.observe!(1, after);
+        expect(play(1, after)).toEqual(queue === 'retry' ? entangle : null);
+        const protection = { ...after, active: [13] };
+        play.observe!(2, after);
+        for (const tick of [3, 4, 5, 6]) {
+            play.observe!(tick, protection);
+            expect(play(tick, protection)).toEqual(tick === 5 ? entangle : null);
+        }
+        expect(play(7, protection)).toBeUndefined();
+    }
+});
+
+test('eating can exhaust the reservation and a delayed cast never gets an extra retry', () => {
+    const play = casting('delay');
+    play.observe!(0, castView);
+    const used = { ...castView, energy: 75 };
+    play.observe!(1, used);
+    expect(play(1, used)).toBeNull();
+    const fed = { ...used, food: [5] };
+    play.observe!(2, fed);
+    play.observe!(3, { ...fed, active: [13] });
+    expect(play(6, fed)).toBeNull();
+    expect(play(7, fed)).toBeUndefined();
+});

@@ -142,8 +142,7 @@ def history():
     title = 'Safety 50 escape  /  independent confirmation on 1,536 new seeds'
     for arm, label in [('adaptive', 'Adaptive walking'), ('neither', 'Style + protect off')]:
         paired(title, label, 'escape-confirmation', [confirm], arm, 'full', 'All five')
-    for source, stage in [('intercept-results', 'early pursuit'), ('intercept-signal-results', 'retreat signals'),
-                          ('matched-results', 'matched retest')]:
+    def models(source, stage):
         study = load(source)
         title = f'Safety 50 escape  /  {stage} vs adaptive walking on 1,536 new seeds'
         labels = {'adaptive': 'Adaptive walking', 'full': 'All five', 'neither': 'Reduced', 'early': 'Early pursuit',
@@ -158,12 +157,23 @@ def history():
                 add(title, label, source, [study['scores'][arm]], baseline='Reference')
             else:
                 paired(title, label, source, [study['scores']], arm, 'adaptive', 'Adaptive')
+    models('intercept-results', 'early pursuit')
+    models('intercept-signal-results', 'retreat signals')
+    models('matched-results', 'matched retest')
     matched = load('matched-results')['matched']
     title = 'Safety 50 escape  /  same first signal only, against adaptive continuation'
     add(title, 'Continue', 'matched-results', [matched['base']], baseline='Reference')
     for arm, label in [('latest', 'Retreat signals'), ('bind', 'Immediate bind'), ('chase', 'Chase'),
                        ('pure', 'Pure chase'), ('wait1', 'Retry after 1 tick'), ('wait2', 'Retry after 2 ticks')]:
         paired(title, label, 'matched-results', [matched], arm, 'base', 'Continue')
+    models('queue-results', 'queue study')
+    queue = load('queue-results')
+    for key, name in [('panel', 'Retreat signals across all starts'), ('forced', 'Forced bind at first signal only')]:
+        title = 'Safety 50 escape  /  '+name
+        counts = queue[key]['counts']
+        add(title, 'Current queue', 'queue-results', [counts['latest']], baseline='Reference')
+        for arm, label in [('retry', 'Retry after prayer'), ('delay', 'Delay first cast')]:
+            paired(title, label, 'queue-results', [counts], arm, 'latest', 'Current')
     return data
 
 
@@ -195,7 +205,7 @@ def plot(data):
     timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
                 (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (25, 'Interception'), (None, 'Matched test')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (26, 'Matched test'), (None, 'Queue retry')]
     box(0,104,1320,279,'#eef5f8')
     text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
@@ -257,12 +267,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 26 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 27 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [Matched interception at safety 50](MATCHED.md) |', '']
+    timeline += ['| Latest | [Queued Entangle recovery at safety 50](QUEUE.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -281,6 +291,7 @@ def notes(data):
               '- [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.',
               '- [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.',
               '- [Matched interception](MATCHED.md) repeats the frozen models on fresh seeds. The final group includes only first offers under retreat signals. The actions are experimental controls.',
+              '- [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

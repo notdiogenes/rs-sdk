@@ -128,5 +128,10 @@
     "sha": "332e771412923798292849a621d1e1ff9313366a",
     "when": "2026-12-27T20:18:42-05:00",
     "title": "Train early pursuit and retreat interception at safety 50"
+  },
+  {
+    "sha": "1fba9d26ae262ead7fa51e39457ad4f08b3ef713",
+    "when": "2026-12-27T21:11:43-05:00",
+    "title": "Measure combat rolls and compare matched PvP interception options at safety 50"
   }
 ]

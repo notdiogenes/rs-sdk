@@ -1,0 +1,4777 @@
+{
+  "context": "50/1/0",
+  "firstSeed": 86500000,
+  "seeds": 1536,
+  "delays": {
+    "0": 768,
+    "1": 768,
+    "2": 768,
+    "3": 768
+  },
+  "choices": {
+    "none": 2476,
+    "chase": 391,
+    "base": 95,
+    "bind": 110
+  },
+  "scores": {
+    "adaptive": {
+      "accurateNoImpact": 38,
+      "bindRolls": 1679,
+      "commands": 2380,
+      "converted": 130,
+      "cooling": 1547,
+      "damage": 6090,
+      "dealt": 320954,
+      "dealt8": 5674,
+      "deaths": 423,
+      "delayed": 1456,
+      "draws": 1866,
+      "exits": 141,
+      "expired": 0,
+      "exposure": 29306.086494,
+      "fights": 3072,
+      "hits": 37052,
+      "impacts": 422,
+      "incoming": 105762,
+      "inputDelay": 0,
+      "intents": 2380,
+      "lastReady": 833,
+      "meals": 5025,
+      "natureRunes": 6716,
+      "noRoll": 701,
+      "peeks": 796,
+      "post": 903,
+      "prayerSpent": 137116,
+      "protected": 86806,
+      "quick": 37,
+      "received": 35690,
+      "receivedDamage": 303357,
+      "rejected": 0,
+      "retry": 0,
+      "retryImpact": 0,
+      "retryRolled": 0,
+      "returns": 466,
+      "rollDelay": 1451,
+      "sent": 2380,
+      "shared": 2510,
+      "splash": 1219,
+      "survived": 2649,
+      "taken": 4143,
+      "taken8": 10033,
+      "ticks": 545878,
+      "used": 395,
+      "wins": 642
+    },
+    "neither": {
+      "accurateNoImpact": 41,
+      "bindRolls": 1769,
+      "commands": 2466,
+      "converted": 143,
+      "cooling": 1580,
+      "damage": 7000,
+      "dealt": 322585,
+      "dealt8": 6312,
+      "deaths": 399,
+      "delayed": 1614,
+      "draws": 1881,
+      "exits": 143,
+      "expired": 0,
+      "exposure": 29382.12712,
+      "fights": 3072,
+      "hits": 37107,
+      "impacts": 457,
+      "incoming": 105632,
+      "inputDelay": 0,
+      "intents": 2466,
+      "lastReady": 886,
+      "meals": 5038,
+      "natureRunes": 7076,
+      "noRoll": 697,
+      "peeks": 839,
+      "post": 999,
+      "prayerSpent": 137311,
+      "protected": 86649,
+      "quick": 42,
+      "received": 35584,
+      "receivedDamage": 302548,
+      "rejected": 0,
+      "retry": 0,
+      "retryImpact": 0,
+      "retryRolled": 0,
+      "returns": 509,
+      "rollDelay": 1508,
+      "sent": 2466,
+      "shared": 2713,
+      "splash": 1271,
+      "survived": 2673,
+      "taken": 4714,
+      "taken8": 10338,
+      "ticks": 546703,
+      "used": 432,
+      "wins": 649
+    },
+    "full": {
+      "accurateNoImpact": 30,
+      "bindRolls": 1766,
+      "commands": 2471,
+      "converted": 118,
+      "cooling": 1628,
+      "damage": 7390,
+      "dealt": 314511,
+      "dealt8": 6106,
+      "deaths": 434,
+      "delayed": 1681,
+      "draws": 1883,
+      "exits": 159,
+      "expired": 0,
+      "exposure": 25923.640452,
+      "fights": 3072,
+      "hits": 36026,
+      "impacts": 510,
+      "incoming": 105368,
+      "inputDelay": 0,
+      "intents": 2471,
+      "lastReady": 843,
+      "meals": 4988,
+      "natureRunes": 7064,
+      "noRoll": 705,
+      "peeks": 869,
+      "post": 1073,
+      "prayerSpent": 134680,
+      "protected": 89340,
+      "quick": 27,
+      "received": 36260,
+      "receivedDamage": 303606,
+      "rejected": 0,
+      "retry": 0,
+      "retryImpact": 0,
+      "retryRolled": 0,
+      "returns": 587,
+      "rollDelay": 1538,
+      "sent": 2471,
+      "shared": 2887,
+      "splash": 1226,
+      "survived": 2638,
+      "taken": 5099,
+      "taken8": 11168,
+      "ticks": 544132,
+      "used": 478,
+      "wins": 596
+    },
+    "early": {
+      "accurateNoImpact": 17,
+      "bindRolls": 1629,
+      "commands": 2582,
+      "converted": 102,
+      "cooling": 1906,
+      "damage": 5888,
+      "dealt": 319519,
+      "dealt8": 6301,
+      "deaths": 417,
+      "delayed": 1386,
+      "draws": 1898,
+      "exits": 134,
+      "expired": 0,
+      "exposure": 29315.617713,
+      "fights": 3072,
+      "hits": 36971,
+      "impacts": 412,
+      "incoming": 105912,
+      "inputDelay": 0,
+      "intents": 2582,
+      "lastReady": 676,
+      "meals": 5002,
+      "natureRunes": 6516,
+      "noRoll": 953,
+      "peeks": 783,
+      "post": 843,
+      "prayerSpent": 136990,
+      "protected": 86994,
+      "quick": 22,
+      "received": 35718,
+      "receivedDamage": 303052,
+      "rejected": 0,
+      "retry": 0,
+      "retryImpact": 0,
+      "retryRolled": 0,
+      "returns": 456,
+      "rollDelay": 1574,
+      "sent": 2582,
+      "shared": 2501,
+      "splash": 1200,
+      "survived": 2655,
+      "taken": 4212,
+      "taken8": 11516,
+      "ticks": 545279,
+      "used": 390,
+      "wins": 623
+    },
+    "latest": {
+      "absError": 1229,
+      "accurateNoImpact": 37,
+      "bindRolls": 1760,
+      "changed": 0,
+      "commands": 2470,
+      "converted": 137,
+      "cooling": 1605,
+      "damage": 6405,
+      "dealt": 321406,
+      "dealt8": 5950,
+      "deaths": 419,
+      "deferred": 0,
+      "delayed": 1479,
+      "draws": 1862,
+      "earlyEstimate": 849,
+      "exact": 1592,
+      "exits": 139,
+      "expired": 0,
+      "exposure": 29393.123372,
+      "falseCooldown": 23,
+      "fights": 3072,
+      "hits": 37122,
+      "impacts": 444,
+      "incoming": 105746,
+      "inputDelay": 0,
+      "intents": 2470,
+      "lastReady": 865,
+      "lateEstimate": 29,
+      "meals": 5010,
+      "missedCooldown": 417,
+      "natureRunes": 7040,
+      "noRoll": 710,
+      "peeks": 798,
+      "post": 942,
+      "prayerSpent": 137238,
+      "protected": 86749,
+      "quick": 40,
+      "received": 35655,
+      "receivedDamage": 303168,
+      "rejected": 0,
+      "retry": 0,
+      "retryImpact": 0,
+      "retryRolled": 0,
+      "returns": 486,
+      "rollDelay": 1547,
+      "sent": 2470,
+      "shared": 2533,
+      "splash": 1279,
+      "survived": 2653,
+      "switchSeen": 693,
+      "taken": 4341,
+      "taken8": 9882,
+      "ticks": 546028,
+      "used": 401,
+      "wins": 652
+    }
+  },
+  "previous": "early",
+  "best": "neither",
+  "utility": {
+    "adaptive": 0.8988281250000001,
+    "neither": 0.9073567708333333,
+    "full": 0.8809895833333333,
+    "early": 0.8942057291666666,
+    "latest": 0.9031250000000001
+  },
+  "panel": {
+    "rounds": 21504,
+    "counts": {
+      "adaptive": {
+        "accurateNoImpact": 38,
+        "bindRolls": 1679,
+        "commands": 2380,
+        "converted": 130,
+        "cooling": 1547,
+        "damage": 6090,
+        "dealt": 320954,
+        "dealt8": 5674,
+        "deaths": 423,
+        "delayed": 1456,
+        "draws": 1866,
+        "exits": 141,
+        "expired": 0,
+        "exposure": 29306.086494,
+        "fights": 3072,
+        "hits": 37052,
+        "impacts": 422,
+        "incoming": 105762,
+        "inputDelay": 0,
+        "intents": 2380,
+        "lastReady": 833,
+        "meals": 5025,
+        "natureRunes": 6716,
+        "noRoll": 701,
+        "peeks": 796,
+        "post": 903,
+        "prayerSpent": 137116,
+        "protected": 86806,
+        "quick": 37,
+        "received": 35690,
+        "receivedDamage": 303357,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 466,
+        "rollDelay": 1451,
+        "sent": 2380,
+        "shared": 2510,
+        "splash": 1219,
+        "survived": 2649,
+        "taken": 4143,
+        "taken8": 10033,
+        "ticks": 545878,
+        "used": 395,
+        "wins": 642
+      },
+      "neither": {
+        "accurateNoImpact": 41,
+        "bindRolls": 1769,
+        "commands": 2466,
+        "converted": 143,
+        "cooling": 1580,
+        "damage": 7000,
+        "dealt": 322585,
+        "dealt8": 6312,
+        "deaths": 399,
+        "delayed": 1614,
+        "draws": 1881,
+        "exits": 143,
+        "expired": 0,
+        "exposure": 29382.12712,
+        "fights": 3072,
+        "hits": 37107,
+        "impacts": 457,
+        "incoming": 105632,
+        "inputDelay": 0,
+        "intents": 2466,
+        "lastReady": 886,
+        "meals": 5038,
+        "natureRunes": 7076,
+        "noRoll": 697,
+        "peeks": 839,
+        "post": 999,
+        "prayerSpent": 137311,
+        "protected": 86649,
+        "quick": 42,
+        "received": 35584,
+        "receivedDamage": 302548,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 509,
+        "rollDelay": 1508,
+        "sent": 2466,
+        "shared": 2713,
+        "splash": 1271,
+        "survived": 2673,
+        "taken": 4714,
+        "taken8": 10338,
+        "ticks": 546703,
+        "used": 432,
+        "wins": 649
+      },
+      "full": {
+        "accurateNoImpact": 30,
+        "bindRolls": 1766,
+        "commands": 2471,
+        "converted": 118,
+        "cooling": 1628,
+        "damage": 7390,
+        "dealt": 314511,
+        "dealt8": 6106,
+        "deaths": 434,
+        "delayed": 1681,
+        "draws": 1883,
+        "exits": 159,
+        "expired": 0,
+        "exposure": 25923.640452,
+        "fights": 3072,
+        "hits": 36026,
+        "impacts": 510,
+        "incoming": 105368,
+        "inputDelay": 0,
+        "intents": 2471,
+        "lastReady": 843,
+        "meals": 4988,
+        "natureRunes": 7064,
+        "noRoll": 705,
+        "peeks": 869,
+        "post": 1073,
+        "prayerSpent": 134680,
+        "protected": 89340,
+        "quick": 27,
+        "received": 36260,
+        "receivedDamage": 303606,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 587,
+        "rollDelay": 1538,
+        "sent": 2471,
+        "shared": 2887,
+        "splash": 1226,
+        "survived": 2638,
+        "taken": 5099,
+        "taken8": 11168,
+        "ticks": 544132,
+        "used": 478,
+        "wins": 596
+      },
+      "early": {
+        "accurateNoImpact": 17,
+        "bindRolls": 1629,
+        "commands": 2582,
+        "converted": 102,
+        "cooling": 1906,
+        "damage": 5888,
+        "dealt": 319519,
+        "dealt8": 6301,
+        "deaths": 417,
+        "delayed": 1386,
+        "draws": 1898,
+        "exits": 134,
+        "expired": 0,
+        "exposure": 29315.617713,
+        "fights": 3072,
+        "hits": 36971,
+        "impacts": 412,
+        "incoming": 105912,
+        "inputDelay": 0,
+        "intents": 2582,
+        "lastReady": 676,
+        "meals": 5002,
+        "natureRunes": 6516,
+        "noRoll": 953,
+        "peeks": 783,
+        "post": 843,
+        "prayerSpent": 136990,
+        "protected": 86994,
+        "quick": 22,
+        "received": 35718,
+        "receivedDamage": 303052,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 456,
+        "rollDelay": 1574,
+        "sent": 2582,
+        "shared": 2501,
+        "splash": 1200,
+        "survived": 2655,
+        "taken": 4212,
+        "taken8": 11516,
+        "ticks": 545279,
+        "used": 390,
+        "wins": 623
+      },
+      "latest": {
+        "absError": 1229,
+        "accurateNoImpact": 37,
+        "bindRolls": 1760,
+        "changed": 0,
+        "commands": 2470,
+        "converted": 137,
+        "cooling": 1605,
+        "damage": 6405,
+        "dealt": 321406,
+        "dealt8": 5950,
+        "deaths": 419,
+        "deferred": 0,
+        "delayed": 1479,
+        "draws": 1862,
+        "earlyEstimate": 849,
+        "exact": 1592,
+        "exits": 139,
+        "expired": 0,
+        "exposure": 29393.123372,
+        "falseCooldown": 23,
+        "fights": 3072,
+        "hits": 37122,
+        "impacts": 444,
+        "incoming": 105746,
+        "inputDelay": 0,
+        "intents": 2470,
+        "lastReady": 865,
+        "lateEstimate": 29,
+        "meals": 5010,
+        "missedCooldown": 417,
+        "natureRunes": 7040,
+        "noRoll": 710,
+        "peeks": 798,
+        "post": 942,
+        "prayerSpent": 137238,
+        "protected": 86749,
+        "quick": 40,
+        "received": 35655,
+        "receivedDamage": 303168,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 486,
+        "rollDelay": 1547,
+        "sent": 2470,
+        "shared": 2533,
+        "splash": 1279,
+        "survived": 2653,
+        "switchSeen": 693,
+        "taken": 4341,
+        "taken8": 9882,
+        "ticks": 546028,
+        "used": 401,
+        "wins": 652
+      },
+      "retry": {
+        "absError": 1229,
+        "accurateNoImpact": 43,
+        "bindRolls": 2386,
+        "changed": 676,
+        "commands": 3146,
+        "converted": 187,
+        "cooling": 1605,
+        "damage": 8608,
+        "dealt": 320672,
+        "dealt8": 5074,
+        "deaths": 426,
+        "deferred": 0,
+        "delayed": 2096,
+        "draws": 1849,
+        "earlyEstimate": 849,
+        "exact": 1592,
+        "exits": 148,
+        "expired": 0,
+        "exposure": 29506.967767,
+        "falseCooldown": 23,
+        "fights": 3072,
+        "hits": 37122,
+        "impacts": 611,
+        "incoming": 105641,
+        "inputDelay": 0,
+        "intents": 2470,
+        "lastReady": 1370,
+        "lateEstimate": 29,
+        "meals": 5012,
+        "missedCooldown": 417,
+        "natureRunes": 9544,
+        "noRoll": 84,
+        "peeks": 1126,
+        "post": 1270,
+        "prayerSpent": 137632,
+        "protected": 86578,
+        "quick": 52,
+        "received": 35633,
+        "receivedDamage": 303246,
+        "rejected": 0,
+        "retry": 676,
+        "retryImpact": 167,
+        "retryRolled": 626,
+        "returns": 666,
+        "rollDelay": 3438,
+        "sent": 2470,
+        "shared": 3573,
+        "splash": 1732,
+        "survived": 2646,
+        "switchSeen": 693,
+        "taken": 6066,
+        "taken8": 9754,
+        "ticks": 548162,
+        "used": 561,
+        "wins": 649
+      },
+      "delay": {
+        "absError": 1229,
+        "accurateNoImpact": 42,
+        "bindRolls": 2221,
+        "changed": 1211,
+        "commands": 2446,
+        "converted": 170,
+        "cooling": 1605,
+        "damage": 7756,
+        "dealt": 320118,
+        "dealt8": 5284,
+        "deaths": 418,
+        "deferred": 1211,
+        "delayed": 1871,
+        "draws": 1865,
+        "earlyEstimate": 849,
+        "exact": 1592,
+        "exits": 145,
+        "expired": 24,
+        "exposure": 29563.058281,
+        "falseCooldown": 23,
+        "fights": 3072,
+        "hits": 37074,
+        "impacts": 562,
+        "incoming": 105728,
+        "inputDelay": 2513,
+        "intents": 2470,
+        "lastReady": 1649,
+        "lateEstimate": 29,
+        "meals": 5013,
+        "missedCooldown": 417,
+        "natureRunes": 8884,
+        "noRoll": 249,
+        "peeks": 1024,
+        "post": 1153,
+        "prayerSpent": 137509,
+        "protected": 86648,
+        "quick": 51,
+        "received": 35647,
+        "receivedDamage": 303337,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 615,
+        "rollDelay": 3014,
+        "sent": 2446,
+        "shared": 3260,
+        "splash": 1617,
+        "survived": 2654,
+        "switchSeen": 718,
+        "taken": 5514,
+        "taken8": 9766,
+        "ticks": 547958,
+        "used": 516,
+        "wins": 644
+      }
+    },
+    "strategyUtility": {
+      "latest": 0.9031250000000001,
+      "retry": 0.9003255208333334,
+      "delay": 0.9007812500000001
+    },
+    "overlap": {
+      "rolls_111": 1747,
+      "differentCommands": 1329,
+      "rolls_011": 470,
+      "retryRecovered": 626,
+      "delayRecovered": 474,
+      "differentEnd": 188,
+      "rolls_010": 156,
+      "rolls_000": 80,
+      "rolls_001": 4,
+      "rolls_110": 13,
+      "delayLost": 13
+    },
+    "bestStrategy": "latest",
+    "groups": {
+      "noIntent": {
+        "latest": {
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 0,
+          "converted": 0,
+          "damage": 0,
+          "dealt": 46529,
+          "deaths": 162,
+          "delayed": 0,
+          "draws": 382,
+          "exits": 38,
+          "expired": 0,
+          "exposure": 6627.581426,
+          "fights": 602,
+          "hits": 5671,
+          "impacts": 0,
+          "incoming": 18990,
+          "intents": 0,
+          "meals": 1154,
+          "natureRunes": 0,
+          "noRoll": 0,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 23358,
+          "protected": 14624,
+          "quick": 0,
+          "received": 7502,
+          "receivedDamage": 71314,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 0,
+          "shared": 0,
+          "splash": 0,
+          "survived": 440,
+          "taken": 0,
+          "ticks": 98102,
+          "used": 0,
+          "wins": 20
+        },
+        "retry": {
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 0,
+          "converted": 0,
+          "damage": 0,
+          "dealt": 46529,
+          "deaths": 162,
+          "delayed": 0,
+          "draws": 382,
+          "exits": 38,
+          "expired": 0,
+          "exposure": 6627.581426,
+          "fights": 602,
+          "hits": 5671,
+          "impacts": 0,
+          "incoming": 18990,
+          "intents": 0,
+          "meals": 1154,
+          "natureRunes": 0,
+          "noRoll": 0,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 23358,
+          "protected": 14624,
+          "quick": 0,
+          "received": 7502,
+          "receivedDamage": 71314,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 0,
+          "shared": 0,
+          "splash": 0,
+          "survived": 440,
+          "taken": 0,
+          "ticks": 98102,
+          "used": 0,
+          "wins": 20
+        },
+        "delay": {
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 0,
+          "converted": 0,
+          "damage": 0,
+          "dealt": 46529,
+          "deaths": 162,
+          "delayed": 0,
+          "draws": 382,
+          "exits": 38,
+          "expired": 0,
+          "exposure": 6627.581426,
+          "fights": 602,
+          "hits": 5671,
+          "impacts": 0,
+          "incoming": 18990,
+          "intents": 0,
+          "meals": 1154,
+          "natureRunes": 0,
+          "noRoll": 0,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 23358,
+          "protected": 14624,
+          "quick": 0,
+          "received": 7502,
+          "receivedDamage": 71314,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 0,
+          "shared": 0,
+          "splash": 0,
+          "survived": 440,
+          "taken": 0,
+          "ticks": 98102,
+          "used": 0,
+          "wins": 20
+        }
+      },
+      "opponent/darts": {
+        "adaptive": {
+          "bindRolls": 214,
+          "commands": 335,
+          "converted": 26,
+          "dealt": 43081,
+          "fights": 384,
+          "hits": 5293,
+          "impacts": 55,
+          "intents": 335,
+          "quick": 5,
+          "received": 4930,
+          "receivedDamage": 41652,
+          "retry": 0,
+          "survived": 288,
+          "wins": 149
+        },
+        "neither": {
+          "bindRolls": 220,
+          "commands": 345,
+          "converted": 29,
+          "dealt": 43269,
+          "fights": 384,
+          "hits": 5291,
+          "impacts": 60,
+          "intents": 345,
+          "quick": 6,
+          "received": 4882,
+          "receivedDamage": 41533,
+          "retry": 0,
+          "survived": 299,
+          "wins": 144
+        },
+        "full": {
+          "bindRolls": 222,
+          "commands": 341,
+          "converted": 26,
+          "dealt": 41281,
+          "fights": 384,
+          "hits": 5020,
+          "impacts": 54,
+          "intents": 341,
+          "quick": 1,
+          "received": 5059,
+          "receivedDamage": 41829,
+          "retry": 0,
+          "survived": 293,
+          "wins": 142
+        },
+        "early": {
+          "bindRolls": 208,
+          "commands": 343,
+          "converted": 25,
+          "dealt": 42916,
+          "fights": 384,
+          "hits": 5303,
+          "impacts": 49,
+          "intents": 343,
+          "quick": 2,
+          "received": 4953,
+          "receivedDamage": 41056,
+          "retry": 0,
+          "survived": 294,
+          "wins": 153
+        },
+        "latest": {
+          "bindRolls": 207,
+          "commands": 329,
+          "converted": 28,
+          "dealt": 43038,
+          "fights": 384,
+          "hits": 5298,
+          "impacts": 57,
+          "intents": 329,
+          "quick": 6,
+          "received": 4940,
+          "receivedDamage": 41754,
+          "retry": 0,
+          "survived": 290,
+          "wins": 147
+        },
+        "retry": {
+          "bindRolls": 318,
+          "commands": 448,
+          "converted": 39,
+          "dealt": 42654,
+          "fights": 384,
+          "hits": 5256,
+          "impacts": 87,
+          "intents": 329,
+          "quick": 8,
+          "received": 4939,
+          "receivedDamage": 41934,
+          "retry": 119,
+          "survived": 289,
+          "wins": 141
+        },
+        "delay": {
+          "bindRolls": 297,
+          "commands": 327,
+          "converted": 35,
+          "dealt": 42645,
+          "fights": 384,
+          "hits": 5248,
+          "impacts": 78,
+          "intents": 329,
+          "quick": 7,
+          "received": 4943,
+          "receivedDamage": 41790,
+          "retry": 0,
+          "survived": 294,
+          "wins": 143
+        }
+      },
+      "opponent/exit": {
+        "adaptive": {
+          "bindRolls": 223,
+          "commands": 323,
+          "converted": 2,
+          "dealt": 36775,
+          "fights": 384,
+          "hits": 4223,
+          "impacts": 50,
+          "intents": 323,
+          "quick": 2,
+          "received": 3737,
+          "receivedDamage": 30929,
+          "retry": 0,
+          "survived": 352,
+          "wins": 6
+        },
+        "neither": {
+          "bindRolls": 228,
+          "commands": 326,
+          "converted": 2,
+          "dealt": 37128,
+          "fights": 384,
+          "hits": 4234,
+          "impacts": 49,
+          "intents": 326,
+          "quick": 2,
+          "received": 3772,
+          "receivedDamage": 30811,
+          "retry": 0,
+          "survived": 353,
+          "wins": 7
+        },
+        "full": {
+          "bindRolls": 246,
+          "commands": 339,
+          "converted": 1,
+          "dealt": 36794,
+          "fights": 384,
+          "hits": 4272,
+          "impacts": 71,
+          "intents": 339,
+          "quick": 0,
+          "received": 3970,
+          "receivedDamage": 30836,
+          "retry": 0,
+          "survived": 361,
+          "wins": 7
+        },
+        "early": {
+          "bindRolls": 215,
+          "commands": 341,
+          "converted": 1,
+          "dealt": 36682,
+          "fights": 384,
+          "hits": 4226,
+          "impacts": 62,
+          "intents": 341,
+          "quick": 0,
+          "received": 3795,
+          "receivedDamage": 31333,
+          "retry": 0,
+          "survived": 354,
+          "wins": 3
+        },
+        "latest": {
+          "bindRolls": 239,
+          "commands": 339,
+          "converted": 3,
+          "dealt": 36817,
+          "fights": 384,
+          "hits": 4233,
+          "impacts": 55,
+          "intents": 339,
+          "quick": 2,
+          "received": 3745,
+          "receivedDamage": 30980,
+          "retry": 0,
+          "survived": 352,
+          "wins": 7
+        },
+        "retry": {
+          "bindRolls": 332,
+          "commands": 439,
+          "converted": 5,
+          "dealt": 36671,
+          "fights": 384,
+          "hits": 4235,
+          "impacts": 80,
+          "intents": 339,
+          "quick": 3,
+          "received": 3773,
+          "receivedDamage": 31211,
+          "retry": 100,
+          "survived": 349,
+          "wins": 8
+        },
+        "delay": {
+          "bindRolls": 304,
+          "commands": 338,
+          "converted": 3,
+          "dealt": 36597,
+          "fights": 384,
+          "hits": 4233,
+          "impacts": 69,
+          "intents": 339,
+          "quick": 2,
+          "received": 3770,
+          "receivedDamage": 31216,
+          "retry": 0,
+          "survived": 350,
+          "wins": 6
+        }
+      },
+      "opponent/release": {
+        "adaptive": {
+          "bindRolls": 223,
+          "commands": 319,
+          "converted": 9,
+          "dealt": 39209,
+          "fights": 384,
+          "hits": 4734,
+          "impacts": 55,
+          "intents": 319,
+          "quick": 1,
+          "received": 4677,
+          "receivedDamage": 38710,
+          "retry": 0,
+          "survived": 321,
+          "wins": 64
+        },
+        "neither": {
+          "bindRolls": 232,
+          "commands": 323,
+          "converted": 9,
+          "dealt": 39243,
+          "fights": 384,
+          "hits": 4755,
+          "impacts": 52,
+          "intents": 323,
+          "quick": 1,
+          "received": 4665,
+          "receivedDamage": 38673,
+          "retry": 0,
+          "survived": 324,
+          "wins": 60
+        },
+        "full": {
+          "bindRolls": 210,
+          "commands": 307,
+          "converted": 8,
+          "dealt": 38243,
+          "fights": 384,
+          "hits": 4558,
+          "impacts": 60,
+          "intents": 307,
+          "quick": 2,
+          "received": 4735,
+          "receivedDamage": 39020,
+          "retry": 0,
+          "survived": 312,
+          "wins": 59
+        },
+        "early": {
+          "bindRolls": 196,
+          "commands": 332,
+          "converted": 6,
+          "dealt": 39073,
+          "fights": 384,
+          "hits": 4701,
+          "impacts": 48,
+          "intents": 332,
+          "quick": 0,
+          "received": 4616,
+          "receivedDamage": 38111,
+          "retry": 0,
+          "survived": 331,
+          "wins": 62
+        },
+        "latest": {
+          "bindRolls": 227,
+          "commands": 325,
+          "converted": 9,
+          "dealt": 39268,
+          "fights": 384,
+          "hits": 4725,
+          "impacts": 54,
+          "intents": 325,
+          "quick": 1,
+          "received": 4651,
+          "receivedDamage": 38545,
+          "retry": 0,
+          "survived": 322,
+          "wins": 66
+        },
+        "retry": {
+          "bindRolls": 314,
+          "commands": 422,
+          "converted": 14,
+          "dealt": 39216,
+          "fights": 384,
+          "hits": 4729,
+          "impacts": 78,
+          "intents": 325,
+          "quick": 3,
+          "received": 4644,
+          "receivedDamage": 38522,
+          "retry": 97,
+          "survived": 327,
+          "wins": 63
+        },
+        "delay": {
+          "bindRolls": 296,
+          "commands": 324,
+          "converted": 14,
+          "dealt": 39133,
+          "fights": 384,
+          "hits": 4721,
+          "impacts": 73,
+          "intents": 325,
+          "quick": 3,
+          "received": 4647,
+          "receivedDamage": 38507,
+          "retry": 0,
+          "survived": 326,
+          "wins": 65
+        }
+      },
+      "opponent/robes": {
+        "adaptive": {
+          "bindRolls": 221,
+          "commands": 337,
+          "converted": 9,
+          "dealt": 42482,
+          "fights": 384,
+          "hits": 5072,
+          "impacts": 58,
+          "intents": 337,
+          "quick": 4,
+          "received": 4617,
+          "receivedDamage": 37293,
+          "retry": 0,
+          "survived": 349,
+          "wins": 35
+        },
+        "neither": {
+          "bindRolls": 224,
+          "commands": 343,
+          "converted": 10,
+          "dealt": 42813,
+          "fights": 384,
+          "hits": 5090,
+          "impacts": 60,
+          "intents": 343,
+          "quick": 4,
+          "received": 4589,
+          "receivedDamage": 37305,
+          "retry": 0,
+          "survived": 351,
+          "wins": 43
+        },
+        "full": {
+          "bindRolls": 246,
+          "commands": 336,
+          "converted": 11,
+          "dealt": 41921,
+          "fights": 384,
+          "hits": 4930,
+          "impacts": 76,
+          "intents": 336,
+          "quick": 1,
+          "received": 4678,
+          "receivedDamage": 37923,
+          "retry": 0,
+          "survived": 350,
+          "wins": 41
+        },
+        "early": {
+          "bindRolls": 191,
+          "commands": 354,
+          "converted": 3,
+          "dealt": 42499,
+          "fights": 384,
+          "hits": 5053,
+          "impacts": 46,
+          "intents": 354,
+          "quick": 0,
+          "received": 4596,
+          "receivedDamage": 37112,
+          "retry": 0,
+          "survived": 354,
+          "wins": 38
+        },
+        "latest": {
+          "bindRolls": 223,
+          "commands": 340,
+          "converted": 9,
+          "dealt": 42455,
+          "fights": 384,
+          "hits": 5069,
+          "impacts": 56,
+          "intents": 340,
+          "quick": 4,
+          "received": 4625,
+          "receivedDamage": 37386,
+          "retry": 0,
+          "survived": 348,
+          "wins": 36
+        },
+        "retry": {
+          "bindRolls": 323,
+          "commands": 451,
+          "converted": 16,
+          "dealt": 42461,
+          "fights": 384,
+          "hits": 5089,
+          "impacts": 83,
+          "intents": 340,
+          "quick": 6,
+          "received": 4613,
+          "receivedDamage": 37380,
+          "retry": 111,
+          "survived": 345,
+          "wins": 36
+        },
+        "delay": {
+          "bindRolls": 282,
+          "commands": 339,
+          "converted": 11,
+          "dealt": 42325,
+          "fights": 384,
+          "hits": 5084,
+          "impacts": 73,
+          "intents": 340,
+          "quick": 6,
+          "received": 4630,
+          "receivedDamage": 37535,
+          "retry": 0,
+          "survived": 344,
+          "wins": 33
+        }
+      },
+      "opponent/rush": {
+        "adaptive": {
+          "bindRolls": 235,
+          "commands": 334,
+          "converted": 31,
+          "dealt": 42961,
+          "fights": 384,
+          "hits": 5216,
+          "impacts": 62,
+          "intents": 334,
+          "quick": 1,
+          "received": 5227,
+          "receivedDamage": 40099,
+          "retry": 0,
+          "survived": 308,
+          "wins": 171
+        },
+        "neither": {
+          "bindRolls": 252,
+          "commands": 340,
+          "converted": 34,
+          "dealt": 43186,
+          "fights": 384,
+          "hits": 5178,
+          "impacts": 66,
+          "intents": 340,
+          "quick": 2,
+          "received": 5197,
+          "receivedDamage": 39993,
+          "retry": 0,
+          "survived": 312,
+          "wins": 174
+        },
+        "full": {
+          "bindRolls": 221,
+          "commands": 345,
+          "converted": 20,
+          "dealt": 42460,
+          "fights": 384,
+          "hits": 5097,
+          "impacts": 52,
+          "intents": 345,
+          "quick": 2,
+          "received": 5255,
+          "receivedDamage": 40045,
+          "retry": 0,
+          "survived": 300,
+          "wins": 159
+        },
+        "early": {
+          "bindRolls": 205,
+          "commands": 346,
+          "converted": 22,
+          "dealt": 42970,
+          "fights": 384,
+          "hits": 5233,
+          "impacts": 50,
+          "intents": 346,
+          "quick": 2,
+          "received": 5249,
+          "receivedDamage": 40780,
+          "retry": 0,
+          "survived": 294,
+          "wins": 159
+        },
+        "latest": {
+          "bindRolls": 236,
+          "commands": 334,
+          "converted": 31,
+          "dealt": 43104,
+          "fights": 384,
+          "hits": 5227,
+          "impacts": 61,
+          "intents": 334,
+          "quick": 2,
+          "received": 5194,
+          "receivedDamage": 39864,
+          "retry": 0,
+          "survived": 307,
+          "wins": 173
+        },
+        "retry": {
+          "bindRolls": 328,
+          "commands": 430,
+          "converted": 47,
+          "dealt": 43043,
+          "fights": 384,
+          "hits": 5227,
+          "impacts": 89,
+          "intents": 334,
+          "quick": 4,
+          "received": 5169,
+          "receivedDamage": 39478,
+          "retry": 96,
+          "survived": 310,
+          "wins": 178
+        },
+        "delay": {
+          "bindRolls": 312,
+          "commands": 334,
+          "converted": 46,
+          "dealt": 43141,
+          "fights": 384,
+          "hits": 5243,
+          "impacts": 86,
+          "intents": 334,
+          "quick": 4,
+          "received": 5169,
+          "receivedDamage": 39595,
+          "retry": 0,
+          "survived": 309,
+          "wins": 178
+        }
+      },
+      "opponent/self": {
+        "adaptive": {
+          "bindRolls": 361,
+          "commands": 472,
+          "converted": 36,
+          "dealt": 77627,
+          "fights": 768,
+          "hits": 8284,
+          "impacts": 91,
+          "intents": 472,
+          "quick": 15,
+          "received": 8291,
+          "receivedDamage": 77188,
+          "retry": 0,
+          "survived": 680,
+          "wins": 143
+        },
+        "neither": {
+          "bindRolls": 397,
+          "commands": 513,
+          "converted": 40,
+          "dealt": 77885,
+          "fights": 768,
+          "hits": 8299,
+          "impacts": 112,
+          "intents": 513,
+          "quick": 16,
+          "received": 8285,
+          "receivedDamage": 77011,
+          "retry": 0,
+          "survived": 682,
+          "wins": 143
+        },
+        "full": {
+          "bindRolls": 421,
+          "commands": 538,
+          "converted": 35,
+          "dealt": 76622,
+          "fights": 768,
+          "hits": 8128,
+          "impacts": 135,
+          "intents": 538,
+          "quick": 13,
+          "received": 8167,
+          "receivedDamage": 75800,
+          "retry": 0,
+          "survived": 676,
+          "wins": 134
+        },
+        "early": {
+          "bindRolls": 397,
+          "commands": 564,
+          "converted": 29,
+          "dealt": 76470,
+          "fights": 768,
+          "hits": 8218,
+          "impacts": 99,
+          "intents": 564,
+          "quick": 11,
+          "received": 8282,
+          "receivedDamage": 77308,
+          "retry": 0,
+          "survived": 677,
+          "wins": 136
+        },
+        "latest": {
+          "bindRolls": 403,
+          "commands": 520,
+          "converted": 37,
+          "dealt": 77848,
+          "fights": 768,
+          "hits": 8306,
+          "impacts": 104,
+          "intents": 520,
+          "quick": 13,
+          "received": 8282,
+          "receivedDamage": 77280,
+          "retry": 0,
+          "survived": 681,
+          "wins": 147
+        },
+        "retry": {
+          "bindRolls": 494,
+          "commands": 618,
+          "converted": 43,
+          "dealt": 77739,
+          "fights": 768,
+          "hits": 8303,
+          "impacts": 126,
+          "intents": 520,
+          "quick": 15,
+          "received": 8274,
+          "receivedDamage": 77139,
+          "retry": 98,
+          "survived": 680,
+          "wins": 141
+        },
+        "delay": {
+          "bindRolls": 469,
+          "commands": 506,
+          "converted": 41,
+          "dealt": 77517,
+          "fights": 768,
+          "hits": 8279,
+          "impacts": 121,
+          "intents": 520,
+          "quick": 16,
+          "received": 8266,
+          "receivedDamage": 77185,
+          "retry": 0,
+          "survived": 682,
+          "wins": 141
+        }
+      },
+      "opponent/tactical": {
+        "adaptive": {
+          "bindRolls": 202,
+          "commands": 260,
+          "converted": 17,
+          "dealt": 38819,
+          "fights": 384,
+          "hits": 4230,
+          "impacts": 51,
+          "intents": 260,
+          "quick": 9,
+          "received": 4211,
+          "receivedDamage": 37486,
+          "retry": 0,
+          "survived": 351,
+          "wins": 74
+        },
+        "neither": {
+          "bindRolls": 216,
+          "commands": 276,
+          "converted": 19,
+          "dealt": 39061,
+          "fights": 384,
+          "hits": 4260,
+          "impacts": 58,
+          "intents": 276,
+          "quick": 11,
+          "received": 4194,
+          "receivedDamage": 37222,
+          "retry": 0,
+          "survived": 352,
+          "wins": 78
+        },
+        "full": {
+          "bindRolls": 200,
+          "commands": 265,
+          "converted": 17,
+          "dealt": 37190,
+          "fights": 384,
+          "hits": 4021,
+          "impacts": 62,
+          "intents": 265,
+          "quick": 8,
+          "received": 4396,
+          "receivedDamage": 38153,
+          "retry": 0,
+          "survived": 346,
+          "wins": 54
+        },
+        "early": {
+          "bindRolls": 217,
+          "commands": 302,
+          "converted": 16,
+          "dealt": 38909,
+          "fights": 384,
+          "hits": 4237,
+          "impacts": 58,
+          "intents": 302,
+          "quick": 7,
+          "received": 4227,
+          "receivedDamage": 37352,
+          "retry": 0,
+          "survived": 351,
+          "wins": 72
+        },
+        "latest": {
+          "bindRolls": 225,
+          "commands": 283,
+          "converted": 20,
+          "dealt": 38876,
+          "fights": 384,
+          "hits": 4264,
+          "impacts": 57,
+          "intents": 283,
+          "quick": 12,
+          "received": 4218,
+          "receivedDamage": 37359,
+          "retry": 0,
+          "survived": 353,
+          "wins": 76
+        },
+        "retry": {
+          "bindRolls": 277,
+          "commands": 338,
+          "converted": 23,
+          "dealt": 38888,
+          "fights": 384,
+          "hits": 4283,
+          "impacts": 68,
+          "intents": 283,
+          "quick": 13,
+          "received": 4221,
+          "receivedDamage": 37582,
+          "retry": 55,
+          "survived": 346,
+          "wins": 82
+        },
+        "delay": {
+          "bindRolls": 261,
+          "commands": 278,
+          "converted": 20,
+          "dealt": 38760,
+          "fights": 384,
+          "hits": 4266,
+          "impacts": 62,
+          "intents": 283,
+          "quick": 13,
+          "received": 4222,
+          "receivedDamage": 37509,
+          "retry": 0,
+          "survived": 349,
+          "wins": 78
+        }
+      },
+      "otherInput": {
+        "latest": {
+          "absError": 18,
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 31,
+          "converted": 0,
+          "cooling": 31,
+          "damage": 0,
+          "dealt": 3205,
+          "dealt8": 104,
+          "deaths": 3,
+          "deferred": 0,
+          "delayed": 0,
+          "draws": 21,
+          "earlyEstimate": 12,
+          "exact": 19,
+          "exits": 2,
+          "expired": 0,
+          "exposure": 320.944343,
+          "falseCooldown": 0,
+          "fights": 31,
+          "hits": 361,
+          "impacts": 0,
+          "incoming": 1026,
+          "inputDelay": 0,
+          "intents": 31,
+          "lastReady": 0,
+          "meals": 57,
+          "missedCooldown": 5,
+          "natureRunes": 0,
+          "noRoll": 31,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 1357,
+          "protected": 831,
+          "quick": 0,
+          "received": 343,
+          "receivedDamage": 3225,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 31,
+          "shared": 0,
+          "splash": 0,
+          "survived": 28,
+          "switchSeen": 19,
+          "taken": 0,
+          "taken8": 438,
+          "ticks": 5424,
+          "used": 0,
+          "wins": 5
+        },
+        "retry": {
+          "absError": 18,
+          "accurateNoImpact": 1,
+          "bindRolls": 12,
+          "changed": 17,
+          "commands": 48,
+          "converted": 0,
+          "cooling": 31,
+          "damage": 22,
+          "dealt": 3199,
+          "dealt8": 76,
+          "deaths": 4,
+          "deferred": 0,
+          "delayed": 18,
+          "draws": 20,
+          "earlyEstimate": 12,
+          "exact": 19,
+          "exits": 2,
+          "expired": 0,
+          "exposure": 330.206674,
+          "falseCooldown": 0,
+          "fights": 31,
+          "hits": 359,
+          "impacts": 2,
+          "incoming": 1019,
+          "inputDelay": 0,
+          "intents": 31,
+          "lastReady": 9,
+          "meals": 57,
+          "missedCooldown": 5,
+          "natureRunes": 48,
+          "noRoll": 19,
+          "peeks": 5,
+          "post": 4,
+          "prayerSpent": 1361,
+          "protected": 817,
+          "quick": 0,
+          "received": 350,
+          "receivedDamage": 3256,
+          "rejected": 0,
+          "retry": 17,
+          "retryImpact": 2,
+          "retryRolled": 12,
+          "returns": 0,
+          "rollDelay": 57,
+          "sent": 31,
+          "shared": 17,
+          "splash": 9,
+          "survived": 27,
+          "switchSeen": 19,
+          "taken": 0,
+          "taken8": 438,
+          "ticks": 5342,
+          "used": 2,
+          "wins": 5
+        },
+        "delay": {
+          "absError": 18,
+          "accurateNoImpact": 1,
+          "bindRolls": 11,
+          "changed": 26,
+          "commands": 21,
+          "converted": 0,
+          "cooling": 31,
+          "damage": 22,
+          "dealt": 3150,
+          "dealt8": 74,
+          "deaths": 3,
+          "deferred": 26,
+          "delayed": 18,
+          "draws": 21,
+          "earlyEstimate": 12,
+          "exact": 19,
+          "exits": 2,
+          "expired": 10,
+          "exposure": 327.047358,
+          "falseCooldown": 0,
+          "fights": 31,
+          "hits": 356,
+          "impacts": 2,
+          "incoming": 1025,
+          "inputDelay": 69,
+          "intents": 31,
+          "lastReady": 10,
+          "meals": 57,
+          "missedCooldown": 5,
+          "natureRunes": 44,
+          "noRoll": 20,
+          "peeks": 5,
+          "post": 4,
+          "prayerSpent": 1349,
+          "protected": 823,
+          "quick": 0,
+          "received": 352,
+          "receivedDamage": 3276,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 0,
+          "rollDelay": 51,
+          "sent": 21,
+          "shared": 17,
+          "splash": 8,
+          "survived": 28,
+          "switchSeen": 19,
+          "taken": 0,
+          "taken8": 451,
+          "ticks": 5319,
+          "used": 2,
+          "wins": 5
+        }
+      },
+      "prayer": {
+        "latest": {
+          "absError": 565,
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 674,
+          "converted": 0,
+          "cooling": 674,
+          "damage": 0,
+          "dealt": 75398,
+          "dealt8": 1819,
+          "deaths": 86,
+          "deferred": 0,
+          "delayed": 0,
+          "draws": 392,
+          "earlyEstimate": 378,
+          "exact": 294,
+          "exits": 31,
+          "expired": 0,
+          "exposure": 6131.9185,
+          "falseCooldown": 0,
+          "fights": 674,
+          "hits": 8739,
+          "impacts": 0,
+          "incoming": 24148,
+          "inputDelay": 0,
+          "intents": 674,
+          "lastReady": 0,
+          "lateEstimate": 2,
+          "meals": 1111,
+          "missedCooldown": 118,
+          "natureRunes": 0,
+          "noRoll": 674,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 31477,
+          "protected": 20195,
+          "quick": 0,
+          "received": 7981,
+          "receivedDamage": 65956,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 674,
+          "shared": 0,
+          "splash": 0,
+          "survived": 588,
+          "switchSeen": 674,
+          "taken": 0,
+          "taken8": 3088,
+          "ticks": 123969,
+          "used": 0,
+          "wins": 165
+        },
+        "retry": {
+          "absError": 565,
+          "accurateNoImpact": 5,
+          "bindRolls": 614,
+          "changed": 659,
+          "commands": 1333,
+          "converted": 50,
+          "cooling": 674,
+          "damage": 2181,
+          "dealt": 74670,
+          "dealt8": 971,
+          "deaths": 92,
+          "deferred": 0,
+          "delayed": 599,
+          "draws": 380,
+          "earlyEstimate": 378,
+          "exact": 294,
+          "exits": 40,
+          "expired": 0,
+          "exposure": 6236.500563,
+          "falseCooldown": 0,
+          "fights": 674,
+          "hits": 8741,
+          "impacts": 165,
+          "incoming": 24050,
+          "inputDelay": 0,
+          "intents": 674,
+          "lastReady": 496,
+          "lateEstimate": 2,
+          "meals": 1113,
+          "missedCooldown": 118,
+          "natureRunes": 2456,
+          "noRoll": 60,
+          "peeks": 323,
+          "post": 324,
+          "prayerSpent": 31867,
+          "protected": 20038,
+          "quick": 12,
+          "received": 7952,
+          "receivedDamage": 66003,
+          "rejected": 0,
+          "retry": 659,
+          "retryImpact": 165,
+          "retryRolled": 614,
+          "returns": 180,
+          "rollDelay": 1834,
+          "sent": 674,
+          "shared": 1023,
+          "splash": 444,
+          "survived": 582,
+          "switchSeen": 674,
+          "taken": 1725,
+          "taken8": 2960,
+          "ticks": 126185,
+          "used": 158,
+          "wins": 162
+        },
+        "delay": {
+          "absError": 565,
+          "accurateNoImpact": 4,
+          "bindRolls": 461,
+          "changed": 556,
+          "commands": 669,
+          "converted": 40,
+          "cooling": 674,
+          "damage": 1461,
+          "dealt": 74318,
+          "dealt8": 1112,
+          "deaths": 86,
+          "deferred": 556,
+          "delayed": 448,
+          "draws": 390,
+          "earlyEstimate": 378,
+          "exact": 294,
+          "exits": 36,
+          "expired": 5,
+          "exposure": 6312.812965,
+          "falseCooldown": 0,
+          "fights": 674,
+          "hits": 8713,
+          "impacts": 124,
+          "incoming": 24140,
+          "inputDelay": 1421,
+          "intents": 674,
+          "lastReady": 352,
+          "lateEstimate": 2,
+          "meals": 1116,
+          "missedCooldown": 118,
+          "natureRunes": 1844,
+          "noRoll": 213,
+          "peeks": 245,
+          "post": 227,
+          "prayerSpent": 31798,
+          "protected": 20097,
+          "quick": 11,
+          "received": 7966,
+          "receivedDamage": 66191,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 140,
+          "rollDelay": 1341,
+          "sent": 669,
+          "shared": 783,
+          "splash": 333,
+          "survived": 588,
+          "switchSeen": 674,
+          "taken": 1269,
+          "taken8": 3009,
+          "ticks": 125861,
+          "used": 119,
+          "wins": 162
+        }
+      },
+      "quiet": {
+        "latest": {
+          "absError": 606,
+          "accurateNoImpact": 18,
+          "bindRolls": 895,
+          "changed": 0,
+          "commands": 900,
+          "converted": 59,
+          "cooling": 900,
+          "damage": 2752,
+          "dealt": 101057,
+          "dealt8": 2062,
+          "deaths": 74,
+          "deferred": 0,
+          "delayed": 636,
+          "draws": 554,
+          "earlyEstimate": 459,
+          "exact": 437,
+          "exits": 30,
+          "expired": 0,
+          "exposure": 8340.144643,
+          "falseCooldown": 0,
+          "fights": 900,
+          "hits": 11361,
+          "impacts": 199,
+          "incoming": 31123,
+          "inputDelay": 0,
+          "intents": 900,
+          "lastReady": 0,
+          "lateEstimate": 4,
+          "meals": 1381,
+          "missedCooldown": 294,
+          "natureRunes": 3580,
+          "noRoll": 5,
+          "peeks": 357,
+          "post": 401,
+          "prayerSpent": 40566,
+          "protected": 25831,
+          "quick": 19,
+          "received": 10078,
+          "receivedDamage": 83033,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 219,
+          "rollDelay": 1547,
+          "sent": 900,
+          "shared": 1161,
+          "splash": 678,
+          "survived": 826,
+          "switchSeen": 0,
+          "taken": 2008,
+          "taken8": 3341,
+          "ticks": 158909,
+          "used": 177,
+          "wins": 242
+        },
+        "retry": {
+          "absError": 606,
+          "accurateNoImpact": 18,
+          "bindRolls": 895,
+          "changed": 0,
+          "commands": 900,
+          "converted": 59,
+          "cooling": 900,
+          "damage": 2752,
+          "dealt": 101057,
+          "dealt8": 2062,
+          "deaths": 74,
+          "deferred": 0,
+          "delayed": 636,
+          "draws": 554,
+          "earlyEstimate": 459,
+          "exact": 437,
+          "exits": 30,
+          "expired": 0,
+          "exposure": 8340.144643,
+          "falseCooldown": 0,
+          "fights": 900,
+          "hits": 11361,
+          "impacts": 199,
+          "incoming": 31123,
+          "inputDelay": 0,
+          "intents": 900,
+          "lastReady": 0,
+          "lateEstimate": 4,
+          "meals": 1381,
+          "missedCooldown": 294,
+          "natureRunes": 3580,
+          "noRoll": 5,
+          "peeks": 357,
+          "post": 401,
+          "prayerSpent": 40566,
+          "protected": 25831,
+          "quick": 19,
+          "received": 10078,
+          "receivedDamage": 83033,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 219,
+          "rollDelay": 1547,
+          "sent": 900,
+          "shared": 1161,
+          "splash": 678,
+          "survived": 826,
+          "switchSeen": 0,
+          "taken": 2008,
+          "taken8": 3341,
+          "ticks": 158909,
+          "used": 177,
+          "wins": 242
+        },
+        "delay": {
+          "absError": 606,
+          "accurateNoImpact": 18,
+          "bindRolls": 889,
+          "changed": 606,
+          "commands": 892,
+          "converted": 59,
+          "cooling": 900,
+          "damage": 2788,
+          "dealt": 100941,
+          "dealt8": 2061,
+          "deaths": 73,
+          "deferred": 606,
+          "delayed": 643,
+          "draws": 556,
+          "earlyEstimate": 459,
+          "exact": 437,
+          "exits": 32,
+          "expired": 8,
+          "exposure": 8345.646501,
+          "falseCooldown": 0,
+          "fights": 900,
+          "hits": 11354,
+          "impacts": 201,
+          "incoming": 31116,
+          "inputDelay": 960,
+          "intents": 900,
+          "lastReady": 433,
+          "lateEstimate": 4,
+          "meals": 1379,
+          "missedCooldown": 294,
+          "natureRunes": 3556,
+          "noRoll": 11,
+          "peeks": 362,
+          "post": 405,
+          "prayerSpent": 40609,
+          "protected": 25823,
+          "quick": 20,
+          "received": 10077,
+          "receivedDamage": 82987,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 218,
+          "rollDelay": 1555,
+          "sent": 892,
+          "shared": 1182,
+          "splash": 670,
+          "survived": 827,
+          "switchSeen": 7,
+          "taken": 2005,
+          "taken8": 3311,
+          "ticks": 159291,
+          "used": 181,
+          "wins": 239
+        }
+      },
+      "ready": {
+        "latest": {
+          "absError": 40,
+          "accurateNoImpact": 19,
+          "bindRolls": 865,
+          "changed": 0,
+          "commands": 865,
+          "converted": 78,
+          "cooling": 0,
+          "damage": 3653,
+          "dealt": 95217,
+          "dealt8": 1965,
+          "deaths": 94,
+          "deferred": 0,
+          "delayed": 843,
+          "draws": 513,
+          "exact": 842,
+          "exits": 38,
+          "expired": 0,
+          "exposure": 7972.534461,
+          "falseCooldown": 23,
+          "fights": 865,
+          "hits": 10990,
+          "impacts": 245,
+          "incoming": 30459,
+          "inputDelay": 0,
+          "intents": 865,
+          "lastReady": 865,
+          "lateEstimate": 23,
+          "meals": 1307,
+          "missedCooldown": 0,
+          "natureRunes": 3460,
+          "noRoll": 0,
+          "peeks": 441,
+          "post": 541,
+          "prayerSpent": 40480,
+          "protected": 25268,
+          "quick": 21,
+          "received": 9751,
+          "receivedDamage": 79640,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 267,
+          "rollDelay": 0,
+          "sent": 865,
+          "shared": 1372,
+          "splash": 601,
+          "survived": 771,
+          "switchSeen": 0,
+          "taken": 2333,
+          "taken8": 3015,
+          "ticks": 159624,
+          "used": 224,
+          "wins": 220
+        },
+        "retry": {
+          "absError": 40,
+          "accurateNoImpact": 19,
+          "bindRolls": 865,
+          "changed": 0,
+          "commands": 865,
+          "converted": 78,
+          "cooling": 0,
+          "damage": 3653,
+          "dealt": 95217,
+          "dealt8": 1965,
+          "deaths": 94,
+          "deferred": 0,
+          "delayed": 843,
+          "draws": 513,
+          "exact": 842,
+          "exits": 38,
+          "expired": 0,
+          "exposure": 7972.534461,
+          "falseCooldown": 23,
+          "fights": 865,
+          "hits": 10990,
+          "impacts": 245,
+          "incoming": 30459,
+          "inputDelay": 0,
+          "intents": 865,
+          "lastReady": 865,
+          "lateEstimate": 23,
+          "meals": 1307,
+          "missedCooldown": 0,
+          "natureRunes": 3460,
+          "noRoll": 0,
+          "peeks": 441,
+          "post": 541,
+          "prayerSpent": 40480,
+          "protected": 25268,
+          "quick": 21,
+          "received": 9751,
+          "receivedDamage": 79640,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 267,
+          "rollDelay": 0,
+          "sent": 865,
+          "shared": 1372,
+          "splash": 601,
+          "survived": 771,
+          "switchSeen": 0,
+          "taken": 2333,
+          "taken8": 3015,
+          "ticks": 159624,
+          "used": 224,
+          "wins": 220
+        },
+        "delay": {
+          "absError": 40,
+          "accurateNoImpact": 19,
+          "bindRolls": 860,
+          "changed": 23,
+          "commands": 864,
+          "converted": 71,
+          "cooling": 0,
+          "damage": 3485,
+          "dealt": 95180,
+          "dealt8": 2037,
+          "deaths": 94,
+          "deferred": 23,
+          "delayed": 762,
+          "draws": 516,
+          "exact": 842,
+          "exits": 37,
+          "expired": 1,
+          "exposure": 7949.970031,
+          "falseCooldown": 23,
+          "fights": 865,
+          "hits": 10980,
+          "impacts": 235,
+          "incoming": 30457,
+          "inputDelay": 63,
+          "intents": 865,
+          "lastReady": 854,
+          "lateEstimate": 23,
+          "meals": 1307,
+          "missedCooldown": 0,
+          "natureRunes": 3440,
+          "noRoll": 5,
+          "peeks": 412,
+          "post": 517,
+          "prayerSpent": 40395,
+          "protected": 25281,
+          "quick": 20,
+          "received": 9750,
+          "receivedDamage": 79569,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 257,
+          "rollDelay": 67,
+          "sent": 864,
+          "shared": 1278,
+          "splash": 606,
+          "survived": 771,
+          "switchSeen": 18,
+          "taken": 2240,
+          "taken8": 2995,
+          "ticks": 159385,
+          "used": 214,
+          "wins": 218
+        }
+      }
+    },
+    "paired": {
+      "retry-latest": {
+        "wins": {
+          "gained": 70,
+          "lost": 73,
+          "diffPP95": [
+            -0.879,
+            0.684
+          ]
+        },
+        "survived": {
+          "gained": 54,
+          "lost": 61,
+          "diffPP95": [
+            -0.911,
+            0.456
+          ]
+        },
+        "converted": {
+          "gained": 50,
+          "lost": 0,
+          "diffPP95": [
+            -2.488,
+            1.978
+          ]
+        },
+        "quick": {
+          "gained": 12,
+          "lost": 0,
+          "diffPP95": [
+            -1.777,
+            0.832
+          ]
+        },
+        "utility95": [
+          -0.013086,
+          0.007228
+        ]
+      },
+      "delay-latest": {
+        "wins": {
+          "gained": 57,
+          "lost": 65,
+          "diffPP95": [
+            -0.977,
+            0.456
+          ]
+        },
+        "survived": {
+          "gained": 46,
+          "lost": 45,
+          "diffPP95": [
+            -0.586,
+            0.651
+          ]
+        },
+        "converted": {
+          "gained": 41,
+          "lost": 8,
+          "diffPP95": [
+            -2.917,
+            1.662
+          ]
+        },
+        "quick": {
+          "gained": 12,
+          "lost": 1,
+          "diffPP95": [
+            -1.231,
+            1.421
+          ]
+        },
+        "utility95": [
+          -0.011784,
+          0.007227
+        ]
+      },
+      "retry-delay": {
+        "wins": {
+          "gained": 26,
+          "lost": 21,
+          "diffPP95": [
+            -0.26,
+            0.586
+          ]
+        },
+        "survived": {
+          "gained": 16,
+          "lost": 24,
+          "diffPP95": [
+            -0.651,
+            0.13
+          ]
+        },
+        "converted": {
+          "gained": 18,
+          "lost": 1,
+          "diffPP95": [
+            -0.857,
+            1.653
+          ]
+        },
+        "quick": {
+          "gained": 2,
+          "lost": 1,
+          "diffPP95": [
+            -1.137,
+            0.013
+          ]
+        },
+        "utility95": [
+          -0.006185,
+          0.005078
+        ]
+      },
+      "latest-adaptive": {
+        "wins": {
+          "gained": 45,
+          "lost": 35,
+          "diffPP95": [
+            -0.26,
+            0.911
+          ]
+        },
+        "survived": {
+          "gained": 17,
+          "lost": 13,
+          "diffPP95": [
+            -0.228,
+            0.488
+          ]
+        },
+        "converted": {
+          "gained": 26,
+          "lost": 19,
+          "diffPP95": [
+            -2.294,
+            2.359
+          ]
+        },
+        "quick": {
+          "gained": 18,
+          "lost": 15,
+          "diffPP95": [
+            -2.186,
+            2.701
+          ]
+        },
+        "utility95": [
+          -0.002539,
+          0.011198
+        ]
+      },
+      "latest-neither": {
+        "wins": {
+          "gained": 107,
+          "lost": 104,
+          "diffPP95": [
+            -0.814,
+            1.042
+          ]
+        },
+        "survived": {
+          "gained": 111,
+          "lost": 131,
+          "diffPP95": [
+            -1.628,
+            0.358
+          ]
+        },
+        "converted": {
+          "gained": 30,
+          "lost": 36,
+          "diffPP95": [
+            -3.364,
+            2.551
+          ]
+        },
+        "quick": {
+          "gained": 16,
+          "lost": 18,
+          "diffPP95": [
+            -2.462,
+            2.119
+          ]
+        },
+        "utility95": [
+          -0.017578,
+          0.00931
+        ]
+      },
+      "latest-full": {
+        "wins": {
+          "gained": 428,
+          "lost": 372,
+          "diffPP95": [
+            0.0,
+            3.613
+          ]
+        },
+        "survived": {
+          "gained": 348,
+          "lost": 333,
+          "diffPP95": [
+            -1.204,
+            2.148
+          ]
+        },
+        "converted": {
+          "gained": 130,
+          "lost": 111,
+          "diffPP95": [
+            1.971,
+            13.488
+          ]
+        },
+        "quick": {
+          "gained": 39,
+          "lost": 26,
+          "diffPP95": [
+            0.421,
+            6.97
+          ]
+        },
+        "utility95": [
+          -0.002866,
+          0.04707
+        ]
+      },
+      "latest-early": {
+        "wins": {
+          "gained": 221,
+          "lost": 192,
+          "diffPP95": [
+            -0.326,
+            2.181
+          ]
+        },
+        "survived": {
+          "gained": 150,
+          "lost": 152,
+          "diffPP95": [
+            -1.172,
+            1.042
+          ]
+        },
+        "converted": {
+          "gained": 91,
+          "lost": 56,
+          "diffPP95": [
+            1.198,
+            10.821
+          ]
+        },
+        "quick": {
+          "gained": 32,
+          "lost": 14,
+          "diffPP95": [
+            0.75,
+            6.672
+          ]
+        },
+        "utility95": [
+          -0.007684,
+          0.025391
+        ]
+      },
+      "early-adaptive": {
+        "wins": {
+          "gained": 184,
+          "lost": 203,
+          "diffPP95": [
+            -1.823,
+            0.618
+          ]
+        },
+        "survived": {
+          "gained": 152,
+          "lost": 146,
+          "diffPP95": [
+            -0.911,
+            1.302
+          ]
+        },
+        "converted": {
+          "gained": 52,
+          "lost": 80,
+          "diffPP95": [
+            -10.834,
+            -1.343
+          ]
+        },
+        "quick": {
+          "gained": 12,
+          "lost": 27,
+          "diffPP95": [
+            -6.342,
+            -0.612
+          ]
+        },
+        "utility95": [
+          -0.021095,
+          0.011849
+        ]
+      },
+      "early-neither": {
+        "wins": {
+          "gained": 214,
+          "lost": 240,
+          "diffPP95": [
+            -2.148,
+            0.488
+          ]
+        },
+        "survived": {
+          "gained": 194,
+          "lost": 212,
+          "diffPP95": [
+            -1.888,
+            0.716
+          ]
+        },
+        "converted": {
+          "gained": 58,
+          "lost": 99,
+          "diffPP95": [
+            -11.373,
+            -1.485
+          ]
+        },
+        "quick": {
+          "gained": 15,
+          "lost": 35,
+          "diffPP95": [
+            -6.811,
+            -0.858
+          ]
+        },
+        "utility95": [
+          -0.031512,
+          0.005404
+        ]
+      },
+      "early-full": {
+        "wins": {
+          "gained": 415,
+          "lost": 388,
+          "diffPP95": [
+            -0.846,
+            2.605
+          ]
+        },
+        "survived": {
+          "gained": 352,
+          "lost": 335,
+          "diffPP95": [
+            -1.108,
+            2.214
+          ]
+        },
+        "converted": {
+          "gained": 96,
+          "lost": 112,
+          "diffPP95": [
+            -3.806,
+            7.117
+          ]
+        },
+        "quick": {
+          "gained": 22,
+          "lost": 27,
+          "diffPP95": [
+            -2.884,
+            2.897
+          ]
+        },
+        "utility95": [
+          -0.011003,
+          0.03763
+        ]
+      },
+      "early-latest": {
+        "wins": {
+          "gained": 192,
+          "lost": 221,
+          "diffPP95": [
+            -2.181,
+            0.326
+          ]
+        },
+        "survived": {
+          "gained": 152,
+          "lost": 150,
+          "diffPP95": [
+            -1.042,
+            1.172
+          ]
+        },
+        "converted": {
+          "gained": 56,
+          "lost": 91,
+          "diffPP95": [
+            -10.821,
+            -1.198
+          ]
+        },
+        "quick": {
+          "gained": 14,
+          "lost": 32,
+          "diffPP95": [
+            -6.672,
+            -0.75
+          ]
+        },
+        "utility95": [
+          -0.025391,
+          0.007684
+        ]
+      },
+      "full-adaptive": {
+        "wins": {
+          "gained": 374,
+          "lost": 420,
+          "diffPP95": [
+            -3.255,
+            0.326
+          ]
+        },
+        "survived": {
+          "gained": 339,
+          "lost": 350,
+          "diffPP95": [
+            -2.018,
+            1.302
+          ]
+        },
+        "converted": {
+          "gained": 114,
+          "lost": 126,
+          "diffPP95": [
+            -13.635,
+            -1.792
+          ]
+        },
+        "quick": {
+          "gained": 27,
+          "lost": 37,
+          "diffPP95": [
+            -6.932,
+            -0.106
+          ]
+        },
+        "utility95": [
+          -0.042904,
+          0.006706
+        ]
+      },
+      "full-neither": {
+        "wins": {
+          "gained": 374,
+          "lost": 427,
+          "diffPP95": [
+            -3.548,
+            0.098
+          ]
+        },
+        "survived": {
+          "gained": 325,
+          "lost": 360,
+          "diffPP95": [
+            -2.799,
+            0.521
+          ]
+        },
+        "converted": {
+          "gained": 113,
+          "lost": 138,
+          "diffPP95": [
+            -13.871,
+            -2.478
+          ]
+        },
+        "quick": {
+          "gained": 27,
+          "lost": 42,
+          "diffPP95": [
+            -7.074,
+            -0.721
+          ]
+        },
+        "utility95": [
+          -0.051432,
+          -0.0013
+        ]
+      },
+      "full-early": {
+        "wins": {
+          "gained": 388,
+          "lost": 415,
+          "diffPP95": [
+            -2.605,
+            0.846
+          ]
+        },
+        "survived": {
+          "gained": 335,
+          "lost": 352,
+          "diffPP95": [
+            -2.214,
+            1.108
+          ]
+        },
+        "converted": {
+          "gained": 112,
+          "lost": 96,
+          "diffPP95": [
+            -7.117,
+            3.806
+          ]
+        },
+        "quick": {
+          "gained": 27,
+          "lost": 22,
+          "diffPP95": [
+            -2.897,
+            2.884
+          ]
+        },
+        "utility95": [
+          -0.03763,
+          0.011003
+        ]
+      },
+      "full-latest": {
+        "wins": {
+          "gained": 372,
+          "lost": 428,
+          "diffPP95": [
+            -3.613,
+            0.0
+          ]
+        },
+        "survived": {
+          "gained": 333,
+          "lost": 348,
+          "diffPP95": [
+            -2.148,
+            1.204
+          ]
+        },
+        "converted": {
+          "gained": 111,
+          "lost": 130,
+          "diffPP95": [
+            -13.488,
+            -1.971
+          ]
+        },
+        "quick": {
+          "gained": 26,
+          "lost": 39,
+          "diffPP95": [
+            -6.97,
+            -0.421
+          ]
+        },
+        "utility95": [
+          -0.04707,
+          0.002866
+        ]
+      },
+      "retry-adaptive": {
+        "wins": {
+          "gained": 108,
+          "lost": 101,
+          "diffPP95": [
+            -0.716,
+            1.172
+          ]
+        },
+        "survived": {
+          "gained": 68,
+          "lost": 71,
+          "diffPP95": [
+            -0.846,
+            0.651
+          ]
+        },
+        "converted": {
+          "gained": 75,
+          "lost": 18,
+          "diffPP95": [
+            -3.264,
+            2.83
+          ]
+        },
+        "quick": {
+          "gained": 29,
+          "lost": 14,
+          "diffPP95": [
+            -2.682,
+            2.129
+          ]
+        },
+        "utility95": [
+          -0.010677,
+          0.013477
+        ]
+      },
+      "retry-neither": {
+        "wins": {
+          "gained": 153,
+          "lost": 153,
+          "diffPP95": [
+            -1.107,
+            1.139
+          ]
+        },
+        "survived": {
+          "gained": 145,
+          "lost": 172,
+          "diffPP95": [
+            -2.018,
+            0.26
+          ]
+        },
+        "converted": {
+          "gained": 79,
+          "lost": 35,
+          "diffPP95": [
+            -4.011,
+            2.655
+          ]
+        },
+        "quick": {
+          "gained": 28,
+          "lost": 18,
+          "diffPP95": [
+            -3.054,
+            1.656
+          ]
+        },
+        "utility95": [
+          -0.022852,
+          0.008594
+        ]
+      },
+      "retry-full": {
+        "wins": {
+          "gained": 424,
+          "lost": 371,
+          "diffPP95": [
+            -0.098,
+            3.483
+          ]
+        },
+        "survived": {
+          "gained": 352,
+          "lost": 344,
+          "diffPP95": [
+            -1.432,
+            1.953
+          ]
+        },
+        "converted": {
+          "gained": 180,
+          "lost": 111,
+          "diffPP95": [
+            2.277,
+            12.697
+          ]
+        },
+        "quick": {
+          "gained": 51,
+          "lost": 26,
+          "diffPP95": [
+            0.307,
+            6.077
+          ]
+        },
+        "utility95": [
+          -0.005859,
+          0.044336
+        ]
+      },
+      "retry-early": {
+        "wins": {
+          "gained": 242,
+          "lost": 216,
+          "diffPP95": [
+            -0.488,
+            2.181
+          ]
+        },
+        "survived": {
+          "gained": 170,
+          "lost": 179,
+          "diffPP95": [
+            -1.465,
+            0.911
+          ]
+        },
+        "converted": {
+          "gained": 140,
+          "lost": 55,
+          "diffPP95": [
+            1.13,
+            10.447
+          ]
+        },
+        "quick": {
+          "gained": 43,
+          "lost": 13,
+          "diffPP95": [
+            0.496,
+            5.872
+          ]
+        },
+        "utility95": [
+          -0.011589,
+          0.023569
+        ]
+      },
+      "delay-adaptive": {
+        "wins": {
+          "gained": 97,
+          "lost": 95,
+          "diffPP95": [
+            -0.846,
+            0.977
+          ]
+        },
+        "survived": {
+          "gained": 62,
+          "lost": 57,
+          "diffPP95": [
+            -0.521,
+            0.846
+          ]
+        },
+        "converted": {
+          "gained": 65,
+          "lost": 25,
+          "diffPP95": [
+            -3.665,
+            2.466
+          ]
+        },
+        "quick": {
+          "gained": 28,
+          "lost": 14,
+          "diffPP95": [
+            -2.111,
+            2.761
+          ]
+        },
+        "utility95": [
+          -0.009505,
+          0.013411
+        ]
+      },
+      "delay-neither": {
+        "wins": {
+          "gained": 144,
+          "lost": 149,
+          "diffPP95": [
+            -1.27,
+            0.977
+          ]
+        },
+        "survived": {
+          "gained": 142,
+          "lost": 161,
+          "diffPP95": [
+            -1.725,
+            0.488
+          ]
+        },
+        "converted": {
+          "gained": 69,
+          "lost": 42,
+          "diffPP95": [
+            -4.419,
+            2.349
+          ]
+        },
+        "quick": {
+          "gained": 27,
+          "lost": 18,
+          "diffPP95": [
+            -2.505,
+            2.297
+          ]
+        },
+        "utility95": [
+          -0.022137,
+          0.00918
+        ]
+      },
+      "delay-full": {
+        "wins": {
+          "gained": 418,
+          "lost": 370,
+          "diffPP95": [
+            -0.26,
+            3.353
+          ]
+        },
+        "survived": {
+          "gained": 347,
+          "lost": 331,
+          "diffPP95": [
+            -1.139,
+            2.181
+          ]
+        },
+        "converted": {
+          "gained": 163,
+          "lost": 111,
+          "diffPP95": [
+            1.843,
+            12.365
+          ]
+        },
+        "quick": {
+          "gained": 50,
+          "lost": 26,
+          "diffPP95": [
+            0.75,
+            6.805
+          ]
+        },
+        "utility95": [
+          -0.004818,
+          0.044596
+        ]
+      },
+      "delay-early": {
+        "wins": {
+          "gained": 237,
+          "lost": 216,
+          "diffPP95": [
+            -0.652,
+            1.986
+          ]
+        },
+        "survived": {
+          "gained": 172,
+          "lost": 173,
+          "diffPP95": [
+            -1.204,
+            1.172
+          ]
+        },
+        "converted": {
+          "gained": 126,
+          "lost": 58,
+          "diffPP95": [
+            0.751,
+            10.095
+          ]
+        },
+        "quick": {
+          "gained": 42,
+          "lost": 13,
+          "diffPP95": [
+            0.967,
+            6.511
+          ]
+        },
+        "utility95": [
+          -0.010872,
+          0.024349
+        ]
+      }
+    },
+    "execution95": {
+      "retry-latest": {
+        "rollPP": [
+          23.633439,
+          27.051251
+        ],
+        "harm": [
+          -0.345711,
+          0.402677
+        ],
+        "prayerRollPP": [
+          88.956105,
+          93.146899
+        ],
+        "prayerWinPP": [
+          -4.005935,
+          3.076923
+        ],
+        "prayerSurvivalPP": [
+          -3.930131,
+          2.186669
+        ],
+        "prayerUtility": [
+          -0.058161,
+          0.033783
+        ]
+      },
+      "delay-latest": {
+        "rollPP": [
+          17.07899,
+          20.234261
+        ],
+        "harm": [
+          -0.277995,
+          0.389974
+        ],
+        "prayerRollPP": [
+          64.748201,
+          71.818393
+        ],
+        "prayerWinPP": [
+          -3.555556,
+          2.73983
+        ],
+        "prayerSurvivalPP": [
+          -2.567976,
+          2.587579
+        ],
+        "prayerUtility": [
+          -0.044506,
+          0.036339
+        ]
+      },
+      "retry-delay": {
+        "rollPP": [
+          5.706189,
+          7.704853
+        ],
+        "harm": [
+          -0.243164,
+          0.186532
+        ],
+        "prayerRollPP": [
+          19.645429,
+          25.914774
+        ],
+        "prayerWinPP": [
+          -1.704567,
+          1.671733
+        ],
+        "prayerSurvivalPP": [
+          -2.53735,
+          0.741867
+        ],
+        "prayerUtility": [
+          -0.030476,
+          0.015964
+        ]
+      }
+    }
+  },
+  "forced": {
+    "rounds": 1788,
+    "counts": {
+      "latest": {
+        "absError": 329,
+        "accurateNoImpact": 3,
+        "bindRolls": 424,
+        "changed": 0,
+        "commands": 596,
+        "converted": 43,
+        "cooling": 455,
+        "damage": 1568,
+        "dealt": 67154,
+        "dealt8": 1538,
+        "deaths": 39,
+        "deferred": 0,
+        "delayed": 309,
+        "draws": 371,
+        "earlyEstimate": 234,
+        "exact": 355,
+        "exits": 24,
+        "expired": 0,
+        "exposure": 5544.661386,
+        "falseCooldown": 5,
+        "fights": 596,
+        "hits": 7291,
+        "impacts": 112,
+        "incoming": 19121,
+        "inputDelay": 0,
+        "intents": 596,
+        "lastReady": 141,
+        "lateEstimate": 7,
+        "meals": 819,
+        "missedCooldown": 119,
+        "natureRunes": 1696,
+        "noRoll": 172,
+        "peeks": 153,
+        "post": 224,
+        "prayerSpent": 25321,
+        "protected": 15697,
+        "quick": 16,
+        "received": 6142,
+        "receivedDamage": 51971,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 121,
+        "rollDelay": 533,
+        "sent": 596,
+        "shared": 528,
+        "splash": 309,
+        "survived": 557,
+        "switchSeen": 163,
+        "taken": 1181,
+        "taken8": 2226,
+        "ticks": 100132,
+        "used": 84,
+        "wins": 162
+      },
+      "retry": {
+        "absError": 329,
+        "accurateNoImpact": 4,
+        "bindRolls": 569,
+        "changed": 158,
+        "commands": 754,
+        "converted": 57,
+        "cooling": 455,
+        "damage": 2102,
+        "dealt": 67107,
+        "dealt8": 1317,
+        "deaths": 38,
+        "deferred": 0,
+        "delayed": 461,
+        "draws": 363,
+        "earlyEstimate": 234,
+        "exact": 355,
+        "exits": 29,
+        "expired": 0,
+        "exposure": 5531.338953,
+        "falseCooldown": 5,
+        "fights": 596,
+        "hits": 7299,
+        "impacts": 152,
+        "incoming": 19109,
+        "inputDelay": 0,
+        "intents": 596,
+        "lastReady": 257,
+        "lateEstimate": 7,
+        "meals": 833,
+        "missedCooldown": 119,
+        "natureRunes": 2276,
+        "noRoll": 27,
+        "peeks": 223,
+        "post": 306,
+        "prayerSpent": 25582,
+        "protected": 15683,
+        "quick": 18,
+        "received": 6168,
+        "receivedDamage": 52075,
+        "rejected": 0,
+        "retry": 158,
+        "retryImpact": 40,
+        "retryRolled": 145,
+        "returns": 154,
+        "rollDelay": 949,
+        "sent": 596,
+        "shared": 747,
+        "splash": 413,
+        "survived": 558,
+        "switchSeen": 163,
+        "taken": 1404,
+        "taken8": 2200,
+        "ticks": 101319,
+        "used": 119,
+        "wins": 166
+      },
+      "delay": {
+        "absError": 329,
+        "accurateNoImpact": 4,
+        "bindRolls": 515,
+        "changed": 341,
+        "commands": 582,
+        "converted": 54,
+        "cooling": 455,
+        "damage": 1789,
+        "dealt": 67131,
+        "dealt8": 1422,
+        "deaths": 33,
+        "deferred": 341,
+        "delayed": 419,
+        "draws": 362,
+        "earlyEstimate": 234,
+        "exact": 355,
+        "exits": 29,
+        "expired": 14,
+        "exposure": 5497.723858,
+        "falseCooldown": 5,
+        "fights": 596,
+        "hits": 7296,
+        "impacts": 136,
+        "incoming": 19141,
+        "inputDelay": 671,
+        "intents": 596,
+        "lastReady": 361,
+        "lateEstimate": 7,
+        "meals": 823,
+        "missedCooldown": 119,
+        "natureRunes": 2060,
+        "noRoll": 81,
+        "peeks": 197,
+        "post": 262,
+        "prayerSpent": 25511,
+        "protected": 15742,
+        "quick": 18,
+        "received": 6134,
+        "receivedDamage": 51750,
+        "rejected": 0,
+        "retry": 0,
+        "retryImpact": 0,
+        "retryRolled": 0,
+        "returns": 134,
+        "rollDelay": 815,
+        "sent": 582,
+        "shared": 675,
+        "splash": 375,
+        "survived": 563,
+        "switchSeen": 167,
+        "taken": 1278,
+        "taken8": 2189,
+        "ticks": 101159,
+        "used": 108,
+        "wins": 172
+      }
+    },
+    "strategyUtility": {
+      "latest": 1.0194630872483221,
+      "retry": 1.02751677852349,
+      "delay": 1.044295302013423
+    },
+    "overlap": {
+      "differentCommands": 376,
+      "rolls_111": 418,
+      "rolls_011": 95,
+      "retryRecovered": 145,
+      "delayRecovered": 97,
+      "differentEnd": 70,
+      "rolls_010": 50,
+      "rolls_000": 25,
+      "rolls_110": 6,
+      "delayLost": 6,
+      "rolls_001": 2
+    },
+    "bestStrategy": "delay",
+    "groups": {
+      "opponent/darts": {
+        "latest": {
+          "bindRolls": 36,
+          "commands": 50,
+          "converted": 8,
+          "dealt": 6017,
+          "fights": 50,
+          "hits": 725,
+          "impacts": 14,
+          "intents": 50,
+          "quick": 1,
+          "received": 569,
+          "receivedDamage": 4616,
+          "retry": 0,
+          "survived": 44,
+          "wins": 29
+        },
+        "retry": {
+          "bindRolls": 49,
+          "commands": 64,
+          "converted": 10,
+          "dealt": 6000,
+          "fights": 50,
+          "hits": 722,
+          "impacts": 18,
+          "intents": 50,
+          "quick": 1,
+          "received": 574,
+          "receivedDamage": 4671,
+          "retry": 14,
+          "survived": 42,
+          "wins": 27
+        },
+        "delay": {
+          "bindRolls": 43,
+          "commands": 50,
+          "converted": 10,
+          "dealt": 5998,
+          "fights": 50,
+          "hits": 721,
+          "impacts": 15,
+          "intents": 50,
+          "quick": 1,
+          "received": 562,
+          "receivedDamage": 4560,
+          "retry": 0,
+          "survived": 44,
+          "wins": 29
+        }
+      },
+      "opponent/exit": {
+        "latest": {
+          "bindRolls": 26,
+          "commands": 37,
+          "converted": 1,
+          "dealt": 3700,
+          "fights": 37,
+          "hits": 407,
+          "impacts": 6,
+          "intents": 37,
+          "quick": 1,
+          "received": 323,
+          "receivedDamage": 2607,
+          "retry": 0,
+          "survived": 37,
+          "wins": 1
+        },
+        "retry": {
+          "bindRolls": 37,
+          "commands": 48,
+          "converted": 2,
+          "dealt": 3763,
+          "fights": 37,
+          "hits": 414,
+          "impacts": 8,
+          "intents": 37,
+          "quick": 1,
+          "received": 320,
+          "receivedDamage": 2562,
+          "retry": 11,
+          "survived": 37,
+          "wins": 3
+        },
+        "delay": {
+          "bindRolls": 35,
+          "commands": 36,
+          "converted": 2,
+          "dealt": 3762,
+          "fights": 37,
+          "hits": 415,
+          "impacts": 8,
+          "intents": 37,
+          "quick": 1,
+          "received": 319,
+          "receivedDamage": 2560,
+          "retry": 0,
+          "survived": 37,
+          "wins": 3
+        }
+      },
+      "opponent/release": {
+        "latest": {
+          "bindRolls": 35,
+          "commands": 51,
+          "converted": 1,
+          "dealt": 5721,
+          "fights": 51,
+          "hits": 658,
+          "impacts": 7,
+          "intents": 51,
+          "quick": 0,
+          "received": 543,
+          "receivedDamage": 4264,
+          "retry": 0,
+          "survived": 48,
+          "wins": 11
+        },
+        "retry": {
+          "bindRolls": 48,
+          "commands": 66,
+          "converted": 2,
+          "dealt": 5729,
+          "fights": 51,
+          "hits": 663,
+          "impacts": 10,
+          "intents": 51,
+          "quick": 1,
+          "received": 551,
+          "receivedDamage": 4338,
+          "retry": 15,
+          "survived": 48,
+          "wins": 12
+        },
+        "delay": {
+          "bindRolls": 42,
+          "commands": 51,
+          "converted": 2,
+          "dealt": 5725,
+          "fights": 51,
+          "hits": 660,
+          "impacts": 9,
+          "intents": 51,
+          "quick": 1,
+          "received": 538,
+          "receivedDamage": 4237,
+          "retry": 0,
+          "survived": 48,
+          "wins": 12
+        }
+      },
+      "opponent/robes": {
+        "latest": {
+          "bindRolls": 20,
+          "commands": 56,
+          "converted": 1,
+          "dealt": 6645,
+          "fights": 56,
+          "hits": 746,
+          "impacts": 4,
+          "intents": 56,
+          "quick": 1,
+          "received": 597,
+          "receivedDamage": 4767,
+          "retry": 0,
+          "survived": 54,
+          "wins": 4
+        },
+        "retry": {
+          "bindRolls": 52,
+          "commands": 91,
+          "converted": 3,
+          "dealt": 6644,
+          "fights": 56,
+          "hits": 753,
+          "impacts": 13,
+          "intents": 56,
+          "quick": 1,
+          "received": 624,
+          "receivedDamage": 4988,
+          "retry": 35,
+          "survived": 53,
+          "wins": 5
+        },
+        "delay": {
+          "bindRolls": 39,
+          "commands": 55,
+          "converted": 1,
+          "dealt": 6589,
+          "fights": 56,
+          "hits": 752,
+          "impacts": 8,
+          "intents": 56,
+          "quick": 1,
+          "received": 613,
+          "receivedDamage": 4914,
+          "retry": 0,
+          "survived": 53,
+          "wins": 4
+        }
+      },
+      "opponent/rush": {
+        "latest": {
+          "bindRolls": 19,
+          "commands": 34,
+          "converted": 4,
+          "dealt": 4194,
+          "fights": 34,
+          "hits": 488,
+          "impacts": 5,
+          "intents": 34,
+          "quick": 1,
+          "received": 407,
+          "receivedDamage": 3107,
+          "retry": 0,
+          "survived": 30,
+          "wins": 20
+        },
+        "retry": {
+          "bindRolls": 33,
+          "commands": 49,
+          "converted": 8,
+          "dealt": 4170,
+          "fights": 34,
+          "hits": 482,
+          "impacts": 10,
+          "intents": 34,
+          "quick": 1,
+          "received": 397,
+          "receivedDamage": 3010,
+          "retry": 15,
+          "survived": 31,
+          "wins": 23
+        },
+        "delay": {
+          "bindRolls": 29,
+          "commands": 34,
+          "converted": 7,
+          "dealt": 4153,
+          "fights": 34,
+          "hits": 486,
+          "impacts": 9,
+          "intents": 34,
+          "quick": 1,
+          "received": 404,
+          "receivedDamage": 3042,
+          "retry": 0,
+          "survived": 31,
+          "wins": 22
+        }
+      },
+      "opponent/self": {
+        "latest": {
+          "bindRolls": 196,
+          "commands": 248,
+          "converted": 17,
+          "dealt": 27463,
+          "fights": 248,
+          "hits": 2841,
+          "impacts": 49,
+          "intents": 248,
+          "quick": 6,
+          "received": 2513,
+          "receivedDamage": 22577,
+          "retry": 0,
+          "survived": 230,
+          "wins": 60
+        },
+        "retry": {
+          "bindRolls": 232,
+          "commands": 288,
+          "converted": 18,
+          "dealt": 27320,
+          "fights": 248,
+          "hits": 2835,
+          "impacts": 61,
+          "intents": 248,
+          "quick": 6,
+          "received": 2521,
+          "receivedDamage": 22659,
+          "retry": 40,
+          "survived": 230,
+          "wins": 54
+        },
+        "delay": {
+          "bindRolls": 216,
+          "commands": 237,
+          "converted": 18,
+          "dealt": 27368,
+          "fights": 248,
+          "hits": 2832,
+          "impacts": 58,
+          "intents": 248,
+          "quick": 6,
+          "received": 2512,
+          "receivedDamage": 22577,
+          "retry": 0,
+          "survived": 233,
+          "wins": 57
+        }
+      },
+      "opponent/tactical": {
+        "latest": {
+          "bindRolls": 92,
+          "commands": 120,
+          "converted": 11,
+          "dealt": 13414,
+          "fights": 120,
+          "hits": 1426,
+          "impacts": 27,
+          "intents": 120,
+          "quick": 6,
+          "received": 1190,
+          "receivedDamage": 10033,
+          "retry": 0,
+          "survived": 114,
+          "wins": 37
+        },
+        "retry": {
+          "bindRolls": 118,
+          "commands": 148,
+          "converted": 14,
+          "dealt": 13481,
+          "fights": 120,
+          "hits": 1430,
+          "impacts": 32,
+          "intents": 120,
+          "quick": 7,
+          "received": 1181,
+          "receivedDamage": 9847,
+          "retry": 28,
+          "survived": 117,
+          "wins": 42
+        },
+        "delay": {
+          "bindRolls": 111,
+          "commands": 119,
+          "converted": 14,
+          "dealt": 13536,
+          "fights": 120,
+          "hits": 1430,
+          "impacts": 29,
+          "intents": 120,
+          "quick": 7,
+          "received": 1186,
+          "receivedDamage": 9860,
+          "retry": 0,
+          "survived": 117,
+          "wins": 45
+        }
+      },
+      "otherInput": {
+        "latest": {
+          "absError": 9,
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 11,
+          "converted": 0,
+          "cooling": 11,
+          "damage": 0,
+          "dealt": 1224,
+          "dealt8": 6,
+          "deaths": 1,
+          "deferred": 0,
+          "delayed": 0,
+          "draws": 5,
+          "earlyEstimate": 6,
+          "exact": 5,
+          "exits": 1,
+          "expired": 0,
+          "exposure": 136.210259,
+          "falseCooldown": 0,
+          "fights": 11,
+          "hits": 134,
+          "impacts": 0,
+          "incoming": 326,
+          "inputDelay": 0,
+          "intents": 11,
+          "lastReady": 0,
+          "meals": 21,
+          "missedCooldown": 2,
+          "natureRunes": 0,
+          "noRoll": 11,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 447,
+          "protected": 243,
+          "quick": 0,
+          "received": 124,
+          "receivedDamage": 1165,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 11,
+          "shared": 0,
+          "splash": 0,
+          "survived": 10,
+          "switchSeen": 3,
+          "taken": 0,
+          "taken8": 142,
+          "ticks": 1881,
+          "used": 0,
+          "wins": 4
+        },
+        "retry": {
+          "absError": 9,
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 3,
+          "commands": 14,
+          "converted": 0,
+          "cooling": 11,
+          "damage": 0,
+          "dealt": 1224,
+          "dealt8": 6,
+          "deaths": 1,
+          "deferred": 0,
+          "delayed": 0,
+          "draws": 5,
+          "earlyEstimate": 6,
+          "exact": 5,
+          "exits": 1,
+          "expired": 0,
+          "exposure": 136.210259,
+          "falseCooldown": 0,
+          "fights": 11,
+          "hits": 134,
+          "impacts": 0,
+          "incoming": 326,
+          "inputDelay": 0,
+          "intents": 11,
+          "lastReady": 0,
+          "meals": 21,
+          "missedCooldown": 2,
+          "natureRunes": 0,
+          "noRoll": 11,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 447,
+          "protected": 243,
+          "quick": 0,
+          "received": 124,
+          "receivedDamage": 1165,
+          "rejected": 0,
+          "retry": 3,
+          "returns": 0,
+          "sent": 11,
+          "shared": 0,
+          "splash": 0,
+          "survived": 10,
+          "switchSeen": 3,
+          "taken": 0,
+          "taken8": 142,
+          "ticks": 1881,
+          "used": 0,
+          "wins": 4
+        },
+        "delay": {
+          "absError": 9,
+          "accurateNoImpact": 0,
+          "bindRolls": 2,
+          "changed": 9,
+          "commands": 7,
+          "converted": 0,
+          "cooling": 11,
+          "damage": 0,
+          "dealt": 1210,
+          "dealt8": 4,
+          "deaths": 0,
+          "deferred": 9,
+          "delayed": 0,
+          "draws": 5,
+          "earlyEstimate": 6,
+          "exact": 5,
+          "exits": 2,
+          "expired": 4,
+          "exposure": 134.680176,
+          "falseCooldown": 0,
+          "fights": 11,
+          "hits": 133,
+          "impacts": 0,
+          "incoming": 328,
+          "inputDelay": 23,
+          "intents": 11,
+          "lastReady": 2,
+          "meals": 21,
+          "missedCooldown": 2,
+          "natureRunes": 8,
+          "noRoll": 9,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 479,
+          "protected": 245,
+          "quick": 0,
+          "received": 124,
+          "receivedDamage": 1178,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 0,
+          "rollDelay": 8,
+          "sent": 7,
+          "shared": 0,
+          "splash": 2,
+          "survived": 11,
+          "switchSeen": 3,
+          "taken": 0,
+          "taken8": 155,
+          "ticks": 2024,
+          "used": 0,
+          "wins": 4
+        }
+      },
+      "prayer": {
+        "latest": {
+          "absError": 131,
+          "accurateNoImpact": 0,
+          "bindRolls": 0,
+          "changed": 0,
+          "commands": 160,
+          "converted": 0,
+          "cooling": 160,
+          "damage": 0,
+          "dealt": 18463,
+          "dealt8": 460,
+          "deaths": 9,
+          "deferred": 0,
+          "delayed": 0,
+          "draws": 97,
+          "earlyEstimate": 99,
+          "exact": 61,
+          "exits": 9,
+          "expired": 0,
+          "exposure": 1546.566974,
+          "falseCooldown": 0,
+          "fights": 160,
+          "hits": 2076,
+          "impacts": 0,
+          "incoming": 5511,
+          "inputDelay": 0,
+          "intents": 160,
+          "lastReady": 0,
+          "meals": 238,
+          "missedCooldown": 35,
+          "natureRunes": 0,
+          "noRoll": 160,
+          "peeks": 0,
+          "post": 0,
+          "prayerSpent": 7266,
+          "protected": 4552,
+          "quick": 0,
+          "received": 1777,
+          "receivedDamage": 14493,
+          "rejected": 0,
+          "retry": 0,
+          "returns": 0,
+          "sent": 160,
+          "shared": 0,
+          "splash": 0,
+          "survived": 151,
+          "switchSeen": 160,
+          "taken": 0,
+          "taken8": 684,
+          "ticks": 28707,
+          "used": 0,
+          "wins": 45
+        },
+        "retry": {
+          "absError": 131,
+          "accurateNoImpact": 1,
+          "bindRolls": 145,
+          "changed": 155,
+          "commands": 315,
+          "converted": 14,
+          "cooling": 160,
+          "damage": 534,
+          "dealt": 18416,
+          "dealt8": 239,
+          "deaths": 8,
+          "deferred": 0,
+          "delayed": 152,
+          "draws": 89,
+          "earlyEstimate": 99,
+          "exact": 61,
+          "exits": 14,
+          "expired": 0,
+          "exposure": 1533.244541,
+          "falseCooldown": 0,
+          "fights": 160,
+          "hits": 2084,
+          "impacts": 40,
+          "incoming": 5499,
+          "inputDelay": 0,
+          "intents": 160,
+          "lastReady": 116,
+          "meals": 252,
+          "missedCooldown": 35,
+          "natureRunes": 580,
+          "noRoll": 15,
+          "peeks": 70,
+          "post": 82,
+          "prayerSpent": 7527,
+          "protected": 4538,
+          "quick": 2,
+          "received": 1803,
+          "receivedDamage": 14597,
+          "rejected": 0,
+          "retry": 155,
+          "retryImpact": 40,
+          "retryRolled": 145,
+          "returns": 33,
+          "rollDelay": 416,
+          "sent": 160,
+          "shared": 219,
+          "splash": 104,
+          "survived": 152,
+          "switchSeen": 160,
+          "taken": 223,
+          "taken8": 658,
+          "ticks": 29894,
+          "used": 35,
+          "wins": 49
+        },
+        "delay": {
+          "absError": 131,
+          "accurateNoImpact": 1,
+          "bindRolls": 95,
+          "changed": 125,
+          "commands": 157,
+          "converted": 11,
+          "cooling": 160,
+          "damage": 265,
+          "dealt": 18434,
+          "dealt8": 304,
+          "deaths": 4,
+          "deferred": 125,
+          "delayed": 107,
+          "draws": 91,
+          "earlyEstimate": 99,
+          "exact": 61,
+          "exits": 12,
+          "expired": 3,
+          "exposure": 1511.392407,
+          "falseCooldown": 0,
+          "fights": 160,
+          "hits": 2085,
+          "impacts": 24,
+          "incoming": 5533,
+          "inputDelay": 291,
+          "intents": 160,
+          "lastReady": 71,
+          "meals": 242,
+          "missedCooldown": 35,
+          "natureRunes": 380,
+          "noRoll": 65,
+          "peeks": 47,
+          "post": 43,
+          "prayerSpent": 7404,
+          "protected": 4591,
+          "quick": 2,
+          "received": 1779,
+          "receivedDamage": 14333,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 19,
+          "rollDelay": 267,
+          "sent": 157,
+          "shared": 149,
+          "splash": 70,
+          "survived": 156,
+          "switchSeen": 160,
+          "taken": 136,
+          "taken8": 651,
+          "ticks": 29471,
+          "used": 22,
+          "wins": 53
+        }
+      },
+      "quiet": {
+        "latest": {
+          "absError": 182,
+          "accurateNoImpact": 1,
+          "bindRolls": 283,
+          "changed": 0,
+          "commands": 284,
+          "converted": 29,
+          "cooling": 284,
+          "damage": 1089,
+          "dealt": 31838,
+          "dealt8": 700,
+          "deaths": 21,
+          "deferred": 0,
+          "delayed": 193,
+          "draws": 181,
+          "earlyEstimate": 129,
+          "exact": 153,
+          "exits": 10,
+          "expired": 0,
+          "exposure": 2468.493373,
+          "falseCooldown": 0,
+          "fights": 284,
+          "hits": 3398,
+          "impacts": 79,
+          "incoming": 8724,
+          "inputDelay": 0,
+          "intents": 284,
+          "lastReady": 0,
+          "lateEstimate": 2,
+          "meals": 364,
+          "missedCooldown": 82,
+          "natureRunes": 1132,
+          "noRoll": 1,
+          "peeks": 104,
+          "post": 154,
+          "prayerSpent": 11672,
+          "protected": 7211,
+          "quick": 15,
+          "received": 2789,
+          "receivedDamage": 23905,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 85,
+          "rollDelay": 533,
+          "sent": 284,
+          "shared": 359,
+          "splash": 203,
+          "survived": 263,
+          "switchSeen": 0,
+          "taken": 819,
+          "taken8": 814,
+          "ticks": 46117,
+          "used": 57,
+          "wins": 72
+        },
+        "retry": {
+          "absError": 182,
+          "accurateNoImpact": 1,
+          "bindRolls": 283,
+          "changed": 0,
+          "commands": 284,
+          "converted": 29,
+          "cooling": 284,
+          "damage": 1089,
+          "dealt": 31838,
+          "dealt8": 700,
+          "deaths": 21,
+          "deferred": 0,
+          "delayed": 193,
+          "draws": 181,
+          "earlyEstimate": 129,
+          "exact": 153,
+          "exits": 10,
+          "expired": 0,
+          "exposure": 2468.493373,
+          "falseCooldown": 0,
+          "fights": 284,
+          "hits": 3398,
+          "impacts": 79,
+          "incoming": 8724,
+          "inputDelay": 0,
+          "intents": 284,
+          "lastReady": 0,
+          "lateEstimate": 2,
+          "meals": 364,
+          "missedCooldown": 82,
+          "natureRunes": 1132,
+          "noRoll": 1,
+          "peeks": 104,
+          "post": 154,
+          "prayerSpent": 11672,
+          "protected": 7211,
+          "quick": 15,
+          "received": 2789,
+          "receivedDamage": 23905,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 85,
+          "rollDelay": 533,
+          "sent": 284,
+          "shared": 359,
+          "splash": 203,
+          "survived": 263,
+          "switchSeen": 0,
+          "taken": 819,
+          "taken8": 814,
+          "ticks": 46117,
+          "used": 57,
+          "wins": 72
+        },
+        "delay": {
+          "absError": 182,
+          "accurateNoImpact": 1,
+          "bindRolls": 277,
+          "changed": 202,
+          "commands": 277,
+          "converted": 29,
+          "cooling": 284,
+          "damage": 1027,
+          "dealt": 31878,
+          "dealt8": 738,
+          "deaths": 21,
+          "deferred": 202,
+          "delayed": 193,
+          "draws": 178,
+          "earlyEstimate": 129,
+          "exact": 153,
+          "exits": 11,
+          "expired": 7,
+          "exposure": 2465.814324,
+          "falseCooldown": 0,
+          "fights": 284,
+          "hits": 3397,
+          "impacts": 78,
+          "incoming": 8725,
+          "inputDelay": 345,
+          "intents": 284,
+          "lastReady": 149,
+          "lateEstimate": 2,
+          "meals": 363,
+          "missedCooldown": 82,
+          "natureRunes": 1108,
+          "noRoll": 7,
+          "peeks": 102,
+          "post": 148,
+          "prayerSpent": 11682,
+          "protected": 7214,
+          "quick": 15,
+          "received": 2781,
+          "receivedDamage": 23827,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 79,
+          "rollDelay": 525,
+          "sent": 277,
+          "shared": 356,
+          "splash": 198,
+          "survived": 263,
+          "switchSeen": 2,
+          "taken": 785,
+          "taken8": 814,
+          "ticks": 46216,
+          "used": 58,
+          "wins": 74
+        }
+      },
+      "ready": {
+        "latest": {
+          "absError": 7,
+          "accurateNoImpact": 2,
+          "bindRolls": 141,
+          "changed": 0,
+          "commands": 141,
+          "converted": 14,
+          "cooling": 0,
+          "damage": 479,
+          "dealt": 15629,
+          "dealt8": 372,
+          "deaths": 8,
+          "deferred": 0,
+          "delayed": 116,
+          "draws": 88,
+          "exact": 136,
+          "exits": 4,
+          "expired": 0,
+          "exposure": 1393.390781,
+          "falseCooldown": 5,
+          "fights": 141,
+          "hits": 1683,
+          "impacts": 33,
+          "incoming": 4560,
+          "inputDelay": 0,
+          "intents": 141,
+          "lastReady": 141,
+          "lateEstimate": 5,
+          "meals": 196,
+          "missedCooldown": 0,
+          "natureRunes": 564,
+          "noRoll": 0,
+          "peeks": 49,
+          "post": 70,
+          "prayerSpent": 5936,
+          "protected": 3691,
+          "quick": 1,
+          "received": 1452,
+          "receivedDamage": 12408,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 36,
+          "rollDelay": 0,
+          "sent": 141,
+          "shared": 169,
+          "splash": 106,
+          "survived": 133,
+          "switchSeen": 0,
+          "taken": 362,
+          "taken8": 586,
+          "ticks": 23427,
+          "used": 27,
+          "wins": 41
+        },
+        "retry": {
+          "absError": 7,
+          "accurateNoImpact": 2,
+          "bindRolls": 141,
+          "changed": 0,
+          "commands": 141,
+          "converted": 14,
+          "cooling": 0,
+          "damage": 479,
+          "dealt": 15629,
+          "dealt8": 372,
+          "deaths": 8,
+          "deferred": 0,
+          "delayed": 116,
+          "draws": 88,
+          "exact": 136,
+          "exits": 4,
+          "expired": 0,
+          "exposure": 1393.390781,
+          "falseCooldown": 5,
+          "fights": 141,
+          "hits": 1683,
+          "impacts": 33,
+          "incoming": 4560,
+          "inputDelay": 0,
+          "intents": 141,
+          "lastReady": 141,
+          "lateEstimate": 5,
+          "meals": 196,
+          "missedCooldown": 0,
+          "natureRunes": 564,
+          "noRoll": 0,
+          "peeks": 49,
+          "post": 70,
+          "prayerSpent": 5936,
+          "protected": 3691,
+          "quick": 1,
+          "received": 1452,
+          "receivedDamage": 12408,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 36,
+          "rollDelay": 0,
+          "sent": 141,
+          "shared": 169,
+          "splash": 106,
+          "survived": 133,
+          "switchSeen": 0,
+          "taken": 362,
+          "taken8": 586,
+          "ticks": 23427,
+          "used": 27,
+          "wins": 41
+        },
+        "delay": {
+          "absError": 7,
+          "accurateNoImpact": 2,
+          "bindRolls": 141,
+          "changed": 5,
+          "commands": 141,
+          "converted": 14,
+          "cooling": 0,
+          "damage": 497,
+          "dealt": 15609,
+          "dealt8": 376,
+          "deaths": 8,
+          "deferred": 5,
+          "delayed": 119,
+          "draws": 88,
+          "exact": 136,
+          "exits": 4,
+          "expired": 0,
+          "exposure": 1385.836951,
+          "falseCooldown": 5,
+          "fights": 141,
+          "hits": 1681,
+          "impacts": 34,
+          "incoming": 4555,
+          "inputDelay": 12,
+          "intents": 141,
+          "lastReady": 139,
+          "lateEstimate": 5,
+          "meals": 197,
+          "missedCooldown": 0,
+          "natureRunes": 564,
+          "noRoll": 0,
+          "peeks": 48,
+          "post": 71,
+          "prayerSpent": 5946,
+          "protected": 3692,
+          "quick": 1,
+          "received": 1450,
+          "receivedDamage": 12412,
+          "rejected": 0,
+          "retry": 0,
+          "retryImpact": 0,
+          "retryRolled": 0,
+          "returns": 36,
+          "rollDelay": 15,
+          "sent": 141,
+          "shared": 170,
+          "splash": 105,
+          "survived": 133,
+          "switchSeen": 2,
+          "taken": 357,
+          "taken8": 569,
+          "ticks": 23448,
+          "used": 28,
+          "wins": 41
+        }
+      }
+    },
+    "paired": {
+      "retry-latest": {
+        "wins": {
+          "gained": 18,
+          "lost": 14,
+          "diffPP95": [
+            -1.246,
+            2.513
+          ]
+        },
+        "survived": {
+          "gained": 7,
+          "lost": 6,
+          "diffPP95": [
+            -1.014,
+            1.37
+          ]
+        },
+        "converted": {
+          "gained": 14,
+          "lost": 0,
+          "diffPP95": [
+            -5.446,
+            3.679
+          ]
+        },
+        "quick": {
+          "gained": 2,
+          "lost": 0,
+          "diffPP95": [
+            -5.11,
+            0.175
+          ]
+        },
+        "utility95": [
+          -0.01397,
+          0.02862
+        ]
+      },
+      "delay-latest": {
+        "wins": {
+          "gained": 18,
+          "lost": 8,
+          "diffPP95": [
+            0.0,
+            3.363
+          ]
+        },
+        "survived": {
+          "gained": 7,
+          "lost": 1,
+          "diffPP95": [
+            0.163,
+            1.993
+          ]
+        },
+        "converted": {
+          "gained": 11,
+          "lost": 0,
+          "diffPP95": [
+            -2.725,
+            5.491
+          ]
+        },
+        "quick": {
+          "gained": 2,
+          "lost": 0,
+          "diffPP95": [
+            -3.332,
+            1.435
+          ]
+        },
+        "utility95": [
+          0.006834,
+          0.043124
+        ]
+      },
+      "retry-delay": {
+        "wins": {
+          "gained": 2,
+          "lost": 8,
+          "diffPP95": [
+            -2.117,
+            0.0
+          ]
+        },
+        "survived": {
+          "gained": 1,
+          "lost": 6,
+          "diffPP95": [
+            -1.721,
+            0.0
+          ]
+        },
+        "converted": {
+          "gained": 3,
+          "lost": 0,
+          "diffPP95": [
+            -4.907,
+            0.37
+          ]
+        },
+        "quick": {
+          "gained": 0,
+          "lost": 0,
+          "diffPP95": [
+            -2.551,
+            -0.561
+          ]
+        },
+        "utility95": [
+          -0.030492,
+          -0.004081
+        ]
+      }
+    },
+    "execution95": {
+      "retry-latest": {
+        "rollPP": [
+          20.861908,
+          27.768022
+        ],
+        "harm": [
+          -0.584179,
+          0.921904
+        ],
+        "prayerRollPP": [
+          85.802469,
+          94.915254
+        ],
+        "prayerWinPP": [
+          -4.666959,
+          9.433962
+        ],
+        "prayerSurvivalPP": [
+          -3.75,
+          5.085016
+        ],
+        "prayerUtility": [
+          -0.052332,
+          0.107407
+        ]
+      },
+      "delay-latest": {
+        "rollPP": [
+          12.191001,
+          18.438624
+        ],
+        "harm": [
+          -1.065608,
+          0.314097
+        ],
+        "prayerRollPP": [
+          51.798561,
+          66.879084
+        ],
+        "prayerWinPP": [
+          -1.117475,
+          11.038961
+        ],
+        "prayerSurvivalPP": [
+          0.0,
+          6.535948
+        ],
+        "prayerUtility": [
+          0.010456,
+          0.138751
+        ]
+      },
+      "retry-delay": {
+        "rollPP": [
+          6.698354,
+          11.428571
+        ],
+        "harm": [
+          0.061359,
+          1.027263
+        ],
+        "prayerRollPP": [
+          24.160495,
+          38.372093
+        ],
+        "prayerWinPP": [
+          -6.250893,
+          0.699301
+        ],
+        "prayerSurvivalPP": [
+          -5.590062,
+          0.0
+        ],
+        "prayerUtility": [
+          -0.092199,
+          -0.001428
+        ]
+      }
+    }
+  },
+  "unforcedAtSignal": {
+    "counts": {
+      "fights": 596,
+      "wins": 172,
+      "survived": 558,
+      "impacts": 84,
+      "converted": 49,
+      "quick": 32,
+      "hits": 7348,
+      "received": 6123,
+      "intents": 426,
+      "commands": 426,
+      "bindRolls": 331,
+      "retry": 0,
+      "dealt": 67863,
+      "receivedDamage": 51477
+    },
+    "utility": 1.0375838926174499,
+    "paired": {
+      "latest-natural": {
+        "wins": {
+          "gained": 45,
+          "lost": 55,
+          "diffPP95": [
+            -5.026,
+            1.667
+          ]
+        },
+        "survived": {
+          "gained": 23,
+          "lost": 24,
+          "diffPP95": [
+            -2.469,
+            2.051
+          ]
+        },
+        "converted": {
+          "gained": 22,
+          "lost": 28,
+          "diffPP95": [
+            -30.667,
+            -9.195
+          ]
+        },
+        "quick": {
+          "gained": 6,
+          "lost": 22,
+          "diffPP95": [
+            -33.951,
+            -14.03
+          ]
+        },
+        "utility95": [
+          -0.059861,
+          0.023685
+        ]
+      },
+      "retry-natural": {
+        "wins": {
+          "gained": 48,
+          "lost": 54,
+          "diffPP95": [
+            -4.333,
+            2.306
+          ]
+        },
+        "survived": {
+          "gained": 23,
+          "lost": 23,
+          "diffPP95": [
+            -2.249,
+            2.241
+          ]
+        },
+        "converted": {
+          "gained": 33,
+          "lost": 25,
+          "diffPP95": [
+            -31.348,
+            -10.274
+          ]
+        },
+        "quick": {
+          "gained": 7,
+          "lost": 21,
+          "diffPP95": [
+            -36.216,
+            -16.748
+          ]
+        },
+        "utility95": [
+          -0.050522,
+          0.031262
+        ]
+      },
+      "delay-natural": {
+        "wins": {
+          "gained": 51,
+          "lost": 51,
+          "diffPP95": [
+            -3.279,
+            3.333
+          ]
+        },
+        "survived": {
+          "gained": 25,
+          "lost": 20,
+          "diffPP95": [
+            -1.413,
+            3.046
+          ]
+        },
+        "converted": {
+          "gained": 30,
+          "lost": 25,
+          "diffPP95": [
+            -29.296,
+            -8.165
+          ]
+        },
+        "quick": {
+          "gained": 7,
+          "lost": 21,
+          "diffPP95": [
+            -34.828,
+            -15.205
+          ]
+        },
+        "utility95": [
+          -0.033852,
+          0.047572
+        ]
+      }
+    }
+  }
+}

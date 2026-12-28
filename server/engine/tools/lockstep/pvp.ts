@@ -1,3 +1,4 @@
+import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
@@ -293,7 +294,7 @@ export async function trainBench(spec: {
                 ? undefined
                 : { choices: [], history: [], seed: mix(seed, 871), epsilon: match.epsilon };
         const health: number[][] = [];
-        const freezeLog = match && mobile?.[match.side].freeze ? { offered: 0 } : undefined;
+        const freezeLog: FreezeLog | undefined = match && mobile?.[match.side].freeze ? { offered: 0 } : undefined;
         const snapshot = match?.recordOpponent ? opponentProfile() : undefined;
         const observations: number[][] = [];
         const referee: number[][] = [];
@@ -386,8 +387,12 @@ export async function trainBench(spec: {
             const outcome = result(views);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
-            if (audit && match)
-                audit.record(frame, views as MobileView[], decisions, step?.[match.side].intercept?.tick);
+            if (audit && match) {
+                const intent = mobile?.[match.side].freeze?.queue
+                    ? freezeLog?.tick
+                    : step?.[match.side].intercept?.tick;
+                audit.record(frame, views as MobileView[], decisions, intent);
+            }
             if (!done && match && alternatives && differentAt) {
                 const side = match.side;
                 const actual = JSON.stringify(decisions[side]);

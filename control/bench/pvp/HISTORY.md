@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 26 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 27 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -36,7 +36,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 19:48 | [Isolate five forecast decisions and reproduce the safety 50 escape regression](https://github.com/notdiogenes/rs-sdk/commit/2eafddeaa9ec30b087f63bebe3f43ced3cb197d8) |
 | 19:57 | [Retest safety 50 escape interventions on 1,536 independent seeds](https://github.com/notdiogenes/rs-sdk/commit/6c9534de6af485d636c7fb0244f36f481034f675) |
 | 20:18 | [Train early pursuit and retreat interception at safety 50](https://github.com/notdiogenes/rs-sdk/commit/332e771412923798292849a621d1e1ff9313366a) |
-| Latest | [Matched interception at safety 50](MATCHED.md) |
+| 21:11 | [Measure combat rolls and compare matched PvP interception options at safety 50](https://github.com/notdiogenes/rs-sdk/commit/1fba9d26ae262ead7fa51e39457ad4f08b3ef713) |
+| Latest | [Queued Entangle recovery at safety 50](QUEUE.md) |
 
 ## Source counts
 
@@ -130,6 +131,17 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Pure chase](matched-results.json) | 565 | 116 | 516 | Continue | 121 | 524 |
 | [Retry after 1 tick](matched-results.json) | 565 | 118 | 519 | Continue | 121 | 524 |
 | [Retry after 2 ticks](matched-results.json) | 565 | 123 | 524 | Continue | 121 | 524 |
+| [Adaptive walking](queue-results.json) | 3,072 | 642 | 2,649 | Reference | — | — |
+| [Reduced · best](queue-results.json) | 3,072 | 649 | 2,673 | Adaptive | 642 | 2649 |
+| [All five](queue-results.json) | 3,072 | 596 | 2,638 | Adaptive | 642 | 2649 |
+| [Early pursuit · prev](queue-results.json) | 3,072 | 623 | 2,655 | Adaptive | 642 | 2649 |
+| [Retreat signals](queue-results.json) | 3,072 | 652 | 2,653 | Adaptive | 642 | 2649 |
+| [Current queue](queue-results.json) | 3,072 | 652 | 2,653 | Reference | — | — |
+| [Retry after prayer](queue-results.json) | 3,072 | 649 | 2,646 | Current | 652 | 2653 |
+| [Delay first cast](queue-results.json) | 3,072 | 644 | 2,654 | Current | 652 | 2653 |
+| [Current queue](queue-results.json) | 596 | 162 | 557 | Reference | — | — |
+| [Retry after prayer](queue-results.json) | 596 | 166 | 558 | Current | 162 | 557 |
+| [Delay first cast](queue-results.json) | 596 | 172 | 563 | Current | 162 | 557 |
 
 ## Reading the comparisons
 
@@ -145,6 +157,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Safety 50 escape confirmation](CONFIRMATION.md) uses fresh starts with both seats. The two bars compare frozen policies against all five interventions on the same starts.
 - [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.
 - [Matched interception](MATCHED.md) repeats the frozen models on fresh seeds. The final group includes only first offers under retreat signals. The actions are experimental controls.
+- [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.
 
 ## Reproduce
 

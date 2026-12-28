@@ -326,6 +326,7 @@ function tribrid(
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
         footwork?.observe(tick, v);
         const waiting = delayed?.(tick, v);
