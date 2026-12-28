@@ -1,3 +1,4 @@
+import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
 import { arenaMap, DEEP, SOUTH_ROUTE } from './arena-map.js';
@@ -340,6 +341,7 @@ export async function trainBench(spec: {
             : undefined;
         const lastImpact = [-100, -100],
             hidden = [false, false];
+        const audit = match?.measureCombat ? combatAudit(players, match.side) : undefined;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -384,6 +386,8 @@ export async function trainBench(spec: {
             const outcome = result(views);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            if (audit && match)
+                audit.record(frame, views as MobileView[], decisions, step?.[match.side].intercept?.tick);
             if (!done && match && alternatives && differentAt) {
                 const side = match.side;
                 const actual = JSON.stringify(decisions[side]);
@@ -420,6 +424,7 @@ export async function trainBench(spec: {
                     landed,
                     step,
                     differentAt,
+                    audit: audit?.finish(),
                     ...(snapshot ? { observations, referee } : {}),
                     ...(trial ? { trial, health } : {}),
                     gear,
@@ -479,7 +484,8 @@ export async function trainBench(spec: {
                 if (target !== null) c.buffer(Buffer.from([ClientGameProt.OPPLAYER2.id, 0, target]));
                 c.buffer(keepAlive);
             }
-            World.cycle();
+            if (audit) audit.cycle();
+            else World.cycle();
         }
         for (const p of players) World.removePlayer(p);
         if (World.getTotalPlayers() || World.newPlayers.size) throw Error('Incomplete reset');

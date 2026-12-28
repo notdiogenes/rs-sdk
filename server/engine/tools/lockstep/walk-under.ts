@@ -10,6 +10,7 @@ export type WalkPlan = { safety: number; adaptive?: AdaptPlan } & (
 );
 export type StepLog = {
     intercept?: InterceptLog;
+    chaseBind?: number;
     earlyMeals?: number;
     specialPrayers?: number;
     mealBursts?: number;

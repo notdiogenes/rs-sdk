@@ -585,3 +585,45 @@ test('signal model reserves its decision for a forecast or observed southward st
     expect(predicted.choose(1, v, 0.15, 0)).toBe('chase');
     expect(predicted.choose(9, v, 0.15, 0)).toBe('base');
 });
+
+test('pure chase suppresses only the automatic bind during the eight-tick chase', () => {
+    const v = { ...fieldView, breakContact: true, foe: { ...fieldView.foe, hp: 52, distance: 2 } };
+    for (const pure of [true, false]) {
+        const log = stepLog();
+        const control = interception({ signal: true, probe: 'chase', pure }, log);
+        control.observe(3, v);
+        expect(control.choose(3, v, 0.2, 0)).toBe('chase');
+        control.observe(4, { ...v, foeZ: v.foeZ! - 1 });
+        expect(control.choose(4, v, 0, 0)).toBe(pure ? 'chase' : 'bind');
+        expect(log.chaseBind).toBe(pure ? undefined : 4);
+        expect(control.choose(11, v, 1, 0)).toBe('base');
+    }
+});
+
+test('reconsideration uses fresh features exactly once at the assigned tick', () => {
+    const v = { ...fieldView, breakContact: true, foe: { ...fieldView.foe, hp: 55 } };
+    for (const reconsider of [1, 2] as const) {
+        const log = stepLog();
+        const control = interception({ signal: true, probe: 'bind', reconsider }, log);
+        expect(control.choose(3, v, 0.2, 0)).toBe('base');
+        if (reconsider === 2) expect(control.choose(4, v, 0.7, 0)).toBe('base');
+        expect(control.choose(3 + reconsider, v, 0.8, 0)).toBe('bind');
+        expect(log.intercept?.features[6]).toBe(0.2);
+        expect(log.intercept?.second?.features[6]).toBe(0.8);
+        expect(control.choose(6, v, 0.8, 0)).toBe('base');
+    }
+});
+
+test('a missed retry, expired signal, ordinary freeze or impact consumes the opportunity', () => {
+    const v = { ...fieldView, breakContact: true, foe: { ...fieldView.foe, hp: 55 } };
+    for (const cause of ['busy', 'signal', 'freeze', 'impact']) {
+        const log = stepLog();
+        const control = interception({ signal: true, probe: 'bind', reconsider: 1 }, log);
+        expect(control.choose(3, v, 0.3, 0)).toBe('base');
+        if (cause === 'impact') control.observe(4, { ...v, impact: true });
+        if (cause === 'freeze') control.finish();
+        if (cause !== 'busy') expect(control.choose(4, v, cause === 'signal' ? 0 : 1, 0)).toBe('base');
+        expect(control.choose(5, v, 1, 0)).toBe('base');
+        expect(log.intercept?.second).toBeUndefined();
+    }
+});

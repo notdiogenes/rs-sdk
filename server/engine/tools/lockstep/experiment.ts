@@ -11,6 +11,7 @@ export type Match = {
     agents?: [string | null, string | null];
     epsilon?: number;
     recordOpponent?: boolean;
+    measureCombat?: boolean;
     alternatives?: Intervention[][];
     mobile?: Mobile;
     gear?: Pair;
