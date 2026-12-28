@@ -1,3 +1,4 @@
+import { attackHold, type HoldMode, type HoldStats } from './attack-hold.js';
 import { tickReply, type TickModel, type TickStats } from './tick-reply.js';
 import type { Freeze } from './freeze.js';
 import { profile } from './opponent.js';
@@ -8,13 +9,13 @@ export type RushRead = {
     tick: number;
     delay: number;
     prefixes: number[][];
-    recheck?: { tick: number; delay: number; cues: number[][]; reply?: Reply; dynamic?: TickModel };
+    recheck?: { tick: number; delay: number; cues: number[][]; reply?: Reply; dynamic?: TickModel; hold?: HoldMode };
     freeze: Extract<Freeze, { weights: number[] }>;
 };
 
 // The opener was fitted on Frontier. The optional second read was fitted
 // separately on post-switch observations. Never re-enter after returning.
-export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: number; replyTick?: number; tickStats?: TickStats }) {
+export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: number; replyTick?: number; tickStats?: TickStats; holdStats?: HoldStats }) {
     const { tick, delay, prefixes, recheck } = plan;
     if (!Number.isInteger(tick) || tick < 0 || tick > 10 || ![0, 2].includes(delay) ||
         !prefixes.length || prefixes.some(p => p.length !== 5 * (tick + 1) || !p.every(Number.isFinite)))
@@ -29,6 +30,8 @@ export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: n
         (reply.protect !== undefined && ![12, 14].includes(reply.protect))))
         throw Error('Invalid short Rush reply');
     if (recheck?.dynamic && (reply || recheck.delay !== 0)) throw Error('Conflicting Rush replies');
+    if (recheck?.hold && !recheck.dynamic) throw Error('Hold requires a learned reply');
+    const hold = recheck?.hold && attackHold(recheck.hold);
     const dynamic = recheck?.dynamic && tickReply(recheck.dynamic, log);
     let decision: ReturnType<ReturnType<typeof tickReply>> | undefined;
     const observe = profile();
@@ -58,7 +61,12 @@ export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: n
                 } else backAt = t + recheck.delay;
             }
         }
-        if (dynamic && t >= replyAt) decision = dynamic(t, v);
+        if (dynamic && t >= replyAt) {
+            const next = dynamic(t, v);
+            const locked = hold?.observe(v);
+            if (log && hold) log.holdStats = hold.stats;
+            decision = hold ? { attack: hold.active() ? locked ?? next.attack : undefined, protect: next.protect } : next;
+        }
         if (t >= backAt) {
             if (log) log.backTick ??= t;
             return;
@@ -66,6 +74,6 @@ export function rushRead(plan: RushRead, log?: { rushTick?: number; backTick?: n
         return plan.freeze;
     };
     // The fixed control expires after six ticks. The learned reply refreshes every observation.
-    return Object.assign(read, { reply: (t: number) => dynamic ? decision :
+    return Object.assign(read, { hold, reply: (t: number) => dynamic ? decision :
         t >= replyAt && t < replyAt + 6 ? reply : undefined });
 }

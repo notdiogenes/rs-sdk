@@ -1,6 +1,6 @@
 # Can Blue choose its attack and protection every tick?
 
-**Keep Frontier as the general fighter and immediate Rush as the level 30 escape specialist.** Blue’s learned policy lost 28 wins and 27 survivals relative to Rush against three unfamiliar Red strategies. It failed both selection and the independent test. No Fleet release changed. [Study plan](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8164620856) · [Checkpoint](tick-reply-model.json) · [Paired estimates](tick-reply-results.json)
+**Keep Frontier as the general fighter and immediate Rush as the level 30 escape specialist.** Blue’s learned policy lost 28 wins and 27 survivals relative to Rush against three unfamiliar Red strategies. It failed both selection and the independent test. No Fleet release changed. [Study plan](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8164620856) · [Checkpoint](tick-reply-model.json) · [Paired estimates](tick-reply-results.json) · [Attack hold follow-up](HOLD.md)
 
 ## Primary test on unfamiliar opponents
 

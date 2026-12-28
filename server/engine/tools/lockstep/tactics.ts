@@ -477,12 +477,14 @@ function tribrid(
         }
         if (!tactical && attacks && !waiting) {
             const rushMelee = pressure === 'rush' && v.foe.distance <= 3 && !reply?.attack;
-            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack);
+            const pick = attacks.act(tick, v, chasing || !!close || rushMelee, reply?.attack, read?.hold?.current());
             if (pick !== undefined) {
                 style = -1;
                 resume = true;
                 pendingAir = 0;
-                return tempo ? tempo.dispatch(tick, v, pick) : pick;
+                const sent = tempo ? tempo.dispatch(tick, v, pick) : pick;
+                if (reply) read?.hold?.dispatch(sent, v, !!reply.attack);
+                return sent;
             }
         }
         const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];

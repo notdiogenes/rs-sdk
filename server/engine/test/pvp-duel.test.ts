@@ -1,3 +1,4 @@
+import { attackHold } from '../tools/lockstep/attack-hold.js';
 import { rushRead } from '../tools/lockstep/rush-read.js';
 import { timing } from '../tools/lockstep/timing.js';
 import { castPressure, readRival, secondPhase } from '../tools/lockstep/hybrid.js';
@@ -1272,4 +1273,54 @@ test('Red can end a temporary attack on a public cue or timeout, without restart
     expect(expiry(8, whip)).toBeTrue();
     expect(expiry(9, whip)).toBeFalse();
     expect(() => secondPhase({ tick: 6, attack: 'weave', duration: 0 })).toThrow();
+});
+
+test('hold the dispatched weapon across prayer changes until a matching swing, once', () => {
+    const freeze = { deathmatch: false, weights: Array(25).fill(0), margin: 0 };
+    const weights = (n: number): number[][] => Array.from({ length: n }, () => Array(18).fill(0));
+    const dynamic = { attack: weights(4), protect: weights(3) };
+    dynamic.attack[1][2] = dynamic.protect[0][2] = 1;
+    dynamic.attack[2][1] = dynamic.protect[1][1] = 1;
+    const recheck = { tick: 2, delay: 0, cues: [[3, 2, 1, 0, 0]], dynamic, hold: 'once' as const };
+    const plan = { tick: 0, delay: 0, prefixes: [[3, 0, 1, 0, 0]], freeze, recheck };
+    const log = stepLog();
+    const read = rushRead(plan, log);
+    read(0, probeView(4151));
+    read(1, probeView(4151));
+    read(2, probeView(2417));
+    expect(read.reply(2)).toEqual({ attack: 'darts', protect: 12 });
+    read.hold!.dispatch({ equip: 811, slot: 6 }, near, true);
+    read(3, { ...probeView(811), swing: 4151 });
+    expect(read.reply(3)).toEqual({ attack: 'darts', protect: 13 });
+    read(4, { ...probeView(811), swing: 811 });
+    expect(read.reply(4)).toEqual({ attack: undefined, protect: 13 });
+    read.hold!.dispatch({ cast: 2, component: 1192 }, near, true);
+    expect(log.holdStats).toEqual({ started: 1, completed: 1, heldTicks: 1 });
+    expect(() => rushRead({ ...plan, recheck: { ...recheck, dynamic: undefined } })).toThrow();
+});
+
+test('only the two-blood Flames spend releases a spell hold', () => {
+    const held = attackHold('repeat');
+    const view = (n: number) => ({ ...near, pack: [[3, 565, n]] });
+    held.observe(view(20));
+    for (const a of [null, { pray: 12 }, { cast: 2, component: 1189 }]) held.dispatch(a, near, true);
+    expect(held.current()).toBeUndefined();
+    held.dispatch({ cast: 2, component: 1192 }, near, true);
+    expect(held.observe(view(17))).toBe('flames');
+    expect(held.observe(view(17))).toBe('flames');
+    expect(held.observe(view(15))).toBeUndefined();
+    held.dispatch({ attack: 2 }, { ...near, weapon: 4151 }, false);
+    expect(held.current()).toBe('whip');
+});
+
+test('selective hold leaves inherited dart feints free and keeps explicit darts through a chase', () => {
+    const held = attackHold('explicit');
+    const action = { equip: 811, slot: 6 };
+    held.dispatch(action, near, false);
+    expect(held.current()).toBeUndefined();
+    held.dispatch(action, near, true);
+    const v = { ...near, weapon: 811, armed: false, foe: { ...near.foe, distance: 4 } };
+    const engine = offense('feint');
+    expect(engine.act(4, v, true, 'darts', held.current())).toEqual({ attack: v.foe.index });
+    expect(engine.act(4, { ...v, armed: true }, true, 'darts', held.current())).toBeUndefined();
 });

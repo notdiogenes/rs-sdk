@@ -23,7 +23,7 @@ export function offense(base: Offense) {
             }
             if (v.swing === 4151) swing = t - 1;
         },
-        act(t: number, v: MobileView, chase: boolean, override?: 'whip' | 'darts' | 'flames' | 'switch'): MobileAction | undefined {
+        act(t: number, v: MobileView, chase: boolean, override?: 'whip' | 'darts' | 'flames' | 'switch', locked?: Style): MobileAction | undefined {
             const policy = override ?? base;
             if (v.armed) return;
             const target = v.foe.index;
@@ -41,7 +41,8 @@ export function offense(base: Offense) {
             const age = t - swing;
             if (policy === 'feint' && near && age === 1 && v.weapon === 4151) return swap(811);
             let style: Style;
-            if (chase || distance > 9) style = 'whip';
+            if (locked) style = locked;
+            else if (chase || distance > 9) style = 'whip';
             else if (policy === 'flames') style = 'flames';
             else if (policy === 'darts') style = distance <= 3 ? 'darts' : 'flames';
             else if (policy === 'switch') {

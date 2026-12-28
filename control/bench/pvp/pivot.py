@@ -66,7 +66,7 @@ def red_schedule(arms):
     return schedule(first, count, controls(), {a: rival(a) for a in arms})
 
 
-def collect(root, name, batch, jobs, observe=False, *, size=1200):
+def collect(root, name, batch, jobs, observe=False, *, size=1200, detail=None):
     games, networks = batch
     if observe:
         for g in games:
@@ -87,6 +87,10 @@ def collect(root, name, batch, jobs, observe=False, *, size=1200):
                 row['endSecond'] = foe['endSecond']
             if 'tickStats' in step:
                 row['tickStats'] = step['tickStats']
+            if 'holdStats' in step:
+                row['holdStats'] = step['holdStats']
+            if detail:
+                row.update(detail(g, r))
             if observe:
                 row['frames'] = [[x[j] for j in gate.FEATURES] for x in r['observations'][:25]]
             out.write(json.dumps(row, separators=(',', ':'))+'\n')
