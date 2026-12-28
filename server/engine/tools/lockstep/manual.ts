@@ -145,6 +145,7 @@ const page = () =>
             outcome,
             ticks,
             group,
+            ladder: spec.ladder,
             safety,
             deep: spec.deep,
             deathmatch: spec.deathmatch,
@@ -189,7 +190,7 @@ Bun.serve({
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
                     [deep, deathmatch].every(v => v === '0' || v === '1') &&
-                    (spec.fleet ? ['field', 'tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri', 'field']).includes(
+                    (spec.fleet ? ['feint', 'field', 'tri', 'mixed', 'bis'] : ['low', 'bis', 'random', 'tri', 'field', 'feint']).includes(
                         next
                     ) &&
                     risk &&

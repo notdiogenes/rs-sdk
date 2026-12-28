@@ -1,0 +1,91 @@
+"""Check the rated lineup, frozen Whip Feint, scoring and both seat orders."""
+import unittest
+
+import numpy as np
+
+from arena import FLEET_OPPONENTS, fleet_ladder, fleet_match, round_policy
+from arena_ratings import COUNT, GROUPS, PAIRS, SETTINGS, elo, schedule, summarize
+from style_rl import HERE, NETWORKS, load, matches, schedule as style
+
+
+class ArenaRatingsTest(unittest.TestCase):
+    def test_champion_matches_trained_configuration(self):
+        game = style(next(matches('test')), 'latest', load(HERE/'style-champion.json'))
+        gear, opponent = fleet_match('feint', 50, True, False)
+        self.assertEqual(opponent['policy'], dict(game['mobile'][0], network=NETWORKS[game['agents'][0]]))
+        self.assertEqual([dict(k, deep=True, deathmatch=False) for k in gear], game['gear'])
+
+    def test_schedule_uses_both_seats_and_real_policies(self):
+        seen = set()
+        self.assertEqual(tuple(FLEET_OPPONENTS), GROUPS)
+        for s, mode in SETTINGS:
+            games, nets = schedule(s, mode)
+            self.assertEqual(len(games), len(PAIRS)*COUNT*4)
+            seeds = {m['seed'] for m in games}
+            self.assertTrue(seen.isdisjoint(seeds))
+            self.assertEqual(len(seeds), COUNT*2)
+            seen.update(seeds)
+            for a, b in zip(games[::2], games[1::2], strict=True):
+                self.assertEqual((a['side'], b['side']), (0, 1))
+                self.assertEqual(a['seed'], b['seed'])
+                for key in ('agents', 'mobile', 'gear'):
+                    self.assertEqual(a[key], b[key][::-1])
+            for m in games[:20]+games[-20:]:
+                deep = m['gear'][0]['deep']
+                dm = mode == 'deathmatch'
+                names = [m['candidate'], m['rival']][::1-2*m['side']]
+                for i, name in enumerate(names):
+                    kit, actor = fleet_match(name, s, deep, dm)
+                    self.assertEqual(m['gear'][i], dict(kit[1], deep=deep, deathmatch=dm))
+                    plan = dict(m['mobile'][i])
+                    agent = m['agents'][i]
+                    if agent:
+                        plan['network'] = nets[agent]
+                    self.assertEqual(plan, round_policy(actor['policy'], dm))
+                    if name == 'feint':
+                        self.assertEqual(plan['freeze']['deathmatch'], dm)
+                        self.assertEqual(plan['walkUnder']['safety'], s)
+                        if dm:
+                            self.assertTrue(all(not row[2] for row in plan['tickRows']))
+
+    def test_elo_is_centered_and_symmetric(self):
+        neutral, skew = elo(np.array([[20]*5, [35, 5, 20, 20, 20]]), 10)
+        np.testing.assert_allclose(neutral, 1500)
+        self.assertGreater(skew[0], 1500)
+        self.assertAlmostEqual(skew[0]+skew[1], 3000)
+        self.assertAlmostEqual(skew.mean(), 1500)
+
+    def test_draws_and_bad_rows(self):
+        games, _ = schedule(50, 'escape')
+        rows = [[m['seed'], m['candidate'], m['rival'], m['side'], 'exit', False, False, 12] for m in games]
+        rows[0][-4:] = ['ko', True, True, 10]
+        r = summarize(rows, 50, 'escape')
+        self.assertTrue(all(v['elo'] == 1500 and v['draws'] == 1024 for v in r['scores'].values()))
+        with self.assertRaises(ValueError):
+            summarize(rows[:-1], 50, 'escape')
+        rows[0][3] = 1
+        with self.assertRaises(ValueError):
+            summarize(rows, 50, 'escape')
+
+    def test_published_ladders_match_aggregate_scores(self):
+        report = load(HERE/'arena-tournament.json')
+        display = fleet_ladder()
+        self.assertEqual(display['names'], FLEET_OPPONENTS)
+        for s, mode in SETTINGS:
+            block = report[mode][str(s)]
+            points = dict.fromkeys(GROUPS, 0.)
+            for a, b in PAIRS:
+                for depth in ('1', '30'):
+                    c = block['pairs'][a+'-'+b][depth]
+                    self.assertEqual(sum(c.values()), COUNT*2)
+                    draws = c['draw']+c['exit']+c['mutual']
+                    points[a] += c['wins']+draws/2
+                    points[b] += c['losses']+draws/2
+                    if mode == 'deathmatch':
+                        self.assertEqual(c['exit']+c['draw'], 0)
+            values = elo(list(points.values()), 4*COUNT)[0]
+            for k, rating in zip(GROUPS, values, strict=True):
+                c = block['scores'][k]
+                self.assertEqual(c['elo'], round(rating))
+                self.assertEqual(c['wins']+c['draws']/2, points[k])
+                self.assertEqual(c['elo'], display['ratings'][mode][str(s)][k])

@@ -291,7 +291,9 @@ export async function trainBench(spec: {
         const mobile = match?.mobile ?? spec.mobile;
         subjects = players;
         combatMark.fill(false);
-        landed = gear?.[0].field ? [[], []] : undefined;
+        // A tournament can pair an Entangle kit with a melee kit in either seat.
+        const field = gear?.some(kit => kit.field);
+        landed = field ? [[], []] : undefined;
         const trial: Trial | undefined =
             match?.epsilon === undefined
                 ? undefined
@@ -333,7 +335,7 @@ export async function trainBench(spec: {
         });
         const differentAt = alternatives?.map(() => -1);
         const records = match ? players.map(() => recorder()) : undefined;
-        const stats = gear?.[0].field
+        const stats = field
             ? players.map(() => ({
                   casts: 0,
                   impacts: 0,
@@ -372,6 +374,7 @@ export async function trainBench(spec: {
             const hp = players.map(p => p.levels[3]);
             if (trial) health.push(hp);
             stats?.forEach((s, i) => {
+                if (!gear?.[i].field) return;
                 const v = views[i] as MobileView;
                 s.casts = (200 - (v.pack!.find(item => item[1] === 561)?.[2] ?? 0)) / 4;
                 if (v.impact) {
@@ -414,10 +417,10 @@ export async function trainBench(spec: {
             }
             const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
             // Referee evidence only. Keep freeze timers out of policy observations.
-            const frozen = (i: number) => !!gear?.[i].field && Number(players[i].getVar(42)) >= World.currentTick - 1;
+            const frozen = (i: number) => !!field && Number(players[i].getVar(42)) >= World.currentTick - 1;
             if (records) records.forEach((r, i) => r.check(frame, views[i], decisions[i], done, frozen(i)));
             else {
-                const rooted = gear?.[0].field ? players.map((_, i) => frozen(i)) : undefined;
+                const rooted = field ? players.map((_, i) => frozen(i)) : undefined;
                 trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted }) + '\n';
             }
             if (done) {

@@ -16,6 +16,20 @@ from run import HERE, ROOT, stop
 
 ENGINE = ROOT / 'server/engine'
 
+# Player-facing releases are independent of each trainer's generation count.
+FLEET_OPPONENTS = {
+    'feint': 'Tribrid v3 · Whip Feint',
+    'field': 'Tribrid v2 · Tactical',
+    'tri': 'Tribrid v1 · Classic',
+    'mixed': 'Melee v2 · Tick',
+    'bis': 'Melee v1 · Classic',
+}
+
+
+def fleet_ladder():
+    ratings = json.loads((HERE/'arena-ratings.json').read_text())
+    return dict(names=FLEET_OPPONENTS, ratings=ratings)
+
 
 def round_policy(policy, deathmatch):
     if not deathmatch:
@@ -29,8 +43,32 @@ def round_policy(policy, deathmatch):
     return result
 
 
+def feint_policy(safety, deathmatch):
+    # Compose the same actor as the style experiment without any training
+    # dependencies on the Fleet host. Keep the selected safety's base policy.
+    def saved(name):
+        return json.loads((HERE/(name+'.json')).read_text())
+
+    base = saved('tri-rl-model')[str(safety)]['policy']
+    champion = saved('style-champion')
+    timing = saved('freeze-selective-model')[str(safety)]
+    # The trained setup observes pursuit with a zero-margin, all-zero
+    # predictor. Ties leave the normal chase controller in charge.
+    passive = [[0.] * len(row) for row in saved('runner-model')['weights']]
+    return dict(base, network=dict(base['network'], opponent=saved('opponent-history')),
+                interventions=[], offense=champion['offense'], intercept=saved('intercept-signal-model'),
+                freeze=dict(timing, queue='retry', deathmatch=deathmatch),
+                pursuit=dict(weights=passive, margin=0., safety=safety),
+                walkUnder=dict(safety=safety, probe='tight', adaptive=saved('adaptive-model'),
+                               differential=saved('postfreeze-model'), strike=saved('strike-model'),
+                               cover=champion['cover']))
+
+
 def fleet_match(group, safety, deep=False, deathmatch=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
+    if group == 'feint':
+        return [dict(TRIBRID, field=True)] * 2, dict(selection='feint', generation=3,
+                                                    policy=feint_policy(safety, deathmatch))
     if group == 'field':
         base = json.loads((HERE/'tri-rl-model.json').read_text())[str(safety)]
         model = json.loads((HERE/'field-model.json').read_text())
@@ -59,6 +97,7 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     host = f'127.0.0.1:{port}'
     drill = 'auto'
     model = selections()
+    ladder = fleet_ladder() if fleet else None
     while True:
         profile = 'sp'+secrets.token_hex(8)
         names = ['sp'+secrets.token_hex(5)[:9] for _ in range(2)]
@@ -67,12 +106,12 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
         gear, opponent = (fleet_match(group, safety, deep, deathmatch)
-                          if fleet or group in ('tri', 'field') else (kits(group, seed, 0), model[group][safety]))
+                          if fleet or group in ('tri', 'field', 'feint') else (kits(group, seed, 0), model[group][safety]))
         gear = [dict(k, deep=deep, deathmatch=deathmatch) for k in gear]
         opponent = dict(opponent, policy=round_policy(opponent['policy'], deathmatch))
         if group == 'field' and drill != 'auto':
             opponent['policy'] = dict(opponent['policy'], field=drill)
-        spec = dict(drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
+        spec = dict(ladder=ladder, drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
         manifest.write_text(json.dumps(spec))
         env = dict(os.environ, RS_PVP_SPEC=str(manifest), NODE_PROFILE=profile,
@@ -118,7 +157,7 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8790)
-    parser.add_argument('--group', choices=[*SETS, 'tri', 'field'], default='bis')
+    parser.add_argument('--group', choices=[*SETS, 'tri', 'field', 'feint'], default='bis')
     parser.add_argument('--safety', type=int, choices=SAFETY, default=50)
     parser.add_argument('--fleet', action='store_true')
     parser.add_argument('--deep', action='store_true')

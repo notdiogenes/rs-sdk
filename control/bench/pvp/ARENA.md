@@ -11,14 +11,24 @@ Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level
 the player to their start. With escapes allowed, crossing south ends the round.
 At level 30, separation of 12 tiles also ends an open round in a draw.
 
-Choose **Tactical tribrid · Test** to give both players Entangle runes.
-Select **Model choice** or force a tactic for practice. **Hug cover** requires
+**Next opponent** shows each fighter's release version and Elo for the selected
+rules and safety. The two power ratings below it cover escape and deathmatch
+across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
+for the matchup counts. Current opponent changes only after **New round**.
+
+Choose **Tribrid v3 · Whip Feint** for [whip pressure, dart displays and
+Entangle recovery](STYLE.md). Its safety 50 escape policy matches the selected
+checkpoint. Other settings use the corresponding safety's base policy and the
+selected round rules. Both players receive Entangle runes.
+
+**Tribrid v2 · Tactical** also gives both players Entangle runes.
+Select **Model choice** or force a tactic for practice. Forced drills are unrated. **Hug cover** requires
 level 30. Select Entangle and click the bot to attempt a freeze.
 See the [level 30 checks and safety 50 results](SAFETY50.md) and [original tactics study](FIELD.md).
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab ends the round but leaves the service running for rematches.
 
-**Tribrid · BIS** opens at safety 50. Both players receive the same
+**Tribrid v1 · Classic** opens at safety 50. Both players receive the same
 [kit](loadouts.py) including a whip, dragon dagger(p), Zamorak book, cape,
 black dragonhide body, dragon platelegs, two sharks, rune darts, Mystic
 robes, a Zamorak staff and runes. Both have 99 Ranged and Magic. Cast
@@ -27,8 +37,8 @@ and click the opponent. Equip darts for ranged. Switch protection
 prayers as the opponent changes weapons.
 
 The [tribrid bot](TRIBRID.md) combines learned risk decisions with
-rules for choosing combat styles. **Tick · Mixed BIS** restores the
-[generation-four melee bot](TICK.md) and mixed melee guest. **Previous · BIS** selects the prior approved arena bot with its
+rules for choosing combat styles. **Melee v2 · Tick** restores the
+[generation-four melee bot](TICK.md) and mixed melee guest. **Melee v1 · Classic** selects the prior approved arena bot with its
 original gear. This choice is specific to the manual arena and leaves the
 existing default selection for local and SSH matches intact.
 

@@ -18,7 +18,7 @@
                     sans-serif;
             }
             main {
-                max-width: 1120px;
+                max-width: 1190px;
                 margin: 5vh auto;
                 padding: 20px;
             }
@@ -48,7 +48,7 @@
             }
             section {
                 display: grid;
-                grid-template-columns: minmax(0, 765px) minmax(240px, 1fr);
+                grid-template-columns: minmax(0, 765px) minmax(325px, 1fr);
                 gap: 22px;
             }
             #game {
@@ -110,8 +110,52 @@
                 font-weight: bold;
             }
             #current {
-                margin: 8px 0 14px;
+                margin: 6px 0 14px;
                 color: #e9b96e;
+                font-weight: 650;
+                line-height: 1.5;
+            }
+            #current span {
+                display: block;
+                color: #b8c3c8;
+                font-size: 13px;
+                font-weight: 400;
+            }
+            aside {
+                min-width: 0;
+            }
+            #power {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            #power[hidden] {
+                display: none;
+            }
+            #power div {
+                padding: 8px 10px;
+                border-radius: 5px;
+                border: 1px solid #38434a;
+                color: #b8c3c8;
+                font-size: 12px;
+            }
+            #power .active {
+                color: #91e2c2;
+                border-color: #4b8974;
+                background: #19352f;
+            }
+            #power strong {
+                display: block;
+                margin-top: 3px;
+                font-size: 18px;
+                font-variant-numeric: tabular-nums;
+            }
+            #ratingNote {
+                margin: 6px 0 12px;
+                font-size: 12px;
+            }
+            #group {
+                font-size: 14px;
             }
             #clock {
                 font-variant-numeric: tabular-nums;
@@ -183,14 +227,20 @@
                     <div id="current">Connecting…</div>
                     <button id="fight" disabled>Fight</button>
                     <hr />
-                    <label for="group">Next loadout</label>
+                    <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
-                        <option value="field">Tactical tribrid · Test</option>
-                        <option value="tri">Tribrid · BIS</option>
+                        <option value="feint">Tribrid v3 · Whip Feint</option>
+                        <option value="field">Tribrid v2 · Tactical</option>
+                        <option value="tri">Tribrid v1 · Classic</option>
                         <option value="low">Steel</option>
                         <option value="bis">BIS</option>
                         <option value="random">Random gear</option>
                     </select>
+                    <div id="power" hidden aria-label="Opponent power ratings" aria-live="polite">
+                        <div>Escape<strong id="escapePower"></strong></div>
+                        <div>Deathmatch<strong id="deathmatchPower"></strong></div>
+                    </div>
+                    <p id="ratingNote" hidden></p>
                     <label for="safety">Bot safety</label>
                     <select id="safety">
                         <option value="0">0 · Aggressive</option>
@@ -220,7 +270,7 @@
                     <button id="reset" disabled>New round</button>
                     <p id="kit" hidden>Switch between whip, dagger(p), rune darts and Zamorak staff. Equip Mystic robes for magic.
                         Cast Charge, then select Flames of Zamorak and click the bot.</p>
-                    <p>Start fresh with 99 HP, 70 Prayer and two sharks. Starting a new round ends this one.</p>
+                    <p><span id="gear"></span>Start fresh with 99 HP, 70 Prayer and two sharks. Starting a new round ends this one.</p>
                 </aside>
             </section>
         </main>
@@ -234,15 +284,32 @@
                 veil = byId('veil');
             let round,
                 changing = false;
-            const labels = { field: 'Tactical tribrid · Test', tri: 'Tribrid · BIS', mixed: 'Tick · Mixed BIS', low: 'Steel', bis: 'BIS', random: 'Random gear' };
+            const localNames = Object.fromEntries(Array.from(group.options, item => [item.value, item.textContent]));
             const drill = byId('drill');
-            function syncDrills() {
-                byId('drills').hidden = group.value !== 'field';
+            let ladder;
+            function syncSelection() {
+                const field = group.value === 'field';
                 const edge = byId('deep').value === '0';
+                byId('drills').hidden = !field;
                 drill.querySelector('[value="hug"]').disabled = edge;
-                if (group.value !== 'field' || (edge && drill.value === 'hug')) drill.value = 'auto';
+                if (!field || (edge && drill.value === 'hug')) drill.value = 'auto';
+                if (!ladder) return;
+
+                const mode = byId('deathmatch').value === '1' ? 'deathmatch' : 'escape';
+                const forced = field && drill.value !== 'auto';
+                for (const item of group.options) {
+                    const value = forced && item.value === 'field' ? 'Unrated' : ladder.ratings[mode][safety.value][item.value];
+                    item.textContent = ladder.names[item.value] + ' · ' + value;
+                }
+                for (const key of ['escape', 'deathmatch']) {
+                    const output = byId(key + 'Power');
+                    output.textContent = forced ? '—' : ladder.ratings[key][safety.value][group.value];
+                    output.parentElement.classList.toggle('active', key === mode);
+                }
+                byId('ratingNote').textContent = forced ? 'Practice drill · unrated. Select Model choice for ratings.'
+                    : 'Elo at safety ' + safety.value + ' · both starts · 1500 average';
             }
-            group.onchange = byId('deep').onchange = syncDrills;
+            for (const node of [group, safety, byId('deep'), byId('deathmatch'), drill]) node.onchange = syncSelection;
             async function action(path) {
                 const params = new URLSearchParams({ round, drill: drill.value, group: group.value, safety: safety.value, deep: byId('deep').value, deathmatch: byId('deathmatch').value });
                 const res = await fetch('/' + path + '?' + params, { method: 'POST' });
@@ -273,21 +340,38 @@
                     }
                     if (!round) {
                         round = state.round;
+                        ladder = state.ladder;
+                        if (ladder) {
+                            group.replaceChildren(...Object.entries(ladder.names).map(([id, name]) => new Option(name, id)));
+                            byId('power').hidden = byId('ratingNote').hidden = false;
+                            byId('groupLabel').textContent = 'Next opponent · Elo';
+                        }
                         group.value = state.group;
+                        safety.value = String(state.safety);
                         byId('deep').value = state.deep ? '1' : '0';
                         byId('deathmatch').value = state.deathmatch ? '1' : '0';
                         drill.value = state.drill || 'auto';
-                        syncDrills();
+                        syncSelection();
+                        const tribrid = ['tri', 'field', 'feint'].includes(state.group);
                         byId('rules').textContent = (state.deathmatch
                             ? 'KO only. Leaving the fighting area returns you to your start.'
                             : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
-                            (state.group === 'field' ? ' Select Entangle and click your opponent to freeze them.' : '');
-                        byId('kit').hidden = !['tri', 'field'].includes(state.group);
-                        if (state.group === 'tri' || state.group === 'field') document.querySelector('h1').textContent = 'Tribrid arena';
-                        safety.value = String(state.safety);
-                        byId('current').textContent = labels[state.group] +
+                            (['field', 'feint'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
+                        byId('kit').hidden = !tribrid;
+                        if (ladder) byId('gear').textContent = tribrid
+                            ? 'Both fighters use the tribrid BIS kit. '
+                            : state.group === 'bis'
+                              ? 'Your mixed melee kit faces the original BIS kit. '
+                              : 'Both fighters use the mixed melee BIS kit. ';
+                        if (tribrid) document.querySelector('h1').textContent = 'Tribrid arena';
+                        const current = byId('current');
+                        current.textContent = ladder ? group.selectedOptions[0].textContent : localNames[state.group];
+                        const details = document.createElement('span');
+                        details.textContent = (state.deathmatch ? 'Deathmatch' : 'Escape') +
+                            (state.deep ? ' · Level 30' : ' · Level 1') + ' · Safety ' + state.safety +
                             (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
-                            (state.deep ? ' · Level 30' : ' · Level 1') + (state.deathmatch ? ' · Deathmatch' : '') + ' · Safety ' + state.safety + (['tri', 'field'].includes(state.group) ? ' · RL + rules' : ' · RL');
+                            (ladder ? '' : tribrid ? ' · RL + rules' : ' · RL');
+                        current.append(details);
                         byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
                         if (state.phase === 'loading') {
                             const client = new Client(state.node, 0, true);

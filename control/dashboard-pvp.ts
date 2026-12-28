@@ -194,13 +194,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
             const html = await Bun.file(join(current.dir, 'control/bench/pvp/arena.html')).text();
             return new Response(html
                 .replace("import { Client } from '/client/client.js';",
-                    "import { Client } from '" + endpoint + "&op=client';\nimport { arenaFetch as fetch } from '" + endpoint + "&op=bridge';")
-                .replace('value="low">Steel', 'value="mixed">Tick · Mixed BIS')
-                .replace('value="bis">BIS', 'value="bis">Previous · BIS')
-                .replace('<option value="random">Random gear</option>', '')
-                .replace('Next loadout', 'Next opponent')
-                .replace('Start fresh with', 'Your BIS kit includes a whip, dagger(p) and Zamorak book. Start fresh with')
-                .replace("bis: 'BIS'", "bis: 'Previous · BIS'"),
+                    "import { Client } from '" + endpoint + "&op=client';\nimport { arenaFetch as fetch } from '" + endpoint + "&op=bridge';"),
                 { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8',
                     'Content-Security-Policy': "frame-ancestors 'none'; connect-src 'self'; worker-src 'self' blob:" } });
         }

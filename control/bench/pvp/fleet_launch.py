@@ -24,7 +24,7 @@ def stage(dest):
     subprocess.run(['tar', '--no-same-owner', '-xzf', archive, '-C', dest], check=True)
     archive.unlink()
     bench = dest/'control/bench/pvp'
-    for pattern in ('*.py', '*-model.json', 'arena.html'):
+    for pattern in ('*.py', '*-model.json', 'style-champion.json', 'opponent-history.json', 'arena-ratings.json', 'arena.html'):
         for path in HERE.glob(pattern):
             shutil.copyfile(path, bench/path.name)
     helpers = bench.parent/'script-project'
