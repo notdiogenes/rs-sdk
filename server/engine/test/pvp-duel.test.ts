@@ -1,7 +1,7 @@
 import { interception, selectIntercept } from '../tools/lockstep/intercept.js';
 import { profile, probabilities, opponentForecast } from '../tools/lockstep/opponent.js';
 import { response } from '../tools/lockstep/adaptive.js';
-import { reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
+import { postFreezeChoice, reaction, walkUnder, stepLog } from '../tools/lockstep/walk-under.js';
 import { DEEP, EDGE_Z, mapSquares, southStep } from '../tools/lockstep/arena-map.js';
 import { pursuitController, pursuitState } from '../tools/lockstep/pursuit.js';
 import { freezeDecision, state } from '../tools/lockstep/freeze.js';
@@ -699,4 +699,47 @@ test('eating can exhaust the reservation and a delayed cast never gets an extra 
     play.observe!(3, { ...fed, active: [13] });
     expect(play(6, fed)).toBeNull();
     expect(play(7, fed)).toBeUndefined();
+});
+
+test('post-freeze ties stay on pressure and malformed returns are rejected', () => {
+    const gain = (a: number, b: number, c: number) => ({ weights: [[a], [b], [c]] });
+    expect(postFreezeChoice(gain(0, 0, 0), [1])).toBe('pressure');
+    expect(postFreezeChoice(gain(1, 0, 0), [1])).toBe('tight');
+    expect(postFreezeChoice(gain(-1, 1, -1), [1])).toBe('early');
+    expect(postFreezeChoice(gain(-1, -2, 1), [1])).toBe('adaptive');
+    expect(() => postFreezeChoice(gain(1, 0, 1), [1, 0])).toThrow();
+    expect(() => postFreezeChoice({ weights: [[1]] }, [1])).toThrow();
+    expect(() => postFreezeChoice(gain(NaN, 0, 0), [1])).toThrow();
+});
+
+test('post-freeze options require an adjacent visible impact and an unrooted actor', () => {
+    const plan = { probe: 'tight', differential: 'early', safety: 50 } as const;
+    for (const view of [{ ...near, caught: true }, { ...near, foe: { ...near.foe, distance: 2 } }]) {
+        const log = stepLog();
+        const c = walkUnder(plan, log);
+        c.observe(0, { ...view, impact: true });
+        expect(log.differential).toBeUndefined();
+        expect(c.act(0, view)).toBeUndefined();
+    }
+    const log = stepLog();
+    const c = walkUnder(plan, log);
+    c.observe(0, near);
+    expect(log.differential).toBeUndefined();
+    c.observe(1, { ...near, impact: true });
+    expect(log.differential).toEqual({ tick: 1, features: pursuitState(near, 50), option: 'early' });
+    c.observe(2, stacked);
+    expect(c.act(2, stacked)).toBeNull();
+    c.observe(3, stacked);
+    expect(c.act(3, stacked)).toEqual({ walk: [3109, 3753] });
+});
+
+test('no-bind control consumes intent and leaves normal combat free immediately', () => {
+    const log = { offered: 0 };
+    const act = freezeDecision({ deathmatch: false, withhold: true, queue: 'retry', probe: { hp: 45, skip: 0 } }, log);
+    for (let t = 1; t <= 8; t++) {
+        const v = t === 1 ? castView : switched;
+        act.observe!(t, v);
+        expect(act(t, v)).toBeUndefined();
+    }
+    expect(log).toMatchObject({ offered: 1, tick: 1 });
 });

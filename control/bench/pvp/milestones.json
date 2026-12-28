@@ -133,5 +133,10 @@
     "sha": "1fba9d26ae262ead7fa51e39457ad4f08b3ef713",
     "when": "2026-12-27T21:11:43-05:00",
     "title": "Measure combat rolls and compare matched PvP interception options at safety 50"
+  },
+  {
+    "sha": "44c3ae23bc204eee1fcc694d66b1c1dc4b570dee",
+    "when": "2026-12-27T21:36:36-05:00",
+    "title": "Test prayer-switch Entangle recovery and delayed casting at safety 50"
   }
 ]

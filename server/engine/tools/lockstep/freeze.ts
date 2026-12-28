@@ -5,7 +5,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 // One optional interruption per fight. Training forks a pressure trajectory at
 // a sampled visible HP band. The deployed decision sees no seed or opponent ID.
 type Probe = { hp: number; skip: number };
-export type Freeze = { deathmatch: boolean; queue?: QueueMode } & (
+export type Freeze = { deathmatch: boolean; queue?: QueueMode; withhold?: boolean } & (
     { probe: Probe } | { weights: number[]; margin: number; ceiling?: number; staff?: boolean }
 );
 export type FreezeLog = { offered: number; queue?: QueueLog; pursuit?: PursuitLog; tick?: number; features?: number[] };
@@ -75,6 +75,12 @@ export function freezeDecision(plan: Freeze, log?: FreezeLog) {
         before = count(561);
         pending = tick + 6;
         if (log) Object.assign(log, { tick, features: x });
+        // Matched control. Spend the opportunity and fall through to
+        // ordinary combat immediately, with no pending request or retry.
+        if (plan.withhold) {
+            pending = tick;
+            return;
+        }
         if (queue) {
             const record = queue.start(tick);
             if (log) log.queue = record;

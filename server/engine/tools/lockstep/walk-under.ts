@@ -5,7 +5,28 @@ import { pursuitState } from './pursuit.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
 export type Step = 'tight' | 'early';
-export type WalkPlan = { safety: number; adaptive?: AdaptPlan } & (
+// Learn returns relative to ordinary pressure, using only the impact view.
+const choices = ['tight', 'early', 'adaptive'] as const;
+type Option = 'pressure' | (typeof choices)[number];
+type Differential = Option | { weights: number[][] };
+export function postFreezeChoice(plan: Differential, features: number[]): Option {
+    if (typeof plan === 'string') return plan;
+    if (plan.weights.length !== choices.length) throw Error('Invalid post-freeze policies');
+    let best = 0;
+    let choice: Option = 'pressure';
+    for (const [i, w] of plan.weights.entries()) {
+        if (w.length !== features.length) throw Error('Invalid post-freeze features');
+        const gain = features.reduce((s, x, j) => s + x * w[j], 0);
+        if (!Number.isFinite(gain)) throw Error('Invalid post-freeze return');
+        if (gain > best) {
+            best = gain;
+            choice = choices[i];
+        }
+    }
+    return choice;
+}
+
+export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
@@ -17,6 +38,7 @@ export type StepLog = {
     retreatTick?: number;
     readout?: Readout;
     choice?: Step | 'base';
+    differential?: { tick: number; features: number[]; option: Option };
     shared: number;
     peeks: number;
     blocked: number;
@@ -62,7 +84,7 @@ export function selectStep(plan: WalkPlan, view: MobileView): Step | 'base' {
 // Estimate spell recovery from rune use. Stay on the target tile until
 // one or two ticks before the next cast, then return as soon as it launches.
 export function walkUnder(plan: WalkPlan, log?: StepLog) {
-    const read = plan.adaptive && response(plan.adaptive, plan.safety);
+    let read = plan.adaptive && response(plan.adaptive, plan.safety);
     let end = 0,
         ready = 0,
         root = 0,
@@ -80,10 +102,15 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             if (v.impact && !choice) {
                 x = v.foeX!;
                 z = v.foeZ!;
-                choice =
-                    v.foe.distance === 1 && x >= DEEP.x && x <= DEEP.x + 3 && z === DEEP.z && v.z === z && t >= root
-                        ? selectStep(plan, v)
-                        : 'base';
+                const eligible = v.foe.distance === 1 && x >= DEEP.x && x <= DEEP.x + 3 && z === DEEP.z && v.z === z && t >= root;
+                if (eligible && plan.differential) {
+                    const features = pursuitState(v, plan.safety);
+                    const option = postFreezeChoice(plan.differential, features);
+                    if (log) log.differential = { tick: t, features, option };
+                    if (option !== 'adaptive') read = undefined;
+                    else if (!read) throw Error('Missing adaptive response');
+                    choice = option === 'pressure' ? 'base' : option === 'adaptive' ? 'tight' : option;
+                } else choice = eligible ? selectStep(plan, v) : 'base';
                 if (log) log.choice = choice;
                 if (choice === 'base') return;
                 peek = v.x;

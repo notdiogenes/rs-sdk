@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 27 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 28 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -37,7 +37,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 19:57 | [Retest safety 50 escape interventions on 1,536 independent seeds](https://github.com/notdiogenes/rs-sdk/commit/6c9534de6af485d636c7fb0244f36f481034f675) |
 | 20:18 | [Train early pursuit and retreat interception at safety 50](https://github.com/notdiogenes/rs-sdk/commit/332e771412923798292849a621d1e1ff9313366a) |
 | 21:11 | [Measure combat rolls and compare matched PvP interception options at safety 50](https://github.com/notdiogenes/rs-sdk/commit/1fba9d26ae262ead7fa51e39457ad4f08b3ef713) |
-| Latest | [Queued Entangle recovery at safety 50](QUEUE.md) |
+| 21:36 | [Test prayer-switch Entangle recovery and delayed casting at safety 50](https://github.com/notdiogenes/rs-sdk/commit/44c3ae23bc204eee1fcc694d66b1c1dc4b570dee) |
+| Latest | [Post-freeze damage at safety 50](POSTFREEZE.md) |
 
 ## Source counts
 
@@ -142,6 +143,13 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Current queue](queue-results.json) | 596 | 162 | 557 | Reference | — | — |
 | [Retry after prayer](queue-results.json) | 596 | 166 | 558 | Current | 162 | 557 |
 | [Delay first cast](queue-results.json) | 596 | 172 | 563 | Current | 162 | 557 |
+| [Adaptive walking](postfreeze-results.json) | 3,072 | 571 | 2,649 | Reference | — | — |
+| [Reduced](postfreeze-results.json) | 3,072 | 575 | 2,642 | Adaptive | 571 | 2649 |
+| [All five](postfreeze-results.json) | 3,072 | 563 | 2,667 | Adaptive | 571 | 2649 |
+| [Early pursuit](postfreeze-results.json) | 3,072 | 564 | 2,639 | Adaptive | 571 | 2649 |
+| [Retreat signals · best](postfreeze-results.json) | 3,072 | 570 | 2,660 | Adaptive | 571 | 2649 |
+| [Recovery · prev](postfreeze-results.json) | 3,072 | 575 | 2,652 | Adaptive | 571 | 2649 |
+| [Post-freeze RL](postfreeze-results.json) | 3,072 | 575 | 2,652 | Adaptive | 571 | 2649 |
 
 ## Reading the comparisons
 
@@ -158,6 +166,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.
 - [Matched interception](MATCHED.md) repeats the frozen models on fresh seeds. The final group includes only first offers under retreat signals. The actions are experimental controls.
 - [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.
+- [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.
 
 ## Reproduce
 

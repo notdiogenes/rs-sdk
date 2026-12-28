@@ -147,6 +147,8 @@ def history():
         title = f'Safety 50 escape  /  {stage} vs adaptive walking on 1,536 new seeds'
         labels = {'adaptive': 'Adaptive walking', 'full': 'All five', 'neither': 'Reduced', 'early': 'Early pursuit',
                   'latest': 'Retreat signals' if 'early' in study['scores'] else 'Early pursuit'}
+        if source == 'postfreeze-results':
+            labels.update(signal='Retreat signals', previous='Recovery', latest='Post-freeze RL')
         for arm in study['scores']:
             label = labels[arm]
             if arm == study['previous']:
@@ -174,6 +176,7 @@ def history():
         add(title, 'Current queue', 'queue-results', [counts['latest']], baseline='Reference')
         for arm, label in [('retry', 'Retry after prayer'), ('delay', 'Delay first cast')]:
             paired(title, label, 'queue-results', [counts], arm, 'latest', 'Current')
+    models('postfreeze-results', 'post-freeze RL')
     return data
 
 
@@ -205,7 +208,7 @@ def plot(data):
     timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (3, 'Movement'), (4, 'Loadouts'),
                 (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (23, 'Isolation'), (26, 'Matched test'), (None, 'Queue retry')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (26, 'Matched test'), (27, 'Queue retry'), (None, 'Post-freeze RL')]
     box(0,104,1320,279,'#eef5f8')
     text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
@@ -267,12 +270,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 27 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 28 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [Queued Entangle recovery at safety 50](QUEUE.md) |', '']
+    timeline += ['| Latest | [Post-freeze damage at safety 50](POSTFREEZE.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -292,6 +295,7 @@ def notes(data):
               '- [Early pursuit and interception](INTERCEPT.md) compares [early pursuit](intercept-results.json) and [retreat signals](intercept-signal-results.json) with adaptive walking. The last row in each panel is the latest model. Prev marks its predecessor. Best uses wins plus 0.8 times survivals within each panel.',
               '- [Matched interception](MATCHED.md) repeats the frozen models on fresh seeds. The final group includes only first offers under retreat signals. The actions are experimental controls.',
               '- [Queued Entangle](QUEUE.md) compares five unchanged models, then two casting variants of retreat signals. The last group forces the same initial bind intent at each first signal. Only the frozen models enter the model ranking.',
+              '- [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

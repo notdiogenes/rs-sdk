@@ -28,6 +28,10 @@ export function combatAudit(players: Player[], side: number) {
     const frames: number[][] = [];
     const rejected: number[] = [];
     const meals: number[][] = [];
+    // Kept separate from Frame so old reports retain their column layout.
+    // Only sample the candidate's first visible impact and its next 24 ticks.
+    const window: number[][] = [];
+    let impact: number | undefined;
     const history = createHash('sha256');
     let prefix: string | undefined;
     let tick = 0;
@@ -108,6 +112,12 @@ export function combatAudit(players: Player[], side: number) {
             const cap = v.armed && special ? Math.floor((max * 115) / 100) : max;
             const lethal = melee && gap === 1 && v.foe.hp !== null && v.foe.hp > 0 && v.foe.hp <= (v.overhead === 8 ? Math.floor((cap * 6) / 10) : cap);
             frames.push([+ready, +canBind, gap, v.hp, v.food.length, v.points, v.z, views[1 - side].z, +special, +lethal, v.energy!, +!!v.impact, +!!v.armed, +(v.weapon === 1231), Math.max(0, Number(p.getVar(58)) - World.currentTick)]);
+            if (v.impact) impact ??= t;
+            if (impact !== undefined && t <= impact + 24) {
+                const foe = players[1 - side];
+                const left = Math.max(0, Number(foe.getVar(42)) - World.currentTick);
+                window.push([t, +ready, +(Number(foe.getVar(58)) <= World.currentTick), left, p.x, foe.x]);
+            }
             if (!prefix) {
                 history.update(JSON.stringify([v, canBind]));
                 if (t === offer) prefix = history.digest('hex');
@@ -131,7 +141,7 @@ export function combatAudit(players: Player[], side: number) {
         },
         finish() {
             if (!rolls.length || rolls.some(r => r.accurate !== (r.damage !== undefined))) throw Error('Missing combat rolls');
-            return { rolls, frames, commands, prefix, rejected, meals };
+            return { rolls, frames, commands, prefix, rejected, meals, window };
         }
     };
 }

@@ -32,8 +32,12 @@ def cases(root):
 
 
 def replay(root, out):
+    replay_cases(cases(root), out)
+
+
+def replay_cases(trials, out):
     out.mkdir(mode=0o700)
-    for m, arm, expected in cases(root):
+    for m, arm, expected in trials:
         plans = [dict(p, network=NETWORKS[k]) if k else p for p, k in zip(m['mobile'], m['agents'], strict=True)]
         paths = [out/f"{m['side']}-{arm}-{kind}" for kind in ('arena', 'direct')]
         for kind, path in zip(('arena', 'direct'), paths):
