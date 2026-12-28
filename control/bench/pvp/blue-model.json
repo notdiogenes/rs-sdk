@@ -1,0 +1,640 @@
+{
+  "version": 2,
+  "safety": 50,
+  "firstSeed": 93001000,
+  "seedsPerCell": 8,
+  "choices": {
+    "escape/1": "sustain",
+    "escape/30": "sustain",
+    "deathmatch/1": "sustain",
+    "deathmatch/30": "frontier"
+  },
+  "scoreFifths": {
+    "escape/1": {
+      "frontier": 838,
+      "sustain": 863,
+      "press": 838,
+      "bank": 833
+    },
+    "escape/30": {
+      "frontier": 952,
+      "sustain": 976,
+      "press": 917,
+      "bank": 893
+    },
+    "deathmatch/1": {
+      "frontier": 1161,
+      "sustain": 1197,
+      "press": 927,
+      "bank": 1188
+    },
+    "deathmatch/30": {
+      "frontier": 1179,
+      "sustain": 1170,
+      "press": 999,
+      "bank": 1125
+    }
+  },
+  "details": {
+    "escape/1": {
+      "frontier": {
+        "feint": {
+          "starts": 16,
+          "wins": 3,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 6,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "red": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        }
+      },
+      "sustain": {
+        "feint": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 5,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "red": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        }
+      },
+      "press": {
+        "feint": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 5,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 6,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "red": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        }
+      },
+      "bank": {
+        "feint": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 7,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "red": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        }
+      }
+    },
+    "escape/30": {
+      "frontier": {
+        "feint": {
+          "starts": 16,
+          "wins": 5,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 14
+        },
+        "red": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 14
+        }
+      },
+      "sustain": {
+        "feint": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 15
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 15
+        },
+        "red": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 15
+        }
+      },
+      "press": {
+        "feint": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 15
+        },
+        "field": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 3,
+          "survived": 14
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 11,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 13
+        },
+        "red": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 13
+        }
+      },
+      "bank": {
+        "feint": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 16
+        },
+        "field": {
+          "starts": 16,
+          "wins": 0,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 2,
+          "survived": 15
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 14
+        },
+        "red": {
+          "starts": 16,
+          "wins": 1,
+          "survived": 14
+        }
+      }
+    },
+    "deathmatch/1": {
+      "frontier": {
+        "feint": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "field": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 11,
+          "survived": 11
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      },
+      "sustain": {
+        "feint": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "field": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      },
+      "press": {
+        "feint": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 12
+        },
+        "field": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 4
+        },
+        "red": {
+          "starts": 16,
+          "wins": 4,
+          "survived": 4
+        }
+      },
+      "bank": {
+        "feint": {
+          "starts": 16,
+          "wins": 14,
+          "survived": 14
+        },
+        "field": {
+          "starts": 16,
+          "wins": 14,
+          "survived": 14
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      }
+    },
+    "deathmatch/30": {
+      "frontier": {
+        "feint": {
+          "starts": 16,
+          "wins": 13,
+          "survived": 13
+        },
+        "field": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 14,
+          "survived": 14
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      },
+      "sustain": {
+        "feint": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 12
+        },
+        "field": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 15,
+          "survived": 15
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      },
+      "press": {
+        "feint": {
+          "starts": 16,
+          "wins": 12,
+          "survived": 12
+        },
+        "field": {
+          "starts": 16,
+          "wins": 14,
+          "survived": 14
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 11,
+          "survived": 11
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 6,
+          "survived": 6
+        },
+        "red": {
+          "starts": 16,
+          "wins": 6,
+          "survived": 6
+        }
+      },
+      "bank": {
+        "feint": {
+          "starts": 16,
+          "wins": 10,
+          "survived": 10
+        },
+        "field": {
+          "starts": 16,
+          "wins": 14,
+          "survived": 14
+        },
+        "tri": {
+          "starts": 16,
+          "wins": 13,
+          "survived": 13
+        },
+        "mixed": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "bis": {
+          "starts": 16,
+          "wins": 16,
+          "survived": 16
+        },
+        "frontier": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        },
+        "red": {
+          "starts": 16,
+          "wins": 8,
+          "survived": 8
+        }
+      }
+    }
+  }
+}

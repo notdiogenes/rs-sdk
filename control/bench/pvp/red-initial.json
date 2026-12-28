@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "safety": 50,
+  "firstSeed": 93100000,
+  "seedsPerCell": 16,
+  "opponent": "blue1",
+  "choices": {
+    "escape": "frontier",
+    "deathmatch": "frontier"
+  },
+  "scores": {
+    "escape": {
+      "frontier": {
+        "starts": 64,
+        "wins": 3,
+        "survived": 61,
+        "dealt": 6971,
+        "received": 7082
+      },
+      "feint": {
+        "starts": 64,
+        "wins": 0,
+        "survived": 55,
+        "dealt": 5365,
+        "received": 7777
+      },
+      "wave": {
+        "starts": 64,
+        "wins": 0,
+        "survived": 47,
+        "dealt": 3849,
+        "received": 8209
+      },
+      "weave": {
+        "starts": 64,
+        "wins": 1,
+        "survived": 51,
+        "dealt": 5063,
+        "received": 7800
+      },
+      "darts": {
+        "starts": 64,
+        "wins": 0,
+        "survived": 55,
+        "dealt": 2688,
+        "received": 8215
+      },
+      "switch": {
+        "starts": 64,
+        "wins": 1,
+        "survived": 51,
+        "dealt": 4953,
+        "received": 7633
+      }
+    },
+    "deathmatch": {
+      "frontier": {
+        "starts": 64,
+        "wins": 31,
+        "survived": 31,
+        "dealt": 7974,
+        "received": 7753
+      },
+      "feint": {
+        "starts": 64,
+        "wins": 11,
+        "survived": 11,
+        "dealt": 6238,
+        "received": 8504
+      },
+      "wave": {
+        "starts": 64,
+        "wins": 1,
+        "survived": 1,
+        "dealt": 3073,
+        "received": 8885
+      },
+      "weave": {
+        "starts": 64,
+        "wins": 8,
+        "survived": 8,
+        "dealt": 6093,
+        "received": 8344
+      },
+      "darts": {
+        "starts": 64,
+        "wins": 0,
+        "survived": 0,
+        "dealt": 2752,
+        "received": 8971
+      },
+      "switch": {
+        "starts": 64,
+        "wins": 9,
+        "survived": 9,
+        "dealt": 5211,
+        "received": 8750
+      }
+    }
+  }
+}
