@@ -9,7 +9,8 @@ const check = await runScript(async ({ bot, sdk }) => {
     if (!(await bot.openBank()).success) throw Error('Bank did not reopen');
     const saved = sdk.getBankItems().find((item) => item.id === 1523)?.count;
     console.log(JSON.stringify({ saved }));
-    if (saved !== 10) throw Error('Expected 7 original and 3 new lockpicks');
+    const expected = Number(process.env.RS_BENCH_LOCKPICK_EXPECTED ?? 10);
+    if (saved !== expected) throw Error(`Expected ${expected} saved lockpicks`);
     if (!(await bot.closeBank()).success) throw Error('Bank did not close');
 }, { printState: false });
 process.exitCode = check.success ? 0 : 1;

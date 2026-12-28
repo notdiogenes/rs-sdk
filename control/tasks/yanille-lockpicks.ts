@@ -1,13 +1,17 @@
 import type { ScriptContext } from '../../sdk/runner';
 import { auditEvent } from '../../sdk/audit-trace';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { defineFleetTask } from '../fleet-task';
+import { defineFleetTask, taskEnv } from '../fleet-task';
+import { reportBankStockTarget } from './bank-stock';
+import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
 const PICK = 1523, KNIFE = 946, LOAD = 27;
 
-export async function collect({ bot, sdk }: ScriptContext, requested?: number, clearBag = false) {
+export async function collect({ bot, sdk }: ScriptContext, requested?: number, clearBag = false, bankTarget?: number, checkpoint?: TaskCheckpoint) {
     if (requested !== undefined && (!Number.isSafeInteger(requested) || requested < 1))
         throw Error('Expected a positive lockpick count');
+    if (bankTarget !== undefined && (!Number.isSafeInteger(bankTarget) || bankTarget < 1 || bankTarget > 100_000))
+        throw Error('Choose a lockpick bank total from 1 to 100,000');
     await sdk.waitForReady();
     const player = () => sdk.getState()!.player!;
     const x = () => player().worldX,
@@ -65,11 +69,11 @@ export async function collect({ bot, sdk }: ScriptContext, requested?: number, c
         await cross(1734, 2603, 9478, () => z() === 3078);
     }
     if (clearBag) {
-        if (player().level !== 0 || sdk.getSkill('Agility')?.baseLevel !== 99)
-            throw Error('Start at the spawn or Yanille bank with 99 Agility');
-        if (x() >= 2613 && x() <= 2623 && z() >= 9564 && z() <= 9571) await leave();
-        else if (x() < 2608 || x() > 2617 || z() < 3087 || z() > 3098)
-            throw Error('Start at the lockpick spawn or Yanille bank');
+        if (sdk.getSkill('Agility')?.baseLevel !== 99)
+            throw Error('Yanille lockpick collection requires 99 Agility');
+        if (player().level === 0 && x() >= 2613 && x() <= 2623 && z() >= 9564 && z() <= 9571) await leave();
+        else if (player().level !== 0 || x() < 2608 || x() > 2617 || z() < 3087 || z() > 3098)
+            check(await bot.travelTo({ x: 2612, z: 3093, level: 0 }, { tolerance: 2 }));
     }
     await walk(2612, 3093, 2);
     check(await bot.openBank());
@@ -89,6 +93,12 @@ export async function collect({ bot, sdk }: ScriptContext, requested?: number, c
         check(await bot.depositItem(carried));
         if (held()) throw Error('Could not bank existing lockpicks');
     }
+    const startingStock = stock();
+    if (bankTarget !== undefined && startingStock >= bankTarget) {
+        reportBankStockTarget(startingStock, bankTarget, { item: PICK });
+        check(await bot.closeBank());
+        return;
+    }
     if (!sdk.getInventory().some((i) => i.id === KNIFE)) {
         const knife = sdk.getBankItems().find((i) => i.id === KNIFE);
         if (!knife) throw Error('Need a knife in inventory or bank');
@@ -98,10 +108,11 @@ export async function collect({ bot, sdk }: ScriptContext, requested?: number, c
     const count = requested ?? 28 - sdk.getInventory().length;
     if (!count) throw Error('No backpack space');
     let banked = 0;
-    while (banked < count) {
-        const target = Math.min(28 - sdk.getInventory().length, count - banked);
+    let remaining = bankTarget === undefined ? count : bankTarget - startingStock;
+    while (remaining > 0) {
+        const target = Math.min(28 - sdk.getInventory().length, remaining);
         if (!target) throw Error('No backpack space');
-        if (clearBag && target !== LOAD) throw Error('Expected 27 free slots');
+        if (clearBag && sdk.getInventory().length !== 1) throw Error('Expected only the knife in the backpack');
         reportTaskActivity(`Travelling to Yanille for lockpicks — ${banked} banked`);
         await enter();
         let last = sdk.getState()!.tick;
@@ -130,11 +141,24 @@ export async function collect({ bot, sdk }: ScriptContext, requested?: number, c
         banked += target;
         log('deposit', { before, after: stock(), banked });
         reportTaskActivity(`Yanille lockpicks — ${banked} banked`);
+        const observedStock = stock();
+        if (bankTarget !== undefined && observedStock >= bankTarget) {
+            reportBankStockTarget(observedStock, bankTarget, { item: PICK });
+            check(await bot.closeBank());
+            return;
+        }
+        remaining = bankTarget === undefined ? count - banked : bankTarget - observedStock;
         check(await bot.closeBank());
+        if (remaining > 0) await checkpoint?.();
     }
 }
 
-export const runFleetTask = defineFleetTask(ctx => collect(ctx, 4 * LOAD, true), { printState: false });
+// The Managed plan supplies an absolute bank-stock target. An Agent launch
+// without a target retains the original four-load behavior.
+export const runFleetTask = defineFleetTask(withTaskUpdateCheckpoints((ctx, checkpoint) => {
+    const target = taskEnv().RS_ACTIVITY_BANK_TARGET;
+    return collect(ctx, 4 * LOAD, true, target ? Number(target) : undefined, checkpoint);
+}), { printState: false });
 
 if (import.meta.main) {
     const run = await runFleetTask();

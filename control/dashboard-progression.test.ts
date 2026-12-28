@@ -155,3 +155,24 @@ test('A Vagrant shows the prison objective and future hand-in after reload, paus
         ]);
     }
 });
+
+test('Yanille lockpicks exposes a bank-total Managed finish with deposited output', async () => {
+    const { parseSteps, atFinishPoint } = await import('./dashboard-plan');
+    const { bankStockObservation } = await import('./dashboard-supply-finish');
+    const meta = planCatalog.find(m => m.id === 'yanille-lockpicks')!;
+    expect(meta).toMatchObject({ category: 'Agility', finishModes: ['bank-stock'], bankStockIds: [1523],
+        finishAt: { bank: 'yanille', depositOutput: true } });
+    const [step] = parseSteps([{ task: meta.id, finish: { type: 'bank-stock', quantity: 66 } }]);
+    const work = { task: step!.task, finish: step!.finish, inserted: false };
+    expect(work.finish).toEqual({ type: 'bank-stock', quantity: 66 });
+    const state = { player: { worldX: 2615, worldZ: 9571, level: 0 }, inventory: [] } as unknown as import('../sdk/types').BotWorldState;
+    expect(atFinishPoint(work, state)).toBe(false);
+    Object.assign(state.player!, { worldX: 2612, worldZ: 3093 });
+    state.inventory = [{ id: 1523, count: 1 } as typeof state.inventory[number]];
+    expect(atFinishPoint(work, state)).toBe(false);
+    state.inventory = [];
+    expect(atFinishPoint(work, state)).toBe(true);
+    const proof = { kind: 'milestone', name: 'mining-bank-target-confirmed', target: 66, banked: 66, item: 1523 };
+    expect(bankStockObservation(proof, 66, meta.bankStockIds)).toEqual({ observed: 66, items: [1523] });
+    expect(bankStockObservation({ ...proof, banked: 65 }, 66, meta.bankStockIds)).toBeUndefined();
+});

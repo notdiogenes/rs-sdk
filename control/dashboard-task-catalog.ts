@@ -243,8 +243,10 @@ export const activityCatalog = {
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
     'yanille-lockpicks': {
-        label: 'Yanille lockpicks — bank backpack and collect 4 loads', category: 'Setup',
-        usage: 'once', script: 'yanille-lockpicks.ts', verification: 'unverified',
+        label: 'Collect and bank lockpicks in Yanille', category: 'Agility',
+        usage: 'repeatable', script: 'yanille-lockpicks.ts', verification: 'unverified',
+        bankStockItem: 'lockpicks', bankStockIds: [1523], finishModes: ['bank-stock'],
+        finishAt: { bank: 'yanille', depositOutput: true },
     },
     'inspect-slayer-assignment': {
         label: 'Inspect Slayer assignment', category: 'Setup', usage: 'once', script: 'inspect-slayer-assignment.ts',

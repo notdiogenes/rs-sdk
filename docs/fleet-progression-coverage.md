@@ -2,7 +2,7 @@
 
 Generated with `bun control/dashboard-progression-coverage.ts > docs/fleet-progression-coverage.md`.
 
-171 registered activities, 164 selectable and 7 outside the plan catalog. 468 selectable activity and finish combinations.
+171 registered activities, 165 selectable and 6 outside the plan catalog. 469 selectable activity and finish combinations.
 
 Every selectable activity uses the same [objectives](../control/progression-spec.ts), [readings](../control/dashboard-progress.js) and [history](../control/dashboard-milestones.ts). The dependency column includes transitive catalog requirements. Saved user requirements and conditional routes are resolved per plan. Current work can change without changing the objective. Confirmed finishes stay at 100% across cycles. Supplies count as goals only for explicit targets.
 
@@ -13,7 +13,7 @@ Every selectable activity uses the same [objectives](../control/progression-spec
 | complete | completion | 35 |
 | level | skill | 126 |
 | melee-levels | skills | 3 |
-| bank-stock | stock | 52 |
+| bank-stock | stock | 53 |
 | minutes | time | 122 |
 | essence-exhausted | depletion | 2 |
 | alch-supplies-exhausted | depletion | 1 |
@@ -73,7 +73,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [high-alch-yew-longbows](../control/tasks/high-alch-yew-longbows.ts) | Combat | alch-supplies-exhausted | — | — |
 | [train-firemaking](../control/tasks/train-skill.ts) | Firemaking | level | — | — |
 | [train-herblore](../control/tasks/train-skill.ts) | Herblore | level | quest:druidic-ritual | — |
-| [yanille-lockpicks](../control/tasks/yanille-lockpicks.ts) | Setup | Outside plan catalog | — | — |
+| [yanille-lockpicks](../control/tasks/yanille-lockpicks.ts) | Agility | bank-stock | — | — |
 | [inspect-slayer-assignment](../control/tasks/inspect-slayer-assignment.ts) | Setup | Outside plan catalog | — | — |
 | [chaeldar-assignment](../control/tasks/chaeldar-assignment.ts) | Setup | Outside plan catalog | — | — |
 | [lost-city](../control/tasks/quests/lost-city.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_zanaris/scripts/zanaris_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/lost-city.ts) |
