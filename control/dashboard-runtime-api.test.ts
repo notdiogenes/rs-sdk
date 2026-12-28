@@ -550,3 +550,115 @@ test('retired Browser control accounts return to managed without disturbing othe
         } finally { saved.close(); }
     } finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+test('stationary inventory progress clears Attention without masking real inactivity', async () => {
+    const { activityObservation, dashboardLastActivity } = await import('./dashboard-last-activity');
+    const directory = await mkdtemp(join(process.cwd(), '.last-activity-test-'));
+    const t = Date.parse('2026-12-27T02:00:00Z');
+    let now = t;
+    const iso = (at: number) => new Date(at).toISOString();
+    const observe = dashboardLastActivity(directory, () => iso(now));
+    const item = (id: number, count: number, slot: number) => ({ id, count, slot, name: String(id), optionsWithIndex: [] });
+    const state = {
+        inGame: true, player: { worldX: 2615, worldZ: 9571, level: 0, combat: { inCombat: false } },
+        skills: [{ name: 'Agility', experience: 13034431 }],
+        inventory: [item(946, 1, 0)],
+    } as BotWorldState;
+    const sample = () => observe('Scout', activityObservation(state));
+    const page = (lastActivity: Bot['lastActivity']) => fleetPage({
+        nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15,
+        displayTimeZone: 'America/New_York', data: {
+            checkedAt: iso(now), bots: [{ name: 'Scout', status: 'Online', activity: 'Collect lockpicks',
+                control: { bot: 'Scout', running: true, startedAt: iso(t) }, lastActivity, inCombat: false }],
+        },
+    });
+    try {
+        const baseline = sample();
+        expect(baseline.lastActivity).toBeNull();
+        now += 6 * 60_000;
+        expect(page(sample().lastActivity)).toContain('title="No game activity observed in 5 minutes"');
+        state.inventory.push(item(1523, 1, 1));
+        const picked = sample();
+        expect(picked).toEqual({ lastActivity: { at: iso(now), reason: 'Inventory changed' },
+            movedAt: null, gainedXpAt: null, inventoryChangedAt: iso(now) });
+        expect(page(picked.lastActivity)).toContain('data-name="Scout" data-status="active"');
+        expect(page(picked.lastActivity)).not.toContain('title="No game activity observed in 5 minutes"');
+
+        // Stationary collection remains active while observed pickups continue.
+        for (let i = 0; i < 12; i++) {
+            now += 30_000;
+            state.inventory.push(item(1523, 1, i + 2));
+            expect(page(sample().lastActivity)).toContain('data-name="Scout" data-status="active"');
+        }
+        const lastPickup = iso(now);
+        // Ordering/slot metadata and the representation of the same item totals are not progress.
+        now += 60_000;
+        state.inventory = [item(1523, 13, 8), item(946, 1, 12)];
+        expect(sample().inventoryChangedAt).toBe(lastPickup);
+        expect(sample().lastActivity?.at).toBe(lastPickup);
+        now += 5 * 60_000;
+        expect(page(sample().lastActivity)).toContain('title="No game activity observed in 5 minutes"');
+
+        // A verified withdrawal/deposit/consumption or conversion also counts.
+        state.inventory = [item(946, 1, 0)];
+        expect(sample().lastActivity).toEqual({ at: iso(now), reason: 'Inventory changed' });
+        expect(page(sample().lastActivity)).toContain('data-name="Scout" data-status="active"');
+        now += 30_000;
+        state.inventory = [item(946, 1, 0), item(995, 10, 1)];
+        expect(sample().inventoryChangedAt).toBe(iso(now));
+        now += 30_000;
+        state.inventory[1]!.count = 9;
+        expect(sample().inventoryChangedAt).toBe(iso(now));
+        now += 30_000;
+        state.inventory[1]!.id = 556;
+        expect(sample().inventoryChangedAt).toBe(iso(now));
+        const lastChange = iso(now);
+        // No inventory telemetry is not the same as an empty backpack.
+        now += 30_000;
+        const unknown = { ...state, inventory: undefined } as unknown as BotWorldState;
+        expect(observe('Scout', activityObservation(unknown)).inventoryChangedAt).toBe(lastChange);
+        now += 30_000;
+        state.inventory = [];
+        expect(sample().inventoryChangedAt).toBe(lastChange);
+        now += 30_000;
+        state.inventory = [item(1523, 1, 0)];
+        const emptyToItem = sample();
+        expect(emptyToItem.inventoryChangedAt).toBe(iso(now));
+        expect(dashboardLastActivity(directory)('Scout')).toEqual(emptyToItem);
+        expect(observe('Another bot').inventoryChangedAt).toBeNull();
+    } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('legacy activity observations gain an inventory baseline without manufacturing progress', async () => {
+    const { activityObservation, dashboardLastActivity } = await import('./dashboard-last-activity');
+    const directory = await mkdtemp(join(process.cwd(), '.last-activity-legacy-'));
+    try {
+        const path = join(directory, 'last-activity.sqlite');
+        const db = new Database(path);
+        db.exec('CREATE TABLE bot_activity (bot TEXT PRIMARY KEY, data TEXT NOT NULL)');
+        const oldTime = '2026-12-27T02:00:00.000Z';
+        db.query('INSERT INTO bot_activity VALUES (?, ?)').run('Scout', JSON.stringify({
+            observation: { position: [2615, 9571, 0], xp: { Agility: 13034431 }, inCombat: false },
+            lastActivity: { at: oldTime, reason: 'Moved' },
+        }));
+        db.close();
+        const now = '2026-12-27T02:10:00.000Z';
+        const observe = dashboardLastActivity(directory, () => now);
+        const state = {
+            inGame: true, player: { worldX: 2615, worldZ: 9571, level: 0, combat: { inCombat: false } },
+            skills: [{ name: 'Agility', experience: 13034431 }],
+            inventory: [{ id: 1523, count: 1, slot: 0 }],
+        } as BotWorldState;
+        expect(observe('Scout', activityObservation(state))).toEqual({
+            lastActivity: { at: oldTime, reason: 'Moved' }, movedAt: oldTime, gainedXpAt: null, inventoryChangedAt: null,
+        });
+        state.inventory.push({ ...state.inventory[0]!, slot: 1 });
+        state.player!.worldX++;
+        state.skills[0]!.experience++;
+        const changed = observe('Scout', activityObservation(state));
+        expect(changed).toEqual({
+            lastActivity: { at: now, reason: 'Moved · Gained XP · Inventory changed' },
+            movedAt: now, gainedXpAt: now, inventoryChangedAt: now,
+        });
+    } finally { await rm(directory, { recursive: true, force: true }); }
+});

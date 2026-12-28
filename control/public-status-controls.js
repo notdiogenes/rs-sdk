@@ -2063,7 +2063,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     }
 
     function renderDiagnostics(reading, history, commandEvents) {
-        const { controller, game, manualControl, controlMode, movedAt, gainedXpAt } = reading ?? {};
+        const { controller, game, manualControl, controlMode, movedAt, gainedXpAt, inventoryChangedAt, lastActivity } = reading ?? {};
         const { client, task, starting, startError, lastTask } = controller ?? {};
         const { player } = game ?? {};
         const gameStates = { live: ['Live', 'active'], stale: ['Stale', 'attention'], offline: ['Offline', 'paused'] };
@@ -2098,7 +2098,9 @@ import { createLocationResolver } from '../sdk/location-resolver';
         const details = `<div class="insight-grid">
             ${facts('Game snapshot', [['Game tick', number(game?.tick)], ['Position', position], ['Health', health], ['Combat', combat]])}
             ${facts('Controller and activity', [['Controller', controller ? 'Responding' : 'Unavailable'], ['Last task exit', exit],
-                ['Last movement', labelTime(movedAt)], ['Last XP gain', labelTime(gainedXpAt)]])}
+                ['Last movement', labelTime(movedAt)], ['Last XP gain', labelTime(gainedXpAt)],
+                ['Last inventory change', labelTime(inventoryChangedAt)],
+                ['Last observed activity', lastActivity ? `${lastActivity.reason} · ${labelTime(lastActivity.at)}` : '—']])}
         </div>`;
         const events = history.length ? '<ol class="diagnostics-events">' + history.map(({ at, message }) =>
             `<li>${at ? `<time datetime="${escape(at)}">${escape(labelTime(at))}</time>` : '<span aria-hidden="true"></span>'}

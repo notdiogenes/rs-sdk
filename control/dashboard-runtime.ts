@@ -11,7 +11,7 @@ import { createDashboardMonitor } from './dashboard-monitor';
 import { dashboardStateReader, fleetAvailability, type FleetStateReading } from './dashboard-live-state';
 import { inventoryActionResponse, inventoryItems } from './dashboard-inventory';
 import { parseInventoryCommand, type InventoryCommand } from '../sdk/inventory-command';
-import { dashboardLastActivity } from './dashboard-last-activity';
+import { activityObservation, dashboardLastActivity } from './dashboard-last-activity';
 import type { BotObservation, LastActivity } from './dashboard-last-activity';
 import type { FleetStateFrame } from '../sdk/fleet-telemetry';
 import { dashboardFleetStats } from './dashboard-fleet-stats';
@@ -650,10 +650,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 { bot: profile.name, tasks: [], client: null, task: null, startError: null, starting: null };
         const historical = isPrimary ? diagnostics.read() : null;
         const primaryHistory = historical?.reading?.controller?.bot === primary?.bot ? historical : null;
-        const { movedAt, gainedXpAt } = recordActivity(profile.name);
         const state = result?.state;
         const player = state?.player;
         const availability = fleetAvailability(result);
+        const { lastActivity, movedAt, gainedXpAt, inventoryChangedAt } = recordActivity(profile.name);
         return {
             reading: {
                 bot: profile.name, checkedAt: new Date().toISOString(), controller,
@@ -671,6 +671,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 },
                 movedAt: movedAt ?? primaryHistory?.reading?.movedAt ?? null,
                 gainedXpAt: gainedXpAt ?? primaryHistory?.reading?.gainedXpAt ?? null,
+                inventoryChangedAt, lastActivity,
             },
             history: primaryHistory?.history ?? worker?.recentEvents() ?? [],
             commandEvents: commands.recentEvents(profile.name),
@@ -712,11 +713,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                 status: 'Online', location, heartbeat: Date.now() - result.stateAge,
                 inCombat: player.combat?.inCombat,
                 activity: task ?? (player.combat?.inCombat ? 'In combat' : 'No activity reported'),
-            }, {
-                position: hasPosition ? [worldX, worldZ, plane] : undefined,
-                xp: Object.fromEntries((result.state.skills ?? []).map(skill => [skill.name, skill.experience])),
-                inCombat: player.combat?.inCombat,
-            }, result.state);
+            }, activityObservation(result.state), result.state);
         }
         return row({ status: 'Unknown', activity: task ?? '—' });
     }
