@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from hybrid import GROUPS, MODES, PANELS, PARENTS, schedule
+from hybrid import GROUPS, MODES, PANELS, PARENTS, opponents, schedule
 
 
 def key(row):
@@ -69,18 +69,48 @@ def comparisons(tensor, pairs, count):
     for a, b in pairs:
         def difference(x, y):
             return {k: x[k] - y[k] for k in x}
-        delta = difference(*(rates(tensor[k].sum(axis=0)) for k in (a,b)))
-        samples = difference(*(rates(counts @ tensor[k]) for k in (a,b)))
+        delta = difference(*(rates(tensor[k].sum(axis=0)) for k in (a, b)))
+        samples = difference(*(rates(counts @ tensor[k]) for k in (a, b)))
         changes[a+'-'+b] = {k: dict(delta=round(float(v), 6),
                                       interval95=np.quantile(samples[k], [.025, .975]).round(6).tolist())
-                              for k,v in delta.items()}
+                              for k, v in delta.items()}
     return changes
+
+
+def utility50(entry):
+    # Scale to integers so ties are exact. Same objective as mobile.utility at 50.
+    return 5 * entry['wins'] + 4 * (entry['starts'] - entry['losses'] - entry['mutual'])
+
+
+def select(scores):
+    # Frozen order breaks ties in favor of the simpler rule.
+    eligible = [k for k in ('hybrid', 'probe', 'advance', 'rush', 'guarded')
+                if scores[k]['wins'] >= scores['hybrid']['wins']]
+    return max(eligible, key=lambda k: utility50(scores[k]))
+
+
+def qualifies(scores):
+    """Require both tribrid improvement and retention against each melee rival."""
+    candidate, base = (scores[k] for k in ('guarded', 'hybrid'))
+    for group in ('mixed', 'bis'):
+        actual = candidate['against'][group]
+        for prior in (base, scores['field']):
+            reference = prior['against'][group]
+            if actual['wins'] < reference['wins'] or utility50(actual) < utility50(reference):
+                return False
+    a, b = candidate['tribrids'], base['tribrids']
+    return a['wins'] >= b['wins'] and utility50(a) >= utility50(b)
+
 
 def build(rows, panel, candidates, rivals=GROUPS):
     first, count = PANELS[panel]
     lookup = validate(rows, panel, candidates, rivals)
     report = dict(panel=panel, safety=50, firstSeed=first, seedsPerDepth=count, scheduled=len(lookup))
     pairs = [(c, p) for c in candidates if c not in PARENTS for p in PARENTS if p in candidates]
+    if panel == "darts":
+        pairs = [("guarded", "advance")]
+    if "hybrid" in candidates:
+        pairs += [(c, 'hybrid') for c in candidates if c not in (*PARENTS, 'hybrid')]
     for mode in MODES:
         start = first + MODES.index(mode)*count*2
         seeds = range(start, start+count*2)
@@ -96,14 +126,23 @@ def build(rows, panel, candidates, rivals=GROUPS):
                 if c not in PARENTS:
                     signals = Counter((x.get('switch') or {}).get('cue', 'none') for x in subset)
                     entry['signals'] = dict(signals)
+                if panel in ('screen', 'confirm'):
+                    entry.update(shallow=summary(totals(subset[:2*count])), deep=summary(totals(subset[2*count:])))
+                    entry['fallbacks'] = sum('fallback' in (x.get('switch') or {}) for x in subset)
                 by_rival[r] = entry
             tensor[c] = np.stack([totals([x for r in rivals for x in fights(seed, r)]) for seed in seeds])
             table[c] = dict(**summary(tensor[c].sum(axis=0)), against=by_rival,
                             shallow=summary(tensor[c][:count].sum(axis=0)),
                             deep=summary(tensor[c][count:].sum(axis=0)))
+            if panel in ('screen', 'confirm'):
+                tri = [x for seed in seeds for r in GROUPS[:3] for x in fights(seed, r)]
+                table[c]['tribrids'] = summary(totals(tri))
         report[mode] = dict(scores=table, paired=comparisons(tensor, pairs, count))
+        if panel == 'screen':
+            report[mode]['selected'] = select(table)
+        if panel == 'confirm':
+            report[mode]['guardedQualified'] = qualifies(table)
     return report
-
 
 
 def recheck(root, rows, panel, candidates, rivals=GROUPS):
@@ -149,11 +188,14 @@ if __name__ == '__main__':
     args = parser.parse_args()
     actors = args.candidates
     rows = read(args.out, args.panel, actors)
-    if args.panel != 'pilot':
+    if args.panel in ('first', 'confirm'):
         rows.extend(read(args.out, args.panel, PARENTS))
         actors += list(PARENTS)
-    checked, audit = recheck(args.out, rows, args.panel, actors)
-    result = dict(build(checked, args.panel, actors), durationChecks=audit)
+    rivals = opponents(args.panel)
+    checked, audit = recheck(args.out, rows, args.panel, actors, rivals)
+    result = build(checked, args.panel, actors, rivals)
+    if args.panel != 'pilot':
+        result['durationChecks'] = audit
     (args.out / ('hybrid-'+args.panel+'.json')).write_text(json.dumps(result, indent=2)+'\n')
     for mode in MODES:
         for name, entry in result[mode]['scores'].items():

@@ -92,5 +92,7 @@ export function freezeDecision(plan: Freeze, log?: FreezeLog) {
         if (!spent || (tick < pending && v.pack!.some(item => item[1] === 561 && item[2] === before)))
             queue.observe(tick, v);
     });
-    return Object.assign(choose, { observe });
+    const reserved = (tick: number, v: MobileView) =>
+        spent && tick < pending && v.pack!.some(item => item[1] === 561 && item[2] === before);
+    return Object.assign(choose, { observe, reserved });
 }

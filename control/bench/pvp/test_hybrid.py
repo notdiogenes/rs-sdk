@@ -1,11 +1,13 @@
 """Guard paired hybrid evaluation and the visibility boundary."""
+import json
 import unittest
 from copy import deepcopy
 
 from arena import fleet_match, round_policy
 from arena_ratings import FIRST, COUNT, SETTINGS
-from hybrid import GROUPS, MODES, PANELS, PARENTS, schedule
-from hybrid_report import build, summary, totals, validate
+from run import HERE
+from hybrid import guarded_policy, opponents, GROUPS, MODES, PANELS, PARENTS, schedule
+from hybrid_report import build, qualifies, select, summary, totals, validate
 
 
 class HybridTest(unittest.TestCase):
@@ -18,7 +20,7 @@ class HybridTest(unittest.TestCase):
             self.assertEqual(seeds, set(range(first, first+4*count)))
             self.assertTrue(seen.isdisjoint(seeds))
             seen.update(seeds)
-            self.assertEqual(len(games), count*4*2*len(actors)*len(GROUPS))
+            self.assertEqual(len(games), count*4*2*len(actors)*len(opponents(panel)))
             self.assertEqual(nets['hybrid'], nets['feint'])
             for g, h in zip(games[::2], games[1::2], strict=True):
                 self.assertEqual((g['side'], h['side']), (0, 1))
@@ -64,3 +66,35 @@ class HybridTest(unittest.TestCase):
         for panel in (bad, rows[1:], rows+[rows[0]]):
             with self.assertRaises(ValueError):
                 validate(panel, 'pilot', actors)
+
+    def test_local_policy_is_the_evaluated_actor(self):
+        games, nets = schedule('confirm', ['guarded'])
+        for g in games[::640]:
+            deep, dm = (g['gear'][0][k] for k in ('deep', 'deathmatch'))
+            kit, policy = guarded_policy(deep, dm)
+            self.assertEqual(kit, g['gear'][0])
+            self.assertEqual(policy, dict(g['mobile'][0], network=nets['guarded']))
+            self.assertNotIn('rival', policy)
+
+    def test_confirmed_selection_and_regression_checks(self):
+        screen = json.loads((HERE/'hybrid-screen.json').read_text())
+        confirmation = json.loads((HERE/'hybrid-confirm.json').read_text())
+        for mode in MODES:
+            scores = confirmation[mode]['scores']
+            self.assertEqual(select(screen[mode]['scores']), 'guarded')
+            self.assertTrue(qualifies(scores))
+            for entry in scores.values():
+                self.assertEqual(entry['starts'], 1280)
+                for metric in ('wins', 'losses', 'mutual', 'exits', 'separation', 'dealt', 'ticks'):
+                    self.assertEqual(entry[metric], sum(r[metric] for r in entry['against'].values()))
+                    self.assertEqual(entry[metric], entry['shallow'][metric] + entry['deep'][metric])
+                self.assertEqual(entry['dps'], round(entry['dealt'] / (entry['ticks'] * .4), 6))
+            for group in ('mixed', 'bis'):
+                self.assertEqual(scores['guarded']['against'][group]['wins'],
+                                 scores['field']['against'][group]['wins'])
+                worse = deepcopy(scores)
+                worse['guarded']['against'][group]['wins'] -= 1
+                self.assertFalse(qualifies(worse))
+            worse = deepcopy(scores)
+            worse['guarded']['tribrids']['wins'] = scores['hybrid']['tribrids']['wins'] - 1
+            self.assertFalse(qualifies(worse))

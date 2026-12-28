@@ -1,4 +1,4 @@
-import { readRival, type Hybrid } from './hybrid.js';
+import { castPressure, readRival, type Hybrid } from './hybrid.js';
 import { offense, type Offense } from './style-offense.js';
 import { interception, type InterceptPlan } from './intercept.js';
 import { opponentForecast } from './opponent.js';
@@ -308,6 +308,7 @@ function tribrid(
     const attacks = attackPlan && offense(attackPlan);
     let previousProtection = -1, protectionAt = -2;
     const switchStyle = hybrid && readRival(hybrid, step);
+    const advance = hybrid?.pressure && castPressure();
     const opening = field ?? hybrid?.opening;
     const movement = opening && fieldController(opening);
     const predict = network && predictor(network, trial);
@@ -351,7 +352,8 @@ function tribrid(
             throw Error('Missing tribrid observation');
         // Both policies share food, prayer, escape, casts and the Q predictor.
         // Keep observers current even while their actions are disabled.
-        const tactical = switchStyle && !switchStyle(tick, v);
+        const tactical = switchStyle && !switchStyle(tick, v, interrupt?.reserved(tick, v));
+        const close = advance && advance(tick, v, !tactical);
         attacks?.observe(tick, v);
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
@@ -399,7 +401,9 @@ function tribrid(
             hold = forecast ? tick + 2 : tick;
         }
         const foe = v.foe.weapon;
-        const protect =
+        const guard = !tactical && hybrid?.pressure === 'guard' && v.foe.distance <= 1
+            && (foe === 4151 || foe === 811 || foe === 1231);
+        const protect = guard ? 14 :
             risk && use('protect') && risk.special >= 0.6
                 ? 14
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14));
@@ -441,7 +445,8 @@ function tribrid(
             return stop;
         }
         if (!tactical && attacks && !waiting) {
-            const pick = attacks.act(tick, v, chasing);
+            const pick = attacks.act(tick, v, chasing || !!close ||
+                (hybrid?.pressure === 'rush' && v.foe.distance <= 3));
             if (pick !== undefined) {
                 style = -1;
                 resume = true;

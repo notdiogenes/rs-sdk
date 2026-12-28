@@ -1,4 +1,4 @@
-import { readRival } from '../tools/lockstep/hybrid.js';
+import { castPressure, readRival } from '../tools/lockstep/hybrid.js';
 import { offense } from '../tools/lockstep/style-offense.js';
 import { selectLead } from '../tools/lockstep/single-strike.js';
 import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
@@ -973,4 +973,88 @@ test('hybrid reads visible style once per fight and keeps the first cue', () => 
     const prayer = readRival({ ...plan, signal: 'either' });
     expect(prayer(0, { ...view(4151), overhead: 8 })).toBeFalse();
     expect(prayer(1, view(4151))).toBeTrue();
+});
+
+test('provisional feint ignores a one-tick flash after a protected, stationary opening', () => {
+    const log = stepLog();
+    const plan = { opening: 'catch', signal: 'probe' } as const;
+    const decide = readRival(plan, log);
+    const view = (weapon: number) => ({ ...fieldView, overhead: 8, foe: { ...fieldView.foe, weapon } });
+    expect(decide(0, view(4151))).toBeFalse();
+    expect(decide(1, view(4151))).toBeTrue();
+    expect(decide(2, view(811))).toBeTrue();
+    for (let t = 3; t <= 5; t++) expect(decide(t, view(4151))).toBeTrue();
+    expect(decide(6, view(4151))).toBeFalse();
+    expect(log.switch).toEqual({ tick: 1, cue: 'probe', fallback: 6 });
+    expect(decide(7, view(2417))).toBeTrue();
+    expect(decide(8, view(2417))).toBeTrue();
+    expect(decide(16, view(4151))).toBeTrue();
+    const rushing = readRival(plan);
+    expect(rushing(0, view(4151))).toBeFalse();
+    expect(rushing(1, { ...view(4151), foe: { ...view(4151).foe, distance: 2 } })).toBeFalse();
+});
+
+test('advance after visible Flames against magic protection, never on Charge or while bound', () => {
+    const press = castPressure();
+    const view = (blood: number): MobileView => ({ ...fieldView, pack: [[4, 565, blood]] });
+    expect(press(0, view(40), true)).toBeFalse();
+    expect(press(1, view(37), true)).toBeFalse();
+    expect(press(2, { ...view(35), overhead: 8 }, true)).toBeFalse();
+    expect(press(3, view(33), true)).toBeTrue();
+    expect(press(6, view(33), true)).toBeTrue();
+    expect(press(7, view(33), true)).toBeFalse();
+    expect(press(8, { ...view(31), caught: true }, true)).toBeFalse();
+    expect(press(11, view(29), true)).toBeFalse();
+    expect(press(40, view(27), false)).toBeFalse();
+    expect(press(45, { ...view(25), armed: true }, true)).toBeFalse();
+});
+
+function probeController(log: ReturnType<typeof stepLog>) {
+    return tactics({
+        eat: 40, finish: 10, prayers: [], advance: false, flee: 0,
+        tickRows: Array.from({ length: 5 }, () => [0, 40, 0, 0] as [number, number, number, number]),
+        tri: { order: [2, 1, 0], dwell: 10, robes: 1, finish: 30, chase: 1 },
+        network: { q: [1, 2, 3, 0].map(n => [n, ...Array(28).fill(0)]), forecast: {} },
+        hybrid: { opening: 'catch', signal: 'probe', pressure: 'guard' },
+        freeze: { deathmatch: true, queue: 'retry', probe: { hp: 25, skip: 0 } },
+        walkUnder: { safety: 50, probe: 'tight' }, offense: 'feint'
+    }, 0, undefined, log);
+}
+
+function probeView(weapon: number, hp = 99): MobileView {
+    return ({
+        ...fieldView, hp, worn: [], armed: false, energy: 100, active: [14],
+        points: 0, overhead: 8, foe: { ...fieldView.foe, weapon }
+    });
+}
+
+test('a misleading opener cannot grant a second meal or Charge on fallback', () => {
+    const log = stepLog();
+    const play = probeController(log);
+    const view = probeView;
+    expect(play(0, view(4151))).toEqual({ charge: true });
+    for (const t of [1, 2, 3, 4]) play(t, view(t === 2 ? 811 : 4151));
+    expect(play(5, view(4151, 20))).toEqual({ eat: 4 });
+    for (const t of [6, 7]) {
+        const request = play(t, { ...view(4151, 39), food: [5] });
+        expect(request).not.toEqual({ eat: 5 });
+        expect(request).not.toEqual({ charge: true });
+    }
+    expect(log.switch?.fallback).toBe(6);
+    expect(play(8, { ...view(4151, 39), food: [5] })).toEqual({ eat: 5 });
+});
+
+test('a false signal cannot interrupt an Entangle retry after a visible prayer switch', () => {
+    const log = stepLog();
+    const play = probeController(log);
+    for (const t of [0, 1, 2, 3, 4]) play(t, probeView(t === 2 ? 811 : 4151));
+    const view = probeView(4151);
+    view.foe = { ...view.foe, hp: 20 };
+    const cast = { cast: 2, component: 1592 };
+    expect(play(5, view)).toEqual(cast);
+    expect(play(6, { ...view, active: [12] })).toEqual(cast);
+    expect(log.switch?.fallback).toBeUndefined();
+    const spent = view.pack!.map(q => q[1] === 561 ? [q[0], 561, q[2]-4] : q);
+    expect(play(7, { ...view, pack: spent })).not.toEqual(cast);
+    expect(log.switch?.fallback).toBe(7);
 });

@@ -1,0 +1,402 @@
+{
+  "panel": "darts",
+  "safety": 50,
+  "firstSeed": 91400000,
+  "seedsPerDepth": 32,
+  "scheduled": 512,
+  "escape": {
+    "scores": {
+      "advance": {
+        "starts": 128,
+        "wins": 22,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 63,
+        "separation": 43,
+        "ticks": 17848,
+        "dealt": 16359,
+        "taken": 5161,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 17.1875,
+        "survivalPct": 100.0,
+        "dps": 2.291433,
+        "incomingDps": 0.72291,
+        "withPoison": 2.291433,
+        "against": {
+          "darts": {
+            "starts": 128,
+            "wins": 22,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 63,
+            "separation": 43,
+            "ticks": 17848,
+            "dealt": 16359,
+            "taken": 5161,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 17.1875,
+            "survivalPct": 100.0,
+            "dps": 2.291433,
+            "incomingDps": 0.72291,
+            "withPoison": 2.291433,
+            "signals": {
+              "probe": 128
+            }
+          }
+        },
+        "shallow": {
+          "starts": 64,
+          "wins": 2,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 62,
+          "separation": 0,
+          "ticks": 8370,
+          "dealt": 8021,
+          "taken": 2380,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 3.125,
+          "survivalPct": 100.0,
+          "dps": 2.395759,
+          "incomingDps": 0.710872,
+          "withPoison": 2.395759
+        },
+        "deep": {
+          "starts": 64,
+          "wins": 20,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 1,
+          "separation": 43,
+          "ticks": 9478,
+          "dealt": 8338,
+          "taken": 2781,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 31.25,
+          "survivalPct": 100.0,
+          "dps": 2.199304,
+          "incomingDps": 0.733541,
+          "withPoison": 2.199304
+        }
+      },
+      "guarded": {
+        "starts": 128,
+        "wins": 21,
+        "losses": 1,
+        "mutual": 0,
+        "exits": 67,
+        "separation": 39,
+        "ticks": 18802,
+        "dealt": 16199,
+        "taken": 9090,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 16.40625,
+        "survivalPct": 99.21875,
+        "dps": 2.153893,
+        "incomingDps": 1.208648,
+        "withPoison": 2.153893,
+        "against": {
+          "darts": {
+            "starts": 128,
+            "wins": 21,
+            "losses": 1,
+            "mutual": 0,
+            "exits": 67,
+            "separation": 39,
+            "ticks": 18802,
+            "dealt": 16199,
+            "taken": 9090,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 16.40625,
+            "survivalPct": 99.21875,
+            "dps": 2.153893,
+            "incomingDps": 1.208648,
+            "withPoison": 2.153893,
+            "signals": {
+              "probe": 128
+            }
+          }
+        },
+        "shallow": {
+          "starts": 64,
+          "wins": 3,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 61,
+          "separation": 0,
+          "ticks": 8710,
+          "dealt": 7942,
+          "taken": 4652,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 4.6875,
+          "survivalPct": 100.0,
+          "dps": 2.279564,
+          "incomingDps": 1.335247,
+          "withPoison": 2.279564
+        },
+        "deep": {
+          "starts": 64,
+          "wins": 18,
+          "losses": 1,
+          "mutual": 0,
+          "exits": 6,
+          "separation": 39,
+          "ticks": 10092,
+          "dealt": 8257,
+          "taken": 4438,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 28.125,
+          "survivalPct": 98.4375,
+          "dps": 2.045432,
+          "incomingDps": 1.099386,
+          "withPoison": 2.045432
+        }
+      }
+    },
+    "paired": {
+      "guarded-advance": {
+        "winPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -8.613281,
+            7.8125
+          ]
+        },
+        "survivalPct": {
+          "delta": -0.78125,
+          "interval95": [
+            -2.34375,
+            0.0
+          ]
+        },
+        "dps": {
+          "delta": -0.13754,
+          "interval95": [
+            -0.311381,
+            0.029523
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.485738,
+          "interval95": [
+            0.425813,
+            0.546593
+          ]
+        },
+        "withPoison": {
+          "delta": -0.13754,
+          "interval95": [
+            -0.311381,
+            0.029523
+          ]
+        }
+      }
+    }
+  },
+  "deathmatch": {
+    "scores": {
+      "advance": {
+        "starts": 128,
+        "wins": 128,
+        "losses": 0,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 20349,
+        "dealt": 17944,
+        "taken": 5647,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 100.0,
+        "survivalPct": 100.0,
+        "dps": 2.204531,
+        "incomingDps": 0.693769,
+        "withPoison": 2.204531,
+        "against": {
+          "darts": {
+            "starts": 128,
+            "wins": 128,
+            "losses": 0,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 20349,
+            "dealt": 17944,
+            "taken": 5647,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 100.0,
+            "survivalPct": 100.0,
+            "dps": 2.204531,
+            "incomingDps": 0.693769,
+            "withPoison": 2.204531,
+            "signals": {
+              "probe": 128
+            }
+          }
+        },
+        "shallow": {
+          "starts": 64,
+          "wins": 64,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 9964,
+          "dealt": 8969,
+          "taken": 2878,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 100.0,
+          "survivalPct": 100.0,
+          "dps": 2.250351,
+          "incomingDps": 0.7221,
+          "withPoison": 2.250351
+        },
+        "deep": {
+          "starts": 64,
+          "wins": 64,
+          "losses": 0,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 10385,
+          "dealt": 8975,
+          "taken": 2769,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 100.0,
+          "survivalPct": 100.0,
+          "dps": 2.160568,
+          "incomingDps": 0.666586,
+          "withPoison": 2.160568
+        }
+      },
+      "guarded": {
+        "starts": 128,
+        "wins": 118,
+        "losses": 10,
+        "mutual": 0,
+        "exits": 0,
+        "separation": 0,
+        "ticks": 20129,
+        "dealt": 17662,
+        "taken": 10209,
+        "poisonDealt": 0,
+        "poisonTaken": 0,
+        "winPct": 92.1875,
+        "survivalPct": 92.1875,
+        "dps": 2.193601,
+        "incomingDps": 1.267947,
+        "withPoison": 2.193601,
+        "against": {
+          "darts": {
+            "starts": 128,
+            "wins": 118,
+            "losses": 10,
+            "mutual": 0,
+            "exits": 0,
+            "separation": 0,
+            "ticks": 20129,
+            "dealt": 17662,
+            "taken": 10209,
+            "poisonDealt": 0,
+            "poisonTaken": 0,
+            "winPct": 92.1875,
+            "survivalPct": 92.1875,
+            "dps": 2.193601,
+            "incomingDps": 1.267947,
+            "withPoison": 2.193601,
+            "signals": {
+              "probe": 128
+            }
+          }
+        },
+        "shallow": {
+          "starts": 64,
+          "wins": 59,
+          "losses": 5,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 9584,
+          "dealt": 8771,
+          "taken": 5283,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 2.287928,
+          "incomingDps": 1.378078,
+          "withPoison": 2.287928
+        },
+        "deep": {
+          "starts": 64,
+          "wins": 59,
+          "losses": 5,
+          "mutual": 0,
+          "exits": 0,
+          "separation": 0,
+          "ticks": 10545,
+          "dealt": 8891,
+          "taken": 4926,
+          "poisonDealt": 0,
+          "poisonTaken": 0,
+          "winPct": 92.1875,
+          "survivalPct": 92.1875,
+          "dps": 2.107871,
+          "incomingDps": 1.167852,
+          "withPoison": 2.107871
+        }
+      }
+    },
+    "paired": {
+      "guarded-advance": {
+        "winPct": {
+          "delta": -7.8125,
+          "interval95": [
+            -13.28125,
+            -3.125
+          ]
+        },
+        "survivalPct": {
+          "delta": -7.8125,
+          "interval95": [
+            -13.28125,
+            -3.125
+          ]
+        },
+        "dps": {
+          "delta": -0.01093,
+          "interval95": [
+            -0.101255,
+            0.082122
+          ]
+        },
+        "incomingDps": {
+          "delta": 0.574178,
+          "interval95": [
+            0.516405,
+            0.631369
+          ]
+        },
+        "withPoison": {
+          "delta": -0.01093,
+          "interval95": [
+            -0.101255,
+            0.082122
+          ]
+        }
+      }
+    }
+  },
+  "durationChecks": []
+}

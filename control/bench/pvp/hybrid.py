@@ -9,10 +9,17 @@ from field_rl import episodes
 
 PARENTS = ('field', 'feint')
 MODES = ('escape', 'deathmatch')
-PANELS = {'pilot': (91000000, 12), 'first': (91100000, 64), 'confirm': (91200000, 64)}
+PANELS = {'pilot': (91000000, 12), 'first': (91100000, 64), 'screen': (91300000, 16), 'confirm': (91200000, 64),
+          'darts': (91400000, 32)}
 
 
 def combined(name, plans):
+    if name in ('probe', 'advance', 'guarded', 'rush'):
+        plan = combined('hybrid', plans)
+        route = dict(plan['hybrid'], signal='probe')
+        if name != 'probe':
+            route['pressure'] = 'guard' if name == 'guarded' else name
+        return dict(plan, hybrid=route)
     if name == 'hybrid':
         name = 'weapon' if plans['feint']['freeze']['deathmatch'] else 'patient'
     if name not in ('weapon', 'either', 'patient', 'guard'):
@@ -22,7 +29,24 @@ def combined(name, plans):
     return dict(plans['feint'], hybrid=route, confirmProtection=name in ('patient', 'guard'))
 
 
-def schedule(panel, candidates, rivals=GROUPS):
+def guarded_policy(deep, deathmatch):
+    """Return the verified safety-50 kit and policy for a local Lite or direct duel."""
+    plans = {}
+    for parent in PARENTS:
+        kits, actor = fleet_match(parent, 50, deep, deathmatch)
+        plans[parent] = round_policy(actor['policy'], deathmatch)
+    return dict(kits[1], deep=deep, deathmatch=deathmatch), combined('guarded', plans)
+
+
+def opponents(panel):
+    if panel == 'darts':
+        return ('darts',)
+    return GROUPS[:3] if panel == 'screen' else GROUPS
+
+
+def schedule(panel, candidates, rivals=None):
+    if rivals is None:
+        rivals = opponents(panel)
     first, count = PANELS[panel]
     games, networks = [], {}
     for mode in MODES:
@@ -36,6 +60,10 @@ def schedule(panel, candidates, rivals=GROUPS):
                 if 'network' in plan:
                     networks[name] = plan.pop('network')
                 plans[name] = plan
+            if panel == 'darts':
+                kits['darts'] = kits['feint']
+                plans['darts'] = dict(plans['feint'], offense='darts')
+                networks['darts'] = networks['feint']
             for name in candidates:
                 if name not in PARENTS:
                     kits[name] = kits['feint']
