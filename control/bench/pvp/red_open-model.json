@@ -1,0 +1,1050 @@
+{
+  "opponent": "blue2",
+  "safety": 50,
+  "stages": {
+    "screen": [
+      94100000,
+      8
+    ],
+    "validation": [
+      94110000,
+      40
+    ]
+  },
+  "scores": {
+    "screen": {
+      "escape/1": {
+        "frontier/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1695,
+          "received": 1579,
+          "ticks": 2384
+        },
+        "frontier/early": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1598,
+          "received": 1615,
+          "ticks": 2272
+        },
+        "frontier/late": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1773,
+          "received": 1683,
+          "ticks": 2476
+        },
+        "frontier/commit": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1600,
+          "received": 1641,
+          "ticks": 2235
+        },
+        "prayer/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1757,
+          "received": 1647,
+          "ticks": 2395
+        },
+        "prayer/early": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1645,
+          "received": 1665,
+          "ticks": 2441
+        },
+        "prayer/late": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1874,
+          "received": 1762,
+          "ticks": 2546
+        },
+        "prayer/commit": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1654,
+          "received": 1702,
+          "ticks": 2375
+        },
+        "close/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1690,
+          "received": 1723,
+          "ticks": 2013
+        },
+        "close/early": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1678,
+          "received": 1805,
+          "ticks": 2093
+        },
+        "close/late": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1751,
+          "received": 1750,
+          "ticks": 2031
+        },
+        "close/commit": {
+          "wins": 1,
+          "survived": 16,
+          "dealt": 1647,
+          "received": 1762,
+          "ticks": 2080
+        },
+        "rush/base": {
+          "wins": 2,
+          "survived": 16,
+          "dealt": 1885,
+          "received": 1445,
+          "ticks": 1724
+        },
+        "rush/early": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1798,
+          "received": 1540,
+          "ticks": 1660
+        },
+        "rush/late": {
+          "wins": 1,
+          "survived": 14,
+          "dealt": 1915,
+          "received": 1508,
+          "ticks": 1741
+        },
+        "rush/commit": {
+          "wins": 1,
+          "survived": 14,
+          "dealt": 1904,
+          "received": 1401,
+          "ticks": 1647
+        },
+        "advance/base": {
+          "wins": 2,
+          "survived": 16,
+          "dealt": 1610,
+          "received": 1801,
+          "ticks": 1574
+        },
+        "advance/early": {
+          "wins": 1,
+          "survived": 16,
+          "dealt": 1554,
+          "received": 1727,
+          "ticks": 1512
+        },
+        "advance/late": {
+          "wins": 1,
+          "survived": 16,
+          "dealt": 1636,
+          "received": 1828,
+          "ticks": 1565
+        },
+        "advance/commit": {
+          "wins": 1,
+          "survived": 16,
+          "dealt": 1668,
+          "received": 1774,
+          "ticks": 1557
+        },
+        "bind/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1762,
+          "received": 1638,
+          "ticks": 2384
+        },
+        "bind/early": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1678,
+          "received": 1754,
+          "ticks": 2515
+        },
+        "bind/late": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1783,
+          "received": 1735,
+          "ticks": 2495
+        },
+        "bind/commit": {
+          "wins": 1,
+          "survived": 15,
+          "dealt": 1684,
+          "received": 1753,
+          "ticks": 2447
+        },
+        "pursue/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1695,
+          "received": 1579,
+          "ticks": 2384
+        },
+        "pursue/early": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1598,
+          "received": 1615,
+          "ticks": 2272
+        },
+        "pursue/late": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1773,
+          "received": 1683,
+          "ticks": 2476
+        },
+        "pursue/commit": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1600,
+          "received": 1641,
+          "ticks": 2235
+        },
+        "finish/base": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1411,
+          "received": 1865,
+          "ticks": 1738
+        },
+        "finish/early": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1304,
+          "received": 1750,
+          "ticks": 1589
+        },
+        "finish/late": {
+          "wins": 2,
+          "survived": 16,
+          "dealt": 1474,
+          "received": 1907,
+          "ticks": 1786
+        },
+        "finish/commit": {
+          "wins": 1,
+          "survived": 15,
+          "dealt": 1400,
+          "received": 1882,
+          "ticks": 1708
+        }
+      },
+      "escape/30": {
+        "frontier/base": {
+          "wins": 0,
+          "survived": 12,
+          "dealt": 1755,
+          "received": 1780,
+          "ticks": 2806
+        },
+        "frontier/early": {
+          "wins": 3,
+          "survived": 14,
+          "dealt": 1653,
+          "received": 1755,
+          "ticks": 2588
+        },
+        "frontier/late": {
+          "wins": 1,
+          "survived": 14,
+          "dealt": 1937,
+          "received": 1636,
+          "ticks": 2671
+        },
+        "frontier/commit": {
+          "wins": 0,
+          "survived": 11,
+          "dealt": 1627,
+          "received": 1865,
+          "ticks": 2540
+        },
+        "prayer/base": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1763,
+          "received": 1756,
+          "ticks": 2572
+        },
+        "prayer/early": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1684,
+          "received": 1560,
+          "ticks": 2424
+        },
+        "prayer/late": {
+          "wins": 0,
+          "survived": 14,
+          "dealt": 1829,
+          "received": 1802,
+          "ticks": 2566
+        },
+        "prayer/commit": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1771,
+          "received": 1673,
+          "ticks": 2650
+        },
+        "close/base": {
+          "wins": 2,
+          "survived": 15,
+          "dealt": 1535,
+          "received": 1811,
+          "ticks": 2304
+        },
+        "close/early": {
+          "wins": 1,
+          "survived": 12,
+          "dealt": 1522,
+          "received": 1941,
+          "ticks": 2326
+        },
+        "close/late": {
+          "wins": 1,
+          "survived": 14,
+          "dealt": 1568,
+          "received": 1906,
+          "ticks": 2402
+        },
+        "close/commit": {
+          "wins": 4,
+          "survived": 13,
+          "dealt": 1746,
+          "received": 1981,
+          "ticks": 2508
+        },
+        "rush/base": {
+          "wins": 1,
+          "survived": 16,
+          "dealt": 1830,
+          "received": 1588,
+          "ticks": 2139
+        },
+        "rush/early": {
+          "wins": 6,
+          "survived": 16,
+          "dealt": 1929,
+          "received": 1515,
+          "ticks": 2075
+        },
+        "rush/late": {
+          "wins": 2,
+          "survived": 16,
+          "dealt": 1932,
+          "received": 1568,
+          "ticks": 2063
+        },
+        "rush/commit": {
+          "wins": 2,
+          "survived": 14,
+          "dealt": 1781,
+          "received": 1599,
+          "ticks": 1976
+        },
+        "advance/base": {
+          "wins": 1,
+          "survived": 11,
+          "dealt": 1415,
+          "received": 1974,
+          "ticks": 1908
+        },
+        "advance/early": {
+          "wins": 1,
+          "survived": 13,
+          "dealt": 1269,
+          "received": 1986,
+          "ticks": 1824
+        },
+        "advance/late": {
+          "wins": 2,
+          "survived": 12,
+          "dealt": 1493,
+          "received": 1976,
+          "ticks": 1878
+        },
+        "advance/commit": {
+          "wins": 1,
+          "survived": 11,
+          "dealt": 1439,
+          "received": 2089,
+          "ticks": 2006
+        },
+        "bind/base": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1736,
+          "received": 1572,
+          "ticks": 2462
+        },
+        "bind/early": {
+          "wins": 0,
+          "survived": 16,
+          "dealt": 1776,
+          "received": 1525,
+          "ticks": 2356
+        },
+        "bind/late": {
+          "wins": 0,
+          "survived": 12,
+          "dealt": 1754,
+          "received": 1661,
+          "ticks": 2489
+        },
+        "bind/commit": {
+          "wins": 0,
+          "survived": 15,
+          "dealt": 1797,
+          "received": 1570,
+          "ticks": 2588
+        },
+        "pursue/base": {
+          "wins": 0,
+          "survived": 12,
+          "dealt": 1755,
+          "received": 1780,
+          "ticks": 2806
+        },
+        "pursue/early": {
+          "wins": 3,
+          "survived": 14,
+          "dealt": 1653,
+          "received": 1755,
+          "ticks": 2588
+        },
+        "pursue/late": {
+          "wins": 1,
+          "survived": 14,
+          "dealt": 1937,
+          "received": 1633,
+          "ticks": 2671
+        },
+        "pursue/commit": {
+          "wins": 0,
+          "survived": 11,
+          "dealt": 1627,
+          "received": 1858,
+          "ticks": 2540
+        },
+        "finish/base": {
+          "wins": 1,
+          "survived": 12,
+          "dealt": 1349,
+          "received": 2034,
+          "ticks": 2013
+        },
+        "finish/early": {
+          "wins": 1,
+          "survived": 12,
+          "dealt": 1256,
+          "received": 1937,
+          "ticks": 1739
+        },
+        "finish/late": {
+          "wins": 1,
+          "survived": 11,
+          "dealt": 1438,
+          "received": 2014,
+          "ticks": 1835
+        },
+        "finish/commit": {
+          "wins": 2,
+          "survived": 10,
+          "dealt": 1484,
+          "received": 2030,
+          "ticks": 1798
+        }
+      },
+      "deathmatch/1": {
+        "frontier/base": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2032,
+          "received": 1943,
+          "ticks": 2584
+        },
+        "frontier/early": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 2062,
+          "received": 2024,
+          "ticks": 2772
+        },
+        "frontier/late": {
+          "wins": 7,
+          "survived": 7,
+          "dealt": 1960,
+          "received": 1957,
+          "ticks": 2559
+        },
+        "frontier/commit": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 2005,
+          "received": 1980,
+          "ticks": 2570
+        },
+        "prayer/base": {
+          "wins": 11,
+          "survived": 11,
+          "dealt": 2170,
+          "received": 1683,
+          "ticks": 2857
+        },
+        "prayer/early": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2187,
+          "received": 1921,
+          "ticks": 3137
+        },
+        "prayer/late": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2136,
+          "received": 1801,
+          "ticks": 2966
+        },
+        "prayer/commit": {
+          "wins": 13,
+          "survived": 13,
+          "dealt": 2214,
+          "received": 1886,
+          "ticks": 3063
+        },
+        "close/base": {
+          "wins": 5,
+          "survived": 5,
+          "dealt": 1736,
+          "received": 2144,
+          "ticks": 2469
+        },
+        "close/early": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1851,
+          "received": 2156,
+          "ticks": 2589
+        },
+        "close/late": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1728,
+          "received": 2168,
+          "ticks": 2539
+        },
+        "close/commit": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1820,
+          "received": 2106,
+          "ticks": 2428
+        },
+        "rush/base": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1643,
+          "received": 2136,
+          "ticks": 2312
+        },
+        "rush/early": {
+          "wins": 2,
+          "survived": 2,
+          "dealt": 1490,
+          "received": 2153,
+          "ticks": 2241
+        },
+        "rush/late": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1756,
+          "received": 2219,
+          "ticks": 2341
+        },
+        "rush/commit": {
+          "wins": 6,
+          "survived": 6,
+          "dealt": 1804,
+          "received": 2071,
+          "ticks": 2365
+        },
+        "advance/base": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1399,
+          "received": 2239,
+          "ticks": 1899
+        },
+        "advance/early": {
+          "wins": 1,
+          "survived": 1,
+          "dealt": 1325,
+          "received": 2226,
+          "ticks": 1866
+        },
+        "advance/late": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1416,
+          "received": 2239,
+          "ticks": 1892
+        },
+        "advance/commit": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1318,
+          "received": 2238,
+          "ticks": 1778
+        },
+        "bind/base": {
+          "wins": 10,
+          "survived": 10,
+          "dealt": 2102,
+          "received": 1845,
+          "ticks": 2548
+        },
+        "bind/early": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 1982,
+          "received": 1974,
+          "ticks": 2803
+        },
+        "bind/late": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2078,
+          "received": 1861,
+          "ticks": 2532
+        },
+        "bind/commit": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 1992,
+          "received": 1939,
+          "ticks": 2664
+        },
+        "pursue/base": {
+          "wins": 11,
+          "survived": 11,
+          "dealt": 2170,
+          "received": 1683,
+          "ticks": 2857
+        },
+        "pursue/early": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2187,
+          "received": 1921,
+          "ticks": 3137
+        },
+        "pursue/late": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2136,
+          "received": 1801,
+          "ticks": 2966
+        },
+        "pursue/commit": {
+          "wins": 13,
+          "survived": 13,
+          "dealt": 2214,
+          "received": 1886,
+          "ticks": 3063
+        },
+        "finish/base": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1701,
+          "received": 2151,
+          "ticks": 2387
+        },
+        "finish/early": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1634,
+          "received": 2126,
+          "ticks": 2427
+        },
+        "finish/late": {
+          "wins": 4,
+          "survived": 4,
+          "dealt": 1711,
+          "received": 2169,
+          "ticks": 2405
+        },
+        "finish/commit": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1657,
+          "received": 2142,
+          "ticks": 2370
+        }
+      },
+      "deathmatch/30": {
+        "frontier/base": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 1966,
+          "received": 1966,
+          "ticks": 2954
+        },
+        "frontier/early": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 1839,
+          "received": 1915,
+          "ticks": 2859
+        },
+        "frontier/late": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 1989,
+          "received": 2022,
+          "ticks": 3120
+        },
+        "frontier/commit": {
+          "wins": 7,
+          "survived": 7,
+          "dealt": 1968,
+          "received": 1996,
+          "ticks": 2931
+        },
+        "prayer/base": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2013,
+          "received": 1956,
+          "ticks": 3060
+        },
+        "prayer/early": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2032,
+          "received": 1919,
+          "ticks": 3312
+        },
+        "prayer/late": {
+          "wins": 5,
+          "survived": 5,
+          "dealt": 2021,
+          "received": 2140,
+          "ticks": 3314
+        },
+        "prayer/commit": {
+          "wins": 7,
+          "survived": 7,
+          "dealt": 1931,
+          "received": 1939,
+          "ticks": 3102
+        },
+        "close/base": {
+          "wins": 2,
+          "survived": 2,
+          "dealt": 1663,
+          "received": 2210,
+          "ticks": 2791
+        },
+        "close/early": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1685,
+          "received": 2208,
+          "ticks": 2728
+        },
+        "close/late": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1615,
+          "received": 2245,
+          "ticks": 2832
+        },
+        "close/commit": {
+          "wins": 2,
+          "survived": 2,
+          "dealt": 1529,
+          "received": 2219,
+          "ticks": 2703
+        },
+        "rush/base": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2027,
+          "received": 1947,
+          "ticks": 2724
+        },
+        "rush/early": {
+          "wins": 6,
+          "survived": 6,
+          "dealt": 1920,
+          "received": 2016,
+          "ticks": 2688
+        },
+        "rush/late": {
+          "wins": 6,
+          "survived": 6,
+          "dealt": 1979,
+          "received": 2050,
+          "ticks": 2824
+        },
+        "rush/commit": {
+          "wins": 7,
+          "survived": 7,
+          "dealt": 1961,
+          "received": 2068,
+          "ticks": 2837
+        },
+        "advance/base": {
+          "wins": 2,
+          "survived": 2,
+          "dealt": 1371,
+          "received": 2220,
+          "ticks": 1952
+        },
+        "advance/early": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1356,
+          "received": 2239,
+          "ticks": 1962
+        },
+        "advance/late": {
+          "wins": 0,
+          "survived": 0,
+          "dealt": 1279,
+          "received": 2240,
+          "ticks": 1981
+        },
+        "advance/commit": {
+          "wins": 1,
+          "survived": 1,
+          "dealt": 1347,
+          "received": 2227,
+          "ticks": 1917
+        },
+        "bind/base": {
+          "wins": 10,
+          "survived": 10,
+          "dealt": 1993,
+          "received": 1896,
+          "ticks": 3015
+        },
+        "bind/early": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 2019,
+          "received": 1839,
+          "ticks": 2988
+        },
+        "bind/late": {
+          "wins": 10,
+          "survived": 10,
+          "dealt": 1998,
+          "received": 1891,
+          "ticks": 2973
+        },
+        "bind/commit": {
+          "wins": 8,
+          "survived": 8,
+          "dealt": 2044,
+          "received": 1962,
+          "ticks": 3007
+        },
+        "pursue/base": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2013,
+          "received": 1956,
+          "ticks": 3060
+        },
+        "pursue/early": {
+          "wins": 9,
+          "survived": 9,
+          "dealt": 2032,
+          "received": 1919,
+          "ticks": 3312
+        },
+        "pursue/late": {
+          "wins": 5,
+          "survived": 5,
+          "dealt": 2021,
+          "received": 2140,
+          "ticks": 3314
+        },
+        "pursue/commit": {
+          "wins": 7,
+          "survived": 7,
+          "dealt": 1931,
+          "received": 1939,
+          "ticks": 3102
+        },
+        "finish/base": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1627,
+          "received": 2153,
+          "ticks": 2725
+        },
+        "finish/early": {
+          "wins": 1,
+          "survived": 1,
+          "dealt": 1529,
+          "received": 2195,
+          "ticks": 2707
+        },
+        "finish/late": {
+          "wins": 3,
+          "survived": 3,
+          "dealt": 1645,
+          "received": 2196,
+          "ticks": 2824
+        },
+        "finish/commit": {
+          "wins": 1,
+          "survived": 1,
+          "dealt": 1467,
+          "received": 2231,
+          "ticks": 2645
+        }
+      }
+    },
+    "validation": {
+      "escape/1": {
+        "frontier/base": {
+          "wins": 0,
+          "survived": 80,
+          "dealt": 8093,
+          "received": 8210,
+          "ticks": 11428
+        },
+        "rush/base": {
+          "wins": 0,
+          "survived": 80,
+          "dealt": 8623,
+          "received": 7608,
+          "ticks": 9336
+        },
+        "advance/base": {
+          "wins": 1,
+          "survived": 80,
+          "dealt": 7728,
+          "received": 8915,
+          "ticks": 8295
+        },
+        "finish/late": {
+          "wins": 4,
+          "survived": 80,
+          "dealt": 7042,
+          "received": 9553,
+          "ticks": 8596
+        }
+      },
+      "escape/30": {
+        "frontier/base": {
+          "wins": 3,
+          "survived": 74,
+          "dealt": 8564,
+          "received": 8590,
+          "ticks": 13817
+        },
+        "rush/early": {
+          "wins": 14,
+          "survived": 72,
+          "dealt": 8944,
+          "received": 7856,
+          "ticks": 9767
+        },
+        "rush/late": {
+          "wins": 21,
+          "survived": 68,
+          "dealt": 9306,
+          "received": 7973,
+          "ticks": 10034
+        },
+        "close/commit": {
+          "wins": 11,
+          "survived": 62,
+          "dealt": 8438,
+          "received": 9080,
+          "ticks": 11234
+        }
+      },
+      "deathmatch/1": {
+        "frontier/base": {
+          "wins": 41,
+          "survived": 41,
+          "dealt": 9984,
+          "received": 9966,
+          "ticks": 13650
+        },
+        "prayer/commit": {
+          "wins": 37,
+          "survived": 37,
+          "dealt": 9786,
+          "received": 9742,
+          "ticks": 13974
+        },
+        "pursue/commit": {
+          "wins": 37,
+          "survived": 37,
+          "dealt": 9786,
+          "received": 9742,
+          "ticks": 13974
+        },
+        "prayer/base": {
+          "wins": 38,
+          "survived": 38,
+          "dealt": 9760,
+          "received": 9904,
+          "ticks": 14306
+        }
+      },
+      "deathmatch/30": {
+        "frontier/base": {
+          "wins": 40,
+          "survived": 40,
+          "dealt": 9830,
+          "received": 9830,
+          "ticks": 14318
+        },
+        "bind/late": {
+          "wins": 35,
+          "survived": 35,
+          "dealt": 9557,
+          "received": 9905,
+          "ticks": 13925
+        },
+        "bind/base": {
+          "wins": 34,
+          "survived": 34,
+          "dealt": 9488,
+          "received": 10020,
+          "ticks": 13950
+        },
+        "prayer/early": {
+          "wins": 33,
+          "survived": 33,
+          "dealt": 9557,
+          "received": 10012,
+          "ticks": 14406
+        }
+      }
+    }
+  },
+  "choices": {
+    "escape/1": "finish/late",
+    "escape/30": "rush/late",
+    "deathmatch/1": "frontier/base",
+    "deathmatch/30": "frontier/base"
+  }
+}

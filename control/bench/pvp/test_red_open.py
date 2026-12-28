@@ -85,3 +85,14 @@ class RedOpenTest(unittest.TestCase):
         self.assertEqual(samples['close/base'][0], {'charge': True})
         self.assertEqual(samples['frontier/early'][1], {'eat': 4})
         self.assertNotIn('eat', samples[r.BASE][1])
+
+    def test_saved_choices_reproduce_selection_and_loaded_actors(self):
+        model = json.loads(r.MODEL.read_text())
+        screen = model['scores']['screen']
+        validation = model['scores']['validation']
+        self.assertEqual(r.finalists(screen), {c: list(t) for c, t in validation.items()})
+        self.assertEqual(r.select(validation), model['choices'])
+        for pair in r.CELLS:
+            ctx = r.cell(*pair)
+            self.assertEqual(set(screen[ctx]), set(r.ARMS))
+            self.assertEqual(r.policy(*pair), r.actor(*pair, model['choices'][ctx]))
