@@ -1,0 +1,473 @@
+{
+  "scores": {
+    "attack": {
+      "fights": 1536,
+      "wins": 513,
+      "survived": 1457,
+      "draws": 914,
+      "hits": 16986,
+      "received": 13799,
+      "impacts": 272,
+      "converted": 93,
+      "quick": 12,
+      "post": 456,
+      "returns": 233,
+      "damage": 3200,
+      "taken": 1885,
+      "shared": 2696,
+      "peeks": 821,
+      "used": 251,
+      "delayed": 1440,
+      "net": 1315,
+      "foeExit": 24,
+      "ownExit": 13,
+      "exits": 30,
+      "retreatOrder": 806,
+      "retreatDraw": 703,
+      "deaths": 79,
+      "commands": 2156,
+      "retries": 658,
+      "bindRolls": 1440,
+      "retryImpacts": 115,
+      "attackRolls": 46208,
+      "protected": 29643,
+      "ticks": 231230,
+      "allDealt": 185503,
+      "allTaken": 115320,
+      "flamesRolls": 5149,
+      "flamesProtected": 3754,
+      "meleeRolls": 41010,
+      "meleeProtected": 25850,
+      "cover": 251,
+      "coverWins": 86,
+      "ordered": 0,
+      "rangedRolls": 49,
+      "rangedProtected": 39
+    },
+    "combined": {
+      "fights": 1536,
+      "wins": 516,
+      "survived": 1462,
+      "draws": 917,
+      "hits": 17049,
+      "received": 13893,
+      "impacts": 272,
+      "converted": 96,
+      "quick": 13,
+      "post": 641,
+      "returns": 345,
+      "damage": 4634,
+      "taken": 3059,
+      "shared": 1461,
+      "peeks": 479,
+      "used": 251,
+      "delayed": 733,
+      "net": 1575,
+      "foeExit": 23,
+      "ownExit": 14,
+      "exits": 29,
+      "retreatOrder": 801,
+      "retreatDraw": 694,
+      "deaths": 74,
+      "commands": 2156,
+      "retries": 658,
+      "bindRolls": 1440,
+      "retryImpacts": 115,
+      "attackRolls": 46098,
+      "protected": 29702,
+      "ticks": 230022,
+      "allDealt": 185375,
+      "allTaken": 116298,
+      "flamesRolls": 4507,
+      "flamesProtected": 3157,
+      "meleeRolls": 41546,
+      "meleeProtected": 26512,
+      "cover": 251,
+      "coverWins": 89,
+      "ordered": 0,
+      "rangedRolls": 45,
+      "rangedProtected": 33
+    },
+    "bait": {
+      "fights": 1536,
+      "wins": 521,
+      "survived": 1465,
+      "draws": 914,
+      "hits": 17085,
+      "received": 13754,
+      "impacts": 272,
+      "converted": 101,
+      "quick": 17,
+      "post": 631,
+      "returns": 250,
+      "damage": 4948,
+      "taken": 2186,
+      "shared": 2570,
+      "peeks": 973,
+      "used": 251,
+      "delayed": 1465,
+      "net": 2762,
+      "foeExit": 24,
+      "ownExit": 13,
+      "exits": 30,
+      "retreatOrder": 806,
+      "retreatDraw": 702,
+      "deaths": 71,
+      "commands": 2156,
+      "retries": 658,
+      "bindRolls": 1440,
+      "retryImpacts": 115,
+      "attackRolls": 46090,
+      "protected": 29441,
+      "ticks": 230080,
+      "allDealt": 186147,
+      "allTaken": 115265,
+      "flamesRolls": 4430,
+      "flamesProtected": 3064,
+      "meleeRolls": 41616,
+      "meleeProtected": 26345,
+      "cover": 251,
+      "coverWins": 94,
+      "ordered": 0,
+      "rangedRolls": 44,
+      "rangedProtected": 32
+    },
+    "baitOpen": {
+      "fights": 1536,
+      "wins": 528,
+      "survived": 1463,
+      "draws": 907,
+      "hits": 17026,
+      "received": 13758,
+      "impacts": 272,
+      "converted": 108,
+      "quick": 22,
+      "post": 695,
+      "returns": 351,
+      "damage": 6258,
+      "taken": 3025,
+      "shared": 750,
+      "peeks": 253,
+      "used": 251,
+      "delayed": 380,
+      "net": 3233,
+      "foeExit": 22,
+      "ownExit": 13,
+      "exits": 28,
+      "retreatOrder": 804,
+      "retreatDraw": 696,
+      "deaths": 73,
+      "commands": 2156,
+      "retries": 658,
+      "bindRolls": 1440,
+      "retryImpacts": 115,
+      "attackRolls": 45880,
+      "protected": 29164,
+      "ticks": 228348,
+      "allDealt": 185999,
+      "allTaken": 115417,
+      "flamesRolls": 4439,
+      "flamesProtected": 3050,
+      "meleeRolls": 41400,
+      "meleeProtected": 26083,
+      "cover": 251,
+      "coverWins": 101,
+      "ordered": 0,
+      "rangedRolls": 41,
+      "rangedProtected": 31
+    },
+    "previous": {
+      "fights": 1536,
+      "wins": 311,
+      "survived": 1327,
+      "draws": 947,
+      "hits": 18524,
+      "received": 17876,
+      "impacts": 341,
+      "converted": 103,
+      "quick": 25,
+      "post": 605,
+      "returns": 339,
+      "damage": 3809,
+      "taken": 3045,
+      "shared": 2883,
+      "peeks": 757,
+      "used": 310,
+      "delayed": 1354,
+      "net": 764,
+      "foeExit": 46,
+      "ownExit": 36,
+      "exits": 69,
+      "retreatOrder": 628,
+      "retreatDraw": 467,
+      "deaths": 209,
+      "commands": 1594,
+      "retries": 353,
+      "bindRolls": 1196,
+      "retryImpacts": 84,
+      "attackRolls": 51395,
+      "protected": 45741,
+      "ticks": 275836,
+      "allDealt": 158966,
+      "allTaken": 152327,
+      "flamesRolls": 10767,
+      "flamesProtected": 10122,
+      "meleeRolls": 24720,
+      "meleeProtected": 21623,
+      "rangedRolls": 3595,
+      "rangedProtected": 2931,
+      "daggerRolls": 12313,
+      "daggerProtected": 11065,
+      "cover": 310,
+      "coverWins": 90,
+      "ordered": 5
+    },
+    "steady": {
+      "fights": 1536,
+      "wins": 275,
+      "survived": 1326,
+      "draws": 992,
+      "hits": 18565,
+      "received": 17143,
+      "impacts": 260,
+      "converted": 57,
+      "quick": 7,
+      "post": 408,
+      "returns": 223,
+      "damage": 2486,
+      "taken": 2167,
+      "shared": 2706,
+      "peeks": 819,
+      "used": 242,
+      "delayed": 1433,
+      "net": 319,
+      "foeExit": 47,
+      "ownExit": 27,
+      "exits": 59,
+      "retreatOrder": 631,
+      "retreatDraw": 509,
+      "deaths": 210,
+      "commands": 1978,
+      "retries": 597,
+      "bindRolls": 1322,
+      "retryImpacts": 105,
+      "attackRolls": 50632,
+      "protected": 48716,
+      "ticks": 259197,
+      "allDealt": 167722,
+      "allTaken": 150322,
+      "flamesRolls": 5076,
+      "flamesProtected": 3828,
+      "meleeRolls": 45556,
+      "meleeProtected": 44888,
+      "cover": 242,
+      "coverWins": 52,
+      "ordered": 0
+    }
+  },
+  "selected": "baitOpen",
+  "choices": 251,
+  "firstSeed": 88400000,
+  "seeds": 768,
+  "extraRounds": 2289,
+  "utility": {
+    "attack": 1.0928385416666668,
+    "combined": 1.0973958333333333,
+    "bait": 1.1022135416666667,
+    "baitOpen": 1.1057291666666667,
+    "previous": 0.8936197916666667,
+    "steady": 0.8696614583333333
+  },
+  "paired": {
+    "baitOpen-attack": {
+      "wins": {
+        "gained": 34,
+        "lost": 19,
+        "diffPP95": [
+          0.065,
+          1.888
+        ]
+      },
+      "survived": {
+        "gained": 12,
+        "lost": 6,
+        "diffPP95": [
+          -0.13,
+          0.911
+        ]
+      },
+      "converted": {
+        "gained": 34,
+        "lost": 19,
+        "diffPP95": [
+          0.366,
+          10.753
+        ]
+      },
+      "quick": {
+        "gained": 13,
+        "lost": 3,
+        "diffPP95": [
+          0.791,
+          6.615
+        ]
+      },
+      "utility95": [
+        0.001953,
+        0.023698
+      ]
+    },
+    "baitOpen-combined": {
+      "wins": {
+        "gained": 36,
+        "lost": 24,
+        "diffPP95": [
+          -0.195,
+          1.758
+        ]
+      },
+      "survived": {
+        "gained": 7,
+        "lost": 6,
+        "diffPP95": [
+          -0.391,
+          0.521
+        ]
+      },
+      "converted": {
+        "gained": 36,
+        "lost": 24,
+        "diffPP95": [
+          -1.2,
+          9.963
+        ]
+      },
+      "quick": {
+        "gained": 11,
+        "lost": 2,
+        "diffPP95": [
+          0.755,
+          5.941
+        ]
+      },
+      "utility95": [
+        -0.002474,
+        0.019401
+      ]
+    },
+    "baitOpen-bait": {
+      "wins": {
+        "gained": 31,
+        "lost": 24,
+        "diffPP95": [
+          -0.521,
+          1.432
+        ]
+      },
+      "survived": {
+        "gained": 3,
+        "lost": 5,
+        "diffPP95": [
+          -0.521,
+          0.195
+        ]
+      },
+      "converted": {
+        "gained": 31,
+        "lost": 24,
+        "diffPP95": [
+          -2.823,
+          8.088
+        ]
+      },
+      "quick": {
+        "gained": 8,
+        "lost": 3,
+        "diffPP95": [
+          -0.395,
+          4.231
+        ]
+      },
+      "utility95": [
+        -0.006641,
+        0.013932
+      ]
+    },
+    "attack-previous": {
+      "wins": {
+        "gained": 335,
+        "lost": 133,
+        "diffPP95": [
+          10.482,
+          15.887
+        ]
+      },
+      "survived": {
+        "gained": 198,
+        "lost": 68,
+        "diffPP95": [
+          6.445,
+          10.482
+        ]
+      },
+      "converted": {
+        "gained": 86,
+        "lost": 96,
+        "diffPP95": [
+          -3.135,
+          11.207
+        ]
+      },
+      "quick": {
+        "gained": 12,
+        "lost": 25,
+        "diffPP95": [
+          -6.66,
+          0.814
+        ]
+      },
+      "utility95": [
+        0.165365,
+        0.233203
+      ]
+    },
+    "attack-steady": {
+      "wins": {
+        "gained": 353,
+        "lost": 115,
+        "diffPP95": [
+          12.63,
+          18.296
+        ]
+      },
+      "survived": {
+        "gained": 193,
+        "lost": 62,
+        "diffPP95": [
+          6.576,
+          10.482
+        ]
+      },
+      "converted": {
+        "gained": 85,
+        "lost": 49,
+        "diffPP95": [
+          5.058,
+          19.384
+        ]
+      },
+      "quick": {
+        "gained": 12,
+        "lost": 7,
+        "diffPP95": [
+          -1.45,
+          4.899
+        ]
+      },
+      "utility95": [
+        0.188281,
+        0.259115
+      ]
+    }
+  }
+}

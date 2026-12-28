@@ -1,3 +1,4 @@
+import { offense, type Offense } from './style-offense.js';
 import { interception, type InterceptPlan } from './intercept.js';
 import { opponentForecast } from './opponent.js';
 import { reaction, walkUnder, type StepLog, type WalkPlan } from './walk-under.js';
@@ -29,6 +30,7 @@ type Plan = {
 type TickRow = [burst: number, eat: number, retreat: number, strength: number];
 export type Intervention = 'style' | 'eat' | 'protect' | 'freeze' | 'dagger';
 export type Tactic = Plan & {
+    offense?: Offense;
     intercept?: InterceptPlan;
     interventions?: Intervention[];
     network?: Network;
@@ -39,6 +41,7 @@ export type Tactic = Plan & {
     reacquire?: number;
     // Retreat stress fixture only. React to the same visible spot animation as Lite.
     retreatOnBind?: boolean;
+    confirmProtection?: boolean;
     pursuit?: Pursuit & { safety: number };
     tri?: TriPlan;
     tickRows?: TickRow[];
@@ -52,6 +55,7 @@ export type Position = {
     impact?: boolean;
     caught?: boolean;
     staffSwing?: boolean;
+    swing?: 4151 | 811;
     incoming?: boolean;
     pack?: number[][];
     overhead?: number;
@@ -109,7 +113,9 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             step,
             plan.interventions,
             plan.intercept,
-            plan.retreatOnBind
+            plan.retreatOnBind,
+            plan.offense,
+            plan.confirmProtection
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -289,8 +295,12 @@ function tribrid(
     step?: StepLog,
     interventions?: Intervention[],
     intercept?: InterceptPlan,
-    retreatOnBind = false
+    retreatOnBind = false,
+    attackPlan?: Offense,
+    confirmProtection = false
 ) {
+    const attacks = attackPlan && offense(attackPlan);
+    let previousProtection = -1, protectionAt = -2;
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
     const profile = network?.opponent && opponentForecast(network.opponent);
@@ -331,6 +341,7 @@ function tribrid(
         if (v.dead || v.z < EDGE) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
+        attacks?.observe(tick, v);
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
         const risk = profile?.(tick, v);
@@ -381,7 +392,13 @@ function tribrid(
             risk && use('protect') && risk.special >= 0.6
                 ? 14
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14));
-        if (v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
+        // Rival stress test. Require the same recommendation on consecutive
+        // visible frames before replacing an existing protection prayer.
+        const confirmed = !confirmProtection || !v.active.some(p => p >= 12 && p <= 14)
+            || (previousProtection === protect && protectionAt === tick - 1);
+        previousProtection = protect;
+        protectionAt = tick;
+        if (confirmed && v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
             if (step && risk && protect !== forecast?.protect) step.specialPrayers = (step.specialPrayers ?? 0) + 1;
             lastPrayer = tick;
             resume = true;
@@ -411,6 +428,15 @@ function tribrid(
             resume = true;
             pendingAir = 0;
             return stop;
+        }
+        if (attacks && !waiting) {
+            const pick = attacks.act(tick, v, chasing);
+            if (pick !== undefined) {
+                style = -1;
+                resume = true;
+                pendingAir = 0;
+                return pick;
+            }
         }
         const usable = [true, v.weapon === 811 || enough(811, 1), enough(554, 4) && enough(565, 2) && enough(556, 1)];
         const blocked = (s: number) => !!(v.overhead! & (8 << s));

@@ -148,5 +148,10 @@
     "sha": "e3ccac6d47096ff6f6118c8982cf6d02b8a1f911",
     "when": "2026-12-27T22:27:28-05:00",
     "title": "Train first-return PvP pressure against low-HP and retreating targets"
+  },
+  {
+    "sha": "cb6e57983535a63da09d94e75d88c5e4e3beb933",
+    "when": "2026-12-27T22:54:53-05:00",
+    "title": "Train one-attack walk-under timing at safety 50"
   }
 ]

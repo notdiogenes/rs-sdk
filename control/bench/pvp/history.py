@@ -144,7 +144,8 @@ def history():
         paired(title, label, 'escape-confirmation', [confirm], arm, 'full', 'All five')
     def models(source, stage):
         study = load(source)
-        title = f'Safety 50 escape  /  {stage} vs adaptive walking on 1,536 new seeds'
+        seeds = study['seeds'] if source == 'style-results' else 1536
+        title = f'Safety 50 escape  /  {stage} vs adaptive walking on {seeds:,} new seeds'
         labels = {'adaptive': 'Adaptive walking', 'full': 'All five', 'neither': 'Reduced', 'early': 'Early pursuit',
                   'latest': 'Retreat signals' if 'early' in study['scores'] else 'Early pursuit'}
         if source == 'postfreeze-results':
@@ -154,6 +155,9 @@ def history():
         if source == 'strike-results':
             labels.update(signal='Retreat signals', recovery='Recovery', postfreeze='Post-freeze',
                           previous='Press or return', latest='One attack')
+        if source == 'style-results':
+            labels.update(signal='Retreat signals', recovery='Recovery', postfreeze='Post-freeze',
+                          release='Press or return', previous='One attack', latest='Whip feint')
         for arm in study['scores']:
             label = labels[arm]
             if arm == study['previous']:
@@ -198,6 +202,19 @@ def history():
         for arm, name in [('press', 'Always press'), ('lead2', 'Two ticks early'), ('lead1', 'One tick early'),
                           ('lead0', 'At readiness'), ('latest', 'One attack')]:
             paired(title, name, source, [g], arm, 'previous', 'Previous')
+    models('style-results', 'combat style')
+    for source, title in [('style-confirm', 'independent repeat'), ('style-patient', 'slower prayer switches'),
+                          ('style-retreat', 'retreat on bind')]:
+        scores = load(source)['scores']
+        group = 'Safety 50 escape  /  whip feint, '+title
+        add(group, 'One attack', source, [scores['previous']], baseline='Reference')
+        paired(group, 'Whip feint', source, [scores], 'latest', 'previous', 'Previous')
+    for source, key, title in [('style-results', 'all', 'same first cover'),
+                               ('style-retreat', 'ordered', 'confirmed retreats at first cover')]:
+        rows = load(source)['strata'][key]
+        group = 'Safety 50 escape  /  return vs staying out, '+title
+        for arm, name in [('flames', 'Flames'), ('whip', 'Whip'), ('darts', 'Darts'), ('foil', 'Whip feint')]:
+            paired(group, name+' + return', source, [rows], arm, arm+'Open', 'Stay out')
     return data
 
 
@@ -227,11 +244,11 @@ def plot(data):
     text(30, 75, 'Each row pools fights in its own test. Compare within a panel or against the reference shown.', 13, '#d4e3ee')
     events = load('milestones')
     timeline = [(0, 'Lockstep arena'), (2, 'Eating RL'), (4, 'Loadouts'),
-                (5, 'Playable duels'), (8, 'BIS challengers'), (10, 'Tick league'), (11, 'Fleet arena'),
+                (5, 'Playable duels'), (10, 'Tick league'), (11, 'Fleet arena'),
                 (13, 'Tribrid'), (14, 'Prayer forecast'), (16, 'Entangle'), (18, 'Pursuit'),
-                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (27, 'Queue retry'), (28, 'Post-freeze RL'), (29, 'Press or return'), (None, 'One attack')]
+                (20, 'Walk under'), (21, 'Adaptive steps'), (22, 'Five forecasts'), (27, 'Queue retry'), (28, 'Post-freeze RL'), (29, 'Press or return'), (30, 'One attack'), (None, 'Whip feint')]
     box(0,104,1320,279,'#eef5f8')
-    text(30,133,'DEVELOPMENT TIMELINE    /    27 DEC 2026    /    NEW YORK',11,ink,'bold')
+    text(30,133,'DEVELOPMENT TIMELINE    /    27–28 DEC 2026    /    NEW YORK',11,ink,'bold')
     text(1290,133,'Selected milestones in commit order',11,muted,align='right')
     for j, (idx, label) in enumerate(timeline):
         row, col = divmod(j,9)
@@ -240,7 +257,7 @@ def plot(data):
             box(x, y-1, 143, 2, '#96b7c6')
         color = live if row else win
         ax.scatter([x],[y],s=81,color=color,zorder=4)
-        text(x,y-21,events[idx]['when'][11:16] if idx is not None else 'Latest',11,color,'bold','center')
+        text(x,y-21,events[idx]['when'][11:16] if idx is not None else '28 Dec',11,color,'bold','center')
         text(x,y+25,label,10.8,ink,'bold','center')
     for x, title, color in [(30,'CHECKPOINT',muted), (306,'FIGHTS',muted), (335,'WIN RATE',win),
                              (673,'SURVIVAL',live), (1010,'REFERENCE',muted)]:
@@ -291,12 +308,12 @@ def notes(data):
              '| Checkpoint | Fights | Wins | Survived | Reference | Wins | Survived |',
              '| --- | ---: | ---: | ---: | --- | ---: | ---: |']
     timeline = ['## Development timeline', '',
-                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 30 earlier commits tagged with the issue.', '',
+                'Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 31 earlier commits tagged with the issue.', '',
                 '| Time | Milestone |', '| --- | --- |']
     for event in load('milestones'):
         url = 'https://github.com/notdiogenes/rs-sdk/commit/'+event['sha']
         timeline.append(f"| {event['when'][11:16]} | [{event['title']}]({url}) |")
-    timeline += ['| Latest | [One-attack walk-under at safety 50](STRIKE.md) |', '']
+    timeline += ['| 28 Dec | [Combat style and walk-under](STYLE.md) |', '']
     lines[lines.index('## Source counts'):lines.index('## Source counts')] = timeline
     for r in data:
         old = r.get('prior', {})
@@ -319,6 +336,7 @@ def notes(data):
               '- [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.',
               '- [Press or return](RELEASE.md) retains recovery and the previous impact choice. The last three rows are restricted to actual opportunities to return underneath. Always press is a paired control. The early-retreat diagnostic is separate.',
               '- [One attack](STRIKE.md) compares nine models on the ordinary panel. Its two timing comparisons show eligible first covers and confirmed retreat orders separately.',
+              '- [Combat style](STYLE.md) ranks ten models on 768 seeds. A separate repeat compares two models on another 768 seeds. Both stress panels stand alone. Within each weapon pair the black markers show staying out from the same first cover.',
               '', '## Reproduce', '',
               'With the [benchmark setup](README.md), run the following commands from the repository root. Rendering needs Matplotlib. The tick replay uses a fresh output directory.', '',
               '```sh', 'python3 control/bench/pvp/tick_history.py /tmp/rs-tick-history',

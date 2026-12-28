@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 30 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 31 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -40,7 +40,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 21:36 | [Test prayer-switch Entangle recovery and delayed casting at safety 50](https://github.com/notdiogenes/rs-sdk/commit/44c3ae23bc204eee1fcc694d66b1c1dc4b570dee) |
 | 22:00 | [Train post-freeze PvP timing with Entangle recovery at safety 50](https://github.com/notdiogenes/rs-sdk/commit/e29337490a6e4dcd503ed84ab8e5919b207d9246) |
 | 22:27 | [Train first-return PvP pressure against low-HP and retreating targets](https://github.com/notdiogenes/rs-sdk/commit/e3ccac6d47096ff6f6118c8982cf6d02b8a1f911) |
-| Latest | [One-attack walk-under at safety 50](STRIKE.md) |
+| 22:54 | [Train one-attack walk-under timing at safety 50](https://github.com/notdiogenes/rs-sdk/commit/cb6e57983535a63da09d94e75d88c5e4e3beb933) |
+| 28 Dec | [Combat style and walk-under](STYLE.md) |
 
 ## Source counts
 
@@ -184,6 +185,30 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [One tick early](strike-retreat.json) | 267 | 53 | 267 | Previous | 87 | 265 |
 | [At readiness](strike-retreat.json) | 267 | 53 | 267 | Previous | 87 | 265 |
 | [One attack](strike-retreat.json) | 267 | 54 | 267 | Previous | 87 | 265 |
+| [Adaptive walking](style-results.json) | 1,536 | 307 | 1,336 | Reference | — | — |
+| [Reduced](style-results.json) | 1,536 | 305 | 1,346 | Adaptive | 307 | 1336 |
+| [All five](style-results.json) | 1,536 | 298 | 1,317 | Adaptive | 307 | 1336 |
+| [Early pursuit](style-results.json) | 1,536 | 304 | 1,330 | Adaptive | 307 | 1336 |
+| [Retreat signals](style-results.json) | 1,536 | 315 | 1,338 | Adaptive | 307 | 1336 |
+| [Recovery](style-results.json) | 1,536 | 308 | 1,329 | Adaptive | 307 | 1336 |
+| [Post-freeze](style-results.json) | 1,536 | 308 | 1,329 | Adaptive | 307 | 1336 |
+| [Press or return](style-results.json) | 1,536 | 298 | 1,330 | Adaptive | 307 | 1336 |
+| [One attack · prev](style-results.json) | 1,536 | 311 | 1,327 | Adaptive | 307 | 1336 |
+| [Whip feint · best](style-results.json) | 1,536 | 528 | 1,463 | Adaptive | 307 | 1336 |
+| [One attack](style-confirm.json) | 1,536 | 302 | 1,296 | Reference | — | — |
+| [Whip feint](style-confirm.json) | 1,536 | 481 | 1,457 | Previous | 302 | 1296 |
+| [One attack](style-patient.json) | 768 | 177 | 690 | Reference | — | — |
+| [Whip feint](style-patient.json) | 768 | 222 | 709 | Previous | 177 | 690 |
+| [One attack](style-retreat.json) | 1,536 | 292 | 1,364 | Reference | — | — |
+| [Whip feint](style-retreat.json) | 1,536 | 454 | 1,471 | Previous | 292 | 1364 |
+| [Flames + return](style-results.json) | 310 | 80 | 280 | Stay out | 75 | 276 |
+| [Whip + return](style-results.json) | 310 | 83 | 278 | Stay out | 89 | 289 |
+| [Darts + return](style-results.json) | 310 | 74 | 282 | Stay out | 65 | 275 |
+| [Whip feint + return](style-results.json) | 310 | 94 | 284 | Stay out | 91 | 284 |
+| [Flames + return](style-retreat.json) | 277 | 58 | 277 | Stay out | 75 | 277 |
+| [Whip + return](style-retreat.json) | 277 | 71 | 277 | Stay out | 83 | 276 |
+| [Darts + return](style-retreat.json) | 277 | 44 | 277 | Stay out | 45 | 277 |
+| [Whip feint + return](style-retreat.json) | 277 | 79 | 277 | Stay out | 60 | 276 |
 
 ## Reading the comparisons
 
@@ -203,6 +228,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Post-freeze damage](POSTFREEZE.md) keeps the original retreat-signals policy as a control. The previous and latest rows both retry Entangle after prayer. Best uses the full-panel safety score. The learner trains on 24-tick damage differential.
 - [Press or return](RELEASE.md) retains recovery and the previous impact choice. The last three rows are restricted to actual opportunities to return underneath. Always press is a paired control. The early-retreat diagnostic is separate.
 - [One attack](STRIKE.md) compares nine models on the ordinary panel. Its two timing comparisons show eligible first covers and confirmed retreat orders separately.
+- [Combat style](STYLE.md) ranks ten models on 768 seeds. A separate repeat compares two models on another 768 seeds. Both stress panels stand alone. Within each weapon pair the black markers show staying out from the same first cover.
 
 ## Reproduce
 

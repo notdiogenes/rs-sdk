@@ -16,7 +16,7 @@ ARMS = ('previous', 'latest', 'postfreeze', 'press', *TIMINGS)
 LABELS = ('all', 'low', 'ordered', 'lowOrdered', 'south', 'forecast', 'noOrder')
 
 
-def excursions(r, side):
+def excursions(r, side, allowed=('flames', 'melee')):
     d = decision(r, side)
     counts = Counter()
     if not d:
@@ -55,7 +55,7 @@ def excursions(r, side):
             if back is not None:
                 raise ValueError('Returned without observing a cast')
             continue
-        if rolls.get(fired) not in ('flames', 'melee') or not out < fired < stop:
+        if rolls.get(fired) not in allowed or not out < fired < stop:
             raise ValueError('Launch signal did not match a spell or swing')
         counts['launched'] += 1
         counts[rolls[fired]] += 1
@@ -120,7 +120,7 @@ def labels(row, side, d):
     return [k for k, ok in zip(LABELS, flags, strict=True) if ok]
 
 
-def metrics(m, row, c, t, ref):
+def metrics(m, row, c, t, ref, *, allowed=('flames', 'melee')):
     s = m['side']
     active = {k: v for k, v in frozen_ticks(row, s).items() if k >= t}
     window = exchange(row, s, t)
@@ -128,7 +128,7 @@ def metrics(m, row, c, t, ref):
     counts.update(net24=window['dealt24']-window['taken24'])
     for key in ('fights', 'wins', 'survived', 'foeExit', 'ownExit', 'retreatDraw', 'draws'):
         counts[key] = c[key]
-    counts.update(excursions(row, s))
+    counts.update(excursions(row, s, allowed))
     cycles = compare_cycles(active, ref)
     counts.update(commonTicks=cycles['commonTicks'],
                   ownDelta=cycles['ownSelected']-cycles['ownPressure'],

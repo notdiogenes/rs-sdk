@@ -23,6 +23,9 @@ def mobile_view(obs, tick, kit=None, prev=None):
     if kit and kit.get('field'):
         def impact(who):
             return obs[who]['spotanimId'] == 179 and (not prev or prev[who]['spotanimId'] != 179)
+        own = obs['player']['animId']
+        if own in (1658, 929) and (not prev or prev['player']['animId'] != own):
+            view['swing'] = 4151 if own == 1658 else 811
         if obs['player']['animId'] == 401 and (not prev or prev['player']['animId'] != 401):
             view['staffSwing'] = True
         anim = obs['foe']['animId']

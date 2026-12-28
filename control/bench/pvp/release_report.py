@@ -140,7 +140,8 @@ def collect(root, model, stress=False):
     return summary, totals, records
 
 
-def conditional(subset, count, strata=STRATA):
+def conditional(subset, count, strata=STRATA, *, arms=ARMS,
+                pairs=(('latest', BASELINE), ('press', BASELINE), ('latest', 'press'))):
     """Paired percentage-point changes on identical opportunities.
 
     Count parent seeds with opportunities once even if both seats qualify.
@@ -155,9 +156,9 @@ def conditional(subset, count, strata=STRATA):
             continue
         result[name] = dict(uniqueSeeds=len(seeds))
         # Resample full seed blocks. Keep both seats and all branches together.
-        cells = np.zeros((count, 1+3*len(FIELDS)))
+        cells = np.zeros((count, 1+len(arms)*len(FIELDS)))
         for i, row in group:
-            cells[i] += [1]+[row[a][k] for a in ARMS for k in FIELDS]
+            cells[i] += [1]+[row[a][k] for a in arms for k in FIELDS]
         draws = []
         if len(seeds) >= 20:
             for _ in range(50):
@@ -165,7 +166,7 @@ def conditional(subset, count, strata=STRATA):
                 weights = np.bincount((ids+count*np.arange(200)[:, None]).ravel(),
                                       minlength=count*200).reshape(200, count)
                 draws.append(weights[:, seeds] @ cells[seeds])
-        for a, b in [('latest', BASELINE), ('press', BASELINE), ('latest', 'press')]:
+        for a, b in pairs:
             pair = result[name][a+'-'+b] = {}
             for key in ('wins', 'survived', 'finish', 'foeExit'):
                 diff = [c[a][key]-c[b][key] for _, c in group]
@@ -174,8 +175,8 @@ def conditional(subset, count, strata=STRATA):
                 totals = np.vstack(draws)
                 if not totals[:, 0].min():
                     raise ValueError('Empty conditional sample')
-                rates = (totals[:, 1:]/totals[:, :1]).reshape(len(totals), len(ARMS), len(FIELDS))
-                delta = rates[:, ARMS.index(a)]-rates[:, ARMS.index(b)]
+                rates = (totals[:, 1:]/totals[:, :1]).reshape(len(totals), len(arms), len(FIELDS))
+                delta = rates[:, arms.index(a)]-rates[:, arms.index(b)]
                 values = {k if k == 'net24' else k+'PP': delta[:, j]*(1 if k == 'net24' else 100)
                           for j, k in enumerate(FIELDS)}
                 values['score'] = delta[:, 0]+.8*delta[:, 1]

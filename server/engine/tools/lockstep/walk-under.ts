@@ -1,3 +1,5 @@
+import { coverStyle, selectCover, type CoverLog, type CoverPlan } from './cover-style.js';
+import { equip, weapons } from './style-offense.js';
 import { strikeTiming, type StrikeLog, type StrikePlan } from './single-strike.js';
 import { pressureChoice, type ReleaseDecision, type ReleasePlan } from './offensive-release.js';
 import type { InterceptLog } from './intercept.js';
@@ -28,7 +30,7 @@ export function postFreezeChoice(plan: Differential, features: number[]): Option
     return choice;
 }
 
-export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential; release?: ReleasePlan; strike?: StrikePlan } & (
+export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential; release?: ReleasePlan; strike?: StrikePlan; cover?: CoverPlan } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
@@ -43,6 +45,7 @@ export type StepLog = {
     differential?: { tick: number; features: number[]; option: Option };
     release?: ReleaseDecision;
     strike?: StrikeLog;
+    cover?: CoverLog;
     shared: number;
     peeks: number;
     blocked: number;
@@ -90,6 +93,9 @@ export function selectStep(plan: WalkPlan, view: MobileView): Step | 'base' {
 export function walkUnder(plan: WalkPlan, log?: StepLog) {
     if (plan.strike !== undefined && plan.release) throw Error('Conflicting return policies');
     const timing = plan.strike !== undefined ? strikeTiming(plan.strike) : undefined;
+    if (plan.cover && plan.strike === undefined) throw Error('Cover styles require strike timing');
+    let cover: CoverLog | undefined;
+    let lastWhip = -100;
     let strike: StrikeLog | undefined;
     const finish = plan.release && pressureChoice(plan.release);
     let read = plan.adaptive && response(plan.adaptive, plan.safety);
@@ -137,6 +143,10 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             const now = count(v, 556);
             if (timing && !strike && v.foe.distance === 0) {
                 strike = timing.choose(t, v, end - t, ready - t);
+                if (plan.cover) {
+                    cover = selectCover(plan.cover, strike, v);
+                    if (log) log.cover = cover;
+                }
                 if (log) log.strike = strike;
                 read = undefined;
             }
@@ -147,6 +157,12 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
             if (trip && trip.fired === undefined && v.staffSwing && v.weapon === 2417) {
                 trip.fired = t - 1;
                 ready = t + 3;
+                retry = 0;
+            }
+            if (cover && v.swing === 4151) lastWhip = t - 1;
+            if (cover && cover.option !== 'reserve' && trip && trip.fired === undefined && v.swing) {
+                trip.fired = t - 1;
+                ready = t + (v.swing === 811 ? 2 : 3);
                 retry = 0;
             }
             if (now < air) {
@@ -166,6 +182,31 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
         act(t: number, v: MobileView): MobileAction | undefined {
             if (t >= end || v.armed) return;
             const trip = strike?.trips.at(-1);
+            if (strike && cover && cover.option !== 'reserve') {
+                const style = coverStyle(cover.option);
+                const open = cover.option.endsWith('Open');
+                const id = weapons[style];
+                if (!shared && trip?.fired !== undefined && !open) {
+                    if (trip.final) return null;
+                    trip.back ??= t;
+                    return { walk: [x, z] };
+                }
+                if (style === 'flames' && (air < 1 || count(v, 554) < 4 || count(v, 565) < 2)) return;
+                // Return first, then display darts for one input during recovery.
+                // Use the same display tick with and without cover.
+                if ((cover.option === 'bait' || cover.option === 'baitOpen') && v.weapon === 4151 &&
+                    t - lastWhip === 2 && t + 2 < end) return equip(v, 811);
+                if (v.weapon !== id) return equip(v, id);
+                if (shared) {
+                    if (t < ready - strike.lead || t + 1 >= end || ready >= end) return null;
+                    // Allow an attack even if reserving a return would skip it.
+                    const final = Math.max(t + 1, ready) + 2 >= end;
+                    strike.trips.push({ out: t, final });
+                    return { walk: [peek, z] };
+                }
+                if (t < ready) return null;
+                return style === 'flames' ? { cast: v.foe.index, component: 1192 } : { attack: v.foe.index };
+            }
             if (!shared && trip?.fired !== undefined) {
                 trip.back ??= t;
                 return { walk: [x, z] };

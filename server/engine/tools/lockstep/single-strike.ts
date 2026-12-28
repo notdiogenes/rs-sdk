@@ -5,7 +5,7 @@ import type { MobileView } from './tactics.js';
 export const leads = [1, 2, 0] as const;
 export type Lead = (typeof leads)[number];
 export type StrikePlan = Lead | { weights: number[][] };
-export type Sortie = { out: number; fired?: number; back?: number; covered?: number };
+export type Sortie = { out: number; final?: boolean; fired?: number; back?: number; covered?: number };
 export type StrikeLog = { tick: number; features: number[]; hp: number | null; lead: Lead; trips: Sortie[]; stopped?: number };
 
 export function selectLead(plan: StrikePlan, features: number[]): Lead {

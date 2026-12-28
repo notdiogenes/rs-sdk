@@ -1,3 +1,4 @@
+import { offense } from '../tools/lockstep/style-offense.js';
 import { selectLead } from '../tools/lockstep/single-strike.js';
 import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
 import { interception, selectIntercept } from '../tools/lockstep/intercept.js';
@@ -900,4 +901,57 @@ test('one attack returns even after consuming the final air rune', () => {
     const empty = { ...near, pack: near.pack!.filter(item => item[1] !== 556) };
     c.observe(5, empty);
     expect(c.act(5, empty)).toEqual({ walk: [3110, 3753] });
+});
+
+test('last attack may spend the return ticks without changing the reserved schedule', () => {
+    for (const cover of ['reserve', 'flames'] as const) {
+        const log = stepLog();
+        const c = walkUnder({ safety: 50, probe: 'tight', strike: 1, cover }, log);
+        c.observe(0, { ...near, impact: true });
+        c.observe(1, stacked);
+        expect(log.cover?.features).toHaveLength(26);
+        c.observe(9, stacked); // 12 ticks of estimated hold, attack at 10.
+        expect(c.act(9, stacked)).toEqual(cover === 'reserve' ? null : { walk: [3109, 3753] });
+        if (cover === 'reserve') continue;
+        c.observe(10, near);
+        expect(c.act(10, near)).toEqual({ cast: 2, component: 1192 });
+        const empty = { ...near, pack: near.pack!.filter(item => item[1] !== 556) };
+        c.observe(11, empty);
+        expect(c.act(11, empty)).toBeNull();
+        expect(log.strike?.trips).toEqual([{ out: 9, fired: 10, final: true }]);
+        expect(c.act(12, empty)).toBeUndefined();
+    }
+    expect(() => walkUnder({ safety: 50, probe: 'tight', cover: 'whip' })).toThrow();
+});
+
+test('matching whip and dart openers differ only after the observed swing', () => {
+    for (const cover of ['whip', 'whipOpen', 'darts', 'dartsOpen', 'bait', 'baitOpen'] as const) {
+        const log = stepLog();
+        const c = walkUnder({ safety: 50, probe: 'tight', strike: 1, cover }, log);
+        const weapon = cover.startsWith('darts') ? 811 : 4151;
+        const on = { ...stacked, weapon };
+        const off = { ...near, weapon };
+        c.observe(0, { ...near, impact: true });
+        c.observe(1, on);
+        c.observe(3, on);
+        expect(c.act(3, on)).toEqual({ walk: [3109, 3753] });
+        c.observe(4, off);
+        expect(c.act(4, off)).toEqual({ attack: 2 });
+        c.observe(5, { ...off, swing: weapon });
+        expect(c.act(5, off)).toEqual(cover.endsWith('Open') ? null : { walk: [3110, 3753] });
+        expect(log.strike?.trips[0].fired).toBe(4);
+    }
+});
+
+test('dart feint needs a visible adjacent whip swing and does not steal a pending action', () => {
+    const c = offense('feint');
+    const v: MobileView = { ...near, weapon: 4151, active: [10], pack: [...near.pack!, [6, 811, 80]] };
+    c.observe(3, v);
+    expect(c.act(3, v, false)).toEqual({ attack: 2 });
+    c.observe(4, { ...v, swing: 4151 });
+    expect(c.act(4, { ...v, armed: true }, false)).toBeUndefined();
+    expect(c.act(4, { ...v, foe: fieldView.foe }, false)).not.toEqual({ equip: 811, slot: 6 });
+    expect(c.act(4, v, false)).toEqual({ equip: 811, slot: 6 });
+    expect(c.act(5, { ...v, weapon: 811, pack: [[6, 4151, 1]] }, false)).toEqual({ equip: 4151, slot: 6 });
+    expect(c.act(6, v, false)).toEqual({ attack: 2 });
 });
