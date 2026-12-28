@@ -1,3 +1,4 @@
+import { pressureChoice, type ReleaseDecision, type ReleasePlan } from './offensive-release.js';
 import type { InterceptLog } from './intercept.js';
 import { response, type AdaptPlan, type Readout } from './adaptive.js';
 import { DEEP } from './arena-map.js';
@@ -26,7 +27,7 @@ export function postFreezeChoice(plan: Differential, features: number[]): Option
     return choice;
 }
 
-export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential } & (
+export type WalkPlan = { safety: number; adaptive?: AdaptPlan; differential?: Differential; release?: ReleasePlan } & (
     { probe: Step } | { weights: number[][]; margin: number }
 );
 export type StepLog = {
@@ -39,6 +40,7 @@ export type StepLog = {
     readout?: Readout;
     choice?: Step | 'base';
     differential?: { tick: number; features: number[]; option: Option };
+    release?: ReleaseDecision;
     shared: number;
     peeks: number;
     blocked: number;
@@ -84,6 +86,7 @@ export function selectStep(plan: WalkPlan, view: MobileView): Step | 'base' {
 // Estimate spell recovery from rune use. Stay on the target tile until
 // one or two ticks before the next cast, then return as soon as it launches.
 export function walkUnder(plan: WalkPlan, log?: StepLog) {
+    const finish = plan.release && pressureChoice(plan.release);
     let read = plan.adaptive && response(plan.adaptive, plan.safety);
     let end = 0,
         ready = 0,
@@ -97,7 +100,8 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
     let choice: Step | 'base' | undefined;
     const count = (v: MobileView, id: number) => v.pack!.find(i => i[1] === id)?.[2] ?? 0;
     return {
-        observe(t: number, v: MobileView) {
+        observe(t: number, v: MobileView, retreat = 0) {
+            finish?.observe(t, v, retreat, shared && v.foe.distance > 0);
             if (v.caught || (v.incoming && v.impact)) root = t + (v.active.includes(12) ? 13 : 25);
             if (v.impact && !choice) {
                 x = v.foeX!;
@@ -140,7 +144,15 @@ export function walkUnder(plan: WalkPlan, log?: StepLog) {
         act(t: number, v: MobileView): MobileAction | undefined {
             if (t >= end || v.armed || air < 1 || count(v, 554) < 4 || count(v, 565) < 2) return;
             const wait = t < ready - (choice === 'early' ? 2 : 1) && t < end - 1;
-            if (wait && !shared) return { walk: [x, z] };
+            if (wait && !shared) {
+                const decision = finish?.decide(t, v, end - t, ready - t);
+                if (log && decision) log.release = decision;
+                if (decision?.press) {
+                    end = t;
+                    return; // Fall through to pursuit now and for the rest of the freeze.
+                }
+                return { walk: [x, z] };
+            }
             if (!wait && shared) return { walk: [peek, z] };
             if (v.weapon !== 2417) {
                 const staff = v.pack!.find(item => item[1] === 2417);

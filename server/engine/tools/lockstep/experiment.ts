@@ -106,8 +106,11 @@ export function recorder() {
                     if ('walk' in last && !frozen && !now.caught && now.x === prior.view.x && now.z === prior.view.z) {
                         // Seed 2350038. Fatal second hit, regeneration, then the death animation.
                         const lethal = prior.view.hits.some(h => h.type === 'damage_taken' && h.damage >= previousHp);
-                        if (done || !lethal || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
-                        blockedWalk = tick + 2;
+                        // Seed 86801945. Lethal damage two frames ago can also
+                        // block a walk. Require death on the very next observation.
+                        const delayed = tick === lethalAt + 2;
+                        if (done || (!lethal && !delayed) || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
+                        blockedWalk = tick + (delayed ? 1 : 2);
                     }
                 }
                 if (done || action || prior?.view.z !== now.z)

@@ -1,3 +1,4 @@
+import { pressureChoice, shouldPress } from '../tools/lockstep/offensive-release.js';
 import { interception, selectIntercept } from '../tools/lockstep/intercept.js';
 import { profile, probabilities, opponentForecast } from '../tools/lockstep/opponent.js';
 import { response } from '../tools/lockstep/adaptive.js';
@@ -742,4 +743,87 @@ test('no-bind control consumes intent and leaves normal combat free immediately'
         expect(act(t, v)).toBeUndefined();
     }
     expect(log).toMatchObject({ offered: 1, tick: 1 });
+});
+
+test('seed 86801945 only accepts blocked movement after lethal damage with confirmed death', () => {
+    const one = { ...fieldView, hp: 1, food: [0, 1] };
+    const walk = { walk: [3108, 3739] as [number, number] };
+    for (const dead of [true, false]) {
+        const record = recorder();
+        record.check(87, { ...one, hp: 5 }, null, false);
+        record.check(88, { ...one, hits: [2, 3].map(damage => ({ type: 'damage_taken' as const, damage })) }, null, false);
+        record.check(89, one, walk, false);
+        record.check(90, one, null, false);
+        const finish = () => record.check(91, { ...one, dead }, null, dead);
+        if (dead) expect(finish).not.toThrow();
+        else expect(finish).toThrow('No movement');
+    }
+    const record = recorder();
+    record.check(89, one, walk, false);
+    expect(() => record.check(90, one, null, false)).toThrow('No movement');
+});
+
+test('release weights only choose positive predicted gains', () => {
+    expect(shouldPress({ weights: [0, 0] }, [1, 1])).toBeFalse();
+    expect(shouldPress({ weights: [-1, 2] }, [1, 1])).toBeTrue();
+    expect(() => shouldPress({ weights: [1] }, [])).toThrow('feature count');
+    expect(() => shouldPress({ weights: [NaN] }, [1])).toThrow('Invalid pressure');
+});
+
+test('first-return forecast and visible movement expire after eight pre-impact ticks', () => {
+    for (const age of [8, 9]) {
+        const f = pressureChoice('press');
+        f.observe(0, { ...near, foeZ: 3754 }, 0, false);
+        for (let t = 1; t <= age; t++) f.observe(t, near, t === 1 ? 0.2 : 0, false);
+        f.observe(age + 1, { ...near, impact: true }, 0, false);
+        expect(f.decide(age + 1, near, 24, 4)).toBeUndefined();
+        f.observe(age + 2, near, 0, true);
+        const d = f.decide(age + 2, near, 23, 3)!;
+        expect(d.south).toBe(age === 8);
+        expect(d.retreat).toBe(age === 8);
+        expect(d.features[5]).toBe(age === 8 ? 0.2 : 0);
+        expect(f.decide(age + 3, near, 22, 2)).toBeUndefined();
+    }
+});
+
+test('release distinguishes low HP, hidden HP and retreat signals', () => {
+    for (const hp of [null, 0, 20, 35, 36]) {
+        const f = pressureChoice('return');
+        const v = { ...near, foe: { ...near.foe, hp } };
+        f.observe(0, { ...v, impact: true }, 0.15, false);
+        f.observe(4, v, 0, true);
+        const d = f.decide(4, v, 10, 3)!;
+        expect(d.features).toHaveLength(30);
+        expect(d.low).toBe(hp === 20 || hp === 35);
+        expect(d.retreat).toBeTrue();
+        expect(d.south).toBeFalse();
+        expect(d.press).toBeFalse();
+    }
+});
+
+test('release requires a real step-out and a free return input', () => {
+    for (const release of ['press', 'return'] as const) {
+        const log = stepLog();
+        const c = walkUnder({ safety: 50, probe: 'tight', release }, log);
+        c.observe(0, { ...near, impact: true });
+        expect(c.act(0, near)).toEqual({ walk: [3110, 3753] });
+        c.observe(1, near); // Failed first entry, still not a step-out.
+        expect(c.act(1, near)).toEqual({ walk: [3110, 3753] });
+        c.observe(2, stacked);
+        c.observe(3, stacked);
+        expect(c.act(3, stacked)).toEqual({ walk: [3109, 3753] });
+        c.observe(4, near);
+        expect(c.act(4, near)).toEqual({ cast: 2, component: 1192 });
+        const after = { ...near, pack: near.pack!.slice() };
+        after.pack[5] = [5, 556, 199];
+        c.observe(5, after); // Priority input takes this tick.
+        expect(log.release).toBeUndefined();
+        c.observe(6, after);
+        const expected = release === 'press' ? undefined : { walk: [3110, 3753] };
+        expect(c.act(6, after)).toEqual(expected);
+        expect(log.release?.tick).toBe(6);
+        c.observe(7, after);
+        expect(c.act(7, after)).toEqual(expected);
+        expect(log.release?.tick).toBe(6);
+    }
 });

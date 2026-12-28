@@ -1,0 +1,4055 @@
+{
+  "training": {
+    "firstSeed": 86800000,
+    "seeds": 3072,
+    "decisions": 1051,
+    "features": 30,
+    "low": 340,
+    "retreat": 95,
+    "both": 41,
+    "south": 0,
+    "alwaysPressWeightedGain": 12.53,
+    "penalty": 1,
+    "validation": [
+      {
+        "penalty": 1,
+        "presses": 559,
+        "gain": -1.23,
+        "weightedGain": -0.47
+      },
+      {
+        "penalty": 4,
+        "presses": 569,
+        "gain": -9.63,
+        "weightedGain": -14.53
+      },
+      {
+        "penalty": 16,
+        "presses": 579,
+        "gain": -13.35,
+        "weightedGain": -20.28
+      },
+      {
+        "penalty": 64,
+        "presses": 608,
+        "gain": -8.24,
+        "weightedGain": -13.69
+      },
+      {
+        "penalty": 256,
+        "presses": 657,
+        "gain": -13.09,
+        "weightedGain": -22.25
+      },
+      {
+        "penalty": 1024,
+        "presses": 753,
+        "gain": -22.9,
+        "weightedGain": -38.45
+      }
+    ]
+  },
+  "panel": {
+    "firstSeed": 86900000,
+    "seeds": 1536,
+    "starts": 3072,
+    "counts": {
+      "choices": 524,
+      "presses": 284,
+      "changedOutcome": 122,
+      "imminentWithCue": 2,
+      "imminentWithLow": 7,
+      "orderedWithCue": 4,
+      "orderedWithLow": 4
+    },
+    "rounds": 25100,
+    "delays": {
+      "0": 768,
+      "1": 768,
+      "2": 768,
+      "3": 768
+    },
+    "opponents": {
+      "release": 384,
+      "self": 768,
+      "darts": 384,
+      "robes": 384,
+      "rush": 384,
+      "exit": 384,
+      "tactical": 384
+    },
+    "strata": {
+      "all": {
+        "previous": {
+          "finish": 30,
+          "dealt24": 8197,
+          "taken24": 5638,
+          "net24": 2559,
+          "presses": 0,
+          "wins": 135,
+          "survived": 466,
+          "foeExit": 18,
+          "retreatDraw": 181,
+          "fights": 524,
+          "quick": 21,
+          "draws": 301,
+          "ownExit": 19,
+          "activeTicks": 7041,
+          "occupied": 2713,
+          "stepped": 2034,
+          "walkOrders": 1691,
+          "stationary": 5007,
+          "attackCycles": 1189,
+          "enemyCycles": 806,
+          "readyTicks": 1786,
+          "readyRoll": 1140,
+          "enemyReady": 3627,
+          "enemyReadyRoll": 757,
+          "readyStacked": 291,
+          "enemyReadyStacked": 1581,
+          "idleStacked": 874,
+          "moving": 1918,
+          "defending": 1270,
+          "preparing": 752,
+          "attacking": 1189,
+          "idle": 1565,
+          "requesting": 347,
+          "enemyReadyWithoutRoll": 2870,
+          "enemyIdleStacked": 1575,
+          "readyWithoutRoll": 646,
+          "ready_preparing": 214,
+          "ready_defending": 288,
+          "ready_moving": 128,
+          "ready_idle": 13,
+          "ready_requesting": 3
+        },
+        "latest": {
+          "finish": 27,
+          "dealt24": 8848,
+          "taken24": 6499,
+          "net24": 2349,
+          "presses": 284,
+          "wins": 135,
+          "survived": 463,
+          "foeExit": 15,
+          "retreatDraw": 179,
+          "fights": 524,
+          "quick": 23,
+          "draws": 303,
+          "ownExit": 16,
+          "activeTicks": 7051,
+          "occupied": 1216,
+          "stepped": 903,
+          "walkOrders": 709,
+          "stationary": 6148,
+          "attackCycles": 1279,
+          "enemyCycles": 1163,
+          "readyTicks": 1812,
+          "readyRoll": 1203,
+          "enemyReady": 2870,
+          "enemyReadyRoll": 1101,
+          "readyStacked": 184,
+          "enemyReadyStacked": 709,
+          "idleStacked": 356,
+          "moving": 832,
+          "defending": 1403,
+          "preparing": 1185,
+          "attacking": 1279,
+          "idle": 1521,
+          "commonTicks": 7018,
+          "ownDelta": 89,
+          "enemyDelta": 356,
+          "requesting": 831,
+          "readyWithoutRoll": 609,
+          "ready_defending": 294,
+          "enemyReadyWithoutRoll": 1769,
+          "enemyIdleStacked": 705,
+          "ready_preparing": 201,
+          "ready_moving": 80,
+          "ready_idle": 32,
+          "ready_requesting": 2
+        },
+        "press": {
+          "finish": 28,
+          "dealt24": 9319,
+          "taken24": 7180,
+          "net24": 2139,
+          "presses": 524,
+          "wins": 129,
+          "survived": 471,
+          "foeExit": 20,
+          "retreatDraw": 176,
+          "fights": 524,
+          "quick": 26,
+          "draws": 315,
+          "ownExit": 13,
+          "activeTicks": 7027,
+          "occupied": 41,
+          "stepped": 79,
+          "walkOrders": 42,
+          "stationary": 6948,
+          "attackCycles": 1336,
+          "enemyCycles": 1408,
+          "readyTicks": 1799,
+          "readyRoll": 1233,
+          "enemyReady": 2369,
+          "enemyReadyRoll": 1329,
+          "readyStacked": 40,
+          "enemyReadyStacked": 32,
+          "idleStacked": 34,
+          "preparing": 1503,
+          "defending": 1466,
+          "requesting": 1189,
+          "attacking": 1336,
+          "idle": 1454,
+          "commonTicks": 6984,
+          "ownDelta": 149,
+          "enemyDelta": 602,
+          "enemyReadyWithoutRoll": 1040,
+          "enemyIdleStacked": 32,
+          "moving": 79,
+          "readyWithoutRoll": 566,
+          "ready_moving": 59,
+          "ready_defending": 279,
+          "ready_idle": 40,
+          "ready_preparing": 188
+        }
+      },
+      "low": {
+        "previous": {
+          "finish": 20,
+          "dealt24": 2268,
+          "taken24": 1767,
+          "net24": 501,
+          "presses": 0,
+          "wins": 54,
+          "survived": 147,
+          "foeExit": 4,
+          "retreatDraw": 44,
+          "fights": 164,
+          "quick": 16,
+          "draws": 87,
+          "ownExit": 4,
+          "activeTicks": 2278,
+          "occupied": 928,
+          "stepped": 701,
+          "walkOrders": 592,
+          "stationary": 1577,
+          "attackCycles": 379,
+          "enemyCycles": 236,
+          "readyTicks": 555,
+          "readyRoll": 369,
+          "enemyReady": 1177,
+          "enemyReadyRoll": 225,
+          "readyStacked": 91,
+          "enemyReadyStacked": 538,
+          "idleStacked": 326,
+          "moving": 670,
+          "defending": 391,
+          "preparing": 193,
+          "attacking": 379,
+          "idle": 539,
+          "readyWithoutRoll": 186,
+          "ready_defending": 80,
+          "enemyReadyWithoutRoll": 952,
+          "enemyIdleStacked": 537,
+          "ready_preparing": 48,
+          "requesting": 106,
+          "ready_moving": 51,
+          "ready_idle": 7
+        },
+        "latest": {
+          "finish": 19,
+          "dealt24": 2548,
+          "taken24": 2134,
+          "net24": 414,
+          "presses": 80,
+          "wins": 50,
+          "survived": 136,
+          "foeExit": 2,
+          "retreatDraw": 49,
+          "fights": 164,
+          "quick": 16,
+          "draws": 84,
+          "ownExit": 1,
+          "activeTicks": 2302,
+          "occupied": 436,
+          "stepped": 314,
+          "walkOrders": 244,
+          "stationary": 1988,
+          "attackCycles": 416,
+          "enemyCycles": 356,
+          "readyTicks": 592,
+          "readyRoll": 395,
+          "enemyReady": 952,
+          "enemyReadyRoll": 339,
+          "readyStacked": 71,
+          "enemyReadyStacked": 270,
+          "idleStacked": 139,
+          "moving": 289,
+          "defending": 437,
+          "preparing": 331,
+          "attacking": 416,
+          "idle": 551,
+          "commonTicks": 2278,
+          "ownDelta": 34,
+          "enemyDelta": 118,
+          "readyWithoutRoll": 197,
+          "ready_defending": 96,
+          "enemyReadyWithoutRoll": 613,
+          "enemyIdleStacked": 269,
+          "ready_preparing": 54,
+          "requesting": 278,
+          "ready_idle": 16,
+          "ready_moving": 31
+        },
+        "press": {
+          "finish": 20,
+          "dealt24": 2744,
+          "taken24": 2269,
+          "net24": 475,
+          "presses": 164,
+          "wins": 51,
+          "survived": 145,
+          "foeExit": 3,
+          "retreatDraw": 48,
+          "fights": 164,
+          "quick": 19,
+          "draws": 90,
+          "ownExit": 2,
+          "activeTicks": 2280,
+          "occupied": 21,
+          "stepped": 33,
+          "walkOrders": 16,
+          "stationary": 2247,
+          "attackCycles": 438,
+          "enemyCycles": 450,
+          "readyTicks": 576,
+          "readyRoll": 407,
+          "enemyReady": 759,
+          "enemyReadyRoll": 425,
+          "readyStacked": 20,
+          "enemyReadyStacked": 18,
+          "idleStacked": 17,
+          "preparing": 439,
+          "defending": 445,
+          "requesting": 400,
+          "attacking": 438,
+          "idle": 525,
+          "commonTicks": 2247,
+          "ownDelta": 58,
+          "enemyDelta": 213,
+          "enemyReadyWithoutRoll": 334,
+          "enemyIdleStacked": 18,
+          "readyWithoutRoll": 169,
+          "ready_defending": 86,
+          "moving": 33,
+          "ready_idle": 16,
+          "ready_moving": 24,
+          "ready_preparing": 43
+        }
+      },
+      "critical": {
+        "previous": {
+          "finish": 13,
+          "dealt24": 194,
+          "taken24": 208,
+          "net24": -14,
+          "presses": 0,
+          "wins": 13,
+          "survived": 18,
+          "foeExit": 0,
+          "retreatDraw": 2,
+          "fights": 18,
+          "quick": 12,
+          "draws": 5,
+          "ownExit": 0,
+          "activeTicks": 203,
+          "occupied": 59,
+          "stepped": 62,
+          "walkOrders": 38,
+          "stationary": 141,
+          "attackCycles": 30,
+          "enemyCycles": 26,
+          "readyTicks": 48,
+          "readyRoll": 30,
+          "enemyReady": 108,
+          "enemyReadyRoll": 25,
+          "readyStacked": 4,
+          "enemyReadyStacked": 36,
+          "idleStacked": 15,
+          "moving": 58,
+          "enemyReadyWithoutRoll": 83,
+          "enemyIdleStacked": 36,
+          "defending": 33,
+          "preparing": 18,
+          "attacking": 30,
+          "requesting": 15,
+          "idle": 49,
+          "readyWithoutRoll": 18,
+          "ready_defending": 5,
+          "ready_preparing": 3,
+          "ready_moving": 10
+        },
+        "latest": {
+          "finish": 11,
+          "dealt24": 170,
+          "taken24": 282,
+          "net24": -112,
+          "presses": 5,
+          "wins": 11,
+          "survived": 18,
+          "foeExit": 0,
+          "retreatDraw": 2,
+          "fights": 18,
+          "quick": 11,
+          "draws": 7,
+          "ownExit": 0,
+          "activeTicks": 206,
+          "occupied": 50,
+          "stepped": 57,
+          "walkOrders": 32,
+          "stationary": 149,
+          "attackCycles": 26,
+          "enemyCycles": 29,
+          "readyTicks": 54,
+          "readyRoll": 26,
+          "enemyReady": 108,
+          "enemyReadyRoll": 27,
+          "readyStacked": 8,
+          "enemyReadyStacked": 32,
+          "idleStacked": 15,
+          "preparing": 19,
+          "enemyReadyWithoutRoll": 81,
+          "enemyIdleStacked": 32,
+          "requesting": 23,
+          "defending": 34,
+          "attacking": 26,
+          "moving": 53,
+          "idle": 51,
+          "readyWithoutRoll": 28,
+          "ready_idle": 3,
+          "ready_moving": 16,
+          "commonTicks": 203,
+          "ownDelta": -4,
+          "enemyDelta": 3,
+          "ready_defending": 6,
+          "ready_preparing": 3
+        },
+        "press": {
+          "finish": 12,
+          "dealt24": 160,
+          "taken24": 237,
+          "net24": -77,
+          "presses": 18,
+          "wins": 12,
+          "survived": 18,
+          "foeExit": 0,
+          "retreatDraw": 1,
+          "fights": 18,
+          "quick": 11,
+          "draws": 6,
+          "ownExit": 0,
+          "activeTicks": 184,
+          "occupied": 10,
+          "stepped": 27,
+          "walkOrders": 11,
+          "stationary": 157,
+          "attackCycles": 22,
+          "enemyCycles": 36,
+          "readyTicks": 53,
+          "readyRoll": 22,
+          "enemyReady": 78,
+          "enemyReadyRoll": 34,
+          "readyStacked": 9,
+          "enemyReadyStacked": 9,
+          "idleStacked": 8,
+          "preparing": 22,
+          "enemyReadyWithoutRoll": 44,
+          "enemyIdleStacked": 9,
+          "requesting": 38,
+          "defending": 25,
+          "attacking": 22,
+          "moving": 27,
+          "idle": 50,
+          "readyWithoutRoll": 31,
+          "ready_idle": 7,
+          "ready_moving": 19,
+          "commonTicks": 172,
+          "ownDelta": -6,
+          "enemyDelta": 11,
+          "ready_defending": 5
+        }
+      },
+      "retreat": {
+        "previous": {
+          "finish": 14,
+          "dealt24": 925,
+          "taken24": 674,
+          "net24": 251,
+          "presses": 0,
+          "wins": 25,
+          "survived": 57,
+          "foeExit": 0,
+          "retreatDraw": 18,
+          "fights": 61,
+          "quick": 9,
+          "draws": 31,
+          "ownExit": 1,
+          "activeTicks": 775,
+          "occupied": 306,
+          "stepped": 238,
+          "walkOrders": 200,
+          "stationary": 537,
+          "attackCycles": 126,
+          "enemyCycles": 82,
+          "readyTicks": 181,
+          "readyRoll": 123,
+          "enemyReady": 440,
+          "enemyReadyRoll": 81,
+          "readyStacked": 27,
+          "enemyReadyStacked": 203,
+          "idleStacked": 114,
+          "moving": 226,
+          "enemyReadyWithoutRoll": 359,
+          "enemyIdleStacked": 202,
+          "preparing": 68,
+          "defending": 111,
+          "readyWithoutRoll": 58,
+          "ready_preparing": 17,
+          "idle": 205,
+          "attacking": 126,
+          "ready_moving": 15,
+          "requesting": 39,
+          "ready_defending": 26
+        },
+        "latest": {
+          "finish": 11,
+          "dealt24": 856,
+          "taken24": 817,
+          "net24": 39,
+          "presses": 30,
+          "wins": 24,
+          "survived": 57,
+          "foeExit": 0,
+          "retreatDraw": 18,
+          "fights": 61,
+          "quick": 8,
+          "draws": 32,
+          "ownExit": 1,
+          "activeTicks": 774,
+          "occupied": 140,
+          "stepped": 109,
+          "walkOrders": 78,
+          "stationary": 665,
+          "attackCycles": 139,
+          "enemyCycles": 123,
+          "readyTicks": 191,
+          "readyRoll": 132,
+          "enemyReady": 359,
+          "enemyReadyRoll": 119,
+          "readyStacked": 22,
+          "enemyReadyStacked": 96,
+          "idleStacked": 51,
+          "moving": 100,
+          "enemyReadyWithoutRoll": 240,
+          "enemyIdleStacked": 96,
+          "preparing": 122,
+          "defending": 116,
+          "readyWithoutRoll": 59,
+          "ready_preparing": 12,
+          "commonTicks": 774,
+          "ownDelta": 13,
+          "enemyDelta": 41,
+          "idle": 203,
+          "attacking": 139,
+          "ready_moving": 16,
+          "requesting": 94,
+          "ready_defending": 25,
+          "ready_idle": 6
+        },
+        "press": {
+          "finish": 14,
+          "dealt24": 879,
+          "taken24": 950,
+          "net24": -71,
+          "presses": 61,
+          "wins": 26,
+          "survived": 58,
+          "foeExit": 1,
+          "retreatDraw": 17,
+          "fights": 61,
+          "quick": 13,
+          "draws": 30,
+          "ownExit": 2,
+          "activeTicks": 767,
+          "occupied": 5,
+          "stepped": 15,
+          "walkOrders": 7,
+          "stationary": 752,
+          "attackCycles": 146,
+          "enemyCycles": 161,
+          "readyTicks": 181,
+          "readyRoll": 138,
+          "enemyReady": 277,
+          "enemyReadyRoll": 156,
+          "readyStacked": 5,
+          "enemyReadyStacked": 3,
+          "idleStacked": 4,
+          "preparing": 151,
+          "enemyReadyWithoutRoll": 121,
+          "enemyIdleStacked": 3,
+          "defending": 121,
+          "attacking": 146,
+          "commonTicks": 767,
+          "ownDelta": 20,
+          "enemyDelta": 79,
+          "requesting": 137,
+          "idle": 197,
+          "moving": 15,
+          "readyWithoutRoll": 43,
+          "ready_moving": 12,
+          "ready_defending": 19,
+          "ready_preparing": 6,
+          "ready_idle": 6
+        }
+      },
+      "both": {
+        "previous": {
+          "finish": 10,
+          "dealt24": 468,
+          "taken24": 416,
+          "net24": 52,
+          "presses": 0,
+          "wins": 15,
+          "survived": 34,
+          "foeExit": 0,
+          "retreatDraw": 13,
+          "fights": 36,
+          "quick": 7,
+          "draws": 19,
+          "ownExit": 0,
+          "activeTicks": 421,
+          "occupied": 161,
+          "stepped": 117,
+          "walkOrders": 96,
+          "stationary": 304,
+          "attackCycles": 68,
+          "enemyCycles": 41,
+          "readyTicks": 101,
+          "readyRoll": 65,
+          "enemyReady": 233,
+          "enemyReadyRoll": 41,
+          "readyStacked": 18,
+          "enemyReadyStacked": 108,
+          "idleStacked": 60,
+          "moving": 110,
+          "enemyReadyWithoutRoll": 192,
+          "enemyIdleStacked": 108,
+          "preparing": 49,
+          "defending": 56,
+          "readyWithoutRoll": 36,
+          "ready_preparing": 12,
+          "attacking": 68,
+          "idle": 113,
+          "requesting": 25,
+          "ready_defending": 16,
+          "ready_moving": 8
+        },
+        "latest": {
+          "finish": 9,
+          "dealt24": 443,
+          "taken24": 445,
+          "net24": -2,
+          "presses": 9,
+          "wins": 13,
+          "survived": 32,
+          "foeExit": 0,
+          "retreatDraw": 13,
+          "fights": 36,
+          "quick": 6,
+          "draws": 19,
+          "ownExit": 0,
+          "activeTicks": 421,
+          "occupied": 117,
+          "stepped": 82,
+          "walkOrders": 61,
+          "stationary": 339,
+          "attackCycles": 73,
+          "enemyCycles": 56,
+          "readyTicks": 100,
+          "readyRoll": 68,
+          "enemyReady": 205,
+          "enemyReadyRoll": 56,
+          "readyStacked": 15,
+          "enemyReadyStacked": 77,
+          "idleStacked": 43,
+          "moving": 75,
+          "enemyReadyWithoutRoll": 149,
+          "enemyIdleStacked": 77,
+          "preparing": 63,
+          "defending": 62,
+          "readyWithoutRoll": 32,
+          "ready_preparing": 10,
+          "commonTicks": 421,
+          "ownDelta": 5,
+          "enemyDelta": 15,
+          "attacking": 73,
+          "idle": 111,
+          "requesting": 37,
+          "ready_defending": 17,
+          "ready_moving": 5
+        },
+        "press": {
+          "finish": 12,
+          "dealt24": 499,
+          "taken24": 524,
+          "net24": -25,
+          "presses": 36,
+          "wins": 16,
+          "survived": 33,
+          "foeExit": 1,
+          "retreatDraw": 12,
+          "fights": 36,
+          "quick": 11,
+          "draws": 16,
+          "ownExit": 1,
+          "activeTicks": 414,
+          "occupied": 0,
+          "stepped": 0,
+          "walkOrders": 0,
+          "stationary": 414,
+          "attackCycles": 80,
+          "enemyCycles": 87,
+          "readyTicks": 89,
+          "readyRoll": 74,
+          "enemyReady": 139,
+          "enemyReadyRoll": 86,
+          "readyStacked": 0,
+          "enemyReadyStacked": 0,
+          "idleStacked": 0,
+          "preparing": 90,
+          "enemyReadyWithoutRoll": 53,
+          "enemyIdleStacked": 0,
+          "defending": 64,
+          "attacking": 80,
+          "commonTicks": 414,
+          "ownDelta": 12,
+          "enemyDelta": 46,
+          "requesting": 72,
+          "idle": 108,
+          "readyWithoutRoll": 15,
+          "ready_defending": 11,
+          "ready_preparing": 4
+        }
+      },
+      "either": {
+        "previous": {
+          "finish": 24,
+          "dealt24": 2725,
+          "taken24": 2025,
+          "net24": 700,
+          "presses": 0,
+          "wins": 64,
+          "survived": 170,
+          "foeExit": 4,
+          "retreatDraw": 49,
+          "fights": 189,
+          "quick": 18,
+          "draws": 99,
+          "ownExit": 5,
+          "activeTicks": 2632,
+          "occupied": 1073,
+          "stepped": 822,
+          "walkOrders": 696,
+          "stationary": 1810,
+          "attackCycles": 437,
+          "enemyCycles": 277,
+          "readyTicks": 635,
+          "readyRoll": 427,
+          "enemyReady": 1384,
+          "enemyReadyRoll": 265,
+          "readyStacked": 100,
+          "enemyReadyStacked": 633,
+          "idleStacked": 380,
+          "moving": 786,
+          "defending": 446,
+          "preparing": 212,
+          "attacking": 437,
+          "idle": 631,
+          "readyWithoutRoll": 208,
+          "ready_defending": 90,
+          "enemyReadyWithoutRoll": 1119,
+          "enemyIdleStacked": 631,
+          "ready_preparing": 53,
+          "ready_moving": 58,
+          "requesting": 120,
+          "ready_idle": 7
+        },
+        "latest": {
+          "finish": 21,
+          "dealt24": 2961,
+          "taken24": 2506,
+          "net24": 455,
+          "presses": 101,
+          "wins": 61,
+          "survived": 161,
+          "foeExit": 2,
+          "retreatDraw": 54,
+          "fights": 189,
+          "quick": 18,
+          "draws": 97,
+          "ownExit": 2,
+          "activeTicks": 2655,
+          "occupied": 459,
+          "stepped": 341,
+          "walkOrders": 261,
+          "stationary": 2314,
+          "attackCycles": 482,
+          "enemyCycles": 423,
+          "readyTicks": 683,
+          "readyRoll": 459,
+          "enemyReady": 1106,
+          "enemyReadyRoll": 402,
+          "readyStacked": 78,
+          "enemyReadyStacked": 289,
+          "idleStacked": 147,
+          "moving": 314,
+          "defending": 491,
+          "preparing": 390,
+          "attacking": 482,
+          "idle": 643,
+          "commonTicks": 2631,
+          "ownDelta": 42,
+          "enemyDelta": 144,
+          "readyWithoutRoll": 224,
+          "ready_defending": 104,
+          "enemyReadyWithoutRoll": 704,
+          "enemyIdleStacked": 288,
+          "ready_preparing": 56,
+          "requesting": 335,
+          "ready_moving": 42,
+          "ready_idle": 22
+        },
+        "press": {
+          "finish": 22,
+          "dealt24": 3124,
+          "taken24": 2695,
+          "net24": 429,
+          "presses": 189,
+          "wins": 61,
+          "survived": 170,
+          "foeExit": 3,
+          "retreatDraw": 53,
+          "fights": 189,
+          "quick": 21,
+          "draws": 104,
+          "ownExit": 3,
+          "activeTicks": 2633,
+          "occupied": 26,
+          "stepped": 48,
+          "walkOrders": 23,
+          "stationary": 2585,
+          "attackCycles": 504,
+          "enemyCycles": 524,
+          "readyTicks": 668,
+          "readyRoll": 471,
+          "enemyReady": 897,
+          "enemyReadyRoll": 495,
+          "readyStacked": 25,
+          "enemyReadyStacked": 21,
+          "idleStacked": 21,
+          "preparing": 500,
+          "defending": 502,
+          "requesting": 465,
+          "attacking": 504,
+          "idle": 614,
+          "commonTicks": 2600,
+          "ownDelta": 66,
+          "enemyDelta": 246,
+          "enemyReadyWithoutRoll": 402,
+          "enemyIdleStacked": 21,
+          "moving": 48,
+          "readyWithoutRoll": 197,
+          "ready_moving": 36,
+          "ready_defending": 94,
+          "ready_idle": 22,
+          "ready_preparing": 45
+        }
+      },
+      "neither": {
+        "previous": {
+          "finish": 6,
+          "dealt24": 5472,
+          "taken24": 3613,
+          "net24": 1859,
+          "presses": 0,
+          "wins": 71,
+          "survived": 296,
+          "foeExit": 14,
+          "retreatDraw": 132,
+          "fights": 335,
+          "quick": 3,
+          "draws": 202,
+          "ownExit": 14,
+          "activeTicks": 4409,
+          "occupied": 1640,
+          "stepped": 1212,
+          "walkOrders": 995,
+          "stationary": 3197,
+          "attackCycles": 752,
+          "enemyCycles": 529,
+          "readyTicks": 1151,
+          "readyRoll": 713,
+          "enemyReady": 2243,
+          "enemyReadyRoll": 492,
+          "readyStacked": 191,
+          "enemyReadyStacked": 948,
+          "idleStacked": 494,
+          "moving": 1132,
+          "defending": 824,
+          "idle": 934,
+          "requesting": 227,
+          "attacking": 752,
+          "preparing": 540,
+          "enemyReadyWithoutRoll": 1751,
+          "enemyIdleStacked": 944,
+          "readyWithoutRoll": 438,
+          "ready_preparing": 161,
+          "ready_defending": 198,
+          "ready_moving": 70,
+          "ready_requesting": 3,
+          "ready_idle": 6
+        },
+        "latest": {
+          "finish": 6,
+          "dealt24": 5887,
+          "taken24": 3993,
+          "net24": 1894,
+          "presses": 183,
+          "wins": 74,
+          "survived": 302,
+          "foeExit": 13,
+          "retreatDraw": 125,
+          "fights": 335,
+          "quick": 5,
+          "draws": 206,
+          "ownExit": 14,
+          "activeTicks": 4396,
+          "occupied": 757,
+          "stepped": 562,
+          "walkOrders": 448,
+          "stationary": 3834,
+          "attackCycles": 797,
+          "enemyCycles": 740,
+          "readyTicks": 1129,
+          "readyRoll": 744,
+          "enemyReady": 1764,
+          "enemyReadyRoll": 699,
+          "readyStacked": 106,
+          "enemyReadyStacked": 420,
+          "idleStacked": 209,
+          "preparing": 795,
+          "defending": 912,
+          "requesting": 496,
+          "attacking": 797,
+          "idle": 878,
+          "commonTicks": 4387,
+          "ownDelta": 47,
+          "enemyDelta": 212,
+          "moving": 518,
+          "enemyReadyWithoutRoll": 1065,
+          "enemyIdleStacked": 417,
+          "readyWithoutRoll": 385,
+          "ready_defending": 190,
+          "ready_preparing": 145,
+          "ready_moving": 38,
+          "ready_requesting": 2,
+          "ready_idle": 10
+        },
+        "press": {
+          "finish": 6,
+          "dealt24": 6195,
+          "taken24": 4485,
+          "net24": 1710,
+          "presses": 335,
+          "wins": 68,
+          "survived": 301,
+          "foeExit": 17,
+          "retreatDraw": 123,
+          "fights": 335,
+          "quick": 5,
+          "draws": 211,
+          "ownExit": 10,
+          "activeTicks": 4394,
+          "occupied": 15,
+          "stepped": 31,
+          "walkOrders": 19,
+          "stationary": 4363,
+          "attackCycles": 832,
+          "enemyCycles": 884,
+          "readyTicks": 1131,
+          "readyRoll": 762,
+          "enemyReady": 1472,
+          "enemyReadyRoll": 834,
+          "readyStacked": 15,
+          "enemyReadyStacked": 11,
+          "idleStacked": 13,
+          "preparing": 1003,
+          "defending": 964,
+          "requesting": 724,
+          "attacking": 832,
+          "idle": 840,
+          "commonTicks": 4384,
+          "ownDelta": 83,
+          "enemyDelta": 356,
+          "enemyReadyWithoutRoll": 638,
+          "enemyIdleStacked": 11,
+          "readyWithoutRoll": 369,
+          "ready_defending": 185,
+          "ready_preparing": 143,
+          "moving": 31,
+          "ready_moving": 23,
+          "ready_idle": 18
+        }
+      },
+      "lowOnly": {
+        "previous": {
+          "finish": 10,
+          "dealt24": 1800,
+          "taken24": 1351,
+          "net24": 449,
+          "presses": 0,
+          "wins": 39,
+          "survived": 113,
+          "foeExit": 4,
+          "retreatDraw": 31,
+          "fights": 128,
+          "quick": 9,
+          "draws": 68,
+          "ownExit": 4,
+          "activeTicks": 1857,
+          "occupied": 767,
+          "stepped": 584,
+          "walkOrders": 496,
+          "stationary": 1273,
+          "attackCycles": 311,
+          "enemyCycles": 195,
+          "readyTicks": 454,
+          "readyRoll": 304,
+          "enemyReady": 944,
+          "enemyReadyRoll": 184,
+          "readyStacked": 73,
+          "enemyReadyStacked": 430,
+          "idleStacked": 266,
+          "moving": 560,
+          "defending": 335,
+          "preparing": 144,
+          "attacking": 311,
+          "idle": 426,
+          "readyWithoutRoll": 150,
+          "ready_defending": 64,
+          "enemyReadyWithoutRoll": 760,
+          "enemyIdleStacked": 429,
+          "ready_preparing": 36,
+          "requesting": 81,
+          "ready_moving": 43,
+          "ready_idle": 7
+        },
+        "latest": {
+          "finish": 10,
+          "dealt24": 2105,
+          "taken24": 1689,
+          "net24": 416,
+          "presses": 71,
+          "wins": 37,
+          "survived": 104,
+          "foeExit": 2,
+          "retreatDraw": 36,
+          "fights": 128,
+          "quick": 10,
+          "draws": 65,
+          "ownExit": 1,
+          "activeTicks": 1881,
+          "occupied": 319,
+          "stepped": 232,
+          "walkOrders": 183,
+          "stationary": 1649,
+          "attackCycles": 343,
+          "enemyCycles": 300,
+          "readyTicks": 492,
+          "readyRoll": 327,
+          "enemyReady": 747,
+          "enemyReadyRoll": 283,
+          "readyStacked": 56,
+          "enemyReadyStacked": 193,
+          "idleStacked": 96,
+          "moving": 214,
+          "defending": 375,
+          "preparing": 268,
+          "attacking": 343,
+          "idle": 440,
+          "commonTicks": 1857,
+          "ownDelta": 29,
+          "enemyDelta": 103,
+          "readyWithoutRoll": 165,
+          "ready_defending": 79,
+          "enemyReadyWithoutRoll": 464,
+          "enemyIdleStacked": 192,
+          "ready_preparing": 44,
+          "requesting": 241,
+          "ready_idle": 16,
+          "ready_moving": 26
+        },
+        "press": {
+          "finish": 8,
+          "dealt24": 2245,
+          "taken24": 1745,
+          "net24": 500,
+          "presses": 128,
+          "wins": 35,
+          "survived": 112,
+          "foeExit": 2,
+          "retreatDraw": 36,
+          "fights": 128,
+          "quick": 8,
+          "draws": 74,
+          "ownExit": 1,
+          "activeTicks": 1866,
+          "occupied": 21,
+          "stepped": 33,
+          "walkOrders": 16,
+          "stationary": 1833,
+          "attackCycles": 358,
+          "enemyCycles": 363,
+          "readyTicks": 487,
+          "readyRoll": 333,
+          "enemyReady": 620,
+          "enemyReadyRoll": 339,
+          "readyStacked": 20,
+          "enemyReadyStacked": 18,
+          "idleStacked": 17,
+          "preparing": 349,
+          "defending": 381,
+          "requesting": 328,
+          "attacking": 358,
+          "idle": 417,
+          "commonTicks": 1833,
+          "ownDelta": 46,
+          "enemyDelta": 167,
+          "enemyReadyWithoutRoll": 281,
+          "enemyIdleStacked": 18,
+          "readyWithoutRoll": 154,
+          "ready_defending": 75,
+          "moving": 33,
+          "ready_idle": 16,
+          "ready_moving": 24,
+          "ready_preparing": 39
+        }
+      },
+      "retreatOnly": {
+        "previous": {
+          "finish": 4,
+          "dealt24": 457,
+          "taken24": 258,
+          "net24": 199,
+          "presses": 0,
+          "wins": 10,
+          "survived": 23,
+          "foeExit": 0,
+          "retreatDraw": 5,
+          "fights": 25,
+          "quick": 2,
+          "draws": 12,
+          "ownExit": 1,
+          "activeTicks": 354,
+          "occupied": 145,
+          "stepped": 121,
+          "walkOrders": 104,
+          "stationary": 233,
+          "attackCycles": 58,
+          "enemyCycles": 41,
+          "readyTicks": 80,
+          "readyRoll": 58,
+          "enemyReady": 207,
+          "enemyReadyRoll": 40,
+          "readyStacked": 9,
+          "enemyReadyStacked": 95,
+          "idleStacked": 54,
+          "moving": 116,
+          "enemyReadyWithoutRoll": 167,
+          "enemyIdleStacked": 94,
+          "idle": 92,
+          "attacking": 58,
+          "defending": 55,
+          "readyWithoutRoll": 22,
+          "ready_moving": 7,
+          "preparing": 19,
+          "ready_defending": 10,
+          "requesting": 14,
+          "ready_preparing": 5
+        },
+        "latest": {
+          "finish": 2,
+          "dealt24": 413,
+          "taken24": 372,
+          "net24": 41,
+          "presses": 21,
+          "wins": 11,
+          "survived": 25,
+          "foeExit": 0,
+          "retreatDraw": 5,
+          "fights": 25,
+          "quick": 2,
+          "draws": 13,
+          "ownExit": 1,
+          "activeTicks": 353,
+          "occupied": 23,
+          "stepped": 27,
+          "walkOrders": 17,
+          "stationary": 326,
+          "attackCycles": 66,
+          "enemyCycles": 67,
+          "readyTicks": 91,
+          "readyRoll": 64,
+          "enemyReady": 154,
+          "enemyReadyRoll": 63,
+          "readyStacked": 7,
+          "enemyReadyStacked": 19,
+          "idleStacked": 8,
+          "moving": 25,
+          "enemyReadyWithoutRoll": 91,
+          "enemyIdleStacked": 19,
+          "idle": 92,
+          "attacking": 66,
+          "defending": 54,
+          "readyWithoutRoll": 27,
+          "ready_moving": 11,
+          "commonTicks": 353,
+          "ownDelta": 8,
+          "enemyDelta": 26,
+          "preparing": 59,
+          "requesting": 57,
+          "ready_defending": 8,
+          "ready_preparing": 2,
+          "ready_idle": 6
+        },
+        "press": {
+          "finish": 2,
+          "dealt24": 380,
+          "taken24": 426,
+          "net24": -46,
+          "presses": 25,
+          "wins": 10,
+          "survived": 25,
+          "foeExit": 0,
+          "retreatDraw": 5,
+          "fights": 25,
+          "quick": 2,
+          "draws": 14,
+          "ownExit": 1,
+          "activeTicks": 353,
+          "occupied": 5,
+          "stepped": 15,
+          "walkOrders": 7,
+          "stationary": 338,
+          "attackCycles": 66,
+          "enemyCycles": 74,
+          "readyTicks": 92,
+          "readyRoll": 64,
+          "enemyReady": 138,
+          "enemyReadyRoll": 70,
+          "readyStacked": 5,
+          "enemyReadyStacked": 3,
+          "idleStacked": 4,
+          "preparing": 61,
+          "requesting": 65,
+          "defending": 57,
+          "attacking": 66,
+          "idle": 89,
+          "moving": 15,
+          "enemyReadyWithoutRoll": 68,
+          "enemyIdleStacked": 3,
+          "readyWithoutRoll": 28,
+          "ready_moving": 12,
+          "commonTicks": 353,
+          "ownDelta": 8,
+          "enemyDelta": 33,
+          "ready_defending": 8,
+          "ready_preparing": 2,
+          "ready_idle": 6
+        }
+      },
+      "south": {
+        "previous": {},
+        "latest": {},
+        "press": {}
+      },
+      "ordered": {
+        "previous": {
+          "finish": 4,
+          "dealt24": 178,
+          "taken24": 24,
+          "net24": 154,
+          "presses": 0,
+          "wins": 4,
+          "survived": 10,
+          "foeExit": 0,
+          "retreatDraw": 6,
+          "fights": 10,
+          "quick": 4,
+          "draws": 6,
+          "ownExit": 0,
+          "activeTicks": 139,
+          "occupied": 39,
+          "stepped": 26,
+          "walkOrders": 17,
+          "stationary": 113,
+          "attackCycles": 27,
+          "enemyCycles": 13,
+          "readyTicks": 28,
+          "readyRoll": 26,
+          "enemyReady": 87,
+          "enemyReadyRoll": 13,
+          "readyStacked": 2,
+          "enemyReadyStacked": 24,
+          "idleStacked": 15,
+          "moving": 24,
+          "idle": 68,
+          "preparing": 12,
+          "enemyReadyWithoutRoll": 74,
+          "enemyIdleStacked": 24,
+          "attacking": 27,
+          "defending": 2,
+          "readyWithoutRoll": 2,
+          "ready_defending": 1,
+          "requesting": 6,
+          "ready_preparing": 1
+        },
+        "latest": {
+          "finish": 5,
+          "dealt24": 248,
+          "taken24": 46,
+          "net24": 202,
+          "presses": 6,
+          "wins": 5,
+          "survived": 10,
+          "foeExit": 0,
+          "retreatDraw": 5,
+          "fights": 10,
+          "quick": 5,
+          "draws": 5,
+          "ownExit": 0,
+          "activeTicks": 134,
+          "occupied": 11,
+          "stepped": 8,
+          "walkOrders": 4,
+          "stationary": 126,
+          "attackCycles": 27,
+          "enemyCycles": 20,
+          "readyTicks": 27,
+          "readyRoll": 26,
+          "enemyReady": 70,
+          "enemyReadyRoll": 20,
+          "readyStacked": 1,
+          "enemyReadyStacked": 4,
+          "idleStacked": 2,
+          "moving": 7,
+          "idle": 66,
+          "preparing": 12,
+          "enemyReadyWithoutRoll": 50,
+          "enemyIdleStacked": 4,
+          "attacking": 27,
+          "commonTicks": 134,
+          "ownDelta": 2,
+          "enemyDelta": 8,
+          "defending": 2,
+          "readyWithoutRoll": 1,
+          "ready_defending": 1,
+          "requesting": 20
+        },
+        "press": {
+          "finish": 5,
+          "dealt24": 247,
+          "taken24": 34,
+          "net24": 213,
+          "presses": 10,
+          "wins": 5,
+          "survived": 10,
+          "foeExit": 0,
+          "retreatDraw": 5,
+          "fights": 10,
+          "quick": 5,
+          "draws": 5,
+          "ownExit": 0,
+          "activeTicks": 138,
+          "occupied": 0,
+          "stepped": 0,
+          "walkOrders": 0,
+          "stationary": 138,
+          "attackCycles": 27,
+          "enemyCycles": 22,
+          "readyTicks": 27,
+          "readyRoll": 26,
+          "enemyReady": 70,
+          "enemyReadyRoll": 22,
+          "readyStacked": 0,
+          "enemyReadyStacked": 0,
+          "idleStacked": 0,
+          "preparing": 14,
+          "requesting": 27,
+          "idle": 68,
+          "enemyReadyWithoutRoll": 48,
+          "enemyIdleStacked": 0,
+          "attacking": 27,
+          "commonTicks": 134,
+          "ownDelta": 1,
+          "enemyDelta": 9,
+          "defending": 2,
+          "readyWithoutRoll": 1,
+          "ready_defending": 1
+        }
+      },
+      "imminent": {
+        "previous": {
+          "finish": 2,
+          "dealt24": 389,
+          "taken24": 92,
+          "net24": 297,
+          "presses": 0,
+          "wins": 2,
+          "survived": 15,
+          "foeExit": 0,
+          "retreatDraw": 13,
+          "fights": 15,
+          "quick": 2,
+          "draws": 13,
+          "ownExit": 0,
+          "activeTicks": 187,
+          "occupied": 66,
+          "stepped": 59,
+          "walkOrders": 42,
+          "stationary": 128,
+          "attackCycles": 30,
+          "enemyCycles": 13,
+          "readyTicks": 59,
+          "readyRoll": 28,
+          "enemyReady": 108,
+          "enemyReadyRoll": 12,
+          "readyStacked": 6,
+          "enemyReadyStacked": 40,
+          "idleStacked": 24,
+          "moving": 56,
+          "idle": 57,
+          "enemyReadyWithoutRoll": 96,
+          "enemyIdleStacked": 40,
+          "attacking": 30,
+          "defending": 11,
+          "preparing": 23,
+          "readyWithoutRoll": 31,
+          "ready_defending": 6,
+          "requesting": 10,
+          "ready_preparing": 6,
+          "ready_moving": 13,
+          "ready_idle": 6
+        },
+        "latest": {
+          "finish": 1,
+          "dealt24": 354,
+          "taken24": 168,
+          "net24": 186,
+          "presses": 12,
+          "wins": 1,
+          "survived": 15,
+          "foeExit": 0,
+          "retreatDraw": 14,
+          "fights": 15,
+          "quick": 1,
+          "draws": 14,
+          "ownExit": 0,
+          "activeTicks": 190,
+          "occupied": 15,
+          "stepped": 19,
+          "walkOrders": 12,
+          "stationary": 171,
+          "attackCycles": 36,
+          "enemyCycles": 31,
+          "readyTicks": 46,
+          "readyRoll": 33,
+          "enemyReady": 71,
+          "enemyReadyRoll": 30,
+          "readyStacked": 1,
+          "enemyReadyStacked": 7,
+          "idleStacked": 5,
+          "preparing": 34,
+          "requesting": 22,
+          "idle": 63,
+          "attacking": 36,
+          "enemyReadyWithoutRoll": 41,
+          "enemyIdleStacked": 7,
+          "commonTicks": 182,
+          "ownDelta": 4,
+          "enemyDelta": 17,
+          "defending": 17,
+          "moving": 18,
+          "readyWithoutRoll": 13,
+          "ready_defending": 3,
+          "ready_preparing": 4,
+          "ready_moving": 5,
+          "ready_idle": 1
+        },
+        "press": {
+          "finish": 1,
+          "dealt24": 325,
+          "taken24": 174,
+          "net24": 151,
+          "presses": 15,
+          "wins": 1,
+          "survived": 15,
+          "foeExit": 0,
+          "retreatDraw": 14,
+          "fights": 15,
+          "quick": 1,
+          "draws": 14,
+          "ownExit": 0,
+          "activeTicks": 190,
+          "occupied": 0,
+          "stepped": 7,
+          "walkOrders": 3,
+          "stationary": 183,
+          "attackCycles": 37,
+          "enemyCycles": 33,
+          "readyTicks": 45,
+          "readyRoll": 34,
+          "enemyReady": 68,
+          "enemyReadyRoll": 32,
+          "readyStacked": 0,
+          "enemyReadyStacked": 0,
+          "idleStacked": 0,
+          "preparing": 36,
+          "requesting": 29,
+          "idle": 63,
+          "attacking": 37,
+          "enemyReadyWithoutRoll": 36,
+          "enemyIdleStacked": 0,
+          "commonTicks": 182,
+          "ownDelta": 5,
+          "enemyDelta": 19,
+          "defending": 18,
+          "readyWithoutRoll": 11,
+          "ready_preparing": 3,
+          "ready_defending": 2,
+          "moving": 7,
+          "ready_moving": 5,
+          "ready_idle": 1
+        }
+      },
+      "chosen": {
+        "previous": {
+          "finish": 18,
+          "dealt24": 4477,
+          "taken24": 3050,
+          "net24": 1427,
+          "presses": 0,
+          "wins": 83,
+          "survived": 261,
+          "foeExit": 9,
+          "retreatDraw": 96,
+          "fights": 284,
+          "quick": 12,
+          "draws": 161,
+          "ownExit": 11,
+          "activeTicks": 3912,
+          "occupied": 1527,
+          "stepped": 1172,
+          "walkOrders": 1005,
+          "stationary": 2740,
+          "attackCycles": 668,
+          "enemyCycles": 436,
+          "readyTicks": 1000,
+          "readyRoll": 640,
+          "enemyReady": 2069,
+          "enemyReadyRoll": 419,
+          "readyStacked": 136,
+          "enemyReadyStacked": 896,
+          "idleStacked": 543,
+          "moving": 1127,
+          "defending": 639,
+          "idle": 920,
+          "requesting": 173,
+          "attacking": 668,
+          "preparing": 385,
+          "enemyReadyWithoutRoll": 1650,
+          "enemyIdleStacked": 894,
+          "readyWithoutRoll": 360,
+          "ready_preparing": 125,
+          "ready_defending": 146,
+          "ready_moving": 80,
+          "ready_idle": 8,
+          "ready_requesting": 1
+        },
+        "latest": {
+          "finish": 15,
+          "dealt24": 5128,
+          "taken24": 3911,
+          "net24": 1217,
+          "presses": 284,
+          "wins": 83,
+          "survived": 258,
+          "foeExit": 6,
+          "retreatDraw": 94,
+          "fights": 284,
+          "quick": 14,
+          "draws": 163,
+          "ownExit": 8,
+          "activeTicks": 3922,
+          "occupied": 30,
+          "stepped": 41,
+          "walkOrders": 23,
+          "stationary": 3881,
+          "attackCycles": 758,
+          "enemyCycles": 793,
+          "readyTicks": 1026,
+          "readyRoll": 703,
+          "enemyReady": 1312,
+          "enemyReadyRoll": 763,
+          "readyStacked": 29,
+          "enemyReadyStacked": 24,
+          "idleStacked": 25,
+          "preparing": 818,
+          "defending": 772,
+          "requesting": 657,
+          "attacking": 758,
+          "idle": 876,
+          "commonTicks": 3889,
+          "ownDelta": 89,
+          "enemyDelta": 356,
+          "enemyReadyWithoutRoll": 549,
+          "enemyIdleStacked": 24,
+          "moving": 41,
+          "readyWithoutRoll": 323,
+          "ready_idle": 27,
+          "ready_moving": 32,
+          "ready_defending": 152,
+          "ready_preparing": 112
+        },
+        "press": {
+          "finish": 15,
+          "dealt24": 5128,
+          "taken24": 3911,
+          "net24": 1217,
+          "presses": 284,
+          "wins": 83,
+          "survived": 258,
+          "foeExit": 6,
+          "retreatDraw": 94,
+          "fights": 284,
+          "quick": 14,
+          "draws": 163,
+          "ownExit": 8,
+          "activeTicks": 3922,
+          "occupied": 30,
+          "stepped": 41,
+          "walkOrders": 23,
+          "stationary": 3881,
+          "attackCycles": 758,
+          "enemyCycles": 793,
+          "readyTicks": 1026,
+          "readyRoll": 703,
+          "enemyReady": 1312,
+          "enemyReadyRoll": 763,
+          "readyStacked": 29,
+          "enemyReadyStacked": 24,
+          "idleStacked": 25,
+          "preparing": 818,
+          "defending": 772,
+          "requesting": 657,
+          "attacking": 758,
+          "idle": 876,
+          "commonTicks": 3889,
+          "ownDelta": 89,
+          "enemyDelta": 356,
+          "enemyReadyWithoutRoll": 549,
+          "enemyIdleStacked": 24,
+          "moving": 41,
+          "readyWithoutRoll": 323,
+          "ready_idle": 27,
+          "ready_moving": 32,
+          "ready_defending": 152,
+          "ready_preparing": 112
+        }
+      }
+    },
+    "contrasts": {
+      "all": {
+        "uniqueSeeds": 472,
+        "latest-previous": {
+          "wins": {
+            "gained": 36,
+            "lost": 36
+          },
+          "survived": {
+            "gained": 19,
+            "lost": 22
+          },
+          "finish": {
+            "gained": 9,
+            "lost": 12
+          },
+          "foeExit": {
+            "gained": 5,
+            "lost": 8
+          },
+          "interval95": {
+            "winsPP": [
+              -3.119409,
+              3.225806
+            ],
+            "survivedPP": [
+              -3.030303,
+              1.737452
+            ],
+            "finishPP": [
+              -2.31225,
+              1.149425
+            ],
+            "foeExitPP": [
+              -1.980198,
+              0.766284
+            ],
+            "retreatDrawPP": [
+              -3.187307,
+              2.330097
+            ],
+            "net24": [
+              -1.863941,
+              0.996214
+            ],
+            "score": [
+              -0.043182,
+              0.034253
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 56,
+            "lost": 62
+          },
+          "survived": {
+            "gained": 49,
+            "lost": 44
+          },
+          "finish": {
+            "gained": 14,
+            "lost": 16
+          },
+          "foeExit": {
+            "gained": 19,
+            "lost": 17
+          },
+          "interval95": {
+            "winsPP": [
+              -5.200309,
+              2.901415
+            ],
+            "survivedPP": [
+              -2.681992,
+              4.428133
+            ],
+            "finishPP": [
+              -2.457467,
+              1.704545
+            ],
+            "foeExitPP": [
+              -1.890539,
+              2.687249
+            ],
+            "retreatDrawPP": [
+              -4.753417,
+              2.83195
+            ],
+            "net24": [
+              -2.774472,
+              1.140585
+            ],
+            "score": [
+              -0.058042,
+              0.049163
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 26,
+            "lost": 20
+          },
+          "survived": {
+            "gained": 22,
+            "lost": 30
+          },
+          "finish": {
+            "gained": 4,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 9,
+            "lost": 14
+          },
+          "interval95": {
+            "winsPP": [
+              -1.333461,
+              3.703704
+            ],
+            "survivedPP": [
+              -4.191826,
+              1.169591
+            ],
+            "finishPP": [
+              -1.34357,
+              0.954244
+            ],
+            "foeExitPP": [
+              -2.807067,
+              0.80487
+            ],
+            "retreatDrawPP": [
+              -1.937984,
+              3.137255
+            ],
+            "net24": [
+              -0.899836,
+              1.715176
+            ],
+            "score": [
+              -0.037694,
+              0.035409
+            ]
+          }
+        }
+      },
+      "low": {
+        "uniqueSeeds": 162,
+        "latest-previous": {
+          "wins": {
+            "gained": 7,
+            "lost": 11
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 13
+          },
+          "finish": {
+            "gained": 3,
+            "lost": 4
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 2
+          },
+          "interval95": {
+            "winsPP": [
+              -7.5,
+              2.597403
+            ],
+            "survivedPP": [
+              -11.429002,
+              -2.272406
+            ],
+            "finishPP": [
+              -3.731643,
+              2.5
+            ],
+            "foeExitPP": [
+              -3.125,
+              0.0
+            ],
+            "retreatDrawPP": [
+              0.0,
+              6.410256
+            ],
+            "net24": [
+              -2.94684,
+              1.873021
+            ],
+            "score": [
+              -0.146071,
+              -0.011998
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 18,
+            "lost": 21
+          },
+          "survived": {
+            "gained": 14,
+            "lost": 16
+          },
+          "finish": {
+            "gained": 8,
+            "lost": 8
+          },
+          "foeExit": {
+            "gained": 3,
+            "lost": 4
+          },
+          "interval95": {
+            "winsPP": [
+              -9.333333,
+              5.617978
+            ],
+            "survivedPP": [
+              -7.741935,
+              5.389222
+            ],
+            "finishPP": [
+              -4.698184,
+              4.705882
+            ],
+            "foeExitPP": [
+              -3.784126,
+              2.515723
+            ],
+            "retreatDrawPP": [
+              -2.721088,
+              7.692308
+            ],
+            "net24": [
+              -3.672792,
+              3.339658
+            ],
+            "score": [
+              -0.130498,
+              0.073628
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 10,
+            "lost": 11
+          },
+          "survived": {
+            "gained": 3,
+            "lost": 12
+          },
+          "finish": {
+            "gained": 4,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 2,
+            "lost": 3
+          },
+          "interval95": {
+            "winsPP": [
+              -6.097561,
+              4.96903
+            ],
+            "survivedPP": [
+              -10.0,
+              -1.136044
+            ],
+            "finishPP": [
+              -4.191721,
+              3.030303
+            ],
+            "foeExitPP": [
+              -3.311258,
+              1.923387
+            ],
+            "retreatDrawPP": [
+              -3.658537,
+              4.878475
+            ],
+            "net24": [
+              -2.914211,
+              2.117675
+            ],
+            "score": [
+              -0.124287,
+              0.025611
+            ]
+          }
+        }
+      },
+      "critical": {
+        "uniqueSeeds": 18,
+        "latest-previous": {
+          "wins": {
+            "gained": 0,
+            "lost": 2
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 2,
+            "lost": 3
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 2,
+            "lost": 3
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 1,
+            "lost": 2
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 1,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "retreat": {
+        "uniqueSeeds": 61,
+        "latest-previous": {
+          "wins": {
+            "gained": 4,
+            "lost": 5
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 2
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 3
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -11.36526,
+              8.196721
+            ],
+            "survivedPP": [
+              -6.896552,
+              6.666667
+            ],
+            "finishPP": [
+              -11.111111,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -8.0,
+              7.936508
+            ],
+            "net24": [
+              -7.149254,
+              0.016956
+            ],
+            "score": [
+              -0.138462,
+              0.101589
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 11,
+            "lost": 10
+          },
+          "survived": {
+            "gained": 4,
+            "lost": 3
+          },
+          "finish": {
+            "gained": 5,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 1,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -13.115833,
+              16.363636
+            ],
+            "survivedPP": [
+              -7.042254,
+              10.169492
+            ],
+            "finishPP": [
+              -10.204082,
+              10.447761
+            ],
+            "foeExitPP": [
+              0.0,
+              5.454545
+            ],
+            "retreatDrawPP": [
+              -12.5,
+              9.090909
+            ],
+            "net24": [
+              -10.830833,
+              0.138571
+            ],
+            "score": [
+              -0.152179,
+              0.210174
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 5,
+            "lost": 7
+          },
+          "survived": {
+            "gained": 1,
+            "lost": 2
+          },
+          "finish": {
+            "gained": 2,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 1
+          },
+          "interval95": {
+            "winsPP": [
+              -14.583333,
+              7.692308
+            ],
+            "survivedPP": [
+              -7.462687,
+              3.703704
+            ],
+            "finishPP": [
+              -13.793103,
+              3.278689
+            ],
+            "foeExitPP": [
+              -5.454545,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -5.555556,
+              9.090909
+            ],
+            "net24": [
+              -2.393997,
+              6.26794
+            ],
+            "score": [
+              -0.18592,
+              0.087509
+            ]
+          }
+        }
+      },
+      "both": {
+        "uniqueSeeds": 36,
+        "latest-previous": {
+          "wins": {
+            "gained": 0,
+            "lost": 2
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 2
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 1
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -14.285714,
+              0.0
+            ],
+            "survivedPP": [
+              -14.285714,
+              0.0
+            ],
+            "finishPP": [
+              -9.375,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              0.0,
+              0.0
+            ],
+            "net24": [
+              -4.5,
+              0.909158
+            ],
+            "score": [
+              -0.233333,
+              0.0
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 7,
+            "lost": 6
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 3
+          },
+          "finish": {
+            "gained": 5,
+            "lost": 3
+          },
+          "foeExit": {
+            "gained": 1,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -17.241379,
+              22.222222
+            ],
+            "survivedPP": [
+              -15.151515,
+              9.52381
+            ],
+            "finishPP": [
+              -10.0,
+              21.212121
+            ],
+            "foeExitPP": [
+              0.0,
+              9.52381
+            ],
+            "retreatDrawPP": [
+              -15.625,
+              10.0
+            ],
+            "net24": [
+              -9.621082,
+              4.65651
+            ],
+            "score": [
+              -0.260015,
+              0.268576
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 4,
+            "lost": 7
+          },
+          "survived": {
+            "gained": 1,
+            "lost": 2
+          },
+          "finish": {
+            "gained": 2,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 1
+          },
+          "interval95": {
+            "winsPP": [
+              -26.470588,
+              10.0
+            ],
+            "survivedPP": [
+              -12.903226,
+              6.666667
+            ],
+            "finishPP": [
+              -22.727273,
+              6.060606
+            ],
+            "foeExitPP": [
+              -9.52381,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -10.0,
+              15.625
+            ],
+            "net24": [
+              -5.739201,
+              7.575808
+            ],
+            "score": [
+              -0.336376,
+              0.124324
+            ]
+          }
+        }
+      },
+      "either": {
+        "uniqueSeeds": 185,
+        "latest-previous": {
+          "wins": {
+            "gained": 11,
+            "lost": 14
+          },
+          "survived": {
+            "gained": 4,
+            "lost": 13
+          },
+          "finish": {
+            "gained": 3,
+            "lost": 6
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 2
+          },
+          "interval95": {
+            "winsPP": [
+              -6.914894,
+              3.553753
+            ],
+            "survivedPP": [
+              -9.045226,
+              -0.558659
+            ],
+            "finishPP": [
+              -4.819277,
+              1.485149
+            ],
+            "foeExitPP": [
+              -2.717391,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -1.052632,
+              6.451613
+            ],
+            "net24": [
+              -3.636466,
+              1.025077
+            ],
+            "score": [
+              -0.122057,
+              0.01063
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 22,
+            "lost": 25
+          },
+          "survived": {
+            "gained": 16,
+            "lost": 16
+          },
+          "finish": {
+            "gained": 8,
+            "lost": 10
+          },
+          "foeExit": {
+            "gained": 3,
+            "lost": 4
+          },
+          "interval95": {
+            "winsPP": [
+              -8.866995,
+              5.5
+            ],
+            "survivedPP": [
+              -5.945946,
+              5.820106
+            ],
+            "finishPP": [
+              -5.617978,
+              3.261315
+            ],
+            "foeExitPP": [
+              -3.333333,
+              2.222533
+            ],
+            "retreatDrawPP": [
+              -3.07716,
+              7.362125
+            ],
+            "net24": [
+              -4.668509,
+              1.79418
+            ],
+            "score": [
+              -0.111352,
+              0.077833
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 11,
+            "lost": 11
+          },
+          "survived": {
+            "gained": 3,
+            "lost": 12
+          },
+          "finish": {
+            "gained": 4,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 2,
+            "lost": 3
+          },
+          "interval95": {
+            "winsPP": [
+              -4.854631,
+              4.854631
+            ],
+            "survivedPP": [
+              -8.854167,
+              -1.015228
+            ],
+            "finishPP": [
+              -3.664921,
+              2.673797
+            ],
+            "foeExitPP": [
+              -2.926829,
+              1.704545
+            ],
+            "retreatDrawPP": [
+              -3.226242,
+              4.306589
+            ],
+            "net24": [
+              -2.13925,
+              2.373213
+            ],
+            "score": [
+              -0.104764,
+              0.027957
+            ]
+          }
+        }
+      },
+      "neither": {
+        "uniqueSeeds": 305,
+        "latest-previous": {
+          "wins": {
+            "gained": 25,
+            "lost": 22
+          },
+          "survived": {
+            "gained": 15,
+            "lost": 9
+          },
+          "finish": {
+            "gained": 6,
+            "lost": 6
+          },
+          "foeExit": {
+            "gained": 5,
+            "lost": 6
+          },
+          "interval95": {
+            "winsPP": [
+              -3.089888,
+              4.672897
+            ],
+            "survivedPP": [
+              -0.997271,
+              4.729783
+            ],
+            "finishPP": [
+              -2.028986,
+              2.000143
+            ],
+            "foeExitPP": [
+              -2.266289,
+              1.623377
+            ],
+            "retreatDrawPP": [
+              -5.787781,
+              1.510688
+            ],
+            "net24": [
+              -1.68061,
+              1.843873
+            ],
+            "score": [
+              -0.02525,
+              0.070081
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 34,
+            "lost": 37
+          },
+          "survived": {
+            "gained": 33,
+            "lost": 28
+          },
+          "finish": {
+            "gained": 6,
+            "lost": 6
+          },
+          "foeExit": {
+            "gained": 16,
+            "lost": 13
+          },
+          "interval95": {
+            "winsPP": [
+              -5.730659,
+              3.927492
+            ],
+            "survivedPP": [
+              -3.144778,
+              6.140351
+            ],
+            "finishPP": [
+              -2.028986,
+              2.000143
+            ],
+            "foeExitPP": [
+              -2.25811,
+              3.98773
+            ],
+            "retreatDrawPP": [
+              -7.774873,
+              2.388238
+            ],
+            "net24": [
+              -2.814686,
+              1.937139
+            ],
+            "score": [
+              -0.061538,
+              0.06646
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 15,
+            "lost": 9
+          },
+          "survived": {
+            "gained": 19,
+            "lost": 18
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 7,
+            "lost": 11
+          },
+          "interval95": {
+            "winsPP": [
+              -0.95549,
+              4.643963
+            ],
+            "survivedPP": [
+              -3.395062,
+              3.960472
+            ],
+            "finishPP": [
+              0.0,
+              0.0
+            ],
+            "foeExitPP": [
+              -3.658622,
+              1.253918
+            ],
+            "retreatDrawPP": [
+              -2.769252,
+              4.000287
+            ],
+            "net24": [
+              -1.085808,
+              2.142857
+            ],
+            "score": [
+              -0.023956,
+              0.065
+            ]
+          }
+        }
+      },
+      "lowOnly": {
+        "uniqueSeeds": 127,
+        "latest-previous": {
+          "wins": {
+            "gained": 7,
+            "lost": 9
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 11
+          },
+          "finish": {
+            "gained": 3,
+            "lost": 3
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 2
+          },
+          "interval95": {
+            "winsPP": [
+              -7.692308,
+              4.545455
+            ],
+            "survivedPP": [
+              -12.658439,
+              -1.785714
+            ],
+            "finishPP": [
+              -3.787879,
+              3.875969
+            ],
+            "foeExitPP": [
+              -4.065041,
+              0.0
+            ],
+            "retreatDrawPP": [
+              0.0,
+              8.064516
+            ],
+            "net24": [
+              -3.264463,
+              2.786814
+            ],
+            "score": [
+              -0.153336,
+              0.006251
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 11,
+            "lost": 15
+          },
+          "survived": {
+            "gained": 12,
+            "lost": 13
+          },
+          "finish": {
+            "gained": 3,
+            "lost": 5
+          },
+          "foeExit": {
+            "gained": 2,
+            "lost": 4
+          },
+          "interval95": {
+            "winsPP": [
+              -10.9375,
+              4.651163
+            ],
+            "survivedPP": [
+              -8.59375,
+              6.796117
+            ],
+            "finishPP": [
+              -5.932203,
+              2.777778
+            ],
+            "foeExitPP": [
+              -5.479452,
+              2.205882
+            ],
+            "retreatDrawPP": [
+              -2.173913,
+              10.0
+            ],
+            "net24": [
+              -3.57703,
+              4.406346
+            ],
+            "score": [
+              -0.147979,
+              0.070176
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 6,
+            "lost": 4
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 10
+          },
+          "finish": {
+            "gained": 2,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 2,
+            "lost": 2
+          },
+          "interval95": {
+            "winsPP": [
+              -3.333333,
+              6.504065
+            ],
+            "survivedPP": [
+              -11.607143,
+              -1.398359
+            ],
+            "finishPP": [
+              0.0,
+              4.098361
+            ],
+            "foeExitPP": [
+              -3.149606,
+              3.225806
+            ],
+            "retreatDrawPP": [
+              -4.504505,
+              4.38661
+            ],
+            "net24": [
+              -3.325217,
+              1.872888
+            ],
+            "score": [
+              -0.107917,
+              0.037594
+            ]
+          }
+        }
+      },
+      "retreatOnly": {
+        "uniqueSeeds": 25,
+        "latest-previous": {
+          "wins": {
+            "gained": 4,
+            "lost": 3
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -17.397698,
+              25.0
+            ],
+            "survivedPP": [
+              0.0,
+              20.0
+            ],
+            "finishPP": [
+              -20.833333,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -20.0,
+              20.0
+            ],
+            "net24": [
+              -14.154,
+              1.064826
+            ],
+            "score": [
+              -0.125,
+              0.325
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 4,
+            "lost": 4
+          },
+          "survived": {
+            "gained": 2,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              -22.727273,
+              22.222222
+            ],
+            "survivedPP": [
+              0.0,
+              20.0
+            ],
+            "finishPP": [
+              -20.833333,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              -20.0,
+              20.0
+            ],
+            "net24": [
+              -18.34381,
+              -1.484684
+            ],
+            "score": [
+              -0.181818,
+              0.302878
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 1,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              0.0,
+              13.333333
+            ],
+            "survivedPP": [
+              0.0,
+              0.0
+            ],
+            "finishPP": [
+              0.0,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              0.0,
+              0.0
+            ],
+            "net24": [
+              0.0,
+              8.666667
+            ],
+            "score": [
+              0.0,
+              0.133333
+            ]
+          }
+        }
+      },
+      "ordered": {
+        "uniqueSeeds": 10,
+        "latest-previous": {
+          "wins": {
+            "gained": 1,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 1,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 1,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 1,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 0,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "imminent": {
+        "uniqueSeeds": 15,
+        "latest-previous": {
+          "wins": {
+            "gained": 1,
+            "lost": 2
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 1,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 1,
+            "lost": 2
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 1,
+            "lost": 2
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 0,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "chosen": {
+        "uniqueSeeds": 268,
+        "latest-previous": {
+          "wins": {
+            "gained": 36,
+            "lost": 36
+          },
+          "survived": {
+            "gained": 19,
+            "lost": 22
+          },
+          "finish": {
+            "gained": 9,
+            "lost": 12
+          },
+          "foeExit": {
+            "gained": 5,
+            "lost": 8
+          },
+          "interval95": {
+            "winsPP": [
+              -5.839416,
+              5.797225
+            ],
+            "survivedPP": [
+              -5.536332,
+              3.355767
+            ],
+            "finishPP": [
+              -4.225352,
+              2.12766
+            ],
+            "foeExitPP": [
+              -3.533654,
+              1.413428
+            ],
+            "retreatDrawPP": [
+              -5.882353,
+              4.262295
+            ],
+            "net24": [
+              -3.360675,
+              1.835179
+            ],
+            "score": [
+              -0.079859,
+              0.064639
+            ]
+          }
+        },
+        "press-previous": {
+          "wins": {
+            "gained": 36,
+            "lost": 36
+          },
+          "survived": {
+            "gained": 19,
+            "lost": 22
+          },
+          "finish": {
+            "gained": 9,
+            "lost": 12
+          },
+          "foeExit": {
+            "gained": 5,
+            "lost": 8
+          },
+          "interval95": {
+            "winsPP": [
+              -5.839416,
+              5.797225
+            ],
+            "survivedPP": [
+              -5.536332,
+              3.355767
+            ],
+            "finishPP": [
+              -4.225352,
+              2.12766
+            ],
+            "foeExitPP": [
+              -3.533654,
+              1.413428
+            ],
+            "retreatDrawPP": [
+              -5.882353,
+              4.262295
+            ],
+            "net24": [
+              -3.360675,
+              1.835179
+            ],
+            "score": [
+              -0.079859,
+              0.064639
+            ]
+          }
+        },
+        "latest-press": {
+          "wins": {
+            "gained": 0,
+            "lost": 0
+          },
+          "survived": {
+            "gained": 0,
+            "lost": 0
+          },
+          "finish": {
+            "gained": 0,
+            "lost": 0
+          },
+          "foeExit": {
+            "gained": 0,
+            "lost": 0
+          },
+          "interval95": {
+            "winsPP": [
+              0.0,
+              0.0
+            ],
+            "survivedPP": [
+              0.0,
+              0.0
+            ],
+            "finishPP": [
+              0.0,
+              0.0
+            ],
+            "foeExitPP": [
+              0.0,
+              0.0
+            ],
+            "retreatDrawPP": [
+              0.0,
+              0.0
+            ],
+            "net24": [
+              0.0,
+              0.0
+            ],
+            "score": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "scores": {
+    "adaptive": {
+      "fights": 3072,
+      "wins": 590,
+      "survived": 2667,
+      "draws": 1935,
+      "hits": 36778,
+      "received": 35724,
+      "impacts": 446,
+      "converted": 127,
+      "quick": 33,
+      "post": 891,
+      "returns": 503,
+      "damage": 6129,
+      "taken": 4568,
+      "shared": 2775,
+      "peeks": 888,
+      "used": 417,
+      "delayed": 1688,
+      "net": 1561,
+      "foeExit": 96,
+      "ownExit": 89,
+      "exits": 142,
+      "retreatOrder": 1266,
+      "retreatDraw": 982,
+      "deaths": 405
+    },
+    "neither": {
+      "fights": 3072,
+      "wins": 571,
+      "survived": 2673,
+      "draws": 1955,
+      "hits": 36763,
+      "received": 35667,
+      "impacts": 453,
+      "converted": 132,
+      "quick": 33,
+      "post": 917,
+      "returns": 527,
+      "damage": 6496,
+      "taken": 4826,
+      "shared": 2722,
+      "peeks": 853,
+      "used": 426,
+      "delayed": 1623,
+      "net": 1670,
+      "foeExit": 104,
+      "ownExit": 85,
+      "exits": 147,
+      "retreatOrder": 1283,
+      "retreatDraw": 1000,
+      "deaths": 399
+    },
+    "full": {
+      "fights": 3072,
+      "wins": 588,
+      "survived": 2640,
+      "draws": 1909,
+      "hits": 35831,
+      "received": 36435,
+      "impacts": 521,
+      "converted": 139,
+      "quick": 32,
+      "post": 1094,
+      "returns": 651,
+      "damage": 7548,
+      "taken": 5930,
+      "shared": 2726,
+      "peeks": 863,
+      "used": 492,
+      "delayed": 1677,
+      "net": 1618,
+      "foeExit": 106,
+      "ownExit": 69,
+      "exits": 143,
+      "retreatOrder": 1287,
+      "retreatDraw": 987,
+      "deaths": 432
+    },
+    "early": {
+      "fights": 3072,
+      "wins": 584,
+      "survived": 2640,
+      "draws": 1907,
+      "hits": 36832,
+      "received": 35760,
+      "impacts": 394,
+      "converted": 111,
+      "quick": 18,
+      "post": 781,
+      "returns": 436,
+      "damage": 5304,
+      "taken": 3835,
+      "shared": 2430,
+      "peeks": 754,
+      "used": 376,
+      "delayed": 1529,
+      "net": 1469,
+      "foeExit": 106,
+      "ownExit": 88,
+      "exits": 149,
+      "retreatOrder": 1290,
+      "retreatDraw": 991,
+      "deaths": 432
+    },
+    "signal": {
+      "fights": 3072,
+      "wins": 584,
+      "survived": 2665,
+      "draws": 1940,
+      "hits": 36848,
+      "received": 35717,
+      "impacts": 459,
+      "converted": 123,
+      "quick": 30,
+      "post": 930,
+      "returns": 506,
+      "damage": 6445,
+      "taken": 4608,
+      "shared": 2732,
+      "peeks": 875,
+      "used": 416,
+      "delayed": 1686,
+      "net": 1837,
+      "foeExit": 99,
+      "ownExit": 85,
+      "exits": 141,
+      "retreatOrder": 1272,
+      "retreatDraw": 986,
+      "deaths": 407
+    },
+    "recovery": {
+      "fights": 3072,
+      "wins": 595,
+      "survived": 2657,
+      "draws": 1920,
+      "hits": 37066,
+      "received": 35795,
+      "impacts": 614,
+      "converted": 169,
+      "quick": 40,
+      "post": 1254,
+      "returns": 688,
+      "damage": 8681,
+      "taken": 6073,
+      "shared": 3793,
+      "peeks": 1202,
+      "used": 566,
+      "delayed": 2274,
+      "net": 2608,
+      "foeExit": 102,
+      "ownExit": 85,
+      "exits": 142,
+      "retreatOrder": 1287,
+      "retreatDraw": 980,
+      "deaths": 415,
+      "commands": 3142,
+      "retries": 663,
+      "bindRolls": 2399,
+      "retryImpacts": 155
+    },
+    "previous": {
+      "fights": 3072,
+      "wins": 595,
+      "survived": 2657,
+      "draws": 1920,
+      "hits": 37066,
+      "received": 35795,
+      "impacts": 614,
+      "converted": 169,
+      "quick": 40,
+      "post": 1254,
+      "returns": 688,
+      "damage": 8681,
+      "taken": 6073,
+      "shared": 3793,
+      "peeks": 1202,
+      "used": 566,
+      "delayed": 2274,
+      "net": 2608,
+      "foeExit": 102,
+      "ownExit": 85,
+      "exits": 142,
+      "retreatOrder": 1287,
+      "retreatDraw": 980,
+      "deaths": 415,
+      "commands": 3142,
+      "retries": 663,
+      "bindRolls": 2399,
+      "retryImpacts": 155
+    },
+    "latest": {
+      "fights": 3072,
+      "wins": 595,
+      "survived": 2654,
+      "draws": 1922,
+      "hits": 37059,
+      "received": 35842,
+      "impacts": 614,
+      "converted": 169,
+      "quick": 42,
+      "post": 1354,
+      "returns": 798,
+      "damage": 9426,
+      "taken": 6861,
+      "shared": 2459,
+      "peeks": 812,
+      "used": 566,
+      "delayed": 1464,
+      "net": 2565,
+      "foeExit": 99,
+      "ownExit": 82,
+      "exits": 137,
+      "retreatOrder": 1280,
+      "retreatDraw": 978,
+      "deaths": 418,
+      "commands": 3142,
+      "retries": 663,
+      "bindRolls": 2399,
+      "retryImpacts": 155
+    }
+  },
+  "utility": {
+    "adaptive": 0.8865885416666667,
+    "neither": 0.8819661458333333,
+    "full": 0.87890625,
+    "early": 0.8776041666666666,
+    "signal": 0.8841145833333334,
+    "recovery": 0.8856119791666667,
+    "previous": 0.8856119791666667,
+    "latest": 0.8848307291666667
+  },
+  "context": "50/1/0",
+  "previous": "previous",
+  "best": "adaptive",
+  "alwaysPress": {
+    "fights": 3072,
+    "wins": 589,
+    "survived": 2662,
+    "draws": 1934,
+    "hits": 37018,
+    "received": 35857,
+    "impacts": 614,
+    "converted": 163,
+    "quick": 45,
+    "post": 1399,
+    "returns": 838,
+    "damage": 9800,
+    "taken": 7422,
+    "shared": 1543,
+    "peeks": 566,
+    "used": 566,
+    "delayed": 881,
+    "net": 2378,
+    "foeExit": 104,
+    "ownExit": 79,
+    "exits": 139,
+    "retreatOrder": 1276,
+    "retreatDraw": 975,
+    "deaths": 410,
+    "commands": 3142,
+    "retries": 663,
+    "bindRolls": 2399,
+    "retryImpacts": 155
+  },
+  "paired": {
+    "latest-adaptive": {
+      "wins": {
+        "gained": 115,
+        "lost": 110,
+        "diffPP95": [
+          -0.814,
+          1.108
+        ]
+      },
+      "survived": {
+        "gained": 87,
+        "lost": 100,
+        "diffPP95": [
+          -1.302,
+          0.456
+        ]
+      },
+      "converted": {
+        "gained": 88,
+        "lost": 46,
+        "diffPP95": [
+          -4.802,
+          2.996
+        ]
+      },
+      "quick": {
+        "gained": 23,
+        "lost": 14,
+        "diffPP95": [
+          -2.847,
+          1.705
+        ]
+      },
+      "utility95": [
+        -0.014844,
+        0.010872
+      ]
+    },
+    "latest-neither": {
+      "wins": {
+        "gained": 162,
+        "lost": 138,
+        "diffPP95": [
+          -0.326,
+          1.888
+        ]
+      },
+      "survived": {
+        "gained": 152,
+        "lost": 171,
+        "diffPP95": [
+          -1.758,
+          0.488
+        ]
+      },
+      "converted": {
+        "gained": 96,
+        "lost": 59,
+        "diffPP95": [
+          -5.901,
+          2.562
+        ]
+      },
+      "quick": {
+        "gained": 29,
+        "lost": 20,
+        "diffPP95": [
+          -2.994,
+          2.08
+        ]
+      },
+      "utility95": [
+        -0.01276,
+        0.018359
+      ]
+    },
+    "latest-full": {
+      "wins": {
+        "gained": 400,
+        "lost": 393,
+        "diffPP95": [
+          -1.595,
+          2.083
+        ]
+      },
+      "survived": {
+        "gained": 352,
+        "lost": 338,
+        "diffPP95": [
+          -1.172,
+          2.148
+        ]
+      },
+      "converted": {
+        "gained": 159,
+        "lost": 129,
+        "diffPP95": [
+          -4.283,
+          6.013
+        ]
+      },
+      "quick": {
+        "gained": 41,
+        "lost": 31,
+        "diffPP95": [
+          -2.134,
+          3.548
+        ]
+      },
+      "utility95": [
+        -0.019466,
+        0.031641
+      ]
+    },
+    "latest-early": {
+      "wins": {
+        "gained": 248,
+        "lost": 237,
+        "diffPP95": [
+          -1.009,
+          1.758
+        ]
+      },
+      "survived": {
+        "gained": 215,
+        "lost": 201,
+        "diffPP95": [
+          -0.879,
+          1.725
+        ]
+      },
+      "converted": {
+        "gained": 132,
+        "lost": 74,
+        "diffPP95": [
+          -5.623,
+          4.439
+        ]
+      },
+      "quick": {
+        "gained": 37,
+        "lost": 13,
+        "diffPP95": [
+          -0.292,
+          4.816
+        ]
+      },
+      "utility95": [
+        -0.01159,
+        0.026174
+      ]
+    },
+    "latest-signal": {
+      "wins": {
+        "gained": 92,
+        "lost": 81,
+        "diffPP95": [
+          -0.456,
+          1.204
+        ]
+      },
+      "survived": {
+        "gained": 75,
+        "lost": 86,
+        "diffPP95": [
+          -1.172,
+          0.456
+        ]
+      },
+      "converted": {
+        "gained": 74,
+        "lost": 28,
+        "diffPP95": [
+          -2.714,
+          4.158
+        ]
+      },
+      "quick": {
+        "gained": 18,
+        "lost": 6,
+        "diffPP95": [
+          -1.457,
+          2.085
+        ]
+      },
+      "utility95": [
+        -0.010744,
+        0.01224
+      ]
+    },
+    "latest-recovery": {
+      "wins": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -0.521,
+          0.553
+        ]
+      },
+      "survived": {
+        "gained": 19,
+        "lost": 22,
+        "diffPP95": [
+          -0.521,
+          0.293
+        ]
+      },
+      "converted": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -2.676,
+          2.742
+        ]
+      },
+      "quick": {
+        "gained": 9,
+        "lost": 7,
+        "diffPP95": [
+          -0.939,
+          1.639
+        ]
+      },
+      "utility95": [
+        -0.007422,
+        0.005861
+      ]
+    },
+    "latest-previous": {
+      "wins": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -0.521,
+          0.553
+        ]
+      },
+      "survived": {
+        "gained": 19,
+        "lost": 22,
+        "diffPP95": [
+          -0.521,
+          0.293
+        ]
+      },
+      "converted": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -2.676,
+          2.742
+        ]
+      },
+      "quick": {
+        "gained": 9,
+        "lost": 7,
+        "diffPP95": [
+          -0.939,
+          1.639
+        ]
+      },
+      "utility95": [
+        -0.007422,
+        0.005861
+      ]
+    },
+    "latest-press": {
+      "wins": {
+        "gained": 26,
+        "lost": 20,
+        "diffPP95": [
+          -0.228,
+          0.618
+        ]
+      },
+      "survived": {
+        "gained": 22,
+        "lost": 30,
+        "diffPP95": [
+          -0.716,
+          0.195
+        ]
+      },
+      "converted": {
+        "gained": 26,
+        "lost": 20,
+        "diffPP95": [
+          -1.138,
+          3.161
+        ]
+      },
+      "quick": {
+        "gained": 3,
+        "lost": 6,
+        "diffPP95": [
+          -1.463,
+          0.485
+        ]
+      },
+      "utility95": [
+        -0.006445,
+        0.006055
+      ]
+    },
+    "previous-adaptive": {
+      "wins": {
+        "gained": 87,
+        "lost": 82,
+        "diffPP95": [
+          -0.652,
+          0.977
+        ]
+      },
+      "survived": {
+        "gained": 76,
+        "lost": 86,
+        "diffPP95": [
+          -1.139,
+          0.488
+        ]
+      },
+      "converted": {
+        "gained": 60,
+        "lost": 18,
+        "diffPP95": [
+          -3.678,
+          1.795
+        ]
+      },
+      "quick": {
+        "gained": 15,
+        "lost": 8,
+        "diffPP95": [
+          -2.702,
+          0.904
+        ]
+      },
+      "utility95": [
+        -0.012762,
+        0.010872
+      ]
+    },
+    "previous-neither": {
+      "wins": {
+        "gained": 139,
+        "lost": 115,
+        "diffPP95": [
+          -0.228,
+          1.79
+        ]
+      },
+      "survived": {
+        "gained": 145,
+        "lost": 161,
+        "diffPP95": [
+          -1.628,
+          0.586
+        ]
+      },
+      "converted": {
+        "gained": 74,
+        "lost": 37,
+        "diffPP95": [
+          -5.072,
+          1.82
+        ]
+      },
+      "quick": {
+        "gained": 21,
+        "lost": 14,
+        "diffPP95": [
+          -2.93,
+          1.358
+        ]
+      },
+      "utility95": [
+        -0.011328,
+        0.01849
+      ]
+    },
+    "previous-full": {
+      "wins": {
+        "gained": 397,
+        "lost": 390,
+        "diffPP95": [
+          -1.595,
+          2.051
+        ]
+      },
+      "survived": {
+        "gained": 354,
+        "lost": 337,
+        "diffPP95": [
+          -1.108,
+          2.279
+        ]
+      },
+      "converted": {
+        "gained": 156,
+        "lost": 126,
+        "diffPP95": [
+          -4.254,
+          5.923
+        ]
+      },
+      "quick": {
+        "gained": 39,
+        "lost": 31,
+        "diffPP95": [
+          -2.37,
+          3.183
+        ]
+      },
+      "utility95": [
+        -0.018687,
+        0.031966
+      ]
+    },
+    "previous-early": {
+      "wins": {
+        "gained": 231,
+        "lost": 220,
+        "diffPP95": [
+          -0.977,
+          1.693
+        ]
+      },
+      "survived": {
+        "gained": 212,
+        "lost": 195,
+        "diffPP95": [
+          -0.749,
+          1.823
+        ]
+      },
+      "converted": {
+        "gained": 117,
+        "lost": 59,
+        "diffPP95": [
+          -5.215,
+          3.949
+        ]
+      },
+      "quick": {
+        "gained": 31,
+        "lost": 9,
+        "diffPP95": [
+          -0.292,
+          4.175
+        ]
+      },
+      "utility95": [
+        -0.010352,
+        0.026432
+      ]
+    },
+    "previous-signal": {
+      "wins": {
+        "gained": 63,
+        "lost": 52,
+        "diffPP95": [
+          -0.326,
+          1.042
+        ]
+      },
+      "survived": {
+        "gained": 63,
+        "lost": 71,
+        "diffPP95": [
+          -1.009,
+          0.488
+        ]
+      },
+      "converted": {
+        "gained": 46,
+        "lost": 0,
+        "diffPP95": [
+          -1.344,
+          2.798
+        ]
+      },
+      "quick": {
+        "gained": 10,
+        "lost": 0,
+        "diffPP95": [
+          -1.106,
+          1.163
+        ]
+      },
+      "utility95": [
+        -0.008659,
+        0.011654
+      ]
+    },
+    "previous-recovery": {
+      "wins": {
+        "gained": 0,
+        "lost": 0,
+        "diffPP95": [
+          0.0,
+          0.0
+        ]
+      },
+      "survived": {
+        "gained": 0,
+        "lost": 0,
+        "diffPP95": [
+          0.0,
+          0.0
+        ]
+      },
+      "converted": {
+        "gained": 0,
+        "lost": 0,
+        "diffPP95": [
+          0.0,
+          0.0
+        ]
+      },
+      "quick": {
+        "gained": 0,
+        "lost": 0,
+        "diffPP95": [
+          0.0,
+          0.0
+        ]
+      },
+      "utility95": [
+        0.0,
+        0.0
+      ]
+    },
+    "previous-latest": {
+      "wins": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -0.553,
+          0.521
+        ]
+      },
+      "survived": {
+        "gained": 22,
+        "lost": 19,
+        "diffPP95": [
+          -0.293,
+          0.521
+        ]
+      },
+      "converted": {
+        "gained": 36,
+        "lost": 36,
+        "diffPP95": [
+          -2.742,
+          2.676
+        ]
+      },
+      "quick": {
+        "gained": 7,
+        "lost": 9,
+        "diffPP95": [
+          -1.639,
+          0.939
+        ]
+      },
+      "utility95": [
+        -0.005861,
+        0.007422
+      ]
+    },
+    "previous-press": {
+      "wins": {
+        "gained": 62,
+        "lost": 56,
+        "diffPP95": [
+          -0.488,
+          0.879
+        ]
+      },
+      "survived": {
+        "gained": 44,
+        "lost": 49,
+        "diffPP95": [
+          -0.781,
+          0.456
+        ]
+      },
+      "converted": {
+        "gained": 62,
+        "lost": 56,
+        "diffPP95": [
+          -2.471,
+          4.441
+        ]
+      },
+      "quick": {
+        "gained": 10,
+        "lost": 15,
+        "diffPP95": [
+          -2.454,
+          0.781
+        ]
+      },
+      "utility95": [
+        -0.008398,
+        0.009896
+      ]
+    }
+  }
+}

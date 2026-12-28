@@ -328,10 +328,10 @@ function tribrid(
             throw Error('Missing tribrid observation');
         interrupt?.observe?.(tick, v);
         early?.observe(tick, v);
-        footwork?.observe(tick, v);
+        const risk = profile?.(tick, v);
+        footwork?.observe(tick, v, risk?.retreat);
         const waiting = delayed?.(tick, v);
         const rooted = movement?.observe(tick, v);
-        const risk = profile?.(tick, v);
         const forecast = predict?.(tick, v, use('style') ? risk?.prayer : undefined);
         if (pursuit?.observe(tick, v)) {
             style = -1;
