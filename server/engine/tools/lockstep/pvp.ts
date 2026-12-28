@@ -316,6 +316,17 @@ export async function trainBench(spec: {
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+        // A counterfactual controller has its own history. Once its first
+        // input differs it must be replayed from the seed in its own round.
+        const alternatives = match?.alternatives?.map(interventions => {
+            const side = match.side;
+            const name = match.agents?.[side];
+            const network = name && networks[name];
+            if (!network || !network.opponent || !mobile?.[side].tri || trial)
+                throw Error('Invalid forecast comparison');
+            return tactics({ ...mobile[side], network, interventions }, side);
+        });
+        const differentAt = alternatives?.map(() => -1);
         const records = match ? players.map(() => recorder()) : undefined;
         const stats = gear?.[0].field
             ? players.map(() => ({
@@ -373,6 +384,14 @@ export async function trainBench(spec: {
             const outcome = result(views);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            if (!done && match && alternatives && differentAt) {
+                const side = match.side;
+                const actual = JSON.stringify(decisions[side]);
+                alternatives.forEach((decideOther, j) => {
+                    if (differentAt[j] < 0 && JSON.stringify(decideOther(frame, views[side])) !== actual)
+                        differentAt[j] = frame;
+                });
+            }
             if (snapshot && match) {
                 const i = match.side;
                 const enemy = views[1 - i] as MobileView;
@@ -400,6 +419,7 @@ export async function trainBench(spec: {
                     freezeLog,
                     landed,
                     step,
+                    differentAt,
                     ...(snapshot ? { observations, referee } : {}),
                     ...(trial ? { trial, health } : {}),
                     gear,

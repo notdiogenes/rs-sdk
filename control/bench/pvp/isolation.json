@@ -1,0 +1,2582 @@
+{
+  "audit": {
+    "original": {
+      "controls": 768,
+      "replays": 1511,
+      "unchangedChecks": 32
+    },
+    "focus": {
+      "controls": 1536,
+      "replays": 3043,
+      "unchangedChecks": 33
+    },
+    "other": {
+      "controls": 2400,
+      "replays": 2568,
+      "unchangedChecks": 18
+    }
+  },
+  "interactionTrials": 2304,
+  "original": {
+    "firstSeed": 83200000,
+    "seeds": 192,
+    "scores": {
+      "adaptive": {
+        "fights": 384,
+        "wins": 80,
+        "survived": 333,
+        "draws": 233,
+        "hits": 4660,
+        "received": 4409,
+        "impacts": 57,
+        "converted": 11,
+        "quick": 1,
+        "post": 107,
+        "returns": 76,
+        "damage": 725,
+        "taken": 717,
+        "shared": 328,
+        "peeks": 111,
+        "used": 55,
+        "delayed": 205
+      },
+      "style": {
+        "fights": 384,
+        "wins": 71,
+        "survived": 320,
+        "draws": 234,
+        "hits": 4480,
+        "received": 4570,
+        "impacts": 58,
+        "converted": 14,
+        "quick": 3,
+        "post": 111,
+        "returns": 61,
+        "damage": 719,
+        "taken": 530,
+        "shared": 366,
+        "peeks": 117,
+        "used": 54,
+        "delayed": 192,
+        "changed": 384
+      },
+      "eat": {
+        "fights": 384,
+        "wins": 77,
+        "survived": 333,
+        "draws": 238,
+        "hits": 4669,
+        "received": 4436,
+        "impacts": 58,
+        "converted": 11,
+        "quick": 1,
+        "post": 115,
+        "returns": 80,
+        "damage": 802,
+        "taken": 718,
+        "shared": 319,
+        "peeks": 111,
+        "used": 56,
+        "delayed": 177,
+        "changed": 89
+      },
+      "protect": {
+        "fights": 384,
+        "wins": 75,
+        "survived": 338,
+        "draws": 250,
+        "hits": 4672,
+        "received": 4434,
+        "impacts": 51,
+        "converted": 13,
+        "quick": 4,
+        "post": 101,
+        "returns": 68,
+        "damage": 694,
+        "taken": 644,
+        "shared": 245,
+        "peeks": 87,
+        "used": 47,
+        "delayed": 174,
+        "changed": 241
+      },
+      "freeze": {
+        "fights": 384,
+        "wins": 81,
+        "survived": 333,
+        "draws": 234,
+        "hits": 4666,
+        "received": 4405,
+        "impacts": 62,
+        "converted": 12,
+        "quick": 2,
+        "post": 117,
+        "returns": 78,
+        "damage": 779,
+        "taken": 731,
+        "shared": 356,
+        "peeks": 120,
+        "used": 59,
+        "delayed": 220,
+        "changed": 17
+      },
+      "dagger": {
+        "fights": 384,
+        "wins": 80,
+        "survived": 333,
+        "draws": 233,
+        "hits": 4660,
+        "received": 4409,
+        "impacts": 57,
+        "converted": 11,
+        "quick": 1,
+        "post": 107,
+        "returns": 76,
+        "damage": 725,
+        "taken": 717,
+        "shared": 328,
+        "peeks": 111,
+        "used": 55,
+        "delayed": 205,
+        "changed": 0
+      },
+      "full": {
+        "fights": 384,
+        "wins": 64,
+        "survived": 320,
+        "draws": 239,
+        "hits": 4538,
+        "received": 4569,
+        "impacts": 58,
+        "converted": 11,
+        "quick": 3,
+        "post": 109,
+        "returns": 70,
+        "damage": 715,
+        "taken": 647,
+        "shared": 343,
+        "peeks": 114,
+        "used": 56,
+        "delayed": 199
+      },
+      "omit_style": {
+        "fights": 384,
+        "wins": 77,
+        "survived": 343,
+        "draws": 254,
+        "hits": 4667,
+        "received": 4425,
+        "impacts": 53,
+        "converted": 14,
+        "quick": 4,
+        "post": 108,
+        "returns": 75,
+        "damage": 763,
+        "taken": 687,
+        "shared": 285,
+        "peeks": 104,
+        "used": 51,
+        "delayed": 172,
+        "changed": 384
+      },
+      "omit_eat": {
+        "fights": 384,
+        "wins": 59,
+        "survived": 317,
+        "draws": 245,
+        "hits": 4504,
+        "received": 4538,
+        "impacts": 61,
+        "converted": 10,
+        "quick": 3,
+        "post": 119,
+        "returns": 74,
+        "damage": 826,
+        "taken": 688,
+        "shared": 376,
+        "peeks": 124,
+        "used": 59,
+        "delayed": 231,
+        "changed": 104
+      },
+      "omit_protect": {
+        "fights": 384,
+        "wins": 81,
+        "survived": 323,
+        "draws": 227,
+        "hits": 4527,
+        "received": 4589,
+        "impacts": 64,
+        "converted": 22,
+        "quick": 4,
+        "post": 121,
+        "returns": 67,
+        "damage": 794,
+        "taken": 590,
+        "shared": 381,
+        "peeks": 120,
+        "used": 60,
+        "delayed": 178,
+        "changed": 245
+      },
+      "omit_freeze": {
+        "fights": 384,
+        "wins": 66,
+        "survived": 322,
+        "draws": 238,
+        "hits": 4541,
+        "received": 4560,
+        "impacts": 58,
+        "converted": 11,
+        "quick": 3,
+        "post": 109,
+        "returns": 70,
+        "damage": 715,
+        "taken": 647,
+        "shared": 343,
+        "peeks": 114,
+        "used": 56,
+        "delayed": 199,
+        "changed": 15
+      },
+      "omit_dagger": {
+        "fights": 384,
+        "wins": 64,
+        "survived": 320,
+        "draws": 239,
+        "hits": 4538,
+        "received": 4569,
+        "impacts": 58,
+        "converted": 11,
+        "quick": 3,
+        "post": 109,
+        "returns": 70,
+        "damage": 715,
+        "taken": 647,
+        "shared": 343,
+        "peeks": 114,
+        "used": 56,
+        "delayed": 199,
+        "changed": 0
+      },
+      "both": {
+        "fights": 384,
+        "wins": 61,
+        "survived": 319,
+        "draws": 244,
+        "hits": 4508,
+        "received": 4528,
+        "impacts": 61,
+        "converted": 10,
+        "quick": 3,
+        "post": 119,
+        "returns": 74,
+        "damage": 826,
+        "taken": 688,
+        "shared": 376,
+        "peeks": 124,
+        "used": 59,
+        "delayed": 231
+      },
+      "neither": {
+        "fights": 384,
+        "wins": 80,
+        "survived": 332,
+        "draws": 236,
+        "hits": 4673,
+        "received": 4436,
+        "impacts": 61,
+        "converted": 12,
+        "quick": 2,
+        "post": 122,
+        "returns": 82,
+        "damage": 841,
+        "taken": 732,
+        "shared": 341,
+        "peeks": 118,
+        "used": 59,
+        "delayed": 192
+      }
+    },
+    "paired95": {
+      "style": {
+        "wins": [
+          -8.073,
+          3.385
+        ],
+        "survived": [
+          -8.073,
+          1.302
+        ],
+        "converted": [
+          -10.304,
+          19.779
+        ],
+        "quick": [
+          -3.175,
+          10.606
+        ]
+      },
+      "eat": {
+        "wins": [
+          -2.344,
+          0.781
+        ],
+        "survived": [
+          -2.344,
+          2.344
+        ],
+        "converted": [
+          -4.615,
+          4.035
+        ],
+        "quick": [
+          -0.314,
+          0.18
+        ]
+      },
+      "protect": {
+        "wins": [
+          -4.948,
+          2.344
+        ],
+        "survived": [
+          -1.823,
+          4.427
+        ],
+        "converted": [
+          -4.746,
+          18.092
+        ],
+        "quick": [
+          0.256,
+          13.208
+        ]
+      },
+      "freeze": {
+        "wins": [
+          -0.781,
+          1.562
+        ],
+        "survived": [
+          -0.781,
+          0.781
+        ],
+        "converted": [
+          -2.455,
+          3.504
+        ],
+        "quick": [
+          -0.348,
+          5.19
+        ]
+      },
+      "dagger": {
+        "wins": [
+          0.0,
+          0.0
+        ],
+        "survived": [
+          0.0,
+          0.0
+        ],
+        "converted": [
+          0.0,
+          0.0
+        ],
+        "quick": [
+          0.0,
+          0.0
+        ]
+      },
+      "full": {
+        "wins": [
+          -9.115,
+          0.781
+        ],
+        "survived": [
+          -8.073,
+          1.562
+        ],
+        "converted": [
+          -15.255,
+          14.364
+        ],
+        "quick": [
+          -3.125,
+          10.294
+        ]
+      },
+      "omit_style": {
+        "wins": [
+          -1.562,
+          8.333
+        ],
+        "survived": [
+          1.562,
+          10.156
+        ],
+        "converted": [
+          -8.034,
+          23.247
+        ],
+        "quick": [
+          -6.689,
+          11.538
+        ]
+      },
+      "omit_eat": {
+        "wins": [
+          -3.906,
+          1.302
+        ],
+        "survived": [
+          -3.385,
+          1.562
+        ],
+        "converted": [
+          -7.762,
+          2.362
+        ],
+        "quick": [
+          -1.104,
+          0.297
+        ]
+      },
+      "omit_protect": {
+        "wins": [
+          0.26,
+          8.333
+        ],
+        "survived": [
+          -2.604,
+          4.427
+        ],
+        "converted": [
+          3.084,
+          27.984
+        ],
+        "quick": [
+          -7.0,
+          9.293
+        ]
+      },
+      "omit_freeze": {
+        "wins": [
+          0.0,
+          1.302
+        ],
+        "survived": [
+          0.0,
+          1.302
+        ],
+        "converted": [
+          0.0,
+          0.0
+        ],
+        "quick": [
+          0.0,
+          0.0
+        ]
+      },
+      "omit_dagger": {
+        "wins": [
+          0.0,
+          0.0
+        ],
+        "survived": [
+          0.0,
+          0.0
+        ],
+        "converted": [
+          0.0,
+          0.0
+        ],
+        "quick": [
+          0.0,
+          0.0
+        ]
+      },
+      "both": {
+        "wins": [
+          -9.896,
+          -0.26
+        ],
+        "survived": [
+          -8.854,
+          1.562
+        ],
+        "converted": [
+          -17.064,
+          11.169
+        ],
+        "quick": [
+          -3.224,
+          9.678
+        ]
+      },
+      "neither": {
+        "wins": [
+          -1.042,
+          9.115
+        ],
+        "survived": [
+          -1.562,
+          7.812
+        ],
+        "converted": [
+          -14.004,
+          15.139
+        ],
+        "quick": [
+          -9.12,
+          5.264
+        ]
+      }
+    }
+  },
+  "balanced": {
+    "firstSeed": 84100000,
+    "seeds": 120,
+    "scores": {
+      "adaptive": {
+        "fights": 1440,
+        "wins": 604,
+        "survived": 1053,
+        "draws": 435,
+        "hits": 18354,
+        "received": 17342,
+        "impacts": 140,
+        "converted": 86,
+        "quick": 44,
+        "post": 244,
+        "returns": 133,
+        "damage": 1457,
+        "taken": 1149,
+        "shared": 897,
+        "peeks": 274,
+        "used": 128,
+        "delayed": 422
+      },
+      "style": {
+        "fights": 1440,
+        "wins": 615,
+        "survived": 1061,
+        "draws": 423,
+        "hits": 18064,
+        "received": 17157,
+        "impacts": 164,
+        "converted": 107,
+        "quick": 60,
+        "post": 327,
+        "returns": 146,
+        "damage": 1890,
+        "taken": 1261,
+        "shared": 943,
+        "peeks": 284,
+        "used": 149,
+        "delayed": 519,
+        "changed": 1438
+      },
+      "eat": {
+        "fights": 1440,
+        "wins": 608,
+        "survived": 1062,
+        "draws": 439,
+        "hits": 18396,
+        "received": 17182,
+        "impacts": 139,
+        "converted": 90,
+        "quick": 48,
+        "post": 248,
+        "returns": 137,
+        "damage": 1572,
+        "taken": 1177,
+        "shared": 874,
+        "peeks": 269,
+        "used": 131,
+        "delayed": 429,
+        "changed": 439
+      },
+      "protect": {
+        "fights": 1440,
+        "wins": 563,
+        "survived": 1036,
+        "draws": 450,
+        "hits": 18348,
+        "received": 17441,
+        "impacts": 151,
+        "converted": 86,
+        "quick": 53,
+        "post": 276,
+        "returns": 160,
+        "damage": 1630,
+        "taken": 1355,
+        "shared": 883,
+        "peeks": 272,
+        "used": 133,
+        "delayed": 460,
+        "changed": 1050
+      },
+      "freeze": {
+        "fights": 1440,
+        "wins": 603,
+        "survived": 1049,
+        "draws": 434,
+        "hits": 18383,
+        "received": 17338,
+        "impacts": 158,
+        "converted": 91,
+        "quick": 45,
+        "post": 280,
+        "returns": 153,
+        "damage": 1777,
+        "taken": 1332,
+        "shared": 1004,
+        "peeks": 304,
+        "used": 149,
+        "delayed": 483,
+        "changed": 99
+      },
+      "dagger": {
+        "fights": 1440,
+        "wins": 604,
+        "survived": 1053,
+        "draws": 435,
+        "hits": 18354,
+        "received": 17342,
+        "impacts": 140,
+        "converted": 86,
+        "quick": 44,
+        "post": 244,
+        "returns": 133,
+        "damage": 1457,
+        "taken": 1149,
+        "shared": 897,
+        "peeks": 274,
+        "used": 128,
+        "delayed": 422,
+        "changed": 0
+      },
+      "full": {
+        "fights": 1440,
+        "wins": 630,
+        "survived": 1096,
+        "draws": 452,
+        "hits": 18128,
+        "received": 17227,
+        "impacts": 177,
+        "converted": 108,
+        "quick": 54,
+        "post": 355,
+        "returns": 168,
+        "damage": 1999,
+        "taken": 1546,
+        "shared": 1067,
+        "peeks": 318,
+        "used": 169,
+        "delayed": 556
+      }
+    },
+    "paired95": {
+      "style": {
+        "wins": [
+          -2.5,
+          4.028
+        ],
+        "survived": [
+          -2.708,
+          3.819
+        ],
+        "converted": [
+          -6.451,
+          14.58
+        ],
+        "quick": [
+          -6.958,
+          17.277
+        ]
+      },
+      "eat": {
+        "wins": [
+          -1.25,
+          1.875
+        ],
+        "survived": [
+          -0.972,
+          2.153
+        ],
+        "converted": [
+          -3.374,
+          10.642
+        ],
+        "quick": [
+          -1.926,
+          8.38
+        ]
+      },
+      "protect": {
+        "wins": [
+          -5.486,
+          -0.347
+        ],
+        "survived": [
+          -3.889,
+          1.528
+        ],
+        "converted": [
+          -14.313,
+          5.304
+        ],
+        "quick": [
+          -5.107,
+          12.423
+        ]
+      },
+      "freeze": {
+        "wins": [
+          -0.833,
+          0.694
+        ],
+        "survived": [
+          -0.764,
+          0.139
+        ],
+        "converted": [
+          -6.993,
+          -0.849
+        ],
+        "quick": [
+          -6.049,
+          0.185
+        ]
+      },
+      "dagger": {
+        "wins": [
+          0.0,
+          0.0
+        ],
+        "survived": [
+          0.0,
+          0.0
+        ],
+        "converted": [
+          0.0,
+          0.0
+        ],
+        "quick": [
+          0.0,
+          0.0
+        ]
+      },
+      "full": {
+        "wins": [
+          -1.597,
+          5.139
+        ],
+        "survived": [
+          -0.208,
+          6.181
+        ],
+        "converted": [
+          -11.406,
+          10.734
+        ],
+        "quick": [
+          -11.992,
+          10.296
+        ]
+      }
+    }
+  },
+  "panels": {
+    "0/1/0": {
+      "firstSeed": 84100000,
+      "seeds": 120,
+      "scores": {
+        "adaptive": {
+          "fights": 240,
+          "wins": 76,
+          "survived": 169,
+          "draws": 93,
+          "hits": 3025,
+          "received": 2812,
+          "impacts": 26,
+          "converted": 17,
+          "quick": 10,
+          "post": 48,
+          "returns": 24,
+          "damage": 284,
+          "taken": 250,
+          "shared": 119,
+          "peeks": 34,
+          "used": 19,
+          "delayed": 54
+        },
+        "style": {
+          "fights": 240,
+          "wins": 82,
+          "survived": 179,
+          "draws": 97,
+          "hits": 2915,
+          "received": 2706,
+          "impacts": 19,
+          "converted": 14,
+          "quick": 11,
+          "post": 37,
+          "returns": 7,
+          "damage": 233,
+          "taken": 46,
+          "shared": 65,
+          "peeks": 17,
+          "used": 13,
+          "delayed": 35,
+          "changed": 240
+        },
+        "eat": {
+          "fights": 240,
+          "wins": 81,
+          "survived": 179,
+          "draws": 98,
+          "hits": 3017,
+          "received": 2773,
+          "impacts": 25,
+          "converted": 17,
+          "quick": 11,
+          "post": 48,
+          "returns": 22,
+          "damage": 313,
+          "taken": 219,
+          "shared": 146,
+          "peeks": 43,
+          "used": 21,
+          "delayed": 68,
+          "changed": 78
+        },
+        "protect": {
+          "fights": 240,
+          "wins": 68,
+          "survived": 174,
+          "draws": 106,
+          "hits": 3022,
+          "received": 2784,
+          "impacts": 23,
+          "converted": 13,
+          "quick": 9,
+          "post": 49,
+          "returns": 22,
+          "damage": 322,
+          "taken": 179,
+          "shared": 79,
+          "peeks": 20,
+          "used": 15,
+          "delayed": 58,
+          "changed": 185
+        },
+        "freeze": {
+          "fights": 240,
+          "wins": 73,
+          "survived": 167,
+          "draws": 94,
+          "hits": 3031,
+          "received": 2803,
+          "impacts": 30,
+          "converted": 16,
+          "quick": 8,
+          "post": 56,
+          "returns": 28,
+          "damage": 391,
+          "taken": 292,
+          "shared": 152,
+          "peeks": 41,
+          "used": 25,
+          "delayed": 70,
+          "changed": 38
+        },
+        "dagger": {
+          "fights": 240,
+          "wins": 76,
+          "survived": 169,
+          "draws": 93,
+          "hits": 3025,
+          "received": 2812,
+          "impacts": 26,
+          "converted": 17,
+          "quick": 10,
+          "post": 48,
+          "returns": 24,
+          "damage": 284,
+          "taken": 250,
+          "shared": 119,
+          "peeks": 34,
+          "used": 19,
+          "delayed": 54,
+          "changed": 0
+        },
+        "full": {
+          "fights": 240,
+          "wins": 85,
+          "survived": 186,
+          "draws": 101,
+          "hits": 2939,
+          "received": 2707,
+          "impacts": 28,
+          "converted": 16,
+          "quick": 8,
+          "post": 63,
+          "returns": 30,
+          "damage": 390,
+          "taken": 249,
+          "shared": 127,
+          "peeks": 37,
+          "used": 25,
+          "delayed": 67
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -3.75,
+            8.75
+          ],
+          "survived": [
+            -3.333,
+            12.083
+          ],
+          "converted": [
+            -20.0,
+            35.714
+          ],
+          "quick": [
+            -10.667,
+            49.211
+          ]
+        },
+        "eat": {
+          "wins": [
+            -0.833,
+            5.417
+          ],
+          "survived": [
+            0.833,
+            7.917
+          ],
+          "converted": [
+            -14.486,
+            21.571
+          ],
+          "quick": [
+            -4.558,
+            17.143
+          ]
+        },
+        "protect": {
+          "wins": [
+            -8.75,
+            1.667
+          ],
+          "survived": [
+            -3.333,
+            7.5
+          ],
+          "converted": [
+            -32.919,
+            14.037
+          ],
+          "quick": [
+            -23.667,
+            24.286
+          ]
+        },
+        "freeze": {
+          "wins": [
+            -3.333,
+            0.833
+          ],
+          "survived": [
+            -2.5,
+            0.833
+          ],
+          "converted": [
+            -23.949,
+            -2.0
+          ],
+          "quick": [
+            -23.81,
+            -1.299
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -1.25,
+            9.167
+          ],
+          "survived": [
+            0.417,
+            13.75
+          ],
+          "converted": [
+            -34.205,
+            18.409
+          ],
+          "quick": [
+            -36.081,
+            17.232
+          ]
+        }
+      }
+    },
+    "0/1/1": {
+      "firstSeed": 84100000,
+      "seeds": 120,
+      "scores": {
+        "adaptive": {
+          "fights": 240,
+          "wins": 149,
+          "survived": 149,
+          "draws": 0,
+          "hits": 3267,
+          "received": 3065,
+          "impacts": 16,
+          "converted": 10,
+          "quick": 5,
+          "post": 17,
+          "returns": 16,
+          "damage": 68,
+          "taken": 100,
+          "shared": 79,
+          "peeks": 25,
+          "used": 15,
+          "delayed": 39
+        },
+        "style": {
+          "fights": 240,
+          "wins": 149,
+          "survived": 149,
+          "draws": 0,
+          "hits": 3188,
+          "received": 3014,
+          "impacts": 18,
+          "converted": 16,
+          "quick": 11,
+          "post": 32,
+          "returns": 12,
+          "damage": 160,
+          "taken": 99,
+          "shared": 119,
+          "peeks": 34,
+          "used": 18,
+          "delayed": 64,
+          "changed": 240
+        },
+        "eat": {
+          "fights": 240,
+          "wins": 152,
+          "survived": 152,
+          "draws": 0,
+          "hits": 3271,
+          "received": 3024,
+          "impacts": 15,
+          "converted": 11,
+          "quick": 7,
+          "post": 17,
+          "returns": 16,
+          "damage": 86,
+          "taken": 80,
+          "shared": 74,
+          "peeks": 23,
+          "used": 14,
+          "delayed": 47,
+          "changed": 83
+        },
+        "protect": {
+          "fights": 240,
+          "wins": 145,
+          "survived": 145,
+          "draws": 0,
+          "hits": 3316,
+          "received": 3090,
+          "impacts": 22,
+          "converted": 17,
+          "quick": 10,
+          "post": 36,
+          "returns": 27,
+          "damage": 180,
+          "taken": 222,
+          "shared": 140,
+          "peeks": 46,
+          "used": 21,
+          "delayed": 87,
+          "changed": 183
+        },
+        "freeze": {
+          "fights": 240,
+          "wins": 149,
+          "survived": 149,
+          "draws": 0,
+          "hits": 3267,
+          "received": 3065,
+          "impacts": 16,
+          "converted": 10,
+          "quick": 5,
+          "post": 17,
+          "returns": 16,
+          "damage": 68,
+          "taken": 100,
+          "shared": 79,
+          "peeks": 25,
+          "used": 15,
+          "delayed": 39,
+          "changed": 0
+        },
+        "dagger": {
+          "fights": 240,
+          "wins": 149,
+          "survived": 149,
+          "draws": 0,
+          "hits": 3267,
+          "received": 3065,
+          "impacts": 16,
+          "converted": 10,
+          "quick": 5,
+          "post": 17,
+          "returns": 16,
+          "damage": 68,
+          "taken": 100,
+          "shared": 79,
+          "peeks": 25,
+          "used": 15,
+          "delayed": 39,
+          "changed": 0
+        },
+        "full": {
+          "fights": 240,
+          "wins": 153,
+          "survived": 153,
+          "draws": 0,
+          "hits": 3229,
+          "received": 3019,
+          "impacts": 24,
+          "converted": 19,
+          "quick": 14,
+          "post": 46,
+          "returns": 14,
+          "damage": 245,
+          "taken": 118,
+          "shared": 139,
+          "peeks": 37,
+          "used": 24,
+          "delayed": 75
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -7.5,
+            7.917
+          ],
+          "survived": [
+            -7.5,
+            7.917
+          ],
+          "converted": [
+            -2.529,
+            54.545
+          ],
+          "quick": [
+            -2.502,
+            61.112
+          ]
+        },
+        "eat": {
+          "wins": [
+            -2.5,
+            5.417
+          ],
+          "survived": [
+            -2.5,
+            5.417
+          ],
+          "converted": [
+            -9.821,
+            34.193
+          ],
+          "quick": [
+            -4.564,
+            37.435
+          ]
+        },
+        "protect": {
+          "wins": [
+            -7.5,
+            4.167
+          ],
+          "survived": [
+            -7.5,
+            4.167
+          ],
+          "converted": [
+            -11.367,
+            40.486
+          ],
+          "quick": [
+            -15.033,
+            41.271
+          ]
+        },
+        "freeze": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -5.417,
+            9.167
+          ],
+          "survived": [
+            -5.417,
+            9.167
+          ],
+          "converted": [
+            -12.471,
+            46.366
+          ],
+          "quick": [
+            -5.923,
+            56.908
+          ]
+        }
+      }
+    },
+    "100/1/0": {
+      "firstSeed": 84100000,
+      "seeds": 120,
+      "scores": {
+        "adaptive": {
+          "fights": 240,
+          "wins": 40,
+          "survived": 233,
+          "draws": 184,
+          "hits": 2565,
+          "received": 2484,
+          "impacts": 8,
+          "converted": 3,
+          "quick": 1,
+          "post": 14,
+          "returns": 5,
+          "damage": 98,
+          "taken": 51,
+          "shared": 53,
+          "peeks": 19,
+          "used": 6,
+          "delayed": 24
+        },
+        "style": {
+          "fights": 240,
+          "wins": 41,
+          "survived": 232,
+          "draws": 185,
+          "hits": 2580,
+          "received": 2462,
+          "impacts": 12,
+          "converted": 9,
+          "quick": 6,
+          "post": 27,
+          "returns": 13,
+          "damage": 164,
+          "taken": 111,
+          "shared": 36,
+          "peeks": 13,
+          "used": 7,
+          "delayed": 33,
+          "changed": 238
+        },
+        "eat": {
+          "fights": 240,
+          "wins": 40,
+          "survived": 230,
+          "draws": 182,
+          "hits": 2584,
+          "received": 2464,
+          "impacts": 8,
+          "converted": 4,
+          "quick": 2,
+          "post": 13,
+          "returns": 3,
+          "damage": 93,
+          "taken": 18,
+          "shared": 57,
+          "peeks": 18,
+          "used": 7,
+          "delayed": 23,
+          "changed": 73
+        },
+        "protect": {
+          "fights": 240,
+          "wins": 30,
+          "survived": 235,
+          "draws": 191,
+          "hits": 2597,
+          "received": 2481,
+          "impacts": 9,
+          "converted": 4,
+          "quick": 4,
+          "post": 13,
+          "returns": 8,
+          "damage": 128,
+          "taken": 88,
+          "shared": 24,
+          "peeks": 9,
+          "used": 5,
+          "delayed": 18,
+          "changed": 173
+        },
+        "freeze": {
+          "fights": 240,
+          "wins": 42,
+          "survived": 233,
+          "draws": 183,
+          "hits": 2590,
+          "received": 2484,
+          "impacts": 21,
+          "converted": 9,
+          "quick": 4,
+          "post": 40,
+          "returns": 19,
+          "damage": 305,
+          "taken": 163,
+          "shared": 124,
+          "peeks": 41,
+          "used": 20,
+          "delayed": 68,
+          "changed": 53
+        },
+        "dagger": {
+          "fights": 240,
+          "wins": 40,
+          "survived": 233,
+          "draws": 184,
+          "hits": 2565,
+          "received": 2484,
+          "impacts": 8,
+          "converted": 3,
+          "quick": 1,
+          "post": 14,
+          "returns": 5,
+          "damage": 98,
+          "taken": 51,
+          "shared": 53,
+          "peeks": 19,
+          "used": 6,
+          "delayed": 24,
+          "changed": 0
+        },
+        "full": {
+          "fights": 240,
+          "wins": 39,
+          "survived": 234,
+          "draws": 189,
+          "hits": 2587,
+          "received": 2462,
+          "impacts": 16,
+          "converted": 8,
+          "quick": 5,
+          "post": 30,
+          "returns": 13,
+          "damage": 176,
+          "taken": 113,
+          "shared": 90,
+          "peeks": 27,
+          "used": 13,
+          "delayed": 48
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -5.833,
+            6.667
+          ],
+          "survived": [
+            -3.75,
+            2.5
+          ],
+          "converted": [
+            -5.0,
+            77.778
+          ],
+          "quick": [
+            -3.333,
+            73.333
+          ]
+        },
+        "eat": {
+          "wins": [
+            -2.5,
+            2.5
+          ],
+          "survived": [
+            -3.333,
+            0.833
+          ],
+          "converted": [
+            0.0,
+            37.5
+          ],
+          "quick": [
+            0.0,
+            40.0
+          ]
+        },
+        "protect": {
+          "wins": [
+            -8.75,
+            0.417
+          ],
+          "survived": [
+            -1.667,
+            3.333
+          ],
+          "converted": [
+            -35.795,
+            50.0
+          ],
+          "quick": [
+            -9.524,
+            71.429
+          ]
+        },
+        "freeze": {
+          "wins": [
+            -2.51,
+            4.167
+          ],
+          "survived": [
+            -1.25,
+            1.25
+          ],
+          "converted": [
+            -23.81,
+            31.949
+          ],
+          "quick": [
+            -17.544,
+            26.923
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -5.833,
+            5.0
+          ],
+          "survived": [
+            -2.083,
+            3.333
+          ],
+          "converted": [
+            -33.333,
+            56.756
+          ],
+          "quick": [
+            -16.94,
+            50.0
+          ]
+        }
+      }
+    },
+    "100/1/1": {
+      "firstSeed": 84100000,
+      "seeds": 120,
+      "scores": {
+        "adaptive": {
+          "fights": 240,
+          "wins": 148,
+          "survived": 148,
+          "draws": 0,
+          "hits": 3282,
+          "received": 3089,
+          "impacts": 21,
+          "converted": 18,
+          "quick": 14,
+          "post": 38,
+          "returns": 9,
+          "damage": 212,
+          "taken": 52,
+          "shared": 180,
+          "peeks": 57,
+          "used": 21,
+          "delayed": 100
+        },
+        "style": {
+          "fights": 240,
+          "wins": 153,
+          "survived": 153,
+          "draws": 0,
+          "hits": 3305,
+          "received": 3042,
+          "impacts": 34,
+          "converted": 25,
+          "quick": 16,
+          "post": 52,
+          "returns": 28,
+          "damage": 265,
+          "taken": 216,
+          "shared": 278,
+          "peeks": 86,
+          "used": 32,
+          "delayed": 135,
+          "changed": 240
+        },
+        "eat": {
+          "fights": 240,
+          "wins": 149,
+          "survived": 149,
+          "draws": 0,
+          "hits": 3302,
+          "received": 3060,
+          "impacts": 19,
+          "converted": 16,
+          "quick": 12,
+          "post": 31,
+          "returns": 14,
+          "damage": 178,
+          "taken": 123,
+          "shared": 117,
+          "peeks": 40,
+          "used": 19,
+          "delayed": 70,
+          "changed": 77
+        },
+        "protect": {
+          "fights": 240,
+          "wins": 150,
+          "survived": 150,
+          "draws": 0,
+          "hits": 3317,
+          "received": 3061,
+          "impacts": 23,
+          "converted": 16,
+          "quick": 13,
+          "post": 38,
+          "returns": 19,
+          "damage": 169,
+          "taken": 181,
+          "shared": 177,
+          "peeks": 54,
+          "used": 22,
+          "delayed": 92,
+          "changed": 177
+        },
+        "freeze": {
+          "fights": 240,
+          "wins": 148,
+          "survived": 148,
+          "draws": 0,
+          "hits": 3282,
+          "received": 3089,
+          "impacts": 21,
+          "converted": 18,
+          "quick": 14,
+          "post": 38,
+          "returns": 9,
+          "damage": 212,
+          "taken": 52,
+          "shared": 180,
+          "peeks": 57,
+          "used": 21,
+          "delayed": 100,
+          "changed": 0
+        },
+        "dagger": {
+          "fights": 240,
+          "wins": 148,
+          "survived": 148,
+          "draws": 0,
+          "hits": 3282,
+          "received": 3089,
+          "impacts": 21,
+          "converted": 18,
+          "quick": 14,
+          "post": 38,
+          "returns": 9,
+          "damage": 212,
+          "taken": 52,
+          "shared": 180,
+          "peeks": 57,
+          "used": 21,
+          "delayed": 100,
+          "changed": 0
+        },
+        "full": {
+          "fights": 240,
+          "wins": 158,
+          "survived": 158,
+          "draws": 0,
+          "hits": 3297,
+          "received": 3049,
+          "impacts": 32,
+          "converted": 29,
+          "quick": 19,
+          "post": 55,
+          "returns": 28,
+          "damage": 269,
+          "taken": 280,
+          "shared": 276,
+          "peeks": 87,
+          "used": 32,
+          "delayed": 110
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -6.25,
+            10.0
+          ],
+          "survived": [
+            -6.25,
+            10.0
+          ],
+          "converted": [
+            -32.974,
+            9.42
+          ],
+          "quick": [
+            -47.194,
+            7.734
+          ]
+        },
+        "eat": {
+          "wins": [
+            -3.75,
+            4.583
+          ],
+          "survived": [
+            -3.75,
+            4.583
+          ],
+          "converted": [
+            -19.048,
+            16.43
+          ],
+          "quick": [
+            -23.296,
+            15.715
+          ]
+        },
+        "protect": {
+          "wins": [
+            -5.417,
+            6.667
+          ],
+          "survived": [
+            -5.417,
+            6.667
+          ],
+          "converted": [
+            -36.752,
+            3.238
+          ],
+          "quick": [
+            -36.667,
+            15.62
+          ]
+        },
+        "freeze": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -4.167,
+            12.083
+          ],
+          "survived": [
+            -4.167,
+            12.083
+          ],
+          "converted": [
+            -13.333,
+            24.496
+          ],
+          "quick": [
+            -32.054,
+            18.851
+          ]
+        }
+      }
+    },
+    "50/1/0": {
+      "firstSeed": 84100000,
+      "seeds": 384,
+      "scores": {
+        "adaptive": {
+          "fights": 768,
+          "wins": 159,
+          "survived": 679,
+          "draws": 489,
+          "hits": 9250,
+          "received": 8846,
+          "impacts": 114,
+          "converted": 40,
+          "quick": 7,
+          "post": 243,
+          "returns": 146,
+          "damage": 1651,
+          "taken": 1341,
+          "shared": 677,
+          "peeks": 211,
+          "used": 107,
+          "delayed": 374
+        },
+        "style": {
+          "fights": 768,
+          "wins": 148,
+          "survived": 661,
+          "draws": 474,
+          "hits": 9016,
+          "received": 8928,
+          "impacts": 127,
+          "converted": 38,
+          "quick": 9,
+          "post": 288,
+          "returns": 161,
+          "damage": 1882,
+          "taken": 1497,
+          "shared": 682,
+          "peeks": 216,
+          "used": 119,
+          "delayed": 405,
+          "changed": 767
+        },
+        "eat": {
+          "fights": 768,
+          "wins": 158,
+          "survived": 673,
+          "draws": 484,
+          "hits": 9299,
+          "received": 8856,
+          "impacts": 114,
+          "converted": 38,
+          "quick": 8,
+          "post": 240,
+          "returns": 145,
+          "damage": 1622,
+          "taken": 1326,
+          "shared": 660,
+          "peeks": 205,
+          "used": 107,
+          "delayed": 359,
+          "changed": 205
+        },
+        "protect": {
+          "fights": 768,
+          "wins": 146,
+          "survived": 658,
+          "draws": 471,
+          "hits": 9176,
+          "received": 8958,
+          "impacts": 110,
+          "converted": 35,
+          "quick": 6,
+          "post": 233,
+          "returns": 133,
+          "damage": 1526,
+          "taken": 1217,
+          "shared": 681,
+          "peeks": 220,
+          "used": 102,
+          "delayed": 367,
+          "changed": 479
+        },
+        "freeze": {
+          "fights": 768,
+          "wins": 159,
+          "survived": 678,
+          "draws": 487,
+          "hits": 9235,
+          "received": 8864,
+          "impacts": 113,
+          "converted": 38,
+          "quick": 5,
+          "post": 240,
+          "returns": 145,
+          "damage": 1622,
+          "taken": 1347,
+          "shared": 661,
+          "peeks": 206,
+          "used": 107,
+          "delayed": 368,
+          "changed": 33
+        },
+        "dagger": {
+          "fights": 768,
+          "wins": 159,
+          "survived": 679,
+          "draws": 489,
+          "hits": 9250,
+          "received": 8846,
+          "impacts": 114,
+          "converted": 40,
+          "quick": 7,
+          "post": 243,
+          "returns": 146,
+          "damage": 1651,
+          "taken": 1341,
+          "shared": 677,
+          "peeks": 211,
+          "used": 107,
+          "delayed": 374,
+          "changed": 0
+        },
+        "full": {
+          "fights": 768,
+          "wins": 137,
+          "survived": 670,
+          "draws": 495,
+          "hits": 8933,
+          "received": 8997,
+          "impacts": 130,
+          "converted": 35,
+          "quick": 7,
+          "post": 284,
+          "returns": 181,
+          "damage": 1890,
+          "taken": 1762,
+          "shared": 663,
+          "peeks": 215,
+          "used": 125,
+          "delayed": 398
+        },
+        "omit_style": {
+          "fights": 768,
+          "wins": 142,
+          "survived": 666,
+          "draws": 487,
+          "hits": 9168,
+          "received": 9043,
+          "impacts": 112,
+          "converted": 31,
+          "quick": 6,
+          "post": 236,
+          "returns": 147,
+          "damage": 1554,
+          "taken": 1325,
+          "shared": 658,
+          "peeks": 207,
+          "used": 106,
+          "delayed": 362,
+          "changed": 768
+        },
+        "omit_eat": {
+          "fights": 768,
+          "wins": 141,
+          "survived": 670,
+          "draws": 496,
+          "hits": 8978,
+          "received": 8918,
+          "impacts": 130,
+          "converted": 33,
+          "quick": 7,
+          "post": 274,
+          "returns": 174,
+          "damage": 1801,
+          "taken": 1683,
+          "shared": 684,
+          "peeks": 225,
+          "used": 124,
+          "delayed": 415,
+          "changed": 223
+        },
+        "omit_protect": {
+          "fights": 768,
+          "wins": 139,
+          "survived": 657,
+          "draws": 477,
+          "hits": 8924,
+          "received": 9018,
+          "impacts": 128,
+          "converted": 41,
+          "quick": 10,
+          "post": 280,
+          "returns": 183,
+          "damage": 1773,
+          "taken": 1803,
+          "shared": 658,
+          "peeks": 209,
+          "used": 123,
+          "delayed": 391,
+          "changed": 500
+        },
+        "omit_freeze": {
+          "fights": 768,
+          "wins": 142,
+          "survived": 671,
+          "draws": 491,
+          "hits": 8934,
+          "received": 9007,
+          "impacts": 126,
+          "converted": 33,
+          "quick": 5,
+          "post": 272,
+          "returns": 174,
+          "damage": 1804,
+          "taken": 1676,
+          "shared": 648,
+          "peeks": 212,
+          "used": 120,
+          "delayed": 384,
+          "changed": 35
+        },
+        "omit_dagger": {
+          "fights": 768,
+          "wins": 137,
+          "survived": 670,
+          "draws": 495,
+          "hits": 8933,
+          "received": 8997,
+          "impacts": 130,
+          "converted": 35,
+          "quick": 7,
+          "post": 284,
+          "returns": 181,
+          "damage": 1890,
+          "taken": 1762,
+          "shared": 663,
+          "peeks": 215,
+          "used": 125,
+          "delayed": 398,
+          "changed": 0
+        },
+        "both": {
+          "fights": 768,
+          "wins": 143,
+          "survived": 671,
+          "draws": 495,
+          "hits": 8975,
+          "received": 8929,
+          "impacts": 126,
+          "converted": 30,
+          "quick": 5,
+          "post": 263,
+          "returns": 166,
+          "damage": 1717,
+          "taken": 1585,
+          "shared": 674,
+          "peeks": 225,
+          "used": 119,
+          "delayed": 403
+        },
+        "neither": {
+          "fights": 768,
+          "wins": 157,
+          "survived": 672,
+          "draws": 484,
+          "hits": 9282,
+          "received": 8880,
+          "impacts": 113,
+          "converted": 36,
+          "quick": 6,
+          "post": 237,
+          "returns": 144,
+          "damage": 1593,
+          "taken": 1332,
+          "shared": 644,
+          "peeks": 200,
+          "used": 107,
+          "delayed": 353
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -5.078,
+            2.214
+          ],
+          "survived": [
+            -5.729,
+            1.042
+          ],
+          "converted": [
+            -17.202,
+            6.375
+          ],
+          "quick": [
+            -5.624,
+            7.266
+          ]
+        },
+        "eat": {
+          "wins": [
+            -1.562,
+            1.302
+          ],
+          "survived": [
+            -2.474,
+            0.911
+          ],
+          "converted": [
+            -7.079,
+            3.462
+          ],
+          "quick": [
+            -0.42,
+            3.003
+          ]
+        },
+        "protect": {
+          "wins": [
+            -3.906,
+            0.521
+          ],
+          "survived": [
+            -5.078,
+            -0.387
+          ],
+          "converted": [
+            -11.873,
+            5.059
+          ],
+          "quick": [
+            -4.57,
+            2.857
+          ]
+        },
+        "freeze": {
+          "wins": [
+            -0.391,
+            0.391
+          ],
+          "survived": [
+            -0.651,
+            0.26
+          ],
+          "converted": [
+            -3.599,
+            0.258
+          ],
+          "quick": [
+            -4.511,
+            0.0
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -6.38,
+            0.654
+          ],
+          "survived": [
+            -4.557,
+            2.083
+          ],
+          "converted": [
+            -20.214,
+            3.121
+          ],
+          "quick": [
+            -6.998,
+            4.885
+          ]
+        },
+        "omit_style": {
+          "wins": [
+            -2.604,
+            4.167
+          ],
+          "survived": [
+            -4.036,
+            2.865
+          ],
+          "converted": [
+            -9.656,
+            11.487
+          ],
+          "quick": [
+            -5.628,
+            5.914
+          ]
+        },
+        "omit_eat": {
+          "wins": [
+            -1.042,
+            2.083
+          ],
+          "survived": [
+            -1.956,
+            1.953
+          ],
+          "converted": [
+            -5.009,
+            1.617
+          ],
+          "quick": [
+            -0.529,
+            0.499
+          ]
+        },
+        "omit_protect": {
+          "wins": [
+            -2.474,
+            2.995
+          ],
+          "survived": [
+            -4.036,
+            0.651
+          ],
+          "converted": [
+            -3.025,
+            13.31
+          ],
+          "quick": [
+            -2.323,
+            7.585
+          ]
+        },
+        "omit_freeze": {
+          "wins": [
+            -0.13,
+            1.562
+          ],
+          "survived": [
+            -0.26,
+            0.651
+          ],
+          "converted": [
+            -4.103,
+            2.476
+          ],
+          "quick": [
+            -4.364,
+            1.459
+          ]
+        },
+        "omit_dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "both": {
+          "wins": [
+            -5.602,
+            1.562
+          ],
+          "survived": [
+            -4.3,
+            2.214
+          ],
+          "converted": [
+            -23.322,
+            0.087
+          ],
+          "quick": [
+            -8.138,
+            3.079
+          ]
+        },
+        "neither": {
+          "wins": [
+            -0.911,
+            6.12
+          ],
+          "survived": [
+            -3.125,
+            3.646
+          ],
+          "converted": [
+            -6.76,
+            17.274
+          ],
+          "quick": [
+            -5.57,
+            5.829
+          ]
+        }
+      }
+    },
+    "50/1/1": {
+      "firstSeed": 84100000,
+      "seeds": 120,
+      "scores": {
+        "adaptive": {
+          "fights": 240,
+          "wins": 134,
+          "survived": 134,
+          "draws": 0,
+          "hits": 3303,
+          "received": 3141,
+          "impacts": 32,
+          "converted": 23,
+          "quick": 12,
+          "post": 54,
+          "returns": 29,
+          "damage": 301,
+          "taken": 232,
+          "shared": 217,
+          "peeks": 60,
+          "used": 32,
+          "delayed": 99
+        },
+        "style": {
+          "fights": 240,
+          "wins": 142,
+          "survived": 142,
+          "draws": 0,
+          "hits": 3267,
+          "received": 3129,
+          "impacts": 37,
+          "converted": 28,
+          "quick": 13,
+          "post": 78,
+          "returns": 32,
+          "damage": 413,
+          "taken": 267,
+          "shared": 196,
+          "peeks": 60,
+          "used": 36,
+          "delayed": 119,
+          "changed": 240
+        },
+        "eat": {
+          "fights": 240,
+          "wins": 132,
+          "survived": 132,
+          "draws": 0,
+          "hits": 3300,
+          "received": 3130,
+          "impacts": 36,
+          "converted": 27,
+          "quick": 13,
+          "post": 68,
+          "returns": 35,
+          "damage": 414,
+          "taken": 304,
+          "shared": 254,
+          "peeks": 72,
+          "used": 36,
+          "delayed": 117,
+          "changed": 63
+        },
+        "protect": {
+          "fights": 240,
+          "wins": 125,
+          "survived": 125,
+          "draws": 0,
+          "hits": 3263,
+          "received": 3222,
+          "impacts": 35,
+          "converted": 26,
+          "quick": 15,
+          "post": 63,
+          "returns": 36,
+          "damage": 322,
+          "taken": 283,
+          "shared": 216,
+          "peeks": 64,
+          "used": 34,
+          "delayed": 101,
+          "changed": 169
+        },
+        "freeze": {
+          "fights": 240,
+          "wins": 134,
+          "survived": 134,
+          "draws": 0,
+          "hits": 3303,
+          "received": 3141,
+          "impacts": 32,
+          "converted": 23,
+          "quick": 12,
+          "post": 54,
+          "returns": 29,
+          "damage": 301,
+          "taken": 232,
+          "shared": 217,
+          "peeks": 60,
+          "used": 32,
+          "delayed": 99,
+          "changed": 0
+        },
+        "dagger": {
+          "fights": 240,
+          "wins": 134,
+          "survived": 134,
+          "draws": 0,
+          "hits": 3303,
+          "received": 3141,
+          "impacts": 32,
+          "converted": 23,
+          "quick": 12,
+          "post": 54,
+          "returns": 29,
+          "damage": 301,
+          "taken": 232,
+          "shared": 217,
+          "peeks": 60,
+          "used": 32,
+          "delayed": 99,
+          "changed": 0
+        },
+        "full": {
+          "fights": 240,
+          "wins": 151,
+          "survived": 151,
+          "draws": 0,
+          "hits": 3265,
+          "received": 3192,
+          "impacts": 33,
+          "converted": 26,
+          "quick": 7,
+          "post": 67,
+          "returns": 31,
+          "damage": 383,
+          "taken": 279,
+          "shared": 170,
+          "peeks": 53,
+          "used": 32,
+          "delayed": 101
+        }
+      },
+      "paired95": {
+        "style": {
+          "wins": [
+            -5.833,
+            12.083
+          ],
+          "survived": [
+            -5.833,
+            12.083
+          ],
+          "converted": [
+            -16.99,
+            25.0
+          ],
+          "quick": [
+            -26.069,
+            21.681
+          ]
+        },
+        "eat": {
+          "wins": [
+            -4.583,
+            2.917
+          ],
+          "survived": [
+            -4.583,
+            2.917
+          ],
+          "converted": [
+            -7.079,
+            13.84
+          ],
+          "quick": [
+            -10.133,
+            8.065
+          ]
+        },
+        "protect": {
+          "wins": [
+            -11.25,
+            3.333
+          ],
+          "survived": [
+            -11.25,
+            3.333
+          ],
+          "converted": [
+            -14.026,
+            18.507
+          ],
+          "quick": [
+            -12.381,
+            23.865
+          ]
+        },
+        "freeze": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "dagger": {
+          "wins": [
+            0.0,
+            0.0
+          ],
+          "survived": [
+            0.0,
+            0.0
+          ],
+          "converted": [
+            0.0,
+            0.0
+          ],
+          "quick": [
+            0.0,
+            0.0
+          ]
+        },
+        "full": {
+          "wins": [
+            -0.833,
+            15.417
+          ],
+          "survived": [
+            -0.833,
+            15.417
+          ],
+          "converted": [
+            -14.244,
+            28.143
+          ],
+          "quick": [
+            -39.217,
+            8.355
+          ]
+        }
+      }
+    }
+  }
+}

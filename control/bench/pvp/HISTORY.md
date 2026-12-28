@@ -6,7 +6,7 @@ Compare rates within each shared panel. Enemy mix, gear, retreat rules, starting
 
 ## Development timeline
 
-Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 22 earlier commits tagged with the issue.
+Commit times on 27 December 2026 in New York. The graph highlights selected milestones. The table includes all 23 earlier commits tagged with the issue.
 
 | Time | Milestone |
 | --- | --- |
@@ -32,7 +32,8 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | 18:42 | [Evaluate normal level 30 pursuit and chart PvP training history](https://github.com/notdiogenes/rs-sdk/commit/aa8681e0a0ecddf9cb7d3164b9cdccaac44c093a) |
 | 19:12 | [Train level 30 walk-under timing and benchmark return-click delays](https://github.com/notdiogenes/rs-sdk/commit/d99b4239ed963ae6d04720f67622716b41ee23be) |
 | 19:23 | [Train adaptive walking under and independently evaluate fixed late step-outs](https://github.com/notdiogenes/rs-sdk/commit/8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27) |
-| Latest | [Opponent forecasts and offline combat comparison](OPPONENT.md) |
+| 19:36 | [Train five opponent forecasts, test combat decisions and chart PvP milestones](https://github.com/notdiogenes/rs-sdk/commit/fd10fce385068836f6ab1a019f8d606351155f3f) |
+| Latest | [Isolated forecast interventions](ISOLATION.md) |
 
 ## Source counts
 
@@ -90,6 +91,19 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 | [Fixed late](adaptive-results.json) | 18,432 | 7,461 | 13,454 | Pressure | 7452 | 13432 |
 | [Adaptive](adaptive-results.json) | 18,432 | 7,455 | 13,464 | Pressure | 7452 | 13432 |
 | [Five forecasts](opponent-results.json) | 2,304 | 948 | 1,702 | Adaptive | 957 | 1693 |
+| [Style selection](isolation.json) | 1,440 | 615 | 1,061 | Adaptive | 604 | 1053 |
+| [Earlier meals](isolation.json) | 1,440 | 608 | 1,062 | Adaptive | 604 | 1053 |
+| [Protect melee](isolation.json) | 1,440 | 563 | 1,036 | Adaptive | 604 | 1053 |
+| [Early Entangle](isolation.json) | 1,440 | 603 | 1,049 | Adaptive | 604 | 1053 |
+| [Dagger timing](isolation.json) | 1,440 | 604 | 1,053 | Adaptive | 604 | 1053 |
+| [All five](isolation.json) | 1,440 | 630 | 1,096 | Adaptive | 604 | 1053 |
+| [Style selection](isolation.json) | 768 | 148 | 661 | Adaptive | 159 | 679 |
+| [Earlier meals](isolation.json) | 768 | 158 | 673 | Adaptive | 159 | 679 |
+| [Protect melee](isolation.json) | 768 | 146 | 658 | Adaptive | 159 | 679 |
+| [Early Entangle](isolation.json) | 768 | 159 | 678 | Adaptive | 159 | 679 |
+| [Dagger timing](isolation.json) | 768 | 159 | 679 | Adaptive | 159 | 679 |
+| [All five](isolation.json) | 768 | 137 | 670 | Adaptive | 159 | 679 |
+| [Style + protect off](isolation.json) | 768 | 157 | 672 | All five | 137 | 670 |
 
 ## Reading the comparisons
 
@@ -101,6 +115,7 @@ Commit times on 27 December 2026 in New York. The graph highlights selected mile
 - [Walking under](WALK.md) shows in-sample choices over four delays per adjacent impact for each generation. Each held-out delay uses the same 384 seeds and both seats. The reference keeps ordinary pressure after Entangle.
 - [Adaptive walking](ADAPTIVE.md) compares in-sample follow-up decisions with fixed late timing. The last three rows share 4,608 fresh starts repeated at four delays. The paired estimates resample the 384 seeds.
 - [Five forecasts](OPPONENT.md) measures the combined challenger against adaptive walking on the same 2,304 starts. The predictor scores use a separate scale from fight outcomes.
+- [Isolated interventions](ISOLATION.md) use a common 120-seed panel plus expanded safety 50 escape coverage. The final follow-up uses the combined policy as its reference and was chosen after inspecting individual results.
 
 ## Reproduce
 

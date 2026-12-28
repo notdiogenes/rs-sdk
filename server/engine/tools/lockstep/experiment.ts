@@ -1,6 +1,6 @@
 import type { Pair } from './gear.js';
 import { hasLead } from './tactics.js';
-import type { Mobile, MobileAction, MobileView } from './tactics.js';
+import type { Intervention, Mobile, MobileAction, MobileView } from './tactics.js';
 import { fighter, type View, type MealPolicy } from './duel.js';
 
 export type Match = {
@@ -11,6 +11,7 @@ export type Match = {
     agents?: [string | null, string | null];
     epsilon?: number;
     recordOpponent?: boolean;
+    alternatives?: Intervention[][];
     mobile?: Mobile;
     gear?: Pair;
     model?: MealPolicy;
@@ -35,6 +36,8 @@ export function recorder() {
     let blockedWalk = -1;
     let previousHp = 99;
     let pendingShield = false;
+    let lethalAt = -10,
+        pendingPrayer = false;
     const events: number[][] = [];
     let previous = [0, 1];
     return {
@@ -53,6 +56,13 @@ export function recorder() {
                 const now = view as MobileView;
                 if (blockedWalk >= 0 && !now.dead && (done || tick >= blockedWalk || now.hp !== 1))
                     throw Error('No movement');
+                if (pendingPrayer && !now.dead) throw Error('Unconfirmed prayer');
+                if (
+                    now.hp === 1 &&
+                    prior &&
+                    now.hits.reduce((n, h) => n + (h.type === 'damage_taken' ? h.damage : 0), 0) >= prior.view.hp
+                )
+                    lethalAt = tick;
                 if (pendingShield && !now.dead) throw Error('Unconfirmed equipment change');
                 if (!done && !view.food.length && !branch) branch = hasLead(view) ? 'ahead' : 'other';
                 const last = prior?.action;
@@ -84,8 +94,13 @@ export function recorder() {
                         'pray' in last &&
                         now.points &&
                         now.active.includes(last.pray) === prior.view.active.includes(last.pray)
-                    )
-                        throw Error('Unconfirmed prayer');
+                    ) {
+                        // Seed 84100006. Two hits exhaust the last 3 HP as
+                        // regeneration shows 1. Require death on the next frame.
+                        if (done || tick !== lethalAt + 2 || prior.view.hp !== 1 || now.hp !== 1)
+                            throw Error('Unconfirmed prayer');
+                        pendingPrayer = true;
+                    }
                     // Referee only. A frozen player can issue a valid walk that the game cancels.
                     if ('walk' in last && !frozen && !now.caught && now.x === prior.view.x && now.z === prior.view.z) {
                         // Seed 2350038. Fatal second hit, regeneration, then the death animation.

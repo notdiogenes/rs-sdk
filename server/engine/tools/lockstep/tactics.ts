@@ -26,7 +26,9 @@ type Plan = {
 // Rows for hidden/high HP, 56–75, 41–55, 26–40 and 1–25.
 // Each cell selects a current-tick action preference, never a timed combo.
 type TickRow = [burst: number, eat: number, retreat: number, strength: number];
+export type Intervention = 'style' | 'eat' | 'protect' | 'freeze' | 'dagger';
 export type Tactic = Plan & {
+    interventions?: Intervention[];
     network?: Network;
     trial?: Trial;
     field?: Field;
@@ -99,7 +101,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.pursuit && pursuitController(plan.pursuit, log),
             plan.walkUnder && walkUnder(plan.walkUnder, step),
             plan.reacquire === undefined ? undefined : reaction(plan.reacquire, step),
-            step
+            step,
+            plan.interventions
         );
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
@@ -276,11 +279,13 @@ function tribrid(
     pursuit?: ReturnType<typeof pursuitController>,
     footwork?: ReturnType<typeof walkUnder>,
     delayed?: ReturnType<typeof reaction>,
-    step?: StepLog
+    step?: StepLog,
+    interventions?: Intervention[]
 ) {
     const movement = field && fieldController(field);
     const predict = network && predictor(network, trial);
     const profile = network?.opponent && opponentForecast(network.opponent);
+    const use = (name: Intervention) => interventions === undefined || interventions.includes(name);
     let option = -1;
     tickController(rows); // validate the inherited food, burst and escape policy
     if (
@@ -319,7 +324,7 @@ function tribrid(
         const waiting = delayed?.(tick, v);
         const rooted = movement?.observe(tick, v);
         const risk = profile?.(tick, v);
-        const forecast = predict?.(tick, v, risk?.prayer);
+        const forecast = predict?.(tick, v, use('style') ? risk?.prayer : undefined);
         if (pursuit?.observe(tick, v)) {
             style = -1;
             resume = true;
@@ -346,7 +351,7 @@ function tribrid(
         }
         // The experimental forecast network is opt-in. Keep the normal
         // action order and only advance an existing meal under burst risk.
-        const extra = risk && risk.special >= 0.4 && risk.hit >= 0.3 ? 8 : 0;
+        const extra = risk && use('eat') && risk.special >= 0.4 && risk.hit >= 0.3 ? 8 : 0;
         if (v.hp <= meal + extra && v.food.length && tick >= eat) {
             if (step && v.hp > meal) step.earlyMeals = (step.earlyMeals ?? 0) + 1;
             eat = tick + EAT_INTERVAL;
@@ -360,7 +365,7 @@ function tribrid(
         }
         const foe = v.foe.weapon;
         const protect =
-            risk && risk.special >= 0.6
+            risk && use('protect') && risk.special >= 0.6
                 ? 14
                 : (forecast?.protect ?? (foe === 2417 ? 12 : foe === 811 || foe === 861 ? 13 : 14));
         if (v.points && !v.active.includes(protect) && tick >= lastPrayer + 3) {
@@ -381,7 +386,7 @@ function tribrid(
             charged = true;
             return { charge: true };
         }
-        const stop = waiting ? undefined : interrupt?.(tick, v, risk?.retreat);
+        const stop = waiting ? undefined : interrupt?.(tick, v, use('freeze') ? risk?.retreat : undefined);
         if (stop !== undefined) {
             style = -1;
             resume = true;
@@ -394,7 +399,7 @@ function tribrid(
         if (forecast) {
             if (style < 0 || !usable[style] || (until >= 0 && tick >= hold)) {
                 option = pursuit?.choose(tick, v, usable) ?? forecast.choose(usable);
-                if (risk && risk.meal >= 0.45 && closing && risk.prayer[1] < 0.3 && option !== 3) {
+                if (risk && use('dagger') && risk.meal >= 0.45 && closing && risk.prayer[1] < 0.3 && option !== 3) {
                     if (step) step.mealBursts = (step.mealBursts ?? 0) + 1;
                     option = 3;
                 }

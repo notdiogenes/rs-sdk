@@ -108,5 +108,10 @@
     "sha": "8546ebaa1d8d5c7e0b8dd8edef51282ea5bcec27",
     "when": "2026-12-27T19:23:16-05:00",
     "title": "Train adaptive walking under and independently evaluate fixed late step-outs"
+  },
+  {
+    "sha": "fd10fce385068836f6ab1a019f8d606351155f3f",
+    "when": "2026-12-27T19:36:35-05:00",
+    "title": "Train five opponent forecasts, test combat decisions and chart PvP milestones"
   }
 ]

@@ -509,3 +509,26 @@ test('deathmatches disable early retreats even at high forecast risk', () => {
     expect(freezeDecision({ ...policy, deathmatch: true })(0, v, 0.2)).toBeUndefined();
     expect(freezeDecision({ ...policy, deathmatch: false })(0, v, 0.2)).toEqual({ cast: 2, component: 1592 });
 });
+
+test('seed 84100006 delayed death must follow a blocked prayer after split lethal damage', () => {
+    const one = { ...fieldView, hp: 1, food: [0, 1] };
+    const pray = { pray: 14 };
+    for (const dead of [true, false]) {
+        const record = recorder();
+        record.check(187, { ...one, hp: 3 }, null, false);
+        record.check(
+            188,
+            { ...one, hits: [2, 1].map(damage => ({ type: 'damage_taken' as const, damage })) },
+            null,
+            false
+        );
+        record.check(189, one, pray, false);
+        record.check(190, one, null, false);
+        const finish = () => record.check(191, { ...one, dead }, null, dead);
+        if (dead) expect(finish).not.toThrow();
+        else expect(finish).toThrow('Unconfirmed prayer');
+    }
+    const record = recorder();
+    record.check(189, one, pray, false);
+    expect(() => record.check(190, one, null, false)).toThrow('Unconfirmed prayer');
+});
