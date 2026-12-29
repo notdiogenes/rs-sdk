@@ -14,10 +14,47 @@ export type IcePlan = {
     opener: boolean;
     under: boolean;
     range: boolean;
+    duel?: {
+        prayer: 'distance' | 'magic' | 'weapon';
+        bait?: number;
+        close?: boolean;
+        hide?: boolean;
+        tank?: boolean;
+    };
 };
 
 export function iceEffect(effect: number) {
     return effect === ICE.blitz.effect ? 24 : effect === ICE.barrage.effect ? 32 : 0;
+}
+
+// If both players keep walking south together, separate using the last
+// approach direction and local collision. No player slot or hidden timer.
+export function iceSeparation() {
+    let dx = 0, dz = 0, overlap = 0;
+    return (v: MobileView, walk?: Line): [number, number] | undefined => {
+        if (v.foe.distance) {
+            dx = Math.sign(v.x - v.foeX!);
+            dz = Math.sign(v.z - v.foeZ!);
+            overlap = 0;
+            return;
+        }
+        if (++overlap < 3 || !walk) return;
+        const sign = dx || dz || (v.hp % 2 ? 1 : -1);
+        for (const [a,b] of [[sign,0],[-sign,0],[0,sign],[0,-sign]]) {
+            const x = v.x + a, z = v.z + b;
+            if (z >= EDGE_Z && walk(0,v.x,v.z,x,z)) return [x,z];
+        }
+    };
+}
+
+// Offer melee protection at contact. After a visible streak, anticipate
+// a spell and change prayers on the decision tick, before the next hit.
+export function iceBait(threshold: number) {
+    let streak = 0;
+    return (v: MobileView) => {
+        streak = v.active.includes(14) ? streak + 1 : 0;
+        return streak >= threshold;
+    };
 }
 
 // A damage-only hit during a hold or immunity cannot start a fresh clock.
@@ -35,7 +72,7 @@ export function iceClock() {
 }
 
 export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: number, guarded: number,
-    chasing: boolean, swap: (id: number) => void, walk?: Line): MobileAction {
+    chasing: boolean, swap: (id: number) => void, walk?: Line, rooted = false): MobileAction {
     const spell = ICE[plan.spell];
     const count = (id: number) => v.pack!.find(s => s[1] === id)?.[2] ?? 0;
     const supplied = count(560) >= spell.death && count(555) >= spell.water && count(565) >= 2;
@@ -48,15 +85,27 @@ export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: n
         if (!d) return readyIn > 1 ? null : { walk: south };
         if (readyIn > 1 && walk(0, v.x, v.z, X, Z)) return { walk: [X, Z] };
     }
-    if (!d) return { walk: south };
+    if (!d) {
+        if (!walk || walk(0,X,Z,...south)) return { walk: south };
+        for (const [x,z] of [[X+1,Z],[X-1,Z],[X,Z+1]]) {
+            if (walk(0,X,Z,x,z)) return { walk: [x,z] };
+        }
+        return null;
+    }
     if (wait) return v.z >= Z || d > 3 ? { walk: south } : null;
+    const close = plan.duel?.close && !chasing && !rooted && d > 1;
     const bind = left <= -5 && (chasing || plan.opener);
     const strike = plan.guard === 0 || (v.overhead === 8 && guarded >= plan.guard);
-    if (supplied && readyIn <= 0 && d <= 9 && (bind || strike || (d > 1 && plan.range))) {
+    if (!close && supplied && readyIn <= 0 && d <= 9 && (bind || strike || (d > 1 && plan.range))) {
         swap(4091);
         swap(4093);
-        swap(2417);
+        swap(plan.duel?.hide ? 4151 : 2417);
         return { cast: v.foe.index, component: spell.component };
+    }
+    if (plan.duel?.tank && readyIn > 0 && !close) {
+        swap(2503);
+        swap(4087);
+        if (!chasing) return null;
     }
     if (d > 1 && chasing && readyIn > 0) return { walk: south };
     swap(2503);

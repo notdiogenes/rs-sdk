@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Ancient Magicks Red and Blue self-play](ICE-DUEL.md)
+
 [Blue training with Ice Barrage and Ice Blitz](ANCIENT-ICE.md)
 
 [Blue freeze optimization · first hold damage, reserve and refreeze timing](BLUE-FREEZE.md)

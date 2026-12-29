@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ICE, iceAction, iceClock, iceEffect, type IcePlan } from '../tools/lockstep/ice.js';
+import { ICE, iceAction, iceClock, iceEffect, iceBait, iceSeparation, type IcePlan } from '../tools/lockstep/ice.js';
 import { kitAction } from '../tools/lockstep/saradomin.js';
 import type { MobileView } from '../tools/lockstep/tactics.js';
 
@@ -42,4 +42,40 @@ test('cooldown reservation only applies during a pursuit', () => {
     expect(act(-3,false)).toEqual({ attack: 2 });
     expect(act(-5,true)).toEqual({ cast: 2, component: 12891 });
     expect(act(14,true,3)).toEqual({ walk: [3100,3691] });
+});
+
+test('mirrored approaches separate, even with the south exit blocked', () => {
+    const stack = { ...v, foe: { ...v.foe, distance: 0 }, foeZ: v.z };
+    const open = () => true;
+    for (const dx of [-1, 1]) {
+        const step = iceSeparation();
+        step({ ...v, foeX: v.x - dx },open);
+        expect(step(stack,open)).toBeUndefined();
+        expect(step(stack,open)).toBeUndefined();
+        expect(step(stack,open)).toEqual([v.x + dx, v.z]);
+    }
+    const leave = (east: boolean) => iceAction(plan,stack,-10,0,0,false,() => {},
+        (_level,_x,_z,X,Z) => east && X > v.x && Z === v.z);
+    expect(leave(true)).toEqual({ walk: [v.x+1, v.z] });
+    expect(leave(false)).toBeNull();
+});
+
+test('prayer bait resets on a switch and tracks only our visible protection', () => {
+    const change = iceBait(3);
+    const query = (p: number) => change({ ...v, active: [p] });
+    expect([14,14,12,14,14,14,12,14].map(query)).toEqual([false,false,false,false,false,true,false,false]);
+});
+
+test('close the gap when free, cast with the whip when rooted or chasing', () => {
+    const policy: IcePlan = { ...plan, duel: { prayer: 'weapon', hide: true, close: true } };
+    const input = { ...v, foe: { ...v.foe, distance: 3 } };
+    const act = (rooted: boolean, chasing: boolean) => {
+        const changes: number[] = [];
+        const action = iceAction(policy,input,-7,0,0,chasing,id => changes.push(id),undefined,rooted);
+        expect(changes.at(-1)).toBe(4151);
+        return action;
+    };
+    expect(act(false,false)).toEqual({ attack: 2 });
+    expect(act(true,false)).toEqual({ cast: 2, component: 12891 });
+    expect(act(false,true)).toEqual({ cast: 2, component: 12891 });
 });

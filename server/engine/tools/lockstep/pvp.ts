@@ -182,11 +182,13 @@ export async function trainBench(spec: {
                 throw Error('Bad study spawn');
         }
         const ancient = match?.encounter?.successor?.pressure?.ice;
+        const rivalIce = match?.encounter?.rivalPolicy?.pressure?.ice;
+        const usesIce = (i: number) => i === match?.side ? ancient : rivalIce;
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
             p.members = true;
-            if (ancient && i === match!.side) {
+            if (usesIce(i)) {
                 if (!gear?.[i].goondelf || !studyLevel) throw Error('Ancient study requires Goondelf kit');
                 // Same equipment, two sharks, manual casts and no standard spellbook.
                 p.setVarBit(358, 15);
@@ -224,8 +226,8 @@ export async function trainBench(spec: {
             )
                 throw Error('Bad reset');
         }
-        if (ancient) {
-            const p = players[match!.side];
+        for (const [i, p] of players.entries()) {
+            if (!usesIce(i)) continue;
             if (p.getVarBit(357)!==1 || p.getVarBit(358)!==15 || p.levels[6]<94 ||
                 p.invTotal(93,560)!==800 || p.invTotal(93,555)!==1200 || p.invTotal(93,565)!==400)
                 throw Error('Ancient fixture failed after login');
@@ -304,7 +306,9 @@ export async function trainBench(spec: {
             const rival = 1 - match.side;
             if (!gear?.[rival].goondelf || race) throw Error('Invalid Adaptive opponent');
             const pressure = study.rivalPolicy.pressure;
-            if (pressure?.intercept?.localStep) pressure.intercept.walkable = isLineOfWalk;
+            if (pressure?.intercept && (pressure.intercept.localStep || pressure.recover))
+                pressure.intercept.walkable = isLineOfWalk;
+            if (pressure?.recover) pressure.sight = isLineOfSight;
             decide[rival] = successor(study.rivalPolicy, !!gear[rival].deathmatch, decide[rival],
                 { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a)));
         }
@@ -404,7 +408,7 @@ export async function trainBench(spec: {
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )
-                throw Error('Left verified mobile arena');
+                throw Error('Left verified mobile arena ' + JSON.stringify({seed, frame, positions: players.map(p => [p.x,p.z])}));
             const hp = players.map(p => p.levels[3]);
             if (trial) health.push(hp);
             stats?.forEach((s, i) => {
@@ -447,6 +451,8 @@ export async function trainBench(spec: {
                     ...(ancient ? [v.iceImpact ?? 0, v.pack!.find(a=>a[1]===560)?.[2] ?? 0,
                         v.pack!.find(a=>a[1]===565)?.[2] ?? 0, v.pack!.find(a=>a[1]===555)?.[2] ?? 0,
                         intent && 'cast' in intent ? intent.component : 0] : []),
+                    ...(rivalIce ? [Number(players[i].getVar(42)) - World.currentTick,
+                        ...[560, 565, 555].map(id => foe.invTotal(93, id))] : []),
                     ...(study?.recoveryProbe ? [
                         +isLineOfSight(0, v.x, v.z, foe.x, foe.z), +isLineOfWalk(0, v.x, v.z, foe.x, foe.z),
                         intent && 'cast' in intent ? intent.component : 0, +(!!intent && 'walk' in intent),

@@ -1,4 +1,4 @@
-import { iceAction, iceClock, type IcePlan } from './ice.js';
+import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
 import { castRecovery, type Line } from './cast-recovery.js';
@@ -77,6 +77,8 @@ export function pressure(
         charged = false;
     const recovery = rule.recover && rule.sight && rule.intercept?.walkable
         ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
+    const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait) : undefined;
+    const separate = rule.ice && iceSeparation();
     const clock = rule.ice && iceClock();
     const controller = rule.blue && blueTactics(rule.blue);
     let attributed = 0;
@@ -92,6 +94,8 @@ export function pressure(
     return (t, input) => {
         const v = input as MobileView;
         const left = clock?.(t, v);
+        const expectSpell = bait?.(v);
+        const exit = separate?.(v, rule.intercept?.walkable);
         const choice = controller?.(t, v);
         if (choice) (log.estimates ??= []).push(choice.lead);
         if (choice?.meals !== undefined) {
@@ -160,7 +164,9 @@ export function pressure(
             const a = equip(v, id);
             if (a) send(a);
         };
-        const protect = (v.foe.distance > 1 && !incoming) || (!rule.closeGuard && v.foe.weapon === 2417) ? 12 : 14;
+        const guard = rule.ice?.duel?.prayer;
+        const protect = expectSpell || guard === 'magic' || (guard === 'weapon' && v.foe.weapon === 2417) ||
+            (v.foe.distance > 1 && !incoming) || (!rule.closeGuard && v.foe.weapon === 2417) ? 12 : 14;
         if (v.points && t - prayer >= 2 && !v.active.includes(protect)) {
             send({ pray: protect });
             prayer = t;
@@ -173,7 +179,11 @@ export function pressure(
             (log.repairs ??= []).push(t);
             return { walk: tile };
         };
-        if (rule.ice) return resolve(iceAction(rule.ice, v, left!, ready - t, guarded, chase, swap, rule.intercept?.walkable));
+        if (rule.ice) {
+            if (exit) return { walk: exit };
+            return resolve(iceAction(rule.ice, v, left!, ready - t, guarded, chase, swap,
+                rule.intercept?.walkable, t < rooted));
+        }
         if (chase && pursue) return resolve(pursue(t, v, ready, swap, guarded, choice));
         const gap = v.foe.distance;
         const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
