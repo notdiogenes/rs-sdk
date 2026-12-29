@@ -10,7 +10,7 @@ export type RouteReply = {
     plan: Leg[] | null;
     error?: string;
     reason?: 'search_budget_exhausted' | 'route_search_unavailable' | 'insufficient_transport_funds';
-    shared?: { pid: number; queueMs: number; searchMs: number };
+    shared?: { pid: number; queueMs: number; searchMs: number; queueExpired?: true; cached?: true };
     hotTransportCatalog?: true;
     npcStand?: Coord;
 };
@@ -119,6 +119,7 @@ async function requestSharedRoute(socket: string, query: RouteRequest, signal?: 
             route: { from, to }, outcome: result.error ? 'error' : 'replied', reason: result.reason,
             elapsedMs: Date.now() - queuedAt, plannerPid: result.shared?.pid,
             queueMs: result.shared?.queueMs, searchMs: result.shared?.searchMs,
+            queueExpired: result.shared?.queueExpired, cached: result.shared?.cached,
         });
         return result;
     } catch (error) {

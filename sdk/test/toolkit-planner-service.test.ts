@@ -85,7 +85,7 @@ test('drops an expired queued route before searching', async () => {
         method: 'POST', body: JSON.stringify({ id: 42, ...wanderer, opts: {}, queuedAt: 0, queueDeadline: 1 }),
     }), () => { throw new Error('Expired routes must never reach the solver'); });
     expect(await reply.json()).toMatchObject({ id: 42, plan: null, reason: 'route_search_unavailable',
-        error: 'The shared toolkit planner queue timed out.' });
+        shared: { queueExpired: true }, error: 'The shared toolkit planner queue timed out.' });
 });
 
 test('publishes validated transport changes on the same planner and keeps unrelated records current', async () => {
@@ -134,3 +134,16 @@ test('publishes validated transport changes on the same planner and keeps unrela
         update('cleanup', transports);
     }
 }, 30_000);
+
+test('shared searches inherit the client budget when omitted and respect explicit budgets', async () => {
+    for (const maxMs of [undefined, 0, 3000, 16000]) {
+        const queuedAt = Date.now();
+        const reply = await handleToolkitPlannerRequest(new Request('http://toolkit-planner/route', {
+            method: 'POST', body: JSON.stringify({ id: 42, ...wanderer, opts: { maxMs }, queuedAt, queueDeadline: queuedAt + 30000 }),
+        }), query => {
+            expect(query.opts.maxMs).toBe(maxMs || 8000);
+            return { id: query.id, plan: null };
+        });
+        expect(reply.status).toBe(200);
+    }
+});

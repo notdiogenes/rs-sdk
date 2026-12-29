@@ -1371,12 +1371,23 @@ minutes, a worker exit or 30 seconds of pressure (under 256 MiB available
 or toolkit worker CPU at least 80% of one core at each check) restores that
 fallback. The check runs every five seconds. Three consecutive route service
 failures within 60 seconds also trigger recovery while a fallback exists.
+Requests already in flight when the first queued request expires count as
+one stall if they also expire before search. Later arrivals count separately.
+HTTP errors, invalid replies and other service failures count individually.
 A valid empty plan, exhausted search budget, insufficient funds and caller
 cancellation do not count. Recovery drains requests, stops the failed worker,
 records its rejection, boots the fallback and checks a real route. It never
 replays bot actions. The rejected solver stays excluded across restarts and
 unrelated pushes. An initial installation needs one successful replacement
 to establish a previous revision.
+
+The runtime keeps up to 256 confirmed adjacent interaction positions per
+planner instance for size-one NPCs. Only the same directed tile pair on the
+same floor can reuse a confirmation. Ranged checks and expired requests skip
+the cache. Cache hits do not reset the solver failure counter. A new worker
+starts with an empty cache. Audit route events mark these hits with `cached`
+and Bun queue timeouts with `queueExpired`. Shared Bun searches without a
+positive time budget use the client default of eight seconds.
 
 Fleet Desk shows warnings for high planner CPU, low memory or memory stalls,
 multiple planner workers, a deployment queued over five minutes and a minute

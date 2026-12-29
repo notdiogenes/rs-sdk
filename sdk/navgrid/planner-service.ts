@@ -47,13 +47,20 @@ export async function handleToolkitPlannerRequest(request: Request, solve = solv
     // The synchronous solver mutates collision for v3 routes. Let each search
     // finish on this thread before another one touches that collision state.
     const query = received as RouteRequest;
-    const result: RouteReply = request.signal.aborted || startedAt >= received.queueDeadline
+    const queueExpired = startedAt >= received.queueDeadline;
+    // Shared clients budget 8 s for an unspecified search. Never let an
+    // unbounded search monopolize the synchronous solver and expire its queue.
+    if (query.opts.npcSize === undefined && (!Number.isFinite(query.opts.maxMs) || !(query.opts.maxMs! > 0))) {
+        query.opts.maxMs = 8000;
+    }
+    const result: RouteReply = request.signal.aborted || queueExpired
         ? { id: query.id, plan: null, reason: 'route_search_unavailable', error: 'The shared toolkit planner queue timed out.' }
         : solve(query);
     if (result.plan?.length && !result.error) lastRouteAt = Date.now();
     return Response.json({
         ...result, hotTransportCatalog: true,
-        shared: { pid: process.pid, queueMs: Math.max(0, startedAt - received.queuedAt), searchMs: Date.now() - startedAt },
+        shared: { pid: process.pid, queueMs: Math.max(0, startedAt - received.queuedAt), searchMs: Date.now() - startedAt,
+            queueExpired: queueExpired || undefined },
     });
 }
 

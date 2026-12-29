@@ -209,3 +209,101 @@ test('normal misses, canceled requests, transient pressure and isolated failures
     assert.equal(next.f.saved?.good, 'b');
     assert.equal(next.f.saved?.fallback?.revision, 'a');
 });
+
+test('one stalled queue with eleven expired requests is one failure, independent stalls still roll back', async () => {
+    const { f, rollout } = fixture();
+    await rollout.check();
+    f.head = 'b';
+    await rollout.check();
+    const waits = [31788, 31787, 31785, 31784, 31783, 31783, 31781, 31781, 31781, 31360, 30543];
+    f.response = () => Response.json({ id: 2, plan: null, reason: 'route_search_unavailable',
+        error: 'The shared toolkit planner queue timed out.',
+        shared: { pid: 116544, queueMs: waits.shift() ?? 30000, searchMs: 0 } });
+    const batch = await Promise.all(waits.map(() => rollout.request(search())));
+    for (const reply of batch) assert.equal((await reply.json() as { reason: string }).reason, 'route_search_unavailable');
+    await rollout.check();
+    assert.equal(f.saved?.good, 'b');
+    for (let i = 0; i < 2; i++) {
+        f.clock += 30_000;
+        await rollout.request(search());
+        await rollout.check();
+        assert.equal(f.saved?.good, i === 0 ? 'b' : 'a');
+    }
+    assert.equal(f.saved?.reason, 'repeated route service failures');
+});
+
+test('verified NPC reach bypasses a stalled queue only for matching geometry on the same release', async () => {
+    const { f, rollout } = fixture();
+    await rollout.check();
+    f.head = 'b';
+    await rollout.check();
+    const from = { x: 2647, z: 3296, level: 0 };
+    const to = { x: 2648, z: 3296, level: 0 };
+    const npc = (id: number, changes = {}) => new Request('http://planner/route', { method: 'POST',
+        body: JSON.stringify({ id, from, to, queuedAt: Date.now(), queueDeadline: Date.now() + 30_000,
+            opts: { npcSize: 1 }, ...changes }) });
+    const shared = { pid: 116544, queueMs: 2, searchMs: 0 };
+    let calls = 0;
+    f.response = () => {
+        calls++;
+        return Response.json({ id: 2, plan: null, npcStand: from, shared });
+    };
+    await rollout.request(npc(2));
+    f.response = () => { calls++; return Response.json({ id: 3, plan: null }); };
+    const hit = await (await rollout.request(npc(3))).json() as { shared: { queueMs: number } };
+    assert.deepEqual(hit, { id: 3, plan: null, npcStand: from, hotTransportCatalog: true,
+        shared: { ...shared, queueMs: hit.shared.queueMs, cached: true } });
+    assert.equal(calls, 1);
+    for (const changes of [{ to: { ...to, x: 2646 } }, { from: to, to: from }, { queueDeadline: 1 },
+        { opts: { npcSize: 2 } }, { opts: { npcSize: 1, npcRange: 10 } }, { opts: {} },
+        { from: { ...from, level: 1 }, to: { ...to, level: 1 } }]) await rollout.request(npc(3, changes));
+    assert.equal(calls, 8);
+    f.head = 'c';
+    await rollout.check();
+    await rollout.request(npc(3));
+    assert.equal(calls, 9);
+});
+
+test('Fishing Guild and Ardougne reach checks survive a shared queue timeout and a fresh walk', async () => {
+    const { handleToolkitPlannerRequest } = await import('../sdk/navgrid/planner-service');
+    const { warmToolkitPlanner } = await import('../sdk/navgrid/planner-engine');
+    warmToolkitPlanner();
+    let saved: Saved | undefined;
+    const rollout = plannerRollout({
+        source: {
+            head: async () => 'new',
+            changedPaths: async (a, b) => a === b ? [] : ['sdk/navgrid/planner-service.ts'],
+            toolkitTransportCatalog: async () => '[]',
+            pinToolkitPlanner: async path => ({ path, release: async () => {} }),
+        },
+        saved: { good: 'old' }, save(value) { saved = value; }, available: () => 900 * 1024 ** 2,
+        launch: async () => ({ live: () => true, close: async () => {}, install: async () => true,
+            request: request => handleToolkitPlannerRequest(request) }),
+    });
+    await rollout.check();
+    let serial = 10;
+    async function send([x, z, dx, dz]: readonly number[], wait = 0, opts: object = { npcSize: 1 }) {
+        const queuedAt = Date.now() - wait;
+        const id = ++serial;
+        const reply = await rollout.request(new Request('http://planner/route', {
+            method: 'POST', body: JSON.stringify({ id, from: { x, z, level: 0 }, to: { x: dx, z: dz, level: 0 },
+                opts, queuedAt, queueDeadline: queuedAt + 30000 }),
+        }));
+        const body = await reply.json() as import('../sdk/navgrid/planner-client').RouteReply;
+        assert.equal(body.id, id);
+        return body;
+    }
+    const pairs = [[2605, 3415, 2605, 3416], [2647, 3296, 2648, 3296], [2648, 3295, 2648, 3296]];
+    for (const pair of pairs) assert.ok((await send(pair)).npcStand);
+    const batch = (count: number, wait: number) =>
+        Promise.all(Array.from({ length: count }, (_, i) => send(pairs[i % pairs.length]!, wait)));
+    assert.ok((await batch(11, 31780)).every(reply => reply.shared?.queueExpired));
+    await rollout.check();
+    assert.equal(saved?.good, 'new');
+    assert.ok((await batch(1100, 0)).every(reply => reply.shared?.cached));
+    const walk = await send([2611, 3414, 2655, 3284], 0, { graph: 'v3', maxMs: 8000 });
+    assert.deepEqual(walk.plan?.at(-1)?.waypoints.at(-1), { x: 2655, z: 3284 });
+    await rollout.check();
+    assert.equal(saved?.good, 'new');
+    assert.equal(saved?.rejected, undefined);
+}, 30000);

@@ -1,3 +1,4 @@
+import { npcReachCache } from '../sdk/navgrid/npc-reach-cache';
 import { hostMemory } from '../sdk/planner-memory';
 
 export const transportPath = 'sdk/navgrid/transports.json';
@@ -66,6 +67,7 @@ export function plannerRollout(options: Options) {
         ? hostMemory()?.available ?? 0 : Infinity);
     let pin: Pin | undefined;
     let service: Service | undefined;
+    let reach = npcReachCache();
     let good = options.saved?.good;
     let verified = !!good;
     let rejected = options.saved?.rejected;
@@ -78,6 +80,8 @@ export function plannerRollout(options: Options) {
     let fallback = options.saved?.fallback;
     let pressureSince: number | undefined;
     let failedAt: number[] = [];
+    let admission = 0;
+    let expiredThrough = 0;
     let rollback: Reason | undefined;
     let checked: string | undefined;
     let retryAfter = 0;
@@ -120,6 +124,7 @@ export function plannerRollout(options: Options) {
             await probePlanner(next, controller.signal);
             controller.signal.throwIfAborted();
             if (upgrade && available() < 256 * MiB) throw Error('Insufficient memory after probe');
+            reach = npcReachCache();
             return next;
         } catch (error) {
             await next?.close();
@@ -155,6 +160,7 @@ export function plannerRollout(options: Options) {
     function resetHealth() {
         pressureSince = undefined;
         rollback = undefined;
+        expiredThrough = 0;
         failedAt = [];
     }
     async function restore(previous: Fallback, cause: Reason) {
@@ -294,16 +300,29 @@ export function plannerRollout(options: Options) {
             return new Response(null, { status: 503, headers: { 'X-Fleet-Planner': 'updating' } });
         }
         inflight++;
-        const watch = fallback && request.method === 'POST' && new URL(request.url).pathname === '/route';
+        const route = request.method === 'POST' && new URL(request.url).pathname === '/route';
+        const watch = fallback && route;
+        const ticket = watch ? ++admission : 0;
+        let cached = false;
+        let queueExpired = false;
         let failed = true;
         try {
+            const checkReach = route ? await reach(request) : undefined;
+            if (checkReach?.hit) {
+                cached = true;
+                return checkReach.hit;
+            }
             const response = await service.request(request);
             // Hold the lease through the response body, including native fallback searches.
             const body = response.body ? await response.arrayBuffer() : null;
             failed = response.status >= 500;
-            if (watch && response.ok) {
+            if ((watch || checkReach) && response.ok) {
                 try {
                     const reply = JSON.parse(new TextDecoder().decode(body ?? new ArrayBuffer(0)));
+                    checkReach?.remember(reply);
+                    queueExpired = Number.isSafeInteger(reply?.id) && reply.plan === null
+                        && reply.reason === 'route_search_unavailable' && reply.shared?.queueMs > 0
+                        && (reply.shared.queueExpired === true || reply.error === 'The shared toolkit planner queue timed out.');
                     failed = !Number.isSafeInteger(reply?.id) || reply.reason === 'route_search_unavailable'
                         || (!reply.reason && (!!reply.error || (reply.plan !== null && !Array.isArray(reply.plan))));
                 } catch { failed = true; }
@@ -312,10 +331,14 @@ export function plannerRollout(options: Options) {
                 status: response.status, headers: { 'Content-Type': 'application/json' },
             });
         } finally {
-            if (watch && !draining && !request.signal.aborted) {
+            if (watch && !cached && !draining && !request.signal.aborted) {
                 const time = now();
                 if (!failed) failedAt = [];
-                else {
+                // A single blocked worker can release the entire expired queue at
+                // once. Count that stall once, without grouping subsequent arrivals
+                // or suppressing actual search, protocol or transport failures.
+                else if (!queueExpired || ticket > expiredThrough) {
+                    if (queueExpired) expiredThrough = admission;
                     failedAt = failedAt.filter(at => time - at <= 60_000);
                     failedAt.push(time);
                     if (failedAt.length >= 3) rollback ||= 'repeated route service failures';
