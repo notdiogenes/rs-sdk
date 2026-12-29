@@ -136,6 +136,31 @@ Ctrl+C in the terminal. Closing only the browser ends the round.
   based on the local samples below. It reserves no memory. If there
   is too little memory, use the local mode below.
 
+## Fleet Arena CPU
+
+[Issue #237](https://github.com/notdiogenes/rs-sdk/issues/237) tracks local measurements and the idle and combat targets. Run the real packaged client against the loopback Fleet Desk server on Linux with Bun 1.3.14, psutil, Python Playwright and Chromium.
+
+```sh
+python3 -B control/bench/pvp/fleet_cpu.py --pin --chromium /path/to/chromium
+```
+
+The optional `--pin` binds the server tree to two logical CPUs and runs Chromium and the driver on the remaining CPUs. The default 60-second Ready and disconnected windows can be changed with `--idle-seconds`. Run builds, profilers and the memory regression suite separately. The benchmark prints JSON lines and checks the same world, round progression and disconnect. It measures three ten-second fights after countdowns, using quick restarts in the same world. Each complete window must advance at 400 ms per tick within a two-tick allowance. An early KO invalidates that window. The summary weights complete windows by elapsed time. Use `--fights N` to change the default of three. The benchmark allows up to two extra attempts.
+
+Each percentage is the process's user plus system CPU seconds divided by twice the elapsed seconds, multiplied by 100. One busy core measures 50%. The additional cost is the combined dashboard, launcher and engine percentage minus the warm Stopped dashboard baseline. The browser and production bots are outside this measurement. Keep the raw readings when comparing runs on shared hosts. Negative differences can occur when the baseline exceeds a later sample.
+
+The [Fleet clock](../../../server/engine/tools/lockstep/arena-clock.ts) holds the world callback between rounds. Login, Fight and Rematch wake it. A five-second heartbeat keeps a connected client alive and drains ignored inputs. Combat uses the original 400 ms tick. The [launcher](arena.py) sleeps on a pipe until the packaged engine signals readiness, reset or restart. The client requests arena assets on demand and pauses input under the Ready and result overlays. Closing the page requests a channel close. The dashboard still expires abandoned channels.
+
+### Local CPU results on 2026-12-28
+
+Both runs used the nine-opponent package, default tribrid opponent, Chromium and `--pin`. The dashboard baseline was 24 seconds long. Ready started ten seconds after login. Ready and tab-closed windows lasted one minute each. Values after Stopped are additional percentage points over that row's baseline.
+
+| Fights | Stopped CPU | Ready | Combat mean | Combat median | Combat range | Tab closed |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 0.60% | 1.54 | 13.03 | 6.98 | 6.37–25.75 | 2.40 |
+| 9 | 0.89% | 4.19 | 16.56 | 9.91 | 4.86–38.60 | 5.47 |
+
+The two runs missed the 1-point idle and sub-10-point mean combat targets. Seven of twelve combat windows were below 10 points. All twelve passed the cadence check, and the launcher recorded zero additional CPU ticks throughout the measured Ready, combat and closed intervals. These local samples cannot establish performance on the VPS.
+
 ## Fleet arena memory
 
 The Monitor toggle checks for 240 MiB available at startup and stops this
@@ -146,7 +171,7 @@ These thresholds are operating margins. The separate SSH launcher retains its
 original threshold.
 
 The Fleet build uses the [Castle Wars guest optimizations](https://github.com/notdiogenes/rs-sdk/blob/84f53027e3a78f7c50ae3ed1fed8e10a2c52dd60/server/engine/castle/LOCAL-PERF.md).
-The packaged engine runs with Bun's small heap mode and JIT disabled. It
+The packaged engine uses Bun's default heap and JIT settings. It
 maps the private script archive, reads a frame delay table and discards
 served assets from the in-process cache. The opponent uses the same
 [observations and input packets](../../../server/engine/tools/lockstep/duel-client.ts)
@@ -181,7 +206,24 @@ and can count shared pages multiple times. Chromium runs separately and
 is excluded. Sampling can miss brief spikes. The test runs the Arena
 without the 15 production bots.
 
-### Local comparison on 2026-12-28
+### CPU-optimized package on 2026-12-28
+
+The nine-opponent test used `--count 3 --switches 9` and collected 479 live
+samples. Added Pss_Anon measured 136.1 MiB at the median with the engine
+running and peaked at 169.4 MiB during world recovery. At the peak the
+engine used 140.0 MiB, the launcher 15.7 MiB and the dashboard 13.7 MiB
+above its baseline. At exactly 240 MiB available before launch, that peak
+would leave only 6.6 MiB above the 64 MiB stop threshold if other usage
+stayed constant. The admission check does not reserve memory.
+
+The three manual escape rematches reached the countdown after 152, 61
+and 51 ms. The same run passed automatic rematch, Frontier deathmatch,
+post-KO rematch, all nine opponent switches, restart with a zeroed score
+and Stop. The earlier 72-switch measurements below used the small heap
+with JIT disabled and a different workload. See [#237](https://github.com/notdiogenes/rs-sdk/issues/237)
+for CPU measurements and test limitations.
+
+### Earlier memory comparison on 2026-12-28
 
 One completed run per package used the same workload above. Both retained
 the same world across 79 fight starts, then reset the score on explicit
@@ -216,7 +258,7 @@ logged transient HTTP errors only after the explicit world restart began.
 An earlier baseline attempt stopped at a 503 after the KO rematch and an
 intermediate build timed out waiting for a KO. The table uses completed runs.
 
-The 240 MiB launch requirement budgets 144 MiB for the Arena, 32 MiB for
+The original 240 MiB launch requirement budgeted 144 MiB for the Arena, 32 MiB for
 variation and the existing 64 MiB reserve. Starting with 244 MiB available,
 subtracting the sampled peak Pss_Anon leaves about 131 MiB. This estimate
 holds other workloads constant. File cache, kernel allocations, temporary

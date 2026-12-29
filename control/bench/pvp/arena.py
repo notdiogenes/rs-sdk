@@ -178,17 +178,26 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
                    LOGIN_SERVER='false', EASY_STARTUP='false', WEB_TRANSPORT_WORKER='false',
                    BUILD_VERIFY='false', BUILD_LIVE_RELOAD='false', GE_ENABLED='false',
                    GE_DATABASE=str(out/'market.sqlite'), NODE_RATELIMIT_DEVICE_LOGIN='20')
-        if fleet:
-            env['BUN_JSC_useJIT'] = 'false'
         children = []
+        # Only the packaged engine runs without a separate bot process.
+        # A byte after each atomic file handoff wakes this launcher. EOF
+        # also wakes it if the engine exits unexpectedly.
+        reader = writer = None
 
         def spawn(path, cwd, log):
             with (out/log).open('w') as stream:
-                children.append(subprocess.Popen([bun, *(['--smol'] if fleet else []), path], cwd=cwd, env=env, stdout=stream,
-                                                 stderr=subprocess.STDOUT, start_new_session=True))
+                children.append(subprocess.Popen([bun, path], cwd=cwd, env=env, stdout=stream,
+                                                 stderr=subprocess.STDOUT, start_new_session=True,
+                                                 pass_fds=() if writer is None else (writer,)))
 
         try:
+            if fleet:
+                reader, writer = os.pipe()
+                env['RS_PVP_NOTIFY_FD'] = str(writer)
             spawn('engine/manual.js' if fleet else 'tools/lockstep/manual.ts', ENGINE, 'engine.log')
+            if writer is not None:
+                os.close(writer)
+                writer = None
             announced = False
             retired = None
             while not (out/'restart').exists():
@@ -214,9 +223,15 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
                     # Publish only after the round settings and policy are complete.
                     (retired/'pending').write_text(json.dumps(spec))
                     (retired/'pending').replace(retired/'next')
-                time.sleep(0.04)
+                if reader is None:
+                    time.sleep(0.04)
+                elif not os.read(reader, 1):
+                    raise RuntimeError(f'Engine stopped, see {out}/engine.log')
             group, safety, deep, deathmatch, drill = (spec[k] for k in ('group', 'safety', 'deep', 'deathmatch', 'drill'))
         finally:
+            for fd in (reader, writer):
+                if fd is not None:
+                    os.close(fd)
             for process in reversed(children):
                 stop(process)
             shutil.rmtree(saves)

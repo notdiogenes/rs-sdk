@@ -246,6 +246,9 @@ export class Client extends GameShell {
     private unreadMessages: number = 0;
     private warnMembersInNonMembers: number = 0;
 
+    // Private arenas have a tiny map and fetch their assets on demand.
+    prefetchWorld = true;
+    arenaWaiting = false;
     private onDemand: OnDemand | null = null;
     public db: Database | null = null;
     private jagChecksum: number[] = [];
@@ -3423,7 +3426,7 @@ export class Client extends GameShell {
                 await sleep(100);
             }
 
-            if (this.db) {
+            if (this.db && this.prefetchWorld) {
                 await this.drawProgress('Requesting maps', 75);
 
                 this.onDemand.request(3, this.onDemand.getMapFile(47, 48, 0));
@@ -3456,43 +3459,45 @@ export class Client extends GameShell {
                 }
             }
 
-            const modelCount2 = this.onDemand.getFileCount(0);
-            for (let i = 0; i < modelCount2; i++) {
-                const flags = this.onDemand.getModelUse(i);
+            if (this.prefetchWorld) {
+                const modelCount2 = this.onDemand.getFileCount(0);
+                for (let i = 0; i < modelCount2; i++) {
+                    const flags = this.onDemand.getModelUse(i);
 
-                let priority = 0;
-                if ((flags & 0x8) != 0) {
-                    priority = 10;
-                } else if ((flags & 0x20) != 0) {
-                    priority = 9;
-                } else if ((flags & 0x10) != 0) {
-                    priority = 8;
-                } else if ((flags & 0x40) != 0) {
-                    priority = 7;
-                } else if ((flags & 0x80) != 0) {
-                    priority = 6;
-                } else if ((flags & 0x2) != 0) {
-                    priority = 5;
-                } else if ((flags & 0x4) != 0) {
-                    priority = 4;
+                    let priority = 0;
+                    if ((flags & 0x8) != 0) {
+                        priority = 10;
+                    } else if ((flags & 0x20) != 0) {
+                        priority = 9;
+                    } else if ((flags & 0x10) != 0) {
+                        priority = 8;
+                    } else if ((flags & 0x40) != 0) {
+                        priority = 7;
+                    } else if ((flags & 0x80) != 0) {
+                        priority = 6;
+                    } else if ((flags & 0x2) != 0) {
+                        priority = 5;
+                    } else if ((flags & 0x4) != 0) {
+                        priority = 4;
+                    }
+
+                    if ((flags & 0x1) != 0) {
+                        priority = 3;
+                    }
+
+                    if (priority != 0) {
+                        await this.onDemand.prefetchPriority(0, i, priority);
+                    }
                 }
 
-                if ((flags & 0x1) != 0) {
-                    priority = 3;
-                }
+                await this.onDemand.prefetchMaps(Client.memServer);
 
-                if (priority != 0) {
-                    await this.onDemand.prefetchPriority(0, i, priority);
-                }
-            }
-
-            await this.onDemand.prefetchMaps(Client.memServer);
-
-            if (!Client.lowMem) {
-                const midiCount = this.onDemand.getFileCount(2);
-                for (let i = 1; i < midiCount; i++) {
-                    if (this.onDemand.isMidiJingle(i)) {
-                        await this.onDemand.prefetchPriority(2, i, 1);
+                if (!Client.lowMem) {
+                    const midiCount = this.onDemand.getFileCount(2);
+                    for (let i = 1; i < midiCount; i++) {
+                        if (this.onDemand.isMidiJingle(i)) {
+                            await this.onDemand.prefetchPriority(2, i, 1);
+                        }
                     }
                 }
             }
@@ -3786,6 +3791,8 @@ export class Client extends GameShell {
         }
 
         this.scrollCycle = 0;
+        // The Arena veil covers a stationary world between rounds.
+        if (this.arenaWaiting && this.sceneState === 2) await sleep(125);
     }
 
     override refresh() {
@@ -4596,6 +4603,15 @@ export class Client extends GameShell {
         const now = performance.now();
 
         if (!this.ingame) {
+            return;
+        }
+
+        // Keep processing inbound frames and assets under the Arena veil.
+        // No input is accepted until the next countdown. Finish loading the
+        // scene and flush any outstanding writes before parking input.
+        if (this.arenaWaiting && this.sceneState === 2 && !this.out.pos) {
+            this.mouseTracking.length = 0;
+            if (now - this.timeoutTimer > 15_000) await this.lostCon();
             return;
         }
 

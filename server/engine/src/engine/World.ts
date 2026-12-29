@@ -288,7 +288,9 @@ class World {
                 const inv = InvType.get(id);
 
                 if (inv.scope === InvType.SCOPE_SHARED) {
-                    this.invs.add(Inventory.fromType(id));
+                    // Fleet duels have no shops. getInventory still creates any
+                    // shared inventory a script actually uses, on first access.
+                    if (!arenaBuild) this.invs.add(Inventory.fromType(id));
                 } else if (inv.scope === InvType.SCOPE_TEMP) {
                     for (const player of this.playerLoop.all()) {
                         if (player.invs.has(id)) {

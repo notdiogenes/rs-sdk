@@ -41,7 +41,7 @@ class GameChannel {
         if (this.waiting) return error('Read already in progress', 409);
         if (!this.bytes && this.socket.readyState === WebSocket.OPEN) {
             await new Promise<void>(resolve => {
-                const timer = setTimeout(resolve, 3000);
+                const timer = setTimeout(resolve, 10000);
                 this.waiting = () => { clearTimeout(timer); resolve(); };
             });
             this.waiting = undefined;

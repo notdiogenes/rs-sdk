@@ -21,6 +21,8 @@ export class ArenaSocket extends EventTarget {
     constructor(url) {
         super();
         this.url = url;
+        this.pageHide = () => this.close();
+        if (typeof window !== 'undefined') window.addEventListener('pagehide', this.pageHide);
         this.connect().catch(() => {
             if (this.readyState === 0) this.dispatchEvent(new Event('error'));
             this.close();
@@ -28,13 +30,14 @@ export class ArenaSocket extends EventTarget {
     }
     async request(op, body) {
         const headers = this.id ? { ...action, 'X-Pvp-Channel': this.id } : action;
-        const result = await fetch(endpoint + op, { ...options, method: 'POST', headers, body, signal: AbortSignal.timeout(14000) });
+        const result = await fetch(endpoint + op, { ...options, method: 'POST', headers, body, keepalive: op === 'close', signal: AbortSignal.timeout(14000) });
         if (!result.ok) throw Error('Arena disconnected');
         if (op !== 'read' && op !== 'open') await result.arrayBuffer();
         return result;
     }
     async connect() {
         this.id = (await (await this.request('open')).json()).id;
+        if (this.readyState === 3) return this.request('close');
         this.readyState = 1;
         this.dispatchEvent(new Event('open'));
         while (this.readyState === 1) {
@@ -74,6 +77,7 @@ export class ArenaSocket extends EventTarget {
     close() {
         if (this.readyState === 3) return;
         this.readyState = 3;
+        if (typeof window !== 'undefined') window.removeEventListener('pagehide', this.pageHide);
         if (this.id) this.request('close').catch(() => {});
         this.onclose?.(new Event('close'));
     }

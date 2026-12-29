@@ -1,6 +1,8 @@
+import { arenaClock } from './arena-clock.js';
+import UpdateRunEnergy from '#/network/game/server/model/UpdateRunEnergy.js';
 import { arenaMap } from './arena-map.js';
 // Private manual bench. No TCP, management web, gateway or production routes.
-import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { arenaBuild } from '#/util/ArenaBuild.js';
@@ -134,7 +136,7 @@ function beginFight() {
 function referee() {
     if (phase === 'done' || phase === 'preparing') return;
     if (phase === 'fighting') ticks = World.currentTick - start;
-    if (existsSync(out + '/bot-lost')) return finish('Bot disconnected');
+    if (!opponent && existsSync(out + '/bot-lost')) return finish('Bot disconnected');
     const players = Array.from(World.playerLoop.all());
     const pair = [0, 1].map(i =>
         players.find(p => p.username === names[i] && isClientConnected(p) && p.client.state === 1)
@@ -216,9 +218,49 @@ function referee() {
     if (human.z < EDGE || bot.z < EDGE) return finish(human.z < EDGE ? 'You escaped' : 'Bot escaped');
 }
 const guests = new Set<string>(names);
+const clock = arenaClock();
+function notifyLauncher() {
+    const fd = process.env.RS_PVP_NOTIFY_FD;
+    if (opponent && fd) writeSync(Number(fd), '1');
+}
+
+function idleHeartbeat() {
+    for (const player of World.playerLoop.all()) {
+        if (player.username !== names[0]) continue;
+        if (!isClientConnected(player) || player.client.state !== 1) break;
+        try {
+            // Drain complete, ignored inputs and keep the client's 15s receive
+            // timeout alive without simulating a tick or changing either fighter.
+            World.benchClock!.holdInput(player);
+            player.write(new UpdateRunEnergy(player.runenergy));
+            player.encodeOut();
+            return true;
+        } catch {
+            player.client.close();
+            break;
+        }
+    }
+    finish('Player disconnected');
+    return false;
+}
+function waitForPlayer(next: () => void) {
+    clock.park(next);
+}
+function waitForRound(next: () => void) {
+    clock.park(next, idleHeartbeat);
+}
 World.benchClock = {
+    get schedule() {
+        if (!opponent) return undefined;
+        if (phase === 'loading' && joined[1] && !joined[0]) return waitForPlayer;
+        if (phase === 'done' || phase === 'ready') return waitForRound;
+        return undefined;
+    },
     guestSave(name) {
         if (!spec.fleet || !guests.delete(name)) return undefined;
+        // The packaged login handler adds the player synchronously before
+        // the scheduled world callback runs.
+        clock.wake();
         return seed(0, gear);
     },
     arena: arenaMap(true, true),
@@ -304,11 +346,13 @@ Bun.serve({
             if (path === '/restart' && phase !== 'preparing' && !existsSync(out + '/restart')) {
                 finish('World restart');
                 writeFileSync(out + '/restart', '');
+                notifyLauncher();
                 return page();
             }
             if (path === '/fight' && phase === 'ready') {
                 deadline = Date.now() + 3000;
                 countdown();
+                clock.wake();
                 return page();
             }
             if (path === '/reset' && ['ready', 'fighting', 'done'].includes(phase) && !existsSync(out + '/reset')) {
@@ -346,6 +390,8 @@ Bun.serve({
                         }
                     );
                     renameSync(out + '/request', out + '/reset');
+                    notifyLauncher();
+                    clock.wake();
                     return page();
                 }
             }
@@ -365,3 +411,4 @@ Bun.serve({
     }
 });
 writeFileSync(out + '/listening', '');
+notifyLauncher();

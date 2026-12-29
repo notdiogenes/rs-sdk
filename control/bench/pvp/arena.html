@@ -308,7 +308,7 @@
                 group = byId('group'),
                 safety = byId('safety'),
                 veil = byId('veil');
-            let round, world, latest, busy = false, restarting = false, autoAt = 0, owner = false;
+            let client, round, world, latest, busy = false, restarting = false, autoAt = 0, owner = false;
             const auto = byId('auto'), restart = byId('restart');
             const controls = [group, safety, byId('deep'), byId('deathmatch'), byId('drill')];
             function changed() {
@@ -357,9 +357,14 @@
                 for (const node of controls) node.disabled = true;
                 fight.disabled = reset.disabled = restart.disabled = true;
             }
-            let request = 0;
+            let request = 0, pollTimer;
+            function schedulePoll(delay) {
+                clearTimeout(pollTimer);
+                pollTimer = setTimeout(poll, delay);
+            }
             async function action(path) {
                 if (busy || restarting) return;
+                clearTimeout(pollTimer);
                 request++;
                 lock();
                 autoAt = 0;
@@ -379,6 +384,7 @@
                 } finally {
                     busy = false;
                     if (!restarting && latest) render(latest);
+                    schedulePoll(100);
                 }
             }
             fight.onclick = () => action(changed() ? 'reset' : 'fight');
@@ -386,7 +392,7 @@
             restart.onclick = () => {
                 if (confirm('Restart the world and clear the session score?')) action('restart');
             };
-            auto.onchange = () => { autoAt = 0; };
+            auto.onchange = () => { autoAt = 0; schedulePoll(100); };
             function showRound(state) {
                 round = state.round;
                 autoAt = 0;
@@ -399,7 +405,11 @@
                         byId('groupLabel').textContent = 'Next opponent · Elo';
                     }
                     owner = state.phase === 'loading' && state.round === state.world;
-                    if (owner) new Client(state.node, 0, true).autoLogin(state.name, crypto.randomUUID().slice(0, 16));
+                    if (owner) {
+                        client = new Client(state.node, 0, true);
+                        if (state.ladder) client.prefetchWorld = false;
+                        client.autoLogin(state.name, crypto.randomUUID().slice(0, 16));
+                    }
                 }
                 group.value = state.group;
                 safety.value = String(state.safety);
@@ -434,6 +444,7 @@
                 latest = state;
                 if (state.round !== round) showRound(state);
                 const done = state.phase === 'done';
+                if (client && ladder) client.arenaWaiting = done || state.phase === 'ready';
                 const recover = !owner || (done && /disconnected|failed|Wrong/.test(state.outcome));
                 const counting = ['countdown', 'preparing'].includes(state.phase) && state.remaining > 0;
                 const fighting = state.phase === 'fighting';
@@ -462,8 +473,8 @@
                 } else autoAt = 0;
             }
             async function poll() {
+                const generation = request;
                 try {
-                    const generation = busy ? -1 : request;
                     const res = await fetch('/state', { cache: 'no-store' });
                     if (res.status === 410) {
                         const status = await res.json();
@@ -486,9 +497,17 @@
                     byId('phase').textContent = 'Reconnecting…';
                     fight.disabled = reset.disabled = true;
                 }
+                if (busy || generation !== request) return;
                 if (restarting) byId('phase').textContent = 'Restarting world…';
                 const fast = ['preparing', 'countdown'].includes(latest?.phase);
-                setTimeout(poll, fast ? 125 : latest?.phase === 'done' ? 500 : 250);
+                const idle = latest?.phase === 'ready' || (latest?.phase === 'done' && !auto.checked);
+                // These polls update only the score, timer and overlay. Game
+                // frames and inputs use the independent socket bridge.
+                if (restarting) schedulePoll(500);
+                else if (fast) schedulePoll(125);
+                else if (ladder && idle) schedulePoll(8000);
+                else if (ladder && latest?.phase === 'fighting') schedulePoll(800);
+                else schedulePoll(latest?.phase === 'done' ? 500 : 250);
             }
             poll();
         </script>
