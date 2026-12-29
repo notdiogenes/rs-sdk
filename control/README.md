@@ -1067,6 +1067,15 @@ inventory. Scanning can increase disk I/O. The supervisor runs one low-priority
 scan at a time and reuses a completed report for five minutes. Ctrl+C stops
 waiting in this tab. Closing Monitor clears the local transcript and history.
 
+For RAM, run `memory` for an overview, `free -m` for totals, `ps -A` for
+visible host processes, `services` for service groups or `pmap PID` for a
+process breakdown. `meminfo` and `vmstat` show selected kernel counters.
+Use `ps -A | head -10` to inspect the largest resident sets. The authenticated
+`GET /bots/activity?view=memory-report` samples on request with five seconds
+of reuse. Values are in bytes in JSON and MiB in the terminal. Process
+and service figures overlap. RSS counts shared pages in each process, PSS
+apportions them. A dash indicates missing data. No disk scan is required.
+
 After the scan, use `du -h /state | sort -hr`, `snapshots | head -10` or
 `audit`. The terminal interprets commands in the browser. The signed-in
 storage endpoint accepts an empty JSON object and scans fixed locations only.

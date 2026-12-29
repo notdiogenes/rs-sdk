@@ -1,6 +1,8 @@
 // Interpret the prompt locally. No command, filter or path is sent to the host.
 const help = [
-    'Storage terminal · read-only inventory, not a login shell',
+    'Fleet terminal · read-only host diagnostics',
+    'memory    free -m    ps -A    top    services    pmap PID    meminfo    vmstat',
+    'ps shows managed processes. ps -A shows host memory. A dash means unavailable.',
     'ls [-lh] [path]    cd [path]    pwd    du [-ah] [path]    df -h',
     'scan    audit    snapshots    revisions    ps     history    refresh    clear    help',
     'Filters  | grep [-i] text  | sort [-hrn]  | head -10  | tail -5  | wc -l',
@@ -38,6 +40,41 @@ function filter(lines, part) {
         }
     }
     throw Error('Unknown filter or options. Type help.');
+}
+
+const memoryCommand = /^(free|top|services|meminfo|vmstat|memory|ps\s+-A|pmap|cat\s+\/proc\/meminfo)(?:\s|\||$)/;
+
+export function memoryLines(line, report) {
+    const [first, ...pipe] = line.split('|').map(s => s.trim());
+    const [cmd, ...args] = first.split(/\s+/);
+    const { host, vm, processes, services } = report;
+    const fmt = n => Number.isFinite(n) ? (n / 1048576).toFixed(1) : '—';
+    const cols = fields => fields.map(v => String(v).padStart(7)).join(' ');
+    const values = (obj, keys) => cols(keys.map(k => fmt(obj[k])));
+    const summary = ['          Total    Free   Avail    Anon   Cache   Slab   Shmem  (MiB)',
+        'RAM     ' + values(host,['MemTotal','MemFree','MemAvailable','AnonPages','Cached','Slab','Shmem']),
+        'Swap    ' + values(host,['SwapTotal','SwapFree'])];
+    const rows = ['    RSS     PSS    Anon    File    Swap    Peak     PID  Process · service (MiB)',
+        ...processes.map(p => values(p,['VmRSS','Pss','RssAnon','RssFile','VmSwap','VmHWM']) +
+            ' ' + cols([p.pid]) + '  ' + p.name + (p.group ? ' · ' + p.group : ''))];
+    const groups = ['   Anon    File  Kernel   Shmem  Reclaim  Unrecl   Service (MiB)',
+        ...[...services].sort((a,b) => (b.anon || 0) - (a.anon || 0)).map(s =>
+            values(s,['anon','file','kernel','shmem','slab_reclaimable','slab_unreclaimable']) + '   ' + s.name)];
+    const detail = obj => Object.entries(obj).filter(([,n]) => Number.isFinite(n)).map(([k,n]) => k.padEnd(20) + fmt(n) + ' MiB');
+    let result;
+    if (/^free(?:\s+-[mh])?$/.test(first)) result = summary;
+    else if (first === 'meminfo' || first === 'cat /proc/meminfo') result = detail(host);
+    else if (first === 'vmstat') result = [...summary, 'Since boot', ...Object.entries(vm).map(([k,v]) => k + ' ' + v)];
+    else if (first === 'ps -A' || first === 'top') result = rows;
+    else if (first === 'services') result = services.length ? groups : ['Service accounting unavailable.'];
+    else if (first === 'memory') result = [...summary, ...rows.slice(0, 13), ...groups.slice(0, 9)];
+    else if (cmd === 'pmap' && args.length === 1 && /^\d+$/.test(args[0])) {
+        const p = processes.find(p => p.pid === Number(args[0]));
+        if (!p) throw Error('PID not present in the latest reading.');
+        const { pid, name, group, rss, ...counters } = p;
+        result = [pid + ' ' + name + ' · ' + (group || 'unknown service'), ...detail(counters)];
+    } else throw Error('Unsupported memory options. Type help.');
+    return pipe.reduce(filter, result);
 }
 
 export function terminalSession(monitor) {
@@ -154,6 +191,26 @@ export function monitorTerminal(dialog, request, monitor) {
         output.textContent = (output.textContent + lines.join('\n') + '\n').slice(-100000);
         output.scrollTop = output.scrollHeight;
     }
+    async function memory(line) {
+        if (pending) return;
+        const job = new AbortController();
+        pending = job;
+        input.readOnly = true;
+        try {
+            const data = await request('/bots/activity?view=memory-report', undefined, job.signal);
+            if (job.signal.aborted) return;
+            if (!data.host || !Array.isArray(data.processes)) throw Error('Memory report unavailable.');
+            print('Host · ' + new Date(data.sampledAt).toLocaleTimeString() + (data.truncated ? ' · truncated' : ''),
+                ...memoryLines(line, data));
+        } catch (error) {
+            if (!job.signal.aborted) print(error.message);
+        } finally {
+            if (pending === job) {
+                pending = undefined;
+                input.readOnly = false;
+            }
+        }
+    }
     async function scan() {
         if (pending) return;
         const job = new AbortController();
@@ -202,7 +259,7 @@ export function monitorTerminal(dialog, request, monitor) {
         if (!panel.open) return;
         input.focus({preventScroll:true});
         if (!ready && !output.textContent) {
-            print('Read-only · df -h, ps and revisions use live Monitor samples.',
+            print('Type memory for host RAM, ps -A for all visible processes or help for commands.',
                 'Type scan for directory sizes, then audit to compare snapshots. Scanning can increase disk I/O.');
         }
     });
@@ -231,6 +288,7 @@ export function monitorTerminal(dialog, request, monitor) {
             position = history.length;
             print(session.cwd + ' $ ' + line);
             if (line === 'clear') output.textContent = '';
+            else if (memoryCommand.test(line)) void memory(line);
             else if (line === 'refresh' || line === 'scan') void scan();
             else {
                 try { print(...session.run(line, history)); }
