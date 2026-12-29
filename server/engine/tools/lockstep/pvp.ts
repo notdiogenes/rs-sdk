@@ -1,3 +1,4 @@
+import { counterplay } from './counterplay.js';
 import { installStairs, staircase } from './stair-chase.js';
 import { variant, reactiveMage } from './encounter.js';
 import { hunter, runner, type Race } from './breakaway.js';
@@ -166,6 +167,13 @@ export async function trainBench(spec: {
             throw Error('Invalid match');
         frame = -1;
         skipPublication = false;
+        const studyLevel = gear?.[0].studyLevel;
+        if (studyLevel) {
+            const a = spawn(gear?.[0], 0);
+            if (gear?.[1].studyLevel !== studyLevel || Math.floor((a.z - 3520) / 8) + 1 !== studyLevel ||
+                !isLineOfWalk(0, a.x, a.z, a.x + 3, a.z) || !isLineOfSight(0, a.x, a.z, a.x + 3, a.z))
+                throw Error('Bad study spawn');
+        }
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
@@ -250,11 +258,28 @@ export async function trainBench(spec: {
         const study = match?.encounter;
         const sample = study ? { changes: 0, frames: [] as number[][] } : undefined;
         if (study && match && sample) {
-            decide[match.side] = variant(study.technique, decide[match.side], sample);
+            const i = match.side;
+            const mode = study.technique;
+            const send = (a: MobileAction) => bufferAction(clients[i], a);
+            decide[i] = mode === 'peek' || mode === 'conceal' || mode === 'adapt' || mode === 'route' || mode === 'spear' ||
+                mode === 'recover' || mode === 'commit' || mode === 'earlyKit' || mode === 'lateKit' || mode === 'rapid'
+                ? counterplay(mode, decide[i], sample, send) : variant(mode, decide[i], sample);
+            if (study.panel === 'recovery')
+                decide[1-i] = counterplay('spear', decide[1-i], { changes: 0 }, () => {});
+
+        }
+        if (study?.panel === 'retreat' && match) {
+            const i = 1 - match.side;
+            const duel = decide[i];
+            const flee = runner('immediate', 'reactive');
+            // A real Pursuit opening, followed by a forced break for the edge.
+            // Walk twice so the last opening meal or prayer still gets its three-tick interval.
+            const start = study.departure!;
+            decide[i] = (t,v) => t < start ? duel(t,v) : flee(Math.max(1, t - start), v);
         }
         if (study?.panel === 'reactive' && match) decide[1 - match.side] = reactiveMage();
         const stairs = study?.panel === 'stairs' && match
-            ? staircase(deep, study.technique === 'follow', study.departure!, decide[match.side])
+            ? staircase(deep, study.technique === 'follow' || study.technique === 'route', study.departure!, decide[match.side])
             : undefined;
         if (stairs && match) {
             // Rebuild the network visibility set and map origin across each stair transition.
@@ -354,7 +379,9 @@ export async function trainBench(spec: {
                 const foe = players[1-i];
                 sample.frames.push([v.x, v.z, foe.x, foe.z, Number(foe.getVar(42)) - World.currentTick,
                     Number(players[i].getVar(58)) - World.currentTick, v.weapon ?? -1, v.overhead!,
-                    +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === 4087)]);
+                    +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === 4087),
+                    ...(studyLevel ? [+(!!v.shoved), +(!!(views[1-i] as MobileView).shoved),
+                        +(v.worn![4] === 4091 && v.worn![7] === 4093), v.energy!, +(!!v.armed)] : [])]);
             }
             if (raceFrames && match) {
                 const i = match.side;
@@ -391,7 +418,9 @@ export async function trainBench(spec: {
             const actions = decisions.map(a => (a && 'attack' in a ? a.attack : null));
             // Referee evidence only. Keep freeze timers out of policy observations.
             const frozen = (i: number) => !!field && Number(players[i].getVar(42)) >= World.currentTick - 1;
-            if (records) records.forEach((r, i) => r.check(frame, views[i], decisions[i], done, frozen(i)));
+            // The server drops actions while delayed by a spear. Still send the policies’ actual inputs.
+            if (records) records.forEach((r, i) => r.check(frame, views[i],
+                studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i)));
             else {
                 const rooted = field ? players.map((_, i) => frozen(i)) : undefined;
                 trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted }) + '\n';
@@ -430,7 +459,7 @@ export async function trainBench(spec: {
                 throw Error(`No terminal outcome for seed ${seed}`);
             }
             for (const [i, c] of clients.entries()) {
-                bufferAction(c, decisions[i]);
+                bufferAction(c, decisions[i], !!studyLevel && views[i].weapon === 1249);
             }
             if (audit) audit.cycle();
             else World.cycle();

@@ -95,12 +95,12 @@ export function recorder(walkable?: (level: number, x: number, z: number, toX: n
                     }
                     if (
                         'special' in last &&
-                        (prior.view.weapon !== 1231 ||
+                        ((prior.view.weapon !== 1231 && prior.view.weapon !== 1249) ||
                             prior.view.armed ||
                             (prior.view.energy ?? 0) < 25 ||
                             !(now.armed || (now.energy ?? 100) < prior.view.energy!))
                     )
-                        throw Error('Unconfirmed dagger special');
+                        throw Error('Unconfirmed weapon special');
                     if (
                         'pray' in last &&
                         now.points &&

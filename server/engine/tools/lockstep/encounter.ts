@@ -4,8 +4,8 @@ import type { MobileAction, MobileView } from './tactics.js';
 import { equip } from './style-offense.js';
 import { EDGE_Z } from './arena-map.js';
 
-export type Technique = 'control' | 'cycle' | 'staff' | 'restore' | 'direct' | 'under' | 'south' | 'follow';
-export type Encounter = { technique: Technique; panel: 'duel' | 'south' | 'stairs' | 'reactive'; departure?: number };
+export type Technique = import('./counterplay.js').Method | 'control' | 'cycle' | 'staff' | 'restore' | 'direct' | 'under' | 'south' | 'follow';
+export type Encounter = { technique: Technique; panel: 'duel' | 'south' | 'stairs' | 'reactive' | 'recovery' | 'timing' | 'retreat'; departure?: number };
 type Decide = (t: number, input: View) => MobileAction;
 
 export function variant(mode: Technique, base: Decide, log: { changes: number }): Decide {

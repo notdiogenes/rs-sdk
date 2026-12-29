@@ -6,6 +6,8 @@ export type Kit = {
     spare: number;
     tribrid?: boolean;
     deep?: boolean;
+    studyLevel?: 1 | 22 | 30;
+    midReplay?: boolean;
     field?: boolean;
     deathmatch?: boolean;
 };
@@ -21,6 +23,7 @@ export function saveName(side: number, kit: Kit) {
     if (!ids.every(n => Number.isSafeInteger(n) && n >= 0) || !kit.worn[3] || !kit.spare)
         throw Error('Invalid equipment');
     return (
+        (kit.midReplay ? 'replay22-' : kit.studyLevel ? 'study-' + kit.studyLevel + '-' : '') +
         (kit.deep ? 'deep-' : '') +
         (kit.field ? 'field-' : '') +
         (kit.tribrid ? 'tri-' : 'kit-') +
@@ -43,12 +46,13 @@ export const triInventory = [
 ];
 
 export function spawn(kit: Kit | undefined, side: number) {
-    const start = kit?.deep ? DEEP : EDGE_START;
+    const start = (kit?.midReplay || kit?.studyLevel === 22) ? { x: 3099, z: 3689 } : kit?.deep ? DEEP : EDGE_START;
     return { x: start.x + 3 * side, z: start.z };
 }
 
 export function supplies(kit: Kit) {
-    return kit.field
+    const base = kit.field
         ? [...triInventory, { id: 561, count: 200 }, { id: 555, count: 250 }, { id: 557, count: 250 }]
         : triInventory;
+    return kit.studyLevel ? [...base, { id: 1249, count: 1 }] : base;
 }

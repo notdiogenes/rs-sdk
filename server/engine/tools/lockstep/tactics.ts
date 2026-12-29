@@ -63,6 +63,7 @@ export type Position = {
     foeZ?: number;
     impact?: boolean;
     caught?: boolean;
+    shoved?: boolean;
     staffSwing?: boolean;
     swing?: 4151 | 811;
     incoming?: boolean;

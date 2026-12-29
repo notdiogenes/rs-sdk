@@ -67,6 +67,7 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit)
                       spare: inv.items[slot]?.id ?? -1,
                       points: self.levels[5],
                       ...(kit?.deep && !kit.deathmatch ? { breakContact: true } : {}),
+                      ...(kit?.studyLevel ? { shoved: !!(self.masks & PlayerInfoProt.SPOT_ANIM) && self.spotanimId === 254 } : {}),
                       ...(kit?.field
                           ? {
                                 foeX: other.x,
@@ -108,13 +109,13 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit)
 }
 
 const keepAlive = Buffer.from([ClientGameProt.NO_TIMEOUT.id]);
-export function bufferAction(c: ClientSocket, a: MobileAction) {
+export function bufferAction(c: ClientSocket, a: MobileAction, spear = false) {
     if (a && 'walk' in a) {
         const [x, z] = a.walk;
         c.buffer(Buffer.from([ClientGameProt.MOVE_GAMECLICK.id, 5, 1, x >> 8, x & 255, z >> 8, z & 255]));
     }
     if (a && ('pray' in a || 'special' in a)) {
-        const button = 'special' in a ? 7562 : 5609 + a.pray;
+        const button = 'special' in a ? (spear ? 7662 : 7562) : 5609 + a.pray;
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, button >> 8, button & 255]));
     }
     if (a && 'equip' in a)
