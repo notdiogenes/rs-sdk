@@ -12,7 +12,7 @@ RIVALS=tuple(CONTROLS['escape'])
 ARMS=(*RIVALS,'adaptive')
 
 
-def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('adaptive',),annotate=None):
+def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('adaptive',),annotate=None,turn_rivals=()):
     rows=rf.standard.reduce_block(path,'counter','mixed',0,arms,triggers=True)
     cells={s+i:c for c,s,n in design for i in range(n)}
     pending={}
@@ -45,7 +45,7 @@ def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('
                     pending.pop(key)
             if annotate:
                 r.update(annotate(a))
-            r.update(rf.observe(a,'counter'))
+            r.update(rf.observe(a,'turn' if r['rival'] in turn_rivals else 'counter'))
             r.update(utility=5*r['win']+4*int(m=='escape' and not r['dead']),
                      first=log[0][0] if log else -1,reply=sum(x[1] for x in log),
                      cycle=sum(x[2] for x in log),switches=sum(x[3] for x in log),
@@ -70,6 +70,10 @@ def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('
 
 def verify(rows,models,*,design=TEST,rivals=CONTROLS,tracked=('adaptive',)):
     duel.check(rows,design,models,rivals)
+    verify_ledger(rows,tracked)
+
+
+def verify_ledger(rows,tracked):
     for r in rows:
         if (r['outMagic']!=r['spellRolls'] or r['outMelee']<r['whips'] or r['outMelee']+r['outMagic']!=r['attacks'] or
             r['outMagicProtected']!=r['blockedMagic'] or r['inMeleeProtected']!=r['guardedIn'] or

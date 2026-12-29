@@ -333,7 +333,7 @@ export async function trainBench(spec: {
             // A real Pursuit opening, followed by a forced break for the edge.
             // Walk twice so the last opening meal or prayer still gets its three-tick interval.
             const start = study.departure!;
-            decide[i] = (t,v) => t < start ? duel(t,v) : flee(Math.max(1, t - start), v);
+            decide[i] = (t,v) => t < start ? duel(t,v) : flee(Math.max(1, t - start), deep ? { ...v, breakContact: true } as MobileView : v);
         }
         if (study?.panel === 'reactive' && match) decide[1 - match.side] = reactiveMage();
         const follow = study?.alwaysFollow && !study.successor?.reacquire ? true : study?.successor && decisionsV9

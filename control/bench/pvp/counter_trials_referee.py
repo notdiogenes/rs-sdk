@@ -14,18 +14,24 @@ def annotate(raw):
     log=raw['sample'].get('counters',[])
     decisions={x[0]:x[1:] for x in log}
     estimates=raw['sample']['estimates']
-    if len(estimates)!=raw['ticks'] or len(log)!=len(decisions):
+    # The stair wrapper bypasses the policy while the target is out of view.
+    stairs=raw.get('stairs') or {}
+    hidden=set()
+    for start,stop in zip(stairs.get('lost',[]),[*stairs.get('regained',[]),raw['ticks']]):
+        hidden.update(range(start,stop))
+    ticks=[t for t in range(raw['ticks']) if t not in hidden]
+    if len(estimates)!=len(ticks) or len(log)!=len(decisions) or not decisions.keys()<=set(ticks):
         raise ValueError('Missing estimate or repeated decision')
     paused=False
     behind=pauses=resumes=falseStarts=0
-    for t,lead in enumerate(estimates):
+    for t,lead in zip(ticks,estimates,strict=True):
         reply,cycle,protect,stop,offense,recorded=decisions.get(t,(0,0,0,0,0,lead))
         if lead!=recorded or (stop and (protect or offense)):
             raise ValueError('Inconsistent decision trace')
         if raw['arm']=='confirm' and protect and not (reply and cycle):
             raise ValueError('Unconfirmed prayer switch')
         behind=behind+1 if (reply or cycle) and lead<=-10 else 0
-        expected=raw['arm']=='reserve' and (behind>=5 or (paused and lead<0))
+        expected=raw['arm'] in ('reserve','reserveSplit') and (behind>=5 or (paused and lead<0))
         if bool(stop)!=expected:
             raise ValueError('Unexpected suspension')
         if stop and not paused:

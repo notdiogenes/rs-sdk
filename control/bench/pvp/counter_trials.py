@@ -37,9 +37,9 @@ def play(folder,jobs,name,spec,models):
     return bt.batch(folder,name,spec,lambda *a:duel.games(*a,models,RIVALS),jobs)
 
 
-def audit():
+def audit(extra=()):
     specs=[s for _,s in parent.ref.fixture_groups()]
-    specs.extend([parent.design(0),parent.design(1),parent.TEST,TRAIN,VALID,TEST])
+    specs.extend([parent.design(0),parent.design(1),parent.TEST,TRAIN,VALID,TEST,*extra])
     duel.seed_audit([(s,n) for spec in specs for _,s,n in spec])
 
 

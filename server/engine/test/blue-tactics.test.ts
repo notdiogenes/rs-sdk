@@ -47,3 +47,15 @@ test('a stationary overlap gets a walkable exit on the third observation', () =>
     expect(decide(1, overlap)).toBeNull();
     expect(decide(2, overlap)).toEqual({ walk: [3107,3753] });
 });
+
+test('the mirrored retreat fixture breaks repeated east-west overlap', () => {
+    const decide = redFeint({ start: 10, tiles: 6, inward: true }, () => null, () => true);
+    const a = { ...v, foe: { ...v.foe, distance: 0 } };
+    const b = { ...a, x: a.x + 1 };
+    expect(decide(0, a)).toBeNull();
+    expect(decide(1, a)).toBeNull();
+    expect(decide(2, a)).toEqual({ walk: [3109,3753] });
+    expect(decide(3, b)).toEqual({ walk: [3108,3753] });
+    expect(decide(4, a)).toEqual({ walk: [3109,3753] });
+    expect(decide(5, b)).toEqual({ walk: [3109,3752] });
+});

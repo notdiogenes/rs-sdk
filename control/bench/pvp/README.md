@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Reserve + Split against Adaptive and retreating opponents](RESERVE-SPLIT.md)
+
 [Three individual Adaptive Counterplay trials](COUNTER-TRIALS.md)
 
 [Adaptive counterplay against Barrage, Combined, Red 4 and Blue 4](ADAPTIVE-COUNTER.md)

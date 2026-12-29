@@ -8,7 +8,7 @@ export type CounterPlan = {
     guard: number;
     cycle: number;
     forget: number;
-    variant?: 'confirm' | 'reserve' | 'split';
+    variant?: 'confirm' | 'reserve' | 'split' | 'reserveSplit';
 };
 
 export function counterplay(plan: CounterPlan) {
@@ -37,7 +37,7 @@ export function counterplay(plan: CounterPlan) {
 
         const cycling = turns.length >= 2;
         const replying = casts.length >= plan.spells;
-        if (plan.variant === 'reserve') {
+        if (plan.variant === 'reserve' || plan.variant === 'reserveSplit') {
             if (lead === undefined) throw Error('Reserve counter requires a visible HP and food estimate');
             if (lead >= 0) suspended = false;
             behind = (replying || cycling) && lead <= -10 ? behind + 1 : 0;
@@ -47,7 +47,7 @@ export function counterplay(plan: CounterPlan) {
         const originalWait = cycling ? plan.cycle : replying ? plan.bait : 0;
         let wait = originalWait;
         if (plan.variant === 'confirm') wait = cycling && replying ? plan.bait : 0;
-        if (plan.variant === 'split') wait = replying ? plan.bait : 0;
+        if (plan.variant === 'split' || plan.variant === 'reserveSplit') wait = replying ? plan.bait : 0;
         const protect = close && !suspended && wait > 0 && own >= wait;
         return {
             replying, cycling,

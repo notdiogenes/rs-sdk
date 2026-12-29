@@ -63,3 +63,15 @@ test('reserve suspension requires five consecutive active ticks and clears at pa
     expect(read(17,frame(),-12).suspended).toBeFalse();
     expect(() => read(18,frame())).toThrow('visible HP');
 });
+
+test('reserveSplit pauses both independent responses and restores them at parity', () => {
+    const read = counterplay({ ...plan, variant: 'reserveSplit', bait: 8 });
+    for (let t = 0; t <= 14; ++t) {
+        const v = frame(t === 2 || t === 5 ? 32 : 8, 4151, t === 1 || t === 5 ? 32 : 0);
+        const r = read(t, v, t === 14 ? 0 : t > 9 ? -1 : -10);
+        const paused = t >= 9 && t < 14;
+        expect(r.suspended).toBe(paused);
+        expect(r.guard).toBe(t >= 5 && !paused ? 7 : undefined);
+        expect(r.protect).toBe(t >= 7 && !paused);
+    }
+});
