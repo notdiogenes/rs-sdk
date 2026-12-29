@@ -376,7 +376,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         signal.throwIfAborted();
         const worker = profile.worker ?? getWorker(profile);
         if (workerStatus(profile.name, worker)?.starting) throw new Error('Wait for the existing activity to finish starting.');
-        return worker.planBackend(profile.name);
+        return worker.planBackend(profile.name, () => recordStats(profile.name).journal?.progress);
     }
 
     function workerStatus(name: string, worker?: ReturnType<typeof dashboardDemo>) {

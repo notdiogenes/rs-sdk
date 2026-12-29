@@ -51,6 +51,7 @@ export type PlanBackend = {
     status(): ControllerStatus;
     prepare(signal: AbortSignal): Promise<void>;
     observe(): Promise<BotWorldState | null>;
+    readJournal?(): BotWorldState['questJournal'];
     readBank?(signal: AbortSignal): Promise<BotWorldState | null>;
     start(task: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
         meleeGoal?: MeleeGoal, sharkStockLimit?: number): Promise<string | void>;
@@ -65,6 +66,14 @@ export type PlanBackend = {
     commitCheckpoint?(runId: string, id: string): void;
     cancelCheckpoint?(runId: string): void;
 };
+
+// Use only this account's recorded prerequisite when absent. Never use it
+// to infer that a quest activity, a reward, or the current cycle finished.
+export function prerequisiteState(step: Step, state: BotWorldState, backend: Pick<PlanBackend, 'readJournal'>): BotWorldState {
+    if (step.task !== 'barrows' || state.questJournal?.[8115] !== undefined ||
+        backend.readJournal?.()?.[8115] !== 'complete') return state;
+    return { ...state, questJournal: { ...state.questJournal, 8115: 'complete' } };
+}
 
 export class PlanEditConflict extends Error {}
 
@@ -711,7 +720,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                         if (plan.resolution?.root !== step.task) plan.resolution = undefined;
                         capture(plan, evidence);
                         const resume = plan.resolution && reobserveReward(plan.resolution, evidence);
-                        decision = (release?.value.evaluateStep ?? evaluateStep)(step, evidence, plan.elapsedMs, plan.finishBaselines,
+                        decision = (release?.value.evaluateStep ?? evaluateStep)(step, prerequisiteState(step, evidence, backend), plan.elapsedMs, plan.finishBaselines,
                             plan.resolution?.failed.map(f => f.task), resume);
                     } else {
                         const continuation = nextLaunch?.continuation;
@@ -871,7 +880,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                                 throw new PlanConfigurationConflict('The activity release does not support this finish rule version. Review Activity updates.');
                             }
                             plan.finishBaselines = captureFinishBaselines({ ...revised, inserted: false }, state, plan.finishBaselines);
-                            revision = (updatedRelease?.value.evaluateStep ?? evaluateStep)(revised, state, plan.elapsedMs, plan.finishBaselines);
+                            revision = (updatedRelease?.value.evaluateStep ?? evaluateStep)(revised, prerequisiteState(revised, state, backend), plan.elapsedMs, plan.finishBaselines);
                             missingEditSince = 0;
                         } catch (error) {
                             signal.throwIfAborted();

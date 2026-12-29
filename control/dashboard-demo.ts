@@ -508,9 +508,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     }
 
     async function startTask(bot: string, name: DemoTaskName, {
-        planned = false, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, checkLaunch, followAssignment = false, agentRun = false,
+        planned = false, priestComplete = false, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, checkLaunch, followAssignment = false, agentRun = false,
     }: {
-        planned?: boolean; skill?: string; bankTarget?: number; sharkStockLimit?: number; meleeGoal?: MeleeGoal; options?: ActivityOptions;
+        planned?: boolean; priestComplete?: boolean; skill?: string; bankTarget?: number; sharkStockLimit?: number; meleeGoal?: MeleeGoal; options?: ActivityOptions;
         release?: WorkerRelease; checkLaunch?: () => void; followAssignment?: boolean; agentRun?: boolean;
     }) {
         const activeClient = client;
@@ -555,6 +555,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
                 ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket, RS_FLEET_SHARED_PLANNER: '1' }),
+                RS_BARROWS_PRIEST_COMPLETED: planned && name === 'barrows' && priestComplete ? '1' : '0',
                 RS_ACTIVITY: name, RS_FLEET_LOADOUT: agentRun ? '0' : '1', RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };
             child = group?.mode === 'client-and-task' && runtime
@@ -1013,11 +1014,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         });
     }
 
-    function planBackend(bot: string) {
+    function planBackend(bot: string, readJournal?: () => BotWorldState['questJournal']) {
         let observation: { state: BotWorldState; at: number } | undefined;
         let gatewayEvidence: { gateway: string; gatewayTick?: number; gatewayAgeMs?: number } = { gateway: 'not sampled' };
         return {
             status: () => status(bot),
+            readJournal,
             async prepare(signal: AbortSignal) {
                 for (let attempt = 0; !client; attempt++) {
                     signal.throwIfAborted();
@@ -1093,7 +1095,9 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (!client || task || busy || startingPlanTask) throw new Error('The managed client is busy.');
                 if (standaloneUpdate?.stillAssigned) standaloneUpdate.cancelled = true;
                 startingPlanTask = true;
-                try { return await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release, followAssignment: true }); }
+                try { return await startTask(bot, name, { planned: true, skill, bankTarget, sharkStockLimit, meleeGoal, options, release,
+                    priestComplete: name === 'barrows' && (observation?.state.questJournal?.[8115] ?? readJournal?.()?.[8115]) === 'complete',
+                    followAssignment: true }); }
                 finally { startingPlanTask = false; }
             },
             stop: (reason?: 'plan paused' | 'plan blocked') => planCommand(bot, 'task/stop', true, reason),

@@ -8,7 +8,7 @@ import { activity, isActivity, type ActivityId } from './dashboard-task-catalog'
 import { barrowsBankObservation, supplyFinishRules } from './dashboard-supply-finish';
 import { dashboardAudit } from './dashboard-audit';
 import { readDashboardAudit } from './dashboard-audit-report';
-import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
+import { createPlanManager, PlanEditConflict, prerequisiteState, type PlanBackend } from './dashboard-plan-runner';
 import { dashboardCommands } from './dashboard-commands';
 import { taskUpdateChannel } from './dashboard-task-update';
 import * as builtInPolicy from './dashboard-worker-policy';
@@ -32,6 +32,7 @@ function fixture() {
     const game = { tick: 0, inGame: true, player: { worldX: 3222, worldZ: 3222, level: 0 }, skills: [] } as unknown as BotWorldState;
     const settings = {
         safe: false, group: 'dedicated', fresh: true, release: originalRelease,
+        savedJournal: undefined as BotWorldState['questJournal'],
         stopGate: undefined as Promise<void> | undefined,
         beforeStart: undefined as (() => Promise<void>) | undefined,
         completion: undefined as NonNullable<typeof status.lastTask>['completion'],
@@ -77,6 +78,7 @@ function fixture() {
         status: () => maskLastTask ? { ...status, lastTask: null } : status,
         async prepare() { status.client = { startedAt: new Date().toISOString(), stopping: false }; },
         async observe() { game.tick++; return settings.fresh ? game : null; },
+        readJournal: () => settings.savedJournal,
         async start(task, _skill, _target, _options, release) {
             expect(status.task).toBeNull();
             if (settings.beforeStart) await settings.beforeStart();
@@ -873,6 +875,19 @@ function barrowsPlan() {
     return { run, steps, proof };
 }
 
+test('Barrows resolves the missing entry from this bot’s saved completion without changing the live frame', async () => {
+    const { run, steps } = barrowsPlan();
+    try {
+        run.game.questJournal = { 7333: 'not-started' };
+        run.settings.savedJournal = { 8115: 'complete', 7333: 'complete' };
+        run.manager.start(bot, steps);
+        await until(() => run.started.length === 1);
+        expect(run.started[0]?.task).toBe('barrows');
+        expect(run.game.questJournal).toEqual({ 7333: 'not-started' });
+        expect(run.manager.get(bot)?.lastFinished).toBeUndefined();
+    } finally { await run.close(); }
+}, 15_000);
+
 test('Barrows requires a new bank receipt and a matching launch for each repeat cycle', async () => {
     const { run, steps, proof } = barrowsPlan();
     try {
@@ -919,4 +934,19 @@ test('Barrows bank proof accepts the lockstep chest and rejects incomplete or ma
         { brothers: 5 }, { potential: 1010 }, { loot: {} }, { loot: { 995: 0 } },
         { loot: { 995: -1 } }, { loot: { 995: 1.5 } }, { loot: { 4726: 2 } }, { loot: { 952: 1 } },
     ]) expect(barrowsBankObservation({ ...receipt, ...change })).toBeUndefined();
+});
+
+test('Barrows never replaces an explicit journal value or finishes Priest in Peril with cached data', () => {
+    const barrows = parseSteps([{ task: 'barrows', finish: { type: 'complete' } }])[0]!;
+    const priest = parseSteps([{ task: 'priest-in-peril', finish: { type: 'complete' } }])[0]!;
+    const saved = { readJournal: () => ({ 8115: 'complete' as const }) };
+    const absent = { tick: 1 } as BotWorldState;
+    expect(prerequisiteState(barrows, absent, saved).questJournal).toEqual({ 8115: 'complete' });
+    expect(prerequisiteState(priest, absent, saved)).toBe(absent);
+    expect(prerequisiteState(barrows, absent, {})).toBe(absent);
+    for (const progress of ['not-started', 'in-progress'] as const) {
+        const live = { ...absent, questJournal: { 8115: progress } };
+        expect(prerequisiteState(barrows, live, saved)).toBe(live);
+        expect(prerequisiteState(barrows, absent, { readJournal: () => live.questJournal })).toBe(absent);
+    }
 });

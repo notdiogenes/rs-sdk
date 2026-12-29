@@ -1,6 +1,8 @@
 import { expect, spyOn, test } from 'bun:test';
+import { executionContext } from '../../../sdk/execution-context';
 import { itemCount } from '../../../sdk/item-requirements';
 import { teleportById } from '../../../sdk/navgrid/teleports';
+import { travelCapabilities } from '../../../sdk/navgrid/travel-capabilities';
 import { nextActivityRequirement } from '../../activity-requirements';
 import { activity } from '../../dashboard-task-catalog';
 import { hasActivityProvider } from '../activity-providers';
@@ -109,6 +111,76 @@ function fixture() {
     } as unknown as BarrowsContext;
     return { state, ctx, actions, held, banked, settings };
 }
+
+function planned<T>(work: () => Promise<T>, override: Record<string, string | undefined> = {}) {
+    const env = { RS_PLANNED: '1', RS_ACTIVITY: 'barrows', RS_BARROWS_PRIEST_COMPLETED: '1', ...override };
+    return executionContext.run({ signal: new AbortController().signal,
+        fleet: { env, send: () => true, subscribe: () => () => {} } }, work);
+}
+
+test('a saved managed completion covers a missing quest entry through banking, travel and hill checks', async () => {
+    const { ctx, state, actions } = fixture();
+    const live = ctx.sdk.getState()!;
+    live.questJournal = undefined;
+    const move = ctx.bot.travelTo;
+    const routes: string[][] = [];
+    ctx.bot.travelTo = (...args) => {
+        routes.push(travelCapabilities(live).transports.quests ?? []);
+        const updated = travelCapabilities({ ...live, questJournal: { 8115: 'in-progress' } }).transports;
+        expect(updated.quests).not.toContain('priestperil');
+        expect(updated.questsStarted).toContain('priestperil');
+        return move(...args);
+    };
+    await planned(async () => {
+        await prepare(ctx);
+        expect(actions).toContain('withdraw-952');
+        await travel(ctx);
+        expect(routes.length).toBeGreaterThan(0);
+        expect(routes.every(quests => quests.includes('priestperil'))).toBe(true);
+        expect(executionContext.getStore()?.travelCompletions).toBeUndefined();
+        expect(readyAtHills(ctx)).toBe(true);
+        expect(state.questJournal).toBeUndefined();
+        actions.length = 0;
+        await prepare(ctx);
+        expect(actions).toEqual(['barrows-ready']);
+    });
+    expect(readyAtHills(ctx)).toBe(false);
+    expect(live.questJournal).toBeUndefined();
+});
+
+test.each([{ RS_PLANNED: '0' }, { RS_ACTIVITY: 'another-task' }, { RS_BARROWS_PRIEST_COMPLETED: undefined }])(
+    'a missing journal requires an account-specific managed Barrows completion %j', async override => {
+        const { ctx, actions } = fixture();
+        ctx.sdk.getState()!.questJournal = {};
+        await expect(planned(() => prepare(ctx), override)).rejects.toThrow('Unconfirmed effect');
+        expect(actions).toEqual([]);
+    });
+
+test.each(['not-started', 'in-progress'] as const)('a live %s status overrides a saved completion', async status => {
+    const { ctx, state } = fixture();
+    await prepare(ctx);
+    Object.assign(state.player, { worldX: 3565, worldZ: 3312 });
+    state.questJournal[8115] = status;
+    await planned(async () => {
+        expect(readyAtHills(ctx)).toBe(false);
+        const live = ctx.sdk.getState()!;
+        expect(nextActivityRequirement(activity('barrows').requirements!, live)?.task).toBe('priest-in-peril');
+        expect(travelCapabilities(live).transports.quests).not.toContain('priestperil');
+    });
+});
+
+test('a contradictory live entry arriving during a bank transaction prevents a ready receipt', async () => {
+    const { ctx, actions } = fixture();
+    const live = ctx.sdk.getState()!;
+    live.questJournal = {};
+    const close = ctx.bot.closeBank;
+    ctx.bot.closeBank = async (...args) => {
+        live.questJournal = { 8115: 'in-progress' };
+        return close(...args);
+    };
+    await expect(planned(() => prepare(ctx))).rejects.toThrow('Barrows access');
+    expect(actions).not.toContain('barrows-ready');
+});
 
 test('stocked trip retains the spade, reserves the teleport and leaves room for Wolfbane and seven rewards', async () => {
     const { state, ctx, actions, held } = fixture();

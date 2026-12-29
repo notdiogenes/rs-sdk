@@ -1,4 +1,4 @@
-import { throwIfExecutionAborted } from '../../../sdk/execution-context';
+import { executionContext, throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { itemCount } from '../../../sdk/item-requirements';
 import { castCost } from '../../../sdk/magic-training';
 import { teleportById } from '../../../sdk/navgrid/teleports';
@@ -6,6 +6,7 @@ import type { BotWorldState } from '../../../sdk/types';
 import { nextActivityRequirement } from '../../activity-requirements';
 import { bankLocations } from '../../bank-locations';
 import { activity } from '../../dashboard-task-catalog';
+import { taskEnv } from '../../fleet-task';
 import { advanceItemRequirements } from '../item-providers';
 import { openNearestQuestBank, waitForQuestJournal } from '../quests/shared';
 import { advanceBankedRequirement, resumeStartedQuestRequirement } from '../resolve-activity';
@@ -21,6 +22,23 @@ const atHills = (s: BotWorldState) => s.player?.level === 0 && s.player.worldX >
 const hasEscape = (s: BotWorldState) => s.player?.spellbook !== 'ancient' &&
     (s.skills.find(skill => skill.name === 'Magic')?.level ?? 0) >= teleport.magicLevel! &&
     teleport.runes!.every(r => itemCount(s.inventory, r.obj) >= r.count);
+
+// A managed launch may carry this account's previously observed completion.
+// An explicit live entry always wins, including one received after banking.
+function savedPriestCompletion(s: BotWorldState) {
+    const env = taskEnv();
+    return s.questJournal?.[8115] === undefined && env.RS_PLANNED === '1' && env.RS_ACTIVITY === 'barrows' &&
+        env.RS_BARROWS_PRIEST_COMPLETED === '1';
+}
+
+function needs(s: BotWorldState) {
+    const requirements = activity('barrows').requirements ?? [];
+    return savedPriestCompletion(s)
+        ? requirements.filter(r => r.type !== 'quest' || r.task !== 'priest-in-peril')
+        : requirements;
+}
+
+const priestComplete = (s: BotWorldState) => s.questJournal?.[8115] === 'complete' || savedPriestCompletion(s);
 
 function observe({ sdk }: BarrowsContext) {
     const life = sdk.getState()?.player?.lifeId;
@@ -53,7 +71,7 @@ async function settleAtBank(ctx: BarrowsContext) {
 export function readyAtHills(ctx: BarrowsContext): boolean {
     const s = observe(ctx)();
     return atHills(s) && !s.bank.isOpen && hasEscape(s) && expeditionReady(ctx, teleport.runes!) &&
-        s.questJournal?.[8115] === 'complete' && !nextActivityRequirement(activity('barrows').requirements ?? [], s);
+        priestComplete(s) && !nextActivityRequirement(needs(s), s);
 }
 
 /** Bank checkpoints own preparation. A started quest keeps its current kit until its own controller resumes. */
@@ -61,14 +79,16 @@ export async function prepare(ctx: BarrowsContext) {
     const { log } = ctx;
     const current = observe(ctx);
     function ready(s: BotWorldState, source: 'carried' | 'bank') {
+        if (!priestComplete(s) || !hasEscape(s)) throw new Error('Barrows access or return teleport unconfirmed.');
         log('barrows-ready', { source, inventory: s.inventory.map(({ id, count }) => ({ id, count })),
-            equipment: s.equipment.map(i => i.id), freeSlots: 28 - s.inventory.length });
+            equipment: s.equipment.map(i => i.id), freeSlots: 28 - s.inventory.length,
+            priestSource: savedPriestCompletion(s) ? 'saved' : 'live' });
     }
     if (current().player?.spellbook === 'ancient') throw new Error('Barrows requires the standard spellbook for the return teleport.');
-    await waitForQuestJournal(ctx, 8115, 'available', 12_000);
+    if (!savedPriestCompletion(current())) await waitForQuestJournal(ctx, 8115, 'available', 12_000);
     if (near(current(), east.x, east.z, 4)) await settleAtBank(ctx);
-    const needs = activity('barrows').requirements ?? [];
-    if (!nextActivityRequirement(needs, current()) && hasEscape(current()) && expeditionReady(ctx, teleport.runes!)) {
+    const entry = current();
+    if (!nextActivityRequirement(needs(entry), entry) && hasEscape(entry) && expeditionReady(ctx, teleport.runes!)) {
         await closeSupplyBank(ctx);
         ready(current(), 'carried');
         return;
@@ -79,16 +99,15 @@ export async function prepare(ctx: BarrowsContext) {
         for (;;) {
             await openNearestQuestBank(ctx);
             await settleAtBank(ctx);
-            const { worldX: x, worldZ: z } = current().player!;
-            if (!await advanceBankedRequirement(ctx, needs, { x, z })) break;
+            const bank = current();
+            const { worldX: x, worldZ: z } = bank.player!;
+            if (!await advanceBankedRequirement(ctx, needs(bank), { x, z })) break;
         }
         await loadExpedition(ctx, teleport.runes!);
     } finally {
         await closeSupplyBank(ctx);
     }
-    const s = current();
-    if (s.questJournal?.[8115] !== 'complete' || !hasEscape(s)) throw new Error('Barrows access or return teleport unconfirmed.');
-    ready(s, 'bank');
+    ready(current(), 'bank');
 }
 
 // Never let the travel planner spend the escape runes on an outbound shortcut.
@@ -102,6 +121,13 @@ async function arrive(ctx: BarrowsContext, x: number, z: number, tolerance = 3) 
 }
 
 export async function travel(ctx: BarrowsContext) {
+    if (!savedPriestCompletion(observe(ctx)())) return travelToHills(ctx);
+    const parent = executionContext.getStore();
+    return executionContext.run({ ...parent, signal: parent?.signal ?? new AbortController().signal,
+        travelCompletions: new Set([8115]) }, () => travelToHills(ctx));
+}
+
+async function travelToHills(ctx: BarrowsContext) {
     const { sdk, log } = ctx;
     const current = observe(ctx);
     if (!hasEscape(current())) throw new Error('Missing reserved return teleport.');
