@@ -41,6 +41,10 @@ const { default: Obj } = await import('#/engine/entity/Obj.js');
 const { EntityLifeCycle } = await import('#/engine/entity/EntityLifeCycle.js');
 const { changeNpcCollision, changePlayerOccCollision } = await import('#/engine/GameMap.js');
 const { MemoryClient, observe, bufferAction } = await import('./duel-client.js');
+const { recordFight } = await import('./arena-record.js');
+const records = arenaBuild && spec.fleet ? process.env.RS_PVP_RECORDS : undefined;
+let capture: ReturnType<typeof recordFight> | undefined;
+let recording = records ? 'ready' : undefined;
 const opponent = arenaBuild && spec.fleet ? new MemoryClient() : undefined;
 // Fleet's initial directory holds the immutable snapshots for every rematch.
 const seedDir = spec.out;
@@ -69,6 +73,11 @@ function finish(reason: string) {
         if (reason === 'Bot wins by KO') score.losses++;
         if (reason.endsWith('escaped')) score.escapes++;
         if (reason === 'Double KO' || reason.endsWith('draw')) score.draws++;
+    }
+    if (capture) {
+        try { recording = capture.finish(reason); }
+        catch { recording = 'save failed'; }
+        capture = undefined;
     }
     phase = 'done';
     outcome = reason;
@@ -119,6 +128,7 @@ function replaceFighters() {
     phase = 'loading';
     outcome = '';
     ticks = 0;
+    recording = records ? 'ready' : undefined;
     event('reset');
 }
 
@@ -199,6 +209,20 @@ function referee() {
         else if (Date.now() - deadline > 5000) return finish('Bot disconnected');
     }
     if (phase !== 'fighting') return;
+    if (records && recording === 'ready') {
+        try {
+            capture = recordFight(records, spec, [human, bot]);
+            recording = 'recording';
+        } catch { recording = 'unavailable'; }
+    }
+    if (capture) {
+        try { capture.sample(ticks); }
+        catch {
+            capture.finish('Incomplete');
+            capture = undefined;
+            recording = 'incomplete';
+        }
+    }
     const dead = [human, bot].map(
         p => p.levels[3] === 0 || (!!(p.masks & PlayerInfoProt.ANIM) && p.animId === HUMAN_DEATH)
     );
@@ -318,6 +342,7 @@ const page = () =>
             outcome,
             ticks,
             group,
+            recording,
             ladder: spec.ladder,
             safety,
             deep: spec.deep,

@@ -116,9 +116,15 @@ def infer(nodes, x):
     return p
 
 
-def train(root):
+def train(root, human=None):
     from sklearn.tree import DecisionTreeClassifier
     x, y, _, _, _ = dataset(root, 'train')
+    if human is not None:
+        with np.load(human, allow_pickle=False) as extra:
+            hx, hy = extra['x'], extra['y']
+            if hx.shape != (len(hy), x.shape[1]) or hy.shape != (len(hx), len(TARGETS)):
+                raise ValueError('Invalid human training shapes')
+            x, y = np.vstack((x, hx)), np.vstack((y, hy))
     models = {}
     for j, name in enumerate(TARGETS):
         keep = y[:, j] >= 0
@@ -283,6 +289,7 @@ def main():
     parser.add_argument('root', type=Path)
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--replay', action='store_true')
+    parser.add_argument('--human', type=Path, help='Training-only archive from human_fights.py')
     args = parser.parse_args()
     root = args.root.resolve()
     root.mkdir(mode=0o700)
@@ -290,7 +297,7 @@ def main():
         replay(root, REPLAYS)
         return
     collect(root, 'train', args.jobs)
-    models = train(root)
+    models = train(root, args.human)
     collect(root, 'test', args.jobs)
     forecasts = results(root, models)
     challenger(root, args.jobs, retreat=False)

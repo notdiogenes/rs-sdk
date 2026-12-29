@@ -35,3 +35,39 @@ test('arena admission rechecks available memory and fails closed', () => {
     expect(() => requireArenaMemory(() => readings.shift()!)).not.toThrow();
     expect(readings).toHaveLength(0);
 });
+
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('archive survives stopped games, with dashboard access and generated fight IDs only', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'test-fights-'));
+    try {
+        const guest = pvpHandler(async () => undefined, folder);
+        const user = pvpHandler(async () => 'session', folder);
+        for (const op of ['history', 'matches', 'export']) {
+            expect((await guest(new Request(endpoint + op))).status).toBe(401);
+            expect((await user(new Request(endpoint + op, {method:'POST', headers}))).status).toBe(405);
+        }
+        const get = (op: string) => user(new Request(endpoint + op));
+        expect((await get('export')).status).toBe(404);
+        expect(await (await get('matches')).json()).toEqual({matches:[]});
+        const first = '1760000000000-' + crypto.randomUUID();
+        const last = '1760000001000-' + crypto.randomUUID();
+        for (const id of [first, last]) {
+            const fighter = { damage: 30, dps: 3, hp: 69, prayer: 44, styles: {} };
+            const summary = {id, start: 1760000000000, human: fighter, bot: fighter, opponent: 'interceptor',
+                mode:'deathmatch', level:22, ticks:25, outcome:'Double KO', safety:50, valid:true};
+            writeFileSync(join(folder, id+'.json'), '{"summary":'+JSON.stringify(summary)+',\n"frames":[],"rolls":[]}\n');
+        }
+        writeFileSync(join(folder, 'unrelated.json'), 'ignored');
+        const response = await get('export');
+        expect(response.headers.get('Cache-Control')).toContain('no-store');
+        expect((await response.text()).trim().split('\n').map(l=>JSON.parse(l).summary.id)).toEqual([last,first]);
+        expect((await get('export&id=../unrelated')).status).toBe(404);
+        expect((await get('export&id='+first)).status).toBe(200);
+        expect(await (await get('history')).text()).toContain('Double KO');
+    } finally {
+        rmSync(folder, {force:true, recursive:true});
+    }
+});

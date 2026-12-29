@@ -7,6 +7,7 @@ import urllib.request
 from contextlib import nullcontext
 from pathlib import Path
 from statistics import median
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 # Only this loopback test server supplies a synthetic dashboard session.
 SERVER = r"""
 import {pvpHandler} from './control/dashboard-pvp.ts';
-const handle = pvpHandler(async ()=> 'local');
+const handle = pvpHandler(async ()=> 'local', process.env.TEST_ARENA_HISTORY);
 const source = await Bun.file('control/public-status-controls.js').text()
 const monitor = source.slice(source.indexOf('function arenaMonitor(dialog)'))
 const service = Bun.serve({hostname:'127.0.0.1', port:0,fetch(req){
@@ -25,7 +26,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False):
+def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False, capture=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -44,6 +45,51 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
     page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
     s = op("state")
     print("Launched", s["world"])
+    if capture:
+        assert s['recording']=='ready' and not op('matches')['matches']
+        page.check('#skip')
+        page.select_option('#group','interceptor')
+        page.select_option('#deep','22')
+        page.select_option('#deathmatch','1')
+        page.locator('#fight').click()
+        page.wait_for_function("document.querySelector('#capture').textContent==='Recording for training'", timeout=30000)
+        page.wait_for_timeout(1600)
+        page.locator('#reset').click()
+        page.wait_for_function("document.querySelector('#phase').innerText==='In combat' && !document.querySelector('#reset').disabled", timeout=30000)
+        assert not op('matches')['matches']
+        page.wait_for_timeout(900)
+        page.locator('#canvas').click(position={'x':648,'y':120},force=True)
+        page.wait_for_function("document.querySelector('#phase').innerText.includes('KO')", timeout=130000)
+        print('Result', op('state')['outcome'], op('state')['recording'],flush=True)
+        page.wait_for_function("document.querySelector('#capture').textContent==='Fight saved'",timeout=5000)
+        desk.locator('[data-stop]').click()
+        desk.wait_for_function("document.querySelector('strong').textContent==='Stopped'", timeout=25000)
+        matches = op('matches')['matches']
+        assert len(matches)==1
+        entry=matches[0]
+        print(entry,flush=True)
+        assert entry['opponent']=='interceptor' and entry['level']==22 and entry['mode']=='deathmatch'
+        assert entry['valid'] and entry['bot']['damage']>0 and entry['human']['inputs']>0
+        with urllib.request.urlopen(url+'export') as res:
+            records=[json.loads(line) for line in res]
+        assert len(records)==1 and records[0]['summary']==entry
+        assert len(records[0]['frames'])==entry['ticks']+1 and records[0]['rolls']
+        assert all(s[key] not in json.dumps(records) for key in ('name','opponent','world'))
+        assert not records[0]['frames'][-1]['inputs'][0]
+        with urllib.request.urlopen(url+'history') as res:
+            assert entry['id'] in res.read().decode()
+        from human_fights import build
+        import numpy as np
+        with TemporaryDirectory() as temp:
+            source, target = Path(temp)/'sample.jsonl', Path(temp)/'human.npz'
+            source.write_text(json.dumps(records[0])+'\n')
+            build([source, source], target)
+            with np.load(target) as training:
+                assert training['x'].shape == (entry['ticks']+1,33)
+                assert np.all(training['y'][:,[0,4]] == -1)
+                assert len(set(training['fight'])) == 1
+        assert not errors, errors
+        return
     if adaptive_only or interceptor_only:
         names = s["ladder"]["names"]
         assert s["group"] == "tri" and names["adaptive"] == "Tribrid v9 · Adaptive"
@@ -250,10 +296,13 @@ if __name__ == "__main__":
         "--switches", type=int, default=0, help="120 exercises all rated settings. Use --adaptive-only for v9"
     )
     parser.add_argument("--memory-log", type=Path, help="Linux smaps samples in JSONL (requires psutil)")
+    parser.add_argument('--capture',action='store_true')
     args = parser.parse_args()
     if args.count < 1 or args.switches < 0:
         parser.error("At least one rematch and a nonnegative switch count required")
-    with subprocess.Popen(["bun", "-e", SERVER], cwd=ROOT, text=True, stdout=subprocess.PIPE) as server:
+    import os
+    with TemporaryDirectory() as folder, subprocess.Popen(["bun", "-e", SERVER], cwd=ROOT, text=True, stdout=subprocess.PIPE,
+            env=dict(os.environ,TEST_ARENA_HISTORY=folder) if args.capture else None) as server:
         origin = server.stdout.readline().strip()
         try:
             if not origin.startswith("http://127.0.0.1:"):
@@ -265,7 +314,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only)
+                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only, args.capture)
         finally:
             try:
                 if origin:

@@ -131,6 +131,15 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             }
             commands.push(actions);
         },
+        // The private browser Arena schedules its own cycles. Observe only
+        // its combat rolls between the first live frame and the terminal one.
+        listen() {
+            ops[ScriptOpcode.RANDOMINC] = draw;
+            return () => {
+                ops[ScriptOpcode.RANDOMINC] = random;
+                return { rolls, valid: !error && !first && rolls.every(r => r.accurate === (r.damage !== undefined)) };
+            };
+        },
         cycle() {
             // Only the synchronous, isolated direct world. Always restore handlers.
             ops[ScriptOpcode.RANDOMINC] = draw;

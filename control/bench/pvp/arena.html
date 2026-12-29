@@ -234,6 +234,7 @@
                         <div><strong id="escapes">0</strong>Escapes</div>
                         <div><strong id="draws">0</strong>Draws</div>
                     </div>
+                    <p id="recording" hidden><strong id="capture"></strong> · <a style="color:#91e2c2" target="_blank" rel="noopener" href="/bots/activity?view=pvp&amp;op=history">Fight history</a></p>
                     <p>Each escape counts once, by either fighter. Quick restarts are unscored.</p>
                     <p>
                         Right-click the other player and choose Attack. Use your inventory and prayers as usual. <span id="rules"></span>
@@ -464,6 +465,10 @@
             }
             function render(state) {
                 latest = state;
+                byId('recording').hidden = !state.recording;
+                byId('capture').textContent = ({ready: 'Training capture ready', recording: 'Recording for training',
+                    saved: 'Fight saved', discarded: 'Unscored · discarded', 'review only': 'Saved for review only'
+                })[state.recording] || ('Capture ' + state.recording);
                 if (state.round !== round) showRound(state);
                 const done = state.phase === 'done';
                 if (client && ladder) client.arenaWaiting = done || state.phase === 'ready';

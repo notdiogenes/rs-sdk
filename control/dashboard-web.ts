@@ -155,8 +155,8 @@ async function supervisorRequest(path: string, request?: Request) {
 export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPresentation,
     auditDatabase: () => Database, questCatalog: QuestColumn[], authenticate: Authenticate, readPlan: ReadPlan = () => null,
     restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime',
-    bookmarks = mapBookmarks(':memory:')) {
-    const managePvp = pvpHandler(authenticate);
+    bookmarks = mapBookmarks(':memory:'), fightArchive?: string) {
+    const managePvp = pvpHandler(authenticate, fightArchive);
     const manageCastle = castleHandler(authenticate);
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
@@ -366,7 +366,8 @@ export async function startDashboardWeb(runtimeDir: string, worker: CallSupervis
     }, join(import.meta.dir, 'dashboard-enrollment.json'));
     const handle = dashboardWebHandler(worker, presentation, () =>
         db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, authenticate, readPlan,
-        dashboardWorkerRestart(authenticate), plannerDirectory, mapBookmarks(join(runtimeDir, 'map-bookmarks.sqlite')));
+        dashboardWorkerRestart(authenticate), plannerDirectory, mapBookmarks(join(runtimeDir, 'map-bookmarks.sqlite')),
+        join(runtimeDir, 'pvp-fights'));
     const access = consoleAccess(runtimeDir, authenticate);
     return Bun.serve({
         hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384,

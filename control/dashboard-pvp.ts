@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -71,12 +71,12 @@ export function requireArenaMemory(read = availableMiB) {
         throw Error('Arena needs ' + launchMiB + ' MiB available. Currently ' + Math.floor(memory) + ' MiB.');
 }
 
-function launch() {
+function launch(archive?: string) {
     requireArenaMemory();
     const dir = mkdtempSync(join(tmpdir(), 'fleet-pvp-'));
     try {
         const child = Bun.spawn(['python3', '-B', join(import.meta.dir, 'bench/pvp/fleet_launch.py'), dir], {
-            env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: dir, HOME: dir },
+            env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: dir, HOME: dir, RS_PVP_RECORDS: archive },
             stdout: 'inherit', stderr: 'inherit',
         });
         return { child, dir, port: '', stopping: false, collectAfter: 0 };
@@ -94,7 +94,7 @@ function collectBuffers(current: ReturnType<typeof launch>) {
     Bun.gc(true);
 }
 
-export function pvpHandler(authenticate: (req: Request) => Promise<string | undefined>) {
+export function pvpHandler(authenticate: (req: Request) => Promise<string | undefined>, archive?: string) {
     let game: ReturnType<typeof launch> | undefined;
     let failure = '';
     const channels = new Map<string, GameChannel>();
@@ -105,7 +105,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
     function start() {
         if (game) return;
         failure = '';
-        const next = game = launch();
+        const next = game = launch(archive);
         const timer = setInterval(() => {
             if (next.stopping) return;
             const available = availableMiB();
@@ -155,6 +155,11 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
             failure = '';
         } else if (post !== ['start', 'stop', 'open', 'send', 'assets', 'close', 'read', 'fight', 'reset', 'restart'].includes(op)) {
             return error('Method not allowed', 405);
+        }
+        if (op === 'matches' || op === 'history' || op === 'export') {
+            if (!archive) return error('Recording unavailable', 503);
+            try { return await review(archive, op, params.get('id')); }
+            catch { return error('Unable to read Arena fights.', 503); }
         }
         const current = game;
         const status = ['start', 'stop', 'status'].includes(op);
@@ -248,4 +253,81 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         }
         return error('Unknown arena request', 400);
     };
+}
+
+// History lives outside the disposable game directory. Only generated file
+// names can be selected, even if a caller supplies an arbitrary query string.
+async function review(dir: string, op: string, id: string | null) {
+    let names: string[] = [];
+    try {
+        names = readdirSync(dir, { withFileTypes: true })
+            .filter(f => f.isFile() && /^\d{13}-[a-f0-9-]{36}\.json$/.test(f.name))
+            .map(f => f.name).sort().reverse().slice(0, 64);
+    } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+    }
+    if (id !== null) {
+        names = names.filter(n => n === id + '.json');
+        if (!names.length) return error('Unknown fight', 404);
+    }
+    if (op === 'export') {
+        if (!names.length) return error('No completed fights', 404);
+        // Stream one fight at a time, as JSON Lines.
+        return new Response(new ReadableStream({
+            async pull(controller) {
+                const name = names.shift();
+                if (!name) return controller.close();
+                const text = await Bun.file(join(dir, name)).text();
+                controller.enqueue(new TextEncoder().encode(text.replace(',\n', ',')));
+            }
+        }), { headers: { ...headers, 'Content-Type': 'application/x-ndjson',
+            'Content-Disposition': 'attachment; filename="arena-fights.jsonl"' } });
+    }
+    const matches = [];
+    for (const name of names) {
+        const prefix = await Bun.file(join(dir, name)).slice(0, 4096).text();
+        const header = prefix.split(',\n', 1)[0];
+        const { summary } = JSON.parse(header + '}');
+        if (summary.id + '.json' !== name) throw Error('Mismatched Arena record');
+        matches.push(summary);
+    }
+    if (op === 'matches') return reply({ matches });
+    return historyPage(matches);
+}
+
+type RoundStats = {
+    damage: number; dps: number; hp: number; prayer: number;
+    styles: Record<string, { attacks: number; accurate: number; protected: number }>;
+};
+type MatchSummary = {
+    id: string; start: number; opponent: string; outcome: string; mode: string; level: number;
+    ticks: number; human: RoundStats; bot: RoundStats; valid: boolean; safety: number;
+};
+
+function historyPage(matches: MatchSummary[]) {
+    const safe = Bun.escapeHTML;
+    const attacks = (p: RoundStats) => Object.entries(p.styles).map(([style, r]) =>
+        safe(style) + ' ' + r.accurate + '/' + r.attacks + ' accurate · ' + r.protected + ' protected').join('<br>') || 'No attacks';
+    const rows = matches.map(m => {
+        const date = new Date(m.start).toLocaleString('en-US', {
+            dateStyle: 'medium', timeStyle: 'medium', timeZone: 'America/New_York'
+        });
+        const fighter = (p: RoundStats) => '<td><strong>' + p.dps + ' DPS</strong> · ' + p.damage + ' damage<br>' +
+            p.hp + ' HP · ' + p.prayer + ' Prayer left<br>' + attacks(p) + '</td>';
+        return '<tr><td><strong>' + safe(m.outcome) + '</strong><br>' + date + ' ET<br>' + safe(m.opponent) + ' · ' +
+            safe(m.mode) + ' · Level ' + m.level + '<br>Safety ' + m.safety + ' · ' + m.ticks + ' ticks' +
+            (!m.valid ? '<br>Review only' : '') + '</td>' + fighter(m.human) + fighter(m.bot) +
+            '<td><a href="' + endpoint + '&amp;op=export&amp;id=' + safe(m.id) + '">Download</a></td></tr>';
+    }).join('');
+    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fight history · Fleet Desk</title>
+<style>body{background:#11191e;color:#ccd8dd;font:15px/1.65 system-ui;margin:4vw auto;padding:0 4vw;max-width:1120px}
+a{color:#91e2c2}h1,strong,th{color:#f4eee3}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #38434a;vertical-align:top;padding:14px 12px 14px 0}th{white-space:nowrap}
+div{overflow:auto}small{color:#91e2c2;font-weight:bold;letter-spacing:.12em}</style>
+<small>FLEET DESK · PVP ARENA</small><h1>Fight history</h1>
+<p>Completed rounds only. Each column shows damage dealt and how often the defender protected against those attacks.
+The archive keeps the latest 64 fights within 32 MiB.</p>
+${rows ? '<a href="' + endpoint + '&amp;op=export">Download all fights · JSONL</a><div><table><thead><tr><th>Result</th><th>You</th><th>Opponent</th><th>Replay data</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>No completed fights yet.</p>'}</html>`,
+        { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
 }

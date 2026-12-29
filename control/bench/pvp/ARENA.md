@@ -20,6 +20,23 @@ and draws (double knockout or lost contact). Disconnects are unscored.
 **Restart world** is for recovery after a disconnect. It clears the score,
 restarts the engine and reloads the tab. **Stop arena** shuts down the service.
 
+### Training capture and fight history
+
+In a newly opened Arena, look for **Training capture ready** below Session score. The label changes to **Recording for training** when combat starts. After a KO, escape or draw, check for **Fight saved**. Quick restarts and disconnects are discarded. **Fight history** opens a private [results page](https://35-174-14-23.sslip.io/bots/activity?view=pvp&op=history) with damage, DPS, accuracy, protection counts, finishing HP and Prayer. Each attack breakdown counts protection by the defender. Download one fight or all retained fights in JSON Lines format. The history stays available after stopping the Arena. [Recorder](../../../server/engine/tools/lockstep/arena-record.ts) · [Dashboard](../../dashboard-pvp.ts)
+
+The signed-in archive is in the dashboard runtime directory under `pvp-fights`. It keeps up to 64 fights within 32 MiB. Capture stops after 750 ticks or 3 MiB per fight. No chat, login data, names or raw network packets are included. Frame zero is the start of combat. Frame t contains observations for the human (0) and bot (1), hitmarks received, and decoded combat inputs processed before frame t+1. A handled input does not guarantee a resolved attack. The roll log records attempts and protection, while DPS uses delivered type-1 hitmarks and 400 ms ticks. An incomplete roll audit leaves a review-only record. [Roll instrumentation](../../../server/engine/tools/lockstep/combat-audit.ts) · [Hitmarks](../../../server/engine/tools/lockstep/pvp.ts)
+
+Keep exports in private scratch storage. From this directory, build a training archive and optionally run the [opponent forecast trainer](opponent.py) in a fresh output directory.
+
+```sh
+python3 human_fights.py "$WORK/human.npz" "$WORK/arena-fights.jsonl"
+python3 opponent.py "$WORK/forecasts" --human "$WORK/human.npz"
+```
+
+The [importer](human_fights.py) deduplicates fight IDs and includes completed Goondelf-kit fights with human inputs and an attack roll. It rebuilds 33 features from the bot's own view. Labels cover human meals, prayer and hitmarks. Retreat intent and dagger specials are masked. Features and targets restart each fight. Human data enters training only. The simulator test panel and deployed weights remain unchanged. The packaged check exercises a quick restart, a KO, shutdown, archive retrieval and duplicate import. [Browser test](fleet_smoke.py)
+
+### Match settings
+
 Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level 1**.
 **Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
 the player to their start. With escapes allowed, crossing south ends the round.
