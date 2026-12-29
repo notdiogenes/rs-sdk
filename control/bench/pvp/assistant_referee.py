@@ -32,7 +32,7 @@ def fixture(kit):
     return dict(dict(kit=kit,weapon=4151,food=2,hp=99,prayer=70,spell='',bare=False,robes=False,darts=0),**KITS[kit])
 
 
-def games(blocks, arms, interrupt=False, opponent='reversal'):
+def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS):
     schedule, networks = [], {}
     for cell,first,n in blocks:
         rival = POLICY[cell[:-2]]['reversal']
@@ -42,7 +42,7 @@ def games(blocks, arms, interrupt=False, opponent='reversal'):
         for g in chunk:
             del g['encounter']['successor']
             g['agents'] = [cell+a for a in g['agents']]
-            for kit in KITS:
+            for kit in kits:
                 for arm, plan in arms[cell[:-2]].items():
                     case = dict(fixture(kit),mode={'native':'observe','defence':'defend'}.get(arm,'retaliate'),plan=plan)
                     if interrupt:
@@ -58,9 +58,9 @@ PLANS = dict(fixed=DEFAULT, late=dict(DEFAULT,eat=32,boost=True),
 MODES = ('escape','deathmatch')
 
 
-def play(path, blocks, arms, jobs, interrupt=False, opponent='reversal'):
+def play(path, blocks, arms, jobs, interrupt=False, opponent='reversal', kits=KITS):
     path.mkdir(exist_ok=False,parents=True)
-    schedule, nets = games(blocks,arms,interrupt,opponent)
+    schedule, nets = games(blocks,arms,interrupt,opponent,kits)
     with gzip.open(path/'ledger.gz','wt',compresslevel=1) as out:
         for offset in range(0,len(schedule),240*jobs):
             part = schedule[offset:offset+240*jobs]
@@ -142,13 +142,13 @@ def specialize(data, candidates):
 WHIP = old.bt.blocks(2091200000,16)
 
 
-def audit():
+def audit(extra=()):
     prior=old.prior
     old.ct.audit((prior.prev.TEST, [('escape22',2050000000,5)], prior.study.TEST,
                   prior.rapid.TEST_STAIRS, prior.TEST, *prior.LEGACY.values(),
                   old.parent.FIT,old.parent.VALID,old.parent.FIELD,old.parent.TEST,*old.parent.GATE.values(),
                   old.FIT,old.VALID,old.HOLD,old.TEST,old.FIELD,old.DIRECT,old.TURNS,*old.GATE.values(),
-                  TRAIN,VALIDATE,SPECIALIZE,TEST,INTERRUPT,WHIP, [('escape30',2090200000,1)]))
+                  TRAIN,VALIDATE,SPECIALIZE,TEST,INTERRUPT,WHIP, [('escape30',2090200000,1)],*extra))
 
 
 def choose(data,plans):
@@ -319,13 +319,13 @@ def scores(batch):
     return {k:round(v,6) if isinstance(v,float) else v for k,v in d.items()}
 
 
-def evidence(name,spec,models,rival,interrupt,raw):
+def evidence(name,spec,models,rival,interrupt,raw,*,kits=KITS,measure_fn=measure):
     path=raw/('assist-'+name)
     if not path.exists():
         raise FileNotFoundError(path)
     data=[]
     paired={}
-    for r,g in zip(rows(path),games(spec,models,interrupt,rival)[0],strict=True):
+    for r,g in zip(rows(path),games(spec,models,interrupt,rival,kits)[0],strict=True):
         check(r,g)
         # Up to first contact these seats must see the same start and attacker.
         f=r['assistant']['frames']
@@ -335,13 +335,13 @@ def evidence(name,spec,models,rival,interrupt,raw):
         key=(r['seed'],r['side'],r['kit'])
         if paired.setdefault(key,prefix)!=prefix:
             raise ValueError(('Different before response',name,key))
-        data.append(measure(r,name))
+        data.append(measure_fn(r,name))
     return data
 
 
-def verify_schedule(data,blocks,arms,panel):
+def verify_schedule(data,blocks,arms,panel,kits=KITS):
     wanted=((cell,seed,side,kit,arm) for cell,start,n in blocks
-            for seed in range(start,start+n) for side in (0,1) for kit in KITS for arm in arms[cell[:-2]])
+            for seed in range(start,start+n) for side in (0,1) for kit in kits for arm in arms[cell[:-2]])
     for r,key in zip(data,wanted,strict=True):
         s=fixture(r['kit'])
         if ((r['cell'],r['seed'],r['side'],r['kit'],r['arm'])!=key or
@@ -359,7 +359,7 @@ def verify_schedule(data,blocks,arms,panel):
             raise ValueError(('Bad resource or safety ledger',panel,key,r))
 
 
-def compare(data):
+def compare(data,score_fn=scores,extra_means=()):
     import numpy as np
     from collections import defaultdict
     table,delta,ci=[],[],[]
@@ -373,7 +373,7 @@ def compare(data):
     rng=np.random.default_rng(209)
     for (rival,cell,kit),batches in groups.items():
         key=dict(rival=rival,cell=cell,kit=kit)
-        score={arm:scores(batch) for arm,batch in batches.items()}
+        score={arm:score_fn(batch) for arm,batch in batches.items()}
         for arm,s in score.items():
             table.append(dict(key,arm=arm,**s))
             if arm=='assistant':
@@ -391,12 +391,15 @@ def compare(data):
         weights=np.concatenate([rng.multinomial(len(b),[1/len(b)]*len(b),size=5000) for b in bycell.values()],axis=1)
         estimates={}
         for arm,batch in batches.items():
-            totals=np.zeros((len(index),7))
+            totals=np.zeros((len(index),7+len(extra_means)))
             for r in batch:
-                totals[index[r['seed']]]+=[1,r['win'],1-r['dead'],r['damage'],r['taken'],.4*r['ticks'],r['stock']]
-            n,w,s,d,t,time,stock=(weights@totals).T
+                totals[index[r['seed']]]+=[1,r['win'],1-r['dead'],r['damage'],r['taken'],.4*r['ticks'],r['stock'],
+                                            *(r[field] for _,field in extra_means)]
+            n,w,s,d,t,time,stock,*extra=(weights@totals).T
             estimates[arm]=dict(winPct=w*100/n,survivalPct=s*100/n,dps=d/time,incomingDps=t/time,
                                 netDps=(d-t)/time,stock=stock/n)
+            for (metric,_),values in zip(extra_means,extra,strict=True):
+                estimates[arm][metric]=values*(100 if metric.endswith('Pct') else 1)/n
         for arm,values in estimates.items():
             if arm=='assistant':
                 continue
@@ -412,7 +415,7 @@ def write(file,content,create):
     if create:
         path.write_bytes(content)
     elif path.read_bytes()!=content:
-        raise ValueError('Scorecard changed '+file)
+        raise ValueError('Scorecard changed '+str(file))
 
 
 def csv_bytes(data):

@@ -106,3 +106,31 @@ test('only the active Wilderness overlay allows actions and an ambiguous target 
     c.pvpAssistant.tick();
     expect(actions).toEqual([]);
 });
+
+test('Escape tracks a confirmed rival through a cleared face, then releases on loss', () => {
+    const { c, control, plan } = fixture();
+    const moves: number[][] = [];
+    c.walkTo = (x: number, z: number) => {
+        moves.push([x, z]);
+        return { moved: true };
+    };
+    c.statEffectiveLevel[5] = 0;
+    c.localPlayer.spotanimId = 369;
+    c.players[1].faceEntity = -1;
+    control.arm('retaliate', { ...plan, rescue: { depleted: { ...plan.fallback, withdraw: 3 } } });
+    c.localPlayer.damageCycles[0] = 70;
+    c.pvpAssistant.tick();
+    expect(moves).toEqual([]);
+    c.players[1].faceEntity = 32777;
+    c.localPlayer.damageCycles[0] = 80;
+    c.pvpAssistant.tick();
+    c.localPlayer.spotanimId = -1;
+    c.players[1].faceEntity = -1;
+    for (let t = 0; t < 27; t++) c.pvpAssistant.tick();
+    expect(moves).toEqual([]);
+    for (let t = 0; t < 5; t++) c.pvpAssistant.tick();
+    expect(moves).toEqual([[3099, 3702]]);
+    c.playerCount = 1;
+    for (let t = 0; t < 5; t++) c.pvpAssistant.tick();
+    expect(moves).toHaveLength(1);
+});

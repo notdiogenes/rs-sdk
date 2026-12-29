@@ -1,5 +1,7 @@
 # Fleet Desk PvP Assistant
 
+> This is the original qualification. See [survival and disengagement](SURVIVAL.md) for the current Escape policy, which can move a player with depleted supplies or an unrecognized weapon.
+
 **Local safety checks passed.** The Referee verified 20,800 starts over 272 fresh seeds, 1,476,794 ticks, both seats, safety 50, Escape and Deathmatch at Wilderness levels 22 and 30. No defender attacked first, acquired a skull or issued a helper command after disarming. There were zero timeouts. [Qualification](assistant/qualification.json) · [Per-start results](assistant/starts.csv.gz)
 
 The assistant won 738 of 3,840 starts against Reversal (19.22%) and 149 of 1,280 against the whip-only opponent (11.64%). On the whip loadout it won 56.25% against Reversal. The unarmed, skilling and exhausted staff setups each won zero against both opponents. Treat the helper as optional combat support. [Scores](assistant/scores.csv) · [How to use it](../../README.md#pvp-assistant-in-browser)

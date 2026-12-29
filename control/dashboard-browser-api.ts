@@ -27,12 +27,12 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <div class="pvp-controls"><b>PvP Assistant</b>
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option></select>
-<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape</option><option value="deathmatch">Deathmatch</option></select>
+<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · can move</option><option value="deathmatch">Deathmatch</option></select>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
 <output id="pvp-status" aria-live="polite">Off</output></div>
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
-<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. Both policies fight with your current weapon. Neither walks you to safety. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
-<p>Stop ends helper requests. Your in-game settings, active prayers and any attacks already queued stay under game control. The last 30 decisions stay in this window.</p>
+<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In Escape, Retaliate can run the mapped south route if supplies are low or your weapon is unrecognized. Deathmatch and Defend never move you. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
+<p>Stop ends helper requests. Your in-game settings, active prayers and queued movement or attacks stay under game control. The last 30 decisions stay in this window.</p>
 <ol id="pvp-history" aria-label="Recent assistant decisions"></ol></details></section></main>
 <script type="module" src="/bots/activity?view=browser&amp;file=game"></script></html>`;
 

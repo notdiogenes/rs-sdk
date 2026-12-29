@@ -6,9 +6,15 @@ import {
     type Reading,
     type Input
 } from '../server/engine/tools/lockstep/assistant';
-import models from './bench/pvp/assistant/policies.json';
+import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
+import models from './bench/pvp/survival/policies.json';
 
-type Snapshot = Omit<Reading, 'tick' | 'hit'> & { cycles: number[]; types: number[]; visible: Set<string> };
+type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
+    cycles: number[];
+    types: number[];
+    visible: Set<string>;
+    effect?: number;
+};
 type Game = {
     ingame: boolean;
     pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
@@ -88,10 +94,20 @@ export function helper(
             const lost = !!previous && !v.visible.has(previous);
             previous = v.threats[0]?.key ?? (lost ? '' : previous);
             const sent: string[] = [];
-            current.step({ ...v, hit, tick: ++tick, blocked: v.blocked || lost }, (input) => {
-                if (current !== policy) return;
-                sent.push(label(input) + (dispatch(game, input) ? '' : ' (blocked)'));
-            });
+            current.step(
+                {
+                    ...v,
+                    hit,
+                    iceCaught: iceEffect(v.effect ?? -1),
+                    bound: v.effect === 179,
+                    tick: ++tick,
+                    blocked: v.blocked || lost
+                },
+                input => {
+                    if (current !== policy) return;
+                    sent.push(label(input) + (dispatch(game, input) ? '' : ' (blocked)'));
+                }
+            );
             if (current !== policy) return;
             if (current.phase === 'disabled') return stop();
             const labels = current.mode === 'observe' ? current.proposed.map(label) : sent;
@@ -111,7 +127,7 @@ function label(a: Input) {
     if ('pray' in a) return ['strength', 'attack', 'protect magic', 'protect missiles', 'protect melee'][a.pray - 10]!;
     if ('eat' in a) return 'eat #' + a.id;
     if ('equip' in a) return 'equip #' + a.equip;
-    return 'step south';
+    return 'retreat to ' + a.walk.join(', ');
 }
 
 export function installAssistant(game: Game) {

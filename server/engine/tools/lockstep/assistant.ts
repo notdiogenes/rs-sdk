@@ -1,5 +1,7 @@
 // Pure per-window policy shared with Fleet Desk. Only the game's pvp_retaliate
 // queue can acquire a target. No attack, cast-on-player or delayed work.
+import { DEEP, EDGE_Z, southStep } from './arena-map.js';
+
 export type Mode = 'observe' | 'defend' | 'retaliate';
 export type Phase = 'disabled' | 'armed' | 'defending' | 'disengaging';
 export type Plan = {
@@ -8,6 +10,7 @@ export type Plan = {
     boost: boolean;
     swap: boolean;
     retreat?: number;
+    withdraw?: number;
 };
 export type Threat = { key: string; distance: number; weapon: number; overhead: number };
 export type Reading = {
@@ -17,6 +20,9 @@ export type Reading = {
     surface: boolean;
     hit: boolean;
     threats: Threat[];
+    nearby?: Threat[];
+    iceCaught?: number;
+    bound?: boolean;
     npc: boolean;
     blocked: boolean;
     hp: number;
@@ -79,7 +85,19 @@ export function capabilities(v: Reading) {
 }
 
 export type Loadout = 'depleted' | 'spell' | 'switch' | 'ranged' | 'melee' | 'other';
-export type Model = { fallback: Plan; byKit: Partial<Record<Loadout, Plan>> };
+
+export type Model = {
+    fallback: Plan;
+    byKit: Partial<Record<Loadout, Plan>>;
+    rescue?: Partial<Record<Loadout, Plan>>;
+};
+
+// Stay on the mapped surface corridor. Never route an unrelated player across the map.
+function escapeStep(v: Reading): [number, number] | undefined {
+    if (!v.surface || !Number.isInteger(v.x) || !Number.isInteger(v.z)) return;
+    if (v.z < EDGE_Z || v.z > DEEP.z + 6 || v.x < 3089 || v.x > 3110) return;
+    return southStep(v.x, v.z);
+}
 
 export function classify(v: Reading): Loadout {
     const kit = capabilities(v);
@@ -102,15 +120,21 @@ export class Assistant {
     private moved = -Infinity;
     private switched = -Infinity;
     private generation = 0;
+    private thaw = -Infinity;
+    private unbound = -Infinity;
 
     private plan: Plan;
-    private selected = false;
+    private opening?: { key: string; kit: Loadout };
 
     constructor(
         readonly mode: Mode,
         readonly model: Plan | Model
     ) {
         this.plan = 'fallback' in model ? model.fallback : model;
+    }
+
+    get responding() {
+        return !!this.key;
     }
 
     arm() {
@@ -120,14 +144,14 @@ export class Assistant {
     }
 
     stop() {
-        this.selected = false;
+        this.opening = undefined;
         this.generation++;
         this.phase = 'disabled';
         this.key = '';
         this.proposed = [];
         this.reason = 'Off';
         this.seen = undefined;
-        this.last = this.hitAt = this.ate = this.moved = this.switched = -Infinity;
+        this.unbound = this.thaw = this.last = this.hitAt = this.ate = this.moved = this.switched = -Infinity;
     }
 
     draft(value: string) {
@@ -142,31 +166,50 @@ export class Assistant {
         this.proposed = [];
         const gap = v.tick - this.last;
         this.last = v.tick;
-        if (gap > 1 || v.tick - this.hitAt > 10) this.key = '';
+        if (gap > 1) this.unbound = this.thaw = -Infinity;
+        // Only visible spell effects, never the Referee's freeze timer.
+        if (v.iceCaught && v.tick >= this.thaw + 5) this.thaw = v.tick + v.iceCaught - 1;
+        if (v.bound && v.tick >= this.unbound) this.unbound = v.tick + (v.active.includes(12) ? 12 : 24) - 1;
+        const route = this.mode !== 'defend' ? escapeStep(v) : undefined;
+        // A pursuer can clear its face, even while standing on our tile. Only
+        // keep moving for the same continuously visible identity. Never start
+        // from proximity, or extend prayer/food decisions on proximity alone.
+        const following = gap === 1 && route && this.plan.withdraw && this.key;
+        const tracked = following ? v.nearby?.find(p => p.key === this.key && p.distance <= 11) : undefined;
+        const lost = following && v.nearby && !tracked;
+        if (gap > 1 || v.tick - this.hitAt > (tracked ? 180 : 10)) this.key = '';
+        // Preserve the opening loadout across temporary lapses in targeting.
+        // Eating a last shark mid-duel must not initiate a new retreat.
+        if (gap > 1 || (this.opening && !v.nearby?.some(p => p.key === this.opening?.key))) {
+            this.opening = undefined;
+        }
         if (gap > 1) this.seen = undefined;
         const [current] = v.threats;
-        // A projectile can arrive after the facing mask clears. Carry a single
-        // sighting for two ticks for self protection. Never equip on an old face.
-        const foe = current ?? (this.seen && v.tick - this.seen.tick <= 2 ? this.seen.foe : undefined);
-        if (v.blocked || v.npc || v.threats.length > 1 || (this.key && foe && this.key !== foe.key)) {
+        const age = this.seen ? v.tick - this.seen.tick : Infinity;
+        // Allow a projectile to land just after the facing mask clears.
+        const foe = current ?? (this.key ? tracked : undefined) ?? (age <= 2 ? this.seen?.foe : undefined);
+        if (lost || v.blocked || v.npc || v.threats.length > 1 || (this.key && foe && this.key !== foe.key)) {
             this.phase = 'disengaging';
             this.seen = undefined;
+            this.opening = undefined;
             this.reason = 'Input paused · uncertain encounter';
             this.key = '';
             return;
         }
         if (current) this.seen = { foe: current, tick: v.tick };
-        if (!foe || foe.distance > 10 || !foe.key || (!this.key && !v.hit)) {
+        if (!foe || foe.distance > (tracked ? 11 : 10) || !foe.key || (!this.key && !v.hit)) {
             this.phase = this.key ? 'disengaging' : 'armed';
             this.reason = this.key ? 'Releasing control' : 'Watching for PvP';
             this.key = '';
             return;
         }
-        if ((!this.selected || !this.key) && 'fallback' in this.model) {
-            this.plan = this.model.byKit[classify(v)] ?? this.model.fallback;
-            this.selected = true;
+        if (!this.key && 'fallback' in this.model) {
+            const kit = classify(v);
+            if (this.opening?.key !== foe.key) this.opening = { key: foe.key, kit };
+            const rescue = route && this.model.rescue?.[this.opening.kit];
+            this.plan = rescue ?? this.model.byKit[kit] ?? this.model.fallback;
         }
-        if (v.hit) this.hitAt = v.tick;
+        if (v.hit && (current || age <= 2)) this.hitAt = v.tick;
         this.phase = 'defending';
         this.key = foe.key;
         const kit = capabilities(v);
@@ -176,6 +219,20 @@ export class Assistant {
             this.proposed.push(input);
             if (this.mode !== 'observe') send(input);
         };
+        const retreat = () => {
+            if (!route || !this.plan.withdraw) return;
+            this.phase = 'disengaging';
+            this.reason = 'Breaking contact south';
+            if (v.tick < Math.max(this.thaw, this.unbound)) {
+                this.reason = 'Waiting for freeze to end';
+                return;
+            }
+            if (v.tick - this.moved >= this.plan.withdraw) {
+                this.moved = v.tick;
+                issue({ walk: route });
+            }
+        };
+        if (tracked && (v.tick - this.hitAt > 10 || (!current && age > 2))) return retreat();
         const fight = this.mode !== 'defend' && v.native && !v.special && (!v.autoSpell || kit.single);
         this.reason = this.mode === 'observe' ? 'Preview' : fight ? 'Supporting auto retaliation' : 'Defence only';
         const protect =
@@ -202,6 +259,7 @@ export class Assistant {
             if (v.prayer > 0 && v.basePrayer >= (required[n] ?? Infinity) && !v.active.includes(n)) issue({ pray: n });
         };
         prayer(protect);
+        const destination = this.plan.withdraw && route;
         const missing = v.maxHp - v.hp;
         if (v.tick - this.ate >= 3 && v.hp <= Math.max(this.plan.eat, v.maxHp * 0.35) && kit.reserve) {
             const best = v.pack
@@ -210,9 +268,10 @@ export class Assistant {
             if (best) {
                 this.ate = v.tick;
                 issue({ eat: best[0], id: best[1] });
-                return;
+                if (!destination) return;
             }
         }
+        if (destination) return retreat();
         if (
             this.plan.retreat &&
             this.mode !== 'defend' &&

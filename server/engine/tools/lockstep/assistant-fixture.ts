@@ -80,6 +80,7 @@ export function session(s: Scenario, client: MemoryClient) {
             }
         },
         record(t: number, v: MobileView, facing: boolean, done: boolean, p: Player, rival: Player) {
+            const foe = { key: 'rival', distance: v.foe.distance, weapon: v.foe.weapon ?? -1, overhead: v.overhead! };
             const hit = v.hits.some(h => h.type === 'damage_taken');
             const autoSpell = p.getVar(108) !== 3 ? '' : s.spell === 'wave' ? 'Fire Wave' : 'Ice Blitz';
             if (s.stop === t && policy.draft('stop')) stopped = t;
@@ -107,16 +108,10 @@ export function session(s: Scenario, client: MemoryClient) {
                         ancient: p.getVarBit(357) === 1,
                         autoSpell,
                         special: p.getVar(301) === 1,
-                        threats: facing
-                            ? [
-                                  {
-                                      key: 'rival',
-                                      distance: v.foe.distance,
-                                      weapon: v.foe.weapon ?? -1,
-                                      overhead: v.overhead!
-                                  }
-                              ]
-                            : []
+                        iceCaught: v.iceCaught,
+                        bound: !!v.caught && !v.iceCaught,
+                        nearby: [foe],
+                        threats: facing ? [foe] : []
                     },
                     a => {
                         commands.push([t, a]);
@@ -129,7 +124,7 @@ export function session(s: Scenario, client: MemoryClient) {
             frames.push([
                 +hit,
                 +facing,
-                +(policy.phase === 'defending'),
+                +policy.responding,
                 Number(p.getVar(78)) > 0 ? 1 : 0,
                 v.food.length,
                 v.points,

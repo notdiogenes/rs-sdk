@@ -788,6 +788,7 @@ export class Client extends GameShell {
         const self = this.localPlayer;
         if (!this.ingame || !self || this.selfSlot < 0) return null;
         const threats = [];
+        const nearby = [];
         const visible = new Set<string>();
         const face = 32768 + this.selfSlot;
         for (let i = 0; i < this.playerCount; i++) {
@@ -796,9 +797,11 @@ export class Client extends GameShell {
             if (!p || p === self || !p.name) continue;
             const key = index + '/' + p.name;
             visible.add(key);
-            if (p.faceEntity !== face) continue;
-            threats.push({ key, weapon: p.appearance[3] >= 512 ? p.appearance[3] - 512 : -1,
-                distance: Math.max(Math.abs(p.x - self.x), Math.abs(p.z - self.z)) >> 7, overhead: p.headicons & 56 });
+            const weapon = p.appearance?.[3] ?? 0;
+            const player = { key, weapon: weapon >= 512 ? weapon - 512 : -1,
+                distance: Math.max(Math.abs(p.x - self.x), Math.abs(p.z - self.z)) >> 7, overhead: p.headicons & 56 };
+            nearby.push(player);
+            if (p.faceEntity === face) threats.push(player);
         }
         let npc = false;
         for (let i = 0; i < this.npcCount; i++) {
@@ -814,7 +817,7 @@ export class Client extends GameShell {
         for (let i = 0; i < 15; i++) if (this.var[83 + i] === 1) active.push(i);
         const levels = this.statEffectiveLevel;
         const surface = this.mainOverlayId === 193 && this.minusedlevel === 0;
-        return { threats, visible, npc, pack, active, surface,
+        return { threats, visible, nearby, effect: self.spotanimId, npc, pack, active, surface,
             x: this.mapBuildBaseX + (self.x >> 7), z: this.mapBuildBaseZ + (self.z >> 7),
             blocked: (!surface && this.mainOverlayId !== 197) || this.mainModalId !== -1 ||
                 this.sideModalId !== -1 || this.chatModalId !== -1,

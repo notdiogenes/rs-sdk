@@ -9,6 +9,7 @@ import {
 } from '../server/engine/tools/lockstep/assistant';
 import { helper } from './fleet-pvp-assistant';
 import models from './bench/pvp/assistant/policies.json';
+import selected from './bench/pvp/survival/policies.json';
 
 const model: Model = { fallback: { eat: 60, overhead: 'close', boost: true, swap: true }, byKit: {} };
 const enemy = { key: '9/first', weapon: 4151, distance: 1, overhead: 0 };
@@ -43,7 +44,14 @@ function frame(): Reading {
 }
 
 function setup() {
-    const v = { ...frame(), cycles: [10, 0, 0, 0], types: [1, 0, 0, 0], visible: new Set([enemy.key]) };
+    const v = {
+        ...frame(),
+        nearby: [enemy],
+        effect: -1,
+        cycles: [10, 0, 0, 0],
+        types: [1, 0, 0, 0],
+        visible: new Set([enemy.key])
+    };
     let now = 100;
     const clicks: unknown[] = [];
     const states: unknown[] = [];
@@ -181,7 +189,7 @@ describe('Fleet Desk browser assistant', () => {
 
     test('stop between actions invalidates the batch, and a stalled client disarms', () => {
         const { game, control, api, tick, clicks, stall } = setup();
-        game.clickComponent = (id) => {
+        game.clickComponent = id => {
             clicks.push(id);
             api.draft('stop');
             return true;
@@ -249,15 +257,15 @@ test('actual inventory, rune counts and selected spell drive capability selectio
     expect(classify(v)).toBe('depleted');
 });
 
-test('trained policies leave automatic settings, inventory switches and movement alone', () => {
+test('original policies leave automatic settings, inventory switches and movement alone', () => {
     for (const m of Object.values(models)) {
         for (const weapon of [-1, 811, 1351, 4151, 2415, 4675]) {
             const a = new Assistant('retaliate', m as Model);
             const input: Input[] = [];
             a.arm();
-            for (let tick = 0; tick < 40; tick++) a.step({ ...frame(), weapon, tick }, (i) => input.push(i));
+            for (let tick = 0; tick < 40; tick++) a.step({ ...frame(), weapon, tick }, i => input.push(i));
             expect(input.length).toBeGreaterThan(0);
-            expect(input.every((i) => 'pray' in i || 'eat' in i)).toBe(true);
+            expect(input.every(i => 'pray' in i || 'eat' in i)).toBe(true);
         }
     }
 });
@@ -268,11 +276,162 @@ test('no equipment or food is needed, and death or stale observations latch off'
         const v = { ...frame(), weapon: -1, pack: [], prayer: 0 };
         const input: Input[] = [];
         a.arm();
-        a.step(v, (i) => input.push(i));
+        a.step(v, i => input.push(i));
         expect(a.phase).toBe('defending');
-        a.step({ ...v, ...invalid }, (i) => input.push(i));
-        a.step({ ...frame(), tick: 4 }, (i) => input.push(i));
+        a.step({ ...v, ...invalid }, i => input.push(i));
+        a.step({ ...frame(), tick: 4 }, i => input.push(i));
         expect(a.phase).toBe('disabled');
         expect(input).toEqual([]);
+    }
+});
+
+describe('supply-aware Escape', () => {
+    const escape = selected.escape as Model;
+
+    function runner() {
+        const s = setup();
+        const moves: [number, number, boolean][] = [];
+        s.v.weapon = -1;
+        s.v.pack = [];
+        s.v.prayer = 0;
+        s.game.walkTo = (x, z, run) => {
+            moves.push([x, z, run]);
+            return { moved: true };
+        };
+        return { ...s, moves };
+    }
+
+    test('both seats can retreat on the triggering hit, including a same-tick meal', () => {
+        for (const [x, z, dest] of [
+            [3107, 3753, [3108, 3753]],
+            [3110, 3753, [3108, 3753]],
+            [3099, 3689, [3099, 3665]],
+            [3102, 3689, [3099, 3689]],
+            [3089, 3739, [3089, 3715]],
+            [3092, 3520, [3092, 3519]]
+        ] as const) {
+            const { v, clicks, control, moves, tick } = runner();
+            Object.assign(v, { x, z, weapon: 4151, hp: 64, prayer: 6, pack: [[0, 385, 1]] });
+            control.arm('retaliate', escape);
+            tick(false);
+            expect(moves).toEqual([]);
+            tick();
+            expect(clicks).toEqual([5623, [0, 1]]);
+            expect(moves).toEqual([[...dest, true]]);
+        }
+    });
+
+    test('only a confirmed attacker can sustain a retreat, bounded to 180 ticks after contact', () => {
+        for (const opened of [true, false]) {
+            const { v, control, moves, tick } = runner();
+            control.arm('retaliate', escape);
+            tick(opened);
+            v.threats = [];
+            for (let lag = 1; lag <= 185; lag++) tick(lag >= 3);
+            expect(moves.length).toBe(opened ? 61 : 0);
+        }
+    });
+
+    test('lose the player, encounter ambiguity, or stop locally while retreating', () => {
+        for (const change of [
+            { threats: [], visible: new Set<string>() },
+            { threats: [], nearby: [{ ...enemy, distance: 12 }] },
+            { threats: [{ ...enemy, key: '9/different' }] },
+            { threats: [enemy, { ...enemy, key: '8/another' }] },
+            { npc: true },
+            { blocked: true },
+            { native: false },
+            { autoSpell: 'Ice Barrage' },
+            null
+        ]) {
+            const { v, control, api, moves, tick } = runner();
+            control.arm('retaliate', escape);
+            tick();
+            if (change) Object.assign(v, change);
+            else expect(api.draft(' STOP ')).toBe(true);
+            for (let i = 0; i < 5; i++) tick(false);
+            expect(moves.length).toBe(1);
+        }
+    });
+
+    test('withdrawal stays on the supported surface and leaves equipped starts alone', () => {
+        for (const state of [
+            { x: 3111 },
+            { x: 3088 },
+            { z: 3519 },
+            { z: 3760 },
+            { z: NaN },
+            { surface: false },
+            { weapon: 4151, prayer: 70, pack: [[0, 385, 1]] }
+        ]) {
+            const { v, moves, control, tick } = runner();
+            Object.assign(v, state);
+            control.arm('retaliate', escape);
+            tick();
+            expect(moves).toEqual([]);
+        }
+    });
+
+    test('preview, defence and Deathmatch do not move the player', () => {
+        for (const mode of ['observe', 'defend', 'retaliate'] as const) {
+            const { v, control, moves, tick, states } = runner();
+            v.weapon = 1351;
+            v.pack = [[1, 385, 1]];
+            v.prayer = 70;
+            control.arm(mode, mode === 'retaliate' ? (selected.deathmatch as Model) : escape);
+            tick();
+            if (mode === 'observe') expect(JSON.stringify(states)).toContain('Proposed');
+            expect(moves).toEqual([]);
+        }
+    });
+
+    test('a stop while eating cancels the queued retreat', () => {
+        const { v, api, game, control, moves, tick } = runner();
+        v.pack = [[0, 385, 1]];
+        game.useInventoryItem = () => api.draft('stop');
+        control.arm('retaliate', escape);
+        tick();
+        tick();
+        expect(moves).toEqual([]);
+    });
+});
+
+test('an opening with supplies cannot turn into an automatic retreat on the last meal', () => {
+    const { v, control, tick } = setup(); // walkTo throws on any movement
+    control.arm('retaliate', selected.escape as Model);
+    tick();
+    v.pack = [];
+    v.threats = [];
+    for (let j = 0; j < 16; j++) tick(false);
+    v.threats = [enemy];
+    tick();
+});
+
+test('only the visible freeze effect delays retreat, with prayer shortening Entangle', () => {
+    for (const [effect, magicPrayer, delay] of [
+        [367, false, 23],
+        [369, true, 31],
+        [179, true, 11],
+        [179, false, 23]
+    ] as const) {
+        const { v, game, control, tick, states } = setup();
+        let moves = 0;
+        v.pack = [];
+        v.effect = effect;
+        v.active = magicPrayer ? [12] : [];
+        game.walkTo = () => {
+            moves++;
+            return { moved: true };
+        };
+        control.arm('retaliate', selected.escape as Model);
+        tick();
+        expect(states.at(-1)).toContain('Waiting for freeze to end');
+        v.effect = -1;
+        v.threats = [];
+        v.nearby = [{ ...enemy, distance: 0 }];
+        for (let t = 1; t < delay; t++) tick(false);
+        expect(moves).toBe(0);
+        tick(false);
+        expect(moves).toBe(1);
     }
 });

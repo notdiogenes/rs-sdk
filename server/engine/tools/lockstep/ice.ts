@@ -2,11 +2,9 @@ import type { CounterPlan } from './ice-counter.js';
 import type { MobileAction, MobileView } from './tactics.js';
 import type { Line } from './cast-recovery.js';
 import { EDGE_Z } from './arena-map.js';
+import { ICE } from './ice-effects.js';
 
-export const ICE = {
-    blitz: { component: 12871, duration: 24, effect: 367, death: 2, water: 3 },
-    barrage: { component: 12891, duration: 32, effect: 369, death: 4, water: 6 }
-};
+export { ICE, iceEffect } from './ice-effects.js';
 export type IceSpell = keyof typeof ICE;
 export type IcePlan = {
     spell: IceSpell;
@@ -26,10 +24,6 @@ export type IcePlan = {
         tank?: boolean;
     };
 };
-
-export function iceEffect(effect: number) {
-    return effect === ICE.blitz.effect ? 24 : effect === ICE.barrage.effect ? 32 : 0;
-}
 
 // If both players keep walking south together, separate using the last
 // approach direction and local collision. No player slot or hidden timer.
