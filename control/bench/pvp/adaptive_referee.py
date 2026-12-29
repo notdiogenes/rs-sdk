@@ -12,9 +12,9 @@ RIVALS=tuple(CONTROLS['escape'])
 ARMS=(*RIVALS,'adaptive')
 
 
-def extract(path,models):
-    rows=rf.standard.reduce_block(path,'counter','mixed',0,ARMS,triggers=True)
-    cells={s+i:c for c,s,n in TEST for i in range(n)}
+def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('adaptive',),annotate=None):
+    rows=rf.standard.reduce_block(path,'counter','mixed',0,arms,triggers=True)
+    cells={s+i:c for c,s,n in design for i in range(n)}
     pending={}
     with gzip.open(path) as src:
         for r,a in zip(rows,map(json.loads,src),strict=True):
@@ -24,10 +24,10 @@ def extract(path,models):
             f=a['sample']['frames']
             log=a['sample'].get('counters',[])
             key=r['seed'],i,r['rival']
-            if r['arm']=='barrage':
+            if r['arm']==control:
                 pending[key]=a
-            if r['arm']=='adaptive':
-                baseline=pending.pop(key)
+            if r['arm'] in challengers:
+                baseline=pending[key]
                 stop=log[0][0] if log else None
                 def before_detection(raw):
                     # Idle timers count down from world startup. Keep every
@@ -41,6 +41,10 @@ def extract(path,models):
                     return frames,[h for h in raw['rolls'] if stop is None or h['tick']<stop]
                 if before_detection(a)!=before_detection(baseline):
                     raise ValueError(('Changed before detection',key))
+                if r['arm']==challengers[-1]:
+                    pending.pop(key)
+            if annotate:
+                r.update(annotate(a))
             r.update(rf.observe(a,'counter'))
             r.update(utility=5*r['win']+4*int(m=='escape' and not r['dead']),
                      first=log[0][0] if log else -1,reply=sum(x[1] for x in log),
@@ -60,18 +64,18 @@ def extract(path,models):
                     r[key+'Protected']=sum(h['protected'] for h in seq)
                     r[key+'Accurate']=sum(h['accurate'] for h in seq)
     if pending:
-        raise ValueError("Unmatched Barrage starts")
+        raise ValueError("Unmatched control starts")
     return rows
 
 
-def verify(rows,models):
-    duel.check(rows,TEST,models,CONTROLS)
+def verify(rows,models,*,design=TEST,rivals=CONTROLS,tracked=('adaptive',)):
+    duel.check(rows,design,models,rivals)
     for r in rows:
         if (r['outMagic']!=r['spellRolls'] or r['outMelee']<r['whips'] or r['outMelee']+r['outMagic']!=r['attacks'] or
             r['outMagicProtected']!=r['blockedMagic'] or r['inMeleeProtected']!=r['guardedIn'] or
             r['inMagic']!=r['spells'] or r['stock']!=r['endHP']+20*(2-r['meals']) or
             (r['first']>=0)!=(r['cycle']+r['reply']>0) or
-            (r['first']>=0 and r['arm']!='adaptive')):
+            (r['first']>=0 and r['arm'] not in tracked)):
             raise ValueError(('Bad counter ledger',r['seed']))
 
 

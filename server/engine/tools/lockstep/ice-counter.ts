@@ -8,13 +8,15 @@ export type CounterPlan = {
     guard: number;
     cycle: number;
     forget: number;
+    variant?: 'confirm' | 'reserve' | 'split';
 };
 
 export function counterplay(plan: CounterPlan) {
     let own = 0, theirs = 0, contact = false, staff = false, sawIce = false;
+    let behind = 0, suspended = false;
     const casts: number[] = [];
     const turns: number[] = [];
-    return (tick: number, v: MobileView) => {
+    return (tick: number, v: MobileView, lead?: number) => {
         const close = v.foe.distance === 1;
         const showingStaff = v.foe.weapon === 2417;
         const lookback = tick - plan.forget;
@@ -35,11 +37,22 @@ export function counterplay(plan: CounterPlan) {
 
         const cycling = turns.length >= 2;
         const replying = casts.length >= plan.spells;
-        const wait = cycling ? plan.cycle : replying ? plan.bait : 0;
+        if (plan.variant === 'reserve') {
+            if (lead === undefined) throw Error('Reserve counter requires a visible HP and food estimate');
+            if (lead >= 0) suspended = false;
+            behind = (replying || cycling) && lead <= -10 ? behind + 1 : 0;
+            if (behind >= 5) suspended = true;
+        }
+
+        const originalWait = cycling ? plan.cycle : replying ? plan.bait : 0;
+        let wait = originalWait;
+        if (plan.variant === 'confirm') wait = cycling && replying ? plan.bait : 0;
+        if (plan.variant === 'split') wait = replying ? plan.bait : 0;
+        const protect = close && !suspended && wait > 0 && own >= wait;
         return {
             replying, cycling,
-            protect: close && wait > 0 && own >= wait,
-            guard: cycling ? plan.guard : undefined
+            protect, suspended,
+            guard: cycling && !suspended ? plan.guard : undefined
         };
     };
 }

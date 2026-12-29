@@ -28,3 +28,38 @@ test('require two nearby switches to change the cast threshold', () => {
     }
     expect(read(38,frame()).guard).toBeUndefined();
 });
+
+test('confirmation gates only the timed prayer, split decisions can overlap', () => {
+    const original = counterplay(plan);
+    const confirm = counterplay({ ...plan, variant: 'confirm' });
+    const split = counterplay({ ...plan, variant: 'split', bait: 8 });
+    for (let t = 0; t <= 11; ++t) {
+        const v = frame(t === 8 || t === 11 ? 32 : 8, 4151, t === 1 || t === 5 ? 32 : 0);
+        const a = original(t, v), b = confirm(t, v), c = split(t, v);
+        expect(b.guard).toBe(a.guard);
+        expect(a.protect).toBe(t >= 5 && t < 11);
+        expect(b.protect).toBe(t === 11);
+        expect(c.protect).toBe(t >= 7);
+        expect(c.guard).toBe(t === 11 ? 7 : undefined);
+    }
+    const offense = counterplay({ ...plan, variant: 'split' });
+    for (let t = 0; t < 6; ++t) {
+        const r = offense(t, frame(t % 3 === 2 ? 32 : 8));
+        expect(r.protect).toBeFalse();
+        expect(r.guard).toBe(t === 5 ? 7 : undefined);
+    }
+});
+
+test('reserve suspension requires five consecutive active ticks and clears at parity', () => {
+    const read = counterplay({ ...plan, variant: 'reserve' });
+    for (let t = 0; t < 16; ++t) {
+        const v = frame(t === 2 || t === 5 ? 32 : 8, 4151, t === 1 || t === 5 ? 32 : 0);
+        const lead = t === 9 ? -9 : t === 15 ? -1 : -10;
+        const r = read(t, v, lead);
+        expect(r.suspended).toBe(t >= 14);
+        expect(r.guard).toBe(t >= 5 && t < 14 ? 7 : undefined);
+    }
+    expect(read(16,frame(),0).guard).toBe(7);
+    expect(read(17,frame(),-12).suspended).toBeFalse();
+    expect(() => read(18,frame())).toThrow('visible HP');
+});

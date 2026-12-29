@@ -96,12 +96,14 @@ export function pressure(
     return (t, input) => {
         const v = input as MobileView;
         const left = clock?.(t, v);
-        const reaction = reader?.(t,v);
-        if (reaction && (reaction.cycling || reaction.replying))
-            (log.counters ??= []).push([t, +reaction.replying, +reaction.cycling, +reaction.protect]);
+        const choice = controller?.(t, v);
+        const reaction = reader?.(t, v, choice?.lead);
+        if (reaction && (reaction.cycling || reaction.replying || reaction.suspended)) {
+            (log.counters ??= []).push([t, +reaction.replying, +reaction.cycling, +reaction.protect,
+                +reaction.suspended, +(reaction.guard !== undefined), choice?.lead ?? 0]);
+        }
         const expectSpell = reaction?.protect || bait?.(v);
         const exit = separate?.(v, rule.intercept?.walkable);
-        const choice = controller?.(t, v);
         if (choice) (log.estimates ??= []).push(choice.lead);
         if (choice?.meals !== undefined) {
             for (const h of v.hits) if (h.type === 'damage_dealt') attributed += h.damage;
