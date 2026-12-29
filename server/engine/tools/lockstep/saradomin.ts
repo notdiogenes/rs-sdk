@@ -48,6 +48,8 @@ export type Pressure = {
     closeGuard?: boolean;
     intercept?: Intercept;
     retreat?: RetreatRule;
+    disengage?: boolean;
+    predictMelee?: boolean;
 };
 type Decide = (t: number, v: View) => MobileAction;
 
@@ -66,7 +68,8 @@ export function pressure(
         lastNature = 0,
         lastBlood = 0,
         charged = false;
-    const confirm = rule.retreat && retreat(rule.retreat);
+    let previousGap = Infinity, lastX = 0, lastZ = 0, stationary = 0, counter = -100;
+    let confirm = rule.retreat && retreat(rule.retreat);
     let pursue = rule.intercept && intercept(rule.intercept);
     let guarded = 0;
     let swings = 0,
@@ -75,6 +78,16 @@ export function pressure(
         prayer = -5;
     return (t, input) => {
         const v = input as MobileView;
+        const gapNow = v.foe.distance;
+        const incoming = rule.predictMelee && v.foe.weapon === 4151 && gapNow <= 3 &&
+            (gapNow < previousGap && previousGap < Infinity || previousGap <= 1);
+        previousGap = gapNow;
+        if (rule.disengage) {
+            stationary = v.foeX === lastX && v.foeZ === lastZ && gapNow <= 1 ? stationary + 1 : 0;
+            lastX = v.foeX!;
+            lastZ = v.foeZ!;
+            if (gapNow <= 1 && v.hits.some(h => h.type === 'damage_taken')) counter = t;
+        }
         guarded = v.overhead === 8 ? guarded + 1 : 0;
         queued.length = 0;
         const planned = base(t, input);
@@ -94,6 +107,10 @@ export function pressure(
         lastBlood = blood;
         if (!origin) origin = v.foeZ!;
         if (v.breakContact) {
+            // A stationary counterattack can end pursuit far from the departure point.
+            // Clear the old path so a subsequent retreat needs fresh movement.
+            if (rule.disengage && chase && stationary >= 5 && t - counter <= 4 && rule.retreat)
+                confirm = retreat(rule.retreat);
             const following = confirm ? confirm(v.foeZ!) : chase || v.foeZ! <= origin - 2;
             if (following && !chase) {
                 log.commits = (log.commits ?? 0) + 1;
@@ -121,13 +138,13 @@ export function pressure(
             const a = equip(v, id);
             if (a) send(a);
         };
-        const protect = v.foe.distance > 1 || (!rule.closeGuard && v.foe.weapon === 2417) ? 12 : 14;
+        const protect = (v.foe.distance > 1 && !incoming) || (!rule.closeGuard && v.foe.weapon === 2417) ? 12 : 14;
         if (v.points && t - prayer >= 2 && !v.active.includes(protect)) {
             send({ pray: protect });
             prayer = t;
         }
         for (const p of [10, 11]) if (v.points && !v.active.includes(p)) send({ pray: p });
-        if (chase && pursue) return pursue(t, v, ready, swap);
+        if (chase && pursue) return pursue(t, v, ready, swap, guarded);
         const gap = v.foe.distance;
         const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
         if (!charged && t === 0 && magic) send({ charge: true });

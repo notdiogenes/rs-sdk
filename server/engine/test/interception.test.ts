@@ -96,3 +96,40 @@ test('avoid casting Entangle without supplies or against an out-of-range runner'
     expect(next(0, { ...base, pack: [] }, 0, swap)).toEqual({ attack: 2 });
     expect(next(1, { ...base, foe: { ...base.foe, distance: 10 } }, 0, swap)).toEqual({ walk: [3099, 3687] });
 });
+
+test('chase magic waits for sustained melee protection and respects Entangle priority', () => {
+    const decide = intercept({ ...rush, strike: 'guard', guardTicks: 5 });
+    const apply = (t: number, count: number) =>
+        decide(t, { ...base, impact: t === 1 }, 0, () => {}, count);
+    expect(apply(0, 5)).toEqual({ cast: 2, component: 1592 });
+    expect(apply(1, 4)).toEqual({ attack: 2 });
+    expect(apply(2, 5)).toEqual({ cast: 2, component: 1192 });
+});
+
+test('local step needs a free exit, cooldown, time and a visible impact', () => {
+    const decide = intercept({ ...rush, localStep: true, walkable: () => true });
+    const tick = (t: number, ready: number) => decide(t, { ...base, impact: t === 1 }, ready, () => {});
+    expect(tick(0, 5)).toBeNull();
+    expect(tick(1, 5)).toEqual({ walk: [3099, 3689] });
+    expect(tick(2, 3)).toEqual({ attack: 2 });
+    expect(tick(20, 23)).toEqual({ attack: 2 });
+    const blocked = intercept({ ...rush, localStep: true, walkable: () => false });
+    expect(blocked(1, { ...base, impact: true }, 5, () => {})).toEqual({ attack: 2 });
+});
+
+test('conditional binding resumes after movement', () => {
+    const decide = intercept({ ...rush, conditional: true });
+    for (let t = 0; t < 4; t++) decide(t, base, 5, () => {});
+    expect(decide(4, base, 4, () => {})).toEqual({ attack: 2 });
+    expect(decide(5, { ...base, foeZ: 3688 }, 4, () => {})).toEqual({ cast: 2, component: 1592 });
+});
+
+test('predicted melee needs a visible whip and closing movement at range', () => {
+    const { packets, tick } = play({ ...rule, predictMelee: true });
+    const closing = (t: number, distance: number) =>
+        tick(t, { ...base, foe: { ...base.foe, distance, weapon: 4151 } });
+    closing(0, 3);
+    expect(packets).not.toContainEqual({ pray: 14 });
+    closing(1, 2);
+    expect(packets).toContainEqual({ pray: 14 });
+});

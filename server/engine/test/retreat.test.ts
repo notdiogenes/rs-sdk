@@ -60,3 +60,22 @@ test('Deathmatch skips all pursuit decisions and the original trigger remains av
     expect(previous.actions[1]).toEqual({ cast: 2, component: 1592 });
     expect(previous.sample.returns).toBe(0);
 });
+
+test('stationary contact requires a counterattack, then pursuit can restart', () => {
+    const log = { changes: 0, commits: 0, returns: 0 };
+    const decide = pressure({ ...kit, disengage: true }, () => null, [], () => {}, log);
+    function tick(t: number, dz: number, hit = false) {
+        return decide(t, {
+            x: 3108, z: 3753 - dz, hp: 99, active: [10, 11, 14], points: 70,
+            breakContact: true, foe: { index: 2, distance: 1, weapon: 4151 },
+            foeX: 3109, foeZ: 3753 - dz, hits: hit ? [{ type: 'damage_taken', damage: 0 }] : [],
+            pack: [[4, 561, 200], [5, 555, 250], [6, 557, 250]]
+        } as MobileView);
+    }
+    [0, 2, 4, 6, 8, 8, 8, 8, 8, 8].forEach((dz, t) => tick(t, dz));
+    expect(log).toMatchObject({ commits: 1, returns: 0 });
+    expect(tick(10, 8, true)).toEqual({ attack: 2 });
+    tick(11, 10);
+    expect(tick(12, 12)).toEqual({ cast: 2, component: 1592 });
+    expect(log).toMatchObject({ commits: 2, returns: 1 });
+});

@@ -12,6 +12,8 @@ export type Encounter = {
     technique: Technique;
     panel: 'duel' | 'south' | 'stairs' | 'reactive' | 'recovery' | 'timing' | 'retreat';
     departure?: number;
+    turnAt?: number;
+    recordResources?: boolean;
 };
 type Decide = (t: number, input: View) => MobileAction;
 

@@ -1,0 +1,211 @@
+{
+  "interceptor": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "never",
+        "reserve": false
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      }
+    }
+  },
+  "disengage": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "never",
+        "reserve": false
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      },
+      "disengage": true
+    }
+  },
+  "strike": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "guard",
+        "reserve": false,
+        "guardTicks": 5
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      }
+    }
+  },
+  "step": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "never",
+        "reserve": false,
+        "localStep": true
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      }
+    }
+  },
+  "refreeze": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "never",
+        "reserve": false,
+        "conditional": true
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      }
+    }
+  },
+  "predict": {
+    "delay": true,
+    "step": {
+      "key": "tick",
+      "min": 0,
+      "below": false
+    },
+    "stairs": {
+      "key": "reserve",
+      "min": 40,
+      "below": false
+    },
+    "reacquire": true,
+    "recast": true,
+    "pressure": {
+      "cast": "never",
+      "display": 3,
+      "opener": true,
+      "closeGuard": true,
+      "guardTicks": 5,
+      "intercept": {
+        "lead": 0,
+        "prepare": 0,
+        "strike": "never",
+        "reserve": false
+      },
+      "retreat": {
+        "tiles": 3,
+        "window": 4,
+        "reverse": 2,
+        "returnMargin": 1
+      },
+      "predictMelee": true
+    }
+  }
+}

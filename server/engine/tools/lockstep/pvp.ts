@@ -1,3 +1,4 @@
+import { turnFighter } from './turn-fighter.js';
 import { arenaOpponent } from './adaptive-opponent.js';
 import { kitAction, onKit } from './saradomin.js';
 import { decisionLog, stairDecision, successor } from './successor.js';
@@ -267,6 +268,8 @@ export async function trainBench(spec: {
             const mode = study.technique;
             const send = (a: MobileAction) => bufferAction(clients[i], gear?.[i].goondelf ? kitAction(a) : a);
             if (study.successor && decisionsV9) {
+                const chase = study.successor.pressure?.intercept;
+                if (chase?.localStep) chase.walkable = isLineOfWalk;
                 decide[i] = successor(study.successor, !!gear?.[i].deathmatch, decide[i], sample, decisionsV9, send);
             } else decide[i] = mode === 'peek' || mode === 'conceal' || mode === 'adapt' || mode === 'route' || mode === 'spear' ||
                 mode === 'recover' || mode === 'commit' || mode === 'earlyKit' || mode === 'lateKit' || mode === 'rapid'
@@ -281,6 +284,10 @@ export async function trainBench(spec: {
             if (!gear?.[rival].goondelf || race) throw Error('Invalid Adaptive opponent');
             decide[rival] = successor(study.rivalPolicy, !!gear[rival].deathmatch, decide[rival],
                 { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a)));
+        }
+        if (match && study?.turnAt !== undefined) {
+            const turn = turnFighter(study.turnAt, !!gear?.[0].deathmatch, isLineOfWalk);
+            decide[1-match.side] = (t, v) => turn(t, v as MobileView);
         }
         const extras: MobileAction[][] = [[],[]];
         if (gear) for (const i of [0,1]) {
@@ -405,7 +412,10 @@ export async function trainBench(spec: {
                     Number(players[i].getVar(58)) - World.currentTick, v.weapon ?? -1, v.overhead!,
                     +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === (gear?.[i].goondelf ? 2497 : 4087)),
                     ...(studyLevel ? [+(!!v.shoved), +(!!(views[1-i] as MobileView).shoved),
-                        +(v.worn![4] === (gear?.[i].goondelf ? 3387 : 4091) && v.worn![7] === 4093), v.energy ?? 0, +(!!v.armed)] : [])]);
+                        +(v.worn![4] === (gear?.[i].goondelf ? 3387 : 4091) && v.worn![7] === 4093), v.energy ?? 0, +(!!v.armed)] : []),
+                    // Evaluation only. Both policies have already submitted their decisions.
+                    ...(study?.recordResources ? [v.hp, v.food.length, views[1-i].hp, views[1-i].food.length,
+                        v.points, (views[1-i] as MobileView).points] : [])]);
             }
             if (raceFrames && match) {
                 const i = match.side;

@@ -117,7 +117,7 @@ def _comparisons(p,c):
     return pairs
 
 
-def effects(rows, cases=cases, comparisons=_comparisons, arms=lambda p,c:ARMS[p], extra=False):
+def effects(rows, cases=cases, comparisons=_comparisons, arms=lambda p,c:ARMS[p], extra=False, per_start=()):
     """Resample whole seeds within each block. Pair rivals, seats and arms."""
     rng = np.random.default_rng(235)
     groups = defaultdict(list)
@@ -154,6 +154,8 @@ def effects(rows, cases=cases, comparisons=_comparisons, arms=lambda p,c:ARMS[p]
                             fasterReturnPP=(100*values('quick'),values('stunned')),
                             heldDpsOut=(values('heldOut'),values('held')*.4),
                             postRetreatPP=(100*values('postWin'),values('postStart')))
+            for key in per_start:
+                data[key] = (values(key), one)
             out = {}
             for key,(num,den) in data.items():
                 if not den.sum() or key == 'logoutPP' and p != 'stairs':
