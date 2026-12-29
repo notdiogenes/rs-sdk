@@ -117,10 +117,14 @@ test('supervisor releases activate and recover without stopping clients or repla
     try {
         await mkdir(source);
         git('init', '-q');
-        const bundle = await Bun.build({ entrypoints: [join(import.meta.dir, 'dashboard-supervisor-policy.ts')], target: 'bun' });
-        await Bun.write(join(source, 'policy.js'), bundle.outputs[0]!);
+        // Isolate the policy's Bun resolver from webclient package aliases in other tests.
+        const bundle = spawn(['build', join(import.meta.dir, 'dashboard-supervisor-policy.ts'), '--target=bun',
+            '--outfile', join(source, 'policy.js')]);
+        expect(await bundle.exited).toBe(0);
+        const game = join(source, 'fleet-browser-game.js');
+        await writeFile(game, 'document.title = "Wilderness only " + process.env.FLEET_BROWSER_REVISION;');
         const initial = await commit(fleetRuntimeProtocol, 'Initial supervisor');
-        const launcher = join(directory, 'start.ts');
+        const launcher = join(source, 'start.ts');
         await writeFile(launcher, `
             import { createDashboardSupervisorHandler } from ${JSON.stringify(join(import.meta.dir, 'dashboard-supervisor-service.ts'))};
             import { dashboardRuntimeClient } from ${JSON.stringify(join(import.meta.dir, 'dashboard-runtime-transport.ts'))};
@@ -144,10 +148,24 @@ test('supervisor releases activate and recover without stopping clients or repla
         const runtimeConnection = dashboardRuntimeClient((path, options) => fetch(runtimeOrigin + path, options));
         expect((await runtimeConnection.call('activeUpdate', bot)).running?.runId).toBe('run-1');
 
+        // No browserModule operation on the test runtime. A supervisor upgrade
+        // must replace the code served to new windows, even with a warm cache.
+        const clientCode = async () => {
+            const response = await request('/bots/activity?view=browser&file=game');
+            expect(response.status).toBe(200);
+            return response.text();
+        };
+        expect(await clientCode()).toContain('Wilderness only ' + initial.slice(0, 8));
+        await writeFile(game, 'document.title = "Duel Arena " + process.env.FLEET_BROWSER_REVISION;');
         const next = await commit(fleetRuntimeProtocol, 'Compatible supervisor update');
         expect(await healthy()).toMatchObject({ revision: next, pid: supervisor.pid });
+        await writeFile(game, 'document.title = "uncommitted";');
+        expect(await clientCode()).toContain('Duel Arena ' + next.slice(0, 8));
+        expect(client).toMatchObject({ pid: clientPid, exitCode: null });
+        expect(tasks[0]).toMatchObject({ pid: scriptPid, exitCode: null });
         await commit(fleetRuntimeProtocol + 1, 'Incompatible runtime protocol');
         expect(await healthy()).toMatchObject({ revision: next, pid: supervisor.pid });
+        expect(await clientCode()).toContain('Duel Arena ' + next.slice(0, 8));
         await rm(join(source, 'policy.js'));
         git('add', '-u', 'control');
         git('commit', '-qm', 'Missing supervisor dependency');
@@ -158,6 +176,7 @@ test('supervisor releases activate and recover without stopping clients or repla
         await rm(readyFile);
         supervisor = spawn([launcher]);
         expect(await healthy()).toMatchObject({ revision: next, pid: supervisor.pid, runtimePid: process.pid });
+        expect(await clientCode()).toContain('Duel Arena ' + next.slice(0, 8));
         expect(client).toMatchObject({ pid: clientPid, exitCode: null });
         expect(tasks[0]).toMatchObject({ pid: scriptPid, exitCode: null });
         expect((await runtimeConnection.call('activeUpdate', bot)).running?.runId).toBe('run-1');

@@ -24,7 +24,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <main><header><strong>Fleet Desk</strong><span role="status">Loading game…</span><button disabled>Return to VPS</button></header>
 <canvas id="canvas" width="765" height="503" tabindex="0"></canvas>
 <section aria-label="PvP Assistant">
-<div class="pvp-controls"><b>PvP Assistant</b>
+<div class="pvp-controls"><b>PvP Assistant</b><small id="pvp-build" title="Loaded browser client">Loading client…</small>
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option></select>
 <select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>

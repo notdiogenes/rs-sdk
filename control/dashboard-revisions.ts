@@ -90,6 +90,9 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
             target: 'bun',
             format: 'esm',
             packages: 'external',
+            // Preserve the matching browser revision in the last-good supervisor bundle too.
+            define: entry === 'dashboard-supervisor-policy.ts'
+                ? { 'process.env.FLEET_SUPERVISOR_BUILD': JSON.stringify(revision) } : undefined,
             plugins: [{
                 name: 'fleet-desk-revision',
                 setup(builder) {

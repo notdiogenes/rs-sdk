@@ -102,10 +102,14 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect((await handleBrowser(request, undefined, service)).status).toBe(401);
     const response = await handleBrowser(request, 'session', service);
     expect(response.headers.get('cache-control')).toContain('no-store');
-    expect(await response.text()).toContain('Return to VPS');
+    const shell = await response.text();
+    expect(shell).toContain('Return to VPS');
+    expect(shell).toContain('id="pvp-build"');
     const game = await service.module('game');
     expect(game).toContain('rs-sdk.maxbittker.com');
     expect(game).toContain('file=worker');
+    expect(game).toContain('pvp-build');
+    expect(game).toContain('waiting for Wilderness or a duel');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);
 });
 

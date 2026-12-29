@@ -225,6 +225,8 @@ confirmation.
 
 ### PvP Assistant in Browser
 
+The **Client** label shows the first eight characters of the game revision loaded in that window. After an update, choose **Return to VPS** and reopen **Browser** to load the new client. [Browser releases](dashboard-browser-bundle.ts)
+
 Open **Browser** on the bot card and use **PvP Assistant** below the game. Pick **Escape** or **Deathmatch** and press **Arm**. Every window starts off. The helper reads the current inventory, equipment, levels and active autocast. It never banks or fits a loadout. [Browser controls](fleet-pvp-assistant.ts) · [Decision rules](../server/engine/tools/lockstep/assistant.ts)
 
 - **Observe** shows proposed decisions in the expandable activity list and issues no inputs. The last 30 entries stay in the window.

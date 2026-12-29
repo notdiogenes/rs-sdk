@@ -11,6 +11,9 @@ const ticket = location.hash.slice(1);
 history.replaceState(null, '', location.pathname + location.search);
 document.title = bot + ' · Fleet Desk';
 document.querySelector('strong').textContent = bot;
+// The loaded game identifies itself independently of the supervisor's HTML.
+const build = document.getElementById('pvp-build');
+if (build) build.textContent = 'Client ' + process.env.FLEET_BROWSER_REVISION;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function post(action, key, ready) {

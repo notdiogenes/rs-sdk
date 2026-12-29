@@ -1,4 +1,6 @@
 import { parseInventoryCommand } from '../sdk/inventory-command';
+import { dirname } from 'node:path';
+import { browserBundle } from './dashboard-browser-bundle';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
@@ -16,11 +18,18 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
     stateDir?: string, aws = stateDir ? awsMetricsStore(stateDir) : undefined) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
     const memory = memoryReport();
+    // The supervisor reloads on each compatible release. Its temporary policy
+    // module is unlinked after import, so locate the checkout via the service entry.
+    // Keep game ownership in the runtime, but never use its process-lifetime JS cache.
+    const browserModule = browserBundle(undefined, undefined, {
+        directory: dirname(Bun.main),
+        revision: process.env.FLEET_SUPERVISOR_BUILD || process.env.RS_FLEET_SUPERVISOR_REVISION,
+    });
     const storage = stateDir ? storageReport(async () => measureStorage(await storageRoots(stateDir))) : undefined;
     const runtime = {
         browsers: {
             request: (bot, session, body) => call('browserControl', bot, session, body),
-            module: file => call('browserModule', file),
+            module: browserModule,
         },
         botProfile: name => call('findBot', name),
         botRoster: {
