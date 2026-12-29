@@ -129,7 +129,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
                 game.child.kill('SIGTERM');
             }
             failure = '';
-        } else if (post !== ['start', 'stop', 'open', 'send', 'assets', 'close', 'read', 'fight', 'reset'].includes(op)) {
+        } else if (post !== ['start', 'stop', 'open', 'send', 'assets', 'close', 'read', 'fight', 'reset', 'restart'].includes(op)) {
             return error('Method not allowed', 405);
         }
         const current = game;
@@ -146,14 +146,14 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
             if (!response?.ok) return status ? reply({ state: 'Starting' }) : error('Waiting for round', 503);
             return reply(status ? { state: 'Running' } : await response.json() as object);
         }
-        if (op === 'fight' || op === 'reset') {
+        if (op === 'fight' || op === 'reset' || op === 'restart') {
             const query = new URLSearchParams();
-            for (const k of ['round','group','safety','deep','deathmatch','drill']) if (params.has(k)) query.set(k, params.get(k)!);
+            for (const k of ['round','group','safety','deep','deathmatch','drill','skip']) if (params.has(k)) query.set(k, params.get(k)!);
             const res = await fetch(origin + '/' + op + '?' + query, {
                 method: 'POST', headers: { Origin: origin }, redirect: 'error', signal: AbortSignal.timeout(2500),
             });
-            if (op === 'reset' && res.ok) clear();
-            return reply({ ok: res.ok }, res.status);
+            if (op === 'restart' && res.ok) clear();
+            return res.ok ? reply(await res.json() as object) : error('Round changed', res.status);
         }
         if (op === 'open') {
             if (channels.size >= 4) return error('Close other arena tabs', 409);

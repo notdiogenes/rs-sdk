@@ -8680,13 +8680,11 @@ function arenaMonitor(dialog) {
     panel.innerHTML = `<div class="monitor-panel-header" style="align-items:center;flex-wrap:wrap;gap:10px">
         <h3>PvP arena</h3><strong role="status">Checking…</strong>
         <span style="margin-inline-end:auto">BIS guest · Melee or tribrid · Safety 50</span>
-        <button type="button" data-start hidden>Start arena</button>
         <button type="button" data-play hidden>Play PvP ↗</button>
         <button type="button" data-stop hidden>Stop arena</button>
     </div>`;
     dialog.querySelector('.monitor-aws').before(panel);
     const status = panel.querySelector('strong');
-    const start = panel.querySelector('[data-start]');
     const play = panel.querySelector('[data-play]');
     const stop = panel.querySelector('[data-stop]');
     const endpoint = '/bots/activity?view=pvp';
@@ -8695,7 +8693,7 @@ function arenaMonitor(dialog) {
         if (busy || !dialog.open) return;
         busy = true;
         clearTimeout(timer);
-        start.disabled = stop.disabled = true;
+        stop.disabled = true;
         let delay = 8000;
         try {
             const response = await fetch(endpoint + (action ? '&op=' + action : ''), {
@@ -8705,21 +8703,58 @@ function arenaMonitor(dialog) {
             const data = await response.json();
             if (!response.ok) throw Error(data.error || 'Arena unavailable');
             status.textContent = data.error || data.state;
-            start.hidden = data.state !== 'Stopped';
-            play.hidden = data.state !== 'Running';
+            play.hidden = data.state === 'Stopping';
+            if (data.state === 'Stopped' || data.state === 'Stopping') tab = null;
             stop.hidden = !['Running', 'Starting'].includes(data.state);
             if (['Starting', 'Stopping'].includes(data.state)) delay = 1000;
         } catch (error) {
             status.textContent = error.message;
         } finally {
             busy = false;
-            start.disabled = stop.disabled = false;
+            stop.disabled = false;
             if (dialog.open) timer = setTimeout(() => refresh(), delay);
         }
     }
-    start.onclick = () => refresh('start');
+
     stop.onclick = () => refresh('stop');
-    play.onclick = () => window.open(endpoint + '&op=play', '_blank', 'noopener');
+    let tab;
+    play.onclick = async () => {
+        if (tab && !tab.closed) return tab.focus();
+        const game = window.open('about:blank', '_blank');
+        if (!game) {
+            status.textContent = 'Allow pop-ups to open PvP.';
+            return;
+        }
+        tab = game;
+        game.opener = null;
+        game.document.title = 'PvP arena';
+        const body = game.document.body;
+        body.style.cssText = 'background:#101519;color:#e9b96e;font:22px system-ui;display:grid;place-items:center;height:95vh';
+        body.textContent = 'Starting PvP arena…';
+        try {
+            for (let attempt = 0; attempt < 90 && !game.closed; attempt++) {
+                const response = await fetch(endpoint + (attempt ? '&op=status' : '&op=start'), {
+                    cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(10000),
+                    ...(!attempt && { method: 'POST', headers: { 'X-Fleet-Action': 'pvp' } }),
+                });
+                const data = await response.json();
+                if (!response.ok || data.state === 'Stopped' || data.state === 'Stopping')
+                    throw Error(data.error || 'Arena unavailable');
+                if (data.state === 'Running') {
+                    if (!game.closed) game.location.replace(endpoint + '&op=play');
+                    return;
+                }
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            if (!game.closed) throw Error('Arena startup timed out. Close this tab and try again.');
+        } catch (error) {
+            body.textContent = error.message;
+            status.textContent = error.message;
+            tab = null;
+        } finally {
+            refresh();
+        }
+    };
     dialog.addEventListener('close', () => clearTimeout(timer));
     return () => refresh();
 }

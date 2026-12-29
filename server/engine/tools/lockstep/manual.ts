@@ -1,14 +1,15 @@
 import { arenaMap } from './arena-map.js';
 // Private manual bench. No TCP, management web, gateway or production routes.
-import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync } from 'node:fs';
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { EDGE } from './tactics.js';
 import { supplies, spawn, type Pair } from './gear.js';
 
-const spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
-const { profile, names, out, host, group, safety, round } = spec;
-const gear: Pair = spec.gear;
+let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
+const { profile, names, host } = spec;
+let { out, group, safety, round } = spec;
+let gear: Pair = spec.gear;
 if (
     !/^sp[0-9a-f]{16}$/.test(profile) ||
     profile !== Environment.node.profile ||
@@ -30,7 +31,15 @@ const { handleCacheEndpoints } = await import('#/web/pages/client.js');
 const { handleVersionApi } = await import('#/web/pages/api.js');
 const { handlePublicFiles } = await import('#/web/pages/static.js');
 const { handleWebSocketUpgrade, websocketHandlers } = await import('#/web/websocket.js');
+const { PlayerLoading } = await import('#/engine/entity/PlayerLoading.js');
+const { default: Packet } = await import('#/io/Packet.js');
+const { default: Obj } = await import('#/engine/entity/Obj.js');
+const { EntityLifeCycle } = await import('#/engine/entity/EntityLifeCycle.js');
+const { changeNpcCollision, changePlayerOccCollision } = await import('#/engine/GameMap.js');
 let phase = 'loading';
+let deadline = 0;
+
+const score = { wins: 0, losses: 0, escapes: 0, draws: 0 };
 let outcome = '';
 let start = 0;
 let ticks = 0;
@@ -43,14 +52,75 @@ function event(kind: string, data: object = {}) {
 }
 function finish(reason: string) {
     if (phase === 'done') return;
+    if (phase === 'fighting') {
+        if (reason === 'You win by KO') score.wins++;
+        if (reason === 'Bot wins by KO') score.losses++;
+        if (reason.endsWith('escaped')) score.escapes++;
+        if (reason === 'Double KO' || reason.endsWith('draw')) score.draws++;
+    }
     phase = 'done';
     outcome = reason;
     event('end', { outcome, ticks });
     writeFileSync(out + '/stop', '');
 }
 
+// Keep both sockets, player slots and the protocol's visibility lists. Everything
+// that can carry combat state (including delayed hits) belongs to the old round.
+function replaceFighters() {
+    const pair = Array.from(World.playerLoop.all());
+    if (pair.length !== 2 || World.newPlayers.size || !pair.every(p => isClientConnected(p) && p.client.state === 1)) {
+        return finish('Player disconnected');
+    }
+    const next = JSON.parse(readFileSync(out + '/next', 'utf8'));
+    const saves = pair.map(p => new Packet(readFileSync(next.out + '/' + p.username + '.sav')));
+    World.queue.clear();
+    World.objDelayedQueue.clear();
+    for (const { entity } of Array.from(World.locObjTracker.all())) {
+        if (entity instanceof Obj && entity.lifecycle === EntityLifeCycle.DESPAWN) World.removeObj(entity, 0);
+    }
+    for (const [i, old] of pair.entries()) {
+        if (!isClientConnected(old)) throw Error('Lost connection');
+        const player = PlayerLoading.load(old.username, saves[i], old.client);
+        const { slot, uid, key, members, width, x, z, level } = old;
+        World.gameMap.getZone(x, z, level).leave(old);
+        changeNpcCollision(width, x, z, level, false);
+        changePlayerOccCollision(width, x, z, level, false);
+        old.unlink();
+        old.cleanup();
+        World.players[slot] = player;
+        World.playerLoop.add(key, player);
+        Object.assign(player, { slot, uid, members, tele: true, jump: true });
+        World.gameMap.getZone(player.x, player.z, player.level).enter(player);
+        // Replay the initialization script without repeating login chat.
+        const message = player.messageGame;
+        player.messageGame = () => {};
+        player.onLogin();
+        player.messageGame = message;
+    }
+    writeFileSync(out + '/advance', '');
+    spec = next;
+    ({ out, group, safety, round, gear } = next);
+    joined.fill(false);
+    phase = 'loading';
+    outcome = '';
+    ticks = 0;
+    event('reset');
+}
+
+function countdown() {
+    phase = 'countdown';
+    event('countdown', { deadline });
+}
+
+function beginFight() {
+    phase = 'fighting';
+    start = World.currentTick;
+    event('fight');
+    writeFileSync(out + '/fight', '');
+}
+
 function referee() {
-    if (phase === 'done') return;
+    if (phase === 'done' || phase === 'preparing') return;
     if (phase === 'fighting') ticks = World.currentTick - start;
     if (existsSync(out + '/bot-lost')) return finish('Bot disconnected');
     const players = Array.from(World.playerLoop.all());
@@ -90,10 +160,16 @@ function referee() {
     }
     const [human, bot] = pair;
     if (!human || !bot) return;
+    if (phase === 'loading' && round !== profile) countdown();
     if (phase === 'loading' && existsSync(out + '/armed')) {
         phase = 'ready';
         event('ready');
     }
+    if (phase === 'countdown' && Date.now() >= deadline) {
+        if (existsSync(out + '/armed')) beginFight();
+        else if (Date.now() - deadline > 5000) return finish('Bot disconnected');
+    }
+    if (phase !== 'fighting') return;
     const dead = [human, bot].map(
         p => p.levels[3] === 0 || (!!(p.masks & PlayerInfoProt.ANIM) && p.animId === HUMAN_DEATH)
     );
@@ -119,10 +195,26 @@ World.benchClock = {
         if (!spec.fleet || !guests.delete(name)) return undefined;
         return readFileSync('data/players/' + profile + '/' + name + '.sav');
     },
-    arena: arenaMap(true, spec.deep),
-    begin() {},
+    arena: arenaMap(true, true),
+    begin() {
+        if (phase === 'preparing' && existsSync(out + '/next')) {
+            try {
+                replaceFighters();
+            } catch (error) {
+                console.error(error);
+                finish('Reset failed');
+            }
+        }
+    },
+    pausePlayers: () => phase === 'done' || phase === 'preparing',
     refuseLogin: () => phase === 'done',
-    holdInput: () => phase !== 'fighting',
+    holdInput(player) {
+        if (phase === 'fighting') return false;
+        // Consume complete packets to keep the stream aligned without queuing attacks.
+        player.lastConnected = World.currentTick;
+        while (player.read(true)) player.lastResponse = World.currentTick;
+        return true;
+    },
     directFrame() {
         referee();
         return false;
@@ -142,6 +234,9 @@ const page = () =>
         {
             round,
             phase,
+            world: profile,
+            score,
+            remaining: Math.max(0, deadline - Date.now()),
             outcome,
             ticks,
             group,
@@ -171,14 +266,17 @@ Bun.serve({
         if (path === '/' && req.headers.get('upgrade')?.toLowerCase() === 'websocket')
             return handleWebSocketUpgrade(req, server, url);
         if (req.method === 'POST' && from === origin && url.searchParams.get('round') === String(round)) {
-            if (path === '/fight' && phase === 'ready') {
-                phase = 'fighting';
-                start = World.currentTick;
-                event('fight');
-                writeFileSync(out + '/fight', '');
+            if (path === '/restart' && phase !== 'preparing' && !existsSync(out + '/restart')) {
+                finish('World restart');
+                writeFileSync(out + '/restart', '');
                 return page();
             }
-            if (path === '/reset' && !existsSync(out + '/reset')) {
+            if (path === '/fight' && phase === 'ready') {
+                deadline = Date.now() + 3000;
+                countdown();
+                return page();
+            }
+            if (path === '/reset' && ['ready', 'fighting', 'done'].includes(phase) && !existsSync(out + '/reset')) {
                 const next = url.searchParams.get('group');
                 const risk = url.searchParams.get('safety');
                 const drill = url.searchParams.get('drill') ?? 'auto';
@@ -197,8 +295,10 @@ Bun.serve({
                     ['0', '50', '100'].includes(risk)
                 ) {
                     finish('Round reset');
+                    phase = 'preparing';
+                    deadline = Date.now() + (url.searchParams.get('skip') === '1' ? 0 : 3000);
                     writeFileSync(
-                        out + '/reset',
+                        out + '/request',
                         JSON.stringify({
                             group: next,
                             drill,
@@ -210,6 +310,7 @@ Bun.serve({
                             flag: 'wx'
                         }
                     );
+                    renameSync(out + '/request', out + '/reset');
                     return page();
                 }
             }

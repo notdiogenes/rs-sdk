@@ -106,10 +106,11 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     drill = 'auto'
     model = selections()
     ladder = fleet_ladder() if fleet else None
-    while True:
-        profile = 'sp'+secrets.token_hex(8)
-        names = ['sp'+secrets.token_hex(5)[:9] for _ in range(2)]
-        out = root/profile
+    snapshots = {}
+
+    def prepare(profile, names, group, safety, deep, deathmatch, drill, initial=False):
+        round_id = profile if initial else 'sp'+secrets.token_hex(8)
+        out = root/round_id
         out.mkdir(mode=0o700)
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
@@ -119,16 +120,38 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
         opponent = dict(opponent, policy=round_policy(opponent['policy'], deathmatch))
         if group == 'field' and drill != 'auto':
             opponent['policy'] = dict(opponent['policy'], field=drill)
-        spec = dict(ladder=ladder, drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=profile, names=names, host=host, seed=seed,
+        spec = dict(ladder=ladder, drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=round_id, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
         manifest.write_text(json.dumps(spec))
+        # Cache only pristine seed bytes, never a live player's modified save.
+        key = json.dumps(gear, sort_keys=True)
+        if not initial and key in snapshots:
+            for name, data in zip(names, snapshots[key]):
+                (out/(name+'.sav')).write_bytes(data)
+        else:
+            subprocess.run([bun, HERE/('seed.js' if fleet else 'seed.mjs')], cwd=ROOT,
+                           env=dict(os.environ, RS_PVP_SPEC=str(manifest)), check=True)
+            if fleet:
+                folder = ENGINE/'data/players'/profile if initial else out
+                snapshots[key] = [(folder/(name+'.sav')).read_bytes() for name in names]
+        return out, spec
+
+    while True:
+        profile = 'sp'+secrets.token_hex(8)
+        names = ['sp'+secrets.token_hex(5)[:9] for _ in range(2)]
+        saves = ENGINE/'data/players'/profile
+        saves.mkdir(mode=0o700, parents=True)
+        try:
+            out, spec = prepare(profile, names, group, safety, deep, deathmatch, drill, initial=True)
+        except BaseException:
+            shutil.rmtree(saves)
+            raise
+        manifest = out/'spec.json'
         env = dict(os.environ, RS_PVP_SPEC=str(manifest), NODE_PROFILE=profile,
                    NODE_TICKRATE='400', NODE_MEMBERS='true', WEB_PORT=str(port),
                    LOGIN_SERVER='false', EASY_STARTUP='false', WEB_TRANSPORT_WORKER='false',
                    BUILD_VERIFY='false', BUILD_LIVE_RELOAD='false', GE_ENABLED='false',
                    GE_DATABASE=str(out/'market.sqlite'), NODE_RATELIMIT_DEVICE_LOGIN='20')
-        saves = ENGINE/'data/players'/profile
-        saves.mkdir(mode=0o700, parents=True)
         if fleet:
             env['BUN_JSC_useJIT'] = 'false'
         children = []
@@ -139,23 +162,26 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
                                                  stderr=subprocess.STDOUT, start_new_session=True))
 
         try:
-            subprocess.run([bun, HERE/('seed.js' if fleet else 'seed.mjs')], cwd=ROOT, env=env, check=True)
             spawn('engine/manual.js' if fleet else 'tools/lockstep/manual.ts', ENGINE, 'engine.log')
-            while not (out/'reset').exists():
+            while not (out/'restart').exists():
                 if children[0].poll() is not None:
                     raise RuntimeError(f'Engine stopped, see {out}/engine.log')
                 if len(children) == 1 and (out/'listening').exists():
                     spawn(HERE/('arena-bot.js' if fleet else 'arena-bot.mjs'), ROOT, 'bot.log')
                     if fleet:
                         (ROOT/'listening').write_text(str(port))
-                    print(f"http://{host}/  {group}  safety {safety}  {opponent['selection']}", flush=True)
+                    print(f"http://{host}/  {group}  safety {safety}  {spec['selection']}", flush=True)
                 if len(children) == 2 and children[1].poll() is not None and not (out/'stop').exists() and not (out/'bot-lost').exists():
                     (out/'bot-lost').touch()
-                time.sleep(0.1)
-            settings = json.loads((out/'reset').read_text())
-            drill = settings['drill']
-            deep, deathmatch = settings['deep'], settings['deathmatch']
-            group, safety = settings['group'], settings['safety']
+                if (out/'reset').exists():
+                    settings = json.loads((out/'reset').read_text())
+                    previous = out
+                    out, spec = prepare(profile, names, **settings)
+                    # Publish only after both saves and the policy are complete.
+                    (previous/'pending').write_text(json.dumps(spec))
+                    (previous/'pending').replace(previous/'next')
+                time.sleep(0.04)
+            group, safety, deep, deathmatch, drill = (spec[k] for k in ('group', 'safety', 'deep', 'deathmatch', 'drill'))
         finally:
             for process in reversed(children):
                 stop(process)

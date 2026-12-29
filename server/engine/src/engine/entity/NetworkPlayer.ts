@@ -81,7 +81,7 @@ export class NetworkPlayer extends Player {
 
     static inBuf = Packet.alloc(1);
 
-    read(): boolean {
+    read(discard = false): boolean {
         if (this.client.available < 1) {
             return false;
         }
@@ -130,7 +130,7 @@ export class NetworkPlayer extends Player {
         this.client.read(NetworkPlayer.inBuf.data, 0, this.client.waiting);
 
         const packetType = ClientGameProt.byId[this.client.opcode];
-        if (packetType) {
+        if (packetType && !discard) {
             const decoder = ClientGameProtRepository.getDecoder(packetType);
 
             if (decoder) {

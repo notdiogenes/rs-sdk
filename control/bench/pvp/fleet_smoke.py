@@ -1,0 +1,147 @@
+"""Local packaged Fleet Desk browser benchmark. No hosted credentials required."""
+
+import argparse
+import json
+import subprocess
+import urllib.request
+from pathlib import Path
+from statistics import median
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+# Only this loopback test server supplies a synthetic dashboard session.
+SERVER = r"""
+import {pvpHandler} from './control/dashboard-pvp.ts';
+const handle = pvpHandler(async ()=> 'local');
+const source = await Bun.file('control/public-status-controls.js').text()
+const monitor = source.slice(source.indexOf('function arenaMonitor(dialog)'))
+const service = Bun.serve({hostname:'127.0.0.1', port:0,fetch(req){
+ if(new URL(req.url).pathname==='/') return new Response('<dialog open><div class="monitor-aws"></div></dialog><script>'+monitor+';arenaMonitor(document.querySelector("dialog"))()</script>',{headers:{'Content-Type':'text/html'}});
+ return handle(req)
+}, idleTimeout:30});
+console.log(service.url.origin);
+"""
+
+
+def check(browser, origin, count):
+    url = origin + "/bots/activity?view=pvp&op="
+
+    def op(name):
+        with urllib.request.urlopen(url + name, timeout=10) as response:
+            return json.load(response)
+
+    desk = browser.new_page(viewport={"width": 1360, "height": 990})
+    desk.goto(origin)
+    with desk.expect_popup() as win:
+        desk.locator("[data-play]").click()
+    page = win.value
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda e: print(e.text[:180]) if e.type == "error" else None)
+    page.wait_for_url("**op=play", timeout=90000)
+    page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
+    s = op("state")
+    print("Launched", s["world"])
+    page.evaluate("""() => {
+        window.times = [];
+        const reset = document.querySelector('#reset');
+        let click;
+        reset.addEventListener('click', () => { click = performance.now() }, true);
+        new MutationObserver(() => {
+            if (click && document.querySelector('#veil.counting:not([hidden])')) {
+                const start=click; click=null;
+                requestAnimationFrame(()=>window.times.push(Math.round(performance.now()-start)));
+            }
+        }).observe(document.querySelector('#veil'),{attributes:true,childList:true});
+    }""")
+    page.locator("#fight").click()
+
+    def combat():
+        page.wait_for_function("document.querySelector('#phase').textContent==='In combat'", timeout=20000)
+        assert op("state")["world"] == s["world"]
+
+    def escape():
+        for _ in range(9):
+            if op("state")["phase"] == "done":
+                break
+            page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
+            page.wait_for_timeout(1550)
+        r = op("state")
+        print("Result", r["outcome"], r["score"])
+        assert r["phase"] == "done" and r["outcome"] == "You escaped"
+        page.wait_for_function("document.querySelector('#phase').innerText!=='In combat'")
+
+    combat()
+    for i in range(count):
+        escape()
+        page.locator("#reset").click()
+        page.wait_for_function("n=>window.times.length===n", arg=i + 1, timeout=8000)
+        print("Rematch", page.evaluate("times"))
+        combat()
+    timings = page.evaluate("times")
+    print("Click to countdown (ms)", {"n": len(timings), "median": median(timings), "maximum": max(timings)})
+    page.check("#auto")
+    page.check("#skip")
+    escape()
+    combat()
+    assert op("state")["score"]["escapes"] == count + 1
+    print("Auto", op("state")["score"])
+    page.uncheck("#auto")
+    page.uncheck("#skip")
+    page.select_option("#group", "frontier")
+    page.select_option("#deep", "1")
+    page.select_option("#deathmatch", "1")
+    assert op("state")["group"] == "tri"
+    page.locator("#reset").click()
+    page.wait_for_selector("#veil.counting")
+    combat()
+    print("Quick restart", page.evaluate("times"))
+    assert op("state")["group"] == "frontier" and op("state")["deep"]
+    page.wait_for_function("document.querySelector('#phase').innerText.includes('KO')", timeout=150000)
+    assert op("state")["score"]["losses"] == 1
+    print("KO", op("state")["score"])
+    page.locator("#reset").click()
+    page.wait_for_selector("#veil.counting")
+    combat()
+    print("Post KO", page.evaluate("times"))
+    page.wait_for_timeout(3200)
+    assert op("state")["phase"] == "fighting"
+    page.on("dialog", lambda d: d.accept())
+    page.locator("#restart").click()
+    page.wait_for_function("typeof window.times==='undefined'", timeout=65000)
+    assert op("state")["world"] != s["world"]
+    assert not any(op("state")["score"].values())
+    print("Recovery", op("state")["score"])
+    desk.locator("[data-stop]").click()
+    desk.wait_for_function("document.querySelector('strong').textContent==='Stopped'", timeout=25000)
+    assert not errors, errors
+    print("Stopped")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chromium")
+    parser.add_argument("--count", type=int, default=6)
+    args = parser.parse_args()
+    if args.count < 1:
+        parser.error("At least one rematch required")
+    with subprocess.Popen(["bun", "-e", SERVER], cwd=ROOT, text=True, stdout=subprocess.PIPE) as server:
+        origin = server.stdout.readline().strip()
+        try:
+            if not origin.startswith("http://127.0.0.1:"):
+                raise RuntimeError("Local server failed")
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=args.chromium)
+                check(browser, origin, args.count)
+        finally:
+            try:
+                if origin:
+                    request = urllib.request.Request(
+                        origin + "/bots/activity?view=pvp&op=stop",
+                        method="POST",
+                        headers={"Origin": origin, "X-Fleet-Action": "pvp"},
+                    )
+                    urllib.request.urlopen(request, timeout=5).close()
+            finally:
+                server.terminate()

@@ -12,6 +12,7 @@ for (const { gear } of variants)
         const path =
             kit && spec.schedule
                 ? spec.out + '/' + saveName(i, kit)
+                : spec.round && spec.round !== spec.profile ? spec.out + '/' + name + '.sav'
                 : `server/engine/data/players/${spec.profile}/${name}.sav`;
         if (seen.has(path)) continue;
         seen.add(path);

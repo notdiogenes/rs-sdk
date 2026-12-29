@@ -2,10 +2,24 @@
 
 ## Fleet Desk on the VPS
 
-Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet controls → Monitor → PvP arena → Start arena**.
-Wait for **Running**, then click **Play PvP**. Use one game tab. Once both fighters
-are verified, click **Fight** and right-click the opponent to attack.
-**New round** applies the opponent, safety, Wilderness start and round rules.
+Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet controls → Monitor → PvP arena → Play PvP**.
+This opens one game tab and starts the private service if it is stopped.
+Choose an opponent, safety, starting location and rules, then click **Fight**.
+Combat unlocks after the three-second countdown and fighter checks.
+Right-click the opponent to attack.
+
+Change settings during play to prepare the next fight. **Quick restart** ends
+the current fight without scoring it. **Rematch** starts the next one with
+the same settings, or choose **Fight with new settings** after editing.
+**Auto-rematch** leaves the result visible for two seconds before starting
+another round while the tab is visible. **Skip rematch countdown** removes
+the three-second delay on resets. Both controls start off.
+
+The session counts knockout wins, knockout losses, either player's escapes,
+and draws (double knockout or lost contact). Disconnects are unscored.
+**Restart world** is for recovery after a disconnect. It clears the score,
+restarts the engine and reloads the tab. **Stop arena** shuts down the service.
+
 Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level 1**.
 **Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
 the player to their start. With escapes allowed, crossing south ends the round.
@@ -14,18 +28,18 @@ At level 30, separation of 12 tiles also ends an open round in a draw.
 **Next opponent** shows each fighter's release version and Elo for the selected
 rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
-for the matchup counts. Current opponent changes only after **New round**.
+for the matchup counts. Current opponent shows the active round.
 
 For **[Tribrid v4 · Frontier](FRONTIER.md)**, choose it under **Next opponent**
-and press **New round**. It opens with Tactical, can switch to Whip Feint
+and start a fight. It opens with Tactical, can switch to Whip Feint
 pressure and keeps queued Entangle recovery. Both players receive Entangle
 runes. To practice the matchup, keep your whip equipped, select Fire Wave and
 click the bot. Try several quick casts, then try alternating with melee.
 [Spell data](../../../server/content/scripts/skill_combat/configs/magic/magic_combat_spells.dbrow) · [Timing](../../../server/engine/tools/lockstep/timing.ts)
 
 A [running arena](fleet_launch.py) uses the files copied when it started.
-If the list still has five entries after a sync, finish the current game,
-choose **Stop arena**, then **Start arena** and open **Play PvP** again.
+After a sync, finish the current game, close its tab,
+choose **Stop arena**, then **Play PvP** to load the new files.
 
 Choose **Tribrid v3 · Whip Feint** for [whip pressure, dart displays and
 Entangle recovery](STYLE.md). Its safety 50 escape policy matches the selected
@@ -37,7 +51,7 @@ Select **Model choice** or force a tactic for practice. Forced drills are unrate
 level 30. Select Entangle and click the bot to attempt a freeze.
 See the [level 30 checks and safety 50 results](SAFETY50.md) and [original tactics study](FIELD.md).
 **Stop arena** ends the match and removes temporary saves and traces.
-Closing the game tab ends the round but leaves the service running for rematches.
+Closing the game tab leaves the service running. Reopen it and select **Restart world** to reconnect.
 
 **Tribrid v1 · Classic** opens at safety 50. Both players receive the same
 [kit](loadouts.py) including a whip, dragon dagger(p), Zamorak book, cape,
@@ -163,14 +177,17 @@ operate the match.
    Either fighter can run south below world Z 3520 to escape. An exit
    does not award a win. If still in combat, keep moving south until
    the arena confirms the crossing. A disconnect ends the round separately.
-3. Select the next equipment group and bot safety, then click **Rematch**.
-   **New round** also lets you abandon the active round. The server
-   restarts, the page reloads and the launcher creates fresh characters
-   and a fresh policy instance. If you closed the tab, reopen the same
-   address and click **Rematch**.
+3. Select the next equipment group and bot safety, then click **Rematch**
+   or **Fight with new settings**. **Quick restart** also works in combat.
+   The [launcher](arena.py) prepares pristine saves and a fresh policy.
+   At the next available tick the [engine](../../../server/engine/tools/lockstep/manual.ts)
+   replaces the fighters while keeping the same slots, sockets and world.
+   The [bot](arena-bot.mjs) resets its decision state and verifies its kit.
+   The countdown overlaps preparation. If preparation runs longer, combat
+   stays locked until the fighters and bot are ready.
 4. Stop with Ctrl+C. The launcher removes the disposable saves and keeps
-   private records in the temporary directory printed at start. Each
-   round has a manifest, engine and bot logs, referee events and, once
+   private records in the temporary directory printed at start. Engine and bot
+   logs stay in the first round directory. Each round has a manifest, referee events and, once
    fighting, Lite observations and actions. Keep those records local.
    A different folder is created on each launcher run.
 
@@ -258,6 +275,38 @@ escape, closes a tab in combat, lets a duel play out and starts a further
 match. It checks both starting saves and the Lite action log. Combat rolls
 vary. A real opponent can respond differently. This is a local integration
 test and supplies no win-rate estimate against humans.
+
+### Persistent world benchmark on 2026-12-28
+
+Run `python3 control/bench/pvp/fleet_smoke.py --chromium /path/to/chromium`
+to exercise the packaged service through the real Monitor controls and HTTP
+bridge on loopback. The test supplies a local dashboard session. Only the
+initial launch and explicit recovery should load a world.
+
+Six local Chromium rematches after escaping at Level 1 against Tribrid Classic
+at safety 50 used one world and one tab. Times in milliseconds follow the
+order of play. The first timing column measures from the click event to the first
+animation frame displaying the server-acknowledged countdown. The two server
+intervals start at request acceptance, calculated from the countdown deadline.
+The three-second countdown overlaps fighter preparation.
+
+| Rematch | Click to countdown | Both fighters verified | Combat unlocked |
+| ---: | ---: | ---: | ---: |
+| 1 | 205 | 383 | 3374 |
+| 2 | 235 | 439 | 3112 |
+| 3 | 362 | 546 | 3204 |
+| 4 | 273 | 270 | 3133 |
+| 5 | 126 | 599 | 3225 |
+| 6 | 815 | 719 | 3273 |
+| Median | 254 | 492.5 | 3214.5 |
+
+The same local run also recorded an automatic rematch after escape seven,
+a 38 ms quick restart into Frontier at Level 30 in Deathmatch, and a 6,151 ms
+click-to-countdown delay after a KO at tick 113. That last rematch verified
+both fighters 1,373 ms after server acceptance and unlocked combat after
+3,304 ms. The browser delay exceeded the one-second target. The run ended
+with one loss, seven escapes and a successful recovery and shutdown.
+These local samples exclude initial startup, full recovery and VPS latency.
 
 ### Local results on 2026-12-27
 

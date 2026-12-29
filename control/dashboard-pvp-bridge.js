@@ -6,7 +6,7 @@ export function arenaFetch(input, init) {
     const url = new URL(input, location.href);
     const part = url.pathname.slice(1);
     if (part === 'state') return fetch(endpoint + part, options);
-    if (['fight', 'reset'].includes(part))
+    if (['fight', 'reset', 'restart'].includes(part))
         return fetch(endpoint + part + '&' + url.searchParams, { ...options, method: 'POST', headers: action });
     if (part.endsWith('tinymidipcm.wasm')) return fetch(endpoint + 'midi', options);
     return fetch(endpoint + 'asset&asset=' + encodeURIComponent(part), options);

@@ -90,7 +90,15 @@
             button {
                 font-weight: 650;
             }
-            #fight {
+            [hidden] { display: none !important; }
+            .option { display: flex; align-items: center; gap: 8px; margin: 12px 0; font: 14px system-ui; text-transform: none; letter-spacing: normal; color: #e2e4e2; cursor: pointer; }
+            input { accent-color: #e9b96e; width: 16px; height: 16px; margin: 0; }
+            #score { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; margin: 10px 0 18px; padding-block: 11px; border-block: 1px solid #38434a; color: #b8c3c8; font-size: 13px; }
+            #score strong { display: block; font-size: 21px; color: #f4eee3; font-variant-numeric: tabular-nums; }
+            #score #wins { color: #91e2c2; }
+            #restart { font-size: 13px; padding: 8px; background: transparent; color: #b8c3c8; }
+            #veil.counting { background: #080c1044; color: #ffda9f; text-shadow: 0 2px 9px #000; font: bold 78px Georgia; }
+            #fight, #reset {
                 color: #231e16;
                 background: #e9b96e;
                 border: 0;
@@ -218,6 +226,14 @@
                         <p id="fighters">Joining the arena…</p>
                         <span id="clock">0 ticks</span>
                     </div>
+                    <small>Session score</small>
+                    <div id="score" aria-label="Session score">
+                        <div><strong id="wins">0</strong>Wins</div>
+                        <div><strong id="losses">0</strong>Losses</div>
+                        <div><strong id="escapes">0</strong>Escapes</div>
+                        <div><strong id="draws">0</strong>Draws</div>
+                    </div>
+                    <p>Each escape counts once, by either fighter. Quick restarts are unscored.</p>
                     <p>
                         Right-click the other player and choose Attack. Use your inventory and prayers as usual. <span id="rules"></span>
                     </p>
@@ -226,6 +242,9 @@
                     <small>Current opponent</small>
                     <div id="current">Connecting…</div>
                     <button id="fight" disabled>Fight</button>
+                    <button id="reset" hidden>Rematch</button>
+                    <label class="option"><input type="checkbox" id="auto" />Auto-rematch</label>
+                    <label class="option"><input type="checkbox" id="skip" />Skip rematch countdown</label>
                     <hr />
                     <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
@@ -268,10 +287,11 @@
                             <option value="catch">Catch low HP</option>
                         </select>
                     </div>
-                    <button id="reset" disabled>New round</button>
+                    <p id="pending"></p>
                     <p id="kit" hidden>Switch between whip, dagger(p), rune darts and Zamorak staff. Equip Mystic robes for magic.
                         Cast Charge, then select Flames of Zamorak and click the bot.</p>
-                    <p><span id="gear"></span>Start fresh with 99 HP, 70 Prayer and two sharks. Starting a new round ends this one.</p>
+                    <p><span id="gear"></span>Start fresh with 99 HP, 70 Prayer and two sharks.</p>
+                    <button id="restart" disabled>Restart world</button>
                 </aside>
             </section>
         </main>
@@ -283,8 +303,14 @@
                 group = byId('group'),
                 safety = byId('safety'),
                 veil = byId('veil');
-            let round,
-                changing = false;
+            let round, world, latest, busy = false, restarting = false, autoAt = 0, owner = false;
+            const auto = byId('auto'), restart = byId('restart');
+            const controls = [group, safety, byId('deep'), byId('deathmatch'), byId('drill')];
+            function changed() {
+                return latest && (latest.group !== group.value || latest.safety !== Number(safety.value) ||
+                    latest.deep !== (byId('deep').value === '1') || latest.deathmatch !== (byId('deathmatch').value === '1') ||
+                    (latest.drill || 'auto') !== byId('drill').value);
+            }
             const localNames = Object.fromEntries(Array.from(group.options, item => [item.value, item.textContent]));
             const drill = byId('drill');
             let ladder;
@@ -294,6 +320,7 @@
                 byId('drills').hidden = !field;
                 drill.querySelector('[value="hug"]').disabled = edge;
                 if (!field || (edge && drill.value === 'hug')) drill.value = 'auto';
+                byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 if (!ladder) return;
 
                 const mode = byId('deathmatch').value === '1' ? 'deathmatch' : 'escape';
@@ -310,96 +337,130 @@
                 byId('ratingNote').textContent = forced ? 'Practice drill · unrated. Select Model choice for ratings.'
                     : 'Elo at safety ' + safety.value + ' · both starts · 1500 average';
             }
-            for (const node of [group, safety, byId('deep'), byId('deathmatch'), drill]) node.onchange = syncSelection;
-            async function action(path) {
-                const params = new URLSearchParams({ round, drill: drill.value, group: group.value, safety: safety.value, deep: byId('deep').value, deathmatch: byId('deathmatch').value });
-                const res = await fetch('/' + path + '?' + params, { method: 'POST' });
-                if (!res.ok) throw Error('Unable to start round');
+            for (const node of controls) node.onchange = syncSelection;
+            function lock() {
+                busy = true;
+                for (const node of controls) node.disabled = true;
+                fight.disabled = reset.disabled = restart.disabled = true;
             }
-            fight.onclick = async () => {
-                fight.disabled = true;
-                await action('fight');
-                byId('canvas').focus();
-            };
-            reset.onclick = async () => {
-                changing = true;
-                fight.disabled = reset.disabled = true;
-                veil.hidden = false;
-                veil.textContent = 'Preparing new round…';
+            let request = 0;
+            async function action(path) {
+                if (busy || restarting) return;
+                request++;
+                lock();
+                autoAt = 0;
+                const params = new URLSearchParams({ round, drill: drill.value, group: group.value, safety: safety.value,
+                    deep: byId('deep').value, deathmatch: byId('deathmatch').value, skip: byId('skip').checked ? '1' : '0' });
                 try {
-                    await action('reset');
-                } catch {
-                    changing = false;
-                }
-            };
-            async function poll() {
-                try {
-                    const state = await (await fetch('/state', { cache: 'no-store' })).json();
-                    if (round && round !== state.round) {
-                        location.reload();
-                        return;
-                    }
-                    if (!round) {
-                        round = state.round;
-                        ladder = state.ladder;
-                        if (ladder) {
-                            group.replaceChildren(...Object.entries(ladder.names).map(([id, name]) => new Option(name, id)));
-                            byId('power').hidden = byId('ratingNote').hidden = false;
-                            byId('groupLabel').textContent = 'Next opponent · Elo';
-                        }
-                        group.value = state.group;
-                        safety.value = String(state.safety);
-                        byId('deep').value = state.deep ? '1' : '0';
-                        byId('deathmatch').value = state.deathmatch ? '1' : '0';
-                        drill.value = state.drill || 'auto';
-                        syncSelection();
-                        const tribrid = ['tri', 'field', 'feint', 'frontier'].includes(state.group);
-                        byId('rules').textContent = (state.deathmatch
-                            ? 'KO only. Leaving the fighting area returns you to your start.'
-                            : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
-                            (['field', 'feint', 'frontier'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
-                        byId('kit').hidden = !tribrid;
-                        if (ladder) byId('gear').textContent = tribrid
-                            ? 'Both fighters use the tribrid BIS kit. '
-                            : state.group === 'bis'
-                              ? 'Your mixed melee kit faces the original BIS kit. '
-                              : 'Both fighters use the mixed melee BIS kit. ';
-                        if (tribrid) document.querySelector('h1').textContent = 'Tribrid arena';
-                        const current = byId('current');
-                        current.textContent = ladder ? group.selectedOptions[0].textContent : localNames[state.group];
-                        const details = document.createElement('span');
-                        details.textContent = (state.deathmatch ? 'Deathmatch' : 'Escape') +
-                            (state.deep ? ' · Level 30' : ' · Level 1') + ' · Safety ' + state.safety +
-                            (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
-                            (ladder ? '' : tribrid ? ' · RL + rules' : ' · RL');
-                        current.append(details);
-                        byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
-                        if (state.phase === 'loading') {
-                            const client = new Client(state.node, 0, true);
-                            client.autoLogin(state.name, crypto.randomUUID().slice(0, 16));
-                        }
-                    }
-                    if (!changing) {
-                        const done = state.phase === 'done';
-                        byId('phase').textContent = done
-                            ? state.outcome
-                            : { loading: 'Connecting…', ready: 'Ready', fighting: 'In combat' }[state.phase];
-                        byId('clock').textContent = state.ticks + ' ticks';
-                        veil.hidden = state.phase === 'fighting';
-                        veil.textContent = done
-                            ? state.outcome
-                            : state.phase === 'ready'
-                              ? 'Ready when you are'
-                              : 'Loading world…';
-                        fight.disabled = state.phase !== 'ready';
-                        reset.disabled = false;
-                        reset.textContent = done ? 'Rematch' : 'New round';
+                    const res = await fetch('/' + path + '?' + params, { method: 'POST' });
+                    if (!res.ok) throw Error('Round changed. Try again.');
+                    restarting = path === 'restart';
+                    if (!restarting) {
+                        latest = await res.json();
+                        byId('canvas').focus();
                     }
                 } catch (err) {
-                    byId('phase').textContent = changing ? 'Resetting…' : 'Reconnecting…';
-                    fight.disabled = true;
+                    auto.checked = false;
+                    byId('pending').textContent = err.message;
+                } finally {
+                    busy = false;
+                    if (!restarting && latest) render(latest);
                 }
-                setTimeout(poll, 300);
+            }
+            fight.onclick = () => action(changed() ? 'reset' : 'fight');
+            reset.onclick = () => action('reset');
+            restart.onclick = () => {
+                if (confirm('Restart the world and clear the session score?')) action('restart');
+            };
+            auto.onchange = () => { autoAt = 0; };
+            function showRound(state) {
+                round = state.round;
+                autoAt = 0;
+                if (!world) {
+                    world = state.world;
+                    ladder = state.ladder;
+                    if (ladder) {
+                        group.replaceChildren(...Object.entries(ladder.names).map(([id, name]) => new Option(name, id)));
+                        byId('power').hidden = byId('ratingNote').hidden = false;
+                        byId('groupLabel').textContent = 'Next opponent · Elo';
+                    }
+                    owner = state.phase === 'loading' && state.round === state.world;
+                    if (owner) new Client(state.node, 0, true).autoLogin(state.name, crypto.randomUUID().slice(0, 16));
+                }
+                group.value = state.group;
+                safety.value = String(state.safety);
+                byId('deep').value = state.deep ? '1' : '0';
+                byId('deathmatch').value = state.deathmatch ? '1' : '0';
+                drill.value = state.drill || 'auto';
+                syncSelection();
+                const tribrid = ['tri', 'field', 'feint', 'frontier'].includes(state.group);
+                byId('rules').textContent = (state.deathmatch
+                    ? 'KO only. Leaving the fighting area returns you to your start.'
+                    : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
+                    (['field', 'feint', 'frontier'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
+                byId('kit').hidden = !tribrid;
+                if (ladder) byId('gear').textContent = tribrid
+                    ? 'Both fighters use the tribrid BIS kit. '
+                    : state.group === 'bis'
+                      ? 'Your mixed melee kit faces the original BIS kit. '
+                      : 'Both fighters use the mixed melee BIS kit. ';
+                document.querySelector('h1').textContent = tribrid ? 'Tribrid arena' : 'PvP arena';
+                const current = byId('current');
+                current.textContent = ladder ? group.selectedOptions[0].textContent : localNames[state.group];
+                const details = document.createElement('span');
+                details.textContent = (state.deathmatch ? 'Deathmatch' : 'Escape') +
+                    (state.deep ? ' · Level 30' : ' · Level 1') + ' · Safety ' + state.safety +
+                    (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
+                    (ladder ? '' : tribrid ? ' · RL + rules' : ' · RL');
+                current.append(details);
+                byId('fighters').textContent = 'You · ' + state.name + '   /   Bot · ' + state.opponent;
+            }
+            function render(state) {
+                latest = state;
+                if (state.round !== round) showRound(state);
+                const done = state.phase === 'done';
+                const recover = !owner || (done && /disconnected|failed|Wrong/.test(state.outcome));
+                const counting = ['countdown', 'preparing'].includes(state.phase) && state.remaining > 0;
+                const fighting = state.phase === 'fighting';
+                for (const [key, value] of Object.entries(state.score)) byId(key).textContent = value;
+                byId('clock').textContent = state.ticks + ' ticks';
+                byId('phase').textContent = done ? state.outcome : {
+                    loading: 'Connecting…', preparing: counting ? 'Countdown' : 'Preparing…', ready: 'Ready', countdown: 'Countdown', fighting: 'In combat'
+                }[state.phase];
+                veil.hidden = fighting && !recover;
+                veil.classList.toggle('counting', counting && !recover);
+                veil.textContent = recover ? 'Session unavailable · Restart world'
+                    : done ? state.outcome : counting ? Math.ceil(state.remaining / 1000)
+                    : state.phase === 'ready' ? 'Ready when you are' : state.phase === 'loading' ? 'Loading world…' : 'Preparing fighters…';
+                fight.hidden = done || fighting;
+                fight.disabled = recover || state.phase !== 'ready';
+                reset.hidden = !fight.hidden;
+                reset.disabled = recover;
+                reset.textContent = done ? (changed() ? 'Fight with new settings' : 'Rematch') : 'Quick restart';
+                restart.disabled = state.phase === 'preparing';
+                for (const node of controls) node.disabled = restart.disabled;
+                if (recover) auto.checked = false;
+                if (done && !recover && auto.checked && !document.hidden) {
+                    if (!autoAt) autoAt = Date.now() + 2000;
+                    reset.textContent = 'Rematch in ' + Math.max(1, Math.ceil((autoAt - Date.now()) / 1000)) + 's';
+                    if (Date.now() >= autoAt) action('reset');
+                } else autoAt = 0;
+            }
+            async function poll() {
+                try {
+                    const generation = busy ? -1 : request;
+                    const res = await fetch('/state', { cache: 'no-store' });
+                    if (!res.ok) throw Error();
+                    const state = await res.json();
+                    if (world && world !== state.world) return location.reload();
+                    if (generation === request && !busy && !restarting) render(state);
+                } catch {
+                    byId('phase').textContent = 'Reconnecting…';
+                    fight.disabled = reset.disabled = true;
+                }
+                if (restarting) byId('phase').textContent = 'Restarting world…';
+                const fast = ['preparing', 'countdown'].includes(latest?.phase);
+                setTimeout(poll, fast ? 125 : latest?.phase === 'done' ? 500 : 250);
             }
             poll();
         </script>

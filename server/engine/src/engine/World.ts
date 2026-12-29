@@ -125,6 +125,7 @@ class World {
         arena?: { x: number; z: number; south?: boolean; northZ?: number };
         guestSave?(name: string): Uint8Array | undefined;
         beforePlayers?(): void;
+        pausePlayers?(): boolean;
         directFrame?(): boolean;
         begin(): void;
         schedule?(next: () => void): void;
@@ -442,7 +443,7 @@ class World {
             // - movement
             // - close interface if attempting to logout
             this.benchClock?.beforePlayers?.();
-            this.processPlayers();
+            if (!this.benchClock?.pausePlayers?.()) this.processPlayers();
 
             // player logout
             this.processLogouts();
