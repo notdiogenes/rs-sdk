@@ -14,6 +14,7 @@ export type Successor = {
     stairs: Rule;
     delay: boolean;
     reacquire?: boolean;
+    reentry?: boolean | 'rapid';
     recast?: boolean;
     pressure?: Pressure;
 };

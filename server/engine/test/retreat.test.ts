@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { retreat, type RetreatRule } from '../tools/lockstep/retreat.js';
+import { lateRetreat, retreat, type RetreatRule } from '../tools/lockstep/retreat.js';
 import { pressure, type Pressure } from '../tools/lockstep/saradomin.js';
 import type { MobileAction, MobileView } from '../tools/lockstep/tactics.js';
 
@@ -78,4 +78,39 @@ test('stationary contact requires a counterattack, then pursuit can restart', ()
     tick(11, 10);
     expect(tick(12, 12)).toEqual({ cast: 2, component: 1592 });
     expect(log).toMatchObject({ commits: 2, returns: 1 });
+});
+
+test('intercept a dash after observed combat and clear on contact, reversal, or visibility gap', () => {
+    const observe = lateRetreat();
+    const frame = (z: number, hit = false, distance = 3) => ({
+        foeZ: z, foe: { distance }, z: 3753, hits: hit ? [{ type: 'damage_taken', damage: 8 }] : []
+    } as MobileView);
+    expect(observe(0, frame(3753))).toBeFalse();
+    expect(observe(1, frame(3751))).toBeFalse();
+    expect(observe(2, frame(3750, true))).toBeFalse();
+    expect(observe(3, frame(3748))).toBeTrue();
+    expect(observe(4, frame(3749))).toBeFalse();
+    expect(observe(5, frame(3747))).toBeTrue();
+    expect(observe(7, frame(3744))).toBeFalse();
+    expect(observe(8, frame(3742))).toBeTrue();
+    expect(observe(9, frame(3742, false, 1))).toBeFalse();
+    for (let t = 10; t < 18; ++t) expect(observe(t, frame(3740))).toBe(t < 16);
+});
+
+test('hold an existing two-tile lead instead of walking in place during cooldown', () => {
+    const log = { changes: 0, breaks: [] as number[] };
+    const policy: Pressure = { ...kit, lateIntercept: true,
+        ice: { guard: 3, opener: true, under: true, range: true, reserve: false, spell: 'barrage' },
+        intercept: { ...kit.intercept!, walkable: () => true } };
+    const decide = pressure(policy, () => null, [], () => {}, log);
+    const view = {
+        x: 3104, z: 3737, hp: 99, active: [10,11,14], points: 70,
+        foe: { index: 2, distance: 4, weapon: 4151 }, foeX: 3104, foeZ: 3741,
+        swing: 4151, hits: [{ type: 'damage_taken', damage: 4 }],
+        pack: [[4,560,20],[5,555,20],[6,565,20]]
+    } as MobileView;
+    decide(0, { ...view, z: 3742 });
+    decide(1, { ...view, z: 3742, foeZ: 3739 });
+    expect(decide(2, { ...view, foeZ: 3739, foe: { ...view.foe, distance: 2 } })).toBeNull();
+    expect(log.breaks).toEqual([1,2]);
 });

@@ -30,7 +30,7 @@ def blocks(group):
             (group=='south' or c.endswith(group[-2:]))]
 
 
-def schedule(group,cell,seed,n):
+def schedule(group,cell,seed,n,*,policies=None,names=None):
     m = cell[:-2]
     parent = OLD[m]['adaptive']
     rivals = dict(adaptive=dict(rivalPolicy=parent),
@@ -39,8 +39,9 @@ def schedule(group,cell,seed,n):
                   immediate=dict(panel='south'),
                   late=dict(panel='retreat',departure=48,rivalPolicy=parent),
                   stairs=dict(panel='stairs',departure=12),
-                  stairsLate=dict(panel='stairs',departure=56))
-    games,nets=bt.games_for(cell,seed,n,models(m),{k:rivals[k] for k in GROUPS[group]})
+                  stairsLate=dict(panel='stairs',departure=56),
+                  stairs16=dict(panel='stairs',departure=16),stairs24=dict(panel='stairs',departure=24))
+    games,nets=bt.games_for(cell,seed,n,policies or models(m),{k:rivals[k] for k in (names or GROUPS[group])})
     for g in games:
         if g['rival']=='immediate':
             g['breakaway']=dict(strategy='frontier',runner='immediate',prayer='reactive')

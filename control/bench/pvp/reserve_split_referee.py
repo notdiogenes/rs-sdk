@@ -13,15 +13,15 @@ common=ct.common
 RUNNERS=tuple(dict.fromkeys(k for names in GROUPS.values() for k in names if k!='adaptive'))
 
 
-def annotate(raw):
+def annotate(raw, *, start_tick=None):
     data=trials.annotate(raw)
     frames=raw['sample']['frames']
     rival=raw['rival']
-    start=dict(double=10,turn=15,immediate=1,late=48,stairs=12,stairsLate=56).get(rival)
+    start=start_tick if start_tick is not None else dict(double=10,turn=15,immediate=1,late=48,stairs=12,stairsLate=56).get(rival)
     reached=start is not None and raw['ticks']>start
     t=-1
     if reached:
-        if rival in ('stairs','stairsLate'):
+        if rival.startswith('stairs'):
             t=next(iter(raw['stairs']['crossings']),-1)
         else:
             z=frames[start][3]

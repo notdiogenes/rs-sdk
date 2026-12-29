@@ -12,7 +12,7 @@ RIVALS=tuple(CONTROLS['escape'])
 ARMS=(*RIVALS,'adaptive')
 
 
-def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('adaptive',),annotate=None,turn_rivals=()):
+def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('adaptive',),annotate=None,turn_rivals=(),match_prefix=None):
     rows=rf.standard.reduce_block(path,'counter','mixed',0,arms,triggers=True)
     cells={s+i:c for c,s,n in design for i in range(n)}
     pending={}
@@ -25,10 +25,12 @@ def extract(path,models,*,design=TEST,arms=ARMS,control='barrage',challengers=('
             log=a['sample'].get('counters',[])
             key=r['seed'],i,r['rival']
             if r['arm']==control:
-                pending[key]=a
+                pending[key]={control:a}
             if r['arm'] in challengers:
-                baseline=pending[key]
-                stop=log[0][0] if log else None
+                parent,stop=match_prefix(a) if match_prefix else (control,log[0][0] if log else None)
+                baseline=pending[key][parent]
+                if match_prefix:
+                    pending[key][r['arm']]=a
                 def before_detection(raw):
                     # Idle timers count down from world startup. Keep every
                     # relevant cooldown and all five post-thaw immunity ticks.

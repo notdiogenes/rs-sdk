@@ -340,7 +340,7 @@ export async function trainBench(spec: {
             ? stairDecision(study.successor, decisionsV9, study.alwaysFollow)
             : study?.technique === 'follow' || study?.technique === 'route';
         const stairs = study?.panel === 'stairs' && match
-            ? staircase(deep, follow, study.departure!, decide[match.side], studyLevel === 22)
+            ? staircase(deep, follow, study.departure!, decide[match.side], studyLevel === 22, study.successor?.reentry)
             : undefined;
         if (stairs && match) {
             // Rebuild the network visibility set and map origin across each stair transition.

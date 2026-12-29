@@ -32,3 +32,18 @@ export function retreat(rule: RetreatRule) {
         return low !== undefined;
     };
 }
+
+// A traded hit distinguishes a mid-fight break from an opening sprint.
+// Only recent visible movement counts. Stop immediately on a reversal.
+export function lateRetreat() {
+    let traded = false, prior = 0, expiry = -1, previousTick = -2;
+    return (t: number, v: import('./tactics.js').MobileView): boolean => {
+        if (v.hits.some(h => h.type === 'damage_taken' || h.type === 'damage_dealt')) traded = true;
+        const z = v.foeZ!;
+        if (t !== previousTick + 1 || z > prior || v.foe.distance <= 1) expiry = -1;
+        else if (traded && z < v.z && prior - z >= 2) expiry = t + 5;
+        previousTick = t;
+        prior = z;
+        return t <= expiry;
+    };
+}

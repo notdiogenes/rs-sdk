@@ -4,7 +4,7 @@ import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice
 // the input boundary only. There are no phantom darts, spears or daggers.
 import { castRecovery, type Line } from './cast-recovery.js';
 import { blueTactics, type Blue } from './blue-tactics.js';
-import { retreat, type RetreatRule } from './retreat.js';
+import { lateRetreat, retreat, type RetreatRule } from './retreat.js';
 import { intercept, type Intercept } from './sara-chase.js';
 import { equip } from './style-offense.js';
 import { EDGE_Z } from './arena-map.js';
@@ -52,6 +52,7 @@ export type Pressure = {
     closeGuard?: boolean;
     intercept?: Intercept;
     retreat?: RetreatRule;
+    lateIntercept?: boolean;
     disengage?: boolean;
     blue?: Blue;
     ice?: IcePlan;
@@ -68,7 +69,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
+    log: { changes: number; breaks?: number[]; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -78,6 +79,7 @@ export function pressure(
         charged = false;
     const recovery = rule.recover && rule.sight && rule.intercept?.walkable
         ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
+    const observeBreak = rule.lateIntercept && lateRetreat();
     const reader = rule.ice?.counter && counterplay(rule.ice.counter);
     const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait) : undefined;
     const separate = rule.ice && iceSeparation();
@@ -95,6 +97,8 @@ export function pressure(
         prayer = -5;
     return (t, input) => {
         const v = input as MobileView;
+        const fleeing = observeBreak && observeBreak(t, v);
+        if (fleeing) (log.breaks ??= []).push(t);
         const left = clock?.(t, v);
         const choice = controller?.(t, v);
         const reaction = reader?.(t, v, choice?.lead);
@@ -188,8 +192,20 @@ export function pressure(
         };
         if (rule.ice) {
             if (exit) return { walk: exit };
-            const ice = reaction?.guard !== undefined && !chase ? { ...rule.ice, guard: reaction.guard } : rule.ice;
-            return resolve(iceAction(ice, v, left!, ready - t, guarded, chase, swap,
+            // A late break can occur even when ordinary pursuit is disabled.
+            // Close on the visible runner during cooldown, including outside
+            // cast range. Keep the next legal refreeze available.
+            if (fleeing && t >= rooted && (ready > t || gapNow > 9)) {
+                const x = v.foeX!, z = v.foeZ!;
+                for (const lead of [2, 1, 0]) {
+                    const target = z - lead;
+                    if (x === v.x && target === v.z) return null;
+                    if (target >= EDGE_Z && rule.intercept?.walkable?.(0, v.x, v.z, x, target))
+                        return { walk: [x,target] };
+                }
+            }
+            const ice = fleeing ? { ...rule.ice, reserve: true } : reaction?.guard !== undefined && !chase ? { ...rule.ice, guard: reaction.guard } : rule.ice;
+            return resolve(iceAction(ice, v, left!, ready - t, guarded, chase || !!fleeing, swap,
                 rule.intercept?.walkable, t < rooted));
         }
         if (chase && pursue) return resolve(pursue(t, v, ready, swap, guarded, choice));

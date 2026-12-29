@@ -119,9 +119,11 @@ def opening(raw, f, i, out, inc):
         return r
     # First 20 held ticks, or until the fight or shorter hold ends.
     stop = min(t+20, t+f[t][4], raw['ticks'])
+    if raw.get('stairs'):
+        stop = next((u for u in range(t+1,stop) if f[u][4]<=0),stop)
     later = [d for a,(u,d) in zip((a for a in own if a.get('damage')),out)
              if t <= a['tick'] and t < u <= stop and a['style']!='bind']
-    r.update(duration=f[t][4], prior=reserve(f[t]), complete=int(t+20 < raw['ticks'] and f[t][4]>=20),
+    r.update(duration=f[t][4], prior=reserve(f[t]), complete=int(t+20 < raw['ticks'] and stop==t+20),
              follow=len(later), outgoing=sum(later), incoming=sum(d for u,d in inc if t < u <= stop),
              ate=f[t][19]-f[stop][19], spent=f[t][17]-f[stop][17], swing=reserve(f[stop])-reserve(f[t]))
     return r

@@ -14,6 +14,21 @@ ICE = ('blitz', 'barrage')
 MAGIC = ('flames', 'bind', 'wave', 'strike', *ICE)
 
 
+def interrupted_holds(frames, crossings):
+    # pvp_frozen clears the timer when the caster is over 11 tiles away.
+    # Only accept observed resets at a verified stair crossing.
+    ends=set()
+    for t in range(1,len(frames)):
+        prev,now=frames[t-1:t+1]
+        if prev[4]<=0 or now[4]>=0:
+            continue
+        if (now[4]>=-5 or t not in crossings or
+            max(abs(prev[0]-prev[2]),abs(prev[1]-prev[3]))<=11):
+            raise ValueError('Unexplained early freeze reset')
+        ends.add(t-1+prev[4])
+    return ends
+
+
 def measure(r):
     i, n = r['side'], r['ticks']
     us, them = r['dead'][::1-2*i]
@@ -75,7 +90,8 @@ def measure(r):
         if (damage != a['damage'] and not capped) or not ((minimum <= delay <= 7) if spell else (1 <= delay <= 3)):
             raise ValueError(('Damage attribution', r['seed'], i, a, tick, damage))
         magic += spell * damage
-    thaws = [t+f[t][4] for t in timers if t+f[t][4] < n]
+    interrupted = interrupted_holds(f,r['stairs']['crossings']) if ancient and r['stairs'] else set()
+    thaws = [t+f[t][4] for t in timers if t+f[t][4] < n and t+f[t][4] not in interrupted]
     # Two map coordinates separated by 6,400 are on different floors.
     # Keep the time-based denominator, measure distance only on one floor.
     together = [t for t in thaws if (f[t][1] > 6400) == (f[t][3] > 6400)]

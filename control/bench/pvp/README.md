@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Mode selection, pursuit and stair reacquisition](MODE-INTERCEPT.md)
+
 [Reserve + Split against Adaptive and retreating opponents](RESERVE-SPLIT.md)
 
 [Three individual Adaptive Counterplay trials](COUNTER-TRIALS.md)

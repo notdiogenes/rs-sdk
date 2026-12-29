@@ -46,14 +46,15 @@ export function installStairs(deep: boolean, mid = false) {
 }
 
 type Decide = (t: number, input: View) => MobileAction;
-export function staircase(deep: boolean, follow: boolean | ((t:number, last:MobileView)=>boolean), departure: number, base: Decide, mid = false) {
+export function staircase(deep: boolean, follow: boolean | ((t:number, last:MobileView)=>boolean), departure: number, base: Decide, mid = false, reentry: boolean | 'rapid' = false) {
     const { x, z } = origin(deep, mid);
     let last: MobileView | undefined;
     let visible = true, near = false, tracking = false, wait = -1;
     let down = false, idle = 0;
+    let rapid = false, lastReturn = -Infinity;
     const log = {
         crossings: [] as number[], follows: [] as number[], regained: [] as number[],
-        lost: [] as number[], requests: [] as number[], accepted: -1
+        reengage: [] as number[], lost: [] as number[], requests: [] as number[], accepted: -1
     };
     const climb = (client: MemoryClient, below: boolean) => {
         const id = below ? UP : DOWN;
@@ -71,6 +72,7 @@ export function staircase(deep: boolean, follow: boolean | ((t:number, last:Mobi
             if (v.foe.distance > 15) {
                 if (visible) {
                     log.lost.push(t);
+                    rapid = rapid || t - lastReturn <= 2;
                     tracking = near && (typeof follow === 'boolean' ? follow : !!last && follow(t-1, last));
                 }
                 visible = false;
@@ -81,7 +83,11 @@ export function staircase(deep: boolean, follow: boolean | ((t:number, last:Mobi
                 }
                 return null;
             }
-            if (!visible) log.regained.push(t);
+            const found = !visible;
+            if (found) {
+                lastReturn = t;
+                log.regained.push(t);
+            }
             visible = true;
             last = v;
             const row = v.z > BELOW ? z + BELOW - 1 : z + 3;
@@ -90,6 +96,12 @@ export function staircase(deep: boolean, follow: boolean | ((t:number, last:Mobi
             // A surface retreat requested underground must climb first.
             const offset = v.z > BELOW ? BELOW : 0;
             const action = base(t, { ...v, z: v.z - offset, foeZ: v.foeZ! - offset } as MobileView);
+            // When both land on the same tile, queue contact before stepping
+            // away. Keep the ordinary plan on every other visible tick.
+            if (found && (reentry === true || (reentry === 'rapid' && rapid)) && v.foe.distance === 0 && action && 'walk' in action) {
+                log.reengage.push(t);
+                return { attack: v.foe.index };
+            }
             if (!action || !('walk' in action)) return action;
             const [a, b] = action.walk;
             if (offset && b < z - 4) {
