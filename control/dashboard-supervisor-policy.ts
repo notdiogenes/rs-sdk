@@ -3,6 +3,7 @@ import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
 import { readMonitorFilesystem } from './dashboard-monitor';
+import { measureStorage, storageReport, storageRoots } from './dashboard-storage';
 import { awsMetricsStore } from './dashboard-aws-metrics';
 import { taskSnapshotCache } from './dashboard-revisions';
 import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall } from './dashboard-runtime-transport';
@@ -13,6 +14,7 @@ export const runtimeProtocol = fleetRuntimeProtocol;
 export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
     const aws = stateDir ? awsMetricsStore(stateDir) : undefined;
+    const storage = stateDir ? storageReport(async () => measureStorage(await storageRoots(stateDir))) : undefined;
     const runtime = {
         browsers: {
             request: (bot, session, body) => call('browserControl', bot, session, body),
@@ -187,6 +189,8 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
     }
     async function handle(request: Request) {
         const url = new URL(request.url);
+        if (storage && url.pathname === '/bots/activity' && url.searchParams.get('view') === 'storage-report')
+            return storage(request, runtime.sessions.authenticate);
         if (url.pathname === '/bots/activity' && url.searchParams.get('view') === 'aws-metrics') {
             const headers = { 'Cache-Control': 'no-store' };
             if (request.method !== 'GET') return new Response(null, { status: 405, headers });

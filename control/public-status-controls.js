@@ -1,3 +1,4 @@
+import { monitorTerminal } from './dashboard-terminal';
 import { castleMonitor } from '../castle-wars/monitor';
 import { createRoster } from './dashboard-roster-view';
 import { progress } from './dashboard-roster-plan';
@@ -3173,6 +3174,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const monitorStalls = host => `Memory stalls ${monitorCpu(host.memoryFullAvg10)} · I/O stalls ${monitorCpu(host.ioFullAvg10)} (10s avg) · CPU steal ${monitorCpu(host.stealPercent)}`;
     const monitorPlanners = count => Number.isSafeInteger(count) ? `${num.format(count)} live route planner${count === 1 ? '' : 's'} reported` : '—';
     let monitorData;
+    monitorTerminal(monitorDialog, request, () => monitorData);
     let monitorMetric = 'cpu';
     let monitorWindow = 30;
     let monitorTimer;

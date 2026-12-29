@@ -449,6 +449,13 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </dl>
     <button type="button" id="monitor-close" autofocus>Close</button>
   </div>
+  <details id="monitor-terminal" class="monitor-panel">
+    <summary>Terminal <small>Read-only · VPS storage and processes</small></summary>
+    <div class="terminal-toolbar"><span>Type <b>help</b> for commands · ↑ ↓ history · Tab completion</span><span role="status"></span></div>
+    <pre role="log" aria-label="Terminal output" tabindex="0"></pre>
+    <div class="terminal-prompt"><label for="monitor-command">/ $</label>
+      <input type="text" id="monitor-command" aria-label="Terminal command" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="du -h /state | sort -hr"></div>
+  </details>
   <section class="monitor-panel monitor-aws" aria-labelledby="monitor-aws-title">
     <div class="monitor-panel-header"><h3 id="monitor-aws-title">AWS Lightsail</h3><span id="monitor-aws-status" role="status">Waiting for AWS metrics</span>
       <select id="monitor-aws-window" aria-label="AWS history range"><option value="1">1h</option><option value="6" selected>6h</option><option value="24">24h</option><option value="168">7d</option></select></div>
