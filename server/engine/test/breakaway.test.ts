@@ -41,3 +41,26 @@ test('Reservation waits through five immunity ticks and reacts to either duratio
         expect(decide(duration + 6, v)).toEqual({ cast: 2, component: 1592 });
     }
 });
+
+test('Conventional reservation stays in melee through the hold and prepares the staff at thaw', () => {
+    const whip = {
+        ...v, weapon: 4151, z: 3752, foe: { ...v.foe, distance: 1 },
+        pack: [...v.pack!, [4, 2417, 1]]
+    } as MobileView;
+    for (const duration of [12, 24]) {
+        const plain = hunter('repeat', () => null);
+        const held = hunter('repeatReserve', () => null);
+        for (const decide of [plain, held]) {
+            decide(0, { ...whip, foeZ: 3753 } as MobileView);
+            for (let t = 1; t <= duration; t++) {
+                const frame = { ...whip, impact: t === 1, overhead: duration === 12 ? 32 : 8 };
+                expect(decide(t, frame)).toEqual({ attack: 2 });
+            }
+        }
+        const thaw = 1 + duration;
+        expect(plain(thaw, whip)).toEqual({ attack: 2 });
+        expect(held(thaw, whip)).toEqual({ equip: 2417, slot: 4 });
+        for (let t = thaw + 1; t < thaw + 5; t++) expect(held(t, v)).toBeNull();
+        expect(held(thaw + 5, v)).toEqual({ cast: 2, component: 1592 });
+    }
+});

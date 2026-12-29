@@ -1,6 +1,6 @@
 # Local PvP melee benchmark
 
-[Active runners and repeated Entangle at safety 50](BREAKAWAY.md)
+[Conventional pursuit with reserved Entangle](CHASE-TIMING.md) · [Active runners and repeated Entangle at safety 50](BREAKAWAY.md)
 
 [Permanent safety-50 leaderboard and scorecard](BENCHMARK.md) · [Downloadable offline leaderboard](benchmark-v1/leaderboard.html) · [Frontier II fresh-seed results](FRONTIER-II.md)
 

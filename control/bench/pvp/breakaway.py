@@ -16,10 +16,10 @@ BLOCKS = {30: ((1581000000, 192), (1582000000, 192)),
           1: ((1583000000, 48), (1584000000, 48))}
 
 
-def schedule(level, first, count):
+def schedule(level, first, count, arms=ARMS):
     deep = level == 30
     control = blue.release('frontier', deep, False)
-    games, nets = pivot.schedule(first, count, dict.fromkeys(ARMS, control),
+    games, nets = pivot.schedule(first, count, dict.fromkeys(arms, control),
                                   dict.fromkeys(RUNNERS, blue.release('tri', deep, False)), deep)
     for g in games:
         g.update(breakaway=dict(strategy=g['candidate'], runner=g['rival']),
@@ -27,12 +27,12 @@ def schedule(level, first, count):
     return games, nets
 
 
-def play(root, level, first, count, jobs):
-    games, nets = schedule(level, first, count)
-    yield from field_rl.episodes(root, games, jobs, size=960, networks=nets)
+def play(root, level, first, count, jobs, arms=ARMS):
+    games, nets = schedule(level, first, count, arms)
+    yield from field_rl.episodes(root, games, jobs, size=32*len(arms)*len(RUNNERS)*2, networks=nets)
 
 
-def check_seeds():
+def check_seeds(schedule_blocks=BLOCKS, previous=()):
     old = set(range(89000000, 89000768))
     for name in ('league', 'benchmark-v1', 'current-v1', 'frontier-ii'):
         for path in sorted((HERE/name).glob('*.jsonl.gz')):
@@ -41,16 +41,17 @@ def check_seeds():
                     row = json.loads(line)
                     seed = row['seed'] if isinstance(row, dict) else row[0] if isinstance(row[0], int) else row[1]
                     old.add(seed)
-    fresh = [n for blocks in BLOCKS.values() for start, count in blocks for n in range(start, start+count)]
+    old.update(previous)
+    fresh = [n for blocks in schedule_blocks.values() for start, count in blocks for n in range(start, start+count)]
     if old.intersection(fresh) or len(set(fresh)) != len(fresh):
         raise ValueError('Seed reuse')
     print(len(old), 'prior seeds,', len(fresh), 'unseen seeds', flush=True)
 
 
-def collect(folder, jobs):
-    check_seeds()
+def collect(folder, jobs, arms=ARMS, blocks_by_level=BLOCKS, previous=()):
+    check_seeds(blocks_by_level, previous)
     folder.mkdir(parents=True, exist_ok=True)
-    for level, blocks in BLOCKS.items():
+    for level, blocks in blocks_by_level.items():
         for first, count in blocks:
             for offset in range(0, count, 32):
                 start = first + offset
@@ -60,7 +61,7 @@ def collect(folder, jobs):
                 print('Level', level, start, flush=True)
                 tmp = dest.with_suffix('.tmp')
                 with gzip.open(tmp, 'wt', compresslevel=2) as out:
-                    for g, row in play(folder, level, start, min(32, count-offset), jobs):
+                    for g, row in play(folder, level, start, min(32, count-offset), jobs, arms):
                         data = [g['candidate'], g['rival'], g['side'], row['seed'],
                                 row['outcome'], row['dead'], row['landed'], row['raceFrames']]
                         out.write(json.dumps(data, separators=(',', ':'))+'\n')

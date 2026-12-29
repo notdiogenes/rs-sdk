@@ -5,7 +5,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 import type { View } from './duel.js';
 
 export type Race = {
-    strategy: 'frontier' | 'repeat' | 'south' | 'adaptive' | 'reserve';
+    strategy: 'frontier' | 'repeat' | 'south' | 'adaptive' | 'reserve' | 'repeatReserve';
     runner: 'immediate' | 'short' | 'reactive';
 };
 
@@ -46,6 +46,10 @@ export function leadTile(v: MobileView, tiles: number): [number, number] | undef
 
 export function hunter(mode: Race['strategy'], frontier: Decide): Decide {
     if (mode === 'frontier') return frontier;
+    // Cross the same two decisions. Staff preparation during immunity also
+    // applies when the hunter never takes a lead on the frozen target.
+    const reserve = mode === 'reserve' || mode === 'repeatReserve';
+    const position = mode !== 'repeat' && mode !== 'repeatReserve';
     let lastZ: number | undefined;
     let energy = 0, priorHp = 99, wait = 0;
     let pursuing = false, committed = false;
@@ -87,8 +91,7 @@ export function hunter(mode: Race['strategy'], frontier: Decide): Decide {
         const gap = v.foe.distance;
         const attack = { attack: v.foe.index };
         const until = thaw - t;
-        const reserve = mode === 'reserve';
-        if (until > 0 && mode !== 'repeat') {
+        if (until > 0 && position) {
             const fixed = mode === 'south';
             const next = Math.max(0, swing + 4 - t);
             // Keep one more adjacent swing if it still leaves time to get ahead.

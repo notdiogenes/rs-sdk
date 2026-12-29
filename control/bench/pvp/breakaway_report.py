@@ -77,14 +77,14 @@ def measure(data):
                 prefix=prefix, **({'first': -1, 'deadline': -1, 'heldDamage': 0, 'window': 0} | cost))
 
 
-def compact(folder, start, n):
+def compact(folder, start, n, arms=ARMS):
     """Archive sufficient per-start statistics, leaving bulky traces in scratch."""
     rows = []
     for offset in range(0, n, 32):
         with gzip.open(folder/f'{start+offset}.gz') as src:
             for line in src:
                 rows.append(measure(json.loads(line)))
-    check(rows, start, n)
+    check(rows, start, n, arms)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=list(rows[0]), lineterminator='\n')
     writer.writeheader()
@@ -98,8 +98,8 @@ def load(path):
                 for row in csv.DictReader(f)]
 
 
-def check(rows, start, n):
-    expected = product(range(start, start+n), ARMS, RUNNERS, (0, 1))
+def check(rows, start, n, arms=ARMS):
+    expected = product(range(start, start+n), arms, RUNNERS, (0, 1))
     for r, key in zip(rows, expected, strict=True):
         if (r['seed'], r['strategy'], r['runner'], r['side']) != key:
             raise ValueError('Schedule mismatch')
@@ -192,27 +192,28 @@ def table(rows):
     return buf.getvalue().encode()
 
 
-def report(folder, verify=False):
+def report(folder, verify=False, *, arms=ARMS, blocks_by_level=BLOCKS,
+           controls=('repeat', 'frontier', 'adaptive')):
     scores, differences = [], []
     rng = np.random.default_rng(235)
-    for level, blocks in BLOCKS.items():
+    for level, blocks in blocks_by_level.items():
         pool = []
         for j, (start, n) in enumerate(blocks, 1):
             rows = load(folder/f'level{level}-{j}.csv.gz')
-            check(rows, start, n)
+            check(rows, start, n, arms)
             pool.extend(rows)
-            for arm in ARMS:
+            for arm in arms:
                 scores.append(dict(level=level, block=j, rival='all', strategy=arm,
                                    **score([r for r in rows if r['strategy'] == arm])))
         # Independent draws within each block. One seed covers six starts per policy.
         weights = np.hstack([rng.multinomial(n, np.full(n, 1/n), size=5000)
                              for _, n in blocks]).astype(float)
-        group = {a: [r for r in pool if r['strategy'] == a] for a in ARMS}
+        group = {a: [r for r in pool if r['strategy'] == a] for a in arms}
         for arm, rows in group.items():
             for rival in ('all', *RUNNERS):
                 subset = rows if rival == 'all' else [r for r in rows if r['runner'] == rival]
                 scores.append(dict(level=level, block='all', rival=rival, strategy=arm, **score(subset)))
-            for control in ('repeat', 'frontier', 'adaptive'):
+            for control in controls:
                 if arm != control:
                     differences.append(dict(level=level, strategy=arm, control=control,
                                             **paired(rows, group[control], weights)))
