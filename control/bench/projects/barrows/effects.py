@@ -38,6 +38,22 @@ def prepared(event):
     return event
 
 
+def death_return(rows, prior, descent):
+    """A death at the hills or in a tunnel returns through a new bank kit and boat trip."""
+    resume = one(rows, 'resume')
+    fresh = rows[rows.index(resume) + 1:]
+    ready, arrived = prepared(one(fresh, 'ready')), one(fresh, 'arrived')
+    require(resume['previousLife'] == prior['lifeId'] and
+            resume['lifeId'] == ready['lifeId'] == arrived['lifeId'] == descent['lifeId'] == prior['lifeId'] + 1 and
+            ready['source'] == 'bank' and near(arrived, 3565, 3312, 3) and
+            dispatched(fresh[fresh.index(ready):fresh.index(arrived)], 'interactLoc',
+                       locId=6970, optionIndex=1, x=3498, z=3377), 'Missing bank and boat return after death')
+    visits = matches(rows, 'crypt')
+    require(visits and all(v['lifeId'] == descent['lifeId'] and rows.index(v) > rows.index(arrived) for v in visits),
+            'Expected fresh crypt visits after returning to the mounds')
+    return resume
+
+
 def crypts(rows, entrance):
     """Check the first descent only. A restock can revisit the same tunnel later."""
     tunnel = entrance['tunnel']
@@ -69,7 +85,10 @@ def crypts(rows, entrance):
         require(any(v['brother'] == BROTHERS[i] and v['tick'] < kill['tick'] for v in visits)
                 and kill['kills'] == mask and kill['count'] == number and kill['potential'] == potential,
                 'Crypt visit, kill bit and level gain disagree')
-    return dict(entrance, arrived=arrived[0], cryptKills=kills)
+    proof = dict(entrance, arrived=arrived[0], cryptKills=kills)
+    if arrived[0].get('lifeId') != entrance.get('lifeId'):
+        proof['deathReturn'] = death_return(rows[rows.index(arrived[0]):], arrived[0], entrance)
+    return proof
 
 
 def chest_effect(rows, entrance, chest):
@@ -165,14 +184,27 @@ def effects(rows, entry, stop, repeat=False):
     chest = one(rows, 'chest')
     end = rows.index(chest)
     require(index < end and not matches(rows[:end], 'deposit'), 'Unexpected deposit or chest before descent')
+    returns = []
     for prior, resumed in zip(entries, entries[1:]):
         gap = rows[rows.index(prior):rows.index(resumed)]
+        if prior.get('lifeId') != resumed.get('lifeId'):
+            restart = death_return(gap, prior, resumed)
+            grave = one(gap, 'crypt')
+            keys = ('kills', 'levels', 'count', 'tunnel', 'locked', 'puzzleSolved', 'looted')
+            require(not matches(gap, 'retreat') and not matches(gap, 'kill') and
+                    grave['brother'] == BROTHERS[prior['tunnel']] and
+                    all(prior[k] == restart[k] == grave[k] == resumed[k] for k in keys),
+                    'Lost tunnel checkpoint or repeated a credited crypt after death')
+            returns.append(restart)
+            continue
         retreat = one(gap, 'retreat')
         require(gap.index(retreat) < gap.index(one(gap, 'at-bank')) < gap.index(one(gap, 'ready')) and
                 all(retreat[k] == resumed[k] for k in ('kills', 'levels', 'count', 'tunnel', 'puzzleSolved')),
                 'Restock failed to preserve the tunnel checkpoint')
     result['tunnels'] = chest_effect(rows[index:end], first, chest)
-    result['tunnels']['restocks'] = len(entries) - 1
+    result['tunnels']['restocks'] = len(entries) - 1 - len(returns)
+    if returns:
+        result['tunnels']['deathReturns'] = returns
     if stop == 'tunnels':
         require(marked[-1] == chest, 'Continued beyond the chest')
         return result

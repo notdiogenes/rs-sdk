@@ -1,0 +1,3223 @@
+{
+  "note": "Targeted diagnostics across local revisions. File and suite IDs are SHA-256 of the sorted receipt checksum maps (Python json.dumps with sort_keys=True). No fresh activity credit.",
+  "uniqueLockstepPasses": 35,
+  "planned": 35,
+  "versions": {
+    "bun": "1.3.14",
+    "python": "3.12.16"
+  },
+  "inputs": {
+    "60b209f45f9d": {
+      "base": "36e3416d56cc3470cf34543214f098a2cb1002f1",
+      "engine": "36e3416d56cc3470cf34543214f098a2cb1002f1",
+      "files": "c15fd4bdd6347779a79891070f2bfce30e970fddafe74f1601cf376799b6c072",
+      "suite": "812adce76cb6be03f5d8bd1a85fd946075a200f9fac8b6c6c4fbb90ac7a20044"
+    },
+    "acfda2d4ed07": {
+      "base": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "engine": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "files": "67159d5909d23dda09859b1c4a022b0f728c2415ce89ca623183dac70a29ab3a",
+      "suite": "091870d9b2db634dfb4be67a36883e65fa320a325423213a009dd77b97477eca"
+    },
+    "c1d7c5ae6ad9": {
+      "base": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "engine": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "files": "9afa29381f62d7d5eec914ab23b6eab4fd3744db4a9074f7f8a7660357e27198",
+      "suite": "2eb7d1fe9e50f7ae994b8193a4d59bc24b430f50972a5ce489020accb5daf391"
+    },
+    "816fd9d04e0c": {
+      "base": "55a0f3f721b68f9f9a3175907363765347d2b84c",
+      "engine": "55a0f3f721b68f9f9a3175907363765347d2b84c",
+      "files": "9afa29381f62d7d5eec914ab23b6eab4fd3744db4a9074f7f8a7660357e27198",
+      "suite": "ecff7a9977d1aabca052e9a98e88fe213e31dca32701aa934e1d64c3495e6b9e"
+    },
+    "2e730dbc5781": {
+      "base": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "engine": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "files": "8fe9db2c3ae521c24d1535709dbee6c2b4209d2ae32d4691a58cc2ae6d771e17",
+      "suite": "812adce76cb6be03f5d8bd1a85fd946075a200f9fac8b6c6c4fbb90ac7a20044"
+    },
+    "64439caec51b": {
+      "base": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "engine": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "files": "67159d5909d23dda09859b1c4a022b0f728c2415ce89ca623183dac70a29ab3a",
+      "suite": "cddfc3efefeb465d853bb09c106efdc6c6ddaa62d4eed33747ec0448107be42c"
+    },
+    "5c9fa779916a": {
+      "base": "8cdb0c96e786685991b948a2ca7646bccc4e0bcd",
+      "engine": "8cdb0c96e786685991b948a2ca7646bccc4e0bcd",
+      "files": "e508772db6d856cd68f65052d7239f4e8ca0c646ace2e781ae21a082388a93b6",
+      "suite": "5523b4124b690b0aa6bf2218b47454708096f1f25cf44ad8348920a70f8ad6d0"
+    },
+    "1375e84b26b6": {
+      "base": "55a0f3f721b68f9f9a3175907363765347d2b84c",
+      "engine": "55a0f3f721b68f9f9a3175907363765347d2b84c",
+      "files": "17041fcc9e54f45258a93208038b0b3b99a9850bd989f15a50b7c8170f3196f3",
+      "suite": "fc7694fea3403b4b4a14cb6d5eed0373e7c34d4cd8026af45783d5c1fcdd2619"
+    },
+    "72d9a60a40e6": {
+      "base": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "engine": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "files": "9afa29381f62d7d5eec914ab23b6eab4fd3744db4a9074f7f8a7660357e27198",
+      "suite": "e6f379067a515805f5ee3c0390de4093247f979368943a4b5e7bf30548c0c340"
+    },
+    "d7d5b9d80161": {
+      "base": "36e3416d56cc3470cf34543214f098a2cb1002f1",
+      "engine": "36e3416d56cc3470cf34543214f098a2cb1002f1",
+      "files": "17041fcc9e54f45258a93208038b0b3b99a9850bd989f15a50b7c8170f3196f3",
+      "suite": "812adce76cb6be03f5d8bd1a85fd946075a200f9fac8b6c6c4fbb90ac7a20044"
+    },
+    "0fd0e1cc6a7f": {
+      "base": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "engine": "d380d9362119392c71e0621c2402a8d71f14276d",
+      "files": "67159d5909d23dda09859b1c4a022b0f728c2415ce89ca623183dac70a29ab3a",
+      "suite": "19d5c3a9d864d4bad63b89b48021ae134cbd115416fec3389b15d4cb8db6c3b4"
+    }
+  },
+  "runs": [
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "bank-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:06:49.197818+00:00",
+      "inputs": "c1d7c5ae6ad9",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 16520,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "a8c7dbf5753142d363cc663806fb428b44fd8b753df4df5ec42df2a6da6479f2",
+      "checkpoint": "bd088ce52c7cd7efe6f462419f15577d971766ec36dbc48485e36ad79e21a9c0",
+      "handoffs": {
+        "prepare": 28
+      },
+      "supply": {
+        "target": {
+          "id": 952,
+          "count": 1,
+          "source": "bank"
+        },
+        "receipt": {
+          "tick": 11,
+          "actions": 1,
+          "source": "bank"
+        },
+        "obtained": {
+          "id": 952,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "I02": {
+        "item": 952
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "bank--prepare",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:07:08.536205+00:00",
+      "inputs": "c1d7c5ae6ad9",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 27219,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "bank"
+      },
+      "confirmed": true,
+      "gameSave": "c366e44ca817532b0b8b26be5ec5d93a856c8e0a23c109c27fc36012317e5031",
+      "checkpoint": "1fcd24671369c360f7082cf47f459e5b6f80b032bd4ee919208c957f3ca9a685",
+      "handoffs": {
+        "bank": 267,
+        "prepare": 280
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 17,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 535,
+          "562": 112,
+          "565": 43,
+          "995": 1102
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2382944,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "995": 3602,
+          "562": 112,
+          "558": 535,
+          "565": 43
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "partial-potions",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:07:35.965388+00:00",
+      "inputs": "c1d7c5ae6ad9",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 13712,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "535a8f3954a5e9682683adb24d5dc26532aae4c9b4aef2e105d2c2cae3dc41e4",
+      "checkpoint": "6d293a35df9dffa47f260acdf0ca540dd7abc2b98b8ffdbe107e1dd7a6211c44",
+      "handoffs": {
+        "prepare": 52
+      },
+      "supply": {
+        "target": {
+          "id": 2434,
+          "count": 9,
+          "source": "decant-prayer"
+        },
+        "receipt": {
+          "tick": 32,
+          "actions": 9,
+          "source": "decant-prayer"
+        },
+        "obtained": {
+          "id": 2434,
+          "count": 9
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "I02": {
+        "item": 2434
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "missing-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:07:49.780683+00:00",
+      "inputs": "c1d7c5ae6ad9",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 33675,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "621002bb0a0b22a835b073ea9ea59eb0ef1f05feb6fa900f6efcca7d76e283d7",
+      "checkpoint": "4e54ac9c89582018d88d5e1e39fe964fbf0be119b1074e7bf53826dbae564312",
+      "handoffs": {
+        "prepare": 418
+      },
+      "supply": {
+        "target": {
+          "id": 952,
+          "count": 1,
+          "source": "spade-spawn-3120-3359"
+        },
+        "receipt": {
+          "tick": 231,
+          "actions": 1,
+          "source": "spade-spawn-3120-3359"
+        },
+        "obtained": {
+          "id": 952,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "I02": {
+        "item": 952
+      },
+      "reload": {
+        "tile": [
+          3185,
+          3436,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "tunnels",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:08:23.560836+00:00",
+      "inputs": "c1d7c5ae6ad9",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 27098,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "tunnels"
+      },
+      "confirmed": true,
+      "gameSave": "cb08a7403e1363291615f924108e90da4bdecb7d0e5774e39a71607e4789297c",
+      "checkpoint": "27d4b507afbc34dc0d533719a422577cf5445f075255c59daa0a70897342875c",
+      "handoffs": {
+        "tunnels": 417
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 14,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "560": 70,
+          "995": 1038,
+          "4740": 114
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3551,
+          9694,
+          0
+        ],
+        "progress": {
+          "layout": 1678753924,
+          "kills": 63
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "realtime",
+      "gate": "replay",
+      "status": "PASS",
+      "cohort": "bank",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:08:50.762678+00:00",
+      "inputs": "72d9a60a40e6",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 49391,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "bank"
+      },
+      "gameSave": "2960f7a5b78a56f1cfdd39309f2e1c58fa7b63c65ab88b839dac66ac676beff8",
+      "checkpoint": "873eb2bdde9ab782ebd8a331a249a5f5486bb7a81342a0dc6692f51f22f36370",
+      "handoffs": {
+        "bank": 89
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 17,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "560": 157,
+          "565": 40,
+          "995": 656,
+          "4740": 74
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2382928,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "565": 40,
+          "4740": 74,
+          "560": 157,
+          "995": 3156
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "crypts",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:10:49.443464+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 59588,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "crypts"
+      },
+      "confirmed": true,
+      "gameSave": "ad3e9440d15e1306bb6c48945360a3ef1bed06a190d18329b564da3853b3a078",
+      "checkpoint": "bc6f6743e1c47d7a7926a390f76cf5edb71e4be538abb15b6e148a5933369a0e",
+      "handoffs": {
+        "crypts": 984
+      },
+      "preparation": {
+        "source": "carried",
+        "freeSlots": 8
+      },
+      "reload": {
+        "tile": [
+          3569,
+          9712,
+          0
+        ],
+        "progress": {
+          "layout": 2605186,
+          "kills": 690045
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare--crypts",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:16:24.839314+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 75003,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "b511811c5d5d3e2baca587cd1e916825a07f49979c345b50c8aa037f4213c26b",
+      "checkpoint": "1a739bbc5b1daf7667a1e7b6b85f3ccc8743d9899bc9c54a28bc273473680068",
+      "handoffs": {
+        "prepare": 28,
+        "crypts": 1430
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "reload": {
+        "tile": [
+          3533,
+          9679,
+          0
+        ],
+        "progress": {
+          "layout": 42748192,
+          "kills": 690015
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:17:39.975437+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 12192,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "796be97fe97f7fc79550eef2d239a9a7caa42cd26946425eb7ba3fe73cb96cb9",
+      "checkpoint": "34778e1c99782f0d3215adafe7965d7a786389e869021b2d7e4992256f449561",
+      "handoffs": {
+        "prepare": 28
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "bank",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:17:52.308756+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 28470,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "bank"
+      },
+      "confirmed": true,
+      "gameSave": "c009ba5a837bc7f2df9c5df1f411c5d49c04df567efeda14e914818a52185f92",
+      "checkpoint": "3f7ef98f63951086700f9454bb382ed3a86be511f749117676b236cd720b0040",
+      "handoffs": {
+        "bank": 254
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 17,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 535,
+          "562": 112,
+          "565": 43,
+          "995": 1102
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2382944,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "995": 3602,
+          "562": 112,
+          "558": 535,
+          "565": 43
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "tunnels--bank",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:18:20.894141+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 42200,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "tunnels"
+      },
+      "confirmed": true,
+      "gameSave": "aa41d3d652af9ee2be9b33d332107a6e5cf450a9f43533b9e64da5c3901fee0d",
+      "checkpoint": "a66c0c0bb29a36e3a157277d45bccb35252d22e362ec88216614efced364b2e5",
+      "handoffs": {
+        "tunnels": 417,
+        "bank": 689
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 14,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "560": 70,
+          "995": 1038,
+          "4740": 114
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 37488904,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "4740": 114,
+          "995": 3538,
+          "560": 70
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "crypts--tunnels",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:19:03.255039+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 74243,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "crypts"
+      },
+      "confirmed": true,
+      "gameSave": "43538b5723c546dbea8943a01e839d38244685f2c64aaf0ecad56291ae58afae",
+      "checkpoint": "aeba110d772ac3aebd6b7c39207748b6c3f29e5de8cd526f806de7db0bbba5d6",
+      "handoffs": {
+        "crypts": 978,
+        "tunnels": 1795
+      },
+      "preparation": {
+        "source": "carried",
+        "freeSlots": 8
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 17,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 308,
+          "562": 470,
+          "565": 38,
+          "995": 208
+        },
+        "restocks": 0
+      },
+      "reload": {
+        "tile": [
+          3552,
+          9694,
+          0
+        ],
+        "progress": {
+          "layout": 1680326786,
+          "kills": 63
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "end-to-end",
+      "onlyCase": "clean",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:20:17.960706+00:00",
+      "inputs": "816fd9d04e0c",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 162849,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "prepare"
+      },
+      "confirmed": true,
+      "gameSave": "5a0b580aa94165a0cc27a595f797516257f2e23c8502237698b85dc64f87b8c1",
+      "checkpoint": "b52f094e1d20e52024f8076a97e225b9aedb23e8aaca897cb29acb6de18f546c",
+      "handoffs": {
+        "completion": 3823
+      },
+      "preparation": {
+        "source": "bank",
+        "freeSlots": 8
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 22,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 263,
+          "560": 72,
+          "565": 38,
+          "995": 856,
+          "4740": 75
+        },
+        "restocks": 1
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 1032324,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "995": 3356,
+          "4740": 75,
+          "565": 38,
+          "560": 72,
+          "558": 263
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "missing-journal",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:25:52.509375+00:00",
+      "inputs": "1375e84b26b6",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 13697,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "journal"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "3d7c0485e0762be94af6afe6e6e14a0e054c6e6458ec03687bb9f825875b9a83",
+      "checkpoint": "98da16a4c87af8eb996b13dd7cc9dcab969881473ba4aab11412d8f0787e7b08",
+      "handoffs": {
+        "prepare": 28
+      },
+      "journal-fallback": {
+        "tag": "omitted",
+        "tick": 4,
+        "life": 1,
+        "dead": false,
+        "hp": 99,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "bag": {
+          "946": 1
+        },
+        "worn": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1201": 1,
+          "1725": 1,
+          "4151": 1
+        },
+        "component": 8115
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "saved",
+        "freeSlots": 8
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare",
+      "onlyCase": "partial-loss",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:26:06.333484+00:00",
+      "inputs": "1375e84b26b6",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 8974,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": true,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "688be30d6c9bca2fe5d7ddd92701722a5fc24a7fad222c1f739cabbe7ba2a46e",
+      "checkpoint": null,
+      "error": "Reloading the expedition kit did not conserve the observed bank, gear and supplies"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare",
+      "onlyCase": "kit-loss",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:26:15.454453+00:00",
+      "inputs": "1375e84b26b6",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 37044,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": false,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "4dfbc8904cdf818bfea5893a446dc37945f395cd88e9480db542e69f88366e16",
+      "checkpoint": null,
+      "error": "Unverified Barrows supplies or equipment"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "partial-loss",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:28:14.315475+00:00",
+      "inputs": "d7d5b9d80161",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 13798,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": true,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "bef95143382720bb0eb0baec5fc876b6e935b6cd2fa7efc3213b0f4128311f30",
+      "checkpoint": "4efc5a9798024aa135d8c62ad60b70fec6934a978abd4551c48b15b826714cd7",
+      "handoffs": {
+        "prepare": 31
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "prepare",
+        "partial": true,
+        "deaths": 0,
+        "invocations": 1,
+        "recovery": [],
+        "restored": {
+          "tick": 31,
+          "inventory": {
+            "952": 1,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7,
+            "2434": 9
+          },
+          "equipment": {
+            "1163": 1,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 27,
+            "385": 24,
+            "554": 8,
+            "556": 24,
+            "563": 8,
+            "995": 2500,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1,
+            "946": 1
+          },
+          "withdrawals": [
+            13,
+            27
+          ],
+          "pickup": null,
+          "bankTick": 29
+        }
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare",
+      "onlyCase": "kit-loss",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:28:28.237938+00:00",
+      "inputs": "d7d5b9d80161",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 10269,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": false,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "3aa6847351d506edf6fc76d64d1ce8c8f746c7ca2cc4ddd94d141a4d1dde1308",
+      "checkpoint": null,
+      "error": "Unexpected task invocation, interrupted life or resumed controller"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "death-twice",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:28:49.587747+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 36753,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 2,
+          "partial": false,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "e52553e38f24df072dd67c2f4454427b702bafae90814873dab55401bb8256ab",
+      "checkpoint": "7d43139cd31920684f4850e1ea971521bc785e9e94534bad474a49724ee7d5d0",
+      "handoffs": {
+        "prepare": 541
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "prepare",
+        "partial": false,
+        "deaths": 2,
+        "invocations": 1,
+        "recovery": [
+          {
+            "life": 1,
+            "nextLife": 2,
+            "interrupted": 9,
+            "firstAlive": 16,
+            "resumed": 17,
+            "restarted": 17,
+            "retained": {},
+            "lost": {
+              "952": 1,
+              "554": 1,
+              "556": 3,
+              "563": 1,
+              "385": 7,
+              "2434": 9,
+              "1511": 1,
+              "1163": 1,
+              "1725": 1,
+              "4151": 1,
+              "1127": 1,
+              "1201": 1,
+              "1079": 1
+            }
+          },
+          {
+            "life": 2,
+            "nextLife": 3,
+            "interrupted": 258,
+            "firstAlive": 265,
+            "resumed": 266,
+            "restarted": 266,
+            "retained": {},
+            "lost": {}
+          }
+        ],
+        "restored": {
+          "tick": 541,
+          "inventory": {
+            "952": 1,
+            "2434": 9,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7
+          },
+          "equipment": {
+            "1163": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 18,
+            "385": 17,
+            "554": 7,
+            "556": 21,
+            "563": 7,
+            "995": 2500,
+            "946": 1,
+            "1725": 1
+          },
+          "withdrawals": [
+            496,
+            498,
+            500,
+            502,
+            504,
+            524,
+            526,
+            529,
+            531,
+            534,
+            536
+          ],
+          "pickup": null,
+          "bankTick": 539
+        }
+      },
+      "reload": {
+        "tile": [
+          3269,
+          3164,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "death-kept",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:29:26.500971+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 28131,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 1,
+          "partial": true,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "5710dc97f4ec158292594b11cbe1ce14f2f6fbb9514231b6e45cd87ef8400a32",
+      "checkpoint": "212af0ce3070ae0c9e36450cbe87b1a14ed395662b750fa1216c8ed1f0db2e40",
+      "handoffs": {
+        "prepare": 301
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "prepare",
+        "partial": true,
+        "deaths": 1,
+        "invocations": 1,
+        "recovery": [
+          {
+            "life": 1,
+            "nextLife": 2,
+            "interrupted": 8,
+            "firstAlive": 15,
+            "resumed": 16,
+            "restarted": 16,
+            "retained": {
+              "4151": 1,
+              "1127": 1,
+              "1079": 1
+            },
+            "lost": {
+              "952": 1,
+              "554": 1,
+              "556": 3,
+              "563": 1,
+              "385": 7,
+              "2434": 9,
+              "1511": 1,
+              "1163": 1,
+              "1725": 1,
+              "1201": 1
+            }
+          }
+        ],
+        "restored": {
+          "tick": 301,
+          "inventory": {
+            "952": 1,
+            "2434": 9,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7
+          },
+          "equipment": {
+            "1163": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 18,
+            "385": 17,
+            "554": 7,
+            "556": 21,
+            "563": 7,
+            "995": 2500,
+            "946": 1,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1079": 1
+          },
+          "withdrawals": [
+            268,
+            270,
+            284,
+            286,
+            289,
+            291,
+            294,
+            296
+          ],
+          "pickup": null,
+          "bankTick": 299
+        }
+      },
+      "reload": {
+        "tile": [
+          3269,
+          3164,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "stop-after-withdrawal",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:29:54.799146+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 13524,
+      "tickMs": 400,
+      "controllerExits": [
+        75,
+        0
+      ],
+      "scenarios": [
+        "R01",
+        "R02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "stop",
+          "targets": [
+            "bankWithdraw"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "8bbc2e3fe1d28e00c278651cb1e8eb3f801f6a350c7c451facba5493f553ecfa",
+      "checkpoint": "fce1e8a8efa6f85494c9a012e57998a80f7fcb0bdcc2df8ca5d49f08319ec2ef",
+      "handoffs": {
+        "prepare": 52
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "R01": {
+        "tick": 13,
+        "tile": [
+          3252,
+          3420,
+          0
+        ]
+      },
+      "R02": {
+        "tick": 36,
+        "inventory": [
+          952
+        ]
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:30:08.520754+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 7319,
+      "tickMs": 400,
+      "controllerExits": [
+        1
+      ],
+      "scenarios": [
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "bankWithdraw"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "64671241b63c4424186facb50858d7813d7324c11f7cfa569ae8ff1cc7e65de6",
+      "checkpoint": null,
+      "error": "Barrows failed during fault. See task.log"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "pack-full",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:30:16.198879+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 12844,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "pack-full",
+        "free": 0
+      },
+      "confirmed": true,
+      "gameSave": "c0da334bfe499c1710b9cf2d5478cc91f8b3f100fae34b23960dcfa8835ad0cd",
+      "checkpoint": "0c4c2c42a90a4451e9f0b1ab70d160cd63b12e562b01e97d53501ca448fa60cf",
+      "handoffs": {
+        "prepare": 20
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I01": {
+        "tick": 5,
+        "free": 0
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "pack-seven",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:30:29.204931+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 10339,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "pack-seven",
+        "free": 7
+      },
+      "confirmed": true,
+      "gameSave": "512777c198182e0bf7ec6f464ba54075c1f058ab4bde20049b3b74a4f51e0ec5",
+      "checkpoint": "d8f60d714aecea6579be6d38bbd830487b87a5e66faca3b78b5e7a0020b1ba06",
+      "handoffs": {
+        "prepare": 13
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I01": {
+        "tick": 5,
+        "free": 7
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "pack-eight",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:30:39.675660+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 10439,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "pack-eight",
+        "free": 8
+      },
+      "confirmed": true,
+      "gameSave": "dff4f01f5c818299b65ea480583e2d77a2aba13c64b1b98abacd98d1ba7a87b9",
+      "checkpoint": "3caead37fa73465f01f1853f9a57efda7f5ba7b6b9b8e7f577ba8b260fb2fb92",
+      "handoffs": {
+        "prepare": 5
+      },
+      "preparation": {
+        "source": "carried",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I01": {
+        "tick": 5,
+        "free": 8
+      },
+      "reload": {
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "pack-nine",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:30:50.251975+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 10825,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "pack-nine",
+        "free": 9
+      },
+      "confirmed": true,
+      "gameSave": "8332c7f4f209104d21779f56672d135f5d4d02b8eb17fea0a50916686a0a8550",
+      "checkpoint": "f3e46f117972a1292e539446ae3a157f0b057fa77a6c073c68aa15ab8b8d3f01",
+      "handoffs": {
+        "prepare": 13
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I01": {
+        "tick": 5,
+        "free": 9
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "banked-whip",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:31:01.231285+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 11882,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "banked-whip"
+      },
+      "confirmed": true,
+      "gameSave": "30012b7c99e39e4ffbbb2b760ccbda285e74463a829ea13b3f83d4d641491bde",
+      "checkpoint": "a02b36aecae07d86610d2c8c20dc5f8901e4bb9b38154aa21a10f29b050bc18e",
+      "handoffs": {
+        "prepare": 44
+      },
+      "supply": {
+        "target": {
+          "id": 4151,
+          "count": 1,
+          "source": "owned-gear"
+        },
+        "receipt": {
+          "tick": 17,
+          "action": "useInventoryItem",
+          "parameters": {
+            "slot": 1,
+            "optionIndex": 2
+          },
+          "combinations": 0
+        },
+        "obtained": {
+          "id": 4151,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 27,
+        "item": 4151,
+        "source": "owned-gear"
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "brew-deficit",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:31:13.275892+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 13274,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "brew-deficit"
+      },
+      "confirmed": true,
+      "gameSave": "2915f592602ddfe0259cacc294e5b61b7cb6846daa40d90864aacad26977c8ec",
+      "checkpoint": "9117461803d8a3fa31dd284b948e27eca863ce4822e2cb0dab3a9f28690e889c",
+      "handoffs": {
+        "prepare": 55
+      },
+      "supply": {
+        "target": {
+          "id": 139,
+          "count": 1,
+          "source": "brew-prayer"
+        },
+        "receipt": {
+          "tick": 17,
+          "action": "useItemOnItem",
+          "parameters": {
+            "sourceSlot": 1,
+            "targetSlot": 0
+          },
+          "combinations": 2
+        },
+        "obtained": {
+          "id": 139,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 27,
+        "item": 139,
+        "source": "brew-prayer"
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "one-dose-batches",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:31:26.661120+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 15441,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "one-dose-batches"
+      },
+      "confirmed": true,
+      "gameSave": "4881884dd2531681412a55d969eb312e244f3596f5bced9fa95ce05d4dda3bbf",
+      "checkpoint": "a73b0e41097066e0a696b50160b6e49e5e54edbd3b9f9c6b39d46864f19e2c9c",
+      "handoffs": {
+        "prepare": 97
+      },
+      "supply": {
+        "target": {
+          "id": 2434,
+          "count": 9,
+          "source": "decant-prayer"
+        },
+        "receipt": {
+          "tick": 77,
+          "action": "useItemOnItem",
+          "parameters": {
+            "sourceSlot": 8,
+            "targetSlot": 9
+          },
+          "combinations": 27
+        },
+        "obtained": {
+          "id": 2434,
+          "count": 9
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 27,
+        "item": 2434,
+        "source": "decant-prayer"
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "empty-bank-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:31:42.276426+00:00",
+      "inputs": "60b209f45f9d",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 34760,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "empty-bank-spade"
+      },
+      "confirmed": true,
+      "gameSave": "b4a27a69e4ccf9ba24b4419114c0f5b3f3753c2552eb4c42d7a5dac23a49b1be",
+      "checkpoint": "8287efbc8329bc6cb89315bca22ff13eaef6f469c0b9e811f21a484bf5b77348",
+      "handoffs": {
+        "prepare": 402
+      },
+      "supply": {
+        "target": {
+          "id": 952,
+          "count": 1,
+          "source": "spade-spawn-3120-3359"
+        },
+        "receipt": {
+          "tick": 226,
+          "action": "pickupItem",
+          "parameters": {
+            "x": 3120,
+            "z": 3359,
+            "itemId": 952
+          },
+          "combinations": 0
+        },
+        "obtained": {
+          "id": 952,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 8,
+        "item": 952,
+        "source": "spade-spawn-3120-3359"
+      },
+      "reload": {
+        "tile": [
+          3185,
+          3436,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:32:23.377728+00:00",
+      "inputs": "2e730dbc5781",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 15417,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "bankWithdraw"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "0c42ac78d99e5b6019b1a0a7a10a008da6679062cd787f8853127f67e17e2965",
+      "checkpoint": "a0de63883d2400bc297819b60fd35fbb14dcb0f58daf0d5b19d610fa37c1d02d",
+      "handoffs": {
+        "prepare": 56
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "A01": {
+        "bankWithdraw": [
+          11,
+          25,
+          39
+        ]
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "kit-loss",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:32:38.920633+00:00",
+      "inputs": "2e730dbc5781",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 14934,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": false,
+          "stage": "prepare"
+        },
+        "unstockedTool": false
+      },
+      "confirmed": true,
+      "gameSave": "8ca6887e9dcefe36128120121d815c5a9065fab604ea83ebf2089ec4d91547e6",
+      "checkpoint": "147e33e9f26de02db8da6e699737b33a58fd27458976832ce7286ddda0d9eb6b",
+      "handoffs": {
+        "prepare": 60
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "prepare",
+        "partial": false,
+        "deaths": 0,
+        "invocations": 1,
+        "recovery": [],
+        "restored": {
+          "tick": 60,
+          "inventory": {
+            "952": 1,
+            "2434": 9,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7
+          },
+          "equipment": {
+            "1163": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 18,
+            "385": 17,
+            "554": 7,
+            "556": 21,
+            "563": 7,
+            "995": 2500,
+            "1725": 1,
+            "946": 1
+          },
+          "withdrawals": [
+            13,
+            15,
+            17,
+            19,
+            21,
+            43,
+            45,
+            48,
+            50,
+            53,
+            55
+          ],
+          "pickup": null,
+          "bankTick": 58
+        }
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "lost-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:32:54.364864+00:00",
+      "inputs": "2e730dbc5781",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 31289,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "loss": {
+          "deaths": 0,
+          "partial": true,
+          "stage": "prepare"
+        },
+        "unstockedTool": true
+      },
+      "confirmed": true,
+      "gameSave": "1a144988de85ac9db7add8e456af65914f0261cbabba93447070d99f4355058f",
+      "checkpoint": "b89cd67cd23da0843414091e0d88bf069bbb2bd355e05c1bc6d190162407f8f6",
+      "handoffs": {
+        "prepare": 422
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "prepare",
+        "partial": true,
+        "deaths": 0,
+        "invocations": 1,
+        "recovery": [],
+        "restored": {
+          "tick": 422,
+          "inventory": {
+            "952": 1,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7,
+            "2434": 9
+          },
+          "equipment": {
+            "1163": 1,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 27,
+            "385": 24,
+            "554": 8,
+            "556": 24,
+            "563": 8,
+            "995": 2500,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1,
+            "946": 1
+          },
+          "withdrawals": [
+            13
+          ],
+          "pickup": 246,
+          "bankTick": 420
+        }
+      },
+      "reload": {
+        "tile": [
+          3185,
+          3436,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "bank",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:33:34.930874+00:00",
+      "inputs": "64439caec51b",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 24955,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "N02",
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "bank",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "door",
+            "search",
+            "teleport",
+            "bankDeposit"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "8a2a325961ff38beec017abc4dfe47b2c57affd11ee69c026ba5757987f8017d",
+      "checkpoint": "a3090ad45d354c9b57e385030f3f311d0f64231166e0b97c42f78d5de798f5f9",
+      "handoffs": {
+        "bank": 371
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 17,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 322,
+          "565": 82,
+          "995": 574,
+          "4740": 37
+        },
+        "restocks": 0
+      },
+      "A01": {
+        "door": [
+          5,
+          12,
+          13
+        ],
+        "search": [
+          41,
+          60,
+          61
+        ],
+        "teleport": [
+          63,
+          75,
+          87
+        ],
+        "bankDeposit": [
+          329,
+          343,
+          357
+        ]
+      },
+      "N02": {
+        "attempts": [
+          5,
+          12,
+          13
+        ],
+        "tile": [
+          3551,
+          9684,
+          0
+        ]
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 57410050,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1,
+        "rewards": {
+          "558": 322,
+          "995": 3074,
+          "4740": 37,
+          "565": 82
+        }
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "tunnels",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:34:00.017831+00:00",
+      "inputs": "64439caec51b",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 41168,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "N02",
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "tunnels",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "door",
+            "search"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "35a974453953e306aa1985a2f1096043413dce1013bd2a756e0aca39efbf7601",
+      "checkpoint": "d6e7a917d0aad8aa8223e8a5e4cfa2a52863a466e3ddad35c75b542b8712be02",
+      "handoffs": {
+        "tunnels": 685
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 20,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "558": 335,
+          "562": 121,
+          "995": 1746,
+          "4740": 36
+        },
+        "restocks": 0
+      },
+      "A01": {
+        "door": [
+          7,
+          14,
+          15
+        ],
+        "search": [
+          663,
+          682,
+          683
+        ]
+      },
+      "N02": {
+        "attempts": [
+          7,
+          14,
+          15
+        ],
+        "tile": [
+          3566,
+          9712,
+          0
+        ]
+      },
+      "reload": {
+        "tile": [
+          3551,
+          9694,
+          0
+        ],
+        "progress": {
+          "layout": 1678753924,
+          "kills": 63
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare--crypts",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:34:41.356872+00:00",
+      "inputs": "64439caec51b",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 70382,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "N02",
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "boat"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "065ebec53a7f5f45229aaebe8d3bde2d959f72d3cd5801dc79f710ffe490a246",
+      "checkpoint": null,
+      "error": "Crossing already happened"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare--crypts",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:36:43.245965+00:00",
+      "inputs": "0fd0e1cc6a7f",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 62587,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "N02",
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "boat"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "ffc258f2b8a4d8e76265c8e5ad45750116634ce6ef7c4bb1c65f30f1f5da2d33",
+      "checkpoint": null,
+      "error": "boat changed bag early"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "shop-escape-runes",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:38:31.140398+00:00",
+      "inputs": "acfda2d4ed07",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 18542,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "shop-escape-runes"
+      },
+      "confirmed": true,
+      "gameSave": "8df16378eb1e95ef99cf64a7ce9673c4569f7f7417abde2366454c108c028e10",
+      "checkpoint": "00d256b8ca5bfeab45ef7e630bc56cd9c13f6f0060b527dd363b6e450f4f0bcc",
+      "handoffs": {
+        "prepare": 97
+      },
+      "supply": {
+        "target": {
+          "id": 556,
+          "count": 3,
+          "source": "aubury"
+        },
+        "receipt": {
+          "tick": 57,
+          "action": "shopBuy",
+          "parameters": {
+            "slot": 2,
+            "amount": 1
+          },
+          "combinations": 0
+        },
+        "obtained": {
+          "id": 556,
+          "count": 3
+        }
+      },
+      "rune-purchases": {
+        "554": {
+          "tick": 51,
+          "price": 4,
+          "gain": 1
+        },
+        "556": {
+          "tick": 57,
+          "price": 4,
+          "gain": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 9,
+        "item": 556,
+        "source": "aubury"
+      },
+      "reload": {
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "fail",
+      "status": "FAIL",
+      "cohort": "prepare",
+      "onlyCase": "falador-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:38:49.796490+00:00",
+      "inputs": "acfda2d4ed07",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 24642,
+      "tickMs": 400,
+      "controllerExits": [
+        1
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "falador-spade",
+        "probe": {
+          "mode": "missing-manor"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "869aa7f5de8a47d45a75b5b04b30b2f07cdcf6848b6e322a9d16bef711c1da81",
+      "checkpoint": null,
+      "error": "Barrows failed during fault. See task.log"
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:39:14.563368+00:00",
+      "inputs": "acfda2d4ed07",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 11114,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "bankWithdraw"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "14e3844578c60d024495e219e442f6f54a8cdcd06201d285a125540b8940cfdf",
+      "checkpoint": "8403bdfd3aa5342bbc49668294ef2ac8a0705080b211229bc3d161a37b1005d5",
+      "handoffs": {
+        "prepare": 56
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "A01": {
+        "bankWithdraw": [
+          11,
+          25,
+          39
+        ]
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "missing-journal",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:39:25.811877+00:00",
+      "inputs": "acfda2d4ed07",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 11007,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "journal"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "6d825536bb21dc770ef6de2a9e540eae237acbb09b1abc4d856a50e80f2d41d1",
+      "checkpoint": "1d477e56346f7bc1d4f4c17f818a7a7ea8d1c913e29fc6487ff0e0f9d0c807ab",
+      "handoffs": {
+        "prepare": 28
+      },
+      "journal-fallback": {
+        "tag": "omitted",
+        "tick": 4,
+        "life": 1,
+        "dead": false,
+        "hp": 99,
+        "tile": [
+          3253,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "bag": {
+          "946": 1
+        },
+        "worn": {
+          "1079": 1,
+          "1127": 1,
+          "1163": 1,
+          "1201": 1,
+          "1725": 1,
+          "4151": 1
+        },
+        "component": 8115
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "saved",
+        "freeSlots": 8
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "crypts",
+      "onlyCase": "death-mounds",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:39:36.934851+00:00",
+      "inputs": "acfda2d4ed07",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 72754,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "crypts",
+        "loss": {
+          "deaths": 1,
+          "partial": true,
+          "stage": "mounds"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "863a4ea889d635e38818971d39cbb7bb937d8f3f17afdfb5f41778c7712b7b9b",
+      "checkpoint": "8969fd529c230320fb7abf9ecf7d673c7b45c1dca2c9d7ca613cebc746360d74",
+      "handoffs": {
+        "crypts": 1807
+      },
+      "preparation": {
+        "source": "carried",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "C01": {
+        "stage": "mounds",
+        "partial": true,
+        "deaths": 1,
+        "invocations": 1,
+        "recovery": [
+          {
+            "life": 1,
+            "nextLife": 2,
+            "interrupted": 9,
+            "firstAlive": 16,
+            "resumed": 17,
+            "restarted": 17,
+            "retained": {
+              "4151": 1,
+              "1127": 1,
+              "1079": 1
+            },
+            "lost": {
+              "952": 1,
+              "554": 1,
+              "556": 3,
+              "563": 1,
+              "385": 7,
+              "2434": 9,
+              "1163": 1,
+              "1725": 1,
+              "1201": 1
+            }
+          }
+        ],
+        "restored": {
+          "tick": 355,
+          "inventory": {
+            "952": 1,
+            "2434": 9,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7
+          },
+          "equipment": {
+            "1163": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 18,
+            "385": 17,
+            "554": 7,
+            "556": 21,
+            "563": 7,
+            "995": 2500,
+            "946": 1,
+            "1725": 1,
+            "4151": 1,
+            "1127": 1,
+            "1079": 1
+          },
+          "withdrawals": [
+            322,
+            324,
+            338,
+            340,
+            343,
+            345,
+            348,
+            350
+          ],
+          "pickup": null,
+          "bankTick": 353
+        }
+      },
+      "reload": {
+        "tile": [
+          3568,
+          9712,
+          0
+        ],
+        "progress": {
+          "layout": 2605188,
+          "kills": 690043
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare",
+      "onlyCase": "falador-spade",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:41:03.335388+00:00",
+      "inputs": "5c9fa779916a",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 29251,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "I02"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "stock": "falador-spade",
+        "probe": {
+          "mode": "missing-manor"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "481dcd0683f3d98a697c9cc0458ebd085ba772f920bca1dd5d2428d47149aaaf",
+      "checkpoint": "4d197d120a799fb80a08a8e65d6f0e0421179993667e1a7ed0a75de7783f0d2e",
+      "handoffs": {
+        "prepare": 476
+      },
+      "supply": {
+        "target": {
+          "id": 952,
+          "count": 1,
+          "source": "spade-spawn-2981-3369"
+        },
+        "receipt": {
+          "tick": 445,
+          "action": "pickupItem",
+          "parameters": {
+            "x": 2981,
+            "z": 3369,
+            "itemId": 952
+          },
+          "combinations": 0
+        },
+        "obtained": {
+          "id": 952,
+          "count": 1
+        }
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "I02": {
+        "tick": 5,
+        "free": 8,
+        "item": 952,
+        "source": "spade-spawn-2981-3369",
+        "hidden": {
+          "tag": "manor-spade-hidden",
+          "tick": 227,
+          "life": 1,
+          "dead": false,
+          "hp": 99,
+          "tile": [
+            3120,
+            3359,
+            0
+          ],
+          "progress": {
+            "layout": 0,
+            "kills": 0
+          },
+          "bag": {
+            "385": 7,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "2434": 9
+          },
+          "worn": {
+            "1079": 1,
+            "1127": 1,
+            "1163": 1,
+            "1201": 1,
+            "1725": 1,
+            "4151": 1
+          },
+          "itemId": 952,
+          "count": 1
+        }
+      },
+      "reload": {
+        "tile": [
+          3011,
+          3355,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "tunnels",
+      "onlyCase": "death-tunnels",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:41:32.707853+00:00",
+      "inputs": "5c9fa779916a",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 88900,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "C01"
+      ],
+      "stimulus": {
+        "entry": "tunnels",
+        "loss": {
+          "deaths": 1,
+          "partial": false,
+          "stage": "tunnels"
+        }
+      },
+      "confirmed": true,
+      "gameSave": "a63af034fc0ed297ba4c82866c51edd395faf41942084cb8c7a5eb0fb0a5e337",
+      "checkpoint": "81061e28a3f2932ee6e9c0d9006d115c51900649cb0966088fdc0de7409181e3",
+      "handoffs": {
+        "tunnels": 1974
+      },
+      "chest": {
+        "kills": 63,
+        "brothers": 6,
+        "count": 19,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "looted": true,
+        "loot": {
+          "562": 134,
+          "565": 81,
+          "995": 1588,
+          "4740": 38
+        },
+        "restocks": 0
+      },
+      "C01": {
+        "stage": "tunnels",
+        "partial": false,
+        "deaths": 1,
+        "invocations": 1,
+        "recovery": [
+          {
+            "life": 1,
+            "nextLife": 2,
+            "interrupted": 9,
+            "firstAlive": 16,
+            "resumed": 17,
+            "restarted": 17,
+            "retained": {},
+            "lost": {
+              "952": 1,
+              "554": 1,
+              "556": 3,
+              "563": 1,
+              "385": 7,
+              "2434": 9,
+              "1163": 1,
+              "1725": 1,
+              "4151": 1,
+              "1127": 1,
+              "1201": 1,
+              "1079": 1
+            }
+          }
+        ],
+        "restored": {
+          "tick": 340,
+          "inventory": {
+            "952": 1,
+            "2434": 9,
+            "554": 1,
+            "556": 3,
+            "563": 1,
+            "385": 7
+          },
+          "equipment": {
+            "1163": 1,
+            "4151": 1,
+            "1127": 1,
+            "1201": 1,
+            "1079": 1
+          },
+          "bank": {
+            "2434": 18,
+            "385": 17,
+            "554": 7,
+            "556": 21,
+            "563": 7,
+            "995": 2500,
+            "946": 1,
+            "1725": 1
+          },
+          "withdrawals": [
+            295,
+            297,
+            299,
+            301,
+            303,
+            323,
+            325,
+            328,
+            330,
+            333,
+            335
+          ],
+          "pickup": null,
+          "bankTick": 338
+        }
+      },
+      "reload": {
+        "tile": [
+          3551,
+          9694,
+          0
+        ],
+        "progress": {
+          "layout": 1678753924,
+          "kills": 63
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    },
+    {
+      "mode": "lockstep",
+      "gate": "simulation",
+      "status": "PASS",
+      "cohort": "prepare--crypts",
+      "onlyCase": "no-effect-rejected",
+      "campaignSeed": 1752395689,
+      "freshGatePasses": 0,
+      "time": "2026-12-29T23:43:01.761374+00:00",
+      "inputs": "5c9fa779916a",
+      "fixtureSeed": 6169801126671,
+      "elapsedMs": 111256,
+      "tickMs": 400,
+      "controllerExits": [
+        0
+      ],
+      "scenarios": [
+        "N02",
+        "A01"
+      ],
+      "stimulus": {
+        "entry": "prepare",
+        "probe": {
+          "mode": "retry",
+          "targets": [
+            "boat"
+          ]
+        }
+      },
+      "confirmed": true,
+      "gameSave": "6ba5cab7f486ca8a4810527ce712dc7a7693e17ef3bb0254f95c895bf6936d61",
+      "checkpoint": "d2df90c3a60660ed5761c37cd1bb2da4efc0e8cbc9eb99cc4dcc413ac3b08cb2",
+      "handoffs": {
+        "prepare": 28,
+        "crypts": 1634
+      },
+      "preparation": {
+        "source": "bank",
+        "priestSource": "live",
+        "freeSlots": 8
+      },
+      "A01": {
+        "boat": [
+          564,
+          599,
+          634
+        ]
+      },
+      "N02": {
+        "attempts": [
+          564,
+          599,
+          634
+        ],
+        "tile": [
+          3498,
+          3381,
+          0
+        ],
+        "landing": {
+          "tick": 650,
+          "player": {
+            "x": 3522,
+            "z": 3284,
+            "plane": 0,
+            "hp": 99,
+            "inCombat": false
+          }
+        }
+      },
+      "reload": {
+        "tile": [
+          3568,
+          9713,
+          0
+        ],
+        "progress": {
+          "layout": 3048608,
+          "kills": 690015
+        },
+        "spade": 1,
+        "knife": 1
+      }
+    }
+  ]
+}

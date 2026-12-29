@@ -353,12 +353,12 @@ for (const source of ['manor', 'blocked approach', 'blocked pickup', 'absent spa
             scanGroundItems: async () => {
                 const { worldX: x, worldZ: z } = state.player;
                 const id = x === 3120 && source === 'absent spade' ? 995 : 952;
-                return [{ id: 952, x: x + 1, z }, { id, x, z }];
+                return [{ id: 952, x: x + 1, z }, { id, x: x === 2982 ? 2981 : x, z }];
             },
         });
         await prepare(ctx);
         const manor = [3120, 3359], falador = [2981, 3369];
-        expect(walked).toEqual(source === 'manor' ? [manor] : [manor, falador]);
+        expect(walked).toEqual(source === 'manor' ? [manor] : [manor, [2982, 3369]]);
         expect(picked).toEqual(source === 'manor' ? [manor] : source === 'blocked pickup' ? [manor, falador] : [falador]);
         expect(held(952)).toBe(1);
         expect(state.inventory).toHaveLength(20);
@@ -382,4 +382,65 @@ test('low Prayer is resolved before loading supplies and the parent resumes with
     } finally {
         train.mockRestore();
     }
+});
+
+test('bank transfer retries on fresh ticks only while both balances are unchanged', async () => {
+    const { state, ctx, held, banked } = fixture();
+    state.inventory.push(item(995, 10));
+    const transfer = ctx.bot.depositItem.bind(ctx.bot);
+    const attempts: number[] = [];
+    ctx.bot.depositItem = async (...args) => {
+        attempts.push(state.tick);
+        if (attempts.length < 3) return { success: attempts.length === 1, message: 'No effect' };
+        return transfer(...args);
+    };
+    await bankRewards(ctx, new Map([[995, 10]]));
+    expect(attempts).toEqual([0, 1, 2]);
+    expect(held(995)).toBe(0);
+    expect(banked(995)).toBe(10);
+});
+
+test('an effect that arrives on the next tick is verified once without a second dispatch', async () => {
+    const { state, ctx, held, banked, actions } = fixture();
+    state.inventory.push(item(995, 10));
+    let attempts = 0;
+    ctx.bot.depositItem = async () => {
+        attempts++;
+        return { success: true, message: 'Delayed' };
+    };
+    const tick = ctx.sdk.waitForTicks.bind(ctx.sdk);
+    ctx.sdk.waitForTicks = async (...args) => {
+        state.inventory = [];
+        state.bank.items.push(item(995, 10));
+        return tick(...args);
+    };
+    await bankRewards(ctx, new Map([[995, 10]]));
+    expect(attempts).toBe(1);
+    expect(held(995)).toBe(0);
+    expect(banked(995)).toBe(10);
+    expect(actions.filter(a => a === 'barrows-deposit')).toHaveLength(1);
+});
+
+test('the food provider only acquires the shortfall after six carried manta rays', () => {
+    const plan = expeditionPlan([item(391, 6)], spell.runes!);
+    expect(plan.missingMeals).toBe(1);
+    expect(plan.providerMeals).toBe(1);
+});
+
+test('a managed entry that disappears during travel stays available only to the current trip', async () => {
+    const { ctx } = fixture();
+    const live = ctx.sdk.getState()!;
+    const move = ctx.bot.travelTo;
+    let calls = 0;
+    ctx.bot.travelTo = (...args) => {
+        if (calls++) live.questJournal = undefined;
+        expect(travelCapabilities(live).transports.quests).toContain('priestperil');
+        return move(...args);
+    };
+    await planned(async () => {
+        await prepare(ctx);
+        await travel(ctx);
+        expect(calls).toBeGreaterThan(1);
+        expect(travelCapabilities(live).transports.quests).not.toContain('priestperil');
+    });
 });

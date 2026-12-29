@@ -22,7 +22,12 @@
     "control/bench/dt_campaign.py",
     "control/bench/projects/falador-steel-cannonballs/support.py",
     "control/dashboard-task-catalog.ts",
-    "sdk/runner.ts"
+    "sdk/runner.ts",
+    "control/tasks/barrows/recovery.ts",
+    "control/tasks/quests/recover-life.ts",
+    "control/tasks/supply-freshness.ts",
+    "control/tasks/melee-kit.ts",
+    "control/tasks/resolve-activity.ts"
   ],
   "checkpoints": [
     {
@@ -67,7 +72,12 @@
     }
   ],
   "adapterFiles": [
-    "effects.py"
+    "effects.py",
+    "engine.mjs",
+    "loss_checks.py",
+    "stock.py",
+    "faults.py",
+    "faults.mjs"
   ],
   "itemFallbacks": [
     {
@@ -97,7 +107,9 @@
         {
           "id": "spade-spawn-2981-3369",
           "requires": "After Draynor yields no spade, reach (2981,3369,0) with a spade on that tile.",
-          "candidateReason": "The switch has simulated tests. The observed failed Falador pickups used an earlier approach. Force Draynor unavailable and verify Falador in gameplay."
+          "case": "falador-spade",
+          "behavior": "switch-ground-spawn",
+          "fault": "Empty the spade stock and withhold only the visible Draynor pile at its exact tile."
         }
       ]
     },
@@ -131,7 +143,7 @@
       "itemId": 139,
       "count": 1,
       "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
-      "limits": "Each three-dose bottle supplies three of the 36 doses. Brew ceil((36 \u2212 available doses) / 3) only for a positive deficit, up to nine per batch.",
+      "limits": "Each three-dose bottle supplies three of the 36 doses. Brew ceil((36 − available doses) / 3) only for a positive deficit, up to nine per batch.",
       "handoff": "Verify each 139 gain, recount all doses and decant to the full-bottle target.",
       "sourceCoverage": "behavior",
       "sources": [
@@ -143,7 +155,9 @@
         {
           "id": "brew-prayer",
           "requires": "Herblore 38, one unfinished ranarr potion 99 and one snape grass 231 per bottle.",
-          "candidateReason": "Preparation tests simulate mixing. The raw-ingredient route and level training still need gameplay."
+          "case": "brew-deficit",
+          "behavior": "brew-dose-deficit",
+          "fault": "Start at 38 Herblore with 33 doses and one banked unfinished ranarr potion and snape grass."
         }
       ]
     },
@@ -320,7 +334,7 @@
       "count": 1,
       "resolver": "control/tasks/rune-supply.ts#acquireRuneDeficit",
       "limits": "Advance the inventory requirement after counting stock. Shop ranking depends on current travel cost. Aubury is nearer at the east bank fixture.",
-      "handoff": "Reserve 1 \u00d7 554 through the tunnels and verify consumption on escape.",
+      "handoff": "Reserve 1 × 554 through the tunnels and verify consumption on escape.",
       "sourceCoverage": "behavior",
       "sources": [
         {
@@ -347,7 +361,7 @@
       "count": 3,
       "resolver": "control/tasks/rune-supply.ts#acquireRuneDeficit",
       "limits": "Advance the inventory requirement after counting stock. Shop ranking depends on current travel cost. Aubury is nearer at the east bank fixture.",
-      "handoff": "Reserve 3 \u00d7 556 through the tunnels and verify consumption on escape.",
+      "handoff": "Reserve 3 × 556 through the tunnels and verify consumption on escape.",
       "sourceCoverage": "behavior",
       "sources": [
         {
@@ -358,7 +372,9 @@
         {
           "id": "aubury",
           "requires": "Aubury at (3253,3402) with stock and funds at the live price.",
-          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+          "case": "shop-escape-runes",
+          "behavior": "buy-elemental-runes",
+          "fault": "Give two air runes and no fire rune. Buy one of each through the ranked rune shops."
         },
         {
           "id": "betty",
@@ -380,7 +396,9 @@
         {
           "id": "owned-gear",
           "requires": "Already worn in slot 3 or available as an eligible carried or banked upgrade.",
-          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+          "case": "banked-whip",
+          "behavior": "equip-banked-weapon",
+          "fault": "Leave the weapon slot empty with the only abyssal whip in the bank."
         }
       ]
     },
@@ -1217,7 +1235,7 @@
         },
         {
           "id": "tin-guild",
-          "requires": "A worn chef\u2019s hat 1949 and access to the tin near (3141,3452,1).",
+          "requires": "A worn chef’s hat 1949 and access to the tin near (3141,3452,1).",
           "candidateReason": "This source has not been isolated in a Barrows preparation run."
         }
       ]
@@ -1371,7 +1389,7 @@
     },
     {
       "cohort": "prepare",
-      "item": "Chef\u2019s hat",
+      "item": "Chef’s hat",
       "itemId": 1949,
       "count": 1,
       "resolver": "control/tasks/food-cake.ts#cakeSources",
@@ -1381,7 +1399,7 @@
       "sources": [
         {
           "id": "worn-hat",
-          "requires": "A chef\u2019s hat is already equipped.",
+          "requires": "A chef’s hat is already equipped.",
           "candidateReason": "The guild branch requires the hat on entry. This provider does not source one."
         }
       ]
@@ -1399,14 +1417,16 @@
         "N01": null,
         "N02": null,
         "T01": null,
-        "I01": null,
+        "I01": "apply",
         "I02": "apply",
         "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
+        "A01": "apply",
+        "R01": "apply",
+        "R02": "apply",
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
         "V01": null
       },
@@ -1475,6 +1495,418 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "pack-full",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "pack-full",
+            "free": 0
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ]
+        },
+        {
+          "id": "pack-seven",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "pack-seven",
+            "free": 7
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ]
+        },
+        {
+          "id": "pack-eight",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "pack-eight",
+            "free": 8
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ]
+        },
+        {
+          "id": "pack-nine",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "pack-nine",
+            "free": 9
+          },
+          "scenarios": [
+            "I01"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ]
+        },
+        {
+          "id": "empty-bank-spade",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "empty-bank-spade"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-spade-spawn-3120-3359",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 952,
+            "count": 1,
+            "source": "spade-spawn-3120-3359"
+          }
+        },
+        {
+          "id": "one-dose-batches",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "one-dose-batches"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-decant-prayer",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 2434,
+            "count": 9,
+            "source": "decant-prayer"
+          }
+        },
+        {
+          "id": "brew-deficit",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "brew-deficit"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-brew-prayer",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 139,
+            "count": 1,
+            "source": "brew-prayer"
+          }
+        },
+        {
+          "id": "banked-whip",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "banked-whip"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-owned-gear",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 4151,
+            "count": 1,
+            "source": "owned-gear"
+          }
+        },
+        {
+          "id": "partial-loss",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "loss": {
+              "deaths": 0,
+              "partial": true,
+              "stage": "prepare"
+            },
+            "unstockedTool": false
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "kit-loss",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "loss": {
+              "deaths": 0,
+              "partial": false,
+              "stage": "prepare"
+            },
+            "unstockedTool": false
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-kept",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "loss": {
+              "deaths": 1,
+              "partial": true,
+              "stage": "prepare"
+            },
+            "unstockedTool": false
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-twice",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "loss": {
+              "deaths": 2,
+              "partial": false,
+              "stage": "prepare"
+            },
+            "unstockedTool": false
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "lost-spade",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "loss": {
+              "deaths": 0,
+              "partial": true,
+              "stage": "prepare"
+            },
+            "unstockedTool": true
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "missing-journal",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "probe": {
+              "mode": "journal"
+            }
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "stop-after-withdrawal",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "probe": {
+              "mode": "stop",
+              "targets": [
+                "bankWithdraw"
+              ]
+            }
+          },
+          "scenarios": [
+            "R01",
+            "R02"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "no-effect-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "probe": {
+              "mode": "retry",
+              "targets": [
+                "bankWithdraw"
+              ]
+            }
+          },
+          "scenarios": [
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "falador-spade",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "falador-spade",
+            "probe": {
+              "mode": "missing-manor"
+            }
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-spade-spawn-2981-3369",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 952,
+            "count": 1,
+            "source": "spade-spawn-2981-3369"
+          }
+        },
+        {
+          "id": "shop-escape-runes",
+          "fixture": {
+            "entry": "prepare",
+            "stock": "shop-escape-runes"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "outcome": "pass",
+          "checks": [
+            "handoff-1",
+            "stock-proof",
+            "source-aubury",
+            "required-items",
+            "rune-purchases"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint",
+            "stock-reload"
+          ],
+          "supplyTarget": {
+            "id": 556,
+            "count": 3,
+            "source": "aubury"
+          }
         }
       ]
     },
@@ -1483,8 +1915,12 @@
         "crypts"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
         "N02": null,
         "T01": null,
@@ -1494,10 +1930,14 @@
         "A01": null,
         "R01": null,
         "R02": null,
-        "C01": null,
-        "Q01": null,
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1513,6 +1953,27 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "death-mounds",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "crypts",
+            "loss": {
+              "deaths": 1,
+              "partial": true,
+              "stage": "mounds"
+            }
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1521,21 +1982,29 @@
         "tunnels"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
-        "N02": null,
+        "N02": "apply",
         "T01": null,
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
+        "A01": "apply",
         "R01": null,
         "R02": null,
-        "C01": null,
-        "Q01": null,
+        "C01": "apply",
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1551,6 +2020,51 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "no-effect-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "tunnels",
+            "probe": {
+              "mode": "retry",
+              "targets": [
+                "door",
+                "search"
+              ]
+            }
+          },
+          "scenarios": [
+            "N02",
+            "A01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "death-tunnels",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "tunnels",
+            "loss": {
+              "deaths": 1,
+              "partial": false,
+              "stage": "tunnels"
+            }
+          },
+          "scenarios": [
+            "C01"
+          ],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1559,21 +2073,31 @@
         "bank"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
-        "N02": null,
+        "N02": "apply",
         "T01": null,
         "I01": null,
         "I02": null,
-        "D01": null,
-        "A01": null,
+        "D01": {
+          "inapplicable": "The last passage starts with the puzzle solved. The chest, Varrock spell and bank use direct interactions. No tunnel confirmation or dialogue choice remains."
+        },
+        "A01": "apply",
         "R01": null,
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1583,6 +2107,32 @@
             "entry": "bank"
           },
           "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "no-effect-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "bank",
+            "probe": {
+              "mode": "retry",
+              "targets": [
+                "door",
+                "search",
+                "teleport",
+                "bankDeposit"
+              ]
+            }
+          },
+          "scenarios": [
+            "N02",
+            "A01"
+          ],
           "checks": [
             "handoff-1"
           ],
@@ -1601,18 +2151,24 @@
         "H01": null,
         "H02": null,
         "N01": null,
-        "N02": null,
+        "N02": "apply",
         "T01": null,
         "I01": null,
         "I02": null,
         "D01": null,
-        "A01": null,
-        "R01": null,
+        "A01": "apply",
+        "R01": {
+          "inapplicable": "This pair must observe both handoffs in one controller invocation. Interrupt and relaunch at the individual checkpoints and exercise delayed observations here under R02."
+        },
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1629,6 +2185,30 @@
           "reloadChecks": [
             "saved-checkpoint"
           ]
+        },
+        {
+          "id": "no-effect-rejected",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "probe": {
+              "mode": "retry",
+              "targets": [
+                "boat"
+              ]
+            }
+          },
+          "scenarios": [
+            "N02",
+            "A01"
+          ],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
         }
       ]
     },
@@ -1638,8 +2218,12 @@
         "tunnels"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
         "N02": null,
         "T01": null,
@@ -1647,12 +2231,18 @@
         "I02": null,
         "D01": null,
         "A01": null,
-        "R01": null,
+        "R01": {
+          "inapplicable": "This pair must observe both handoffs in one controller invocation. Interrupt and relaunch at the individual checkpoints and exercise delayed observations here under R02."
+        },
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1678,8 +2268,12 @@
         "bank"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
         "N02": null,
         "T01": null,
@@ -1687,12 +2281,18 @@
         "I02": null,
         "D01": null,
         "A01": null,
-        "R01": null,
+        "R01": {
+          "inapplicable": "This pair must observe both handoffs in one controller invocation. Interrupt and relaunch at the individual checkpoints and exercise delayed observations here under R02."
+        },
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1718,21 +2318,33 @@
         "prepare"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
+        "H01": {
+          "inapplicable": "The entry is an active expedition with its kit or chest credits. The inherited production menu and mixed inventory belong to the first bank preparation."
+        },
+        "H02": {
+          "inapplicable": "The same controller owns this expedition. Prior-task dispatch and late results belong to launch into preparation."
+        },
         "N01": null,
         "N02": null,
         "T01": null,
         "I01": null,
         "I02": null,
-        "D01": null,
+        "D01": {
+          "inapplicable": "The last passage starts with the puzzle solved. The chest, Varrock spell and bank use direct interactions. No tunnel confirmation or dialogue choice remains."
+        },
         "A01": null,
-        "R01": null,
+        "R01": {
+          "inapplicable": "This pair must observe both handoffs in one controller invocation. Interrupt and relaunch at the individual checkpoints and exercise delayed observations here under R02."
+        },
         "R02": null,
         "C01": null,
-        "Q01": null,
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {
@@ -1757,21 +2369,47 @@
         "completion"
       ],
       "coverage": {
-        "H01": null,
-        "H02": null,
-        "N01": null,
-        "N02": null,
-        "T01": null,
+        "H01": {
+          "inapplicable": "The release control starts on a fresh client at Varrock East Bank. Inherited menus belong to launch and the prepare-to-crypts pair."
+        },
+        "H02": {
+          "inapplicable": "The release control retains one owner through deposit. Late prior-task actions require a separate preparation launch test."
+        },
+        "N01": {
+          "inapplicable": "The control follows the normal bank-to-mounds route. Wrong-side and wrong-floor fixtures are required at the relevant checkpoints and transitions."
+        },
+        "N02": {
+          "inapplicable": "The full-cycle control exercises normal crossings. Force failed landings and stalled movement separately at travel checkpoints and pairs."
+        },
+        "T01": {
+          "inapplicable": "The controlled route uses stocked items and one character. Shared-world spade, combat and chest interactions require separate contention tests."
+        },
         "I01": null,
-        "I02": null,
-        "D01": null,
-        "A01": null,
-        "R01": null,
-        "R02": null,
-        "C01": null,
-        "Q01": null,
+        "I02": {
+          "inapplicable": "The control begins with the complete kit available. Acquisition, depletion and recovery are separate obligations at the consuming steps and transitions."
+        },
+        "D01": {
+          "inapplicable": "The control follows the normal tunnel choice and puzzle. Changed choices require separate crypt and tunnel fixtures."
+        },
+        "A01": {
+          "inapplicable": "The control requires a successful cycle with normal dispatch. Accepted no-effect and rejected actions have separate checkpoint and pair cases."
+        },
+        "R01": {
+          "inapplicable": "The control completes one uninterrupted run before reload. Interrupted and delayed receipts require dedicated single-checkpoint restarts."
+        },
+        "R02": {
+          "inapplicable": "The release control reloads after deposit. Mid-action state freezes and forced reattachments belong to the checkpoint and pair campaigns."
+        },
+        "C01": {
+          "inapplicable": "The control verifies one uninterrupted six-brother cycle. Same-run death, loss and recovery are independent checkpoint and pair obligations."
+        },
+        "Q01": {
+          "inapplicable": "Barrows is a repeatable activity. Priest in Peril is complete on entry and its quest journal and reward belong to the prerequisite suite."
+        },
         "S01": null,
-        "V01": null
+        "V01": {
+          "inapplicable": "The pinned worker starts at preparation. This route runs on the already installed game and navigation data."
+        }
       },
       "cases": [
         {

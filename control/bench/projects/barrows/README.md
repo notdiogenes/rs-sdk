@@ -2,6 +2,8 @@
 
 [Tracking issue #238](https://github.com/notdiogenes/rs-sdk/issues/238) holds the current assignment and dated status. [Main](https://github.com/notdiogenes/rs-sdk/tree/main/control/bench/projects/barrows) carries the project. [fcabfee6](https://github.com/notdiogenes/rs-sdk/commit/fcabfee67d5ef7d14ac7a636b2c5111e0f891a67) introduced the activity. See the [controller](../../../tasks/barrows.ts), [suite](suite.json), [fixtures](adapter.py), [event checks](effects.py), [diagnostic results](diagnostics.md) and [earlier diagnostics](../../barrows.md).
 
+For the expanded local checks, see [recovery and browser behavior](recovery.md), [scenario reports](test-reports/README.md), [individual runs](recovery-results.json) and [open coverage](applicability.md).
+
 ## Local replay
 
 From the repository root, use a [prepared engine](../../../../docs/agents/lockstep.md) and a fresh output directory for each invocation.
@@ -44,4 +46,4 @@ Leave eight slots free for a possible [Wolfbane replacement](../../../../server/
 
 [Brewing](../../../tasks/barrows-supplies.ts) needs 38 Herblore and one unfinished ranarr potion (99) plus one snape grass (231) per three doses. A missing 99 costs one ranarr weed (257) and one vial of water (227). Identify herb 207 from a Man, buy water vials from Aemad or Kortan and collect grass near (2907,3295) as needed. [Purchases](../../../tasks/item-providers.ts) use coins (995) at the quoted price. The [source index](suite.json) lists conditional ingredients for [cooking](../../../tasks/food-cooking.ts) and [cake baking](../../../tasks/food-cake.ts) separately.
 
-The [three I02 cases](suite.json) cover a banked tool (`bank-spade`), a missing tool (`missing-spade`) and three-dose stock (`partial-potions`). [Local simulation](../../barrows-results.json) seed 118505515 recorded one Draynor pickup and two cycles with partial potions. Seed 2017016949 passed on retry at 43 Prayer and 25 Magic. The [preparation tests](../../../tasks/barrows/preparation.test.ts) simulate the Falador switch and mixing. Forced Falador pickup, raw brewing, training, alternative gear, food and rune shortages still need separate gameplay evidence. [Simulation history](../../barrows.md) is separate from [activity qualification](../../../../docs/agents/lockstep.md#choose-the-clock).
+The [supply cases](test-reports/I02.md) exercise a stored spade, an empty bank, a forced switch to Falador, mixed potions, a three-dose deficit using banked ingredients, a stored whip and two elemental rune purchases. The [recovery cases](test-reports/C01.md) also test a lost spade, retained items, full kit loss and repeated death. The [fixture](adapter.py) includes Dragon Slayer to permit re-equipping the rune platebody. Raw ingredients, training, weaker gear, missing food and the law rune route remain open. [Simulation history](../../barrows.md) is separate from [activity qualification](../../../../docs/agents/lockstep.md#choose-the-clock).

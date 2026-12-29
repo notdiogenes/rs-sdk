@@ -1,8 +1,9 @@
+import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import { itemCount, shopRunes } from '../../sdk/item-requirements';
 import type { ScriptContext } from '../../sdk/runner';
 import { productionPlan } from '../../sdk/supply-planning';
 import { meleeFoodIds } from '../combat-food-policy';
-import { ensureFood } from './food';
+import { ensureFood, mealCount } from './food';
 import { advanceItemRequirements, fundPurchase } from './item-providers';
 import { reconcileBankLoadout } from './loadout';
 import { ensureMeleeKit } from './melee-kit';
@@ -37,7 +38,10 @@ export function expeditionPlan(items: Items, runes: Runes) {
     }
     const doses = countDoses(items);
     const brew = productionPlan(4 * bottles, doses, 9, 3);
-    return { load, missingMeals, brew, doses };
+    // The shared meal provider covers fewer foods than the melee policy.
+    // Credit eligible stock that the provider would not count itself.
+    const providerMeals = missingMeals + mealCount(items);
+    return { load, missingMeals, providerMeals, brew, doses };
 }
 
 export async function closeSupplyBank({ sdk, bot }: ScriptContext) {
@@ -49,21 +53,55 @@ export async function closeSupplyBank({ sdk, bot }: ScriptContext) {
 const held = ({ sdk }: ScriptContext, id: number) => itemCount(sdk.getInventory(), id);
 const stock = ({ sdk }: ScriptContext) => [...sdk.getInventory(), ...sdk.getBankItems()];
 
-// The shared executor verifies the exact inventory and storage deltas, even if the two updates arrive separately.
-async function withdraw(ctx: ScriptContext, id: number, quantity: number) {
-    const target = Math.min(quantity, itemCount(stock(ctx), id));
-    if (target > held(ctx, id)) await advanceItemRequirements(ctx, [{ itemId: id, quantity: target, location: 'inventory' }]);
+// Retry only an unchanged transfer. A late effect must balance both sides before
+// it can count, and a one-sided update must never trigger a second dispatch.
+export async function transferBarrowsItem(ctx: ScriptContext, itemId: number,
+    location: 'inventory' | 'bank', quantity: number) {
+    const { sdk } = ctx;
+    const state = sdk.getState();
+    const life = state?.player?.lifeId;
+    if (!state?.bank.isOpen || life === undefined) throw new Error('Barrows requires an open bank.');
+    const carried = itemCount(state.inventory, itemId);
+    const banked = itemCount(state.bank.items, itemId);
+    const delta = location === 'bank' ? banked - quantity : quantity - carried;
+    for (let attempt = 0; ; attempt++) {
+        try {
+            await advanceItemRequirements(ctx, [{ itemId, quantity, location }]);
+            return;
+        } catch (error) {
+            throwIfExecutionAborted();
+            if (!(error instanceof Error) ||
+                !error.message.startsWith(`Unverified transfer of item ${itemId} to ${location}:`)) throw error;
+            const tick = sdk.getState()?.tick;
+            await sdk.waitForTicks(1);
+            throwIfExecutionAborted();
+            const fresh = sdk.getState();
+            if (!fresh?.inGame || tick === undefined || fresh.tick <= tick || !fresh.bank.isOpen ||
+                fresh.player?.lifeId !== life || fresh.player.isDead || fresh.player.hp <= 0 || sdk.getStateAge() > 10_000)
+                throw error;
+            const bag = itemCount(fresh.inventory, itemId);
+            const bank = itemCount(fresh.bank.items, itemId);
+            if (bag === carried + delta && bank === banked - delta) return;
+            if (bag !== carried || bank !== banked || attempt >= 2) throw error;
+        }
+    }
 }
 
-// Falador's pile can be unreachable one tile away. Stand on the pile and use the
-// SDK's own pickup retries once per source instead of polling a blocked tile.
+async function withdraw(ctx: ScriptContext, id: number, quantity: number) {
+    const target = Math.min(quantity, itemCount(stock(ctx), id));
+    if (target > held(ctx, id)) await transferBarrowsItem(ctx, id, 'inventory', target);
+}
+
+// Approach the Falador pile from the east, as in Pirate's Treasure. The west
+// tile is separated from the spade. Confirm the actual pile before pickup.
 const spadeSources = ({ bot, sdk }: ScriptContext): ItemSupplySource[] =>
     ([[3120, 3359], [2981, 3369]] as const).map(([x, z]) => ({
         id: `spade-spawn-${x}-${z}`,
         async acquire() {
-            await bot.travelTo({ x, z, level: 0 }, { tolerance: 0, allowedTeleports: [] });
+            const approach = x === 2981 ? 2982 : x;
+            await bot.travelTo({ x: approach, z, level: 0 }, { tolerance: 0, allowedTeleports: [] });
             const player = sdk.getState()?.player;
-            if (player?.level !== 0 || player.worldX !== x || player.worldZ !== z) return;
+            if (player?.level !== 0 || player.worldX !== approach || player.worldZ !== z) return;
             const pile = (await sdk.scanGroundItems(2)).find(i => i.id === spade && i.x === x && i.z === z);
             if (pile) await bot.pickupItem(pile);
         },
@@ -105,7 +143,7 @@ export async function loadExpedition(ctx: ScriptContext, runes: Runes) {
     // Acquisition and training can change the entire bag. Replan against fresh stock before departure.
     for (let pass = 0; pass < 12; pass++) {
         await openNearestQuestBank(ctx);
-        const { load, missingMeals, brew } = expeditionPlan(stock(ctx), runes);
+        const { load, missingMeals, providerMeals, brew } = expeditionPlan(stock(ctx), runes);
         await reconcileBankLoadout(ctx, {
             retain: id => load.get(id) ?? 0, keepEquipment: () => true, freeSlots,
         }, () => openNearestQuestBank(ctx));
@@ -119,7 +157,7 @@ export async function loadExpedition(ctx: ScriptContext, runes: Runes) {
         }
         if (missingMeals) {
             await closeSupplyBank(ctx);
-            await ensureFood(ctx, meals, { bank: 'nearest' });
+            await ensureFood(ctx, providerMeals, { bank: 'nearest' });
             continue;
         }
         if (!itemCount(stock(ctx), spade)) {

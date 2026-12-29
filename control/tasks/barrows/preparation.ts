@@ -7,10 +7,9 @@ import { nextActivityRequirement } from '../../activity-requirements';
 import { bankLocations } from '../../bank-locations';
 import { activity } from '../../dashboard-task-catalog';
 import { taskEnv } from '../../fleet-task';
-import { advanceItemRequirements } from '../item-providers';
 import { openNearestQuestBank, waitForQuestJournal } from '../quests/shared';
 import { advanceBankedRequirement, resumeStartedQuestRequirement } from '../resolve-activity';
-import { closeSupplyBank, expeditionReady, loadExpedition } from '../barrows-supplies';
+import { closeSupplyBank, expeditionReady, loadExpedition, transferBarrowsItem } from '../barrows-supplies';
 import type { BarrowsContext } from './context';
 
 const teleport = teleportById('varrock')!;
@@ -25,10 +24,14 @@ const hasEscape = (s: BotWorldState) => s.player?.spellbook !== 'ancient' &&
 
 // A managed launch may carry this account's previously observed completion.
 // An explicit live entry always wins, including one received after banking.
-function savedPriestCompletion(s: BotWorldState) {
+function managedCompletion() {
     const env = taskEnv();
-    return s.questJournal?.[8115] === undefined && env.RS_PLANNED === '1' && env.RS_ACTIVITY === 'barrows' &&
+    return env.RS_PLANNED === '1' && env.RS_ACTIVITY === 'barrows' &&
         env.RS_BARROWS_PRIEST_COMPLETED === '1';
+}
+
+function savedPriestCompletion(s: BotWorldState) {
+    return s.questJournal?.[8115] === undefined && managedCompletion();
 }
 
 function needs(s: BotWorldState) {
@@ -121,10 +124,10 @@ async function arrive(ctx: BarrowsContext, x: number, z: number, tolerance = 3) 
 }
 
 export async function travel(ctx: BarrowsContext) {
-    if (!savedPriestCompletion(observe(ctx)())) return travelToHills(ctx);
+    if (!managedCompletion() || !priestComplete(observe(ctx)())) return travelToHills(ctx);
     const parent = executionContext.getStore();
     return executionContext.run({ ...parent, signal: parent?.signal ?? new AbortController().signal,
-        travelCompletions: new Set([8115]) }, () => travelToHills(ctx));
+        travelCompletions: new Set([...(parent?.travelCompletions ?? []), 8115]) }, () => travelToHills(ctx));
 }
 
 async function travelToHills(ctx: BarrowsContext) {
@@ -193,7 +196,7 @@ export async function bankRewards(ctx: BarrowsContext, loot: Map<number, number>
             const before = itemCount(sdk.getBankItems(), id);
             const carried = itemCount(current().inventory, id);
             // The shared transfer checks both sides, including a delayed update of the bank row.
-            await advanceItemRequirements(ctx, [{ itemId: id, location: 'bank', quantity: before + quantity }]);
+            await transferBarrowsItem(ctx, id, 'bank', before + quantity);
             const after = itemCount(sdk.getBankItems(), id);
             if (after !== before + quantity || itemCount(current().inventory, id) !== carried - quantity)
                 throw new Error(`Could not verify Barrows reward ${id} × ${quantity}.`);

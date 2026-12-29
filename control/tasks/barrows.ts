@@ -6,7 +6,8 @@ import { defineFleetTask, taskEnv } from '../fleet-task';
 import { care } from './barrows/combat';
 import { BROTHERS, progress, Restock, TARGET, type BarrowsContext } from './barrows/context';
 import { enterTunnels, underground } from './barrows/crypts';
-import { prepare, travel, escape, bankRewards } from './barrows/preparation';
+import { travel, escape, bankRewards } from './barrows/preparation';
+import { prepareTrip, recoverExpedition } from './barrows/recovery';
 import { runTunnels } from './barrows/tunnels';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
@@ -17,20 +18,25 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
     const stop = /^127\.0\.0\.1:\d+$/.test(env.SERVER ?? '') && /^ws:\/\/127\.0\.0\.1:\d+$/.test(env.GATEWAY_URL ?? '') &&
         /^sp[a-f0-9]{9}$/.test(env.BOT_USERNAME ?? '') ? env.RS_BENCH_STOP : undefined;
     const repeatPrepare = stop === 'prepare' && env.RS_BENCH_REPEAT_PREPARE === '1';
-    await sdk.waitForReady();
     const ctx: BarrowsContext = { sdk, bot, log(event, details = {}) {
+        throwIfExecutionAborted();
         const state = sdk.getState();
         const name = event.startsWith('barrows-') ? event : 'barrows-' + event;
-        auditEvent('task-event', name, { ...details, tick: state?.tick,
+        auditEvent('task-event', name, { ...details, tick: state?.tick, lifeId: state?.player?.lifeId,
             x: state?.player?.worldX, z: state?.player?.worldZ, hp: state?.player?.hp });
         if (name === 'barrows-kill') {
             const p = progress(ctx);
             reportTaskActivity('Barrows — ' + p.brothers + ' of 6 brothers — ' + p.potential + ' of ' + TARGET + ' potential');
         }
     } };
-    const life = sdk.getState()?.player?.lifeId;
+    await recoverExpedition(ctx, life => expedition(ctx, life, repeatPrepare ? undefined : stop, checkpoint));
+    // The first chest is already committed. Recovery here must only repeat preparation.
+    if (repeatPrepare) await recoverExpedition(ctx, () => prepareTrip(ctx), true);
+}
+
+async function expedition(ctx: BarrowsContext, life: number, stop?: string, checkpoint?: TaskCheckpoint) {
+    const { sdk } = ctx;
     const start = progress(ctx);
-    ctx.log('start', { ...start, inventory: sdk.getInventory().map(i => i.id), equipment: sdk.getEquipment().map(i => i.id) });
     if (underground(ctx) && start.looted) {
         // A restarted controller cannot attribute an existing inventory to a particular chest.
         await escape(ctx);
@@ -40,8 +46,8 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
         throwIfExecutionAborted();
         if (!underground(ctx)) {
             reportTaskActivity('Barrows — checking equipment and supplies');
-            await prepare(ctx);
-            if (stop === 'prepare' && !repeatPrepare) return;
+            await prepareTrip(ctx);
+            if (stop === 'prepare') return;
             await checkpoint?.();
             reportTaskActivity('Barrows — travelling to the mounds');
             await travel(ctx);
@@ -74,11 +80,15 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
         if (sdk.getState()?.player?.lifeId !== life || after.looted || after.kills || after.count || after.levels)
             throw Error('Barrows did not reset after leaving with the chest rewards.');
         await bankRewards(ctx, loot);
+        throwIfExecutionAborted();
+        const banked = sdk.getState();
+        if (!banked?.inGame || !banked.player || banked.player.lifeId !== life || banked.player.isDead ||
+            banked.player.hp <= 0 || sdk.getStateAge() > 10_000)
+            throw new Error('Lost the living player before confirming the Barrows deposit.');
         auditEvent('milestone', 'barrows-chest-banked', {
-            brothers: BROTHERS.length, potential: TARGET, loot: Object.fromEntries(loot),
+            brothers: BROTHERS.length, potential: TARGET, loot: Object.fromEntries(loot), lifeId: life, tick: banked.tick,
         });
         reportTaskActivity('Barrows — all six brothers defeated and chest rewards banked');
-        if (repeatPrepare) await prepare(ctx);
         return;
     }
     throw Error('Barrows restock limit reached.');

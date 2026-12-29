@@ -29,6 +29,6 @@ export function decodeProgress({ layout, kills: raw }: { layout: number; kills: 
 export function progress({ sdk }: BarrowsContext) {
     const values = sdk.getState()?.barrows;
     if (!values || !Number.isInteger(values.layout) || !Number.isInteger(values.kills))
-        throw Error('Barrows needs an updated Lite client with Barrows progress.');
+        throw Error('The active game session is missing Barrows progress. Refresh the Fleet Desk game window or reconnect the Lite client, then retry.');
     return decodeProgress(values);
 }

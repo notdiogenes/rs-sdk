@@ -23,7 +23,10 @@ test('The counter can include ordinary monsters. Only individual flags give brot
     expect(decodeProgress({ layout: 0, kills: 0 }).tunnel).toBe(-1);
 });
 
-test('An older client cannot trigger a Barrows run without progress telemetry', () => {
+test('Missing progress stops a run without guessing the client version', () => {
     const ctx = { sdk: { getState: () => ({}) } } as unknown as BarrowsContext;
-    expect(() => progress(ctx)).toThrow('updated Lite');
+    expect(() => progress(ctx)).toThrow('missing Barrows progress');
+    expect(() => progress(ctx)).toThrow('Refresh the Fleet Desk game window');
+    const partial = { sdk: { getState: () => ({ barrows: { kills: 0 } }) } } as unknown as BarrowsContext;
+    expect(() => progress(partial)).toThrow('missing Barrows progress');
 });
