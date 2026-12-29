@@ -151,7 +151,7 @@ def diagnostic(rows):
                    meanAbsError=round(float(np.abs(error).mean()),5),maxError=int(np.abs(error).max()))
 
 
-def aggregate_effects(rows, first=ORIGINAL, arms=ARMS):
+def aggregate_effects(rows, first=ORIGINAL, arms=ARMS, fixtures=None):
     """Resample each independent block, keeping opponents and seats on the same seed."""
     np = rf.np
     rng = np.random.default_rng(235)
@@ -160,7 +160,7 @@ def aggregate_effects(rows, first=ORIGINAL, arms=ARMS):
         grouped[r['panel'],r['cell'],r['arm']].append(r)
     for mode in ('escape','deathmatch'):
         samples = defaultdict(list)
-        for p,c,b,_,n in cases(first):
+        for p,c,b,_,n in (cases(first) if fixtures is None else fixtures()):
             if b or not c.startswith(mode):
                 continue
             draws = np.hstack([rng.multinomial(n,np.full(n,1/n),size=5000) for _ in range(2)])

@@ -110,7 +110,7 @@ def observe(raw, panel):
 def opening(raw, f, i, out, inc):
     # Distinguish a successful hold from an accurate roll or a visible splash.
     own = [a for a in raw['rolls'] if a['side']==i]
-    first = next((a['tick'] for a in own if a['style']=='bind'), -1)
+    first = next((a['tick'] for a in own if a['style'] in ('bind','blitz','barrage')), -1)
     t = next((t for t,v in enumerate(f) if v[4] > 0), -1)
     r = dict(firstCast=first, firstStuck=int(t>0 and first>=0 and t-first in (1,2)),
              holdTick=t, duration=0, prior=0, follow=0, outgoing=0, incoming=0,

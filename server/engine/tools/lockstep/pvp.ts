@@ -181,10 +181,23 @@ export async function trainBench(spec: {
                 !isLineOfWalk(0, a.x, a.z, a.x + 3, a.z) || !isLineOfSight(0, a.x, a.z, a.x + 3, a.z))
                 throw Error('Bad study spawn');
         }
+        const ancient = match?.encounter?.successor?.pressure?.ice;
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
             p.members = true;
+            if (ancient && i === match!.side) {
+                if (!gear?.[i].goondelf || !studyLevel) throw Error('Ancient study requires Goondelf kit');
+                // Same equipment, two sharks, manual casts and no standard spellbook.
+                p.setVarBit(358, 15);
+                p.setVarBit(357, 1);
+                const inventory = p.getInventory(93)!;
+                inventory.items.forEach((item,slot) => {
+                    if (item && [554, 555, 556, 557, 561].includes(item.id)) p.invDelSlot(93,slot);
+                });
+                p.invAdd(93,560,800);
+                p.invAdd(93,555,1200);
+            }
             clients[i].state = 1;
             World.newPlayers.add(p);
             if (i === 0) World.cycle();
@@ -210,6 +223,12 @@ export async function trainBench(spec: {
                     ))
             )
                 throw Error('Bad reset');
+        }
+        if (ancient) {
+            const p = players[match!.side];
+            if (p.getVarBit(357)!==1 || p.getVarBit(358)!==15 || p.levels[6]<94 ||
+                p.invTotal(93,560)!==800 || p.invTotal(93,555)!==1200 || p.invTotal(93,565)!==400)
+                throw Error('Ancient fixture failed after login');
         }
         observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i]));
         views = observers.map(read => read(0));
@@ -425,6 +444,9 @@ export async function trainBench(spec: {
                     // Evaluation only. Both policies have already submitted their decisions.
                     ...(study?.recordResources ? [v.hp, v.food.length, views[1-i].hp, views[1-i].food.length,
                         v.points, (views[1-i] as MobileView).points] : []),
+                    ...(ancient ? [v.iceImpact ?? 0, v.pack!.find(a=>a[1]===560)?.[2] ?? 0,
+                        v.pack!.find(a=>a[1]===565)?.[2] ?? 0, v.pack!.find(a=>a[1]===555)?.[2] ?? 0,
+                        intent && 'cast' in intent ? intent.component : 0] : []),
                     ...(study?.recoveryProbe ? [
                         +isLineOfSight(0, v.x, v.z, foe.x, foe.z), +isLineOfWalk(0, v.x, v.z, foe.x, foe.z),
                         intent && 'cast' in intent ? intent.component : 0, +(!!intent && 'walk' in intent),

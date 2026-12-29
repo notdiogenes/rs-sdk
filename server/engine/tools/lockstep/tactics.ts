@@ -64,6 +64,8 @@ export type Position = {
     // Sum of new splats on the target. Zero is a splash, undefined means no update.
     targetDamage?: number;
     impact?: boolean;
+    iceImpact?: number;
+    iceCaught?: number;
     caught?: boolean;
     shoved?: boolean;
     staffSwing?: boolean;

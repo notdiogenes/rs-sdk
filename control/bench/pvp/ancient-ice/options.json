@@ -1,0 +1,1354 @@
+{
+  "escape": {
+    "blitz_pressure": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 3,
+          "reserve": false,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "blitz_reserved": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 3,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "blitz_whip": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 5,
+          "reserve": true,
+          "opener": false,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "blitz_quick": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 1,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "blitz_cast": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 0,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "blitz_contact": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 5,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": false
+        }
+      }
+    },
+    "barrage_pressure": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 3,
+          "reserve": false,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "barrage_reserved": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 3,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "barrage_whip": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 5,
+          "reserve": true,
+          "opener": false,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "barrage_quick": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 1,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "barrage_cast": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 0,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "barrage_contact": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true,
+          "freeze": {
+            "guard": 3,
+            "range": 10,
+            "goal": 20,
+            "tail": 4
+          }
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 6,
+          "still": 4,
+          "under": 4,
+          "guard": 7,
+          "reversal": 4,
+          "deficit": 15,
+          "respond": 8,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 5,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": false
+        }
+      }
+    }
+  },
+  "deathmatch": {
+    "blitz_reserved": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 3,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "blitz_whip": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 5,
+          "reserve": true,
+          "opener": false,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "blitz_quick": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 1,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "blitz_cast": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 0,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "blitz_contact": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "blitz",
+          "guard": 5,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": false
+        }
+      }
+    },
+    "barrage_reserved": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 3,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "barrage_whip": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 5,
+          "reserve": true,
+          "opener": false,
+          "under": true,
+          "range": true
+        }
+      }
+    },
+    "barrage_quick": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 1,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "barrage_cast": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 0,
+          "reserve": true,
+          "opener": true,
+          "under": false,
+          "range": true
+        }
+      }
+    },
+    "barrage_contact": {
+      "delay": true,
+      "step": {
+        "key": "tick",
+        "min": 0,
+        "below": false
+      },
+      "stairs": {
+        "key": "reserve",
+        "min": 40,
+        "below": false
+      },
+      "reacquire": true,
+      "recast": true,
+      "pressure": {
+        "cast": "never",
+        "display": 3,
+        "opener": true,
+        "closeGuard": true,
+        "guardTicks": 5,
+        "intercept": {
+          "lead": 0,
+          "prepare": 0,
+          "strike": "never",
+          "reserve": false,
+          "conditional": true,
+          "localStep": true
+        },
+        "retreat": {
+          "tiles": 3,
+          "window": 4,
+          "reverse": 2,
+          "returnMargin": 1
+        },
+        "disengage": true,
+        "blue": {
+          "contact": 5,
+          "still": 4,
+          "under": 4,
+          "guard": 5,
+          "reversal": 0,
+          "deficit": 12,
+          "respond": 5,
+          "selective": true,
+          "behind": 0,
+          "ahead": 0
+        },
+        "recover": true,
+        "ice": {
+          "spell": "barrage",
+          "guard": 5,
+          "reserve": true,
+          "opener": true,
+          "under": true,
+          "range": false
+        }
+      }
+    }
+  }
+}

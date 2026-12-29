@@ -10,7 +10,8 @@ import numpy as np
 
 from encounter import ARMS, BASE, CELLS, SIZES, audit_seeds, schedule, start
 
-MAGIC = ('flames', 'bind', 'wave', 'strike')
+ICE = ('blitz', 'barrage')
+MAGIC = ('flames', 'bind', 'wave', 'strike', *ICE)
 
 
 def measure(r):
@@ -31,12 +32,20 @@ def measure(r):
     own, received = r['landed'][::1-2*i]
     attacks = [a for a in r['rolls'] if a['side'] == i]
     other = [a for a in r['rolls'] if a['side'] != i]
-    casts = [a for a in attacks if a['style'] == 'bind']
+    ancient = r.get('arm') in ICE and len(f[0])==27
+    casts = [a for a in attacks if a['style'] in ICE] if ancient else [a for a in attacks if a['style']=='bind']
     success = [a['tick'] for a in casts if a['accurate']]
-    if end[9] != len(casts):
+    if ((400-end[24])/2 if ancient else end[9]) != len(casts):
         raise ValueError('Rune or cast count')
     timers = [t for t in range(1, n+1) if f[t][4] > 0 and f[t][4] != f[t-1][4] - 1]
-    if any(f[t][4] not in (11, 23) or not {t-2, t-1}.intersection(success) for t in timers):
+    if ancient:
+        # The ice graphic also appears on damage-only hits. Only a newly
+        # armed private timer confirms a hold, one/two ticks after the roll.
+        actual = [t-1-i for t in timers]
+        if any(f[t][4]!=(23 if r['arm']=='blitz' else 31) for t in timers) or not set(actual)<=set(success):
+            raise ValueError('Unmatched ice hold')
+        success = actual
+    elif any(f[t][4] not in (11, 23) or not {t-2, t-1}.intersection(success) for t in timers):
         raise ValueError('Freeze without an accurate cast')
     def gap(t):
         return max(abs(f[t][0]-f[t][2]), abs(f[t][1]-f[t][3]))
@@ -99,7 +108,7 @@ def measure(r):
                 whips=len(whips), protected=sum(q['protected'] for q in whips),
                 displays=len(flashes), unprotectedWhips=sum(not q['protected'] for q in flashes),
                 displayedDamage=sum(q.get('damage', 0) for q in flashes),
-                casts=len(casts), holds=len(timers), impacts=sum(a[8] for a in f),
+                casts=len(casts), holds=len(timers), impacts=len(timers) if ancient else sum(a[8] for a in f),
                 held=len(held), heldIn=sum(d for t, d in received if t-1 in held),
                 heldOut=sum(d for t, d in own if t-1 in held), cycles=returns,
                 shared=sum(gap(t) == 0 for t in held), thaws=len(thaws),

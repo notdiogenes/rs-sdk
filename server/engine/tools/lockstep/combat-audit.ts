@@ -9,7 +9,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'strike' | 'flames' | 'bind' | 'wave';
+    style: 'melee' | 'dagger' | 'ranged' | 'strike' | 'flames' | 'bind' | 'wave' | 'blitz' | 'barrage';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -63,6 +63,9 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const kind = dagger ? 0 : s.intLocals[0];
             const magic = kind === 4;
             const spell = s.frames[s.fp - 1];
+            const ancient = magic && spell.script.info.scriptName === '[proc,pvp_ancient_strike]';
+            const ice = ancient ? (spell.intLocals[0] === 1541 ? 'blitz' : 'barrage') : undefined;
+            if (ancient && ![1541, 1545].includes(spell.intLocals[0])) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             const wave = ordinary && spell.intLocals[0] === 15; // Fire Wave, even with a whip
             const bind = ordinary && !wave;
@@ -70,11 +73,11 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
                 source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);
             const normal = Number(source.getVar(57));
-            const max = magic ? (bind ? 5 : !wave && charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
+            const max = ice ? (ice === 'blitz' ? 26 : 30) : magic ? (bind ? 5 : !wave && charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
-                style: dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: ice ? ice : dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,
@@ -83,7 +86,7 @@ export function combatAudit(players: Player[], side: number, compact = false) {
                 protected: target.getVar(83 + (magic ? 12 : kind === 3 ? 13 : 14)) === 1,
                 robes: target.invGetSlot(94, 4)?.id === 4091 || target.invGetSlot(94, 4)?.id === 3387 || target.invGetSlot(94, 7)?.id === 4093
             });
-        } else if (name === '[proc,pvp_melee_damage]' || name === '[proc,pvp_ranged_damage]' || name === '[proc,pvp_magic_damage]') {
+        } else if (name === '[proc,pvp_melee_damage]' || name === '[proc,pvp_ranged_damage]' || name === '[proc,pvp_magic_damage]' || name === '[proc,pvp_ancient_strike]') {
             const r = rolls.at(-1);
             if (!r || r.tick !== tick || !r.accurate || r.damage !== undefined || bound !== (r.protected ? Math.floor((6 * r.max) / 10) : r.max)) {
                 error = 'Unexpected PvP damage roll ' + JSON.stringify({ name, bound, r });

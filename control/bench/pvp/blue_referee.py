@@ -48,9 +48,10 @@ def run(raw,jobs):
         print('Finished',panel,len(games),path.name,flush=True)
 
 
-def reduce_panel(panel,path,first=FIRST,annotate=None,tracked=('blue',)):
-    cells = {seed:(c,b) for p,c,b,s,n in cases(first) if p==panel for seed in range(s,s+n)}
-    rows = rf.standard.reduce_block(path,panel,'mixed',0,ARMS,triggers=True)
+def reduce_panel(panel,path,first=FIRST,annotate=None,tracked=('blue',),*,arms=ARMS,fixtures=None):
+    design = cases(first) if fixtures is None else fixtures()
+    cells = {seed:(c,b) for p,c,b,s,n in design if p==panel for seed in range(s,s+n)}
+    rows = rf.standard.reduce_block(path,panel,'mixed',0,arms,triggers=True)
     with gzip.open(path) as src:
         for row,raw in zip(rows,map(json.loads,src),strict=True):
             row['cell'],row['block'] = cells[row['seed']]
