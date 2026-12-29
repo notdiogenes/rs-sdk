@@ -136,6 +136,8 @@ def _compare(clients, direct):
                 raise ValueError('Mismatched Lite tick')
             views = [mobile_view(obs, t, kits[i], frames[t-1]['obs'][i] if t else None) for i, obs in enumerate(frame['obs'])]
             actions = list(map(dispatch, frame['actions']))
+            if [list(map(dispatch, batch)) for batch in frame.get('additional', [])] != r.get('extras', []):
+                raise ValueError(f'Extra action mismatch at tick {t}')
             if not views == frame['views'] == r['views'] or not actions == frame['decisions'] == r['decisions']:
                 raise ValueError(f'Policy input or decision mismatch at tick {t}')
             for obs in frame['obs']:

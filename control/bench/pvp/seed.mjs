@@ -24,10 +24,10 @@ for (const { gear } of variants)
                 Strength: 99,
                 Defence: 99,
                 Hitpoints: 99,
-                ...(spec.mobile ? { Prayer: 70, ...(daggerKit(kit) ? { Ranged: 99 } : {}) } : {})
+                ...(spec.mobile ? { Prayer: 70, ...(daggerKit(kit) || kit?.goondelf ? { Ranged: 99 } : {}) } : {})
             },
             // Disposable members fixture, including Legends and Underground Pass gear.
-            varps: kit ? { 139: 75, ...(kit.tribrid ? { 267: 8, 270: 99 } : {}), 161: 10, ...(daggerKit(kit) ? { 147: 6, 300: 1000 } : {}) } : {},
+            varps: kit ? { 139: 75, ...(kit.tribrid ? { 267: 8, [kit.goondelf ? 268 : 270]: 99 } : {}), 161: 10, ...(daggerKit(kit) ? { 147: 6, 300: 1000 } : {}) } : {},
             inventory: [
                 ...Array.from({ length: spec.food }, () => ({ id: 385, count: 1 })),
                 ...(spec.mobile ? [{ id: kit?.spare ?? 1319, count: 1 }] : []),

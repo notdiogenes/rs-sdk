@@ -8,6 +8,7 @@ export type Kit = {
     deep?: boolean;
     studyLevel?: 1 | 22 | 30;
     midReplay?: boolean;
+    goondelf?: boolean;
     field?: boolean;
     deathmatch?: boolean;
 };
@@ -24,6 +25,7 @@ export function saveName(side: number, kit: Kit) {
         throw Error('Invalid equipment');
     return (
         (kit.midReplay ? 'replay22-' : kit.studyLevel ? 'study-' + kit.studyLevel + '-' : '') +
+        (kit.goondelf ? 'sara-' : '') +
         (kit.deep ? 'deep-' : '') +
         (kit.field ? 'field-' : '') +
         (kit.tribrid ? 'tri-' : 'kit-') +
@@ -53,6 +55,12 @@ export function spawn(kit: Kit | undefined, side: number) {
 }
 
 export function supplies(kit: Kit) {
+    // The sole spare weapon, Saradomin staff, occupies inventory slot 2.
+    if (kit.goondelf) return [
+        { id: 3387, count: 1 }, { id: 4093, count: 1 },
+        { id: 554, count: 800 }, { id: 565, count: 400 }, { id: 556, count: 800 },
+        { id: 561, count: 200 }, { id: 555, count: 250 }, { id: 557, count: 250 }
+    ];
     const base = kit.field
         ? [...triInventory, { id: 561, count: 200 }, { id: 555, count: 250 }, { id: 557, count: 250 }]
         : triInventory;

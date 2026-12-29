@@ -21,7 +21,7 @@ def measure(row):
     def restored(t):
         return f[t][6] == 4151 and f[t][10]
     def magic(t):
-        return f[t][6] == 2417 and f[t][13]
+        return f[t][6] in (2415,2417) and f[t][13]
     # An audit roll at decision t resolves in server snapshot t+1.
     spells = [a for a in attacks if a['style'] in MAGIC]
     eligible = [a['tick'] for a in spells if a['tick']+2 < len(f)]
@@ -29,7 +29,7 @@ def measure(row):
              and f[t][4] > 0 and dist(t-1) == 0 and dist(t) == 1 and dist(t+2) == 0]
     exact = [a for a in attacks if (t := a['tick']) > 0 and t+2 < len(f)
              and f[t][4] > 0 and dist(t) == 0 and dist(t+1) == 1 and dist(t+2) == 0]
-    displays = [t for t in range(1,len(f)-1) if f[t-1][6] == 4151 and f[t][6] == 2417
+    displays = [t for t in range(1,len(f)-1) if f[t-1][6] == 4151 and f[t][6] in (2415,2417)
                 and f[t+1][6] == 4151 and f[t][7] == 8]
     # Count visible stun effects independently of energy usage or attack accuracy.
     received = [t for t,v in enumerate(f) if v[11]]

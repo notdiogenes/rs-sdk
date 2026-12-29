@@ -1,0 +1,20 @@
+{
+  "delay": true,
+  "step": {
+    "key": "tick",
+    "min": 0,
+    "below": false
+  },
+  "stairs": {
+    "key": "reserve",
+    "min": 40,
+    "below": false
+  },
+  "reacquire": true,
+  "recast": true,
+  "pressure": {
+    "cast": "never",
+    "display": 3,
+    "opener": true
+  }
+}

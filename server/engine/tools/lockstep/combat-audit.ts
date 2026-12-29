@@ -9,7 +9,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'flames' | 'bind' | 'wave';
+    style: 'melee' | 'dagger' | 'ranged' | 'strike' | 'flames' | 'bind' | 'wave';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -66,20 +66,22 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             const wave = ordinary && spell.intLocals[0] === 15; // Fire Wave, even with a whip
             const bind = ordinary && !wave;
-            const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === 2414 && source.invGetSlot(94, 3)?.id === 2417;
+            const strike = magic && spell.script.info.scriptName === '[proc,pvp_saradomin_strike]';
+            const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
+                source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);
             const normal = Number(source.getVar(57));
             const max = magic ? (bind ? 5 : !wave && charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
-                style: dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,
                 max,
                 hp: target.levels[3],
                 protected: target.getVar(83 + (magic ? 12 : kind === 3 ? 13 : 14)) === 1,
-                robes: target.invGetSlot(94, 4)?.id === 4091 || target.invGetSlot(94, 7)?.id === 4093
+                robes: target.invGetSlot(94, 4)?.id === 4091 || target.invGetSlot(94, 4)?.id === 3387 || target.invGetSlot(94, 7)?.id === 4093
             });
         } else if (name === '[proc,pvp_melee_damage]' || name === '[proc,pvp_ranged_damage]' || name === '[proc,pvp_magic_damage]') {
             const r = rolls.at(-1);

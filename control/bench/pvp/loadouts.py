@@ -30,4 +30,8 @@ CONTENDERS = {
     'mixed': kit(1149, 1052, 1704, 4151, 2503, 3842, 4087, 1495, 4131, 1231),
 }
 
+# Second capture's modal equipment plus its one visible weapon switch.
+GOONDELF = dict(kit(4089, 2412, 1708, 4151, 2503, 3842, 2497, 778, 3105, 2415),
+                tribrid=True, field=True, goondelf=True)
+
 TRIBRID = dict(CONTENDERS['mixed'], worn={**CONTENDERS['mixed']['worn'], '1': 2414}, tribrid=True)

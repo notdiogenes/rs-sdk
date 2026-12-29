@@ -25,7 +25,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0, pursuit_only=False):
+def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -44,6 +44,41 @@ def check(browser, origin, count, switches=0, pursuit_only=False):
     page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
     s = op("state")
     print("Launched", s["world"])
+    if adaptive_only:
+        names = s["ladder"]["names"]
+        assert s["group"] == "tri" and names["adaptive"] == "Tribrid v9 · Adaptive"
+        page.check("#skip")
+        rounds = [("adaptive", 1, 0), ("adaptive", 22, 0), ("adaptive", 22, 1),
+                  ("adaptive", 1, 1), ("pursuit", 1, 0), ("adaptive", 22, 1)]
+        for i, (group, depth, dm) in enumerate(rounds):
+            page.select_option("#group", group)
+            page.select_option("#deep", str(depth))
+            page.select_option("#deathmatch", str(dm))
+            if group == "adaptive":
+                assert page.locator("#safety").input_value() == "50"
+                assert "Goondelf" in page.locator("#specialty").inner_text()
+                for mode in ("escape", "deathmatch"):
+                    assert page.locator("#"+mode+"Power").inner_text() == "—"
+            before = op("state")["round"]
+            page.locator("#reset" if i else "#fight").click()
+            page.wait_for_function("document.querySelector('#phase').innerText==='In combat'", timeout=30000)
+            page.wait_for_function("document.querySelector('#pending').textContent===''", timeout=15000)
+            r = op("state")
+            assert r["round"] != before and r["world"] == s["world"]
+            assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
+                group, True, depth == 22, bool(dm), 50), r
+            assert names[group] in page.locator("#current").inner_text()
+            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group == "adaptive")
+            if i == 0:
+                page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
+            page.wait_for_timeout(2500)
+            assert op("state")["ticks"] >= 3
+            print(group, depth, dm, r["round"], flush=True)
+        desk.locator("[data-stop]").click()
+        desk.wait_for_function("document.querySelector('strong').textContent==='Stopped'", timeout=25000)
+        assert not errors, errors
+        print("Stopped")
+        return
     if pursuit_only:
         assert s["group"] == "tri"
         assert s["ladder"]["names"]["pursuit"] == "Tribrid v8 · Pursuit"
@@ -199,10 +234,11 @@ def check(browser, origin, count, switches=0, pursuit_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--adaptive-only", action="store_true", help="Check Adaptive and switching to Pursuit")
     parser.add_argument("--pursuit-only", action="store_true", help="Check Pursuit selection, combat and fallbacks")
     parser.add_argument("--count", type=int, default=6)
     parser.add_argument(
-        "--switches", type=int, default=0, help="120 exercises every Fleet settings combination"
+        "--switches", type=int, default=0, help="120 exercises all rated settings. Use --adaptive-only for v9"
     )
     parser.add_argument("--memory-log", type=Path, help="Linux smaps samples in JSONL (requires psutil)")
     args = parser.parse_args()
@@ -220,7 +256,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches, args.pursuit_only)
+                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only)
         finally:
             try:
                 if origin:

@@ -276,6 +276,7 @@
                     <label for="deep">Wilderness start</label>
                     <select id="deep">
                         <option value="0">Edge · Level 1</option>
+                        <option value="22" hidden disabled>Level 22</option>
                         <option value="1">Deeper · Level 30</option>
                     </select>
                     <label for="deathmatch">Round rules</label>
@@ -314,13 +315,23 @@
             const controls = [group, safety, byId('deep'), byId('deathmatch'), byId('drill')];
             function changed() {
                 return latest && (latest.group !== group.value || latest.safety !== Number(safety.value) ||
-                    latest.deep !== (byId('deep').value === '1') || latest.deathmatch !== (byId('deathmatch').value === '1') ||
+                    latest.deep !== (byId('deep').value !== '0') || !!latest.mid !== (byId('deep').value === '22') || latest.deathmatch !== (byId('deathmatch').value === '1') ||
                     (latest.drill || 'auto') !== byId('drill').value);
             }
             const localNames = Object.fromEntries(Array.from(group.options, item => [item.value, item.textContent]));
             const drill = byId('drill');
             let ladder;
+            const standardKit = byId('kit').textContent;
             function syncSelection() {
+                const adaptive = group.value === 'adaptive';
+                const depth = byId('deep');
+                for (const item of depth.options) {
+                    const unavailable = adaptive ? item.value === '0' : item.value === '22';
+                    item.disabled = item.hidden = unavailable;
+                }
+                for (const item of safety.options) item.disabled = adaptive && item.value !== '50';
+                if (adaptive) safety.value = '50';
+                if (adaptive && depth.value === '0' || !adaptive && depth.value === '22') depth.value = '1';
                 const field = group.value === 'field';
                 const edge = byId('deep').value === '0';
                 byId('drills').hidden = !field;
@@ -329,6 +340,7 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
+                    adaptive: 'Goondelf kit · Safety 50 · Levels 22 and 30. Adaptive shows the staff before whip attacks and pursues in Escape.',
                     pursuit: !edge && byId('deathmatch').value === '0' && safety.value === '50'
                         ? 'Pursuit chases south and saves Entangle for an early retreat.'
                         : 'Pursuit plays as Frontier here. Choose Level 30, Escape and safety 50 to face Pursuit.',
@@ -344,15 +356,15 @@
                 const mode = byId('deathmatch').value === '1' ? 'deathmatch' : 'escape';
                 const forced = field && drill.value !== 'auto';
                 for (const item of group.options) {
-                    const value = forced && item.value === 'field' ? 'Unrated' : ladder.ratings[mode][safety.value][item.value];
+                    const value = forced && item.value === 'field' ? 'Unrated' : (ladder.ratings[mode][safety.value][item.value] ?? 'Unrated');
                     item.textContent = ladder.names[item.value] + ' · ' + value;
                 }
                 for (const key of ['escape', 'deathmatch']) {
                     const output = byId(key + 'Power');
-                    output.textContent = forced ? '—' : ladder.ratings[key][safety.value][group.value];
+                    output.textContent = forced || adaptive ? '—' : ladder.ratings[key][safety.value][group.value];
                     output.parentElement.classList.toggle('active', key === mode);
                 }
-                byId('ratingNote').textContent = forced ? 'Practice drill · unrated. Select Model choice for ratings.'
+                byId('ratingNote').textContent = adaptive ? 'Unrated · Goondelf loadout' : forced ? 'Practice drill · unrated. Select Model choice for ratings.'
                     : 'Elo at safety ' + safety.value + ' · both starts · 1500 average';
             }
             for (const node of controls) node.onchange = syncSelection;
@@ -417,18 +429,22 @@
                 }
                 group.value = state.group;
                 safety.value = String(state.safety);
-                byId('deep').value = state.deep ? '1' : '0';
+                byId('deep').value = state.mid ? '22' : state.deep ? '1' : '0';
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(state.group);
+                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive'].includes(state.group);
                 const tribrid = state.group === 'tri' || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'
                     : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
                     (entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
                 byId('kit').hidden = !tribrid;
-                if (ladder) byId('gear').textContent = tribrid
+                byId('kit').textContent = state.group === 'adaptive'
+                    ? 'Cast Charge. Switch from whip and black dragonhide to Saradomin staff, splitbark body and mystic bottoms for Saradomin Strike.'
+                    : standardKit;
+                if (ladder) byId('gear').textContent = state.group === 'adaptive'
+                    ? 'Both fighters use Goondelf’s observed kit with two sharks each. ' : tribrid
                     ? 'Both fighters use the tribrid BIS kit. '
                     : state.group === 'bis'
                       ? 'Your mixed melee kit faces the original BIS kit. '
@@ -438,7 +454,7 @@
                 current.textContent = ladder ? group.selectedOptions[0].textContent : localNames[state.group];
                 const details = document.createElement('span');
                 details.textContent = (state.deathmatch ? 'Deathmatch' : 'Escape') +
-                    (state.deep ? ' · Level 30' : ' · Level 1') + ' · Safety ' + state.safety +
+                    (state.mid ? ' · Level 22' : state.deep ? ' · Level 30' : ' · Level 1') + ' · Safety ' + state.safety +
                     (state.tactic ? ' · ' + drill.querySelector('[value="' + state.tactic + '"]').textContent.split(' · ')[0] : '') +
                     (ladder ? '' : tribrid ? ' · RL + rules' : ' · RL');
                 current.append(details);

@@ -2,7 +2,8 @@ import { runner } from '../../../server/engine/tools/lockstep/breakaway.ts';
 import { spawn, daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
 import { policyView, dispatch } from './lite-policy.mjs';
 import { fighter } from '../../../server/engine/tools/lockstep/duel.ts';
-import { tactics, result } from '../../../server/engine/tools/lockstep/tactics.ts';
+import { arenaOpponent } from '../../../server/engine/tools/lockstep/adaptive-opponent.ts';
+import { result } from '../../../server/engine/tools/lockstep/tactics.ts';
 import { startSession } from '../../../server/webclient/src/lite/session.ts';
 import { LiteClient } from '../../../server/webclient/src/lite/LiteClient.ts';
 import { ClientProt } from '../../../server/webclient/src/io/ClientProt.ts';
@@ -16,8 +17,9 @@ const { flush, pumpPackets, notifyGameTick, tickCycle } = proto;
 const pending = new Set();
 const fighters = [];
 let solo = true;
+const extras = [[],[]];
 const decide =
-    spec.mobile?.map((plan, side) => tactics(plan, side)) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+    spec.mobile?.map((plan, side) => arenaOpponent(plan, side, spec.gear?.[side],a=>extras[side].push(a))) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
 if (spec.replayRunner) decide[0] = runner(spec.replayRunner);
 const frames = [];
 let start,
@@ -96,9 +98,12 @@ proto.pumpPackets = async function () {
     if (!current && views.some(v => v.food.length !== spec.food)) throw Error('Wrong starting food');
     const outcome = result(views);
     const done = outcome !== null;
+    extras[0].length=extras[1].length=0;
     const decisions = views.map((v, i) => (done ? null : decide[i](current, v)));
+    const additional=extras.map((batch,i)=>batch.map(a=>dispatch(fighters[i],obs[i],a,spec.mobile[i])));
+    if (additional.flat().some(a=>!a.result.success)) throw Error('Rejected auxiliary action');
     const actions = fighters.map((client, i) => dispatch(client, obs[i], decisions[i], spec.mobile?.[i]));
-    frames.push({ tick: current, obs, actions, views, decisions });
+    frames.push({ tick: current, obs, actions, views, decisions, ...(spec.gear?.[1].goondelf ? {additional}:{}) });
     if (actions.some(a => a && !a.result.success)) throw Error('Action rejected');
     if (current % 50 === 0) console.log(current, hp, obs[0].gameMessages.slice(-2));
     if (done || current >= (spec.gear ? 3000 : 600)) {

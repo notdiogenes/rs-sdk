@@ -10,7 +10,7 @@ import numpy as np
 
 from encounter import ARMS, BASE, CELLS, SIZES, audit_seeds, schedule, start
 
-MAGIC = ('flames', 'bind', 'wave')
+MAGIC = ('flames', 'bind', 'wave', 'strike')
 
 
 def measure(r):
@@ -48,15 +48,17 @@ def measure(r):
     if len(positive) < len(received):
         raise ValueError('Missing damage rolls')
     magic = 0
-    for a, (tick, damage) in zip(positive, received):
+    for j, (a, (tick, damage)) in enumerate(zip(positive, received)):
         delay = tick-a['tick']-(1-i)
         spell = a['style'] in MAGIC
         # Fire Wave can arrive one tick earlier in close quarters.
         minimum = 3 if a['style']=='wave' else 4
-        # Player.applyDamage caps at the victim's HP on delivery. Poison
-        # between roll and impact can reduce the final lethal hitmark.
-        capped = (us and tick == n and a['damage'] == a['hp'] and
-                  0 < a['damage'] - damage <= r['poison'][1-i])
+        # Player.applyDamage caps at HP on delivery. An earlier projectile
+        # may still be in flight at roll time. Poison is recorded separately.
+        capped = False
+        if damage < a['damage'] and tick == n and (us or r.get('hp', [None,None])[i] == 1):
+            intervening = sum(d for t,d in received[:j] if t>a['tick'])
+            capped = 0 <= a['hp'] - damage - intervening <= r['poison'][1-i]
         if (damage != a['damage'] and not capped) or not ((minimum <= delay <= 7) if spell else (1 <= delay <= 3)):
             raise ValueError(('Damage attribution', r['seed'], i, a, tick, damage))
         magic += spell * damage
@@ -69,7 +71,7 @@ def measure(r):
         raise ValueError('Unexpected immunity')
     held = {t for t in range(n) if f[t][4] > 0}
     whips = [q for q in attacks if q['style'] == 'melee' and f[q['tick']+1][6] == 4151]
-    flashes = [q for q in whips if (t := q['tick']) > 0 and f[t-1][6] == 4151 and f[t][6] == 2417]
+    flashes = [q for q in whips if (t := q['tick']) > 0 and f[t-1][6] == 4151 and f[t][6] in (2415,2417)]
     spells = [a['tick'] for a in attacks if a['style'] in MAGIC and a['tick']+4 <= n]
     robe_casts = [t for t in spells if not f[t+1][10]]
     returns = sum(t in held and t >= 1 and t+2 <= n and gap(t-1) == 0 and gap(t) == 1 and gap(t+2) == 0
@@ -133,8 +135,8 @@ def csv_bytes(rows):
     return buf.getvalue().encode()
 
 
-def read(folder):
-    with gzip.open(folder/'starts.csv.gz', 'rt') as src:
+def read(folder, filename='starts.csv.gz'):
+    with gzip.open(folder/filename, 'rt') as src:
         return [{k: v if k in ('panel','cell','rival','arm','result') else int(v) for k,v in r.items()}
                 for r in csv.DictReader(src)]
 

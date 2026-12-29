@@ -6,7 +6,8 @@ import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync, wr
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { arenaBuild } from '#/util/ArenaBuild.js';
-import { EDGE, tactics } from './tactics.js';
+import { arenaOpponent } from './adaptive-opponent.js';
+import { EDGE } from './tactics.js';
 import { supplies, spawn, saveName, type Pair } from './gear.js';
 
 let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
@@ -154,7 +155,7 @@ function referee() {
                 (p.baseLevels[4] !== 99 ||
                     p.baseLevels[6] !== 99 ||
                     p.getVar(267) !== 8 ||
-                    p.getVar(270) !== 99 ||
+                    p.getVar(gear[i].goondelf ? 268 : 270) !== 99 ||
                     supplies(gear[i]).some(({ id, count }, n) => {
                         const item = p.invGetSlot(93, 3 + n);
                         return item?.id !== id || item.count !== count;
@@ -177,7 +178,7 @@ function referee() {
     if (opponent && !botTurn) {
         // Allocate observation history and tactical state once per round.
         const read = observe(bot, human, true, gear[1]);
-        const decide = tactics(spec.policy, 1);
+        const decide = arenaOpponent(spec.policy, 1, gear[1], a=>bufferAction(opponent,a));
         let tick = 0;
         botTurn = () => {
             if (Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) > 15) {
@@ -320,6 +321,7 @@ const page = () =>
             ladder: spec.ladder,
             safety,
             deep: spec.deep,
+            mid: !!spec.mid,
             deathmatch: spec.deathmatch,
             drill: spec.drill,
             tactic: spec.policy.field,
@@ -366,7 +368,8 @@ Bun.serve({
                     (drill === 'auto' ||
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
-                    [deep, deathmatch].every(v => v === '0' || v === '1') &&
+                    (deathmatch === '0' || deathmatch === '1') &&
+                    (next === 'adaptive' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
                     (spec.fleet
                         ? Object.hasOwn(spec.ladder.names, next)
                         : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(next)) &&
@@ -382,7 +385,8 @@ Bun.serve({
                             group: next,
                             drill,
                             safety: Number(risk),
-                            deep: deep === '1',
+                            deep: deep !== '0',
+                            mid: deep === '22',
                             deathmatch: deathmatch === '1'
                         }),
                         {

@@ -1,5 +1,6 @@
 // Local v9 policy. The base keeps one Pursuit history for the whole fight.
 // No seed, panel, opponent identity, input stream or referee state here.
+import { pressure, type Pressure } from './saradomin.js';
 import { EDGE_Z } from './arena-map.js';
 import { leadTile } from './breakaway.js';
 import { concealed } from './counterplay.js';
@@ -8,7 +9,14 @@ import { variant } from './encounter.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
 export type Rule = { key: 'reserve' | 'gap' | 'tick' | 'protection' | 'enemy' | 'prayer'; min: number; below: boolean };
-export type Successor = { step: Rule; stairs: Rule; delay: boolean; reacquire?: boolean; recast?: boolean };
+export type Successor = {
+    step: Rule;
+    stairs: Rule;
+    delay: boolean;
+    reacquire?: boolean;
+    recast?: boolean;
+    pressure?: Pressure;
+};
 export type State = Record<Rule['key'], number>;
 type Decide = (t: number, input: View) => MobileAction;
 export type Decisions = { hold?: State; climb?: State; steps: number; spells: number; follows: number };
@@ -49,6 +57,11 @@ export function successor(
     detail: Decisions,
     send: (a: MobileAction) => void
 ): Decide {
+    if (model.pressure) {
+        const pending: MobileAction[] = [];
+        const inner = successor({ ...model, pressure: undefined }, dm, pursuit, log, detail, a => pending.push(a));
+        return pressure(model.pressure, inner, pending, send, log);
+    }
     let start = 0,
         low = Infinity,
         lastSouth = -100,

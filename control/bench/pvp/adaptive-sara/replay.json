@@ -1,0 +1,106 @@
+[
+  {
+    "level": 30,
+    "mode": "escape",
+    "runner": null,
+    "auxiliary": 72,
+    "seed": 1853000000,
+    "outcome": "ko",
+    "frames": 127,
+    "counts": {
+      "pray": 7,
+      "cast": 2,
+      "equip": 2,
+      "charge": 1,
+      "attack": 92,
+      "eat": 4,
+      "walk": 1
+    }
+  },
+  {
+    "level": 30,
+    "mode": "deathmatch",
+    "runner": null,
+    "auxiliary": 50,
+    "seed": 1853000001,
+    "outcome": "ko",
+    "frames": 77,
+    "counts": {
+      "pray": 21,
+      "cast": 2,
+      "charge": 1,
+      "equip": 2,
+      "attack": 45,
+      "eat": 2
+    }
+  },
+  {
+    "level": 22,
+    "mode": "escape",
+    "runner": null,
+    "auxiliary": 39,
+    "seed": 1853000002,
+    "outcome": "ko",
+    "frames": 58,
+    "counts": {
+      "pray": 3,
+      "cast": 4,
+      "equip": 8,
+      "charge": 1,
+      "attack": 35,
+      "eat": 3,
+      "walk": 6
+    }
+  },
+  {
+    "level": 22,
+    "mode": "deathmatch",
+    "runner": null,
+    "auxiliary": 52,
+    "seed": 1853000003,
+    "outcome": "ko",
+    "frames": 84,
+    "counts": {
+      "pray": 23,
+      "cast": 2,
+      "charge": 1,
+      "equip": 2,
+      "attack": 52,
+      "eat": 3
+    }
+  },
+  {
+    "level": 30,
+    "mode": "escape",
+    "runner": "immediate",
+    "auxiliary": 71,
+    "seed": 1853000004,
+    "outcome": "ko",
+    "frames": 147,
+    "counts": {
+      "pray": 1,
+      "cast": 18,
+      "walk": 190,
+      "attack": 35,
+      "equip": 1,
+      "eat": 2
+    }
+  },
+  {
+    "level": 22,
+    "mode": "escape",
+    "runner": "short",
+    "auxiliary": 125,
+    "seed": 1853000005,
+    "outcome": "ko",
+    "frames": 245,
+    "counts": {
+      "pray": 1,
+      "cast": 109,
+      "attack": 58,
+      "walk": 285,
+      "equip": 6,
+      "eat": 3
+    }
+  }
+]

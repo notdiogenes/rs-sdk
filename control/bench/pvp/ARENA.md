@@ -30,10 +30,16 @@ rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-The four newer opponents use the same tribrid kit and Entangle runes as Frontier.
+**Tribrid v9 · Adaptive** uses [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+Select it to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
+The power fields show dashes because the existing ratings cover level 1 and other safety settings.
+Switch back to Pursuit to use its original equipment and settings.
+
+Rush, Depth, Reaper and Pursuit use the same tribrid kit and Entangle runes as Frontier.
 
 | Next opponent | What to try |
 |---|---|
+| **Tribrid v9 · Adaptive** | Use Charge and Saradomin Strike at range. Watch for a staff display before a whip attack. Test a southward retreat in Escape. |
 | **Tribrid v8 · Pursuit** | Choose Level 30, Escape and safety 50. Run south early to trigger [reserved Entangle](PURSUIT-V8.md), or fight first to test the conventional chase. All other settings use Frontier. |
 | **Tribrid v7 · Reaper** | Choose Deathmatch to face [Population Red g2-alt1](BENCHMARK.md#results-at-safety-50), the highest win rate in the v1 Deathmatch field. |
 | **Tribrid v6 · Depth** | Try the same opening at both levels. [Depth Blue](DEPTH.md) selects a different learned policy at each location. |
@@ -194,7 +200,7 @@ python3 -B control/bench/pvp/fleet_smoke.py --count 3 --switches 120 --memory-lo
 
 The [browser check](fleet_smoke.py) exercises three manual rematches, an
 automatic rematch, a change to Frontier, a KO and another rematch. It then
-cycles through all ten opponents, three safety levels, two locations and
+cycles through the ten rated opponents, three safety levels, two locations and
 both rule sets before explicit recovery and shutdown. It checks each
 new round ID, world, score and selected settings. Click timings end at
 the first countdown frame.

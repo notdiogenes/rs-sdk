@@ -117,7 +117,7 @@ def run_blocks(folder, jobs, only, cases, schedule):
                             raise ValueError('Wrong equipment')
                         if panel in ('duel', 'timing'):
                             mobile.check_row(r, allow_timeout=True)
-                        data = {k: r[k] for k in ('ticks','seed','dead','outcome','landed','poison','sample')}
+                        data = {k: r[k] for k in ('ticks','seed','dead','outcome','landed','poison','sample','hp')}
                         if 'decisionsV9' in r:
                             data['policy'] = r['decisionsV9']
                         data.update(rolls=r['audit']['rolls'], stairs=r.get('stairs'), arm=g['candidate'],

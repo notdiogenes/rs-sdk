@@ -19,6 +19,7 @@ ENGINE = ROOT / 'server/engine'
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 FLEET_OPPONENTS = {
+    'adaptive': 'Tribrid v9 · Adaptive',
     **{name: f'Tribrid v{version} · {name.title()}' for name, version in RELEASES.items()},
     'frontier': 'Tribrid v4 · Frontier',
     'feint': 'Tribrid v3 · Whip Feint',
@@ -67,8 +68,18 @@ def feint_policy(safety, deathmatch):
                                cover=champion['cover']))
 
 
-def fleet_match(group, safety, deep=False, deathmatch=False):
+def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
+    if group == 'adaptive':
+        from loadouts import GOONDELF
+        if not deep or safety != 50:
+            raise ValueError('Adaptive qualified for level 22 or 30 at safety 50')
+        _, parent = fleet_match('pursuit', safety, True, deathmatch)
+        trained = json.loads((HERE/'adaptive-sara-model.json').read_text())
+        return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection='adaptive', generation=9,
+                  policy=dict(parent['policy'], adaptive=trained))
+    if mid:
+        raise ValueError('Level 22 is only available for Adaptive')
     if group in RELEASES:
         gear, bot = fleet_match('frontier', safety, deep, deathmatch)
         policy = bot['policy']
@@ -124,6 +135,11 @@ def fleet_match(group, safety, deep=False, deathmatch=False):
 def fleet_seeds():
     # saveName depends on the kit, side and spawn, never on tactics or KO rules.
     for group in FLEET_OPPONENTS:
+        if group == 'adaptive':
+            for mid in (False, True):
+                gear, _ = fleet_match(group, 50, True, mid=mid)
+                yield dict(gear=[dict(k, deep=True) for k in gear])
+            continue
         for deep in (False, True):
             gear, _ = fleet_match(group, 50, deep)
             yield dict(gear=[dict(k, deep=deep) for k in gear])
@@ -139,19 +155,19 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     model = selections()
     ladder = fleet_ladder() if fleet else None
 
-    def prepare(profile, names, group, safety, deep, deathmatch, drill, initial=False):
+    def prepare(profile, names, group, safety, deep, deathmatch, drill, initial=False, mid=False):
         round_id = profile if initial else 'sp'+secrets.token_hex(8)
         out = root/round_id
         out.mkdir(mode=0o700)
         manifest = out/'spec.json'
         seed = secrets.randbits(32)
-        gear, opponent = (fleet_match(group, safety, deep, deathmatch)
+        gear, opponent = (fleet_match(group, safety, deep, deathmatch, mid)
                           if fleet or group in ('tri', 'field', 'feint', 'frontier', *RELEASES) else (kits(group, seed, 0), model[group][safety]))
         gear = [dict(k, deep=deep, deathmatch=deathmatch) for k in gear]
         opponent = dict(opponent, policy=round_policy(opponent['policy'], deathmatch))
         if group == 'field' and drill != 'auto':
             opponent['policy'] = dict(opponent['policy'], field=drill)
-        spec = dict(ladder=ladder, drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=round_id, names=names, host=host, seed=seed,
+        spec = dict(ladder=ladder, drill=drill, mid=mid, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=round_id, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
         if fleet and initial:
             # The existing schedule seeder deduplicates identical saves by filename.

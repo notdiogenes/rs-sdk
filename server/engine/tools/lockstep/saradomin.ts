@@ -1,0 +1,129 @@
+// Keep existing decisions in their trained equipment roles. Translate at
+// the input boundary only. There are no phantom darts, spears or daggers.
+import { equip } from './style-offense.js';
+import { EDGE_Z } from './arena-map.js';
+import type { View } from './duel.js';
+import type { MobileAction, MobileView } from './tactics.js';
+
+function role(id: number) {
+    return id === 2415 ? 2417 : id === 2497 ? 4087 : id === 3387 ? 4091 : id;
+}
+
+export function kitView(input: View): MobileView {
+    const v = input as MobileView;
+    return {
+        ...v,
+        energy: 0,
+        armed: false,
+        weapon: role(v.weapon!),
+        spare: role(v.spare),
+        worn: v.worn!.map(role),
+        pack: v.pack!.map(([slot, id, count]) => [slot, role(id), count]),
+        foe: { ...v.foe, weapon: v.foe.weapon === 2415 ? 2417 : v.foe.weapon }
+    };
+}
+
+export function kitAction(a: MobileAction): MobileAction {
+    if (!a) return null;
+    if ('cast' in a && a.component === 1192) return { ...a, component: 1190 };
+    if ('equip' in a) {
+        const id = a.equip;
+        return { ...a, equip: id === 2417 ? 2415 : id === 4087 ? 2497 : id === 4091 ? 3387 : id };
+    }
+    return a;
+}
+
+export function onKit(base: (t: number, v: View) => MobileAction) {
+    return (t: number, v: View) => kitAction(base(t, kitView(v)));
+}
+
+
+export type Pressure = { display: number; cast: 'never' | 'guard' | 'mix' | 'always'; opener: boolean };
+type Decide = (t: number, v: View) => MobileAction;
+
+// Duel timing overlay. The V9 controller still owns healing, fleeing, confirmed
+// holds and pursuit. Use visible animations and inventory deltas for timing.
+export function pressure(
+    rule: Pressure,
+    base: Decide,
+    queued: MobileAction[],
+    send: (a: MobileAction) => void,
+    log: { changes: number }
+): Decide {
+    let ready = 0,
+        origin = 0,
+        lastAir = 0,
+        lastNature = 0,
+        lastBlood = 0,
+        charged = false;
+    let swings = 0,
+        chase = false,
+        rooted = -1,
+        prayer = -5;
+    return (t, input) => {
+        const v = input as MobileView;
+        queued.length = 0;
+        const planned = base(t, input);
+        const count = (id: number) => v.pack!.find(it => it[1] === id)?.[2] ?? 0;
+        const air = count(556),
+            nature = count(561),
+            blood = count(565);
+        if (lastAir - air === 4 || nature < lastNature) ready = t + 4;
+        if (lastBlood - blood === 3) charged = true;
+        if (v.swing === 4151) {
+            ready = t + 3;
+            swings++;
+        }
+        if (v.caught) rooted = t + (v.active.includes(12) ? 12 : 24);
+        lastAir = air;
+        lastNature = nature;
+        lastBlood = blood;
+        if (!origin) origin = v.foeZ!;
+        if (v.breakContact && v.foeZ! <= origin - 2) chase = true;
+        if (
+            chase ||
+            v.dead ||
+            v.hp <= 1 ||
+            v.z < EDGE_Z ||
+            (planned && ('eat' in planned || ('walk' in planned && planned.walk[1] < EDGE_Z)))
+        ) {
+            queued.forEach(send);
+            return planned;
+        }
+        log.changes++;
+        const swap = (id: number) => {
+            const a = equip(v, id);
+            if (a) send(a);
+        };
+        const protect = v.foe.distance > 1 || v.foe.weapon === 2417 ? 12 : 14;
+        if (v.points && t - prayer >= 2 && !v.active.includes(protect)) {
+            send({ pray: protect });
+            prayer = t;
+        }
+        for (const p of [10, 11]) if (v.points && !v.active.includes(p)) send({ pray: p });
+        const gap = v.foe.distance;
+        const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
+        if (!charged && t === 0 && magic) send({ charge: true });
+        const cast =
+            magic &&
+            ((gap > 1 && (rule.opener || t < rooted || swings > 0)) ||
+                (gap === 1 &&
+                    (rule.cast === 'always' ||
+                        (v.overhead === 8 && (rule.cast === 'guard' || (rule.cast === 'mix' && swings % 2 === 0))))));
+        if (t >= ready && cast) {
+            swap(4091);
+            swap(4093);
+            swap(2417);
+            return { cast: v.foe.index, component: 1192 };
+        }
+        swap(2503);
+        swap(4087);
+        if (t < ready && t >= ready - rule.display && gap <= 1) {
+            swap(2417);
+            return null;
+        }
+        swap(4151);
+        if (t >= ready || gap !== 1) return { attack: v.foe.index };
+        return null;
+    };
+}

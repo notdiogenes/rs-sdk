@@ -1,3 +1,5 @@
+import { arenaOpponent } from './adaptive-opponent.js';
+import { kitAction, onKit } from './saradomin.js';
 import { decisionLog, stairDecision, successor } from './successor.js';
 import { counterplay } from './counterplay.js';
 import { installStairs, staircase } from './stair-chase.js';
@@ -249,7 +251,6 @@ export async function trainBench(spec: {
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
-        if (!match && spec.replayRunner) decide[0] = runner(spec.replayRunner);
         // A scheduled local race leaves every ordinary duel unchanged.
         const race = match?.breakaway;
         const raceFrames: number[][] | undefined = race ? [] : undefined;
@@ -264,7 +265,7 @@ export async function trainBench(spec: {
         if (study && match && sample) {
             const i = match.side;
             const mode = study.technique;
-            const send = (a: MobileAction) => bufferAction(clients[i], a);
+            const send = (a: MobileAction) => bufferAction(clients[i], gear?.[i].goondelf ? kitAction(a) : a);
             if (study.successor && decisionsV9) {
                 decide[i] = successor(study.successor, !!gear?.[i].deathmatch, decide[i], sample, decisionsV9, send);
             } else decide[i] = mode === 'peek' || mode === 'conceal' || mode === 'adapt' || mode === 'route' || mode === 'spear' ||
@@ -274,6 +275,12 @@ export async function trainBench(spec: {
                 decide[1-i] = counterplay('spear', decide[1-i], { changes: 0 }, () => {});
 
         }
+        const extras: MobileAction[][] = [[],[]];
+        if (gear) for (const i of [0,1]) {
+            if (gear[i].goondelf) decide[i] = match ? onKit(decide[i]) :
+                arenaOpponent(mobile![i],i,gear[i],a=>{ extras[i].push(a);bufferAction(clients[i],a); });
+        }
+        if (!match && spec.replayRunner) decide[0] = runner(spec.replayRunner);
         if (study?.panel === 'retreat' && match) {
             const i = 1 - match.side;
             const duel = decide[i];
@@ -381,6 +388,7 @@ export async function trainBench(spec: {
             const outcome = (logged ? 'logout' : stairs && normal === 'draw' ? null : normal)
                 ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
             const done = outcome !== null;
+            extras[0].length=extras[1].length=0;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
             if (sample && match) {
                 const i = match.side;
@@ -388,9 +396,9 @@ export async function trainBench(spec: {
                 const foe = players[1-i];
                 sample.frames.push([v.x, v.z, foe.x, foe.z, Number(foe.getVar(42)) - World.currentTick,
                     Number(players[i].getVar(58)) - World.currentTick, v.weapon ?? -1, v.overhead!,
-                    +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === 4087),
+                    +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === (gear?.[i].goondelf ? 2497 : 4087)),
                     ...(studyLevel ? [+(!!v.shoved), +(!!(views[1-i] as MobileView).shoved),
-                        +(v.worn![4] === 4091 && v.worn![7] === 4093), v.energy!, +(!!v.armed)] : [])]);
+                        +(v.worn![4] === (gear?.[i].goondelf ? 3387 : 4091) && v.worn![7] === 4093), v.energy ?? 0, +(!!v.armed)] : [])]);
             }
             if (raceFrames && match) {
                 const i = match.side;
@@ -432,7 +440,7 @@ export async function trainBench(spec: {
                 studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i)));
             else {
                 const rooted = field ? players.map((_, i) => frozen(i)) : undefined;
-                trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted }) + '\n';
+                trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted, ...(gear?.[1].goondelf ? {extras}:{}) }) + '\n';
             }
             if (done) {
                 if (fd !== null) writeSync(fd, trace);
