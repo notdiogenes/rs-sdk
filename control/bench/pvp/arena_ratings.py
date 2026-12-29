@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 
-from arena import FLEET_OPPONENTS, fleet_match, round_policy
+from arena import FLEET_OPPONENTS, OBSERVED, fleet_match, round_policy
 from field_rl import episodes
 
 # The historical round robin requires all three safeties and level 1.
-GROUPS = tuple(g for g in FLEET_OPPONENTS if g != 'adaptive')
+GROUPS = tuple(g for g in FLEET_OPPONENTS if g not in OBSERVED)
 PAIRS = list(combinations(GROUPS, 2))
 SETTINGS = list(product((50, 0, 100), ('escape', 'deathmatch')))
 FIRST, COUNT = 89000000, 64

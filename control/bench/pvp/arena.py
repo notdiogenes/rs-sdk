@@ -18,8 +18,9 @@ ENGINE = ROOT / 'server/engine'
 
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
+OBSERVED = {'interceptor': (10, 'interceptor-model.json'), 'adaptive': (9, 'adaptive-sara-model.json')}
 FLEET_OPPONENTS = {
-    'adaptive': 'Tribrid v9 · Adaptive',
+    **{name: f'Tribrid v{version} · {name.title()}' for name, (version, _) in OBSERVED.items()},
     **{name: f'Tribrid v{version} · {name.title()}' for name, version in RELEASES.items()},
     'frontier': 'Tribrid v4 · Frontier',
     'feint': 'Tribrid v3 · Whip Feint',
@@ -70,16 +71,17 @@ def feint_policy(safety, deathmatch):
 
 def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
-    if group == 'adaptive':
+    if group in OBSERVED:
         from loadouts import GOONDELF
         if not deep or safety != 50:
-            raise ValueError('Adaptive qualified for level 22 or 30 at safety 50')
+            raise ValueError(f'{group.title()} qualified for level 22 or 30 at safety 50')
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
-        trained = json.loads((HERE/'adaptive-sara-model.json').read_text())
-        return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection='adaptive', generation=9,
+        version, filename = OBSERVED[group]
+        trained = json.loads((HERE/filename).read_text())
+        return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection=group, generation=version,
                   policy=dict(parent['policy'], adaptive=trained))
     if mid:
-        raise ValueError('Level 22 is only available for Adaptive')
+        raise ValueError('Level 22 is only available for Adaptive and Interceptor')
     if group in RELEASES:
         gear, bot = fleet_match('frontier', safety, deep, deathmatch)
         policy = bot['policy']
@@ -135,7 +137,10 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
 def fleet_seeds():
     # saveName depends on the kit, side and spawn, never on tactics or KO rules.
     for group in FLEET_OPPONENTS:
-        if group == 'adaptive':
+        if group in OBSERVED:
+            # All observed-kit policies share both spawn saves.
+            if group != 'adaptive':
+                continue
             for mid in (False, True):
                 gear, _ = fleet_match(group, 50, True, mid=mid)
                 yield dict(gear=[dict(k, deep=True) for k in gear])

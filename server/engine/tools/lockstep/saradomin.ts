@@ -1,5 +1,6 @@
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
+import { retreat, type RetreatRule } from './retreat.js';
 import { intercept, type Intercept } from './sara-chase.js';
 import { equip } from './style-offense.js';
 import { EDGE_Z } from './arena-map.js';
@@ -46,6 +47,7 @@ export type Pressure = {
     guardTicks?: number;
     closeGuard?: boolean;
     intercept?: Intercept;
+    retreat?: RetreatRule;
 };
 type Decide = (t: number, v: View) => MobileAction;
 
@@ -56,7 +58,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number }
+    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -64,7 +66,8 @@ export function pressure(
         lastNature = 0,
         lastBlood = 0,
         charged = false;
-    const pursue = rule.intercept && intercept(rule.intercept);
+    const confirm = rule.retreat && retreat(rule.retreat);
+    let pursue = rule.intercept && intercept(rule.intercept);
     let guarded = 0;
     let swings = 0,
         chase = false,
@@ -90,7 +93,19 @@ export function pressure(
         lastNature = nature;
         lastBlood = blood;
         if (!origin) origin = v.foeZ!;
-        if (v.breakContact && v.foeZ! <= origin - 2) chase = true;
+        if (v.breakContact) {
+            const following = confirm ? confirm(v.foeZ!) : chase || v.foeZ! <= origin - 2;
+            if (following && !chase) {
+                log.commits = (log.commits ?? 0) + 1;
+                log.onset ??= t;
+            }
+            if (!following && chase) {
+                log.returns = (log.returns ?? 0) + 1;
+                if (rule.intercept) pursue = intercept(rule.intercept);
+            }
+            chase = following;
+            if (chase) log.chaseTicks = (log.chaseTicks ?? 0) + 1;
+        }
         if (
             (chase && !pursue) ||
             v.dead ||

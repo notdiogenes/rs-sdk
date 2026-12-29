@@ -1,0 +1,17 @@
+panel,cell,arm,starts,crossings,exitOutcomes,exitPct,crossingKOs,draws
+field,escape30,adaptive,576,0,0,0.0,0,1
+field,escape30,pressure,576,0,0,0.0,0,6
+field,escape30,combined,576,0,0,0.0,0,6
+field,escape30,interceptor,576,0,0,0.0,0,24
+field,escape22,adaptive,576,2,2,0.34722,0,0
+field,escape22,pressure,576,6,6,1.04167,0,0
+field,escape22,combined,576,0,0,0.0,0,0
+field,escape22,interceptor,576,0,0,0.0,0,0
+direct,escape30,adaptive,256,0,0,0.0,0,0
+direct,escape30,pressure,256,0,0,0.0,0,0
+direct,escape30,combined,256,0,0,0.0,0,0
+direct,escape30,interceptor,256,0,0,0.0,0,0
+direct,escape22,adaptive,256,0,0,0.0,0,0
+direct,escape22,pressure,256,0,0,0.0,0,0
+direct,escape22,combined,256,0,0,0.0,0,0
+direct,escape22,interceptor,256,0,0,0.0,0,0

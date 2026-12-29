@@ -25,7 +25,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False):
+def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -44,17 +44,25 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
     page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
     s = op("state")
     print("Launched", s["world"])
-    if adaptive_only:
+    if adaptive_only or interceptor_only:
         names = s["ladder"]["names"]
         assert s["group"] == "tri" and names["adaptive"] == "Tribrid v9 · Adaptive"
         page.check("#skip")
         rounds = [("adaptive", 1, 0), ("adaptive", 22, 0), ("adaptive", 22, 1),
                   ("adaptive", 1, 1), ("pursuit", 1, 0), ("adaptive", 22, 1)]
+        if interceptor_only:
+            assert names["interceptor"] == "Tribrid v10 · Interceptor"
+            rounds = [("interceptor", 1, 0), ("interceptor", 22, 0), ("interceptor", 22, 1),
+                      ("interceptor", 1, 1), ("adaptive", 22, 0), ("pursuit", 1, 0), ("interceptor", 22, 1)]
         for i, (group, depth, dm) in enumerate(rounds):
             page.select_option("#group", group)
             page.select_option("#deep", str(depth))
             page.select_option("#deathmatch", str(dm))
-            if group == "adaptive":
+            if group == "interceptor":
+                assert page.locator('#deep option[value="0"]').is_disabled()
+                assert page.locator('#safety option[value="100"]').is_disabled()
+                assert "two southward moves" in page.locator("#specialty").inner_text()
+            if group in ("adaptive", "interceptor"):
                 assert page.locator("#safety").input_value() == "50"
                 assert "Goondelf" in page.locator("#specialty").inner_text()
                 for mode in ("escape", "deathmatch"):
@@ -68,7 +76,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
                 group, True, depth == 22, bool(dm), 50), r
             assert names[group] in page.locator("#current").inner_text()
-            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group == "adaptive")
+            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
             if i == 0:
                 page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
             page.wait_for_timeout(2500)
@@ -234,6 +242,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--interceptor-only", action="store_true", help="Exercise v10 with v9 and v8 rematches")
     parser.add_argument("--adaptive-only", action="store_true", help="Check Adaptive and switching to Pursuit")
     parser.add_argument("--pursuit-only", action="store_true", help="Check Pursuit selection, combat and fallbacks")
     parser.add_argument("--count", type=int, default=6)
@@ -256,7 +265,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only)
+                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only)
         finally:
             try:
                 if origin:

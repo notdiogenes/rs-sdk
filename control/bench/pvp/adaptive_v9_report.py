@@ -12,7 +12,7 @@ EXTRA = ('stepEligible','stepStarts','stepOrders','spellOrders','climbEligible',
          'stepChanged','stairChanged','postWin','postStart','froze','rollsStopped')
 
 
-def reduce_block(file,panel,cell,block,policy_arms=('adaptive','wait','pursue','resume','initial')):
+def reduce_block(file,panel,cell,block,policy_arms=('adaptive','wait','pursue','resume','initial'), *, triggers=False):
     rows=[]
     with gzip.open(file) as src:
         for raw in map(json.loads,src):
@@ -31,6 +31,10 @@ def reduce_block(file,panel,cell,block,policy_arms=('adaptive','wait','pursue','
                      stairChanged=int(bool(stair.get('follows'))),
                      postWin=r['win']*post,postStart=post,froze=int(bool(r['impacts'])),
                      rollsStopped=int(r['ticks']>=300 and all(a['tick']<r['ticks']-100 for a in raw['rolls'])))
+            if triggers:
+                trace=raw['sample']
+                r.update(commits=trace.get('commits',0), returns=trace.get('returns',0),
+                         onset=trace.get('onset',-1), chaseTicks=trace.get('chaseTicks',0))
             rows.append(dict(panel=panel,cell=cell,block=block,**r))
     return rows
 

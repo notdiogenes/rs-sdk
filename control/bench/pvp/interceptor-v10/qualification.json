@@ -1,0 +1,26 @@
+{
+  "escape30": {
+    "target": true,
+    "score": false,
+    "majority": true,
+    "noTimeout": true
+  },
+  "deathmatch30": {
+    "target": true,
+    "score": true,
+    "majority": true,
+    "noTimeout": true
+  },
+  "escape22": {
+    "target": true,
+    "score": true,
+    "majority": true,
+    "noTimeout": true
+  },
+  "deathmatch22": {
+    "target": true,
+    "score": true,
+    "majority": true,
+    "noTimeout": true
+  }
+}

@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Tribrid v10 · Interceptor in Fleet Desk and the retreat trigger benchmark](INTERCEPTOR-V10.md)
+
 [Pressure and southbound interception against Adaptive](INTERCEPTION.md)
 
 [Tribrid v9 · Adaptive in Fleet Desk with Goondelf’s equipment](ADAPTIVE-SARA.md)

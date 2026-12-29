@@ -112,11 +112,11 @@ def cases():
                 yield panel, cell, block, 1861000000 + j*10000 + k*1000 + block*100, 64 if panel=='direct' else 8
 
 
-def audit():
+def audit(extra=()):
     sets = [(s, n) for f in (go.prev.stairs.cases, go.prev.cases, go.train_cases, go.all_cases,
                              duel_cases, chase_cases, wait_cases, cases)
             for _, _, _, s, n in f()]
-    go.v9.audit(sets + [(1850000000, 1), (1850000010, 1), (1850001000, 1), (1850001100, 1), (1853000000, 6), (1862000000, 6)])
+    go.v9.audit(sets + list(extra) + [(1850000000, 1), (1850000010, 1), (1850001000, 1), (1850001100, 1), (1853000000, 6), (1862000000, 6)])
 
 
 def policies():

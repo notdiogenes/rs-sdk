@@ -369,7 +369,7 @@ Bun.serve({
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
                     (deathmatch === '0' || deathmatch === '1') &&
-                    (next === 'adaptive' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
+                    (next === 'adaptive' || next === 'interceptor' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
                     (spec.fleet
                         ? Object.hasOwn(spec.ladder.names, next)
                         : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(next)) &&

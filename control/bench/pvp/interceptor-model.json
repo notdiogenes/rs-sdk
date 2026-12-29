@@ -1,0 +1,34 @@
+{
+  "delay": true,
+  "step": {
+    "key": "tick",
+    "min": 0,
+    "below": false
+  },
+  "stairs": {
+    "key": "reserve",
+    "min": 40,
+    "below": false
+  },
+  "reacquire": true,
+  "recast": true,
+  "pressure": {
+    "cast": "never",
+    "display": 3,
+    "opener": true,
+    "closeGuard": true,
+    "guardTicks": 5,
+    "intercept": {
+      "lead": 0,
+      "prepare": 0,
+      "strike": "never",
+      "reserve": false
+    },
+    "retreat": {
+      "tiles": 3,
+      "window": 4,
+      "reverse": 2,
+      "returnMargin": 1
+    }
+  }
+}

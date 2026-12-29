@@ -65,7 +65,7 @@ class LeaguePoolTest(unittest.TestCase):
         self.assertEqual(hybrid.opponents('confirm'), HISTORICAL)
         self.assertEqual(blue.HISTORY, RELEASES)
         # The six historical releases stay fixed as new Arena opponents ship.
-        self.assertEqual(set(arena.FLEET_OPPONENTS), {*RELEASES, 'rush', 'depth', 'reaper', 'pursuit', 'adaptive'})
+        self.assertEqual(set(arena.FLEET_OPPONENTS), {*RELEASES, 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor'})
         for version, rivals in [(1, set(RELEASES)), (2, {*RELEASES, 'red'})]:
             games, _ = blue.schedule(version)
             self.assertEqual({g['rival'] for g in games}, rivals)

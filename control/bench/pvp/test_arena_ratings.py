@@ -49,7 +49,7 @@ class ArenaRatingsTest(unittest.TestCase):
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
         for group in FLEET_OPPONENTS:
-            if group == 'adaptive':
+            if group in ('adaptive', 'interceptor'):
                 for mid in (False, True):
                     gear, _ = fleet_match(group, 50, True, mid=mid)
                     self.assertIn(dict(gear=[dict(k, deep=True) for k in gear]), seeds)
@@ -67,7 +67,7 @@ class ArenaRatingsTest(unittest.TestCase):
 
     def test_schedule_uses_both_seats_and_real_policies(self):
         seen = set()
-        self.assertEqual(tuple(FLEET_OPPONENTS), ('adaptive', *GROUPS))
+        self.assertEqual(tuple(FLEET_OPPONENTS), ('interceptor', 'adaptive', *GROUPS))
         for s, mode in SETTINGS:
             games, nets = schedule(s, mode)
             self.assertEqual(len(games), len(PAIRS)*COUNT*4)
