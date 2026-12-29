@@ -1061,33 +1061,91 @@ and retain the local measurements for attribution.
 
 ### Monitor terminal
 
-Open **Fleet controls → Monitor → Terminal**. Try `help`, `df -h`, `ps` or
-`revisions` for live Monitor data. Type `scan` to request a read-only
-inventory. Scanning can increase disk I/O. The supervisor runs one low-priority
-scan at a time and reuses a completed report for five minutes. Ctrl+C stops
-waiting in this tab. Closing Monitor clears the local transcript and history.
+Open **Fleet controls → Monitor → Terminal → Connect** and sign in to
+Cockpit with your VPS account. The [Cockpit terminal](https://docs.cockpit-project.org/cockpit-guide/latest/guide/embedding.html)
+runs your interactive shell with that account's permissions. Commands, file
+edits, pipes, signals and terminal applications go through Cockpit. Fleet Desk
+has no command parser or command execution endpoint.
 
-For RAM, run `memory` for an overview, `free -m` for totals, `ps -A` for
-visible host processes, `services` for service groups or `pmap PID` for a
-process breakdown. `meminfo` and `vmstat` show selected kernel counters.
-Use `ps -A | head -10` to inspect the largest resident sets. The authenticated
-`GET /bots/activity?view=memory-report` samples on request with five seconds
-of reuse. Values are in bytes in JSON and MiB in the terminal. Process
-and service figures overlap. RSS counts shared pages in each process, PSS
-apportions them. A dash indicates missing data. No disk scan is required.
-Run `supervisor` for heap and allocator counters, visible cached policy
-modules and open SQLite file counts. These overlapping statistics are
-sampled on demand with ten seconds of reuse. Paths are never returned.
+**Expand** and **Restore** resize the same terminal. Collapsing the panel
+keeps it open. **Disconnect** or closing Monitor removes the terminal frame
+and can interrupt a foreground job. The Cockpit login is independent. Use
+Cockpit's own session controls at `/fleet-console/` to sign out of Cockpit.
+A Fleet Desk session alone grants no VPS login.
 
-After the scan, use `du -h /state | sort -hr`, `snapshots | head -10` or
-`audit`. The terminal interprets commands in the browser. The signed-in
-storage endpoint accepts an empty JSON object and scans fixed locations only.
-Paths are aliases. The inventory shows selected entries of at least 1 MiB,
-counts hard links once, and includes descendants in directory totals.
-A partial result can undercount usage. Dates are newest modifications in UTC.
-The audit compares snapshot directories with task revision prefixes visible
-in Monitor. The planner and runtime can still hold references, so an unmatched
-directory requires an ownership check before cleanup.
+#### One-time host setup
+
+This requires a separately administered, authenticated Cockpit installation.
+The dashboard update does not install packages or change system accounts,
+sudo permissions, the firewall or Nginx. If **Connect** reports that the
+console is unavailable, check the following on the VPS.
+
+1. Use the [distribution packages](https://cockpit-project.org/running.html)
+   for Cockpit, including the system terminal. Keep the normal system login
+   and the host's account access policy. Confirm the intended account can
+   sign in. Bind the [Cockpit socket](https://docs.cockpit-project.org/cockpit-guide/latest/guide/listen.html)
+   to loopback with this drop-in at
+   `/etc/systemd/system/cockpit.socket.d/listen.conf`.
+
+   ```ini
+   [Socket]
+   ListenStream=
+   ListenStream=127.0.0.1:9090
+   ```
+
+2. Merge these values into the existing `[WebService]` section of
+   [`/etc/cockpit/cockpit.conf`](https://docs.cockpit-project.org/cockpit-guide/latest/man/cockpit.conf.5.html).
+   The prefix applies to the whole Cockpit installation. The proxy sets
+   the forwarded protocol and preserves the HTTPS hostname.
+
+   ```ini
+   [WebService]
+   UrlRoot=/fleet-console
+   ProtocolHeader=X-Forwarded-Proto
+   ```
+
+3. On a host using this project's HTTPS installer, use the
+   [Nginx include](fleet-console.nginx.conf) for the same HTTPS origin.
+   It forwards WebSocket upgrades and leaves authentication to Cockpit.
+   This makes the Cockpit login available at `/fleet-console/` independently
+   of the Fleet Desk login. Apply the site's administrative access controls
+   to this location. From the synced checkout, after configuring Cockpit,
+   apply the socket and proxy changes during a Cockpit maintenance window.
+
+   ```sh
+   sudo systemctl daemon-reload
+   sudo systemctl enable cockpit.socket
+   sudo systemctl restart cockpit.socket
+   sudo systemctl try-restart cockpit.service
+   sudo install -m 0644 control/fleet-console.nginx.conf /etc/nginx/rs-sdk-control/https/fleet-console.conf
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+4. Verify that `/fleet-console/ping` on the Fleet Desk HTTPS host returns
+   JSON with `"service": "cockpit"`. This checks availability only. Open
+   Monitor, connect and confirm the account using `whoami`. Test in a
+   disposable directory owned by that account. Change directories, write
+   and read a scratch file, then interrupt a foreground process with Ctrl+C.
+   See the [Cockpit Nginx guide](https://cockpit-project.org/external/wiki/Proxying-Cockpit-over-NGINX)
+   if the login loads but the terminal cannot connect.
+
+#### Host reports
+
+**Monitor → Host reports** works independently of Cockpit. **Memory** shows
+host counters, processes and service groups in MiB. RSS counts shared pages
+in each process and PSS apportions them. A dash indicates missing data.
+**Supervisor** shows heap, allocator, cached policy and descriptor counts.
+The reports reuse samples for five and ten seconds respectively. Filter
+lines locally by process, service, PID or counter name.
+
+**Scan storage** starts an on-demand, low-priority inventory with an empty
+JSON request. The supervisor runs one scan at a time and reuses results
+for five minutes. **Cancel** stops waiting in the browser. The inventory
+shows selected paths of at least 1 MiB using aliases, counts hard links
+once, includes descendants in directory totals and shows UTC modification
+dates. A partial scan can undercount usage. Snapshot totals include all
+copies of each visible revision. The planner and runtime can hold additional
+references to directories without visible task matches.
 
 ### VPS resource monitor
 

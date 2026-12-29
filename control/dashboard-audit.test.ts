@@ -147,6 +147,8 @@ test('withholds the fleet snapshot and roster until a dashboard session is authe
         expect(response.headers.get('Set-Cookie')).toBeNull();
         const html = await response.text();
         expect(html).toContain('id="dashboard-sign-in-page"');
+        expect(html).not.toContain('id="monitor-terminal"');
+        expect(response.headers.get('Content-Security-Policy')).not.toContain("frame-src");
         expect(html).not.toContain(bot.name);
         expect(html).not.toContain(bot.activity);
         expect(html).not.toContain('id="fleet-roster"');
@@ -180,7 +182,14 @@ test('withholds the fleet snapshot and roster until a dashboard session is authe
         expect(fleet.status).toBe(200);
         expect(fleet.headers.get('Cache-Control')).toBe('no-store');
         expect(fleet.headers.get('Set-Cookie')).toBe(cookie);
-        expect(await fleet.text()).toContain(bot.name);
+        const policy = fleet.headers.get('Content-Security-Policy');
+        expect(policy).toContain("frame-ancestors 'none'");
+        expect(policy).toContain("frame-src 'self'");
+        const html = await fleet.text();
+        expect(html).toContain(bot.name);
+        expect(html).toContain('id="terminal-connect"');
+        expect(html).toContain('id="monitor-reports"');
+        expect(html).not.toContain('id="monitor-command"');
         expect(snapshots).toBe(1);
         expect(presentations).toBe(1);
 

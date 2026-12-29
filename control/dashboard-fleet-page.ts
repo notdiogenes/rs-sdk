@@ -449,12 +449,27 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     </dl>
     <button type="button" id="monitor-close" autofocus>Close</button>
   </div>
-  <details id="monitor-terminal" class="monitor-panel">
-    <summary>Terminal <small>Read-only · VPS storage and processes</small></summary>
-    <div class="terminal-toolbar"><span>Type <b>help</b> for commands · ↑ ↓ history · Tab completion</span><span role="status"></span></div>
-    <pre role="log" aria-label="Terminal output" tabindex="0"></pre>
-    <div class="terminal-prompt"><label for="monitor-command">/ $</label>
-      <input type="text" id="monitor-command" aria-label="Terminal command" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="du -h /state | sort -hr"></div>
+  <details id="monitor-terminal" class="monitor-panel monitor-tool">
+    <summary>Terminal <small>Interactive VPS shell</small></summary>
+    <div class="monitor-tools">
+      <button type="button" id="terminal-connect">Connect</button>
+      <button type="button" id="terminal-expand" aria-pressed="false" hidden>Expand</button>
+      <span id="terminal-status" role="status">Sign in with your VPS account to run commands and edit files.</span>
+      <a id="terminal-setup" href="https://github.com/notdiogenes/rs-sdk/blob/main/control/README.md#one-time-host-setup" target="_blank" rel="noopener noreferrer" hidden>Setup guide ↗</a>
+    </div>
+    <div id="terminal-view"></div>
+  </details>
+  <details id="monitor-reports" class="monitor-panel monitor-tool">
+    <summary>Host reports <small>Memory, storage and snapshots</small></summary>
+    <div class="monitor-tools">
+      <button type="button" id="report-memory">Memory</button>
+      <button type="button" id="report-supervisor">Supervisor</button>
+      <button type="button" id="report-storage">Scan storage</button>
+      <button type="button" id="report-cancel" hidden>Cancel</button>
+      <input type="search" id="report-filter" aria-label="Filter report lines" placeholder="Filter report lines" autocomplete="off" hidden>
+      <span role="status" id="report-status"></span>
+    </div>
+    <pre id="report-output" aria-label="Host report" tabindex="0" hidden></pre>
   </details>
   <section class="monitor-panel monitor-aws" aria-labelledby="monitor-aws-title">
     <div class="monitor-panel-header"><h3 id="monitor-aws-title">AWS Lightsail</h3><span id="monitor-aws-status" role="status">Waiting for AWS metrics</span>

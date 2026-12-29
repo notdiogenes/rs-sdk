@@ -302,6 +302,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
         };
         const session = await authenticate(request).catch(() => undefined);
         if (!session) return new Response(request.method === 'HEAD' ? null : signInPage(nonce), { headers });
+        headers['Content-Security-Policy'] += "; frame-src 'self'";
         headers['Set-Cookie'] = session;
 
         let data: Snapshot | undefined;

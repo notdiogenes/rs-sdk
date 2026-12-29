@@ -1,315 +1,204 @@
-// Interpret the prompt locally. No command, filter or path is sent to the host.
-const help = [
-    'Fleet terminal · read-only host diagnostics',
-    'memory    free -m    ps -A    top    services    supervisor    pmap PID    meminfo    vmstat',
-    'ps shows managed processes. ps -A shows host memory. A dash means unavailable.',
-    'ls [-lh] [path]    cd [path]    pwd    du [-ah] [path]    df -h',
-    'scan    audit    snapshots    revisions    ps     history    refresh    clear    help',
-    'Filters  | grep [-i] text  | sort [-hrn]  | head -10  | tail -5  | wc -l',
-    'Try  du -h /state | sort -hr    or    snapshots | head -10',
-    'Paths are aliases. Sizes include descendants. Only selected entries ≥1 MiB appear.',
-    'Use ↑ ↓ for history, Tab to complete, Ctrl+L to clear and Ctrl+C to cancel.',
-];
-const size = n => {
-    const scale = Math.max(0, Math.min(4, Math.floor(Math.log2(n || 1) / 10)));
-    return (n / 1024 ** scale).toFixed(scale ? 2 : 0) + ['B','KiB','MiB','GiB','TiB'][scale];
-};
-function numeric(line) {
-    const match = /^\s*([\d.]+)([KMGT]?)/.exec(line);
-    return match ? Number(match[1]) * 1024 ** (' KMGT'.indexOf(match[2]) || 0) : 0;
-}
-function filter(lines, part) {
-    const [name, ...args] = part.split(/\s+/);
-    if (name === 'wc' && args.join(' ') === '-l') return [String(lines.length)];
-    if (name === 'grep') {
-        const insensitive = args[0] === '-i';
-        if (insensitive) args.shift();
-        const text = args.join(' ').replace(/^(['"])(.*)\1$/, '$2');
-        if (text) return lines.filter(line => insensitive ? line.toLowerCase().includes(text.toLowerCase()) : line.includes(text));
+// The packaged Cockpit terminal handles the VPS login, PTY and WebSocket.
+// Fleet Desk never handles terminal input, credentials or scrollback.
+const consoleRoot = '/fleet-console';
+
+export function attachTerminal(dialog, fetchService = fetch) {
+    const panel = dialog.querySelector('#monitor-terminal');
+    const connect = panel.querySelector('#terminal-connect');
+    const expand = panel.querySelector('#terminal-expand');
+    const status = panel.querySelector('#terminal-status');
+    const setup = panel.querySelector('#terminal-setup');
+    const view = panel.querySelector('#terminal-view');
+    const hint = status.textContent;
+    let pending;
+
+    function resize(expanded) {
+        panel.classList.toggle('expanded', expanded);
+        expand.setAttribute('aria-pressed', String(expanded));
+        expand.textContent = expanded ? 'Restore' : 'Expand';
     }
-    if (name === 'sort' && args.every(arg => /^-[hrn]+$/.test(arg))) {
-        const flags = args.join('');
-        lines.sort(/[hn]/.test(flags) ? (a, b) => numeric(a) - numeric(b) : undefined);
-        return flags.includes('r') ? lines.reverse() : lines;
+    function detach() {
+        pending?.abort();
+        pending = undefined;
+        view.replaceChildren();
+        resize(false);
+        expand.hidden = setup.hidden = true;
+        connect.textContent = 'Connect';
+        status.textContent = hint;
     }
-    if (name === 'head' || name === 'tail') {
-        const count = args.join(' ').match(/^(?:-n\s*|-)?(\d+)$/);
-        if (count || !args.length) {
-            const n = count ? Number(count[1]) : 10;
-            return name === 'head' ? lines.slice(0,n) : n ? lines.slice(-n) : [];
+    connect.addEventListener('click', async () => {
+        if (pending || view.firstChild) return detach();
+        const job = new AbortController();
+        pending = job;
+        setup.hidden = true;
+        let reason = '';
+        status.textContent = 'Checking the VPS console…';
+        connect.textContent = 'Cancel';
+        try {
+            const response = await fetchService(consoleRoot + '/ping', {
+                cache: 'no-store', credentials: 'omit', redirect: 'error',
+                signal: AbortSignal.any([job.signal, AbortSignal.timeout(8000)]),
+            });
+            if (!response.ok) {
+                reason = ' (HTTP ' + response.status + ')';
+                throw Error();
+            }
+            if ((await response.json()).service !== 'cockpit') throw Error();
+            if (pending !== job || !dialog.open) return;
+            const frame = dialog.ownerDocument.createElement('iframe');
+            frame.title = 'VPS terminal';
+            frame.referrerPolicy = 'no-referrer';
+            frame.src = consoleRoot + '/cockpit/@localhost/system/terminal.html';
+            view.replaceChildren(frame);
+            expand.hidden = false;
+            connect.textContent = 'Disconnect';
+            status.textContent = 'Closing Monitor detaches the terminal. Your Cockpit login is separate.';
+        } catch {
+            if (pending !== job) return;
+            setup.hidden = false;
+            status.textContent = 'VPS console unavailable' + reason + '. Check Cockpit at ' + consoleRoot + '/ on this host.';
+            connect.textContent = 'Retry';
+        } finally {
+            if (pending === job) pending = undefined;
         }
-    }
-    throw Error('Unknown filter or options. Type help.');
+    });
+    expand.addEventListener('click', () => resize(!panel.classList.contains('expanded')));
+    panel.addEventListener('toggle', () => {
+        if (!panel.open) resize(false);
+    });
+    dialog.addEventListener('close', detach);
+    dialog.ownerDocument.defaultView.addEventListener('pagehide', detach);
 }
 
-const memoryCommand = /^(free|top|services|supervisor|meminfo|vmstat|memory|ps\s+-A|pmap|cat\s+\/proc\/meminfo)(?:\s|\||$)/;
+const mib = n => Number.isFinite(n) ? (n / 1048576).toFixed(1) : '—';
+const details = (obj, format) => Object.entries(obj).map(([key,n]) => key.padEnd(22) + format(n));
+const bytes = n => mib(n) + ' MiB';
+const size = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(2) + ' GiB' : bytes(n);
+const values = (row, keys) => keys.map(key => mib(row[key]).padStart(7)).join(' ');
 
-export function memoryLines(line, report) {
-    const [first, ...pipe] = line.split('|').map(s => s.trim());
-    const [cmd, ...args] = first.split(/\s+/);
-    const { host, vm, processes, services } = report;
-    const fmt = n => Number.isFinite(n) ? (n / 1048576).toFixed(1) : '—';
-    const cols = fields => fields.map(v => String(v).padStart(7)).join(' ');
-    const values = (obj, keys) => cols(keys.map(k => fmt(obj[k])));
-    if (first === 'supervisor') {
-        const rows = Object.entries(report.bytes).map(([name,n]) => name.padEnd(22) + fmt(n) + ' MiB');
-        return pipe.reduce(filter, [...rows, ...Object.entries(report.counts).map(([name,n]) => name.padEnd(22) + n)]);
-    }
-    const summary = ['          Total    Free   Avail    Anon   Cache   Slab   Shmem  (MiB)',
-        'RAM     ' + values(host,['MemTotal','MemFree','MemAvailable','AnonPages','Cached','Slab','Shmem']),
-        'Swap    ' + values(host,['SwapTotal','SwapFree'])];
-    const rows = ['    RSS     PSS    Anon    File    Swap    Peak     PID  Process · service (MiB)',
-        ...processes.map(p => values(p,['VmRSS','Pss','RssAnon','RssFile','VmSwap','VmHWM']) +
-            ' ' + cols([p.pid]) + '  ' + p.name + (p.group ? ' · ' + p.group : ''))];
-    const groups = ['   Anon    File  Kernel   Shmem  Reclaim  Unrecl   Service (MiB)',
+export function memoryRows({host, processes, services, vm}) {
+    return [
+        '          Total    Free   Avail    Anon   Cache    Slab   Shmem  (MiB)',
+        'RAM     ' + values(host, ['MemTotal','MemFree','MemAvailable','AnonPages','Cached','Slab','Shmem']),
+        'Swap    ' + values(host, ['SwapTotal','SwapFree']),
+        '', '    RSS     PSS    Anon    File    Swap    Peak     PID  Process · service (MiB)',
+        ...processes.map(p => values(p, ['VmRSS','Pss','RssAnon','RssFile','VmSwap','VmHWM']) +
+            ' ' + String(p.pid).padStart(7) + '  ' + p.name + (p.group ? ' · ' + p.group : '')),
+        '', '   Anon    File  Kernel   Shmem Reclaim  Unrecl   Service (MiB)',
         ...[...services].sort((a,b) => (b.anon || 0) - (a.anon || 0)).map(s =>
-            values(s,['anon','file','kernel','shmem','slab_reclaimable','slab_unreclaimable']) + '   ' + s.name)];
-    const detail = obj => Object.entries(obj).filter(([,n]) => Number.isFinite(n)).map(([k,n]) => k.padEnd(20) + fmt(n) + ' MiB');
-    let result;
-    if (/^free(?:\s+-[mh])?$/.test(first)) result = summary;
-    else if (first === 'meminfo' || first === 'cat /proc/meminfo') result = detail(host);
-    else if (first === 'vmstat') result = [...summary, 'Since boot', ...Object.entries(vm).map(([k,v]) => k + ' ' + v)];
-    else if (first === 'ps -A' || first === 'top') result = rows;
-    else if (first === 'services') result = services.length ? groups : ['Service accounting unavailable.'];
-    else if (first === 'memory') result = [...summary, ...rows.slice(0, 13), ...groups.slice(0, 9)];
-    else if (cmd === 'pmap' && args.length === 1 && /^\d+$/.test(args[0])) {
-        const p = processes.find(p => p.pid === Number(args[0]));
-        if (!p) throw Error('PID not present in the latest reading.');
-        const { pid, name, group, rss, ...counters } = p;
-        result = [pid + ' ' + name + ' · ' + (group || 'unknown service'), ...detail(counters)];
-    } else throw Error('Unsupported memory options. Type help.');
-    return pipe.reduce(filter, result);
+            values(s, ['anon','file','kernel','shmem','slab_reclaimable','slab_unreclaimable']) + '   ' + s.name),
+        '', 'Host memory', ...details(host, bytes), '', 'Since boot', ...details(vm, String),
+    ];
 }
 
-export function terminalSession(monitor) {
-    let cwd = '/';
-    let entries = [];
-    const resolve = input => {
-        const segments = [];
-        for (const part of (input.startsWith('/') ? input : cwd + '/' + input).split('/')) {
-            if (part === '..') segments.pop();
-            else if (part && part !== '.') segments.push(part);
+export function supervisorRows({bytes: memory, counts}) {
+    return [...details(memory, bytes), ...details(counts, String)];
+}
+
+function snapshotRows(groups, live) {
+    const revisions = new Map();
+    for (const process of live?.processes ?? []) {
+        for (const worker of process.workers ?? []) {
+            const id = worker.placement?.task?.slice(0, 12);
+            if (id) revisions.set(id, (revisions.get(id) ?? 0) + 1);
         }
-        return '/' + segments.join('/');
-    };
-    const below = (path, all) => {
-        const prefix = path === '/' ? '/' : path + '/';
-        return entries.filter(e => e.path.startsWith(prefix) && (all || !e.path.slice(prefix.length).includes('/')));
-    };
-    function read(cmd, args) {
-        if (cmd === 'help') return help;
-        if (cmd === 'pwd') return [cwd];
-        const live = monitor();
-        if (cmd === 'df') {
-            const fs = live?.storage?.state;
-            if (!fs) throw Error('Waiting for Monitor storage data.');
-            return ['Total      Used       Available    Used%',
-                [size(fs.totalBytes), size(fs.usedBytes), size(fs.availableBytes),
-                    Math.round(1000 * fs.usedBytes / fs.totalBytes) / 10 + '%'].join('   ')];
-        }
-        if (cmd === 'ps' || cmd === 'revisions' || cmd === 'audit') {
-            if (!live?.processes) throw Error('Waiting for process readings.');
-            if (cmd === 'ps') return ['PID     CPU     RSS       Process', ...live.processes.map(p =>
-                [p.pid, p.cpuPercent == null ? '—' : p.cpuPercent.toFixed(1) + '%',
-                    p.rssBytes == null ? '—' : size(p.rssBytes), p.kind, p.groupName || p.bot || ''].join('  '))];
-            const counts = new Map();
-            for (const p of live.processes) for (const w of p.workers || []) {
-                const rev = w.placement?.task?.slice(0,12);
-                if (rev) counts.set(rev, (counts.get(rev) || 0) + 1);
-            }
-            if (cmd === 'audit') {
-                if (!entries.length) throw Error('Run scan first.');
-                const rows = below('/state/task-snapshots', false);
-                if (!rows.length) throw Error('No snapshot details available.');
-                const unmatched = rows.filter(row => !counts.has(row.path.split('/').at(-1).slice(0,12)));
-                const groups = new Map();
-                for (const row of rows) {
-                    const id = row.path.split('/').at(-1).slice(0,12);
-                    const group = groups.get(id) ?? { count: 0, bytes: 0 };
-                    group.count++;
-                    group.bytes += row.bytes;
-                    groups.set(id, group);
-                }
-                const describe = list => list.length + ' directories · ' + size(list.reduce((total, row) => total + row.bytes, 0));
-                return [describe(rows) + ' · ' + groups.size + ' revisions',
-                    counts.size ? describe(unmatched) + ' without a visible task match' : 'Task revisions unavailable',
-                    'The planner and runtime may hold additional pins. Check ownership before cleanup.',
-                    'Repeated revisions · all copies included',
-                    ...[...groups].filter(([,g]) => g.count > 1).sort((a,b) => b[1].bytes - a[1].bytes)
-                        .map(([id,g]) => size(g.bytes).padStart(12) + '  ' + id + '  × ' + g.count)];
-            }
-            return ['Visible task revisions only. Other pins may exist.', ...Array.from(counts, ([rev,n]) => rev + '   ' + n + ' tasks')];
-        }
-        if (!['cd','du','ls','snapshots'].includes(cmd)) throw Error(cmd + ': unavailable in this read-only terminal. Type help.');
-        if (!entries.length) throw Error('Run scan first.');
-        const options = args.filter(a => a.startsWith('-')).join('');
-        const paths = args.filter(a => !a.startsWith('-'));
-        if (!/^[-ahl]+$/.test(options || '-') || paths.length > 1) throw Error('Check options with help.');
-        const path = cmd === 'snapshots' ? '/state/task-snapshots' : resolve(paths[0] ?? (cmd === 'cd' ? '/' : '.'));
-        const item = entries.find(e => e.path === path);
-        if (path !== '/' && !item) throw Error(path + ': outside this inventory or below 1 MiB.');
-        const selected = below(path, options.includes('a'));
-        if (cmd === 'cd') {
-            if (!selected.length && path !== '/') throw Error('No listed children here.');
-            cwd = path;
-            return [];
-        }
-        if (!selected.length && item) selected.push(item);
-        return selected.sort((a,b) => b.bytes - a.bytes).map(e => {
-            const bytes = options.includes('h') || cmd === 'snapshots' ? size(e.bytes) : String(e.bytes);
-            const date = options.includes('l') || cmd === 'snapshots' ? new Date(e.updated).toISOString().slice(0,10) + '  ' : '';
-            return (cmd === 'ls' && !options.includes('l') ? '' : bytes.padStart(12) + '  ' + date) + e.path;
-        });
     }
-    return {
-        get cwd() { return cwd; },
-        complete(prefix) {
-            const choices = entries.map(e => e.path).filter(p => p.startsWith(resolve(prefix)) && !p.slice(resolve(prefix).length).includes('/'));
-            return choices.length === 1 ? choices[0] : prefix;
-        },
-        update(data) {
-            entries = data.groups.flatMap(group => [{ ...group, path: group.label },
-                ...group.children.map(child => ({ ...child, path: group.label + '/' + child.label }))]);
-            if (!entries.some(e => e.path === cwd)) cwd = '/';
-        },
-        run(line, history = []) {
-            const [first, ...pipe] = line.split('|').map(s => s.trim());
-            const [cmd, ...args] = first.split(/\s+/);
-            return pipe.reduce(filter, cmd === 'history' ? [...history] : read(cmd, args));
-        },
-    };
+    const snapshots = groups.find(g => g.label === '/state')?.children ?? [];
+    const copies = new Map();
+    for (const {label, bytes} of snapshots) {
+        const id = /^task-snapshots\/([0-9a-f]{12})-/.exec(label)?.[1];
+        if (!id) continue;
+        const record = copies.get(id) ?? { count: 0, bytes: 0 };
+        record.count++;
+        record.bytes += bytes;
+        copies.set(id, record);
+    }
+    const summary = list => list.reduce((n,[,g]) => n + g.count, 0) + ' directories · ' +
+        size(list.reduce((n,[,g]) => n + g.bytes, 0));
+    const rows = [...copies].sort((a,b) => b[1].bytes - a[1].bytes);
+    return [
+        'Task snapshots · ' + summary(rows) + ' · ' + rows.length + ' revisions',
+        revisions.size ? summary(rows.filter(([id]) => !revisions.has(id))) + ' without a visible task match'
+            : 'Task revisions unavailable',
+        'The planner and runtime may hold additional references. Check ownership before cleanup.',
+        ...rows.map(([id,g]) => size(g.bytes).padStart(12) + '  ' + id + '  × ' + g.count +
+            (revisions.size ? '  ·  visible tasks ' + (revisions.get(id) ?? 0) : '')),
+    ];
+}
+
+export function storageRows({groups, partial}, live) {
+    const row = (item, prefix = '') => size(item.bytes).padStart(12) + '  ' +
+        new Date(item.updated).toISOString().slice(0,10) + '  ' + prefix + item.label;
+    return [
+        ...(partial ? ['Partial scan. Sizes are lower bounds.'] : []),
+        ...snapshotRows(groups, live), '', 'Inventory · selected paths ≥1 MiB · modified date in UTC',
+        ...groups.map(g => row(g)), '',
+        ...groups.flatMap(g => g.children.map(child => row(child, g.label + '/'))),
+    ];
+}
+
+function attachReports(dialog, request, monitor) {
+    const panel = dialog.querySelector('#monitor-reports');
+    const status = panel.querySelector('#report-status');
+    const output = panel.querySelector('#report-output');
+    const filter = panel.querySelector('#report-filter');
+    const cancel = panel.querySelector('#report-cancel');
+    let pending, lines = [];
+
+    function render() {
+        const needle = filter.value.trim().toLowerCase();
+        const visible = needle ? lines.filter(line => line.toLowerCase().includes(needle)) : lines;
+        output.textContent = visible.length ? visible.join('\n') : 'No matching lines.';
+        output.scrollTop = 0;
+    }
+    function clear() {
+        pending?.abort();
+        pending = undefined;
+        lines = [];
+        filter.value = output.textContent = status.textContent = '';
+        cancel.hidden = filter.hidden = output.hidden = true;
+    }
+    async function load(label, view, rows, body) {
+        clear();
+        const job = new AbortController();
+        pending = job;
+        cancel.hidden = false;
+        status.textContent = 'Loading ' + label + '…';
+        try {
+            for (let attempt = 0; attempt < 100; attempt++) {
+                const data = await request('/bots/activity?view=' + view, body, job.signal);
+                if (pending !== job) return;
+                if (data.pending && body) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    if (pending !== job) return;
+                    continue;
+                }
+                lines = rows(data, monitor());
+                status.textContent = label + ' · ' + new Date(data.sampledAt).toLocaleTimeString() +
+                    (data.truncated || data.partial ? ' · partial' : '');
+                filter.hidden = output.hidden = false;
+                render();
+                return;
+            }
+            throw Error('Storage scan timed out. Try again.');
+        } catch (error) {
+            if (pending === job) status.textContent = error.message;
+        } finally {
+            if (pending === job) {
+                pending = undefined;
+                cancel.hidden = true;
+            }
+        }
+    }
+    panel.querySelector('#report-memory').addEventListener('click', () => load('Memory','memory-report',memoryRows));
+    panel.querySelector('#report-supervisor').addEventListener('click', () => load('Supervisor','supervisor-memory',supervisorRows));
+    panel.querySelector('#report-storage').addEventListener('click', () => load('Storage','storage-report',storageRows,{}));
+    filter.addEventListener('input', render);
+    cancel.addEventListener('click', clear);
+    dialog.addEventListener('close', clear);
 }
 
 export function monitorTerminal(dialog, request, monitor) {
-    const panel = dialog.querySelector('#monitor-terminal');
-    if (!panel) return;
-    const input = panel.querySelector('input');
-    const output = panel.querySelector('pre');
-    const prompt = panel.querySelector('label');
-    const status = panel.querySelector('[role=status]');
-    const history = [];
-    let session = terminalSession(monitor);
-    let position = 0, pending, ready = false;
-    function print(...lines) {
-        if (!lines.length) return;
-        output.textContent = (output.textContent + lines.join('\n') + '\n').slice(-100000);
-        output.scrollTop = output.scrollHeight;
-    }
-    async function memory(line) {
-        if (pending) return;
-        const job = new AbortController();
-        pending = job;
-        input.readOnly = true;
-        try {
-            const supervisor = line.split('|')[0].trim() === 'supervisor';
-            const view = supervisor ? 'supervisor-memory' : 'memory-report';
-            const data = await request('/bots/activity?view=' + view, undefined, job.signal);
-            if (job.signal.aborted) return;
-            if (supervisor ? !data.counts : !data.host || !Array.isArray(data.processes)) throw Error('Memory report unavailable.');
-            print('Host · ' + new Date(data.sampledAt).toLocaleTimeString() + (data.truncated ? ' · truncated' : ''),
-                ...memoryLines(line, data));
-        } catch (error) {
-            if (!job.signal.aborted) print(error.message);
-        } finally {
-            if (pending === job) {
-                pending = undefined;
-                input.readOnly = false;
-            }
-        }
-    }
-    async function scan() {
-        if (pending) return;
-        const job = new AbortController();
-        pending = job;
-        input.readOnly = true;
-        status.textContent = 'Measuring storage…';
-        try {
-            for (let i = 0; i < 100; i++) {
-                const data = await request('/bots/activity?view=storage-report', {}, job.signal);
-                if (job.signal.aborted) return;
-                if (data.pending) {
-                    await new Promise(resolve => setTimeout(resolve, 1000));
-                    job.signal.throwIfAborted();
-                    continue;
-                }
-                if (!Array.isArray(data.groups)) throw Error('Storage report is unavailable.');
-                session.update(data);
-                ready = true;
-                status.textContent = (data.partial ? 'Partial scan · ' : 'Measured ') + new Date(data.sampledAt).toLocaleTimeString();
-                if (data.partial) print('Some locations could not be read. Sizes are lower bounds.');
-                print('Inventory · selected paths ≥1 MiB · updated at most every 5 minutes', ...session.run('du -h /'));
-                return;
-            }
-            throw Error('Scan timed out. Type refresh to retry.');
-        } catch (error) {
-            if (!job.signal.aborted) {
-                status.textContent = ready ? 'Previous scan' : 'Scan unavailable';
-                print(error.message, 'Type refresh to retry.');
-            }
-        } finally {
-            if (pending === job) {
-                pending = undefined;
-                input.readOnly = false;
-                prompt.textContent = session.cwd + ' $';
-            }
-        }
-    }
-    function cancel() {
-        pending?.abort();
-        pending = undefined;
-        input.readOnly = false;
-        input.value = '';
-        position = history.length;
-    }
-    panel.addEventListener('toggle', () => {
-        if (!panel.open) return;
-        input.focus({preventScroll:true});
-        if (!ready && !output.textContent) {
-            print('Type memory for host RAM, ps -A for all visible processes or help for commands.',
-                'Type scan for directory sizes, then audit to compare snapshots. Scanning can increase disk I/O.');
-        }
-    });
-    input.addEventListener('keydown', event => {
-        const key = event.key;
-        if (event.ctrlKey && key === 'l') output.textContent = '';
-        else if (event.ctrlKey && key === 'c' && !window.getSelection()?.toString() && input.selectionStart === input.selectionEnd) {
-            if (pending) status.textContent = 'Stopped waiting';
-            cancel();
-            print('^C');
-        } else if (pending) return;
-        else if (key === 'ArrowUp' || key === 'ArrowDown') {
-            position = Math.min(history.length, Math.max(0, position + (key === 'ArrowUp' ? -1 : 1)));
-            input.value = history[position] ?? '';
-            input.setSelectionRange(input.value.length, input.value.length);
-        } else if (key === 'Tab' && !event.shiftKey && /\s\S+$/.test(input.value)) {
-            const completed = input.value.replace(/\S+$/, prefix => session.complete(prefix));
-            if (completed === input.value) return;
-            input.value = completed;
-        } else if (key === 'Enter' && !event.isComposing) {
-            const line = input.value.trim();
-            input.value = '';
-            if (!line) return;
-            if (history.at(-1) !== line) history.push(line);
-            if (history.length > 100) history.shift();
-            position = history.length;
-            print(session.cwd + ' $ ' + line);
-            if (line === 'clear') output.textContent = '';
-            else if (memoryCommand.test(line)) void memory(line);
-            else if (line === 'refresh' || line === 'scan') void scan();
-            else {
-                try { print(...session.run(line, history)); }
-                catch (error) { print(error.message); }
-                prompt.textContent = session.cwd + ' $';
-            }
-        } else return;
-        event.preventDefault();
-    });
-    dialog.addEventListener('close', () => {
-        history.length = 0;
-        cancel();
-        session = terminalSession(monitor);
-        ready = panel.open = false;
-        output.textContent = status.textContent = '';
-        prompt.textContent = '/ $';
-    });
+    if (dialog.querySelector('#monitor-terminal')) attachTerminal(dialog);
+    if (dialog.querySelector('#monitor-reports')) attachReports(dialog, request, monitor);
 }
