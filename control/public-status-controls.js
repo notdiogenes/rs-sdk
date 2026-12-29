@@ -888,7 +888,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 searchText:descriptions.get(name)?.search,
                 name, state:({active:'Running',paused:'Paused',attention:'Attention',idle:'Idle',
                     busy:'Busy',offline:'Offline',control:controlMode==='agent'?'Agent':'Manual'})[state],
-                managed, browser:client?.textContent, browserDisabled:client?.disabled,
+                managed, travelStop:travelStopState(name), browser:client?.textContent, browserDisabled:client?.disabled,
                 paused:state==='paused', resume:['paused','blocked'].includes(planState),
                 canPause:managed && state!=='busy' && ['running','paused','blocked'].includes(planState),
                 task, icon:summary?.skill, action:card.querySelector('.last-activity[data-live-phase] strong')?.textContent ||
@@ -935,7 +935,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             }
         }
         return createRoster({
-            checked:selectedPlans, syncSelection, quick, trayCount:()=>itemDesk.count(),
+            checked:selectedPlans, syncSelection, quick, stopTravel, trayCount:()=>itemDesk.count(),
             revision:controlsScript.dataset.revision, auto:()=>auto.getAttribute('aria-pressed')==='true',
             team:action=>document.querySelector('[data-team="'+action+'"]')?.click(),
             rows:rosterRows,plan:rosterPlan,index:readMapIndex,time:labelTime,
@@ -5463,6 +5463,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const commandCancelQueued = commandDialog.querySelector('#command-cancel-queued');
     const commandStatuses = { waiting: 'Waiting', running: 'Running', succeeded: 'Completed', failed: 'Failed', uncertain: 'Unconfirmed', stopped: 'Stopped' };
     const latestCommands = new Map();
+    const travelStops = new Map();
     let commandView, commandPoll, commandRead, refreshActivity;
     let commandVersion = 0;
     let canRunCommandNow = false;
@@ -6227,6 +6228,32 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!window.confirm('Interrupt the participating bots’ current activities and run this command now?')) return;
         await writeCommand(view, { action: 'run-now', commandId: record.id });
     });
+
+    function travelStopState(bot) {
+        const record = latestCommands.get(bot);
+        if (!canStopCommand || !commandIsActive(record) || record.resuming || record.bot !== bot ||
+            record.command.action !== 'travel') return;
+        const pending = travelStops.get(bot);
+        return { id: record.id, position: record.sequence?.position, total: record.sequence?.total,
+            stopping: !!record.stopping || pending === record.id };
+    }
+
+    async function stopTravel(bot, travel) {
+        const current = travelStopState(bot);
+        if (!current || current.stopping || current.id !== travel.id || current.position !== travel.position) return;
+        if (current.position < current.total &&
+            !window.confirm('Stop travel for ' + bot + ' and skip the remaining actions in this queue?')) return;
+        travelStops.set(bot, current.id);
+        renderCommandCards();
+        try {
+            const { command } = await submitTemporaryCommand(bot, { action: 'stop-command', commandId: current.id });
+            if (travelStopState(bot)?.id === current.id) acceptCommand(command);
+        } finally {
+            travelStops.delete(bot);
+            renderCommandCards();
+            refreshCommands();
+        }
+    }
 
     function submitTemporaryCommand(bot, payload) {
         return request('/bots/activity?view=command&bot=' + encodeURIComponent(bot), payload);

@@ -77,9 +77,15 @@ if($('list').last!==html){
 }
 if($('all'))$('all').indeterminate=ids.some(id=>view.checked.has(id))&&!ids.every(id=>view.checked.has(id));
 }
+function travelButton(a){
+ const stop=a.travelStop;
+ if(!stop)return btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled');
+ return btn('stop-travel',stop.stopping?'Stopping…':ui('stop',14)+'Stop travel','stop-travel',
+  stop.stopping?'disabled':stop.position<stop.total?'title="Stop travel and skip remaining queue actions"':'');
+}
 function identity(){
 const a=bot();
-const k=JSON.stringify([a.name,a.state,a.canPause,a.resume,a.browser,a.browserDisabled,a.managed,trayCount]);
+const k=JSON.stringify([a.name,a.state,a.canPause,a.resume,a.browser,a.browserDisabled,a.managed,a.travelStop,trayCount]);
 if($('identity').dataset.key===k){
  const label=root.querySelector('.maptag');
  label.querySelector('b').textContent=a.loc;
@@ -92,9 +98,10 @@ $('identity').dataset.key=k;
 $('identity').innerHTML=`<div class="identity">${il('back','left','Back to roster','back square')}${portrait(a.avatar)}<div><h2>${esc(a.name)}</h2><div class="meta">${dot(a)}</div></div>
 ${!a.canPause?btn('edit','Plan','pause'):btn('pause',ui(a.resume?'play':'pause',13)+(a.resume?'Resume':'Pause'),'pause')}${btn('account-tools','Tools'+ui('down',12),'square account-tools','aria-label="Account tools" aria-expanded="false"')}</div>
 <div class="quick" role="group" aria-label="Actions for ${esc(a.name)}">
-${btn('quick:travel',ui('pin',14)+'Travel','travel',a.managed?'':'disabled')+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:collect','Collect','',a.managed?'':'disabled')+
+${travelButton(a)+btn('quick:trade','Trade','',a.managed?'':'disabled')+btn('quick:collect','Collect','',a.managed?'':'disabled')+
 (a.browser?btn('quick:browser',esc(a.browser),'',a.browserDisabled?'disabled':''):'')+
 btn('quick:tray',trayLabel(),'mobile-tray','title="Command tray"')}</div>
+<div id="travel-stop-error" role="alert"></div>
 ${mapHTML()}<div class="tabs">${tabs.map(([k,t],i)=>btn('tab:'+i,(tabSprites[k]!==undefined?sprite('sidepic',tabSprites[k],13,1):ui(k,15))+t,'',pressed(a.tab===i))).join('')}</div>`;mapPaint()
 }
 function applySearch(){
@@ -491,6 +498,15 @@ if(action.startsWith('bank-')){bankClick(a,action,n,act);return}
 switch(action){
 case 'controls':controls(b);return;
 case 'account-tools':accountMenu(b);return;
+case 'stop-travel':{
+ const travel=a.travelStop;
+ if(!travel||travel.stopping)return;
+ $('travel-stop-error').textContent='';
+ api.stopTravel(a.name,travel).catch(error=>{
+  if(bot()?.name===a.name&&bot().travelStop?.id===travel.id)$('travel-stop-error').textContent=error.message;
+ });
+ return;
+}
 case 'tool':closeMenu();api.accountTool(a.name,arg);return;
 case 'command':closeMenu();api.actions[n][1](a.name);return;
 case 'item':handleItem(arg);return;

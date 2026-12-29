@@ -48,7 +48,8 @@ function fail(error) {
 }
 window.addEventListener('error', event => fail(event.message));
 window.addEventListener('unhandledrejection', event => fail(event.reason));
-let browserLocation;
+let browserLocation, finishStop;
+const travelStopsSent = [];
 window.open = () => ({location:{replace(url){browserLocation=url}}});
 const fixtureFetch = async (url, options, internal = false) => {
     const query = new URL(url, 'https://fixture.invalid').searchParams;
@@ -56,6 +57,10 @@ const fixtureFetch = async (url, options, internal = false) => {
     if (options?.method === 'POST') {
         if (view === 'browser' && query.get('bot') === 'Scout 1' && JSON.parse(options.body).action === 'ticket')
             return Response.json({key:'fixture-ticket'});
+        if (view === 'command' && JSON.parse(options.body).action === 'stop-command') {
+            travelStopsSent.push([query.get('bot'), JSON.parse(options.body).commandId]);
+            return new Promise(resolve => { finishStop = resolve; });
+        }
         fail('Unexpected write'); throw Error('Unexpected write');
     }
     if (view === 'runtime-groups' && query.get('bot') === 'Scout 1')
@@ -328,6 +333,52 @@ const checks = `
     await wait('#audit-dialog[open]');
     check(find('#audit-bot').value==='Scout 1','Audit owner');
     find('#audit-dialog [data-close]').click();
+    const travel = {id:'trip',bot:'Scout 1',status:'running',command:{action:'travel',x:3100,y:3200},message:'Walking'};
+    const stop = () => desk.querySelector('[data-act="stop-travel"]');
+    const showTrip = async (command, visible, canStopCommand = true) => {
+        Object.assign(replies.command, {canStopCommand,commands:[{bot:travel.bot,command}]});
+        find('#refresh').click();
+        await until(()=>!!stop()===visible, 'Travel control visibility for '+command.status);
+    };
+    await showTrip(travel,true);
+    check(stop().textContent==='Stop travel' && stop().offsetWidth && !stop().disabled &&
+        !desk.querySelector('[data-act="quick:travel"]'), 'One direct stop control');
+    await selectBot('A Pirate');
+    check(!stop(), 'Travel stop only on the issuing bot');
+    await selectBot('Scout 1');
+    activate('stop-travel');
+    check(stop().disabled && stop().textContent==='Stopping…','Pending stop disabled');
+    stop().click();
+    check(JSON.stringify(travelStopsSent)==='[["Scout 1","trip"]]' && !find('dialog[open]'), 'Direct stop once without opening the editor');
+    finishStop(Response.json({error:'Try again'}, {status:409}));
+    await until(()=>!stop()?.disabled && desk.querySelector('#travel-stop-error').textContent==='Try again','Retry failed stop');
+    activate('stop-travel');
+    const stopped = {...travel,status:'stopped'};
+    replies.command.commands[0].command=stopped;
+    finishStop(Response.json({command:stopped}));
+    await until(()=>!stop() && desk.querySelector('[data-act="quick:travel"]'), 'Travel returns after stop');
+    await showTrip({...travel,status:'waiting'},true);
+    await showTrip(travel,false,false);
+    const queue = {...travel,id:'queue',sequence:{id:'queue',position:1,total:2}};
+    await showTrip(queue,true);
+    const confirmStop = window.confirm;
+    let question;
+    window.confirm = message => { question=message; return false };
+    activate('stop-travel');
+    check(question.includes('remaining actions') && travelStopsSent.length===2 && !stop().disabled,
+        'Declining a queue stop leaves travel running');
+    window.confirm = () => true;
+    activate('stop-travel');
+    window.confirm = confirmStop;
+    check(travelStopsSent.at(-1)[1]==='queue', 'Stop the active travel queue');
+    const stopping={...queue,stopping:true};
+    replies.command.commands[0].command=stopping;
+    finishStop(Response.json({command:stopping}));
+    await new Promise(resolve => setTimeout(resolve, 50));
+    check(stop().disabled,'Server still stopping');
+    await showTrip({...queue,command:{action:'visit-bank'}},false);
+    await showTrip(travel,true);
+    await showTrip({...stopped,resuming:true},false);
     activate('quick:browser');
     await until(()=>browserLocation==='/bots/activity?view=browser&bot=Scout%201#fixture-ticket','Mock browser handoff');
     if (innerWidth <= 880) await back();

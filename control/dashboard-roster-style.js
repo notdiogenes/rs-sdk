@@ -316,6 +316,8 @@ canvas.raster{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .quick{display:flex;gap:5px;padding:0 12px 9px}
 .quick button{flex:1 1 auto;padding:8px 5px;min-width:0;gap:4px;line-height:1.2}
 .quick .travel{background:#e8bf7e;color:#211d18;border-color:#e8bf7e;font-weight:650}
+.quick .stop-travel{background:#512d29;color:#ffcdc0;border-color:#aa5948;font-weight:650}
+#travel-stop-error:not(:empty){padding:0 12px 9px;color:#ffb3a1;font-size:12px;overflow-wrap:anywhere}
 .quick .mobile-tray{display:none}
 .quick button:not(:disabled):hover,.traylink:hover{border-color:var(--gold);filter:brightness(1.12)}
 .quick button:disabled,footer button:disabled{opacity:.48;cursor:default}

@@ -300,6 +300,10 @@ queue completes.
 **Wait for bank** on the first action defers the sequence until a nearby bank
 is available. A later action with **Wait for bank** requires a usable bank at
 the handoff from the preceding action and stops the sequence if none is nearby.
+On the bot panel, **Stop travel** replaces **Travel** while a travel command
+is waiting or running. If more actions follow, Fleet Desk asks you to confirm
+that stopping travel will skip them. The button reads **Stopping…** until the
+stop completes.
 Open **Activity → Manage queue** or the bot's active command to inspect
 issued steps. Completed queues are under **History**. Expand any action to see its settings and status. Edit an upcoming
 action to change its destination, items, or **Bank recipient items if needed**.
