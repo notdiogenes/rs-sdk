@@ -9,7 +9,14 @@ import { Worker } from 'worker_threads';
 type CacheTransport = { postMessage(value: OnDemandMessage): void };
 
 class OnDemand {
-    cache = new FileStream('data/pack');
+    private openCache() {
+        const cache = new FileStream('data/pack');
+        // The single Fleet client keeps its own cache after loading the map.
+        if (arenaBuild) cache.discardPacked = true;
+        return cache;
+    }
+
+    cache = this.openCache();
 
     private worker: CacheTransport | null = null;
     private clients: Map<string, ClientSocket> = new Map();
@@ -21,7 +28,7 @@ class OnDemand {
 
     reloadCache() {
         this.cache.close();
-        this.cache = new FileStream('data/pack');
+        this.cache = this.openCache();
         this.worker?.postMessage({
             type: 'reload_cache'
         });

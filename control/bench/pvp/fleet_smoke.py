@@ -4,6 +4,7 @@ import argparse
 import json
 import subprocess
 import urllib.request
+from contextlib import nullcontext
 from pathlib import Path
 from statistics import median
 
@@ -24,7 +25,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count):
+def check(browser, origin, count, switches=0):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -107,6 +108,38 @@ def check(browser, origin, count):
     print("Post KO", page.evaluate("times"))
     page.wait_for_timeout(3200)
     assert op("state")["phase"] == "fighting"
+    if switches:
+        page.check("#skip")
+        groups = ["bis", "mixed", "tri", "field", "feint", "frontier"]
+        previous = op("state")
+        for i in range(switches):
+            group = groups[i % len(groups)]
+            variant = i // len(groups)
+            safety, deep, deathmatch = (variant % 3) * 50, (variant // 3) % 2, (variant // 6) % 2
+            page.select_option("#group", group)
+            page.select_option("#safety", str(safety))
+            page.select_option("#deep", str(deep))
+            page.select_option("#deathmatch", str(deathmatch))
+            old_label = page.locator("#current").inner_text()
+            page.locator("#reset").click()
+            page.wait_for_function(
+                """label => document.querySelector('#current').innerText !== label &&
+                    document.querySelector('#phase').innerText === 'In combat'""",
+                arg=old_label,
+                timeout=15000,
+            )
+            current = op("state")
+            assert current["world"] == s["world"] and current["score"] == previous["score"]
+            assert current["round"] != previous["round"]
+            assert (current["group"], current["safety"], current["deep"], current["deathmatch"]) == (
+                group,
+                safety,
+                bool(deep),
+                bool(deathmatch),
+            )
+            previous = current
+            if (i + 1) % len(groups) == 0:
+                print("Settings switches", i + 1, current["world"])
     page.on("dialog", lambda d: d.accept())
     page.locator("#restart").click()
     page.wait_for_function("typeof window.times==='undefined'", timeout=65000)
@@ -123,17 +156,26 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
     parser.add_argument("--count", type=int, default=6)
+    parser.add_argument(
+        "--switches", type=int, default=0, help="72 exercises every Fleet settings combination"
+    )
+    parser.add_argument("--memory-log", type=Path, help="Linux smaps samples in JSONL (requires psutil)")
     args = parser.parse_args()
-    if args.count < 1:
-        parser.error("At least one rematch required")
+    if args.count < 1 or args.switches < 0:
+        parser.error("At least one rematch and a nonnegative switch count required")
     with subprocess.Popen(["bun", "-e", SERVER], cwd=ROOT, text=True, stdout=subprocess.PIPE) as server:
         origin = server.stdout.readline().strip()
         try:
             if not origin.startswith("http://127.0.0.1:"):
                 raise RuntimeError("Local server failed")
-            with sync_playwright() as pw:
+            sampling = nullcontext()
+            if args.memory_log:
+                from fleet_memory import sample
+
+                sampling = sample(server.pid, args.memory_log)
+            with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count)
+                check(browser, origin, args.count, args.switches)
         finally:
             try:
                 if origin:

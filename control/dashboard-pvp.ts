@@ -58,23 +58,40 @@ function availableMiB() {
     return Number(readFileSync('/proc/meminfo', 'utf8').match(/MemAvailable:\s+(\d+)/)?.[1]) / 1024;
 }
 
-function launch() {
+// See control/bench/pvp/ARENA.md for the packaged browser benchmark.
+const stopMiB = 64;
+const marginMiB = 32;
+const launchMiB = stopMiB + 144 + marginMiB;
+
+export function requireArenaMemory(read = availableMiB) {
     // A just-closed tab can leave large client/asset buffers awaiting collection.
-    // Recheck actual host headroom after collection. Keep the launch floor intact.
-    if (availableMiB() < 288) Bun.gc(true);
-    const memory = availableMiB();
-    if (!(memory >= 288)) throw Error('Arena needs 288 MiB available. Currently ' + Math.floor(memory) + ' MiB.');
+    if (read() < launchMiB) Bun.gc(true);
+    const memory = read();
+    if (!(memory >= launchMiB))
+        throw Error('Arena needs ' + launchMiB + ' MiB available. Currently ' + Math.floor(memory) + ' MiB.');
+}
+
+function launch() {
+    requireArenaMemory();
     const dir = mkdtempSync(join(tmpdir(), 'fleet-pvp-'));
     try {
         const child = Bun.spawn(['python3', '-B', join(import.meta.dir, 'bench/pvp/fleet_launch.py'), dir], {
             env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: dir, HOME: dir },
             stdout: 'inherit', stderr: 'inherit',
         });
-        return { child, dir, stopping: false, since: Date.now() };
+        return { child, dir, port: '', stopping: false, collectAfter: 0 };
     } catch (e) {
         rmSync(dir, { recursive: true, force: true });
         throw e;
     }
+}
+
+// Reclaim client and bridge buffers between rounds, or under sustained
+// memory pressure while waiting for a player. Limit whole-dashboard pauses.
+function collectBuffers(current: ReturnType<typeof launch>) {
+    if (Date.now() < current.collectAfter) return;
+    current.collectAfter = Date.now() + 20_000;
+    Bun.gc(true);
 }
 
 export function pvpHandler(authenticate: (req: Request) => Promise<string | undefined>) {
@@ -90,13 +107,16 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         failure = '';
         const next = game = launch();
         const timer = setInterval(() => {
-            if (!next.stopping && availableMiB() < 64) {
+            if (next.stopping) return;
+            const available = availableMiB();
+            if (available < stopMiB) {
                 failure = 'Arena stopped to protect fleet memory.';
                 next.stopping = true;
                 clear();
                 next.child.kill('SIGTERM');
                 return;
             }
+            if (available < stopMiB + marginMiB) collectBuffers(next);
             for (const [id, channel] of channels) {
                 if (channel.expires < Date.now() || channel.socket.readyState === WebSocket.CLOSED) {
                     channel.close();
@@ -143,14 +163,18 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         if (!current || current.stopping) return status
             ? reply({ state: current ? 'Stopping' : 'Stopped', error: failure })
             : error('Start the arena in Fleet Desk → Monitor.', 503);
-        const port = await Bun.file(join(current.dir, 'listening')).text().catch(() => '');
+        const port = current.port || await Bun.file(join(current.dir, 'listening')).text().catch(() => '');
         const origin = 'http://127.0.0.1:' + port;
         if (current !== game || current.stopping || !/^\d{4,5}$/.test(port))
             return status ? reply({ state: 'Starting' }) : error('Waiting for arena', 503);
+        current.port = port;
         if (status || op === 'state') {
             const response = await fetch(origin + '/state', { signal: AbortSignal.timeout(1800), redirect: 'error' }).catch(() => null);
             if (!response?.ok) return status ? reply({ state: 'Starting' }) : error('Waiting for round', 503);
-            return reply(status ? { state: 'Running' } : await response.json() as object);
+            // Drain every poll, including Monitor probes. The engine already encoded the JSON.
+            const data = await response.arrayBuffer();
+            return status ? reply({ state: 'Running' }) :
+                new Response(data, { headers: { ...headers, 'Content-Type': 'application/json' } });
         }
         if (op === 'fight' || op === 'reset' || op === 'restart') {
             const query = new URLSearchParams();
@@ -159,6 +183,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
                 method: 'POST', headers: { Origin: origin }, redirect: 'error', signal: AbortSignal.timeout(2500),
             });
             if (op === 'restart' && res.ok) clear();
+            if (res.ok) collectBuffers(current);
             return res.ok ? reply(await res.json() as object) : error('Round changed', res.status);
         }
         if (op === 'open') {

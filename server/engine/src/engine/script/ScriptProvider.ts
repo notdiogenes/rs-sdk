@@ -35,7 +35,10 @@ export default class ScriptProvider {
      * @returns The number of scripts loaded.
      */
     static load(dir: string): number {
-        const dat = Packet.load(`${dir}/server/script.dat`);
+        // Fleet extracts a private, immutable pack for the lifetime of this engine.
+        // Back deferred script slices with reclaimable file pages.
+        const path = `${dir}/server/script.dat`;
+        const dat = arenaBuild ? new Packet(Bun.mmap(path, { shared: false })) : Packet.load(path);
         const idx = Packet.load(`${dir}/server/script.idx`);
         return this.parse(dat, idx);
     }

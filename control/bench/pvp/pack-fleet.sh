@@ -29,7 +29,7 @@ with zipfile.ZipFile('data/pack/.cache/maps-server.zip') as z:
             (Path(sys.argv[1])/'data/pack/server/maps'/name).write_bytes(z.read(name))
 PY
 )
-bun build control/bench/pvp/{arena-bot,seed}.mjs --target=bun --outdir "$stage/control/bench/pvp"
+bun build control/bench/pvp/seed.mjs --target=bun --outdir "$stage/control/bench/pvp"
 cp server/webclient/out/standard/{client.js,ondemandworker.js,tinymidipcm.wasm} "$stage/server/webclient/out/standard/"
 cd "$dest"
 tar --sort=name --mtime=@0 --owner=0 --group=0 -czf fleet-runtime.tar.gz -C "$stage" server control

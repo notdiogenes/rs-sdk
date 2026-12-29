@@ -3,8 +3,9 @@ import { arenaMap } from './arena-map.js';
 import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync } from 'node:fs';
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
-import { EDGE } from './tactics.js';
-import { supplies, spawn, type Pair } from './gear.js';
+import { arenaBuild } from '#/util/ArenaBuild.js';
+import { EDGE, tactics } from './tactics.js';
+import { supplies, spawn, saveName, type Pair } from './gear.js';
 
 let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, host } = spec;
@@ -36,6 +37,14 @@ const { default: Packet } = await import('#/io/Packet.js');
 const { default: Obj } = await import('#/engine/entity/Obj.js');
 const { EntityLifeCycle } = await import('#/engine/entity/EntityLifeCycle.js');
 const { changeNpcCollision, changePlayerOccCollision } = await import('#/engine/GameMap.js');
+const { MemoryClient, observe, bufferAction } = await import('./duel-client.js');
+const opponent = arenaBuild && spec.fleet ? new MemoryClient() : undefined;
+// Fleet's initial directory holds the immutable snapshots for every rematch.
+const seedDir = spec.out;
+function seed(side: number, kits: Pair) {
+    return readFileSync(seedDir + '/' + saveName(side, kits[side]));
+}
+let botTurn: (() => void) | undefined;
 let phase = 'loading';
 let deadline = 0;
 
@@ -72,7 +81,9 @@ function replaceFighters() {
         return finish('Player disconnected');
     }
     const next = JSON.parse(readFileSync(out + '/next', 'utf8'));
-    const saves = pair.map(p => new Packet(readFileSync(next.out + '/' + p.username + '.sav')));
+    const saves = pair.map(p => new Packet(
+        opponent ? seed(names.indexOf(p.username), next.gear) : readFileSync(next.out + '/' + p.username + '.sav')
+    ));
     World.queue.clear();
     World.objDelayedQueue.clear();
     for (const { entity } of Array.from(World.locObjTracker.all())) {
@@ -100,6 +111,7 @@ function replaceFighters() {
     writeFileSync(out + '/advance', '');
     spec = next;
     ({ out, group, safety, round, gear } = next);
+    botTurn = undefined;
     joined.fill(false);
     phase = 'loading';
     outcome = '';
@@ -160,13 +172,27 @@ function referee() {
     }
     const [human, bot] = pair;
     if (!human || !bot) return;
+    if (opponent && !botTurn) {
+        // Allocate observation history and tactical state once per round.
+        const read = observe(bot, human, true, gear[1]);
+        const decide = tactics(spec.policy, 1);
+        let tick = 0;
+        botTurn = () => {
+            if (Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) > 15) {
+                bufferAction(opponent, null);
+                return;
+            }
+            const view = read(tick);
+            bufferAction(opponent, decide(tick++, view));
+        };
+    }
     if (phase === 'loading' && round !== profile) countdown();
-    if (phase === 'loading' && existsSync(out + '/armed')) {
+    if (phase === 'loading' && (botTurn || existsSync(out + '/armed'))) {
         phase = 'ready';
         event('ready');
     }
     if (phase === 'countdown' && Date.now() >= deadline) {
-        if (existsSync(out + '/armed')) beginFight();
+        if (botTurn || existsSync(out + '/armed')) beginFight();
         else if (Date.now() - deadline > 5000) return finish('Bot disconnected');
     }
     if (phase !== 'fighting') return;
@@ -193,7 +219,7 @@ const guests = new Set<string>(names);
 World.benchClock = {
     guestSave(name) {
         if (!spec.fleet || !guests.delete(name)) return undefined;
-        return readFileSync('data/players/' + profile + '/' + name + '.sav');
+        return seed(0, gear);
     },
     arena: arenaMap(true, true),
     begin() {
@@ -211,12 +237,14 @@ World.benchClock = {
     holdInput(player) {
         if (phase === 'fighting') return false;
         // Consume complete packets to keep the stream aligned without queuing attacks.
+        if (player.client === opponent) player.lastResponse = World.currentTick;
         player.lastConnected = World.currentTick;
         while (player.read(true)) player.lastResponse = World.currentTick;
         return true;
     },
     directFrame() {
         referee();
+        if (phase === 'fighting') botTurn?.();
         return false;
     }
 };
@@ -227,6 +255,13 @@ if (
     throw Error('Missing arena map metadata. Reinstall the arena snapshot.');
 }
 await World.start();
+if (opponent) {
+    guests.delete(names[1]);
+    const bot = PlayerLoading.load(names[1], new Packet(seed(1, gear)), opponent);
+    bot.members = true;
+    opponent.state = 1;
+    World.newPlayers.add(bot);
+}
 event('world', { tickMs: World.tickRate, group, safety });
 const origin = 'http://' + host;
 const page = () =>

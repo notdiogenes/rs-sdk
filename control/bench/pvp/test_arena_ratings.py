@@ -3,12 +3,20 @@ import unittest
 
 import numpy as np
 
-from arena import FLEET_OPPONENTS, fleet_ladder, fleet_match, round_policy
+from arena import FLEET_OPPONENTS, fleet_ladder, fleet_match, fleet_seeds, round_policy
 from arena_ratings import COUNT, GROUPS, PAIRS, SETTINGS, elo, schedule, summarize
 from style_rl import HERE, NETWORKS, load, matches, schedule as style
 
 
 class ArenaRatingsTest(unittest.TestCase):
+    def test_prepared_saves_cover_all_fleet_loadouts(self):
+        seeds = list(fleet_seeds())
+        for group in FLEET_OPPONENTS:
+            for safety, mode in SETTINGS:
+                for deep in (False, True):
+                    gear, _ = fleet_match(group, safety, deep, mode == 'deathmatch')
+                    self.assertIn(dict(gear=[dict(k, deep=deep) for k in gear]), seeds)
+
     def test_champion_matches_trained_configuration(self):
         game = style(next(matches('test')), 'latest', load(HERE/'style-champion.json'))
         gear, opponent = fleet_match('feint', 50, True, False)

@@ -72,7 +72,7 @@ It starts a [private local process](fleet_launch.py) only on demand.
 A web service restart stops this temporary game. The dashboard sends
 game and map data over authenticated HTTP using the existing activity route.
 No new public port or separate systemd unit is needed. After changing engine,
-Lite or seeding code, rebuild the engine and standard client below and run
+opponent or seeding code, rebuild the engine and standard client below and run
 `bash control/bench/pvp/pack-fleet.sh` with Bun 1.3.14 and GNU tar on Linux.
 Commit the resulting fleet-pack parts and checksum together. Runtime files
 are extracted in a private temporary directory after verification.
@@ -124,7 +124,7 @@ Ctrl+C in the terminal. Closing only the browser ends the round.
 
 ## Fleet arena memory
 
-The Monitor toggle checks for 288 MiB available at startup and stops this
+The Monitor toggle checks for 240 MiB available at startup and stops this
 arena if Linux MemAvailable falls below 64 MiB during its two-second checks.
 The game tab displays the shutdown reason and stops polling when the
 service stops. Close that tab before opening another match from Monitor.
@@ -132,9 +132,84 @@ These thresholds are operating margins. The separate SSH launcher retains its
 original threshold.
 
 The Fleet build uses the [Castle Wars guest optimizations](https://github.com/notdiogenes/rs-sdk/blob/84f53027e3a78f7c50ae3ed1fed8e10a2c52dd60/server/engine/castle/LOCAL-PERF.md).
-It loads scripts on demand, reads a frame delay table and serves the two
-one-use guest saves and asset queue in-process. Only the Fleet game and
-Lite opponent run with Bun's small heap mode and JIT disabled.
+The packaged engine runs with Bun's small heap mode and JIT disabled. It
+maps the private script archive, reads a frame delay table and discards
+served assets from the in-process cache. The opponent uses the same
+[observations and input packets](../../../server/engine/tools/lockstep/duel-client.ts)
+as the direct benchmark. Only the human needs a network connection.
+The [launcher](arena.py) seeds both seats at both locations before the
+world starts. A rematch reloads pristine saves, rebuilds the decision
+state and retires temporary round data after the next handoff.
+The standalone and SSH launchers still use Lite.
+
+### Measuring a packaged session
+
+From the checkout root on Linux, use Bun 1.3.14 and Python with
+Playwright, Chromium and psutil installed. Pass `--chromium PATH` for a
+custom Chromium binary.
+
+```sh
+python3 -B control/bench/pvp/fleet_smoke.py --count 3 --switches 72 --memory-log /tmp/arena.jsonl
+```
+
+The [browser check](fleet_smoke.py) exercises three manual rematches, an
+automatic rematch, a change to Frontier, a KO and another rematch. It then
+cycles through all six opponents, three safety levels, two locations and
+both rule sets before explicit recovery and shutdown. It checks each
+new round ID, world, score and selected settings. Click timings end at
+the first countdown frame.
+
+The [sampler](fleet_memory.py) reads Linux smaps_rollup for the loopback
+dashboard and its descendants with a 120 ms pause between samples. It
+subtracts the median prelaunch dashboard reading from each summed sample.
+Pss_Anon measures anonymous memory. RSS also counts file-backed mappings
+and can count shared pages multiple times. Chromium runs separately and
+is excluded. Sampling can miss brief spikes. The test runs the Arena
+without the 15 production bots.
+
+### Local comparison on 2026-12-28
+
+One completed run per package used the same workload above. Both retained
+the same world across 79 fight starts, then reset the score on explicit
+world restart and stopped. The 72 settings switches are short starts.
+Only the Frontier deathmatch runs to KO. These figures include launch and
+recovery for peaks. Medians use samples with the engine present.
+
+| Added memory in MiB | [Original](https://github.com/notdiogenes/rs-sdk/commit/6315b5334c95451950be047179f73586ea1af7ea) | In-process opponent |
+| --- | ---: | ---: |
+| Median Pss_Anon | 185.8 | 107.5 |
+| Peak Pss_Anon | 218.7 | 113.1 |
+| Peak PSS | 243.2 | 141.8 |
+| Peak RSS | 337.3 | 175.6 |
+
+The original peak in anonymous memory included both Lite and a seeding
+process. Neither ran alongside the engine in the revised samples. Median
+added dashboard Pss_Anon fell from 32.7 to 7.1 MiB. The [handler](../../dashboard-pvp.ts)
+reclaims buffers between rounds and below 96 MiB available, at most once
+every 20 seconds during play. The emergency stop still takes precedence.
+At the first and last fight starts the revised package added 107.9 and
+107.0 MiB of anonymous memory (median within 600 ms of the fight event).
+
+| Click to countdown in ms | Original | In-process opponent |
+| --- | ---: | ---: |
+| Escape rematches | 89, 186, 211 | 156, 133, 155 |
+| Change to Frontier | 199 | 126 |
+| Post-KO rematch | 98 | 493 |
+
+The small timing sample includes a slower post-KO rematch. The original
+run recovered from a transient state response error. The revised run
+logged transient HTTP errors only after the explicit world restart began.
+An earlier baseline attempt stopped at a 503 after the KO rematch and an
+intermediate build timed out waiting for a KO. The table uses completed runs.
+
+The 240 MiB launch requirement budgets 144 MiB for the Arena, 32 MiB for
+variation and the existing 64 MiB reserve. Starting with 244 MiB available,
+subtracting the sampled peak Pss_Anon leaves about 131 MiB. This estimate
+holds other workloads constant. File cache, kernel allocations, temporary
+storage and changes in fleet usage can affect actual Linux MemAvailable.
+A local browser run cannot establish capacity with 15 live bots.
+
+### Earlier Lite build
 
 One local 400 ms run on 2026-12-27 sampled Linux VmRSS at roughly 100 ms
 intervals for 20 seconds after five seconds at Ready (182 samples).

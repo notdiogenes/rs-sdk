@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { pvpHandler } from './dashboard-pvp';
+import { pvpHandler, requireArenaMemory } from './dashboard-pvp';
 
 const endpoint = 'https://example.test/bots/activity?view=pvp&op=';
 const headers = { Origin: 'https://example.test', 'X-Fleet-Action': 'pvp' };
@@ -25,4 +25,13 @@ test('reads cannot start a match and write actions require the Fleet Desk header
     expect(await stopped.json()).toEqual({ stopped: true, error: 'Arena stopped.' });
     expect((await handle(new Request(endpoint + 'play'))).status).toBe(503);
     expect((await handle(new Request(endpoint + 'stop', { method: 'POST', headers }))).ok).toBe(true);
+});
+
+test('arena admission rechecks available memory and fails closed', () => {
+    expect(() => requireArenaMemory(() => 240)).not.toThrow();
+    expect(() => requireArenaMemory(() => 239.9)).toThrow('Arena needs 240 MiB available');
+    expect(() => requireArenaMemory(() => Number.NaN)).toThrow();
+    const readings = [220, 244];
+    expect(() => requireArenaMemory(() => readings.shift()!)).not.toThrow();
+    expect(readings).toHaveLength(0);
 });

@@ -1,4 +1,4 @@
-"""Run a disposable real-time browser duel with one local Lite opponent."""
+"""Run a disposable real-time browser duel with one local opponent."""
 import argparse
 import json
 import os
@@ -97,6 +97,14 @@ def fleet_match(group, safety, deep=False, deathmatch=False):
     raise ValueError('Unknown Fleet Desk opponent')
 
 
+def fleet_seeds():
+    # saveName depends on the kit, side and spawn, never on tactics or KO rules.
+    for group in FLEET_OPPONENTS:
+        for deep in (False, True):
+            gear, _ = fleet_match(group, 50, deep)
+            yield dict(gear=[dict(k, deep=deep) for k in gear])
+
+
 def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     bun = shutil.which('bun')
     if not bun or not (ROOT/'server/webclient/out/standard/client.js').is_file() or not (
@@ -106,7 +114,6 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
     drill = 'auto'
     model = selections()
     ladder = fleet_ladder() if fleet else None
-    snapshots = {}
 
     def prepare(profile, names, group, safety, deep, deathmatch, drill, initial=False):
         round_id = profile if initial else 'sp'+secrets.token_hex(8)
@@ -122,18 +129,15 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
             opponent['policy'] = dict(opponent['policy'], field=drill)
         spec = dict(ladder=ladder, drill=drill, deep=deep, deathmatch=deathmatch, fleet=fleet, out=str(out), profile=profile, round=round_id, names=names, host=host, seed=seed,
                     group=group, safety=safety, food=2, gear=gear, mobile=True, **opponent)
-        manifest.write_text(json.dumps(spec))
-        # Cache only pristine seed bytes, never a live player's modified save.
-        key = json.dumps(gear, sort_keys=True)
-        if not initial and key in snapshots:
-            for name, data in zip(names, snapshots[key]):
-                (out/(name+'.sav')).write_bytes(data)
-        else:
+        if fleet and initial:
+            # The existing schedule seeder deduplicates identical saves by filename.
+            schedule = out/'seeds.json'
+            schedule.write_text(json.dumps(list(fleet_seeds())))
+            spec['schedule'] = str(schedule)
+        if initial or not fleet:
+            manifest.write_text(json.dumps(spec))
             subprocess.run([bun, HERE/('seed.js' if fleet else 'seed.mjs')], cwd=ROOT,
                            env=dict(os.environ, RS_PVP_SPEC=str(manifest)), check=True)
-            if fleet:
-                folder = ENGINE/'data/players'/profile if initial else out
-                snapshots[key] = [(folder/(name+'.sav')).read_bytes() for name in names]
         return out, spec
 
     while True:
@@ -163,23 +167,31 @@ def play(root, port, group, safety, fleet=False, deep=False, deathmatch=False):
 
         try:
             spawn('engine/manual.js' if fleet else 'tools/lockstep/manual.ts', ENGINE, 'engine.log')
+            announced = False
+            retired = None
             while not (out/'restart').exists():
                 if children[0].poll() is not None:
                     raise RuntimeError(f'Engine stopped, see {out}/engine.log')
-                if len(children) == 1 and (out/'listening').exists():
-                    spawn(HERE/('arena-bot.js' if fleet else 'arena-bot.mjs'), ROOT, 'bot.log')
+                if not announced and (out/'listening').exists():
+                    announced = True
                     if fleet:
                         (ROOT/'listening').write_text(str(port))
+                    else:
+                        spawn(HERE/'arena-bot.mjs', ROOT, 'bot.log')
                     print(f"http://{host}/  {group}  safety {safety}  {spec['selection']}", flush=True)
                 if len(children) == 2 and children[1].poll() is not None and not (out/'stop').exists() and not (out/'bot-lost').exists():
                     (out/'bot-lost').touch()
                 if (out/'reset').exists():
                     settings = json.loads((out/'reset').read_text())
-                    previous = out
+                    # Another request confirms the engine consumed the previous handoff.
+                    # Keep the initial directory with the seeds and engine log.
+                    if fleet and retired and retired.name != profile:
+                        shutil.rmtree(retired)
+                    retired = out
                     out, spec = prepare(profile, names, **settings)
-                    # Publish only after both saves and the policy are complete.
-                    (previous/'pending').write_text(json.dumps(spec))
-                    (previous/'pending').replace(previous/'next')
+                    # Publish only after the round settings and policy are complete.
+                    (retired/'pending').write_text(json.dumps(spec))
+                    (retired/'pending').replace(retired/'next')
                 time.sleep(0.04)
             group, safety, deep, deathmatch, drill = (spec[k] for k in ('group', 'safety', 'deep', 'deathmatch', 'drill'))
         finally:
