@@ -1,3 +1,4 @@
+import { reversalWindow, spacingTile, type ReversalPlan } from './reversal.js';
 import { counterplay } from './ice-counter.js';
 import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
 // Keep existing decisions in their trained equipment roles. Translate at
@@ -53,6 +54,7 @@ export type Pressure = {
     intercept?: Intercept;
     retreat?: RetreatRule;
     lateIntercept?: boolean;
+    reversal?: ReversalPlan;
     disengage?: boolean;
     blue?: Blue;
     ice?: IcePlan;
@@ -69,7 +71,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; breaks?: number[]; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
+    log: { changes: number; reversals?: number[]; spacing?: number[]; breaks?: number[]; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -79,6 +81,7 @@ export function pressure(
         charged = false;
     const recovery = rule.recover && rule.sight && rule.intercept?.walkable
         ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
+    const observeTurn = rule.reversal && reversalWindow(rule.reversal.duration);
     const observeBreak = rule.lateIntercept && lateRetreat();
     const reader = rule.ice?.counter && counterplay(rule.ice.counter);
     const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait) : undefined;
@@ -97,6 +100,7 @@ export function pressure(
         prayer = -5;
     return (t, input) => {
         const v = input as MobileView;
+        const returned = observeTurn?.(t, v.foeZ!);
         const fleeing = observeBreak && observeBreak(t, v);
         if (fleeing) (log.breaks ??= []).push(t);
         const left = clock?.(t, v);
@@ -192,6 +196,26 @@ export function pressure(
         };
         if (rule.ice) {
             if (exit) return { walk: exit };
+            const turn = rule.reversal;
+            if (turn && returned && !fleeing && guarded >= turn.guard) {
+                (log.reversals ??= []).push(t);
+                // A queued whip attack would immediately close the gap again.
+                if (turn.response === 'hold' && ready > t && left! > 0 && gapNow > 1 && gapNow <= 9) {
+                    swap(2503);
+                    swap(4087);
+                    return null;
+                }
+                if ((turn.response === 'space' || turn.response === 'hold') && left! > 3 && t >= rooted && ready > t + 1) {
+                    const tile = spacingTile(v, rule.intercept?.walkable, rule.sight);
+                    if (tile) {
+                        (log.spacing ??= []).push(t);
+                        return { walk: tile };
+                    }
+                }
+                const response = { ...rule.ice, guard: 1, under: turn.response === 'under' && t >= rooted };
+                return resolve(iceAction(response, v, left!, ready - t, guarded, false, swap,
+                    rule.intercept?.walkable, t < rooted));
+            }
             // A late break can occur even when ordinary pursuit is disabled.
             // Close on the visible runner during cooldown, including outside
             // cast range. Keep the next legal refreeze available.

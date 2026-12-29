@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Reversal counterplay against Sustained](REVERSAL.md)
+
 [Sustained pressure, remaining HP and opponent diversity](SUSTAINED.md)
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)

@@ -47,8 +47,8 @@ def extract_one(path,name,spec,models):
     return rows
 
 
-def check(rows,name,spec,models):
-    expected = (g for c,s,n in spec for g in study.schedule(models,name,c,s,n)[0])
+def check(rows,name,spec,models,*,schedule=study.schedule,tracked=RACES):
+    expected = (g for c,s,n in spec for g in schedule(models,name,c,s,n)[0])
     for r,g in zip(rows,expected,strict=True):
         cell = r['cell']
         kit = dict(ix.GOONDELF,deep=True,studyLevel=int(cell[-2:]),deathmatch=cell.startswith('deathmatch'))
@@ -62,7 +62,7 @@ def check(rows,name,spec,models):
             r['lateTaken']>r['taken'] or r['lateAttacks']>r['attacks'] or
             r['rivalStock']!=r['rivalHP']+20*(2-r['rivalMeals'])):
             raise ValueError(('Invalid start',name,cell,r['seed'],r['arm']))
-    ref.verify_ledger(rows,RACES)
+    ref.verify_ledger(rows,tracked)
 
 
 def score(rows):
@@ -137,21 +137,21 @@ def rate_intervals(group,base):
     return result
 
 
-def tables(rows):
+def tables(rows,*,groups_for=comparisons,measure=score,candidate='sustained'):
     scores,changes,paired = [],[],[]
-    for panel,cell,rival,chunk,arms in comparisons(rows):
+    for panel,cell,rival,chunk,arms in groups_for(rows):
         label = dict(panel=panel,cell=cell,rival=rival)
         groups = {a:[r for r in chunk if r['arm']==a] for a in arms}
-        data = {a:score(g) for a,g in groups.items()}
+        data = {a:measure(g) for a,g in groups.items()}
         for a,result in data.items():
             scores.append(dict(**label,arm=a,**result))
-            if a=='sustained':
+            if a==candidate:
                 continue
-            new = data['sustained']
+            new = data[candidate]
             change = {k:None if v is None or result[k] is None else round(v-result[k],5)
                       for k,v in new.items() if k not in ('low','high')}
             changes.append(dict(**label,reference=a,**change))
-            g,h = groups['sustained'],groups[a]
+            g,h = groups[candidate],groups[a]
             effects = metrics.previous.effects(g,h)
             effects.update(rate_intervals(g,h))
             paired.append(dict(**label,reference=a,**effects))
