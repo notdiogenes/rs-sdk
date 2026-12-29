@@ -34,7 +34,7 @@ def annotate(raw, departure=None, *, legacy=False):
     variant='adaptive' if raw['arm']=='adaptive' else 'reserveSplit'
     counters=None
     if legacy:
-        if raw['sample'].get('counters') or breaks or reentry or len(frames[0])!=22:
+        if raw['sample'].get('counters') or breaks or reentry or len(frames[0]) not in (22,26):
             raise ValueError('Expected standard v9 without counterplay')
         counters=dict(pauses=0,resumes=0,falseStarts=0,inactive=0,offensive=0,both=0,firstPause=-1)
     result=previous.annotate(dict(raw,arm=variant),start_tick=start,counters=counters)

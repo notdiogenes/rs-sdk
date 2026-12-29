@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "targetDps": 3.5568006182380216,
+  "reference": "v9",
+  "cells": {
+    "escape30": {
+      "target": true,
+      "score": true,
+      "majority": true,
+      "runners": true,
+      "noTimeout": true
+    },
+    "deathmatch30": {
+      "target": true,
+      "score": true,
+      "majority": true,
+      "noTimeout": true
+    },
+    "escape22": {
+      "target": true,
+      "score": true,
+      "majority": true,
+      "runners": true,
+      "noTimeout": true
+    },
+    "deathmatch22": {
+      "target": true,
+      "score": true,
+      "majority": true,
+      "noTimeout": true
+    }
+  },
+  "verificationStarts": 24768,
+  "verificationSeeds": 992,
+  "ticks": 2225403,
+  "timeouts": 0
+}

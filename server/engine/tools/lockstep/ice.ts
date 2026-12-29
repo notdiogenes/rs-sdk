@@ -11,6 +11,8 @@ export type IceSpell = keyof typeof ICE;
 export type IcePlan = {
     spell: IceSpell;
     counter?: CounterPlan;
+    // Keep armour on and show a staff between adjacent attacks.
+    displayTicks?: number;
     guard: number;
     reserve: boolean;
     opener: boolean;
@@ -103,6 +105,12 @@ export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: n
         swap(4093);
         swap(plan.duel?.hide ? 4151 : 2417);
         return { cast: v.foe.index, component: spell.component };
+    }
+    if (plan.displayTicks && !chasing && d === 1 && readyIn > 0 && readyIn <= plan.displayTicks) {
+        swap(2503);
+        swap(4087);
+        swap(2417);
+        return null;
     }
     if (plan.duel?.tank && readyIn > 0 && !close) {
         swap(2503);

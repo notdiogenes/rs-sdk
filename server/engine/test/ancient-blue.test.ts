@@ -79,3 +79,20 @@ test('close the gap when free, cast with the whip when rooted or chasing', () =>
     expect(act(true,false)).toEqual({ cast: 2, component: 12891 });
     expect(act(false,true)).toEqual({ cast: 2, component: 12891 });
 });
+
+test('adjacent cooldown display yields to attacks and never replaces pursuit or a refreeze', () => {
+    function decide(ready: number, chase = false, left = 1, displayTicks?: number) {
+        const swaps: number[] = [];
+        const order = iceAction({ ...plan, under: false, displayTicks }, v, left, ready, 0, chase, id => swaps.push(id));
+        return { order, swaps };
+    }
+    expect(decide(3, false, 1, 3)).toEqual({ order: null, swaps: [2503, 4087, 2417] });
+    expect(decide(4, false, 1, 3)).toEqual(decide(4));
+    expect(decide(0, false, 1, 3)).toEqual({ order: { attack: 2 }, swaps: [2503, 4087, 4151] });
+    for (const left of [-5, -2, 4]) {
+        for (const ready of [0, 1, 2, 3]) {
+            expect(decide(ready, true, left, 3)).toEqual(decide(ready, true, left));
+        }
+    }
+    expect(decide(0, true, -5, 3).order).toEqual({ cast: 2, component: ICE.barrage.component });
+});

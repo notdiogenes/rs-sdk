@@ -5,12 +5,12 @@ from fixed_pursuit import BASE, MODES
 from mode_intercept_referee import common
 
 
-def compare(rows):
+def compare(rows,panel="gate-field"):
     # Keep all measured fields except the opponent label. Compare both sides
     # of the v9 vs candidate benchmark before marking a pair equivalent.
     keys=[k for k in rows[0] if k!='rival']
     for m in MODES:
-        field=[r for r in rows if r['panel']=='gate-field' and r['cell'].startswith(m)]
+        field=[r for r in rows if r['panel']==panel and r['cell'].startswith(m)]
         rivals=sorted({r['rival'] for r in field})
         traces={a:{(r['seed'],r['side'],r['arm']):tuple(r[k] for k in keys)
                    for r in field if r['rival']==a} for a in rivals}

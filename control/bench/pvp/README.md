@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Sustained pressure, remaining HP and opponent diversity](SUSTAINED.md)
+
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
 [Fixed Reserve + Split pursuit qualification](FIXED-PURSUIT.md)
