@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical PvP leaderboard · Arena v1</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;color:#172b31;background:#f5f5ef;margin:0}
+main{max-width:1440px;margin:auto;padding:28px 3% 48px}h1{font-size:clamp(28px,4vw,48px);margin:8px 0;letter-spacing:-.045em}
+small,th,label{color:#45606a;font-size:12px;font-weight:650}small{letter-spacing:.1em}h2{font-size:18px;margin:0}
+p{line-height:1.5;margin:7px 0 16px}header{border-bottom:2px solid #1c4447}
+nav,.summary{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}label{display:grid;gap:6px;flex:auto}
+input,button,select{border-radius:5px;border:1px solid #bdcbc9;padding:9px;font:inherit;background:white;color:inherit;min-width:0}
+button{cursor:pointer}select{max-width:100%}button:hover,button:focus{background:#d3ebe2}
+.panel,.summary>section{background:white;border:1px solid #dce2de;border-radius:8px;overflow:hidden}
+.summary>section{flex:1 1 195px;padding:16px}.big{font-size:24px;font-weight:650;display:block;margin:4px 0;overflow-wrap:anywhere}
+.scroll{overflow:auto;max-height:68vh}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #e3e8e5}th{position:sticky;top:0;background:#ebefed;z-index:1}
+th button{padding:0;border:0;background:none}td:nth-child(2),th:nth-child(2){text-align:left;position:sticky;left:0;background:white}
+th:nth-child(2){background:#ebefed;z-index:2}tbody tr:hover td,tr.selected td{background:#e0f4eb}
+.good{color:#00674e}.bad{color:#a03627}td button{border:0;background:none;font-weight:650;padding:2px}
+#details{padding:16px 18px;margin-bottom:14px;border-left:4px solid #177761}#details p{margin-bottom:0}
+#note,footer{font-size:13px;color:#49636b;margin:14px 0}b{font-weight:650}svg{display:block;width:100%;height:auto}
+details{padding:16px;margin-top:15px}summary{cursor:pointer;font-weight:650}
+</style>
+<main>
+<header><small>LOCAL ARENA &nbsp;/&nbsp; BENCHMARK V1 &nbsp;/&nbsp; SAFETY 50</small>
+<h1>Historical PvP leaderboard</h1>
+<p id="intro">Loading archived fights…</p></header>
+<nav>
+<label>Mode<select id="mode"><option value="escape">Escape</option><option value="deathmatch">Deathmatch</option></select></label>
+<label>Wilderness level<select id="level"><option value="">Both levels</option><option>1</option><option>30</option></select></label>
+<label>Seeds<select id="block"><option value="pooled">Both blocks</option><option value="reference">Reference</option><option value="confirmation">Confirmation</option></select></label>
+<label>Opponent<select id="foe"><option value="">All eleven</option></select></label>
+<label>Family<select id="family"><option value="">All families</option></select></label>
+<label>Find model<input id="search" type="search" placeholder="Name or checkpoint"></label>
+</nav>
+<section class="summary" id="leaders"></section>
+<section class="panel" id="details"></section>
+<p id="note"></p>
+<div class="panel scroll"><table><thead></thead><tbody></tbody></table></div>
+<details class="panel" open><summary>Development milestones</summary><div id="chart"></div></details>
+<footer>Rank uses safety-50 score in Escape and win rate in Deathmatch. A surviving win earns 1.8, a surviving draw or exit 0.8 and a death 0. Mutual KOs count as deaths. Net DPS is direct damage dealt minus received per second. Both exclude poison. Conversion is wins with a confirmed Entangle divided by starts with a confirmed Entangle. A dash means no opportunity or denominator. Weakest three is the mean safety score against the three lowest-scoring opponents for that fighter.<br><br>Each comparison keeps the seed, both seats and all opponents together. Intervals use 5,000 paired resamples within level and block. Ranks are descriptive. The reference leader is selected before confirmation. Named policies may share configurations. The same controller can appear in several opponent slots. Kits differ between historical releases.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const labels={depth:'Depth Blue',wide:'Wide Blue',split:'Split Blue',redDM:'Red Deathmatch',redEscape:'Red Escape',redOpen:'Red Open',popBlue:'Population Blue',popRed:'Population Red',tri:'Classic',mixed:'Mixed',bis:'BiS',field:'Tactical',feint:'Whip Feint',triQ:'Tribrid Q',script:'Original script',meal:'Learned eating',mobileScript:'Mobile script'};
+const nameOf=n=>labels[n]||n[0].toUpperCase()+n.slice(1);
+const fmt=(v,n=3)=>v==null?'—':v.toFixed(n);
+const signed=(x,n=3)=>(x>0?'+':'')+fmt(x,n);
+const val=id=>$('#'+id).value;
+let key='',desc=true,selected='depth',data;
+const columns={order:'Order',score:'Safety score',winPct:'Win %',survivalPct:'Survival %',netDps:'Net DPS',dps:'DPS out',incomingDps:'DPS in',damageRatio:'Dmg ratio',conversionPct:'KO %',freezes:'Freezes',weakestThree:'Weakest 3',wins:'Wins',deaths:'Deaths',starts:'Starts'};
+function draw(){
+ const mode=val('mode')+val('level'),block=val('block'),foe=val('foe');
+ const goal=val('mode')==='escape'?'score':'winPct',sort=key||goal;
+ const base=data.scores[mode][block], values=foe?data.rivals[mode][block][foe]:base;
+ const rows=Object.entries(values).map(([id,v])=>({id,...data.history[id],...v}));
+ const scores=[...new Set(rows.map(r=>r[goal]))].sort((a,b)=>b-a);
+ rows.forEach(r=>r.rank=1+scores.indexOf(r[goal]));
+ const all=Object.fromEntries(rows.map(r=>[r.id,r]));
+ const best=rows.find(r=>r.rank===1);
+ const filtered=rows.filter(r=>(!val('family')||val('family')===r.family)&&
+  (r.id+' '+nameOf(r.id)).toLowerCase().includes(val('search').trim().toLowerCase()));
+ filtered.sort((a,b)=>a[sort]==null?(b[sort]==null?0:1):b[sort]==null?-1:(desc?-1:1)*(a[sort]-b[sort])||a.order-b.order);
+ const ties=rows.filter(r=>r.rank===1).length;
+ $('#leaders').innerHTML=[['Leader'+(ties>1?' · '+ties+' tied':''),best],['Latest',all.depth],['Previous Blue',all.wide],['Fixed control',all.frontier]].map(([label,r])=>
+  '<section><small>'+label+'</small><span class="big">'+nameOf(r.id)+'</span>'+fmt(r[goal])+' '+columns[goal]+' · '+signed(r.netDps)+' net DPS</section>').join('');
+ const r=all[selected],changes=data.comparisons[mode][block][selected];
+ const diff=changes.map(([control,point,lo,hi],i)=>{
+   const x=foe?r[goal]-all[control][goal]:point;
+   const interval=foe?'':' ['+signed(lo)+', '+signed(hi)+']';
+   return '<b>'+['Previous','Reference leader','Original','Frontier'][i]+'</b> · '+nameOf(control)+' &nbsp; '+signed(x)+interval;
+ });
+ $('#details').innerHTML='<h2>'+nameOf(selected)+' · '+r.family+(selected!==r.sameAs?' · same configuration as '+nameOf(r.sameAs):'')+'</h2><p>'+
+ columns[goal]+' differences'+(goal==='winPct'?' in percentage points':'')+(foe?'':' with 95% intervals')+'</p><p>'+diff.join('<br>')+'</p>';
+ $('#note').textContent=filtered.length+' of '+rows.length+' entries · '+best.starts+' starts each · Select a fighter for comparisons. Column headings sort the table. Ranks cover all families.';
+ $('thead').innerHTML='<tr><th>Rank</th><th>Fighter</th>'+Object.entries(columns).map(([c,label])=>'<th><button data-col="'+c+'">'+label+(sort===c?(desc?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr>';
+ $('tbody').innerHTML=filtered.map(v=>'<tr class="'+(v.id===selected?'selected':'')+'"><td>'+v.rank+'</td><td><button data-id="'+v.id+'">'+nameOf(v.id)+'</button></td>'+
+ Object.keys(columns).map(c=>'<td class="'+(c==='netDps'?(v[c]>=0?'good':'bad'):'')+'">'+fmt(v[c],['order','wins','deaths','starts','freezes'].includes(c)?0:c.endsWith('Pct')?2:3)+'</td>').join('')+'</tr>').join('');
+ const marks=['script','meal','mobile','bis','mixed','tri','triQ','field','feint','frontier','rush','popBlue','split','wide','depth'];
+ const xy=marks.map((n,i)=>[45+i*66,163-130*all[n][goal]/(goal==='score'?1.8:100)]);
+ $('#chart').innerHTML='<svg viewBox="0 0 1010 220" role="img" aria-label="Selected milestones by '+columns[goal]+'"><path stroke="#beccc9" d="M20 163H1000"/><polyline fill="none" stroke="#227c70" stroke-width="2" points="'+xy.join(' ')+'"/>'+
+ xy.map(([x,y],i)=>'<g transform="translate('+x+',0)" text-anchor="middle" font-size="12"><circle cy="'+y+'" r="4" fill="#12695c"/><text y="'+(y-10)+'">'+fmt(all[marks[i]][goal],2)+'</text><text y="'+(182+18*(i%2))+'">'+nameOf(marks[i])+'</text></g>').join('')+'</svg>';
+}
+document.addEventListener('click',e=>{
+ const {col,id}=e.target.dataset;
+ if(col){desc=key===col?!desc:!['order','deaths','incomingDps'].includes(col);key=col}
+ if(id)selected=id;
+ if(id||col)draw();
+});
+$('nav').addEventListener('input',e=>{if(e.target.id==='mode'){key='';desc=true}draw()});
+async function init(){
+ const bytes=Uint8Array.from(atob('__PAYLOAD__'),c=>c.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ data=await new Response(stream).json();
+ const history=Object.values(data.history);
+ $('#intro').textContent=history.length+' named entries · '+new Set(history.map(h=>h.sameAs)).size+' distinct configurations · 11 frozen opponent slots · Both seats';
+ data.field.forEach(n=>$('#foe').add(new Option(nameOf(n),n)));
+ [...new Set(history.map(h=>h.family))].forEach(n=>$('#family').add(new Option(n,n)));
+ draw();
+}
+init().catch(e=>{$('#intro').textContent='Unable to open archive. Use a browser with gzip stream support. '+e.message});
+</script>
+</html>

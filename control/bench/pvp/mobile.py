@@ -62,16 +62,17 @@ def outcome(row, side):
     return int(alive and dead[1-side]), int(alive), row['records'][side].get('branch', 'terminal')
 
 
-def check_row(row):
+def check_row(row, *, allow_timeout=False):
     end = [record['events'][-1] for record in row['records']]
     ko = any(row['dead'])
     kit = (row.get('gear') or [{}])[0]
     outside = min(frame[2] for frame in end) < 3520
     apart = max(abs(end[0][i] - end[1][i]) for i in (1, 2)) >= 12
     draw = kit.get('deep') and not kit.get('deathmatch') and apart and not outside
-    if not ko and (kit.get('deathmatch') or not (outside or draw)):
+    timeout = allow_timeout and row['outcome'] == 'timeout' and row['ticks'] == 3000 and not (ko or outside or draw)
+    if not (ko or timeout) and (kit.get('deathmatch') or not (outside or draw)):
         raise ValueError('No death or confirmed boundary crossing')
-    if row['outcome'] != ('ko' if ko else 'draw' if draw else 'exit'):
+    if not timeout and row['outcome'] != ('ko' if ko else 'draw' if draw else 'exit'):
         raise ValueError('Bad terminal outcome')
     if [e[3] for e in end] != row['hp'] or any(e[0] != row['ticks'] for e in end):
         raise ValueError('Missing terminal observation')

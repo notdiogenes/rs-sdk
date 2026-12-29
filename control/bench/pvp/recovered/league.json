@@ -1,0 +1,104 @@
+[
+  {
+    "low": {
+      "eat": 34,
+      "finish": 0,
+      "prayers": [
+        14,
+        10,
+        11
+      ],
+      "advance": true,
+      "flee": 17,
+      "close": 6,
+      "ahead": [
+        17,
+        6
+      ]
+    },
+    "bis": {
+      "eat": 44,
+      "finish": 35,
+      "prayers": [
+        14,
+        10
+      ],
+      "advance": true,
+      "flee": 29,
+      "close": 23,
+      "ahead": [
+        17,
+        6
+      ]
+    },
+    "random": {
+      "eat": 50,
+      "finish": 36,
+      "prayers": [
+        14,
+        10,
+        11
+      ],
+      "advance": false,
+      "flee": 29,
+      "close": 23,
+      "ahead": [
+        29,
+        23
+      ]
+    }
+  },
+  {
+    "low": {
+      "eat": 27,
+      "finish": 0,
+      "prayers": [
+        14,
+        10,
+        11,
+        9
+      ],
+      "advance": false,
+      "flee": 29,
+      "close": 23,
+      "ahead": [
+        17,
+        6
+      ]
+    },
+    "bis": {
+      "eat": 39,
+      "finish": 24,
+      "prayers": [
+        14,
+        10,
+        11,
+        9
+      ],
+      "advance": true,
+      "flee": 29,
+      "close": 23,
+      "ahead": [
+        29,
+        23
+      ]
+    },
+    "random": {
+      "eat": 27,
+      "finish": 0,
+      "prayers": [
+        14,
+        10,
+        11,
+        9
+      ],
+      "advance": false,
+      "flee": 17,
+      "close": 6,
+      "ahead": [
+        17,
+        6
+      ]
+    }
+  }
+]

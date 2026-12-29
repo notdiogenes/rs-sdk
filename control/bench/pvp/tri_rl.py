@@ -42,7 +42,7 @@ def batch(root, matches, networks, jobs):
             simulate(path, matches, jobs, networks=networks)
             rows = load(path, matches, mobile=True)
             for m, row in zip(matches, rows, strict=True):
-                check_row(row)
+                check_row(row, allow_timeout=m.get("recordTimeout", False))
                 if row['gear'] != m['gear']:
                     raise ValueError('Changed kit')
             return rows

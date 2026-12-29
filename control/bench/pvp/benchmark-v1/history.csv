@@ -1,0 +1,176 @@
+model,parent,family,order,sameAs
+script,script,Early melee,1,script
+meal,script,Early melee,2,meal
+mobileScript,meal,Early melee,3,mobileScript
+mobile-g1,mobileScript,Early melee,4,mobile
+mobile-g2,mobile-g1,Early melee,5,mobile
+mobile,mobile-g2,Early melee,6,mobile
+league-g1-low,mobile,Loadouts,7,league-low
+league-g2-low,league-g1-low,Loadouts,8,league-g2-low
+league-low,league-g2-low,Loadouts,9,league-low
+guard-low,league-low,Loadouts,10,league-low
+cover-low,guard-low,Loadouts,11,league-low
+tempo-low,cover-low,Loadouts,12,tempo-low
+balance-low,tempo-low,Loadouts,13,tempo-low
+league-g1-random,mobile,Loadouts,14,league-random
+league-g2-random,league-g1-random,Loadouts,15,league-g2-random
+league-random,league-g2-random,Loadouts,16,league-random
+guard-random,league-random,Loadouts,17,league-random
+cover-random,guard-random,Loadouts,18,league-random
+tempo-random,cover-random,Loadouts,19,tempo-random
+balance-random,tempo-random,Loadouts,20,balance-random
+league-g1-bis,mobile,Loadouts,21,league-bis
+league-g2-bis,league-g1-bis,Loadouts,22,league-g2-bis
+league-bis,league-g2-bis,Loadouts,23,league-bis
+guard-bis,league-bis,Loadouts,24,league-bis
+cover-bis,guard-bis,Loadouts,25,league-bis
+tempo-bis,cover-bis,Loadouts,26,bis
+balance-bis,tempo-bis,Loadouts,27,league-bis
+bis,tempo-bis,Arena,28,bis
+tick0-monk,balance-random,Melee ticks,29,tick0-monk
+tick1-monk,tick0-monk,Melee ticks,30,tick0-monk
+tick2-monk,tick1-monk,Melee ticks,31,tick0-monk
+tick3-monk,tick2-monk,Melee ticks,32,tick3-monk
+tick4-monk,tick3-monk,Melee ticks,33,tick3-monk
+tick0-hide,balance-random,Melee ticks,34,tick0-hide
+tick1-hide,tick0-hide,Melee ticks,35,tick0-hide
+tick2-hide,tick1-hide,Melee ticks,36,tick0-hide
+tick3-hide,tick2-hide,Melee ticks,37,tick0-hide
+tick4-hide,tick3-hide,Melee ticks,38,tick0-hide
+tick0-mixed,balance-random,Melee ticks,39,tick0-mixed
+tick1-mixed,tick0-mixed,Melee ticks,40,tick1-mixed
+tick2-mixed,tick1-mixed,Melee ticks,41,tick1-mixed
+tick3-mixed,tick2-mixed,Melee ticks,42,tick1-mixed
+tick4-mixed,tick3-mixed,Melee ticks,43,mixed
+mixed,tick4-mixed,Arena,44,mixed
+triStart,mixed,Tribrid,45,tri
+tri-g1,triStart,Tribrid,46,tri-g1
+tri-g2,tri-g1,Tribrid,47,tri-g2
+tri,tri-g2,Tribrid,48,tri
+q-g1,tri,Tribrid,49,q-g1
+q-g2,q-g1,Tribrid,50,q-g2
+q-g3,q-g2,Tribrid,51,q-g3
+q-g4,q-g3,Tribrid,52,q-g4
+triQ,q-g4,Tribrid,53,triQ
+field1,triQ,Field,54,field1
+field2,field1,Field,55,field
+field,field2,Field,56,field
+pressure,triQ,Freeze,57,pressure
+freeze,pressure,Freeze,58,freeze
+selective,freeze,Freeze,59,selective
+pursuit,selective,Freeze,60,pursuit
+runner,pursuit,Freeze,61,runner
+walk,runner,Walk,62,walk
+fixed,walk,Walk,63,fixed
+adaptive,fixed,Walk,64,adaptive
+forecast-full,adaptive,Forecast,65,forecast-full
+forecast-neither,adaptive,Forecast,66,forecast-neither
+forecast-both,adaptive,Forecast,67,forecast-both
+forecast-style,adaptive,Forecast,68,forecast-style
+forecast-eat,adaptive,Forecast,69,forecast-eat
+forecast-protect,adaptive,Forecast,70,forecast-protect
+forecast-freeze,adaptive,Forecast,71,forecast-freeze
+forecast-dagger,adaptive,Forecast,72,forecast-dagger
+forecast-omit_style,adaptive,Forecast,73,forecast-omit_style
+forecast-omit_eat,adaptive,Forecast,74,forecast-omit_eat
+forecast-omit_protect,adaptive,Forecast,75,forecast-omit_protect
+forecast-omit_freeze,adaptive,Forecast,76,forecast-omit_freeze
+forecast-omit_dagger,adaptive,Forecast,77,forecast-omit_dagger
+early,adaptive,Interception,78,early
+signal,early,Interception,79,signal
+delay,signal,Interception,80,delay
+retry,signal,Cover,81,retry
+postfreeze,retry,Cover,82,postfreeze
+release,postfreeze,Cover,83,release
+strike,release,Cover,84,strike
+style,strike,Cover,85,style
+feint,style,Cover,86,feint
+hybrid-hybrid,feint,Hybrid,87,hybrid-hybrid
+hybrid-probe,hybrid-hybrid,Hybrid,88,hybrid-probe
+hybrid-advance,hybrid-probe,Hybrid,89,hybrid-advance
+hybrid-guarded,hybrid-advance,Hybrid,90,hybrid-guarded
+frontier,hybrid-guarded,Hybrid,91,frontier
+hybrid-rush,hybrid-probe,Hybrid,92,hybrid-rush
+red1,frontier,Co-op,93,frontier
+red2,red1,Co-op,94,frontier
+blue1,frontier,Co-op,95,blue1
+blue2,blue1,Co-op,96,blue2
+redOpen,red2,Red replies,97,redOpen
+pivotRed,redOpen,Red replies,98,pivotRed
+shortRed,pivotRed,Red replies,99,shortRed
+tickRed,shortRed,Red replies,100,tickRed
+distinctRed,tickRed,Red replies,101,distinctRed
+holdRed,distinctRed,Red replies,102,holdRed
+interveneRed,holdRed,Red replies,103,interveneRed
+responseTrial,blue2,Blue replies,104,responseTrial
+response,responseTrial,Blue replies,105,response
+rush,response,Blue replies,106,rush
+pivot,rush,Blue replies,107,pivot
+short,pivot,Blue replies,108,short
+darts,rush,Blue replies,109,darts
+dynamic-gen0,rush,Blue replies,110,dynamic-gen0
+dynamic-gen1,dynamic-gen0,Blue replies,111,dynamic
+dynamic-gen2,dynamic-gen1,Blue replies,112,dynamic-gen2
+dynamic,dynamic-gen2,Blue replies,113,dynamic
+held,dynamic,Blue replies,114,held
+explicit,held,Blue replies,115,explicit
+once,explicit,Blue replies,116,once
+intervene,once,Blue replies,117,intervene
+population-red-g0,redOpen,Self-play,118,population-red-g0
+population-red-g1,population-red-g0,Self-play,119,popRed
+population-red-g2,population-red-g1,Self-play,120,redDM
+population-red-g3,population-red-g2,Self-play,121,redDM
+popRed,redOpen,Self-play,122,popRed
+population-blue-g0,intervene,Self-play,123,population-blue-g0
+population-blue-g1,population-blue-g0,Self-play,124,population-blue-g1
+population-blue-g2,population-blue-g1,Self-play,125,popBlue
+popBlue,intervene,Self-play,126,popBlue
+split-redDM-g0,popRed,Split,127,redDM
+split-redDM-g1,split-redDM-g0,Split,128,redDM
+split-redDM-g2,split-redDM-g1,Split,129,redDM
+redDM,popRed,Split,130,redDM
+split-redEscape-g0,popRed,Split,131,split-redEscape-g0
+split-redEscape-g1,split-redEscape-g0,Split,132,redEscape
+split-redEscape-g2,split-redEscape-g1,Split,133,split-redEscape-g1-alt1
+redEscape,popRed,Split,134,redEscape
+split-blue-g0,popBlue,Split,135,split-blue-g0
+split-blue-g1,split-blue-g0,Split,136,split-blue-g1
+split-blue-g2,split-blue-g1,Split,137,split
+split,popBlue,Split,138,split
+wide-blue-g0,split,Wide,139,wide-blue-g0
+wide-blue-g1,wide-blue-g0,Wide,140,wide
+wide-blue-g2,wide-blue-g1,Wide,141,wide-blue-g2
+wide,split,Wide,142,wide
+depth-blue-g0,wide,Depth,143,depth-blue-g0
+depth-blue-g1,depth-blue-g0,Depth,144,depth-blue-g1
+depth-blue-g2,depth-blue-g1,Depth,145,depth-blue-g2
+depth,wide,Depth,146,depth
+population-red-g0-alt1,population-red-g0,Alternates,147,population-red-g0-alt1
+population-red-g0-alt2,population-red-g0,Alternates,148,population-red-g0-alt2
+population-red-g1-alt1,population-red-g1,Alternates,149,population-red-g1-alt1
+population-red-g1-alt2,population-red-g1,Alternates,150,population-red-g1-alt2
+population-red-g2-alt1,population-red-g2,Alternates,151,population-red-g2-alt1
+population-red-g2-alt2,population-red-g2,Alternates,152,population-red-g2-alt2
+population-red-g3-alt1,population-red-g3,Alternates,153,population-red-g3-alt1
+population-red-g3-alt2,population-red-g3,Alternates,154,population-red-g3-alt2
+population-blue-g0-alt1,population-blue-g0,Alternates,155,population-blue-g0-alt1
+population-blue-g0-alt2,population-blue-g0,Alternates,156,population-blue-g0-alt2
+population-blue-g1-alt1,population-blue-g1,Alternates,157,population-blue-g1-alt1
+population-blue-g1-alt2,population-blue-g1,Alternates,158,population-blue-g0
+population-blue-g2-alt1,population-blue-g2,Alternates,159,population-blue-g2-alt1
+population-blue-g2-alt2,population-blue-g2,Alternates,160,population-blue-g1
+split-redDM-g0-alt1,split-redDM-g0,Alternates,161,split-redDM-g0-alt1
+split-redDM-g1-alt1,split-redDM-g1,Alternates,162,split-redDM-g1-alt1
+split-redDM-g2-alt1,split-redDM-g2,Alternates,163,split-redDM-g2-alt1
+split-redEscape-g0-alt1,split-redEscape-g0,Alternates,164,split-redEscape-g0-alt1
+split-redEscape-g1-alt1,split-redEscape-g1,Alternates,165,split-redEscape-g1-alt1
+split-redEscape-g2-alt1,split-redEscape-g2,Alternates,166,redEscape
+split-blue-g0-alt1,split-blue-g0,Alternates,167,split-blue-g0-alt1
+split-blue-g1-alt1,split-blue-g1,Alternates,168,split-blue-g1-alt1
+split-blue-g2-alt1,split-blue-g2,Alternates,169,split-blue-g2-alt1
+wide-blue-g0-alt1,wide-blue-g0,Alternates,170,wide-blue-g0-alt1
+wide-blue-g1-alt1,wide-blue-g1,Alternates,171,wide-blue-g1-alt1
+wide-blue-g2-alt1,wide-blue-g2,Alternates,172,wide-blue-g2-alt1
+depth-blue-g0-alt1,depth-blue-g0,Alternates,173,depth-blue-g0-alt1
+depth-blue-g1-alt1,depth-blue-g1,Alternates,174,depth-blue-g1-alt1
+depth-blue-g2-alt1,depth-blue-g2,Alternates,175,depth-blue-g2-alt1

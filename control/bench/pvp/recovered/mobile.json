@@ -1,0 +1,32 @@
+[
+  {
+    "eat": 44,
+    "finish": 35,
+    "prayers": [
+      14,
+      10
+    ],
+    "advance": true,
+    "flee": 17,
+    "close": 6,
+    "ahead": [
+      17,
+      6
+    ]
+  },
+  {
+    "eat": 44,
+    "finish": 35,
+    "prayers": [
+      14,
+      10
+    ],
+    "advance": true,
+    "flee": 17,
+    "close": 6,
+    "ahead": [
+      17,
+      6
+    ]
+  }
+]

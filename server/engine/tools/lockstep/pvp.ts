@@ -195,8 +195,9 @@ export async function trainBench(spec: {
         combatMark.fill(false);
         // A tournament can pair an Entangle kit with a melee kit in either seat.
         const field = gear?.some(kit => kit.field);
-        landed = field ? [[], []] : undefined;
-        poison = field ? [0, 0] : undefined;
+        const measure = field || match?.recordDamage;
+        landed = measure ? [[], []] : undefined;
+        poison = measure ? [0, 0] : undefined;
         const trial: Trial | undefined =
             match?.epsilon === undefined
                 ? undefined
@@ -213,6 +214,8 @@ export async function trainBench(spec: {
         const decide = mobile
             ? mobile.map((plan, i) => {
                   const name = match?.agents?.[i];
+                  // Replay the original stationary meal controller unchanged in a mobile match.
+                  if (match?.legacyMeal !== undefined && i === match.side) return fighter(match.safety, match.legacyMeal ?? undefined);
                   const log = i === match?.side ? freezeLog : undefined;
                   if (!name) return tactics(plan, i, log, step?.[i]);
                   if (!networks[name] || !plan.tri) throw Error('Unknown tribrid agent');
@@ -293,7 +296,7 @@ export async function trainBench(spec: {
                 hidden[i] = under || covered;
                 if (v.foe.distance >= 2 && !covered) s.kite++;
             });
-            const outcome = result(views);
+            const outcome = result(views) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
             if (audit && match) {

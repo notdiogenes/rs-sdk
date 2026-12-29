@@ -12,6 +12,9 @@ export type Match = {
     epsilon?: number;
     recordOpponent?: boolean;
     measureCombat?: boolean;
+    recordDamage?: boolean;
+    recordTimeout?: boolean;
+    legacyMeal?: MealPolicy | null;
     alternatives?: Intervention[][];
     mobile?: Mobile;
     gear?: Pair;
