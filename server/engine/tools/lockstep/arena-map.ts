@@ -33,3 +33,27 @@ export function southStep(x: number, z: number): [number, number] {
     }
     throw Error('Already outside the Wilderness');
 }
+
+// Short opening detours for vulnerable starts. Both end on SOUTH_ROUTE.
+// The east crossing skirts the wall at x 3122 by going one band deeper.
+export const ESCAPE_ROUTES = {
+    west: [[3110, DEEP.z], [3073, DEEP.z], [3073, 3706], [3099, 3706]],
+    east: [
+        [3099, 3689], [3109, 3689], [3109, 3699], [3133, 3699], [3133, 3684],
+        [3131, 3684], [3131, 3682], [3132, 3682], [3132, 3674], [3121, 3674],
+        [3121, 3670], [3099, 3670]
+    ]
+} as const;
+
+export type EscapeRoute = keyof typeof ESCAPE_ROUTES;
+
+export function detourStep(route: EscapeRoute, x: number, z: number): [number, number] | undefined {
+    const path = ESCAPE_ROUTES[route];
+    for (let i = 1; i < path.length; i++) {
+        const [a, b] = path[i - 1]!;
+        const [c, d] = path[i]!;
+        if (x === c && z === d) continue;
+        if (x < Math.min(a, c) || x > Math.max(a, c) || z < Math.min(b, d) || z > Math.max(b, d)) continue;
+        return [x + Math.max(-24, Math.min(24, c - x)), z + Math.max(-24, Math.min(24, d - z))];
+    }
+}

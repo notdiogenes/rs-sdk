@@ -9,7 +9,7 @@ import {
 } from '../server/engine/tools/lockstep/assistant';
 import { helper } from './fleet-pvp-assistant';
 import models from './bench/pvp/assistant/policies.json';
-import selected from './bench/pvp/survival/policies.json';
+import selected from './bench/pvp/evasion/policies.json';
 
 const model: Model = { fallback: { eat: 60, overhead: 'close', boost: true, swap: true }, byKit: {} };
 const enemy = { key: '9/first', weapon: 4151, distance: 1, overhead: 0 };
@@ -303,10 +303,10 @@ describe('supply-aware Escape', () => {
 
     test('both seats can retreat on the triggering hit, including a same-tick meal', () => {
         for (const [x, z, dest] of [
-            [3107, 3753, [3108, 3753]],
-            [3110, 3753, [3108, 3753]],
-            [3099, 3689, [3099, 3665]],
-            [3102, 3689, [3099, 3689]],
+            [3107, 3753, [3083, 3753]],
+            [3110, 3753, [3086, 3753]],
+            [3099, 3689, [3109, 3689]],
+            [3102, 3689, [3109, 3689]],
             [3089, 3739, [3089, 3715]],
             [3092, 3520, [3092, 3519]]
         ] as const) {
@@ -319,6 +319,60 @@ describe('supply-aware Escape', () => {
             expect(clicks).toEqual([5623, [0, 1]]);
             expect(moves).toEqual([[...dest, true]]);
         }
+    });
+
+    test('both mapped detours rejoin the south route and stay within local click range', () => {
+        for (const [x, z, first, via] of [[3107, 3753, 3083, 3706], [3099, 3689, 3109, 3670]] as const) {
+            const { v, control, moves, tick } = runner();
+            Object.assign(v, { x, z });
+            control.arm('retaliate', escape);
+            tick();
+            expect(moves[0]?.[0]).toBe(first);
+            v.threats = [];
+            v.nearby = [{ ...enemy, distance: 10 }];
+            for (let i = 0; i < 20 && v.z >= via; i++) {
+                const [toX, toZ, running] = moves[i]!;
+                expect(running).toBe(true);
+                expect(Math.abs(toX - v.x) + Math.abs(toZ - v.z)).toBeLessThanOrEqual(24);
+                expect((toX === v.x) !== (toZ === v.z)).toBe(true);
+                expect(toZ).toBeLessThanOrEqual(z === 3689 ? 3699 : z);
+                v.x = toX;
+                v.z = toZ;
+                for (let j = 0; j < 3; j++) tick(false);
+            }
+            expect([v.x, v.z]).toEqual([3099, via - 24]);
+        }
+    });
+
+    test('the outer lane needs continuous sight of the same attacker and never sends logout', () => {
+        const { v, control, moves, tick, clicks, states } = runner();
+        control.arm('retaliate', escape);
+        tick();
+        v.x = 3083;
+        v.threats = [];
+        v.nearby = [{ ...enemy, distance: 15 }];
+        for (let i = 0; i < 3; i++) tick(false);
+        expect(moves[1]).toEqual([3073, 3753, true]);
+        v.visible.clear();
+        v.nearby = [];
+        for (let i = 0; i < 4; i++) tick(false);
+        expect(JSON.stringify(states.at(-1))).toContain('check logout manually');
+        v.visible.add(enemy.key);
+        v.nearby = [enemy];
+        tick(false);
+        expect(JSON.stringify(states.at(-1))).not.toContain('check logout manually');
+        v.threats = [enemy];
+        tick();
+        expect(moves.length).toBe(2);
+        expect(clicks).not.toContain(2458);
+    });
+
+    test('an active duel cannot request a detour at matching coordinates', () => {
+        const { v, control, moves, tick } = runner();
+        v.duel = { slot: 9, opponent: enemy.key, started: true, noFood: false, noPrayer: false };
+        control.arm('retaliate', escape);
+        tick();
+        expect(moves).toEqual([]);
     });
 
     test('only a confirmed attacker can sustain a retreat, bounded to 180 ticks after contact', () => {
@@ -335,7 +389,7 @@ describe('supply-aware Escape', () => {
     test('lose the player, encounter ambiguity, or stop locally while retreating', () => {
         for (const change of [
             { threats: [], visible: new Set<string>() },
-            { threats: [], nearby: [{ ...enemy, distance: 12 }] },
+            { threats: [], nearby: [{ ...enemy, distance: 16 }] },
             { threats: [{ ...enemy, key: '9/different' }] },
             { threats: [enemy, { ...enemy, key: '8/another' }] },
             { npc: true },

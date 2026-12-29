@@ -32,7 +32,7 @@ def fixture(kit):
     return dict(dict(kit=kit,weapon=4151,food=2,hp=99,prayer=70,spell='',bare=False,robes=False,darts=0),**KITS[kit])
 
 
-def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS):
+def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS, verify_escape=False):
     schedule, networks = [], {}
     for cell,first,n in blocks:
         rival = POLICY[cell[:-2]]['reversal']
@@ -45,6 +45,8 @@ def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS):
             for kit in kits:
                 for arm, plan in arms[cell[:-2]].items():
                     case = dict(fixture(kit),mode={'native':'observe','defence':'defend'}.get(arm,'retaliate'),plan=plan)
+                    if verify_escape and cell.startswith('escape'):
+                        case['verifyEscape'] = True
                     if interrupt:
                         case['stop'] = (0,3,8,15)[g['seed']-first]
                     schedule.append(dict(g,cell=cell,candidate=arm,assistant=case))
@@ -58,9 +60,13 @@ PLANS = dict(fixed=DEFAULT, late=dict(DEFAULT,eat=32,boost=True),
 MODES = ('escape','deathmatch')
 
 
-def play(path, blocks, arms, jobs, interrupt=False, opponent='reversal', kits=KITS):
+def play(path, blocks, arms, jobs, interrupt=False, opponent='reversal', kits=KITS, verify_escape=False):
+    schedule, nets = games(blocks,arms,interrupt,opponent,kits,verify_escape)
+    play_schedule(path, schedule, nets, jobs)
+
+
+def play_schedule(path, schedule, nets, jobs):
     path.mkdir(exist_ok=False,parents=True)
-    schedule, nets = games(blocks,arms,interrupt,opponent,kits)
     with gzip.open(path/'ledger.gz','wt',compresslevel=1) as out:
         for offset in range(0,len(schedule),240*jobs):
             part = schedule[offset:offset+240*jobs]
@@ -319,13 +325,13 @@ def scores(batch):
     return {k:round(v,6) if isinstance(v,float) else v for k,v in d.items()}
 
 
-def evidence(name,spec,models,rival,interrupt,raw,*,kits=KITS,measure_fn=measure):
+def evidence(name,spec,models,rival,interrupt,raw,*,kits=KITS,measure_fn=measure,verify_escape=False):
     path=raw/('assist-'+name)
     if not path.exists():
         raise FileNotFoundError(path)
     data=[]
     paired={}
-    for r,g in zip(rows(path),games(spec,models,interrupt,rival,kits)[0],strict=True):
+    for r,g in zip(rows(path),games(spec,models,interrupt,rival,kits,verify_escape)[0],strict=True):
         check(r,g)
         # Up to first contact these seats must see the same start and attacker.
         f=r['assistant']['frames']

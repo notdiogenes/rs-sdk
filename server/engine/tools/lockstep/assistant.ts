@@ -1,6 +1,6 @@
 // Pure per-window policy shared with Fleet Desk. Only the game's pvp_retaliate
 // queue can acquire a target. No attack, cast-on-player or delayed work.
-import { DEEP, EDGE_Z, southStep } from './arena-map.js';
+import { DEEP, EDGE_Z, detourStep, southStep, type EscapeRoute } from './arena-map.js';
 
 export type Mode = 'observe' | 'defend' | 'retaliate';
 export type Phase = 'disabled' | 'armed' | 'defending' | 'disengaging';
@@ -11,6 +11,7 @@ export type Plan = {
     swap: boolean;
     retreat?: number;
     withdraw?: number;
+    detour?: boolean;
 };
 export type Threat = { key: string; distance: number; weapon: number; overhead: number };
 export type Reading = {
@@ -125,6 +126,7 @@ export class Assistant {
     private unbound = -Infinity;
 
     private plan: Plan;
+    private route?: EscapeRoute;
     private opening?: { key: string; kit: Loadout };
 
     constructor(
@@ -146,6 +148,7 @@ export class Assistant {
 
     stop() {
         this.opening = undefined;
+        this.route = undefined;
         this.generation++;
         this.phase = 'disabled';
         this.key = '';
@@ -171,12 +174,18 @@ export class Assistant {
         // Only visible spell effects, never the Referee's freeze timer.
         if (v.iceCaught && v.tick >= this.thaw + 5) this.thaw = v.tick + v.iceCaught - 1;
         if (v.bound && v.tick >= this.unbound) this.unbound = v.tick + (v.active.includes(12) ? 12 : 24) - 1;
-        const route = this.mode !== 'defend' && !v.duel ? escapeStep(v) : undefined;
+        const mobile = this.mode !== 'defend' && !v.duel && v.surface && Number.isInteger(v.x) && Number.isInteger(v.z);
+        const direct = mobile ? escapeStep(v) : undefined;
+        if (!mobile || gap !== 1 || !this.key) this.route = undefined;
+        const next = this.route && detourStep(this.route, v.x, v.z);
+        if (!next) this.route = undefined;
+        let route = next ?? direct;
+        const limit = this.route ? 15 : 11;
         // A pursuer can clear its face, even while standing on our tile. Only
         // keep moving for the same continuously visible identity. Never start
         // from proximity, or extend prayer/food decisions on proximity alone.
         const following = gap === 1 && route && this.plan.withdraw && this.key;
-        const tracked = following ? v.nearby?.find(p => p.key === this.key && p.distance <= 11) : undefined;
+        const tracked = following ? v.nearby?.find(p => p.key === this.key && p.distance <= limit) : undefined;
         const lost = following && v.nearby && !tracked;
         if (gap > 1 || v.tick - this.hitAt > (tracked ? 180 : 10)) this.key = '';
         // Preserve the opening loadout across temporary lapses in targeting.
@@ -198,7 +207,7 @@ export class Assistant {
             return;
         }
         if (current) this.seen = { foe: current, tick: v.tick };
-        if (!foe || foe.distance > (tracked ? 11 : 10) || !foe.key || (!this.key && !v.hit)) {
+        if (!foe || foe.distance > (tracked ? limit : 10) || !foe.key || (!this.key && !v.hit)) {
             this.phase = this.key ? 'disengaging' : 'armed';
             this.reason = this.key ? 'Releasing control' : 'Watching for PvP';
             this.key = '';
@@ -207,8 +216,16 @@ export class Assistant {
         if (!this.key && 'fallback' in this.model) {
             const kit = classify(v);
             if (this.opening?.key !== foe.key) this.opening = { key: foe.key, kit };
-            const rescue = route && this.model.rescue?.[this.opening.kit];
+            // Only a fresh encounter inside the original corridor can start
+            // a detour. Never acquire a different player on an outer leg.
+            const rescue = direct && this.model.rescue?.[this.opening.kit];
             this.plan = rescue ?? this.model.byKit[kit] ?? this.model.fallback;
+            this.route = undefined;
+            if (rescue?.detour) {
+                if (v.z === DEEP.z) this.route = 'west';
+                if (v.z === 3689 && v.x >= 3099 && v.x <= 3109) this.route = 'east';
+            }
+            route = this.route ? detourStep(this.route, v.x, v.z) : direct;
         }
         if (v.hit && (current || age <= 2)) this.hitAt = v.tick;
         this.phase = 'defending';
@@ -223,7 +240,8 @@ export class Assistant {
         const retreat = () => {
             if (!route || !this.plan.withdraw) return;
             this.phase = 'disengaging';
-            this.reason = 'Breaking contact south';
+            this.reason = this.route === 'east' ? 'Taking east route via level 23'
+                : this.route === 'west' ? 'Taking west route' : 'Breaking contact south';
             if (v.tick < Math.max(this.thaw, this.unbound)) {
                 this.reason = 'Waiting for freeze to end';
                 return;

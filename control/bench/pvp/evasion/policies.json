@@ -1,0 +1,112 @@
+{
+  "escape": {
+    "fallback": {
+      "eat": 64,
+      "overhead": "distance",
+      "boost": true,
+      "swap": false
+    },
+    "byKit": {
+      "depleted": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "melee": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "other": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "ranged": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "spell": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "switch": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      }
+    },
+    "rescue": {
+      "other": {
+        "eat": 64,
+        "overhead": "close",
+        "boost": false,
+        "swap": false,
+        "withdraw": 3,
+        "detour": true
+      },
+      "depleted": {
+        "eat": 64,
+        "overhead": "close",
+        "boost": false,
+        "swap": false,
+        "withdraw": 3,
+        "detour": true
+      }
+    }
+  },
+  "deathmatch": {
+    "fallback": {
+      "eat": 48,
+      "overhead": "weapon",
+      "boost": true,
+      "swap": false
+    },
+    "byKit": {
+      "depleted": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "melee": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "other": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "ranged": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "spell": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "switch": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      }
+    }
+  }
+}

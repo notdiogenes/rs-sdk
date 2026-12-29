@@ -7,7 +7,7 @@ import {
     type Input
 } from '../server/engine/tools/lockstep/assistant';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
-import models from './bench/pvp/survival/policies.json';
+import models from './bench/pvp/evasion/policies.json';
 
 type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
     cycles: number[];
@@ -49,6 +49,8 @@ export function helper(
     let previous = '';
     let last = 0;
     let tick = 0;
+    let lostKey = '';
+    let lostUntil = 0;
     function stop(reason = 'Off') {
         policy?.stop();
         policy = undefined;
@@ -68,6 +70,8 @@ export function helper(
         previous = '';
         duel = start.duel;
         cycles = start.cycles.slice();
+        lostKey = '';
+        lostUntil = 0;
         last = clock();
         policy = new Assistant(mode, model);
         policy.arm();
@@ -104,6 +108,12 @@ export function helper(
             const hit = v.cycles.some((cycle, i) => cycle > (cycles[i] ?? 0) && v.types[i]! <= 1);
             cycles = v.cycles.slice();
             const lost = !!previous && !v.visible.has(previous);
+            // A visibility change is not evidence that the combat timer expired.
+            if (hit || v.threats.length || v.duel || v.blocked || v.npc || v.visible.has(lostKey)) lostUntil = 0;
+            else if (lost && current.mode === 'retaliate' && current.responding && current.phase === 'disengaging') {
+                lostKey = previous;
+                lostUntil = tick + 20;
+            }
             previous = v.threats[0]?.key ?? (lost ? '' : previous);
             const sent: string[] = [];
             current.step(
@@ -125,6 +135,7 @@ export function helper(
             const labels = current.mode === 'observe' ? current.proposed.map(label) : sent;
             const status = v.duel
                 ? v.duel.started ? 'Duel · ' + current.reason : 'Armed · waiting for FIGHT!'
+                : tick <= lostUntil ? 'Pursuer out of view · check logout manually'
                 : v.blocked ? 'Armed · waiting for Wilderness or a duel' : current.reason;
             render(
                 status,

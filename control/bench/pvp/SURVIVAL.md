@@ -1,5 +1,7 @@
 # Fleet Desk PvP Assistant · survival and disengagement
 
+> The [follow-up benchmark](EVASION.md) tests the current routes and verifies logout on the local server. This earlier study stopped at the first 12-tile gap. [Original scoring](survival_referee.py)
+
 **Retaliate + Escape improved survival on the local benchmarks. Actual exits remained rare.** Across the four vulnerable kits, the updated helper finished 29 of 1,792 Escape starts alive. Six crossed the Wilderness boundary and 23 reached the 12-tile contact threshold. The previous helper finished one start alive by winning the fight. The new helper lost 1,763 of those starts. [Scores](survival/scores.csv) · [Reversal receipts](survival/reversal.csv.gz) · [Whip-only receipts](survival/whipOnly.csv.gz)
 
 - **Reversal** went from 0 to 23 surviving starts in 1,024, a gain of 2.25 percentage points (paired 95% interval +1.27 to +3.32). All 23 were level-30 contact breaks, averaging 24.70 HP at separation. The Referee stops at 12 tiles, so these fights establish neither a sustained escape nor a logout. [Intervals](survival/paired.csv) · [Terminal rules](../../../server/engine/tools/lockstep/tactics.ts#L100-L104)

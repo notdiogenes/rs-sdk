@@ -27,12 +27,12 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <div class="pvp-controls"><b>PvP Assistant</b>
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option></select>
-<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · can move</option><option value="deathmatch">Deathmatch</option></select>
+<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
 <output id="pvp-status" aria-live="polite">Off</output></div>
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
 <p>In the Duel Arena, arm for each match. One player must open the fight. After FIGHT! the assistant waits for a fresh hit and checks that the marked opponent is facing you or was within the last two ticks. It respects No food and No prayer, leaves movement to you and disarms when the duel ends.</p>
-<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run the mapped south route if supplies are low or your weapon is unrecognized. Deathmatch and Defend never move you. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
+<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run if supplies are low or your weapon is unrecognized. On the mapped level 22 lane it can turn east through level 23. On the level 30 lane it can turn west. Check logout yourself when you break contact. The assistant never logs you out. Deathmatch and Defend never move you. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
 <p>Stop ends helper requests. Your in-game settings, active prayers and queued movement or attacks stay under game control. The last 30 decisions stay in this window.</p>
 <ol id="pvp-history" aria-label="Recent assistant decisions"></ol></details></section></main>
 <script type="module" src="/bots/activity?view=browser&amp;file=game"></script></html>`;

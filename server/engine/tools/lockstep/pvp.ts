@@ -1,4 +1,5 @@
-import { prepare, initial, session } from './assistant-fixture.js';
+import ClientGameProt from '#/network/game/client/ClientGameProt.js';
+import { prepare, initial, routedWalk, session } from './assistant-fixture.js';
 import { redFeint } from './red-feint.js';
 import { turnFighter } from './turn-fighter.js';
 import { arenaOpponent } from './adaptive-opponent.js';
@@ -12,7 +13,7 @@ import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
-import { arenaMap, DEEP, SOUTH_ROUTE } from './arena-map.js';
+import { arenaMap, DEEP, ESCAPE_ROUTES, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
 import type { Network, Trial } from './forecast.js';
@@ -140,6 +141,15 @@ export async function trainBench(spec: {
                 isLineOfSight(0, other, z, x, z + 2)
             )
                 throw Error('Deep cover geometry changed');
+        }
+        if (schedule?.some(m => m.assistant?.verifyEscape)) {
+            for (const path of Object.values(ESCAPE_ROUTES)) {
+                for (let i = 1; i < path.length; i++) {
+                    const [a, b] = path[i - 1]!;
+                    const [x, z] = path[i]!;
+                    if (!isLineOfWalk(0, a, b, x, z)) throw Error(`Blocked detour from ${a},${b} to ${x},${z}`);
+                }
+            }
         }
         let fromX = left,
             fromZ = z;
@@ -395,6 +405,8 @@ export async function trainBench(spec: {
         const audit = match?.measureCombat ? combatAudit(players, match.side, !!study) : undefined;
         const helper = fixture ? session(fixture,clients[match!.side]) : undefined;
         if (helper) decide[match!.side] = () => null;
+        let clearTicks = 0;
+        let combatLocked = false;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -444,7 +456,19 @@ export async function trainBench(spec: {
                 hidden[i] = under || covered;
                 if (v.foe.distance >= 2 && !covered) s.kite++;
             });
-            const normal = result(views);
+            let normal = result(views);
+            // Optional assistant follow-up. Keep the hunter active past a fleeting
+            // gap. Only the Referee sees the server's actual combat logout timer.
+            if (fixture?.verifyEscape && match) {
+                const locked = players[match.side].preventLogoutUntil > World.currentTick;
+                combatLocked ||= locked;
+                clearTicks = combatLocked && !locked && normal === 'draw' ? clearTicks + 1 : 0;
+                // The reaction-time replay attempts once at the original
+                // confirmation tick + 8. A KO or an actual exit takes priority.
+                if (normal === 'draw') normal = null;
+                if (!normal && (fixture.probeAt === undefined ? clearTicks === 3 : frame === fixture.probeAt))
+                    normal = 'draw';
+            }
             const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
             const outcome = (logged ? 'logout' : stairs && normal === 'draw' ? null : normal)
                 ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
@@ -528,7 +552,7 @@ export async function trainBench(spec: {
             if (done) {
                 if (fd !== null) writeSync(fd, trace);
                 ticks += frame;
-                results.push({
+                const record = {
                     seed,
                     hp,
                     records,
@@ -551,7 +575,25 @@ export async function trainBench(spec: {
                     dead: views.map(v => v.dead),
                     ticks: frame,
                     ms: performance.now() - first
-                });
+                };
+                // An isolated Referee check after the final observation. Never
+                // pass server clocks or logout actions to the helper.
+                if (fixture?.verifyEscape && helper && match && outcome === 'draw') {
+                    const defender = players[match.side];
+                    clients[match.side].buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, 2458 >> 8, 2458 & 255]));
+                    frame = -1; // Close the combat log before the Referee's extra cycle.
+                    World.cycle();
+                    if (defender.slot === -1) {
+                        if (!defender.loggingOut || World.getTotalPlayers() !== 1 ||
+                            defender.preventLogoutUntil > World.currentTick - 1)
+                            throw Error(`Unexpected disconnect for seed ${seed}`);
+                        helper.data.logoutAccepted = true;
+                        record.outcome = 'logout';
+                    } else if (fixture.probeAt === undefined || World.getTotalPlayers() !== 2) {
+                        throw Error(`Unconfirmed assistant logout for seed ${seed}`);
+                    }
+                }
+                results.push(record);
                 break;
             }
             if (frame >= (gear ? 3000 : 600)) {
@@ -561,12 +603,14 @@ export async function trainBench(spec: {
                 throw Error(`No terminal outcome for seed ${seed}`);
             }
             for (const [i, c] of clients.entries()) {
-                bufferAction(c, decisions[i], !!studyLevel && views[i].weapon === 1249);
+                const action = decisions[i];
+                if (fixture?.verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
+                else bufferAction(c, action, !!studyLevel && views[i].weapon === 1249);
             }
             if (audit) audit.cycle();
             else World.cycle();
         }
-        for (const p of players) World.removePlayer(p);
+        for (const p of players) if (p.slot !== -1) World.removePlayer(p);
         if (World.getTotalPlayers() || World.newPlayers.size) throw Error('Incomplete reset');
     }
     if (fd !== null) closeSync(fd);

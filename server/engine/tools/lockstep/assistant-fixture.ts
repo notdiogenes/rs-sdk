@@ -1,3 +1,6 @@
+import { CoordGrid } from '#/engine/CoordGrid.js';
+import { findPath } from '#/engine/GameMap.js';
+import ClientGameProt from '#/network/game/client/ClientGameProt.js';
 import World from '#/engine/World.js';
 import type Player from '#/engine/entity/Player.js';
 import { Assistant, type Plan, type Model, type Mode, type Input } from './assistant.js';
@@ -17,7 +20,24 @@ export type Scenario = {
     mode: Mode;
     plan: Plan | Model;
     stop?: number;
+    verifyEscape?: boolean;
+    probeAt?: number;
 };
+
+// Fleet Desk routes game clicks around terrain. Supply the engine's normal
+// path turns for both fighters, with the same packet format and 25-point cap.
+export function routedWalk(client: MemoryClient, p: Player, [x, z]: [number, number]) {
+    const path = findPath(p.level, p.x, p.z, x, z);
+    if (!path.length) throw Error(`Empty walk from ${p.x},${p.z} to ${x},${z}`);
+    const start = CoordGrid.unpackCoord(path[0]);
+    const bytes = [ClientGameProt.MOVE_GAMECLICK.id, 3 + 2 * path.length, 1,
+        start.x >> 8, start.x & 255, start.z >> 8, start.z & 255];
+    for (const coord of path.subarray(1)) {
+        const turn = CoordGrid.unpackCoord(coord);
+        bytes.push(turn.x - start.x, turn.z - start.z);
+    }
+    client.buffer(Buffer.from(bytes));
+}
 
 // Fixture construction only. No replenishment or fitting inside an episode.
 export function prepare(p: Player, s: Scenario) {
@@ -70,6 +90,7 @@ export function session(s: Scenario, client: MemoryClient) {
         proposed = 0;
     return {
         data: {
+            logoutAccepted: false,
             commands,
             frames,
             get stopped() {
@@ -110,12 +131,13 @@ export function session(s: Scenario, client: MemoryClient) {
                         special: p.getVar(301) === 1,
                         iceCaught: v.iceCaught,
                         bound: !!v.caught && !v.iceCaught,
-                        nearby: [foe],
-                        threats: facing ? [foe] : []
+                        nearby: foe.distance <= 15 ? [foe] : [],
+                        threats: facing && foe.distance <= 15 ? [foe] : []
                     },
                     a => {
                         commands.push([t, a]);
-                        bufferAction(client, a);
+                        if (s.verifyEscape && 'walk' in a) routedWalk(client, p, a.walk);
+                        else bufferAction(client, a);
                     }
                 );
                 proposed += policy.proposed.length;
@@ -137,7 +159,10 @@ export function session(s: Scenario, client: MemoryClient) {
                 v.hp,
                 rival.levels[3],
                 v.z,
-                rival.z
+                rival.z,
+                Math.max(0, p.preventLogoutUntil - World.currentTick),
+                v.x,
+                rival.x
             ]);
         }
     };
