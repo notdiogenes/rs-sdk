@@ -5,6 +5,7 @@ import type { Intervention, Mobile, MobileAction, MobileView } from './tactics.j
 import { fighter, type View, type MealPolicy } from './duel.js';
 
 export type Match = {
+    assistant?: import("./assistant-fixture.js").Scenario;
     seed: number;
     side: 0 | 1;
     safety: number;

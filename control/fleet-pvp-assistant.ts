@@ -1,0 +1,148 @@
+import {
+    Assistant,
+    capabilities,
+    type Mode,
+    type Model,
+    type Reading,
+    type Input
+} from '../server/engine/tools/lockstep/assistant';
+import models from './bench/pvp/assistant/policies.json';
+
+type Snapshot = Omit<Reading, 'tick' | 'hit'> & { cycles: number[]; types: number[]; visible: Set<string> };
+type Game = {
+    ingame: boolean;
+    pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
+    pvpFrame(): Snapshot | null;
+    clickComponent(id: number): boolean;
+    useInventoryItem(slot: number, option: number): boolean;
+    walkTo(x: number, z: number, running: boolean): { moved: boolean };
+};
+
+function dispatch(game: Game, a: Input) {
+    if ('pray' in a) return game.clickComponent(5609 + a.pray);
+    if ('walk' in a) return game.walkTo(...a.walk, true).moved;
+    // Resolve a specific slot again at the point of dispatch. Never click its replacement.
+    const [slot, id, option] = 'eat' in a ? [a.eat, a.id, 1] : [a.slot, a.equip, 2];
+    const current = game.pvpFrame();
+    return (
+        !!current &&
+        !current.blocked &&
+        current.pack.some(([s, item]) => s === slot && item === id) &&
+        game.useInventoryItem(slot, option)
+    );
+}
+
+export function helper(
+    game: Game,
+    render: (state: string, active: boolean, record?: string) => void,
+    clock = () => performance.now()
+) {
+    let policy: Assistant | undefined;
+    let cycles: number[] = [];
+    let previous = '';
+    let last = 0;
+    let tick = 0;
+    function stop(reason = 'Off') {
+        policy?.stop();
+        policy = undefined;
+        previous = '';
+        render(reason, false);
+    }
+    function check() {
+        if (policy && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
+    }
+    function arm(mode: Mode, model: Model) {
+        const start = game.pvpFrame();
+        if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
+        if (mode === 'retaliate' && !start.native) return stop('Enable Auto Retaliate in game or choose Defend');
+        if (mode === 'retaliate' && start.autoSpell && !capabilities({ ...start, tick: 0, hit: false }).single)
+            return stop('Check autocast and runes · only Ice Blitz and Fire Wave supported');
+        previous = '';
+        cycles = start.cycles.slice();
+        last = clock();
+        policy = new Assistant(mode, model);
+        policy.arm();
+        render('Armed · watching for PvP', true);
+    }
+    game.pvpAssistant = {
+        stop: () => stop(),
+        draft(text) {
+            if (!policy?.draft(text)) return false;
+            stop('Off · stopped locally');
+            return true;
+        },
+        tick() {
+            check();
+            const current = policy;
+            if (!current) return;
+            last = clock();
+            const v = game.pvpFrame();
+            if (!v || v.hp <= 0) return stop();
+            if (
+                current.mode === 'retaliate' &&
+                (!v.native || (v.autoSpell && !capabilities({ ...v, tick, hit: false }).single))
+            )
+                return stop('Off · check Auto Retaliate and autocast');
+            const hit = v.cycles.some((cycle, i) => cycle > (cycles[i] ?? 0) && v.types[i]! <= 1);
+            cycles = v.cycles.slice();
+            const lost = !!previous && !v.visible.has(previous);
+            previous = v.threats[0]?.key ?? (lost ? '' : previous);
+            const sent: string[] = [];
+            current.step({ ...v, hit, tick: ++tick, blocked: v.blocked || lost }, (input) => {
+                if (current !== policy) return;
+                sent.push(label(input) + (dispatch(game, input) ? '' : ' (blocked)'));
+            });
+            if (current !== policy) return;
+            if (current.phase === 'disabled') return stop();
+            const labels = current.mode === 'observe' ? current.proposed.map(label) : sent;
+            render(
+                v.blocked ? 'Armed · waiting for Wilderness play' : current.reason,
+                true,
+                labels.length
+                    ? tick + ' · ' + (current.mode === 'observe' ? 'Proposed ' : 'Requested ') + labels.join(', ')
+                    : undefined
+            );
+        }
+    };
+    return { arm, stop, check };
+}
+
+function label(a: Input) {
+    if ('pray' in a) return ['strength', 'attack', 'protect magic', 'protect missiles', 'protect melee'][a.pray - 10]!;
+    if ('eat' in a) return 'eat #' + a.id;
+    if ('equip' in a) return 'equip #' + a.equip;
+    return 'step south';
+}
+
+export function installAssistant(game: Game) {
+    const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
+    const mode = get<HTMLSelectElement>('mode');
+    const settings = get<HTMLSelectElement>('settings');
+    const status = get('status');
+    const history = get('history');
+    const button = get<HTMLButtonElement>('arm');
+    const controller = helper(game, (text, active, record) => {
+        status.textContent = text;
+        mode.disabled = settings.disabled = active;
+        button.textContent = active ? 'Stop' : 'Arm';
+        button.setAttribute('aria-pressed', String(active));
+        if (record) {
+            const item = document.createElement('li');
+            item.textContent = record;
+            history.prepend(item);
+            if (history.childElementCount > 30) history.lastElementChild?.remove();
+        }
+    });
+    button.onclick = () => {
+        if (mode.disabled) controller.stop();
+        else {
+            history.replaceChildren();
+            controller.arm(mode.value as Mode, models[settings.value as keyof typeof models] as Model);
+        }
+        document.querySelector('canvas')?.focus();
+    };
+    window.addEventListener('pagehide', () => controller.stop());
+    window.setInterval(controller.check, 500);
+    button.disabled = false;
+    return controller;
+}

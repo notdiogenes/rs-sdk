@@ -1,3 +1,4 @@
+import { prepare, initial, session } from './assistant-fixture.js';
 import { redFeint } from './red-feint.js';
 import { turnFighter } from './turn-fighter.js';
 import { arenaOpponent } from './adaptive-opponent.js';
@@ -89,6 +90,7 @@ export async function trainBench(spec: {
     let skipPublication = false;
     let observers: ReturnType<typeof observe>[] = [];
     let views: View[] = [];
+    let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
     World.benchClock = {
@@ -97,6 +99,9 @@ export async function trainBench(spec: {
         directFrame() {
             if (frame >= 0) {
                 views = observers.map(read => read(frame + 1));
+                if (facing) for (const [i,p] of subjects.entries()) {
+                    if (p.masks & PlayerInfoProt.FACE_ENTITY) facing[i] = p.faceEntity;
+                }
                 landed?.forEach((events, i) => {
                     const victim = subjects[1 - i];
                     if (poison) {
@@ -181,6 +186,8 @@ export async function trainBench(spec: {
                 !isLineOfWalk(0, a.x, a.z, a.x + 3, a.z) || !isLineOfSight(0, a.x, a.z, a.x + 3, a.z))
                 throw Error('Bad study spawn');
         }
+        const fixture = match?.assistant;
+        facing = fixture ? [-1,-1] : undefined;
         const ancient = match?.encounter?.successor?.pressure?.ice;
         const rivalIce = match?.encounter?.rivalPolicy?.pressure?.ice;
         const usesIce = (i: number) => i === match?.side ? ancient : rivalIce;
@@ -200,6 +207,7 @@ export async function trainBench(spec: {
                 p.invAdd(93,560,800);
                 p.invAdd(93,555,1200);
             }
+            if (fixture && i === match!.side) prepare(p,fixture);
             clients[i].state = 1;
             World.newPlayers.add(p);
             if (i === 0) World.cycle();
@@ -214,7 +222,13 @@ export async function trainBench(spec: {
             if (
                 p.slot !== i + 1 ||
                 p.x !== (spec.mobile ? spawn(gear?.[i], i).x : 3100 + i) ||
-                p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540) ||
+                p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540)
+            ) throw Error('Bad spawn');
+            if (fixture && i === match!.side) {
+                initial(p,fixture);
+                continue;
+            }
+            if (
                 (spec.mobile && (p.levels[5] !== 70 || p.invGetSlot(93, 2)?.id !== (gear?.[i].spare ?? 1319))) ||
                 p.levels[3] !== 99 ||
                 !p.baseLevels.slice(0, 4).every(n => n === 99) ||
@@ -234,7 +248,7 @@ export async function trainBench(spec: {
         }
         observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i]));
         views = observers.map(read => read(0));
-        if (views.some(v => v.food.length !== spec.food)) throw Error('Wrong food');
+        if (views.some((v,i) => v.food.length !== (fixture && i === match!.side ? fixture.food : spec.food))) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
         subjects = players;
         combatMark.fill(false);
@@ -379,6 +393,8 @@ export async function trainBench(spec: {
         const lastImpact = [-100, -100],
             hidden = [false, false];
         const audit = match?.measureCombat ? combatAudit(players, match.side, !!study) : undefined;
+        const helper = fixture ? session(fixture,clients[match!.side]) : undefined;
+        if (helper) decide[match!.side] = () => null;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -435,6 +451,11 @@ export async function trainBench(spec: {
             const done = outcome !== null;
             extras[0].length=extras[1].length=0;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            if (helper && match) {
+                const i = match.side;
+                helper.record(frame, views[i] as MobileView, facing![1-i] === 32768 + players[i].slot,
+                    done, players[i], players[1-i]);
+            }
             if (sample && match) {
                 const i = match.side;
                 const v = views[i] as MobileView;
@@ -495,8 +516,11 @@ export async function trainBench(spec: {
             // Referee evidence only. Keep freeze timers out of policy observations.
             const frozen = (i: number) => !!field && Number(players[i].getVar(42)) >= World.currentTick - 1;
             // The server drops actions while delayed by a spear. Still send the policies’ actual inputs.
-            if (records) records.forEach((r, i) => r.check(frame, views[i],
-                studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i)));
+            if (records) records.forEach((r, i) => {
+                // Assistant sessions audit their own variable inventory and multi-input frames above.
+                if (helper && i === match!.side) return;
+                r.check(frame, views[i], studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i));
+            });
             else {
                 const rooted = field ? players.map((_, i) => frozen(i)) : undefined;
                 trace += JSON.stringify({ seed, tick: frame, hp, actions, views, decisions, rooted, ...(gear?.[1].goondelf ? {extras}:{}) }) + '\n';
@@ -519,6 +543,7 @@ export async function trainBench(spec: {
                     decisionsV9,
                     stairs: stairs?.log,
                     audit: audit?.finish(),
+                    assistant: helper?.data,
                     ...(snapshot ? { observations, referee } : {}),
                     ...(trial ? { trial, health } : {}),
                     gear,

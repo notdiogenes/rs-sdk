@@ -674,6 +674,8 @@ export class Client extends GameShell {
     private loginInProgress: boolean = false;
 
     // rs-sdk: Callback fired when a game tick is received (PLAYER_INFO packet processed)
+    // Separate from the SDK callback. Only the Fleet Desk game window installs this.
+    pvpAssistant?: { tick(): void; draft(text: string): boolean; stop(): void };
     private onGameTickCallback: (() => void) | null = null;
 
     // rs-sdk: Adaptive tick speed: measures real server tick interval to scale client movement
@@ -779,6 +781,48 @@ export class Client extends GameShell {
      */
     setOnGameTickCallback(callback: (() => void) | null): void {
         this.onGameTickCallback = callback;
+    }
+
+    // One snapshot per decoded PLAYER_INFO. No draft text or guessed damage source.
+    pvpFrame() {
+        const self = this.localPlayer;
+        if (!this.ingame || !self || this.selfSlot < 0) return null;
+        const threats = [];
+        const visible = new Set<string>();
+        const face = 32768 + this.selfSlot;
+        for (let i = 0; i < this.playerCount; i++) {
+            const index = this.playerIds[i];
+            const p = this.players[index];
+            if (!p || p === self || !p.name) continue;
+            const key = index + '/' + p.name;
+            visible.add(key);
+            if (p.faceEntity !== face) continue;
+            threats.push({ key, weapon: p.appearance[3] >= 512 ? p.appearance[3] - 512 : -1,
+                distance: Math.max(Math.abs(p.x - self.x), Math.abs(p.z - self.z)) >> 7, overhead: p.headicons & 56 });
+        }
+        let npc = false;
+        for (let i = 0; i < this.npcCount; i++) {
+            if (this.npc[this.npcIds[i]]?.faceEntity === face) npc = true;
+        }
+        const inv = IfType.list[3214], worn = IfType.list[1688];
+        if (!inv?.linkObjType || !inv.linkObjNumber || !worn?.linkObjType) return null;
+        const pack: [number,number,number][] = [];
+        for (let i = 0; i < inv.linkObjType.length; i++) {
+            if (inv.linkObjType[i] > 0) pack.push([i, inv.linkObjType[i] - 1, inv.linkObjNumber[i]]);
+        }
+        const active = [];
+        for (let i = 0; i < 15; i++) if (this.var[83 + i] === 1) active.push(i);
+        const levels = this.statEffectiveLevel;
+        const surface = this.mainOverlayId === 193 && this.minusedlevel === 0;
+        return { threats, visible, npc, pack, active, surface,
+            x: this.mapBuildBaseX + (self.x >> 7), z: this.mapBuildBaseZ + (self.z >> 7),
+            blocked: (!surface && this.mainOverlayId !== 197) || this.mainModalId !== -1 ||
+                this.sideModalId !== -1 || this.chatModalId !== -1,
+            cycles: Array.from(self.damageCycles), types: Array.from(self.damageTypes),
+            hp: levels[3], maxHp: this.statBaseLevel[3], prayer: levels[5], basePrayer: this.statBaseLevel[5],
+            attack: levels[0], ranged: levels[4], magic: levels[6], weapon: worn.linkObjType[3] - 1,
+            native: this.var[172] === 0, ancient: (this.var[439] & 1) !== 0, special: this.var[301] === 1,
+            autoSpell: this.var[108] === 3 ? IfType.list[352]?.text || 'unknown' : '' };
     }
 
     /** Client-cycle clock used by entity animation and combat-cycle fields. */
@@ -5038,6 +5082,7 @@ export class Client extends GameShell {
         }
 
         this.stream = null;
+        this.pvpAssistant?.stop();
         this.ingame = false;
         this.loginscreen = 0;
         this.loginUser = '';
@@ -5086,6 +5131,7 @@ export class Client extends GameShell {
 
         const oldStream = this.stream;
 
+        this.pvpAssistant?.stop();
         this.ingame = false;
         await this.login(this.loginUser, this.loginPass, true);
         if (!this.ingame) {
@@ -5674,11 +5720,13 @@ export class Client extends GameShell {
                         // custom: when typing a command, you can use the debugproc character (tilde)
                         if (key >= 32 && (key <= 122 || (this.chatInput.startsWith('::') && key <= 126)) && this.chatInput.length < 80) {
                             this.chatInput = this.chatInput + String.fromCharCode(key);
+                            if (this.pvpAssistant?.draft(this.chatInput)) this.chatInput = '';
                             this.redrawChat = true;
                         }
 
                         if (key === 8 && this.chatInput.length > 0) {
                             this.chatInput = this.chatInput.substring(0, this.chatInput.length - 1);
+                            if (this.pvpAssistant?.draft(this.chatInput)) this.chatInput = '';
                             this.redrawChat = true;
                         }
 
@@ -9119,6 +9167,7 @@ export class Client extends GameShell {
                 this.getPlayerPos(this.in, this.psize);
                 this.awaitingPlayerInfo = false;
 
+                try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop(); }
                 // Publish this tick only after its player update is fully decoded.
                 if (this.onGameTickCallback) {
                     this.onGameTickCallback();

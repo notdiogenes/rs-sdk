@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Fleet Desk PvP Assistant under ten loadouts](ASSISTANT.md)
+
 [Reversal counterplay against Sustained](REVERSAL.md)
 
 [Sustained pressure, remaining HP and opponent diversity](SUSTAINED.md)

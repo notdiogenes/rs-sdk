@@ -5372,7 +5372,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (!signedIn) { openSignIn(button); return; }
         const endpoint = '/bots/activity?view=browser&bot=' + encodeURIComponent(button.dataset.openGame);
         const returning = button.dataset.return === 'true';
-        const popup = returning ? null : window.open('about:blank', '_blank', 'popup,width=830,height=620');
+        const popup = returning ? null : window.open('about:blank', '_blank', 'popup,width=830,height=705');
         button.disabled = true;
         try {
             if (returning) await request(endpoint, { action: 'return' });

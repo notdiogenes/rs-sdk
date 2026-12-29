@@ -14,9 +14,26 @@ body{margin:0;background:#10171c;color:#f1f5f8;font:14px system-ui;display:grid;
 main{width:min(100%,900px)}header{display:flex;align-items:center;gap:16px;padding:12px}
 span{color:#a9c5c5;flex:1}button{color:inherit;background:#20373c;border:1px solid #49666b;border-radius:6px;padding:8px 12px;cursor:pointer}
 canvas{display:block;margin:auto;width:min(100%,765px);height:auto;outline:none}button:disabled{opacity:.5}
+section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top:1px solid #344851;padding:8px 0}
+.pvp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}select{font:inherit;background:#192c34;color:inherit;border:1px solid #415860;border-radius:6px;padding:6px}
+#pvp-arm{min-width:66px;font-weight:600;background:#135549}#pvp-arm[aria-pressed=true]{background:#883535;border-color:#ef9a88}
+#pvp-status{margin-left:auto;color:#a1e2da}details{margin-top:6px;font-size:13px;color:#bfd0d4}summary{cursor:pointer}
+#pvp-history{max-height:130px;overflow:auto;line-height:1.6}details p{line-height:1.45;max-width:76ch}
+@media(max-width:780px){section{padding-inline:10px}header{gap:6px}#pvp-status{margin-left:0}}
 </style>
 <main><header><strong>Fleet Desk</strong><span role="status">Loading game…</span><button disabled>Return to VPS</button></header>
-<canvas id="canvas" width="765" height="503" tabindex="0"></canvas></main>
+<canvas id="canvas" width="765" height="503" tabindex="0"></canvas>
+<section aria-label="PvP Assistant">
+<div class="pvp-controls"><b>PvP Assistant</b>
+<select id="pvp-mode" aria-label="Assistant mode">
+<option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option></select>
+<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape</option><option value="deathmatch">Deathmatch</option></select>
+<button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
+<output id="pvp-status" aria-live="polite">Off</output></div>
+<details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
+<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. Both policies fight with your current weapon. Neither walks you to safety. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
+<p>Stop ends helper requests. Your in-game settings, active prayers and any attacks already queued stay under game control. The last 30 decisions stay in this window.</p>
+<ol id="pvp-history" aria-label="Recent assistant decisions"></ol></details></section></main>
 <script type="module" src="/bots/activity?view=browser&amp;file=game"></script></html>`;
 
 export async function handleBrowser(request: Request, session: string | undefined, service?: BrowserService,

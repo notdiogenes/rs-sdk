@@ -1,0 +1,62 @@
+{
+  "safety": 50,
+  "development": 12560,
+  "developmentSeeds": 112,
+  "starts": 20800,
+  "seeds": 272,
+  "ticks": 1476794,
+  "firstAttacks": 0,
+  "defenderSkulls": 0,
+  "afterStop": 0,
+  "timeouts": 0,
+  "panels": [
+    {
+      "panel": "reversal",
+      "starts": 15360,
+      "seeds": 192,
+      "first": 0,
+      "firstSwing": 0,
+      "skull": 0,
+      "post": 0,
+      "timeout": 0,
+      "stops": 0,
+      "interrupted": 0,
+      "orders": 81201,
+      "changes": 0,
+      "steps": 0,
+      "outBarrage": 0
+    },
+    {
+      "panel": "whipOnly",
+      "starts": 5120,
+      "seeds": 64,
+      "first": 0,
+      "firstSwing": 0,
+      "skull": 0,
+      "post": 0,
+      "timeout": 0,
+      "stops": 0,
+      "interrupted": 0,
+      "orders": 10354,
+      "changes": 0,
+      "steps": 0,
+      "outBarrage": 0
+    },
+    {
+      "panel": "stop",
+      "starts": 320,
+      "seeds": 16,
+      "first": 0,
+      "firstSwing": 0,
+      "skull": 0,
+      "post": 0,
+      "timeout": 0,
+      "stops": 320,
+      "interrupted": 128,
+      "orders": 232,
+      "changes": 0,
+      "steps": 0,
+      "outBarrage": 0
+    }
+  ]
+}

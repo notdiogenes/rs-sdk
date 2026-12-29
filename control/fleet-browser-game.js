@@ -1,5 +1,7 @@
 import { Client } from '../server/webclient/src/client/Client.ts';
 
+import { installAssistant } from './fleet-pvp-assistant.ts';
+
 const endpoint = '/bots/activity?view=browser';
 const bot = new URL(location.href).searchParams.get('bot');
 const status = document.querySelector('[role=status]');
@@ -53,8 +55,10 @@ async function play() {
     status.textContent = 'Switching clients…';
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
+    const assistant = installAssistant(game);
     back.disabled = false;
     back.onclick = async () => {
+        assistant.stop();
         back.disabled = true;
         try { await post('return', login.key); leave(); }
         catch (error) { status.textContent = error.message; back.disabled = false; }
@@ -66,11 +70,11 @@ async function play() {
     for (;;) {
         try {
             const response = await post('pulse', login.key, game.ingame);
-            if (response.close) return leave();
+            if (response.close) { assistant.stop(); return leave(); }
             if (game.ingame) online = true;
             status.textContent = !game.ingame ? (online ? 'Reconnecting…' : 'Logging in…')
                 : response.pending ? 'Connecting Fleet Desk…' : 'Connected to Fleet Desk';
-        } catch { status.textContent = 'Waiting for Fleet Desk…'; }
+        } catch { assistant.stop(); status.textContent = 'Waiting for Fleet Desk…'; }
         await wait(2000);
     }
 }

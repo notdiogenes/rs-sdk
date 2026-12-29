@@ -223,6 +223,18 @@ saved tiles. Selecting a bookmark checks the tile again. Choose a bot before
 or after the bookmark to preview its route. Sending travel still requires
 confirmation.
 
+### PvP Assistant in Browser
+
+Open **Browser** on the bot card and use **PvP Assistant** below the game. Pick **Escape** or **Deathmatch** and press **Arm**. Every window starts off. The helper reads the current inventory, equipment, levels and active autocast. It never banks or fits a loadout. [Browser controls](fleet-pvp-assistant.ts) · [Decision rules](../server/engine/tools/lockstep/assistant.ts)
+
+- **Observe** shows proposed decisions in the expandable activity list and issues no inputs. The last 30 entries stay in the window.
+- **Defend** eats recognized food and selects protection prayers. Native Auto Retaliate keeps your existing setting.
+- **Retaliate** requires Auto Retaliate already enabled in game. It adds melee combat prayers when the selected policy and remaining prayer support them. The game chooses the attacker and carries out every strike. If using autocast, select Ice Blitz or Fire Wave and carry the required runes. Area spells can skull you even when returning fire. [Retaliation queue](../server/content/scripts/skill_combat/scripts/player/auto_retaliate.rs2) · [Area spell rules](../server/content/scripts/skill_combat/scripts/pvp/spells/scripts/ancient_magicks.rs2)
+
+Type **stop** as the entire public chat draft, without Enter, or click **Stop**. A matched draft is consumed locally. Re-arm explicitly to resume. This stops further assistant inputs. Existing in-game Auto Retaliate, active prayers and attacks already sent remain under game control. A stale tick stream, death, disconnect or returning to the VPS also disarms the helper. [Input handling](../server/webclient/src/client/Client.ts) · [Tests](fleet-pvp-assistant.test.ts)
+
+The helper acts during Wilderness play after a fresh hit and a single nearby player facing you now or in the previous two ticks. This is a signal for self-care only. Multiple candidates, a targeting NPC, an open modal or a conflicting identity suspend support. Both trained policies leave movement and equipment to you. Escape uses a survival-weighted score and does not navigate to the border. [Local results and limits](bench/pvp/ASSISTANT.md)
+
 ### Temporary commands
 
 Open **Inventory**, **Bank**, or **Equipment** on a bot card to inspect its
