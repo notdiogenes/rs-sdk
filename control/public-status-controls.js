@@ -1925,6 +1925,30 @@ import { createLocationResolver } from '../sdk/location-resolver';
     const auditRate = value => Number.isFinite(value) ? number(Math.round(value * 100) / 100) : '—';
     const auditSearchShare = r => r.durationMs && !r.scope.phase && r.scope.task?.startsWith('pickpocket-')
         ? (r.phases.find(p => p.phase === 'thieving-search')?.duration_ms ?? 0) / r.durationMs : null;
+    const pocketLabels = {
+        stationary: 'Stationary pickpocketing', following: 'Following a moving target',
+        switching: 'Switching targets', returning: 'Returning from bank', positioning: 'Coordinated positioning',
+    };
+    const pocketPercent = share => share > 0 && share < 0.0001 ? '<0.01%' : num.format(Math.round(share * 10000) / 100) + '%';
+    function renderPocketTime(report) {
+        const timing = report.pickpocketTime;
+        if (!timing) return report.phases.some(p => p.phase === 'thieving-pickpocket')
+            ? auditPanel('Pickpocket movement', auditEmpty('No movement samples for these runs.')) : '';
+        const { measuredMs, phaseMs, categories } = timing;
+        const bars = categories.map(({ category, ticks, ms, share }) => {
+            const label = pocketLabels[category];
+            const count = number(ticks) + (ticks === 1 ? ' tick' : ' ticks');
+            return auditBar(label, auditDuration(ms) + ' · ' + pocketPercent(share), ms, measuredMs,
+                `<span>${escape(label)} <small class="pocket-ticks">${count}</small></span>`);
+        }).join('');
+        const coverage = phaseMs >= measuredMs
+            ? `Classified ${auditDuration(measuredMs)} of ${auditDuration(phaseMs)} in the pickpocket phase.`
+            : `Classified ${auditDuration(measuredMs)}. The live phase total is still updating.`;
+        return auditPanel('Pickpocket movement', `<p class="insight-note">${coverage}
+            Percentages use classified time only.</p>${bars}
+            <p class="insight-note">Bank returns take priority over switches. Search and stun recovery are separate.
+            Gaps and runs without measurements are excluded.</p>`);
+    }
     function renderComparison(report, baseline) {
         const revisionTitle = r => auditRevisionLabel(r.scope.revision);
         const attempts = r => r.pickpocket.count ? number(r.pickpocket.successes) + ' / ' + number(r.pickpocket.count) : '—';
@@ -1941,6 +1965,15 @@ import { createLocationResolver } from '../sdk/location-resolver';
             ['Successful pickpockets / min', r => auditRate(auditPicksPerMinute(r))],
             ['Pickpocket timeout rate', r => auditPercent(timeoutRate(r))],
         );
+        if (report.pickpocketTime || baseline.pickpocketTime) {
+            rows.push(['Classified pickpocket time', r => auditDuration(r.pickpocketTime?.measuredMs)]);
+            for (const [key, label] of Object.entries(pocketLabels)) {
+                rows.push([label, r => {
+                    const row = r.pickpocketTime?.categories.find(c => c.category === key);
+                    return row ? escape(pocketPercent(row.share)) : '—';
+                }]);
+            }
+        }
         if (Number.isFinite(report.throughput.xpPerHour) || Number.isFinite(baseline.throughput.xpPerHour)) {
             rows.push(['XP / hour', r => Number.isFinite(r.throughput.xpPerHour) ? number(Math.round(r.throughput.xpPerHour)) : '—']);
         }
@@ -1977,6 +2010,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             ${auditPanel('Time by phase', phases.filter(phase => phase.duration_ms > 0).map(phase =>
                 auditBar(auditName(phase.phase), `${auditDuration(phase.duration_ms)} · ${auditPercent(phase.share)}`, phase.duration_ms,
                     durationMs, auditTrace(auditName(phase.phase), phase.run_id, phase.phase))).join('') || '<p>No phase time recorded.</p>')}
+            ${renderPocketTime(report)}
             ${auditPanel('Recorded outcomes', outcomes.length ? `<ul>${outcomes.map(row => `<li class="audit-row insight-outcome">
                 <div>${auditTrace(auditName(row.name), row.trace_run_id, report.scope.phase, row.name)}
                     ${row.trace_run_id === null ? '<small class="trace-unavailable">Detail expired</small>' : ''}</div>
@@ -2013,6 +2047,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
                 <summary>Retained failure evidence (${number(failureEvidence.length)})</summary><ul>${failureEvidence.map(row => auditEventRow(row, run.task)).join('')}</ul></details>` : ''}
             ${phases.length || signals.length ? `<details class="audit-run-summary"><summary>Phase totals and recorded outcomes</summary>
                 <div class="insight-grid">${phases.length ? auditPanel('Phase totals', '<ul>' + phaseLinks + '</ul>') : ''}
+                ${renderPocketTime(report)}
                 ${signals.length ? auditPanel('Recorded outcomes', '<ul>' + signalRows + '</ul>') : ''}</div></details>` : ''}
             <section><h3 id="audit-timeline-title">${escape(title)}</h3>
             ${auditOperation ? '<p class="insight-note">Events linked by operation ID, shown in sequence.</p>' : ''}

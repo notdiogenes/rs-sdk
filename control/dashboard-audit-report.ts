@@ -1,7 +1,7 @@
 import { explainSignal } from './activity-explanation-contract';
 import type { Database } from 'bun:sqlite';
 import { auditDay, auditKinds, auditRetentionDays, safeAuditName } from './dashboard-audit-schema';
-import { readDashboardAuditInsights } from './dashboard-audit-insights-report';
+import { readDashboardAuditInsights, readPickpocketTime } from './dashboard-audit-insights-report';
 
 export function auditDashboardLocation(searchParams: URLSearchParams) {
     const dashboard = new URLSearchParams({ audit: '1' });
@@ -115,7 +115,11 @@ export function readDashboardAudit(db: Database, now: number, params: URLSearchP
         const detail = db.query<{ id: number; at: number; phase: string; kind: string; name: string; data: string }, Array<string | number>>(
             `SELECT id, at, phase, kind, name, data FROM audit_events WHERE ${where} AND id < ? ORDER BY id DESC LIMIT ?`)
             .all(...values, before, limit + 1);
-        return { run, phases: db.query('SELECT * FROM audit_phases WHERE run_id = ? ORDER BY phase').all(id),
+        const phases = db.query<{ phase: string; duration_ms: number; [key: string]: unknown }, [string]>(
+            'SELECT * FROM audit_phases WHERE run_id = ? ORDER BY phase').all(id);
+        return { run, phases,
+            pickpocketTime: readPickpocketTime(db, phases.find(p => p.phase === 'thieving-pickpocket')?.duration_ms,
+                'WITH runs AS (SELECT ? AS id)', [id]),
             signals: db.query<{ evidence: string | null }, [string]>(`SELECT s.*, m.elapsed_ms, m.xp_gained,
                 m.coins_gained, m.hp_lost FROM audit_signals s LEFT JOIN audit_attempt_metrics m USING(run_id, phase, kind, name)
                 WHERE s.run_id = ? ORDER BY s.phase, s.kind, s.name`)

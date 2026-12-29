@@ -1,5 +1,6 @@
 import { auditEvent } from '../../sdk/audit-trace';
 import type { ScriptContext } from '../../sdk/runner';
+import type { pocketMotion } from './pickpocket-motion';
 import type { NearbyNpc } from '../../sdk/types';
 
 // human_pickpocket in server/content/pack/seq.pack. Observations work across
@@ -8,7 +9,7 @@ const picking = 881;
 const sides = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const;
 const key = (name: string) => name.toLowerCase().replaceAll('_', ' ');
 
-export function pocketFormation({ sdk }: ScriptContext) {
+export function pocketFormation({ sdk }: ScriptContext, motion?: ReturnType<typeof pocketMotion>) {
     let target = '';
     let attempts = 0;
     let previousTick = -1;
@@ -71,12 +72,19 @@ export function pocketFormation({ sdk }: ScriptContext) {
                 !live.nearbyNpcs.some(n => n.index === npc.index && n.id === npc.id &&
                     (n.tileX ?? n.x) === x && (n.tileZ ?? n.z) === z)) break;
             attempts++;
-            const sent = await sdk.sendWalk(tx, tz, true);
+            const observation = motion?.observe(npc, true);
+            let sent;
+            try {
+                sent = await sdk.sendWalk(tx, tz, true);
+                if (sent.success && sdk.getState()?.tick === state.tick) await sdk.waitForTicks(1);
+            } finally {
+                observation?.unsubscribe();
+            }
             auditEvent('decision', 'pickpocket-position', {
                 target: npc.index, rank, groupSize: members.length + 1, x, z, tx, tz, attempts, sent: sent.success,
+                pocketTiming: sent.success ? observation?.timing : undefined,
             });
             if (!sent.success) break;
-            if (sdk.getState()?.tick === state.tick) await sdk.waitForTicks(1);
             return true;
         }
         attempts = 0;

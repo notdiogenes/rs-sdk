@@ -593,6 +593,67 @@ test('keeps a pickpocket intent, dispatch, and outcome linked in the live trace 
     }
 });
 
+test('pickpocket time survives detail eviction, respects filters and never inflates phase or attempt totals', () => {
+    const directory = mkdtempSync(join(process.cwd(), '.audit-test-'));
+    let now = Date.now();
+    const audit = dashboardAudit(directory, () => now);
+    try {
+        const params = new URLSearchParams('mode=insights&task=pickpocket-knights&bot=Scout&revision=123abcd&baseline=abcdef0');
+        const old = audit.begin('Scout', 'pickpocket-knights', 'abcdef0', null, []);
+        audit.append(old, { kind: 'phase', name: 'thieving-pickpocket' });
+        now += 10_000;
+        audit.finish(old, 0, false);
+        const run = audit.begin('Scout', 'pickpocket-knights', '123abcd', null, []);
+        const position = { kind: 'decision', name: 'pickpocket-position', sent: true,
+            pocketTiming: { positioning: { ticks: 1, ms: 400 } } } as const;
+        audit.append(run, { kind: 'phase', name: 'thieving-search' });
+        audit.append(run, position);
+        now += 1_000;
+        audit.append(run, { kind: 'phase', name: 'thieving-pickpocket' });
+        now += 4_000;
+        audit.appendBatch(run, [
+            position, { ...position, sent: false },
+            { kind: 'milestone', name: 'pickpocket-attempt-succeeded', elapsedMs: 2000, coinsGained: 50, pocketTiming: {
+                stationary: { ticks: 2, ms: 800 }, returning: { ticks: 3, ms: 1200 }, positioning: { ticks: 1, ms: 400 },
+            } },
+            { kind: 'setback', name: 'pickpocket-attempt-stunned', elapsedMs: 800, pocketTiming: {
+                stationary: { ticks: 1, ms: 400 }, following: { ticks: 1, ms: 400 },
+            } },
+            { kind: 'setback', name: 'pickpocket-attempt-not-started', elapsedMs: 800, pocketTiming: {
+                switching: { ticks: 2, ms: 800 }, following: { ticks: -1, ms: -400 },
+            } },
+        ]);
+        audit.finish(run, 0, false);
+        const other = audit.begin('Other', 'pickpocket-knights', '123abcd', null, []);
+        audit.append(other, { kind: 'phase', name: 'thieving-pickpocket' });
+        audit.append(other, position);
+        audit.finish(other, 0, false);
+        const db = new Database(join(directory, 'activity-audit.sqlite'));
+        db.exec('DELETE FROM audit_events');
+        const pickpocketTime = { measuredMs: 4000, phaseMs: 4000, categories: [
+            { category: 'stationary', ticks: 3, ms: 1200, share: 0.3 },
+            { category: 'following', ticks: 1, ms: 400, share: 0.1 },
+            { category: 'switching', ticks: 2, ms: 800, share: 0.2 },
+            { category: 'returning', ticks: 3, ms: 1200, share: 0.3 },
+            { category: 'positioning', ticks: 1, ms: 400, share: 0.1 },
+        ] };
+        expect(audit.detail(new URLSearchParams({ run }))).toMatchObject({ pickpocketTime, events: [] });
+        expect(audit.read(params)).toMatchObject({ pickpocketTime, durationMs: 5000,
+            pickpocket: { count: 3, successes: 1 }, throughput: { coins: 50 }, baseline: { pickpocketTime: null } });
+        params.set('phase', 'thieving-search');
+        expect(audit.read(params)).toMatchObject({ pickpocketTime: null });
+        expect(audit.read(new URLSearchParams('mode=insights&bot=Scout'))).toMatchObject({
+            pickpocketTime: { ...pickpocketTime, phaseMs: 14000 },
+        });
+        db.exec('DROP TABLE audit_pickpocket_time');
+        db.close();
+        expect(audit.detail(new URLSearchParams({ run }))).toMatchObject({ pickpocketTime: null });
+    } finally {
+        audit.close();
+        rmSync(directory, { recursive: true, force: true });
+    }
+});
+
 test('reports whole-activity rates and splits durable trend time at Eastern midnight', () => {
     const directory = mkdtempSync(join(process.cwd(), '.audit-test-'));
     let now = Date.parse('2026-11-01T03:59:50Z');
@@ -699,14 +760,14 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
             'dashboard-presentation-entry.ts', 'dashboard-fleet-page.ts', 'dashboard-fleet-icons.ts', 'dashboard-fleet.css',
             'quest-progress.ts', 'progression-spec.ts', 'dashboard-plan-stages.js', 'dashboard-plan-readings.js', 'dashboard-progress.js',
             'dashboard-item-desk.js', 'dashboard-item-art.js', 'dashboard-transfers.js', 'dashboard-item-orders.js', 'dashboard-item-style.js',
-            'public-status-controls.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
+            'public-status-controls.js', 'dashboard-terminal.js', 'dashboard-fleet-stats.ts', 'dashboard-quests.ts', 'dashboard-task-catalog.ts', 'mining-routes.ts',
             'dashboard-audit-report.ts', 'dashboard-audit-insights-report.ts', 'dashboard-audit-schema.ts', 'bank-locations.ts',
             'dashboard-pickpocket-activity.ts', 'melee-training.ts', 'hosted-bot.ts', 'fleet-gateway.ts',
             'woodcutting-routes.ts', 'fletching-selection.ts', 'crafting-selection.ts', 'ranged-training-ammo.ts', 'dashboard-supply-finish.ts',
         ]) copyFileSync(join(import.meta.dir, file), join(source, file));
         mkdirSync(join(directory, 'sdk'));
         mkdirSync(join(directory, 'sdk/navgrid'));
-        for (const file of ['magic-training.ts', 'navgrid/teleports.ts', 'activity-requirements.ts', 'strike-runes.ts', 'training-supplies.ts', 'location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'fish-recipes.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
+        for (const file of ['magic-training.ts', 'navgrid/teleports.ts', 'activity-requirements.ts', 'strike-runes.ts', 'training-supplies.ts', 'location-resolver.ts', 'production.ts', 'supply-planning.ts', 'requirements.ts', 'item-requirements.ts', 'desert-supplies.ts', 'fish-recipes.ts', 'mining-tools.ts', 'mining-resources.ts', 'bronze.ts']) {
             copyFileSync(join(import.meta.dir, '../sdk', file), join(directory, 'sdk', file));
         }
         git('init', '-q');

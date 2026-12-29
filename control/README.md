@@ -1601,6 +1601,30 @@ pickpocket outcomes as the denominator. A single instrumented activity can
 show XP or coins per hour using its recorded time across all phases,
 including search and recovery.
 
+**Pickpocket movement.** In **Insights** and a run’s **Phase totals and recorded outcomes**,
+the movement panel breaks down observed ticks within `thieving-pickpocket`. Each row shows
+ticks, elapsed time and share of classified time. Revision comparisons use the same denominator
+for each revision independently. The JSON reports expose `pickpocketTime` with `phaseMs`,
+`measuredMs` and `categories` (`category`, `ticks`, `ms`, `share`). A null report field means
+no samples are available. Filtering Insights to another phase hides the breakdown.
+
+| Category | Evidence during the interval |
+| --- | --- |
+| Stationary pickpocketing | Player stayed on one tile next to the selected NPC during the attempt. |
+| Following a moving target | Player moved during pursuit of an NPC observed changing tiles since contact or during the attempt. |
+| Switching targets | Player moved toward a different NPC ID or slot from the last confirmed success or stun. |
+| Returning from bank | Player moved during a pickpocket attempt after a completed bank visit, through the first success or stun. This takes priority over switching and following. |
+| Coordinated positioning | The formation controller issued a successful walk command. Its observed ticks through the positioning wait are counted separately, even if the player stayed blocked. |
+
+Each interval is counted at most once. Searching waypoints, banking and waiting out a stun
+have their own phases. For example, if a Knight is visible from the bank, the bot can
+record return movement with zero search time. These are elapsed observation intervals,
+including time between frames. They do not measure pathfinder CPU time or lost income.
+Gaps in ticks, first approaches without a known movement reason, unobserved waits and older
+runs may leave part of the phase unclassified. Per-run totals survive eviction of detailed
+events. There is no historical backfill. A worker running the new audit writer and a task
+running the instrumented controller are both needed for new measurements.
+
 Daily trend counters use hourly buckets independent of raw events and are
 grouped in US Eastern time. The trend window begins on an hour boundary and
 includes activity recorded in the window even for runs that started earlier.

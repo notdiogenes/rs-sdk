@@ -5,7 +5,7 @@ import { countItems } from '../../sdk/action-quantity';
 import { auditEnabled, auditEvent, auditFrame, auditOperation } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
-import type { InventoryItem, NearbyNpc } from '../../sdk/types';
+import type { InventoryItem, NearbyNpc, PickpocketResult } from '../../sdk/types';
 import { pickpocketActiveLabels, pickpocketResting } from '../dashboard-pickpocket-activity';
 import { reportTaskActivity } from '../dashboard-task-activity';
 import { activity } from '../dashboard-task-catalog';
@@ -13,6 +13,7 @@ import { taskUpdateMinimumHp } from '../task-update-safety';
 import { resolveItemSupply } from './supply-sources';
 import { pocketCooldown, type PocketOptions } from './pickpocket-timing';
 import { alchDuringStun, isYewCastSupply, stockPocketYews } from './pickpocket-alchemy';
+import { pocketMotion } from './pickpocket-motion';
 import { pocketFormation } from './pickpocket-position';
 import type { TaskCheckpoint } from './update-checkpoint';
 
@@ -548,7 +549,8 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
 
     async function pickpocket(focus: PickpocketTarget, banking = false, goal?: { coins: number; stop(): boolean }, sharkStockLimit?: number,
         targetLevel?: number, options: PocketOptions = {}) {
-        const position = options.coordinatePockets ? pocketFormation(context) : undefined;
+        const motion = auditEnabled ? pocketMotion(sdk) : undefined;
+        const position = options.coordinatePockets ? pocketFormation(context, motion) : undefined;
         const alch = !!options.stunAlchemy && !goal;
         let nextScan = 0;
         let knightWaypoint: number | undefined;
@@ -636,6 +638,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             const foodBefore = foodSlots(food);
             try {
                 lowStock = await bankPickpocketSupplies(lumbridge, banking, auditing, describe, reason !== 'starting-backpack', sharkStockLimit, alch);
+                motion?.banked();
                 successesAtBank = successes;
                 banked = true;
             } catch (error) {
@@ -665,6 +668,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (respawnRequired) phase('thieving-respawn', 'Waiting to respawn');
             await waitAlive(auditing);
             if (respawnRequired || changedLife()) {
+                motion?.reset();
                 supplyLife = world()?.player?.lifeId;
                 backpackReady = false;
                 nextBank = nextFood = 0;
@@ -837,11 +841,11 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             }
             knightWaypoint = undefined;
             knightLegs = 0;
-            if (position && await position(target)) continue;
             const pickpocketAction = pickpocketActions.find(([pattern]) => pattern.test(target.name))?.[1];
             phase('thieving-pickpocket', pickpocketAction ?? 'Picking pockets', {
                 decision:`Thieving ${thieving} · ${focus} selection · ${target.name} at ${target.tileX ?? target.x}, ${target.tileZ ?? target.z}`,
             });
+            if (position && await position(target)) continue;
             if (auditing && target.index !== lastTargetIndex) {
                 lastTargetIndex = target.index;
                 auditEvent('milestone', 'thieving-target-acquired', { target: npcEvidence(target) });
@@ -857,7 +861,13 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     const revision = sdk.getState()?.revision;
                     const beforeFrame = auditing ? auditFrame(sdk.getState()) : undefined;
                     const began = auditing ? performance.now() : 0;
-                    let action = await bot.pickpocketNpc(target);
+                    const observation = motion?.observe(target);
+                    let action: PickpocketResult;
+                    try {
+                        action = await bot.pickpocketNpc(target);
+                    } finally {
+                        observation?.unsubscribe();
+                    }
                     const missingTarget = isMissingPickpocketTarget(action.reason);
                     if (missingTarget) {
                         const tick = sdk.getState()?.tick;
@@ -882,6 +892,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     const outcome = success ? 'succeeded' : action.reason?.replaceAll('_', '-') ?? 'unconfirmed';
                     const observedXp = before.thievingXp != null && after.thievingXp != null ? xpGained : action.xpGained ?? 0;
                     const seen = auditing ? world()?.nearbyNpcs.find(npc => npc.index === target.index && npc.id === target.id) : undefined;
+                    if (success || action.reason === 'stunned') motion?.contact(seen ?? target);
                     const evidence = {
                         targetAtResult: auditing ? { visible: !!seen, pickpocketVisible: !!seen?.optionsWithIndex.some(option => pocket.test(option.text)) } : undefined,
                         xpGained: Math.max(0, observedXp), coinsGained: Math.max(0, after.coins - before.coins),
@@ -894,6 +905,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     };
                     if (auditing) auditEvent(success ? 'milestone' : 'setback', `pickpocket-attempt-${outcome}`, {
                         outcome, target: npcEvidence(target), before: beforeFrame, after: auditFrame(sdk.getState()),
+                        pocketTiming: observation?.timing,
                         elapsedMs: Math.round(performance.now() - began), ...evidence,
                     });
                     return { success, action, after, outcome, evidence };

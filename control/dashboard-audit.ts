@@ -3,7 +3,7 @@ import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { dashboardAuditInsights } from './dashboard-audit-insights';
-import { auditDay, auditKinds, auditRetentionDays, safeAuditName } from './dashboard-audit-schema';
+import { auditDay, auditKinds, auditRetentionDays, pickpocketCategories, safeAuditName } from './dashboard-audit-schema';
 import type { PlanFinishRecord } from './dashboard-plan-runner';
 
 export { auditRetentionDays } from './dashboard-audit-schema';
@@ -61,6 +61,10 @@ export function dashboardAudit(directory: string, clock = Date.now) {
             strategy TEXT,
             PRIMARY KEY (run_id, phase)
         );
+        CREATE TABLE IF NOT EXISTS audit_pickpocket_time (
+            run_id TEXT NOT NULL REFERENCES audit_runs(id) ON DELETE CASCADE, category TEXT NOT NULL,
+            ticks INTEGER NOT NULL, duration_ms INTEGER NOT NULL, PRIMARY KEY (run_id, category)
+        ) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS audit_signals (
             run_id TEXT NOT NULL REFERENCES audit_runs(id) ON DELETE CASCADE,
             phase TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, count INTEGER NOT NULL, evidence TEXT,
@@ -84,6 +88,9 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         timeouts = timeouts + excluded.timeouts, setbacks = setbacks + excluded.setbacks`);
     const signal = db.query(`INSERT INTO audit_signals (run_id, phase, kind, name, count, evidence) VALUES (?, ?, ?, ?, 1, ?)
         ON CONFLICT(run_id, phase, kind, name) DO UPDATE SET count = count + 1, evidence = excluded.evidence`);
+    const pocketTime = db.query(`INSERT INTO audit_pickpocket_time VALUES (?, ?, ?, ?)
+        ON CONFLICT(run_id, category) DO UPDATE SET ticks = ticks + excluded.ticks,
+        duration_ms = duration_ms + excluded.duration_ms`);
     const attemptMetrics = db.query(`INSERT INTO audit_attempt_metrics VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(run_id, phase, kind, name) DO UPDATE SET elapsed_ms = elapsed_ms + excluded.elapsed_ms,
         xp_gained = xp_gained + excluded.xp_gained, coins_gained = coins_gained + excluded.coins_gained, hp_lost = hp_lost + excluded.hp_lost`);
@@ -230,6 +237,17 @@ export function dashboardAudit(directory: string, clock = Date.now) {
         }
         if (journalNames.has(data.name)) recordJournal(id,data);
         insert.run(id, now, run.phase, data.kind, data.name, encode(data, run.secrets));
+        if (run.phase === 'thieving-pickpocket' && data.pocketTiming && typeof data.pocketTiming === 'object') {
+            const positioning = data.kind === 'decision' && data.name === 'pickpocket-position' && data.sent === true;
+            const attempt = (isSetback || data.kind === 'milestone') && data.name.startsWith('pickpocket-attempt-');
+            for (const category of pickpocketCategories) {
+                if (!(category === 'positioning' ? positioning : attempt)) continue;
+                const part = (data.pocketTiming as Record<string, { ms?: unknown; ticks?: unknown }>)[category];
+                const ticks = nonnegativeInteger(part?.ticks);
+                const ms = nonnegativeInteger(part?.ms);
+                if (ticks && ms) pocketTime.run(id, category, ticks, ms);
+            }
+        }
         if (isSetback || data.kind === 'milestone') {
             const evidence = isSetback ? JSON.stringify(setbackContext.all(id, run.phase).reverse()
                 .map(row => ({ ...row, data: JSON.parse(row.data) }))) : null;

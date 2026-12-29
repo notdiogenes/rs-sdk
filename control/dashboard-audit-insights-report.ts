@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite';
+import { pickpocketCategories, type PickpocketCategory } from './dashboard-audit-schema';
 
 const hour = 3_600_000;
 const easternDate = new Intl.DateTimeFormat('en-CA', {
@@ -10,6 +11,21 @@ const easternDay = (at: number) => {
 };
 type Scope = { since: number; bot: string | null; task: string | null; phase: string | null; revision: string | null };
 type Filters = [number, string | null, string | null, string | null, string | null, string | null, string | null, string | null, string | null];
+
+// The web presentation can reload before the worker has upgraded the database.
+export function readPickpocketTime(db: Database, phaseMs: number | undefined, runs: string, filters: (string | number | null)[]) {
+    if (phaseMs === undefined) return null;
+    if (!db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='audit_pickpocket_time'").get()) return null;
+    const totals = db.query<{ category: PickpocketCategory; ticks: number; ms: number }, (string | number | null)[]>(
+        `${runs} SELECT t.category, SUM(t.ticks) AS ticks, SUM(t.duration_ms) AS ms
+        FROM audit_pickpocket_time t JOIN runs r ON t.run_id = r.id GROUP BY t.category`).all(...filters);
+    const measuredMs = totals.reduce((sum, row) => sum + row.ms, 0);
+    if (!measuredMs) return null;
+    return { phaseMs, measuredMs, categories: pickpocketCategories.map(category => {
+        const { ticks = 0, ms = 0 } = totals.find(row => row.category === category) ?? {};
+        return { category, ticks, ms, share: ms / measuredMs };
+    }) };
+}
 
 export function readDashboardAuditInsights(db: Database, { since, bot, task, phase, revision }: Scope) {
     const cohort = `WITH runs AS (
@@ -101,6 +117,8 @@ export function readDashboardAuditInsights(db: Database, { since, bot, task, pha
         since, scope: { bot, task, phase, revision }, sample, revisions, durationMs,
         phases: phases.map(row => ({ ...row, share: durationMs ? row.duration_ms / durationMs : null })),
         attempts, setbacks, failures,
+        pickpocketTime: readPickpocketTime(db, phases.find(p => p.phase === 'thieving-pickpocket')?.duration_ms,
+            cohort, [since, bot, bot, task, task, revision, revisionPattern]),
         pickpocket: { count: pickpocketCount, successes: pickpocketSuccesses,
             successRate: pickpocketCount ? pickpocketSuccesses / pickpocketCount : null },
         throughput: {
