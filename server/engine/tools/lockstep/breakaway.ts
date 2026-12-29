@@ -1,4 +1,4 @@
-// Direct lockstep experiment only. Neither actor sees a referee clock or the other's commands.
+// The runner is a local fixture. The hunter also runs in Arena tactics. Neither actor sees a referee clock or the other's commands.
 import { EDGE_Z, SOUTH_ROUTE, southStep } from './arena-map.js';
 import { equip } from './style-offense.js';
 import type { MobileAction, MobileView } from './tactics.js';
@@ -7,17 +7,19 @@ import type { View } from './duel.js';
 export type Race = {
     strategy: 'frontier' | 'repeat' | 'south' | 'adaptive' | 'reserve' | 'repeatReserve';
     runner: 'immediate' | 'short' | 'reactive';
+    prayer?: 'magic' | 'melee' | 'reactive';
 };
 
 type Decide = (tick: number, input: View) => MobileAction;
 
-export function runner(name: Race['runner']): Decide {
+export function runner(name: Race['runner'], prayerMode?: Race['prayer']): Decide {
     const start = { immediate: 1, short: 12, reactive: 24 }[name];
+    const protection = prayerMode ?? ({ immediate: 'magic', short: 'melee', reactive: 'reactive' } as const)[name];
     let meal = -3;
     let prayer = -3;
     return (tick, input) => {
         const v = input as MobileView;
-        const protect = name === 'immediate' ? 12 : name === 'short' ? 14 :
+        const protect = protection === 'magic' ? 12 : protection === 'melee' ? 14 :
             v.foe.weapon === 2417 ? 12 : v.foe.weapon === 811 ? 13 : 14;
         if (tick !== start) {
             if (v.food.length && v.hp <= 58 && tick >= meal + 3) {
@@ -44,12 +46,15 @@ export function leadTile(v: MobileView, tiles: number): [number, number] | undef
     return [x, Math.max(leg[1], EDGE_Z, z - tiles)];
 }
 
-export function hunter(mode: Race['strategy'], frontier: Decide): Decide {
+export type Chase = 'selective' | 'repeat' | 'repeatReserve';
+
+export function hunter(mode: Race['strategy'] | Chase, frontier: Decide): Decide {
     if (mode === 'frontier') return frontier;
     // Cross the same two decisions. Staff preparation during immunity also
     // applies when the hunter never takes a lead on the frozen target.
-    const reserve = mode === 'reserve' || mode === 'repeatReserve';
-    const position = mode !== 'repeat' && mode !== 'repeatReserve';
+    let reserve = mode === 'reserve' || mode === 'repeatReserve';
+    const position = mode === 'south' || mode === 'adaptive' || mode === 'reserve';
+    let origin: number | undefined;
     let lastZ: number | undefined;
     let energy = 0, priorHp = 99, wait = 0;
     let pursuing = false, committed = false;
@@ -59,8 +64,14 @@ export function hunter(mode: Race['strategy'], frontier: Decide): Decide {
     return (t, input) => {
         const v = input as MobileView;
         const z = v.foeZ!;
+        origin ??= z;
         if (lastZ !== undefined && z < lastZ) {
-            pursuing = true;
+            // Latch the choice at the first two tiles of visible net retreat.
+            // A step back from cover or a one-tile shuffle isn't a departure.
+            if (!pursuing && (mode !== 'selective' || (v.breakContact && z <= origin - 2))) {
+                pursuing = true;
+                if (mode === 'selective') reserve = t <= 10;
+            }
             // Visible motion can correct a late estimate by one tick.
             if (thaw === t) thaw = t - 1;
         }

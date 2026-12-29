@@ -1,4 +1,4 @@
-import { hunter, runner } from './breakaway.js';
+import { hunter, runner, type Race } from './breakaway.js';
 import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
@@ -41,6 +41,7 @@ export async function trainBench(spec: {
     seed: number;
     rounds: number;
     schedule?: string;
+    replayRunner?: Race['runner'];
     networks?: string;
     gear?: Pair;
     mobile?: Mobile;
@@ -230,13 +231,14 @@ export async function trainBench(spec: {
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+        if (!match && spec.replayRunner) decide[0] = runner(spec.replayRunner);
         // A scheduled local race leaves every ordinary duel unchanged.
         const race = match?.breakaway;
         const raceFrames: number[][] | undefined = race ? [] : undefined;
         if (race && match) {
             const i = match.side;
             decide[i] = hunter(race.strategy, decide[i]);
-            decide[1 - i] = runner(race.runner);
+            decide[1 - i] = runner(race.runner, race.prayer);
         }
         // A counterfactual controller has its own history. Once its first
         // input differs it must be replayed from the seed in its own round.
@@ -249,7 +251,7 @@ export async function trainBench(spec: {
             return tactics({ ...mobile[side], network, interventions }, side);
         });
         const differentAt = alternatives?.map(() => -1);
-        const records = match ? players.map(() => recorder()) : undefined;
+        const records = match ? players.map(() => recorder(isLineOfWalk)) : undefined;
         const stats = field
             ? players.map(() => ({
                   casts: 0,

@@ -53,11 +53,32 @@ def collect(root, safety, mode, jobs, count=COUNT, start=FIRST, previous=None):
             rows[key] = row
     def key_of(m):
         return m['seed'], m['candidate'], m['rival'], m['side']
-    matches = [m for m in games if key_of(m) not in rows]
+    # Pursuit, Rush and Frontier can share exact fallbacks. Reuse only the
+    # same ordered pair of fully resolved policies and kits on the same seed.
+    # The referee's side affects recording, never the inputs of these fighters.
+    representatives, aliases, resolved, configs = {}, {}, {}, {}
+    def identity(m, seat):
+        k = (m['gear'][seat]['deep'], (m['candidate'], m['rival'])[seat ^ m['side']])
+        if k not in resolved:
+            config = (m['gear'][seat], m['mobile'][seat], networks.get(m['agents'][seat]))
+            value = json.dumps(config, sort_keys=True, separators=(',', ':'))
+            resolved[k] = configs.setdefault(value, len(configs))
+        return resolved[k]
+
+    for m in games:
+        if key_of(m) in rows:
+            continue
+        match = m['seed'], identity(m, 0), identity(m, 1)
+        representative = representatives.setdefault(match, m)
+        aliases[key_of(m)] = key_of(representative)
+    matches = list(representatives.values())
+    print(mode, safety, len(matches), 'new simulations', flush=True)
     for m, r in episodes(root, matches, jobs, size=2304, networks=networks):
         if mode == 'deathmatch' and r['outcome'] != 'ko':
             raise ValueError('Deathmatch ended without a KO')
         rows[key_of(m)] = [*key_of(m), r['outcome'], *r['dead'], r['ticks']]
+    for key, source in aliases.items():
+        rows[key] = [*key, *rows[source][4:]]
     if len(rows) != len(games):
         raise ValueError('Incomplete tournament')
     ordered = [rows[(g['seed'], g['candidate'], g['rival'], g['side'])] for g in games]

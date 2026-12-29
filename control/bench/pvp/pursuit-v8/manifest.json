@@ -1,0 +1,140 @@
+{
+  "safety": 50,
+  "source": "43c97802619d479add9e94815689e05c188ee76cfe2b48d870628ff65193316d",
+  "cells": {
+    "escape1": {
+      "players": {
+        "frontier": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "rush": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "depth": "17a2e4f69c576a8407f621957481a4a061caa4b80f348ebb5d51935aa97ec193",
+        "reaper": "c29f00525367161d784a8da98336bfcb859f8ca10c9e2303531a3c4ffb257a1d",
+        "selective": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "repeatReserve": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "repeat": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0"
+      },
+      "opponents": {
+        "mixed": "78bd8a7b5a5ae3455630457c9029699af1f8e43931235386798f6dddabe2565c",
+        "bis": "9622a26d98285ffdea87e5ae25c6a4df7dc8759012ffd74a8e1198c8857e9a9e",
+        "tri": "9a81faef71bcbe7cdf40532db0d25385f5b1a248b6d53e77e03ffa55bcb176d7",
+        "field": "7d534dd3de49e18e30f2f4e618198297ed2a71f8dfcebb3d935251ffde267c96",
+        "feint": "c49a982e184af45605cec22a8b30b4f52d47d53aadda092b966b0bcd81aa38f4",
+        "frontier": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "rush": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+        "redOpen": "da0c41f284cfd80beee4693e58d15ff559c7beae5676bfa498ea6241f72c14e4",
+        "redDM": "1e825ee8f61f0e68b6938e765aa23f4718f6fcfa9b030eda68781194bb802535",
+        "redEscape": "491fcafa66f8a759a0562755b5ceb5e49f4952dc46410e4e1b53c003434c14df",
+        "wide": "680d4de4b037811d326aa27b16d4a0292277c571be696ef7714994755a4888f1",
+        "depth": "17a2e4f69c576a8407f621957481a4a061caa4b80f348ebb5d51935aa97ec193",
+        "reaper": "c29f00525367161d784a8da98336bfcb859f8ca10c9e2303531a3c4ffb257a1d"
+      },
+      "first": 1603000000,
+      "seeds": 32,
+      "simulations": 2304,
+      "sha256": "fa42f104b6eb5fb37b26ea12684baf540ed74d152487c4fcfa919b5d58fbe40d"
+    },
+    "escape30": {
+      "players": {
+        "frontier": "f86b08ba9523a72aa748ab4cb04fb92eea7e6cd2e30c57972853caabf6d3ce6d",
+        "rush": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+        "depth": "20f32e3f9b3a7d3d61dead924f1b725b5ddd210f299945e0f0f0eb4b838cdb63",
+        "reaper": "e217eebceda2502e8db1b1508c959613b30a358dcc868141b77b22fd67f1270b",
+        "selective": "1cab03283222ec1d81bd774378644f415f6a67fd1b7905f0616b763621309431",
+        "repeatReserve": "11b872271c6f48636decf2f80e6906574505c62821893f3b0506a5b485b95dfb",
+        "repeat": "821901920c1a7523d5f446551dfeb5afec535c5e79b6ba87b0d0c66025357d75"
+      },
+      "opponents": {
+        "mixed": "63ed7e86c24f78021a66046a318087359bfcd6214f68e45536fa2ea622e480ce",
+        "bis": "87325e6eb260fff78ac160fd772a4af358a358b03b4a2577d94c663aca743825",
+        "tri": "1d616b77078ed89403759ee447469aff8c598b793c2d8e73f993b69b167c26fd",
+        "field": "714bd081876a6b87c7ae956ab9b69f2695cc615063691328212ae60526fbe626",
+        "feint": "d3b786a960949e481d7ccd4e88a33590e94f4aa8f498e64cb7375319cb0811bc",
+        "frontier": "f86b08ba9523a72aa748ab4cb04fb92eea7e6cd2e30c57972853caabf6d3ce6d",
+        "rush": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+        "redOpen": "4594b61db597a48f9e7108b7ce55c1718efb928d4c858edea83b78dead20441a",
+        "redDM": "ffe07d8b9bef54eebda769c7b345587e2853af83f021a346cec7ca489c0eb885",
+        "redEscape": "e139a7d1878b9147a16169e2745ff52e4ea044db350f172ebd67e8afd3f4f84b",
+        "wide": "d8712d53964c80e2c8d8561e48504379a27bb7188d6195b1ae3a514ee54a2269",
+        "depth": "20f32e3f9b3a7d3d61dead924f1b725b5ddd210f299945e0f0f0eb4b838cdb63",
+        "reaper": "e217eebceda2502e8db1b1508c959613b30a358dcc868141b77b22fd67f1270b"
+      },
+      "first": 1603010000,
+      "seeds": 32,
+      "simulations": 5824,
+      "sha256": "c6aa79d28af5d8089d6b7eb75d4da75425d91606ead9b75ff171f850886078cb"
+    },
+    "deathmatch1": {
+      "players": {
+        "frontier": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "rush": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "depth": "8961ea3fb53fd8221069c3d53526c0be984bdf6683348dabe5d4dc1877e1f9a8",
+        "reaper": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4",
+        "selective": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "repeatReserve": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "repeat": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19"
+      },
+      "opponents": {
+        "mixed": "15bb87457730590ca0bdfcc8e5c5b39e1d979c6bda3c628e60a7818e9dfaa398",
+        "bis": "ffce4bf1ad12f0ff0b949fd747d5e84ecf2de8ea83501cb38899281279544073",
+        "tri": "d943d80491f1b1d3c916004ef2a13e46799265f2d50948479178cb5f1c049c6a",
+        "field": "a5cba7a3c3e8f7e37816905aa417401ad493b2fe07bd1a48397a6001e35d8d1e",
+        "feint": "f099dc617f90f19df3deddf8ea85e0593e8f330185f6480766c5a6e88eea782e",
+        "frontier": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "rush": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "redOpen": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+        "redDM": "0953da7bf54167df59da2c85ba76abc3834a5b88330e326c75f035782735ebaa",
+        "redEscape": "ec4356451c142d78c5645aba458bc35468decfac3414c48a1f97634d83a9f2fb",
+        "wide": "d9752eb31a4acf7ed11d289b24f58ea630ba387954a87d4e7feb679be720605e",
+        "depth": "8961ea3fb53fd8221069c3d53526c0be984bdf6683348dabe5d4dc1877e1f9a8",
+        "reaper": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4"
+      },
+      "first": 1603020000,
+      "seeds": 32,
+      "simulations": 2112,
+      "sha256": "efa7361d89000628d2909bbc19b8da44cc4f1c1656474d223a738e82e3db69f2"
+    },
+    "deathmatch30": {
+      "players": {
+        "frontier": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "rush": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "depth": "5cba69bd118d28286867eedeccd9657c6f2089e3b20bc0f247902946b370ae0e",
+        "reaper": "8934814d0c913831146ed7e653d3ee45174c4e47a730e74f1d45ef642470dabc",
+        "selective": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "repeatReserve": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "repeat": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2"
+      },
+      "opponents": {
+        "mixed": "3903dbb2d0805faf4615dd18795bd1a20f5a8ee2abacfc5eef37321e5e6b198e",
+        "bis": "324a5e932964277663309f58d209cd6231e931dc13cbcd8e85a65803c3722ac5",
+        "tri": "2951e82c8bb8d04129663878272172ef5889d0f53085d3a1e98f95268fdf2413",
+        "field": "b82e1f419a2544cc17cdf60553578b10c96de7a7f4bd376b85e29bca9f1d4c75",
+        "feint": "3c298f42b566f0b46f964ffc113d751ab5958aa36290890f01daec095a2488bd",
+        "frontier": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "rush": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "redOpen": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+        "redDM": "f8a5dff1a28e233f998f02679f2282f45c07c04d797dbec84555611ac6bf06d5",
+        "redEscape": "c2b0f39f36f99fb2720369e9d6f7f1a6fd3828105efc90d0bce8508f6d5189b0",
+        "wide": "c9a8a2e9a27fe7e856debafa4e581596449fc1d391d60d725135373ff672e429",
+        "depth": "5cba69bd118d28286867eedeccd9657c6f2089e3b20bc0f247902946b370ae0e",
+        "reaper": "8934814d0c913831146ed7e653d3ee45174c4e47a730e74f1d45ef642470dabc"
+      },
+      "first": 1603030000,
+      "seeds": 32,
+      "simulations": 2112,
+      "sha256": "dcc8faeb80858544724fb5ef4b57f285cdcd4c3d43c48b5929df19051888b127"
+    }
+  },
+  "runners": {
+    "starts": 9216,
+    "first": [
+      1601000000,
+      1602000000
+    ],
+    "seedsPerBlock": 64
+  },
+  "benchmarkChecks": {
+    "balanced": true,
+    "original": true,
+    "escape30": true,
+    "escape": true
+  }
+}

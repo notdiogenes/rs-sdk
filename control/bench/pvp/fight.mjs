@@ -1,3 +1,4 @@
+import { runner } from '../../../server/engine/tools/lockstep/breakaway.ts';
 import { spawn, daggerKit } from '../../../server/engine/tools/lockstep/gear.ts';
 import { policyView, dispatch } from './lite-policy.mjs';
 import { fighter } from '../../../server/engine/tools/lockstep/duel.ts';
@@ -17,6 +18,7 @@ const fighters = [];
 let solo = true;
 const decide =
     spec.mobile?.map((plan, side) => tactics(plan, side)) ?? spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+if (spec.replayRunner) decide[0] = runner(spec.replayRunner);
 const frames = [];
 let start,
     current = 0,
@@ -95,7 +97,7 @@ proto.pumpPackets = async function () {
     const outcome = result(views);
     const done = outcome !== null;
     const decisions = views.map((v, i) => (done ? null : decide[i](current, v)));
-    const actions = fighters.map((client, i) => dispatch(client, obs[i], decisions[i]));
+    const actions = fighters.map((client, i) => dispatch(client, obs[i], decisions[i], spec.mobile?.[i]));
     frames.push({ tick: current, obs, actions, views, decisions });
     if (actions.some(a => a && !a.result.success)) throw Error('Action rejected');
     if (current % 50 === 0) console.log(current, hp, obs[0].gameMessages.slice(-2));

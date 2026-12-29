@@ -52,11 +52,13 @@ def unique(actors):
 
 
 def play(panel, cell, folder, jobs):
-    lineup, foes, first = fixtures(panel, cell)
+    return play_lineup(folder, jobs, cell, COUNTS[panel], *fixtures(panel, cell))
+
+
+def play_lineup(folder, jobs, cell, n, lineup, foes, first):
     players, opponents = unique(lineup), unique(foes)
     names = {key: lineup[aliases[0]] for key, aliases in players.items()}
     field = {aliases[0]: foes[aliases[0]] for aliases in opponents.values()}
-    n = COUNTS[panel]
     games, nets = pivot.schedule(first, n, names, field, cell.endswith('30'), cell.startswith('deathmatch'))
     for game in games:
         game['recordDamage'] = True

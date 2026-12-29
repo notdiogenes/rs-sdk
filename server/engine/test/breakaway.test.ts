@@ -64,3 +64,30 @@ test('Conventional reservation stays in melee through the hold and prepares the 
         expect(held(thaw + 5, v)).toEqual({ cast: 2, component: 1592 });
     }
 });
+
+test('Pursuit latches on two tiles of net retreat, with a tick 10 cutoff', () => {
+    const base = () => ({ pray: 12 });
+    for (const t of [10, 11]) {
+        const decide = hunter('selective', base);
+        const at = (foeZ: number, impact = false) => ({ ...v, foeZ, impact, overhead: 32 } as MobileView);
+        expect(decide(0, at(3753))).toEqual(base());
+        expect(decide(1, at(3754))).toEqual(base());
+        expect(decide(2, at(3753))).toEqual(base());
+        expect(decide(3, at(3752))).toEqual(base());
+        expect(decide(t, at(3751, true))).toEqual({ attack: 2 });
+        expect(decide(t + 12, at(3750))).toEqual(t === 10 ? null : { attack: 2 });
+        expect(decide(t + 17, at(3749))).toEqual({ cast: 2, component: 1592 });
+    }
+    const edge = hunter('selective', base);
+    edge(0, v);
+    expect(edge(1, { ...v, breakContact: false, foeZ: 3749 } as MobileView)).toEqual(base());
+});
+
+test('Protection switches independently of the first walk order', () => {
+    const view = { ...v, active: [], foe: { ...v.foe, weapon: 811 } } as MobileView;
+    for (const [prayer, id] of [['magic', 12], ['melee', 14], ['reactive', 13]] as const) {
+        const decide = runner('immediate', prayer);
+        expect(decide(0, view)).toEqual({ pray: id });
+        expect(decide(1, view)).toEqual({ walk: [3108, 3739] });
+    }
+});

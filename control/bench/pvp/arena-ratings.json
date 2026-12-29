@@ -1,72 +1,78 @@
 {
   "escape": {
     "50": {
-      "reaper": 1542,
-      "depth": 1570,
-      "rush": 1565,
-      "frontier": 1565,
-      "feint": 1492,
-      "field": 1531,
-      "tri": 1516,
-      "mixed": 1372,
-      "bis": 1348
+      "pursuit": 1624,
+      "reaper": 1525,
+      "depth": 1558,
+      "rush": 1554,
+      "frontier": 1554,
+      "feint": 1479,
+      "field": 1516,
+      "tri": 1501,
+      "mixed": 1357,
+      "bis": 1332
     },
     "0": {
-      "reaper": 1517,
-      "depth": 1753,
-      "rush": 1759,
-      "frontier": 1759,
-      "feint": 1446,
-      "field": 1438,
-      "tri": 1396,
-      "mixed": 1213,
-      "bis": 1219
+      "pursuit": 1733,
+      "reaper": 1485,
+      "depth": 1729,
+      "rush": 1733,
+      "frontier": 1733,
+      "feint": 1426,
+      "field": 1416,
+      "tri": 1372,
+      "mixed": 1186,
+      "bis": 1187
     },
     "100": {
-      "reaper": 1530,
-      "depth": 1537,
-      "rush": 1534,
-      "frontier": 1534,
-      "feint": 1503,
-      "field": 1529,
-      "tri": 1503,
-      "mixed": 1426,
-      "bis": 1403
+      "pursuit": 1531,
+      "reaper": 1527,
+      "depth": 1534,
+      "rush": 1531,
+      "frontier": 1531,
+      "feint": 1502,
+      "field": 1526,
+      "tri": 1502,
+      "mixed": 1420,
+      "bis": 1395
     }
   },
   "deathmatch": {
     "50": {
-      "reaper": 1819,
-      "depth": 1729,
-      "rush": 1727,
-      "frontier": 1727,
-      "feint": 1398,
-      "field": 1366,
-      "tri": 1367,
-      "mixed": 1167,
-      "bis": 1200
+      "pursuit": 1706,
+      "reaper": 1803,
+      "depth": 1706,
+      "rush": 1706,
+      "frontier": 1706,
+      "feint": 1384,
+      "field": 1339,
+      "tri": 1342,
+      "mixed": 1138,
+      "bis": 1169
     },
     "0": {
-      "reaper": 1796,
-      "depth": 1730,
-      "rush": 1726,
-      "frontier": 1726,
-      "feint": 1397,
-      "field": 1383,
-      "tri": 1354,
-      "mixed": 1188,
-      "bis": 1201
+      "pursuit": 1705,
+      "reaper": 1779,
+      "depth": 1709,
+      "rush": 1705,
+      "frontier": 1705,
+      "feint": 1383,
+      "field": 1354,
+      "tri": 1329,
+      "mixed": 1160,
+      "bis": 1170
     },
     "100": {
-      "reaper": 1790,
-      "depth": 1704,
-      "rush": 1721,
-      "frontier": 1721,
-      "feint": 1429,
-      "field": 1372,
-      "tri": 1352,
-      "mixed": 1218,
-      "bis": 1193
+      "pursuit": 1700,
+      "reaper": 1774,
+      "depth": 1684,
+      "rush": 1700,
+      "frontier": 1700,
+      "feint": 1410,
+      "field": 1345,
+      "tri": 1328,
+      "mixed": 1196,
+      "bis": 1163
     }
   }
 }

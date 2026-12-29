@@ -1434,3 +1434,21 @@ test('Blue waits for information, commits once and skips Red-only actions', () =
     weights[0][0] = NaN;
     expect(() => population({ role: 'blue', weights })).toThrow();
 });
+
+test('seed 1603010015 records only a map-confirmed obstruction on the next cardinal step', () => {
+    const v = { ...fieldView, x: 3090, z: 3740, breakContact: true, food: [0, 1] };
+    const check = (walkable: boolean, toZ: number, deep = true) => {
+        const record = recorder((level, x, z, nextX, nextZ) => {
+            expect([level, x, z, nextX, nextZ]).toEqual([0, 3090, 3740, 3091, 3740]);
+            return walkable;
+        });
+        const view = { ...v, breakContact: deep };
+        record.check(213, view, { walk: [3108, toZ] }, false);
+        record.check(214, view, null, false);
+        return record.blockedSteps;
+    };
+    expect(check(false, 3740)).toEqual([[213, 3090, 3740, 3108, 3740]]);
+    expect(() => check(true, 3740)).toThrow('No movement');
+    expect(() => check(false, 3741)).toThrow('No movement');
+    expect(() => check(false, 3740, false)).toThrow('No movement');
+});

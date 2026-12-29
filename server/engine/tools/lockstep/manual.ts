@@ -369,7 +369,7 @@ Bun.serve({
                     [deep, deathmatch].every(v => v === '0' || v === '1') &&
                     (spec.fleet
                         ? Object.hasOwn(spec.ladder.names, next)
-                        : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper'].includes(next)) &&
+                        : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(next)) &&
                     risk &&
                     ['0', '50', '100'].includes(risk)
                 ) {

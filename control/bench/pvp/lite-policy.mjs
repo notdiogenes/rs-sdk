@@ -1,3 +1,4 @@
+import { ClientProt } from '../../../server/webclient/src/io/ClientProt.ts';
 import { SHARK, HUMAN_DEATH } from '../../../server/engine/tools/lockstep/duel.ts';
 import { TRI_PRAYERS, PRAYERS, SCIMITAR, TWO_HAND } from '../../../server/engine/tools/lockstep/tactics.ts';
 function spareWeapon(inventory, kit) {
@@ -59,9 +60,20 @@ export function policyView(
         hits: combatEvents.filter(e => e.tick === current).map(({ type, damage }) => ({ type, damage }))
     };
 }
-export function dispatch(client, obs, a) {
+export function dispatch(client, obs, a, plan) {
     if (!a) return null;
     if ('special' in a) return { ...a, result: client.setSpecialAttack(true) };
+    if ('walk' in a && plan?.chase) {
+        // Match the packaged Arena's single waypoint in duel-client.bufferAction.
+        // The normal Lite pathfinder can choose a different first step on a diagonal.
+        client.writeOpcode(ClientProt.MOVE_GAMECLICK);
+        client.out.p1(5);
+        client.out.p1(1);
+        client.out.p2(a.walk[0]);
+        client.out.p2(a.walk[1]);
+        // The packet was queued. mobile_compare checks movement on the next frame.
+        return { ...a, result: { success: true } };
+    }
     if ('walk' in a) return { walk: a.walk, result: { success: client.walkTo(...a.walk, true).moved } };
     if ('pray' in a) return { pray: a.pray, result: { success: client.clickComponent(5609 + a.pray) } };
     if ('equip' in a) {

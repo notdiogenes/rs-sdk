@@ -1,3 +1,4 @@
+import { hunter, type Chase } from './breakaway.js';
 import { population, type PopulationPlan } from './population.js';
 import { rushRead, type RushRead } from './rush-read.js';
 import { timing } from './timing.js';
@@ -37,6 +38,7 @@ export type Tactic = Plan & {
     hybrid?: Hybrid;
     population?: PopulationPlan;
     rushRead?: RushRead;
+    chase?: Chase;
     offense?: Offense;
     intercept?: InterceptPlan;
     interventions?: Intervention[];
@@ -121,8 +123,10 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
         throw Error('Rush read requires compatible escape policies');
     if (plan.pursuit && (!plan.freeze || !plan.network)) throw Error('Pursuit requires freeze and Q policies');
     if (plan.freeze && plan.field) throw Error('Conflicting freeze policies');
-    if (plan.tri && plan.tickRows)
-        return tribrid(
+    if (plan.chase && (!plan.tri || !plan.tickRows || !plan.hybrid || !plan.freeze || plan.freeze.deathmatch))
+        throw Error('Chase requires a tribrid Escape opening');
+    if (plan.tri && plan.tickRows) {
+        const decide = tribrid(
             plan.tri,
             plan.tickRows,
             plan.network,
@@ -142,6 +146,8 @@ export function tactics(plan: Tactic, side: number, log?: FreezeLog, step?: Step
             plan.rushRead && rushRead(plan.rushRead, step),
             plan.population && population(plan.population, step)
         );
+        return plan.chase ? hunter(plan.chase, decide) : decide;
+    }
     const normal = controller(plan, side);
     if (plan.tickRows) return tickController(plan.tickRows);
     const response = plan.openingAgainst;

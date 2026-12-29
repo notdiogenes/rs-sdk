@@ -249,6 +249,7 @@
                     <hr />
                     <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
+                        <option value="pursuit">Tribrid v8 · Pursuit</option>
                         <option value="reaper">Tribrid v7 · Reaper</option>
                         <option value="depth">Tribrid v6 · Depth</option>
                         <option value="rush">Tribrid v5 · Rush</option>
@@ -328,6 +329,9 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
+                    pursuit: !edge && byId('deathmatch').value === '0' && safety.value === '50'
+                        ? 'Pursuit chases south and saves Entangle for an early retreat.'
+                        : 'Pursuit plays as Frontier here. Choose Level 30, Escape and safety 50 to face Pursuit.',
                     rush: !edge && byId('deathmatch').value === '0'
                         ? 'Rush watches your opening and can switch tactics on tick 3.'
                         : 'Rush plays as Frontier here. Choose Level 30 and Escape for the Rush opening.',
@@ -417,7 +421,7 @@
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper'].includes(state.group);
+                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(state.group);
                 const tribrid = state.group === 'tri' || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'

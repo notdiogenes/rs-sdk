@@ -46,7 +46,7 @@ client.setAfterPacketDrainCallback(() => {
     }
     if (!existsSync(out + '/fight') || result([view])) return;
     const action = decide(tick, view);
-    const sent = dispatch(client, obs, action);
+    const sent = dispatch(client, obs, action, policy);
     appendFileSync(out + '/actions.jsonl', JSON.stringify({ tick, time: Date.now(), view, action, sent }) + '\n');
     tick++;
 });

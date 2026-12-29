@@ -34,7 +34,8 @@ export function controller(match: Match) {
 }
 
 // Record only the information needed to score and check a scheduled duel.
-export function recorder() {
+export function recorder(walkable?: (level: number, x: number, z: number, toX: number, toZ: number) => boolean) {
+    const obstructions: number[][] = [];
     const meals: number[][] = [];
     let exposed = 0;
     let branch: string | undefined;
@@ -48,6 +49,9 @@ export function recorder() {
     let previous = [0, 1];
     return {
         meals,
+        get blockedSteps() {
+            return obstructions.length ? obstructions : undefined;
+        },
         get branch() {
             return branch;
         },
@@ -109,13 +113,21 @@ export function recorder() {
                     }
                     // Referee only. A frozen player can issue a valid walk that the game cancels.
                     if ('walk' in last && !frozen && !now.caught && now.x === prior.view.x && now.z === prior.view.z) {
-                        // Seed 2350038. Fatal second hit, regeneration, then the death animation.
-                        const lethal = prior.view.hits.some(h => h.type === 'damage_taken' && h.damage >= previousHp);
-                        // Seed 86801945. Lethal damage two frames ago can also
-                        // block a walk. Require death on the very next observation.
-                        const delayed = tick === lethalAt + 2;
-                        if (done || (!lethal && !delayed) || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
-                        blockedWalk = tick + (delayed ? 1 : 2);
+                        // A single-waypoint packet can run into terrain after an auto-retaliation
+                        // step off the verified lane. Require a blocked adjacent cardinal step.
+                        const dx = Math.sign(last.walk[0] - now.x), dz = Math.sign(last.walk[1] - now.z);
+                        if (now.breakContact && Math.abs(dx) + Math.abs(dz) === 1 &&
+                            walkable?.(0, now.x, now.z, now.x + dx, now.z + dz) === false) {
+                            obstructions.push([tick - 1, now.x, now.z, ...last.walk]);
+                        } else {
+                            // Seed 2350038. Fatal second hit, regeneration, then the death animation.
+                            const lethal = prior.view.hits.some(h => h.type === 'damage_taken' && h.damage >= previousHp);
+                            // Seed 86801945. Lethal damage two frames ago can also
+                            // block a walk. Require death on the very next observation.
+                            const delayed = tick === lethalAt + 2;
+                            if (done || (!lethal && !delayed) || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
+                            blockedWalk = tick + (delayed ? 1 : 2);
+                        }
                     }
                 }
                 if (done || action || prior?.view.z !== now.z)

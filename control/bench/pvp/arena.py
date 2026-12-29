@@ -17,7 +17,7 @@ from run import HERE, ROOT, stop
 ENGINE = ROOT / 'server/engine'
 
 # Player-facing releases are independent of each trainer's generation count.
-RELEASES = {'reaper': 7, 'depth': 6, 'rush': 5}
+RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 FLEET_OPPONENTS = {
     **{name: f'Tribrid v{version} · {name.title()}' for name, version in RELEASES.items()},
     'frontier': 'Tribrid v4 · Frontier',
@@ -74,6 +74,8 @@ def fleet_match(group, safety, deep=False, deathmatch=False):
         policy = bot['policy']
         data = json.loads((HERE/'arena-releases-model.json').read_text())
         level = '30' if deep else '1'
+        if group == 'pursuit' and deep and not deathmatch and safety == 50:
+            policy['chase'] = 'selective'
         if group in ('rush', 'depth') and deep and not deathmatch:
             policy['rushRead'] = data['rushRead']
         if group == 'depth':

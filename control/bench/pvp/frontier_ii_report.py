@@ -10,33 +10,36 @@ import scorecard as sc
 
 
 def read(folder, panel, cell):
-    lineup, foes, first = fixtures(panel, cell)
+    return read_lineup(folder/f'{panel}-{cell}.jsonl.gz', cell, COUNTS[panel], RACERS, *fixtures(panel, cell))
+
+
+def read_lineup(path, cell, count, racers, lineup, foes, first):
     players, opponents = unique(lineup), unique(foes)
     slots = {n: v1.digest(a) for n, a in foes.items()}
-    rows = v1.read_rows(folder/f'{panel}-{cell}.jsonl.gz')
+    rows = v1.read_rows(path)
     canonical = {names[0]: names for names in opponents.values()}
     groups = defaultdict(list)
     for key, seed, foe, seat, *result in rows:
-        if key not in players or foe not in canonical or not first <= seed < first+COUNTS[panel]:
+        if key not in players or foe not in canonical or not first <= seed < first+count:
             raise ValueError('Unscheduled fighter, opponent or seed')
         for name in canonical[foe]:
             groups[key, (seed-first)//v1.COUNT].append([seed, name, seat, *result])
     parts = {}
     for key in players:
         chunks = []
-        for i in range(COUNTS[panel]//v1.COUNT):
+        for i in range(count//v1.COUNT):
             chunk = v1.validate(cell, 'confirmation', groups[key, i], slots,
                                 opponents=list(foes), explicit_seed=first+i*v1.COUNT)
             chunks.append(sc.tensor(chunk, list(foes)))
         parts[key] = np.concatenate(chunks)
     identity = {name: v1.digest(actor) for name, actor in lineup.items()}
-    x = np.stack([parts[identity[name]] for name in RACERS])
-    meta = dict(players=identity, opponents=slots, first=first, seeds=COUNTS[panel],
+    x = np.stack([parts[identity[name]] for name in racers])
+    meta = dict(players=identity, opponents=slots, first=first, seeds=count,
                 simulations=len(rows), sha256=hashlib.sha256(v1.encode(rows)).hexdigest())
     return meta, list(foes), x
 
 
-def summarize(field, group, seed_count, tag, cards, rivals, pairs):
+def summarize(field, group, seed_count, tag, cards, rivals, pairs, racers=RACERS):
     # One stratum per starting level and 16-seed block. Retain seat pairs
     # and all opponent slots when drawing a seed.
     x = np.concatenate(group, axis=1)
@@ -47,7 +50,7 @@ def summarize(field, group, seed_count, tag, cards, rivals, pairs):
     avg = sc.sample(x, np.ones((1, weights.shape[1])))
     goal = 'winPct' if tag['mode'].startswith('deathmatch') else 'score'
     totals = x.sum(axis=(1, 2))
-    for i, name in enumerate(RACERS):
+    for i, name in enumerate(racers):
         info = dict(**tag, model=name)
         lo, hi = sc.interval(sample[goal][i])
         cards.append(dict(**info, **sc.metrics(totals[i]), objective=goal, low=lo, high=hi))
@@ -55,7 +58,7 @@ def summarize(field, group, seed_count, tag, cards, rivals, pairs):
             rivals.append(dict(**info, opponent=foe, **sc.metrics(totals[i, j:j+1])))
         if i == 0:
             continue
-        row = dict(**tag, model=RACERS[0], control=name)
+        row = dict(**tag, model=racers[0], control=name)
         for k in ('score', 'winPct', 'survivalPct', 'netDps', 'dps', 'incomingDps'):
             row[k] = round(float(avg[k][0, 0]-avg[k][i, 0]), 6)
             row[k+'Low'], row[k+'High'] = sc.interval(sample[k][0]-sample[k][i])

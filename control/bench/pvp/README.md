@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Pursuit v8 qualification](PURSUIT-V8.md) · [One adaptive PvP model](ADAPTIVE-PVP.md)
+
 [Conventional pursuit with reserved Entangle](CHASE-TIMING.md) · [Active runners and repeated Entangle at safety 50](BREAKAWAY.md)
 
 [Permanent safety-50 leaderboard and scorecard](BENCHMARK.md) · [Downloadable offline leaderboard](benchmark-v1/leaderboard.html) · [Frontier II fresh-seed results](FRONTIER-II.md)

@@ -25,7 +25,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0):
+def check(browser, origin, count, switches=0, pursuit_only=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -44,6 +44,39 @@ def check(browser, origin, count, switches=0):
     page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
     s = op("state")
     print("Launched", s["world"])
+    if pursuit_only:
+        assert s["group"] == "tri"
+        assert s["ladder"]["names"]["pursuit"] == "Tribrid v8 · Pursuit"
+        page.check("#skip")
+        page.select_option("#group", "pursuit")
+        for i, (deep, dm, safety) in enumerate([(1,0,50), (1,1,50), (0,0,50), (1,0,0), (1,0,100), (1,0,50)]):
+            page.select_option("#deep", str(deep))
+            page.select_option("#deathmatch", str(dm))
+            page.select_option("#safety", str(safety))
+            active = deep and not dm and safety == 50
+            assert ("chases south" in page.locator("#specialty").inner_text()) == bool(active)
+            before = op("state")["round"]
+            page.locator("#reset" if i else "#fight").click()
+            page.wait_for_function("document.querySelector('#phase').innerText==='In combat'", timeout=30000)
+            page.wait_for_function("document.querySelector('#pending').textContent===''", timeout=15000)
+            r = op("state")
+            assert r["round"] != before and r["world"] == s["world"]
+            assert (r["group"], r["deep"], r["deathmatch"], r["safety"]) == ("pursuit", bool(deep), bool(dm), safety)
+            assert "Entangle" in page.locator("#rules").inner_text()
+            assert "Tribrid v8 · Pursuit" in page.locator("#current").inner_text()
+            for mode in ("escape", "deathmatch"):
+                expected = r["ladder"]["ratings"][mode][str(safety)]["pursuit"]
+                assert page.locator("#"+mode+"Power").inner_text() == str(expected)
+            if i == 0:
+                page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
+                page.wait_for_timeout(5000)
+                assert op("state")["ticks"] >= 3
+            print("Pursuit", deep, dm, safety, page.locator("#specialty").inner_text(), flush=True)
+        desk.locator("[data-stop]").click()
+        desk.wait_for_function("document.querySelector('strong').textContent==='Stopped'", timeout=25000)
+        assert not errors, errors
+        print("Stopped")
+        return
     page.evaluate("""() => {
         window.times = [];
         const reset = document.querySelector('#reset');
@@ -110,7 +143,7 @@ def check(browser, origin, count, switches=0):
     assert op("state")["phase"] == "fighting"
     if switches:
         page.check("#skip")
-        groups = ["bis", "mixed", "tri", "field", "feint", "frontier", "rush", "depth", "reaper"]
+        groups = ["bis", "mixed", "tri", "field", "feint", "frontier", "rush", "depth", "reaper", "pursuit"]
         previous = op("state")
         for i in range(switches):
             group = groups[i % len(groups)]
@@ -140,9 +173,12 @@ def check(browser, origin, count, switches=0):
             for mode in ("escape", "deathmatch"):
                 expected = current["ladder"]["ratings"][mode][str(safety)][group]
                 assert page.locator("#"+mode+"Power").inner_text() == str(expected)
-            if group in ("rush", "depth", "reaper"):
+            if group in ("rush", "depth", "reaper", "pursuit"):
                 assert page.locator("#specialty").is_visible()
                 assert "Entangle" in page.locator("#rules").inner_text()
+                if group == "pursuit":
+                    active = deep and not deathmatch and safety == 50
+                    assert ("chases south" in page.locator("#specialty").inner_text()) == bool(active)
                 if group == "rush":
                     assert ("tick 3" in page.locator("#specialty").inner_text()) == (deep and not deathmatch)
             previous = current
@@ -163,9 +199,10 @@ def check(browser, origin, count, switches=0):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--pursuit-only", action="store_true", help="Check Pursuit selection, combat and fallbacks")
     parser.add_argument("--count", type=int, default=6)
     parser.add_argument(
-        "--switches", type=int, default=0, help="108 exercises every Fleet settings combination"
+        "--switches", type=int, default=0, help="120 exercises every Fleet settings combination"
     )
     parser.add_argument("--memory-log", type=Path, help="Linux smaps samples in JSONL (requires psutil)")
     args = parser.parse_args()
@@ -183,7 +220,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches)
+                check(browser, origin, args.count, args.switches, args.pursuit_only)
         finally:
             try:
                 if origin:
