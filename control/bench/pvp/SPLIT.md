@@ -4,6 +4,8 @@
 
 [Selected policies](split-model.json) · [Main results](split-results.json) · [Follow-up](split-repeat.json) · [Protocol](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8168347157)
 
+[Next experiment training Blue for consistency and survival](WIDE.md)
+
 ## Direct matches
 
 Each matchup has 128 starts per mode, with 32 new seeds per level and each seat played once per seed. The first fighter owns the win, draw and loss counts. The difference compares the two sides of those same fights. The [referee](split_referee.py) scores a win as one point and survival as 0.8 points. A mutual knockout counts as both a draw and a death. The 95% intervals resample paired seeds 5,000 times within each level and apply to individual comparisons. [Scoring](referee.py) · [Records](split-results.json)
