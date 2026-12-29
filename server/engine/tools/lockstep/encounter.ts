@@ -15,6 +15,7 @@ export type Encounter = {
     turnAt?: number;
     feint?: import('./red-feint.js').Feint;
     recordResources?: boolean;
+    recoveryProbe?: boolean;
 };
 type Decide = (t: number, input: View) => MobileAction;
 

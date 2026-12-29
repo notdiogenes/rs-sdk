@@ -1,0 +1,8 @@
+panel,seed,side,arm,rival,ticks,lastRoll,x,z,enemyX,enemyZ,hp,enemyHP,blocked,spell,moves,moveTick,nextRoll,outcome,afterTicks,win,blueMoves,blueOutcome,blueTicks,blueWin
+turn,1910100002,1,combined,turn12,3000,39,3107,3743,3107,3745,96,99,20,1190,1,46,47,ko,118,1,0,ko,98,0
+challenge,1910400005,0,combined,pivot,3000,36,3111,3747,3111,3745,99,83,20,1592,1,53,54,ko,165,1,1,ko,165,1
+challenge,1910400101,0,interceptor,late,3000,55,3111,3747,3111,3745,82,99,20,1592,1,64,64,ko,127,0,1,ko,117,1
+challenge,1910400101,0,combined,late,3000,44,3111,3747,3111,3745,71,99,20,1592,1,64,64,ko,117,1,1,ko,117,1
+challenge,1910400101,0,blue,late,3000,55,3111,3747,3111,3745,82,99,20,1592,1,64,64,ko,122,1,1,ko,117,1
+challenge,1910400106,0,blue,pivot,3000,38,3111,3747,3111,3745,99,96,20,1592,1,56,57,ko,138,1,0,ko,117,1
+challenge,1910402008,1,combined,pivot,3000,38,3103,3679,3103,3677,85,87,20,1592,1,61,62,ko,140,1,1,ko,140,1

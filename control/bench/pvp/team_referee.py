@@ -89,7 +89,7 @@ def run(folder,jobs,first=CURRENT):
         print('Finished',panel,len(games),flush=True)
 
 
-def calibration(rows):
+def calibration(rows, estimates=('estimate',)):
     """Compare Blue's live estimate with the private resource ledger on active ticks."""
     np = rf.np
     for mode in ('escape','deathmatch'):
@@ -97,10 +97,10 @@ def calibration(rows):
             t = str(tick)
             group = [r for r in rows if r['arm']=='blue' and r['cell'].startswith(mode) and r['ticks']>tick]
             truth = np.array([r['hp'+t]-r['opp'+t]+20*(r['food'+t]-r['left'+t]) for r in group])
-            pred = np.array([r['estimate'+t] for r in group])
+            values = {('visible' if k=='estimate' else k):np.array([r[k+t] for r in group]) for k in estimates}
             train = np.array([r['block']==0 for r in group])
             y = np.array([r['win'] for r in group])
-            for name,x in [('visible',pred),('ledger',truth)]:
+            for name,x in dict(values,ledger=truth).items():
                 error = (x-truth)[~train]
                 probabilities = rf.estimate(x[:,None],y,train)
                 yield dict(mode=mode,tick=t,source=name,train=int(train.sum()),
@@ -108,11 +108,11 @@ def calibration(rows):
                            maxError=int(np.abs(error).max()),**rf.evaluate(y[~train],probabilities))
 
 
-def by_mode(rows):
+def by_mode(rows, arms=ARMS):
     # Primary aggregate gives each profile family equal weight. Preserve
     # the per-panel figures so the field can't mask a specialist regression.
     for mode in ('escape','deathmatch'):
-        for arm in ARMS:
+        for arm in arms:
             groups = defaultdict(list)
             for r in rows:
                 if r['cell'].startswith(mode) and r['arm']==arm:
@@ -151,7 +151,7 @@ def diagnostic(rows):
                    meanAbsError=round(float(np.abs(error).mean()),5),maxError=int(np.abs(error).max()))
 
 
-def aggregate_effects(rows, first=ORIGINAL):
+def aggregate_effects(rows, first=ORIGINAL, arms=ARMS):
     """Resample each independent block, keeping opponents and seats on the same seed."""
     np = rf.np
     rng = np.random.default_rng(235)
@@ -165,7 +165,7 @@ def aggregate_effects(rows, first=ORIGINAL):
                 continue
             draws = np.hstack([rng.multinomial(n,np.full(n,1/n),size=5000) for _ in range(2)])
             weights = np.vstack([np.ones(2*n),draws])
-            for arm in ARMS:
+            for arm in arms:
                 g = grouped[p,c,arm]
                 def totals(key):
                     return weights @ np.array([x[key] for x in g],float).reshape(2*n,-1).sum(1)
@@ -178,7 +178,7 @@ def aggregate_effects(rows, first=ORIGINAL):
                                netStock=(totals('stock')-totals('rivalStock'))/len(g))
                 for k,v in metrics.items():
                     samples[arm,k].append(v)
-        for control,arm in combinations(ARMS,2):
+        for control,arm in combinations(arms,2):
             for metric in metrics:
                 delta = np.mean(samples[arm,metric],axis=0)-np.mean(samples[control,metric],axis=0)
                 lo,hi = np.quantile(delta[1:],[.025,.975])
@@ -186,9 +186,9 @@ def aggregate_effects(rows, first=ORIGINAL):
                            low=round(float(lo),5),high=round(float(hi),5),draws=len(delta)-1)
 
 
-def blue_differences(rows):
+def blue_differences(rows, reference='combined'):
     scores = list(common.group_rows(rows,metrics=rf.metrics))
-    base = {(r['panel'],r['cell']):r for r in scores if r['arm']=='combined'}
+    base = {(r['panel'],r['cell']):r for r in scores if r['arm']==reference}
     for row in scores:
         if row['arm']!='blue':
             continue
@@ -200,7 +200,7 @@ def blue_differences(rows):
 
 
 def sensitivity(rows):
-    """Secondary only. Remove whole matched triplets where any arm timed out."""
+    """Secondary only. Remove whole matched sets where any arm timed out."""
     def key(r):
         return r['seed'],r['side'],r['rival']
     stalls = {key(r) for r in rows if r['result']=='timeout'}

@@ -61,6 +61,8 @@ export type Position = {
     breakContact?: boolean;
     foeX?: number;
     foeZ?: number;
+    // Sum of new splats on the target. Zero is a splash, undefined means no update.
+    targetDamage?: number;
     impact?: boolean;
     caught?: boolean;
     shoved?: boolean;

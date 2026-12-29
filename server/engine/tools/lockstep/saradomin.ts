@@ -1,5 +1,6 @@
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
+import { castRecovery, type Line } from './cast-recovery.js';
 import { blueTactics, type Blue } from './blue-tactics.js';
 import { retreat, type RetreatRule } from './retreat.js';
 import { intercept, type Intercept } from './sara-chase.js';
@@ -51,6 +52,8 @@ export type Pressure = {
     retreat?: RetreatRule;
     disengage?: boolean;
     blue?: Blue;
+    recover?: boolean;
+    sight?: Line;
     predictMelee?: boolean;
 };
 type Decide = (t: number, v: View) => MobileAction;
@@ -62,7 +65,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[] }
+    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -70,7 +73,10 @@ export function pressure(
         lastNature = 0,
         lastBlood = 0,
         charged = false;
+    const recovery = rule.recover && rule.sight && rule.intercept?.walkable
+        ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
     const controller = rule.blue && blueTactics(rule.blue);
+    let attributed = 0;
     let previousGap = Infinity, lastX = 0, lastZ = 0, stationary = 0, counter = -100;
     let confirm = rule.retreat && retreat(rule.retreat);
     let pursue = rule.intercept && intercept(rule.intercept);
@@ -83,6 +89,11 @@ export function pressure(
         const v = input as MobileView;
         const choice = controller?.(t, v);
         if (choice) (log.estimates ??= []).push(choice.lead);
+        if (choice?.meals !== undefined) {
+            for (const h of v.hits) if (h.type === 'damage_dealt') attributed += h.damage;
+            (log.shadow ??= []).push(v.hp + 20 * v.food.length - Math.max(0,139-attributed));
+            (log.remaining ??= []).push(choice.meals);
+        }
         const gapNow = v.foe.distance;
         const incoming = rule.predictMelee && v.foe.weapon === 4151 && gapNow <= 3 &&
             (gapNow < previousGap && previousGap < Infinity || previousGap <= 1);
@@ -149,7 +160,14 @@ export function pressure(
             prayer = t;
         }
         for (const p of [10, 11]) if (v.points && !v.active.includes(p)) send({ pray: p });
-        if (chase && pursue) return pursue(t, v, ready, swap, guarded, choice);
+        const resolve = (action: MobileAction): MobileAction => {
+            if (!recovery || !action || !('cast' in action)) return action;
+            const tile = recovery(t,v,t < rooted);
+            if (!tile) return action;
+            (log.repairs ??= []).push(t);
+            return { walk: tile };
+        };
+        if (chase && pursue) return resolve(pursue(t, v, ready, swap, guarded, choice));
         const gap = v.foe.distance;
         const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
         if (!charged && t === 0 && magic) send({ charge: true });
@@ -164,7 +182,7 @@ export function pressure(
             swap(4091);
             swap(4093);
             swap(2417);
-            return { cast: v.foe.index, component: 1192 };
+            return resolve({ cast: v.foe.index, component: 1192 });
         }
         swap(2503);
         swap(4087);

@@ -70,6 +70,12 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit)
                       ...(kit?.studyLevel ? { shoved: !!(self.masks & PlayerInfoProt.SPOT_ANIM) && self.spotanimId === 254 } : {}),
                       ...(kit?.field
                           ? {
+                                // The visible target can receive a delayed projectile after we
+                                // stop facing it. Keep source attribution in hits unchanged.
+                                ...(other.masks & (PlayerInfoProt.DAMAGE | PlayerInfoProt.DAMAGE2) ? {
+                                    targetDamage: (other.masks & PlayerInfoProt.DAMAGE ? other.hitmarkDamage : 0) +
+                                        (other.masks & PlayerInfoProt.DAMAGE2 ? other.hitmark2Damage : 0)
+                                } : {}),
                                 foeX: other.x,
                                 foeZ: other.z,
                                 ...(other.masks & PlayerInfoProt.ANIM && [711, 727, 1162, 1167].includes(other.animId)

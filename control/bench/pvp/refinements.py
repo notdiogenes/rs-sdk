@@ -138,6 +138,8 @@ def extract(raw, case):
 
 
 def validate(rows, models=MODELS, scenarios=cases, fixtures=schedule, dm_exempt='predict'):
+    if isinstance(dm_exempt,str):
+        dm_exempt = (dm_exempt,)
     standard.validate(rows, models, scenarios, fixtures)
     ref = {(r['seed'],r['side'],r['rival']):r for r in rows if r['arm']=='interceptor'}
     for r in rows:
@@ -145,7 +147,7 @@ def validate(rows, models=MODELS, scenarios=cases, fixtures=schedule, dm_exempt=
             raise ValueError('Inconsistent pursuit')
         if r['cell'].startswith('deathmatch'):
             k = r['seed'],r['side'],r['rival']
-            if r['commits'] or (r['arm']!=dm_exempt and dict(r,arm='interceptor') != ref[k]):
+            if r['commits'] or (r['arm'] not in dm_exempt and dict(r,arm='interceptor') != ref[k]):
                 raise ValueError(f'Deathmatch divergence at {k}')
         if any((r['hp'+str(t)] >= 0) != (r['ticks'] > t) for t in LANDMARKS):
             raise ValueError('Terminal observation')

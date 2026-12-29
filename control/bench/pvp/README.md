@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Retrained Blue against Combined and Interceptor · recovery, reserve tracking and independent Referee](BLUE-RETRAINED.md)
+
 [Combined and Adaptive Blue against Interceptor · Red training and independent evaluation](TEAMS.md)
 
 [Five individual Interceptor changes, HP budgets and Entangle follow-ups](REFINEMENTS.md)

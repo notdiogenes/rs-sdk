@@ -1,0 +1,7 @@
+mode,tick,n,exact,under,over,maxError
+escape,20,1208,1136,0,72,1
+escape,40,1201,1002,0,199,2
+escape,80,847,695,0,152,2
+deathmatch,20,920,862,0,58,2
+deathmatch,40,897,761,0,136,2
+deathmatch,80,567,429,0,138,2
