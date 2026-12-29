@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Tribrid v9 Adaptive at levels 30, 22 and 1](ADAPTIVE-V9.md)
+
 [Goondelf follow-up at levels 30, 22 and 1](COUNTERPLAY.md) · [Goondelf techniques against Pursuit](ENCOUNTER.md) · [Pursuit v8 qualification](PURSUIT-V8.md) · [One adaptive PvP model](ADAPTIVE-PVP.md)
 
 [Conventional pursuit with reserved Entangle](CHASE-TIMING.md) · [Active runners and repeated Entangle at safety 50](BREAKAWAY.md)

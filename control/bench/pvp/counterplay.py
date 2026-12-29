@@ -63,7 +63,7 @@ def schedule(panel, cell, first, count):
     return games, nets
 
 
-def audit_seeds():
+def prior_seeds():
     prior = prev.chase_timing.prior_seeds()
     prior.update(range(PILOT, PILOT+10000))
     for blocks in (*prev.chase_timing.BLOCKS.values(), [(i, prev.v8.N) for i in prev.v8.RACES],
@@ -71,11 +71,20 @@ def audit_seeds():
                    [(prev.start(p,c,b), n) for p,n in prev.SIZES.items() for c in prev.CELLS for b in range(2)]):
         for first, n in blocks:
             prior.update(range(first, first+n))
+    return prior
+
+
+def audit_seeds():
+    prior = prior_seeds()
     prev.breakaway.check_seeds({'counterplay': [(s,n) for _,_,_,s,n in cases()]}, prior)
 
 
 def run(folder, jobs, only=None):
     audit_seeds()
+    run_blocks(folder, jobs, only, cases, schedule)
+
+
+def run_blocks(folder, jobs, only, cases, schedule):
     folder.mkdir(parents=True, exist_ok=True)
     for panel, cell, block, first, n in cases():
         if block:
@@ -109,6 +118,8 @@ def run(folder, jobs, only=None):
                         if panel in ('duel', 'timing'):
                             mobile.check_row(r, allow_timeout=True)
                         data = {k: r[k] for k in ('ticks','seed','dead','outcome','landed','poison','sample')}
+                        if 'decisionsV9' in r:
+                            data['policy'] = r['decisionsV9']
                         data.update(rolls=r['audit']['rolls'], stairs=r.get('stairs'), arm=g['candidate'],
                                     rival=g['rival'], side=g['side'])
                         out.write(json.dumps(data, separators=(',', ':'))+'\n')

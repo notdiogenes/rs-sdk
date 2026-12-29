@@ -45,8 +45,10 @@ export const triInventory = [
     { id: 556, count: 200 }
 ];
 
+export const MID_START = { x: 3099, z: 3689 };
+
 export function spawn(kit: Kit | undefined, side: number) {
-    const start = (kit?.midReplay || kit?.studyLevel === 22) ? { x: 3099, z: 3689 } : kit?.deep ? DEEP : EDGE_START;
+    const start = (kit?.midReplay || kit?.studyLevel === 22) ? MID_START : kit?.deep ? DEEP : EDGE_START;
     return { x: start.x + 3 * side, z: start.z };
 }
 

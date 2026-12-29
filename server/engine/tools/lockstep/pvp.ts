@@ -1,3 +1,4 @@
+import { decisionLog, stairDecision, successor } from './successor.js';
 import { counterplay } from './counterplay.js';
 import { installStairs, staircase } from './stair-chase.js';
 import { variant, reactiveMage } from './encounter.js';
@@ -143,7 +144,9 @@ export async function trainBench(spec: {
     if (schedule?.some(m => m.encounter?.panel === 'stairs')) {
         if (schedule.some(m => m.encounter?.panel !== 'stairs' || m.gear?.[0].deep !== deep))
             throw Error('Use a dedicated stair worker');
-        installStairs(deep);
+        const mid = schedule[0].gear?.[0].studyLevel === 22;
+        if (schedule.some(m => (m.gear?.[0].studyLevel === 22) !== mid)) throw Error('Mixed staircase locations');
+        installStairs(deep, mid);
     }
     // Like Lite, complete an empty cycle before the first login. GETTIMER
     // returns the start tick. A poison timer started at zero is treated as
@@ -256,12 +259,15 @@ export async function trainBench(spec: {
             decide[1 - i] = runner(race.runner, race.prayer);
         }
         const study = match?.encounter;
+        const decisionsV9 = study?.successor ? decisionLog() : undefined;
         const sample = study ? { changes: 0, frames: [] as number[][] } : undefined;
         if (study && match && sample) {
             const i = match.side;
             const mode = study.technique;
             const send = (a: MobileAction) => bufferAction(clients[i], a);
-            decide[i] = mode === 'peek' || mode === 'conceal' || mode === 'adapt' || mode === 'route' || mode === 'spear' ||
+            if (study.successor && decisionsV9) {
+                decide[i] = successor(study.successor, !!gear?.[i].deathmatch, decide[i], sample, decisionsV9, send);
+            } else decide[i] = mode === 'peek' || mode === 'conceal' || mode === 'adapt' || mode === 'route' || mode === 'spear' ||
                 mode === 'recover' || mode === 'commit' || mode === 'earlyKit' || mode === 'lateKit' || mode === 'rapid'
                 ? counterplay(mode, decide[i], sample, send) : variant(mode, decide[i], sample);
             if (study.panel === 'recovery')
@@ -278,8 +284,11 @@ export async function trainBench(spec: {
             decide[i] = (t,v) => t < start ? duel(t,v) : flee(Math.max(1, t - start), v);
         }
         if (study?.panel === 'reactive' && match) decide[1 - match.side] = reactiveMage();
+        const follow = study?.alwaysFollow && !study.successor?.reacquire ? true : study?.successor && decisionsV9
+            ? stairDecision(study.successor, decisionsV9, study.alwaysFollow)
+            : study?.technique === 'follow' || study?.technique === 'route';
         const stairs = study?.panel === 'stairs' && match
-            ? staircase(deep, study.technique === 'follow' || study.technique === 'route', study.departure!, decide[match.side])
+            ? staircase(deep, follow, study.departure!, decide[match.side], studyLevel === 22)
             : undefined;
         if (stairs && match) {
             // Rebuild the network visibility set and map origin across each stair transition.
@@ -440,6 +449,7 @@ export async function trainBench(spec: {
                     differentAt,
                     raceFrames,
                     sample,
+                    decisionsV9,
                     stairs: stairs?.log,
                     audit: audit?.finish(),
                     ...(snapshot ? { observations, referee } : {}),

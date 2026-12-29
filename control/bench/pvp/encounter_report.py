@@ -51,7 +51,13 @@ def measure(r):
     for a, (tick, damage) in zip(positive, received):
         delay = tick-a['tick']-(1-i)
         spell = a['style'] in MAGIC
-        if damage != a['damage'] or not ((4 <= delay <= 7) if spell else (1 <= delay <= 3)):
+        # Fire Wave can arrive one tick earlier in close quarters.
+        minimum = 3 if a['style']=='wave' else 4
+        # Player.applyDamage caps at the victim's HP on delivery. Poison
+        # between roll and impact can reduce the final lethal hitmark.
+        capped = (us and tick == n and a['damage'] == a['hp'] and
+                  0 < a['damage'] - damage <= r['poison'][1-i])
+        if (damage != a['damage'] and not capped) or not ((minimum <= delay <= 7) if spell else (1 <= delay <= 3)):
             raise ValueError(('Damage attribution', r['seed'], i, a, tick, damage))
         magic += spell * damage
     thaws = [t+f[t][4] for t in timers if t+f[t][4] < n]

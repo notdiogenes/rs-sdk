@@ -11,18 +11,19 @@ import ScriptProvider from '#/engine/script/ScriptProvider.js';
 import ClientGameProt from '#/network/game/client/ClientGameProt.js';
 import type { MemoryClient } from './duel-client.js';
 import { DEEP, EDGE_START } from './arena-map.js';
+import { MID_START } from './gear.js';
 import type { MobileAction, MobileView } from './tactics.js';
 import type { View } from './duel.js';
 
 const UP = 1734, DOWN = 1733;
 const BELOW = 6400;
-const origin = (deep: boolean) => {
-    const start = deep ? DEEP : EDGE_START;
+const origin = (deep: boolean, mid = false) => {
+    const start = mid ? MID_START : deep ? DEEP : EDGE_START;
     return { x: start.x + 1, z: start.z - 3 };
 };
 
-export function installStairs(deep: boolean) {
-    const { x, z } = origin(deep);
+export function installStairs(deep: boolean, mid = false) {
+    const { x, z } = origin(deep, mid);
     // Flat instanced cellar in the second Wilderness band. No dungeon NPCs.
     for (let dx = -32; dx <= 32; dx += 8)
         for (let dz = -32; dz <= 32; dz += 8) rsmod.allocateIfAbsent(x + dx, z + BELOW + dz, 0);
@@ -45,8 +46,9 @@ export function installStairs(deep: boolean) {
 }
 
 type Decide = (t: number, input: View) => MobileAction;
-export function staircase(deep: boolean, follow: boolean, departure: number, base: Decide) {
-    const { x, z } = origin(deep);
+export function staircase(deep: boolean, follow: boolean | ((t:number, last:MobileView)=>boolean), departure: number, base: Decide, mid = false) {
+    const { x, z } = origin(deep, mid);
+    let last: MobileView | undefined;
     let visible = true, near = false, tracking = false, wait = -1;
     let down = false, idle = 0;
     const log = {
@@ -69,7 +71,7 @@ export function staircase(deep: boolean, follow: boolean, departure: number, bas
             if (v.foe.distance > 15) {
                 if (visible) {
                     log.lost.push(t);
-                    tracking = follow && near;
+                    tracking = near && (typeof follow === 'boolean' ? follow : !!last && follow(t-1, last));
                 }
                 visible = false;
                 if (tracking && t >= wait) {
@@ -81,6 +83,7 @@ export function staircase(deep: boolean, follow: boolean, departure: number, bas
             }
             if (!visible) log.regained.push(t);
             visible = true;
+            last = v;
             const row = v.z > BELOW ? z + BELOW - 1 : z + 3;
             near = Math.abs(v.foeX! - x) <= 3 && Math.abs(v.foeZ! - row) <= 3;
             // Use the same local north/south coordinates on either floor.

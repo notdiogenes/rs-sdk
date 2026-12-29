@@ -60,7 +60,7 @@ def raw_rows(folder):
                 yield dict(panel=p, cell=c, block=b, **measure(json.loads(line)))
 
 
-def validate(rows):
+def validate(rows, cases=cases, schedule=schedule):
     it = iter(rows)
     for p,c,b,first,n in cases():
         games, _ = schedule(p,c,first,n)
@@ -106,7 +106,18 @@ def metrics(rows):
     return r
 
 
-def effects(rows):
+def _comparisons(p,c):
+    pairs = [('control',a) for a in ARMS[p][1:]]
+    if p in ('duel','reactive'):
+        pairs.append(('staff','adapt'))
+    if p == 'duel':
+        pairs.append(('cycle','peek'))
+    if p == 'timing':
+        pairs += [('earlyKit','lateKit'), ('rapid','conceal')]
+    return pairs
+
+
+def effects(rows, cases=cases, comparisons=_comparisons, arms=lambda p,c:ARMS[p], extra=False):
     """Resample whole seeds within each block. Pair rivals, seats and arms."""
     rng = np.random.default_rng(235)
     groups = defaultdict(list)
@@ -135,6 +146,14 @@ def effects(rows):
                         refreezePP=(100*values('refrozen'), values('legal')),
                         escapesPP=(100*values('contact'),one), exitsPP=(100*values('enemyExit'),one),
                         logoutPP=(100*values('accepted'),one))
+            if extra:
+                data.update(conversionPP=(100*values('castKOs'),values('froze')),
+                            next10PP=(100*values('repeat'),values('legal')),
+                            protectedPP=(100*values('protected'),values('whips')),
+                            spellProtectionPP=(100*values('blockedMagic'),values('spellRolls')),
+                            fasterReturnPP=(100*values('quick'),values('stunned')),
+                            heldDpsOut=(values('heldOut'),values('held')*.4),
+                            postRetreatPP=(100*values('postWin'),values('postStart')))
             out = {}
             for key,(num,den) in data.items():
                 if not den.sum() or key == 'logoutPP' and p != 'stairs':
@@ -144,14 +163,8 @@ def effects(rows):
                     out[key] = (np.array([num.sum()/den.sum()] + [num[h].sum()/den[h].sum() for h in halves]),
                                 (weights @ num)/(weights @ den))
             return out
-        pairs = [('control',a) for a in ARMS[p][1:]]
-        if p in ('duel','reactive'):
-            pairs.append(('staff','adapt'))
-        if p == 'duel':
-            pairs.append(('cycle','peek'))
-        if p == 'timing':
-            pairs += [('earlyKit','lateKit'), ('rapid','conceal')]
-        samples_by_arm = {arm:samples(arm) for arm in ARMS[p]}
+        pairs = comparisons(p,c)
+        samples_by_arm = {arm:samples(arm) for arm in arms(p,c)}
         for reference,arm in pairs:
             control = samples_by_arm[reference]
             for metric,(values,draws) in samples_by_arm[arm].items():
@@ -167,7 +180,7 @@ def effects(rows):
                            block1=fmt(b1),block2=fmt(b2),low=fmt(lo),high=fmt(hi),draws=len(valid))
 
 
-def group_rows(rows, split=False):
+def group_rows(rows, split=False, metrics=metrics):
     groups = defaultdict(list)
     for r in rows:
         key = r['panel'], r['cell'], r['arm']
