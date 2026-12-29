@@ -65,7 +65,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; shadow?: number[]; remaining?: number[] }
+    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -79,7 +79,8 @@ export function pressure(
     let attributed = 0;
     let previousGap = Infinity, lastX = 0, lastZ = 0, stationary = 0, counter = -100;
     let confirm = rule.retreat && retreat(rule.retreat);
-    let pursue = rule.intercept && intercept(rule.intercept);
+    const order = (t: number) => { (log.freezeOrders ??= []).push(t); };
+    let pursue = rule.intercept && intercept(rule.intercept, order);
     let guarded = 0;
     let swings = 0,
         chase = false,
@@ -134,7 +135,7 @@ export function pressure(
             }
             if (!following && chase) {
                 log.returns = (log.returns ?? 0) + 1;
-                if (rule.intercept) pursue = intercept(rule.intercept);
+                if (rule.intercept) pursue = intercept(rule.intercept, order);
             }
             chase = following;
             if (chase) log.chaseTicks = (log.chaseTicks ?? 0) + 1;

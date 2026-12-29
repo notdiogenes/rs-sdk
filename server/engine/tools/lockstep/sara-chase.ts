@@ -11,18 +11,20 @@ export type Intercept = {
     reserve: boolean;
     guardTicks?: number;
     localStep?: boolean;
+    freeze?: { guard: number; range: number; goal: number; tail: number };
     conditional?: boolean;
     walkable?: (level: number, x: number, z: number, toX: number, toZ: number) => boolean;
 };
 
-export function intercept(rule: Intercept) {
+export function intercept(rule: Intercept, record?: (tick: number) => void) {
+    let openingLead: number | undefined;
     let end = -100;
     let x = 0;
     let z = 0;
     let prior = 0, previousX = 0, still = 0;
     let waiting = false;
     return (t: number, v: MobileView, ready: number, swap: (id: number) => void, guarded = 0,
-        choice?: { still: number; under: number }): MobileAction => {
+        choice?: { still: number; under: number; lead?: number }): MobileAction => {
         const X = v.foeX!;
         const Z = v.foeZ!;
         const gap = v.foe.distance;
@@ -33,6 +35,7 @@ export function intercept(rule: Intercept) {
             // One tick of immobilization has elapsed at the visible impact.
             end = t + (v.overhead === 32 ? 11 : 23);
             waiting = true;
+            openingLead = choice?.lead;
         }
         if (waiting && (x !== X || z !== Z)) {
             if (t < end) end = t;
@@ -81,6 +84,17 @@ export function intercept(rule: Intercept) {
             }
         }
         if (!gap) return run(1);
+        // Switch only while a visible hold is still stationary. Leave time
+        // for the original approach, step-out and next Entangle. A reserve
+        // swing of one shark includes damage taken while trading.
+        const plan = rule.freeze;
+        if (plan && v.breakContact && waiting && left > plan.tail && t >= ready &&
+            gap <= 9 && strike && openingLead !== undefined && choice?.lead !== undefined &&
+            choice.lead - openingLead < plan.goal && v.overhead !== 32 &&
+            ((v.overhead === 8 && guarded >= plan.guard) || gap >= plan.range)) {
+            record?.(t);
+            return spell(1192);
+        }
         if (
             t >= ready &&
             gap <= 9 &&

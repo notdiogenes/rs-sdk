@@ -133,3 +133,36 @@ test('predicted melee needs a visible whip and closing movement at range', () =>
     closing(1, 2);
     expect(packets).toContainEqual({ pray: 14 });
 });
+
+const freeze = { guard: 3, range: 10, goal: 20, tail: 4 };
+const lead = (amount: number) => ({ lead: amount, under: 4, still: 4 });
+
+test('hold strike uses the reserve swing since impact and leaves the last four ticks to pursuit', () => {
+    const requests: number[] = [];
+    const decide = intercept({ ...rush, freeze }, t => requests.push(t));
+    const tick = (t: number, hp: number, guarded = 3) =>
+        decide(t, { ...base, impact: t === 1 }, 0, () => {}, guarded, lead(hp));
+    expect(tick(0, 70)).toEqual({ cast: 2, component: 1592 });
+    expect(tick(1, -12, 2)).toEqual({ attack: 2 });
+    expect(kitAction(tick(2, 7))).toEqual({ cast: 2, component: 1190 });
+    expect(tick(8, 8)).toEqual({ attack: 2 });
+    expect(tick(19, 5)).toEqual({ cast: 2, component: 1192 });
+    expect(tick(20, 5)).toEqual({ attack: 2 });
+    expect(tick(29, 5)).toEqual({ cast: 2, component: 1592 });
+    expect(requests).toEqual([2, 19]);
+});
+
+test('no hold override after movement, in Deathmatch, on magic protection, or without a valid strike', () => {
+    for (const change of [{ foeZ: 3688 }, { breakContact: false }, { overhead: 32 }, { pack: [] },
+        { foe: { ...base.foe, distance: 10 } }]) {
+        const decide = intercept({ ...rush, freeze });
+        decide(0, { ...base, impact: true }, 2, () => {}, 3, lead(0));
+        expect(decide(2, { ...base, ...change }, 2, () => {}, 3, lead(0))).toEqual({ attack: 2 });
+    }
+});
+
+test('walk-under and cooldown retain their priority during a freeze', () => {
+    const decide = intercept({ ...rush, freeze, localStep: true, walkable: () => true });
+    expect(decide(1, { ...base, impact: true }, 5, () => {}, 4, lead(0))).toEqual({ walk: [3099, 3689] });
+    expect(decide(2, { ...base, foe: { ...base.foe, distance: 0 } }, 5, () => {}, 4, lead(0))).toBeNull();
+});

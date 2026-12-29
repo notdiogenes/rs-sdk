@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Blue freeze optimization · first hold damage, reserve and refreeze timing](BLUE-FREEZE.md)
+
 [Retrained Blue against Combined and Interceptor · recovery, reserve tracking and independent Referee](BLUE-RETRAINED.md)
 
 [Combined and Adaptive Blue against Interceptor · Red training and independent evaluation](TEAMS.md)

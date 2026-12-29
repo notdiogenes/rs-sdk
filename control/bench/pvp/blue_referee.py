@@ -13,11 +13,11 @@ FIRST = 1960000000
 PANELS = dict(ref.PANELS,againstCombined=32)
 
 
-def cases():
-    yield from ref.cases(FIRST)
+def cases(first=FIRST):
+    yield from ref.cases(first)
     for k,c in enumerate(CELLS):
         for b in (0,1):
-            yield 'againstCombined',c,b,FIRST+600000+k*1000+b*100,32
+            yield 'againstCombined',c,b,first+600000+k*1000+b*100,32
 
 
 def audit():
@@ -48,21 +48,23 @@ def run(raw,jobs):
         print('Finished',panel,len(games),path.name,flush=True)
 
 
-def reduce_panel(panel,path):
-    cells = {seed:(c,b) for p,c,b,s,n in cases() if p==panel for seed in range(s,s+n)}
+def reduce_panel(panel,path,first=FIRST,annotate=None,tracked=('blue',)):
+    cells = {seed:(c,b) for p,c,b,s,n in cases(first) if p==panel for seed in range(s,s+n)}
     rows = rf.standard.reduce_block(path,panel,'mixed',0,ARMS,triggers=True)
     with gzip.open(path) as src:
         for row,raw in zip(rows,map(json.loads,src),strict=True):
             row['cell'],row['block'] = cells[row['seed']]
             row.update(rf.observe(raw,panel))
             log = raw['sample']
+            if annotate:
+                row.update(annotate(raw))
             moves = log.get('repairs',[])
             attacks = [a['tick'] for a in raw['rolls'] if a['side']==raw['side']]
             row.update(repairs=len(moves),resumedCast=sum(any(t<u<=t+10 for u in attacks) for t in moves),
                        lastRoll=max((a['tick'] for a in raw['rolls']),default=-1))
             for k,label in [('estimates','estimate'),('shadow','shadow'),('remaining','remaining')]:
                 seq = log.get(k,[])
-                applicable = row['arm']=='blue' or (row['arm']=='prior' and k=='estimates')
+                applicable = row['arm'] in tracked or (row['arm']=='prior' and k=='estimates')
                 if len(seq)!=(row['ticks'] if applicable else 0):
                     raise ValueError('Unexpected Blue trace length '+k)
                 for t in rf.LANDMARKS:
@@ -70,22 +72,22 @@ def reduce_panel(panel,path):
     return rows
 
 
-def validate(rows,policies):
-    rf.validate(rows,ARMS,cases,lambda *a:schedule(*a,policies),dm_exempt=('prior','blue'))
+def validate(rows,policies,first=FIRST,tracked=('blue',)):
+    rf.validate(rows,ARMS,lambda:cases(first),lambda *a:schedule(*a,policies),dm_exempt=('prior','blue'))
     for r in rows:
-        if (not 0<=r['resumedCast']<=r['repairs'] or (r['arm']!='blue' and r['repairs'])):
+        if (not 0<=r['resumedCast']<=r['repairs'] or (r['arm'] not in tracked and r['repairs'])):
             raise ValueError('Unexpected recovery')
         for t in rf.LANDMARKS:
             for k in ('estimate','shadow','remaining'):
-                present = r['arm']=='blue' or (k=='estimate' and r['arm']=='prior')
+                present = r['arm'] in tracked or (k=='estimate' and r['arm']=='prior')
                 if (r[k+str(t)]!=-999) != (present and r['ticks']>t):
                     raise ValueError('Observation from wrong arm or tick')
-            if r['arm']=='blue' and r['ticks']>t and r['remaining'+str(t)] not in (0,1,2):
+            if r['arm'] in tracked and r['ticks']>t and r['remaining'+str(t)] not in (0,1,2):
                 raise ValueError('Bad meal estimate')
 
 
-def recovery(rows):
-    for p,c,b,_,_ in cases():
+def recovery(rows,first=FIRST):
+    for p,c,b,_,_ in cases(first):
         if b:
             continue
         for arm in ARMS:
@@ -136,19 +138,26 @@ def report(folder=None,dest=BASE):
     else:
         rows = common.read(dest)
     validate(rows,policies)
+    score(rows,dest,bool(folder))
+
+
+def score(rows,dest,write,first=FIRST,additional=None):
     print('Verified',len(rows),'starts',len({r['seed'] for r in rows}),'seeds',sum(r['ticks'] for r in rows),'ticks')
-    if folder:
+    if write:
         (dest/'starts.csv.gz').write_bytes(gzip.compress(common.csv_bytes(rows),mtime=0))
     def save(name,table):
         data = list(table)
-        ix.write_or_check(dest/(name+'.csv'),common.csv_bytes(data),bool(folder))
+        ix.write_or_check(dest/(name+'.csv'),common.csv_bytes(data),write)
         print(name,len(data),flush=True)
+    if additional:
+        for name,table in additional(rows):
+            save(name,table)
     primary = [r for r in rows if r['panel']!='againstCombined']
     for name,table in extras(primary,rows):
         save(name,table)
     save('summary',ref.by_mode(primary,ARMS))
-    save('summary-paired',ref.aggregate_effects(primary,FIRST,ARMS))
-    save('recovery',recovery(rows))
+    save('summary-paired',ref.aggregate_effects(primary,first,ARMS))
+    save('recovery',recovery(rows,first))
     stalls = [{k:r[k] for k in ('panel','cell','arm','rival','seed','side','ticks','lastRoll','endHP','rivalHP')}
               for r in rows if r['result']=='timeout']
     if stalls:
@@ -159,7 +168,7 @@ def report(folder=None,dest=BASE):
     save('sensitivity',ref.sensitivity(rows))
     for k in ('combined','prior'):
         save('blue-minus-'+k,ref.blue_differences(rows,k))
-    for name,table in rf.tables(rows,ARMS,cases,list(combinations(ARMS,2))):
+    for name,table in rf.tables(rows,ARMS,lambda:cases(first),list(combinations(ARMS,2))):
         save(name,table)
 
 
