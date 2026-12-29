@@ -1,6 +1,6 @@
 # Local PvP melee benchmark
 
-[Pursuit v8 qualification](PURSUIT-V8.md) · [One adaptive PvP model](ADAPTIVE-PVP.md)
+[Goondelf techniques against Pursuit](ENCOUNTER.md) · [Pursuit v8 qualification](PURSUIT-V8.md) · [One adaptive PvP model](ADAPTIVE-PVP.md)
 
 [Conventional pursuit with reserved Entangle](CHASE-TIMING.md) · [Active runners and repeated Entangle at safety 50](BREAKAWAY.md)
 

@@ -22,7 +22,7 @@ type Roll = {
 
 // Observe the two inclusive draws in pvp_hit_roll and the separate dagger
 // procedure. Read bounds even on misses. Never sample or rewind the RNG.
-export function combatAudit(players: Player[], side: number) {
+export function combatAudit(players: Player[], side: number, compact = false) {
     const rolls: Roll[] = [];
     const commands: MobileAction[][] = [];
     const frames: number[][] = [];
@@ -103,6 +103,7 @@ export function combatAudit(players: Player[], side: number) {
     return {
         record(t: number, views: MobileView[], actions: MobileAction[], offer?: number) {
             tick = t;
+            if (compact) return;
             const v = views[side];
             const count = (id: number) => v.pack!.find(it => it[1] === id)?.[2] ?? 0;
             const gap = v.foe.distance;
@@ -143,7 +144,7 @@ export function combatAudit(players: Player[], side: number) {
             if (error || first) throw Error(error || 'Unpaired accuracy roll');
         },
         finish() {
-            if (!rolls.length || rolls.some(r => r.accurate !== (r.damage !== undefined))) throw Error('Missing combat rolls');
+            if ((!compact && !rolls.length) || rolls.some(r => r.accurate !== (r.damage !== undefined))) throw Error('Missing combat rolls');
             return { rolls, frames, commands, prefix, rejected, meals, window };
         }
     };

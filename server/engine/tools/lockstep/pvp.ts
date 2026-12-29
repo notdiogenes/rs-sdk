@@ -1,3 +1,5 @@
+import { installStairs, staircase } from './stair-chase.js';
+import { variant, reactiveMage } from './encounter.js';
 import { hunter, runner, type Race } from './breakaway.js';
 import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
@@ -137,6 +139,11 @@ export async function trainBench(spec: {
             fromZ = turn;
         }
     }
+    if (schedule?.some(m => m.encounter?.panel === 'stairs')) {
+        if (schedule.some(m => m.encounter?.panel !== 'stairs' || m.gear?.[0].deep !== deep))
+            throw Error('Use a dedicated stair worker');
+        installStairs(deep);
+    }
     // Like Lite, complete an empty cycle before the first login. GETTIMER
     // returns the start tick. A poison timer started at zero is treated as
     // missing by set_poison_timer and gets reset on an early dagger hit.
@@ -240,6 +247,27 @@ export async function trainBench(spec: {
             decide[i] = hunter(race.strategy, decide[i]);
             decide[1 - i] = runner(race.runner, race.prayer);
         }
+        const study = match?.encounter;
+        const sample = study ? { changes: 0, frames: [] as number[][] } : undefined;
+        if (study && match && sample) {
+            decide[match.side] = variant(study.technique, decide[match.side], sample);
+        }
+        if (study?.panel === 'reactive' && match) decide[1 - match.side] = reactiveMage();
+        const stairs = study?.panel === 'stairs' && match
+            ? staircase(deep, study.technique === 'follow', study.departure!, decide[match.side])
+            : undefined;
+        if (stairs && match) {
+            // Rebuild the network visibility set and map origin across each stair transition.
+            skipPublication = false;
+            const i = match.side;
+            decide[i] = (t, v) => stairs.hunter(t, v, clients[i]);
+            decide[1-i] = (t, v) => stairs.runner(t, v, clients[1-i]);
+        }
+        if (study?.panel === 'south' && match && deep) {
+            const i = 1 - match.side;
+            const scripted = decide[i];
+            decide[i] = (t, v) => scripted(t, { ...v, breakContact: true } as MobileView);
+        }
         // A counterfactual controller has its own history. Once its first
         // input differs it must be replayed from the seed in its own round.
         const alternatives = match?.alternatives?.map(interventions => {
@@ -264,20 +292,27 @@ export async function trainBench(spec: {
             : undefined;
         const lastImpact = [-100, -100],
             hidden = [false, false];
-        const audit = match?.measureCombat ? combatAudit(players, match.side) : undefined;
+        const audit = match?.measureCombat ? combatAudit(players, match.side, !!study) : undefined;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
+            const logged = stairs && match && players[1-match.side].slot === -1;
+            if (logged) {
+                const foe = players[1-match.side];
+                if (!foe.loggingOut || !stairs.log.requests.length || World.getTotalPlayers() !== 1 ||
+                    foe.preventLogoutUntil > World.currentTick-1) throw Error('Unexpected disconnect');
+                stairs.log.accepted = frame;
+            }
             if (
                 players.some(
                     (p, i) =>
-                        p.slot !== i + 1 || clients[i].state !== 1 || (!mobile && (p.x !== 3100 + i || p.z !== 3540))
+                        (!(logged && i !== match!.side) && (p.slot !== i + 1 || clients[i].state !== 1)) || (!mobile && (p.x !== 3100 + i || p.z !== 3540))
                 )
             )
                 throw Error('Lost fighter');
             // Both actors stay within the same initialized visibility set.
             if (
-                mobile &&
+                mobile && !stairs &&
                 players.some(
                     p =>
                         p.level !== 0 ||
@@ -307,9 +342,20 @@ export async function trainBench(spec: {
                 hidden[i] = under || covered;
                 if (v.foe.distance >= 2 && !covered) s.kite++;
             });
-            const outcome = result(views) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
+            const normal = result(views);
+            const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
+            const outcome = (logged ? 'logout' : stairs && normal === 'draw' ? null : normal)
+                ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            if (sample && match) {
+                const i = match.side;
+                const v = views[i] as MobileView;
+                const foe = players[1-i];
+                sample.frames.push([v.x, v.z, foe.x, foe.z, Number(foe.getVar(42)) - World.currentTick,
+                    Number(players[i].getVar(58)) - World.currentTick, v.weapon ?? -1, v.overhead!,
+                    +(!!v.impact), stats![i].casts, +(v.worn![4] === 2503 && v.worn![7] === 4087)]);
+            }
             if (raceFrames && match) {
                 const i = match.side;
                 const a = decisions[i], b = decisions[1 - i];
@@ -364,6 +410,8 @@ export async function trainBench(spec: {
                     step,
                     differentAt,
                     raceFrames,
+                    sample,
+                    stairs: stairs?.log,
                     audit: audit?.finish(),
                     ...(snapshot ? { observations, referee } : {}),
                     ...(trial ? { trial, health } : {}),

@@ -12,6 +12,7 @@ export type Match = {
     agents?: [string | null, string | null];
     epsilon?: number;
     breakaway?: Race;
+    encounter?: import('./encounter.js').Encounter;
     recordOpponent?: boolean;
     measureCombat?: boolean;
     recordDamage?: boolean;
