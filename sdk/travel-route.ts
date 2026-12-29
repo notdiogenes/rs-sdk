@@ -67,7 +67,7 @@ export const sameWalkingRegion = (a: TravelTile, b: TravelTile) => a.level === b
 
 /** The Zanaris zone is defined by zanaris_nw and zanaris_se in runecraft.constant. */
 export const isZanarisToSurface = (from: TravelTile, to: TravelTile) =>
-    from.level === 0 && from.x >= 3136 && from.x < 3264 && from.z >= 9472 && from.z < 9600 &&
+    from.level === 0 && from.x >= 2368 && from.x < 2496 && from.z >= 4352 && from.z < 4480 &&
     to.level === 0 && planeRegion(to.z) === 0;
 const distance = (a: TravelTile, b: TravelTile) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
 export function confirmsTravelLanding({ portal, approach }: TravelLeg, arrival: TravelTile): boolean {

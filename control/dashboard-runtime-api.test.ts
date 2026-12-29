@@ -563,7 +563,7 @@ test('stationary inventory progress clears Attention without masking real inacti
         inGame: true, player: { worldX: 2615, worldZ: 9571, level: 0, combat: { inCombat: false } },
         skills: [{ name: 'Agility', experience: 13034431 }],
         inventory: [item(946, 1, 0)],
-    } as BotWorldState;
+    } as unknown as BotWorldState;
     const sample = () => observe('Scout', activityObservation(state));
     const page = (lastActivity: Bot['lastActivity']) => fleetPage({
         nonce: 'fixture', questCatalog: [], fleetStyle: '', controls: '', refreshSeconds: 15,

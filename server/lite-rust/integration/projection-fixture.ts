@@ -152,6 +152,16 @@ export function fixture(): Capture {
     ]);
     text(2461, 'What else can I do?');
     endTick();
+    // Replay the actual puzzle components, then change an answer without reopening it.
+    send(P.IF_SETICON, [...short(12855), 6]);
+    modal(30820);
+    for (const [id, model] of [[30822, 6716], [30823, 6717], [30824, 6718], [30827, 6713], [30828, 6714], [30829, 6715]]) {
+        send(P.IF_SETMODEL, [...short(id), ...short(model)]);
+    }
+    endTick();
+    send(P.IF_SETICON, [...short(1151), 6]);
+    send(P.IF_SETMODEL, [...short(30827), ...short(6715)]);
+    endTick();
     modal(3824);
     text(3901, 'General Store');
     inventory(3900, [

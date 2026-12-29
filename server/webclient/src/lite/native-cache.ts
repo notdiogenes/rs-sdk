@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { CLIENT_VERSION, OutdatedClientError } from './net/login-config.js';
 
 // Increment when a Rust or exporter change makes existing generated data incompatible.
-const FORMAT = 1;
+const FORMAT = 2;
 let exporterHash: Promise<string> | undefined;
 function schemaHash() {
     return exporterHash ??= Promise.all(['native-cache-build.ts', 'native-catalog.ts'].map(file =>

@@ -35,6 +35,9 @@ export async function exportNativeCatalog(cacheDir: string, checksums: number[])
             desc: text(n.desc),
             actions: actions(n.op),
             level: n.vislevel,
+            multivarbit: n.multivarbit,
+            multivarp: n.multivarp,
+            multinpc: Array.from(n.multinpc ?? []),
             size: n.size,
             minimap: n.minimap,
             headicon: n.headicon,
@@ -59,6 +62,7 @@ export async function exportNativeCatalog(cacheDir: string, checksums: number[])
             mapfunction: loc.mapfunction,
             mapscene: loc.mapscene,
             multivarbit: loc.multivarbit,
+            multivarp: loc.multivarp,
             multiloc: Array.from(loc.multiloc ?? [])
         };
     });
@@ -71,6 +75,7 @@ export async function exportNativeCatalog(cacheDir: string, checksums: number[])
                 id,
                 parent: c.layerId,
                 kind: c.type,
+                model_id: c.model1Id,
                 button_kind: c.buttonType,
                 client_code: c.clientCode,
                 width: c.width,
@@ -108,7 +113,7 @@ export async function exportNativeCatalog(cacheDir: string, checksums: number[])
     };
     const artifact = {
         animations,
-        version: 2,
+        version: 3,
         checksums: checksums.map(x => x >>> 0),
         combat_styles: BotStateCollector.nativeCombatStyles(),
         varbits: VarBitType.list.map(v => [v.basevar, v.startbit, v.endbit]),

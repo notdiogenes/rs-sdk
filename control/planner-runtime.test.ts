@@ -69,7 +69,7 @@ test('drains an in-flight search and admits nine clients on one verified replace
     const running = route();
     await f.started.promise;
     f.head = 'b';
-    assert.equal(await rollout.taskRevision(), 'a');
+    assert.equal(await rollout.taskRevision(), f.head);
     const pending = Promise.all(Array.from({ length: 9 }, () => rollout.check()));
     await f.draining.promise;
     assert.match(rollout.status(), /Updating route planner/);
@@ -96,7 +96,7 @@ test('pressure before drain preserves service and pressure during startup restor
     f.low = 'b';
     await rollout.check();
     await rollout.check();
-    assert.equal(await rollout.taskRevision(), 'a');
+    assert.equal(await rollout.taskRevision(), f.head);
     assert.equal(f.peak, 1);
     assert.deepEqual(f.log, ['start a', 'stop a', 'start b', 'stop b', 'start a', 'release b']);
     assert.equal(await (await route()).text(), 'a');
@@ -119,7 +119,7 @@ for (const failure of ['failed', 'badStart'] as const) {
         restored.f.head = 'docs';
         await restored.rollout.check();
         assert.deepEqual(restored.f.log, ['start a']);
-        assert.equal(await restored.rollout.taskRevision(), 'a');
+        assert.equal(await restored.rollout.taskRevision(), restored.f.head);
         restored.f.head = 'c';
         await restored.rollout.check();
         assert.equal(await (await restored.route()).text(), 'c');

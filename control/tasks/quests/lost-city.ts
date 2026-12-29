@@ -283,7 +283,7 @@ export const runFleetTask = defineFleetTask(async ctx => {
     } catch (error) {
         // The pathfinder can open the shed on approach and move us to Zanaris as a side effect.
         const p = player();
-        if (!p || p.worldX < 3200 || p.worldX > 3270 || p.worldZ < 9500 || p.worldZ > 9600) throw error;
+        if (!p || p.worldX < 2368 || p.worldX >= 2496 || p.worldZ < 4416 || p.worldZ >= 4480) throw error;
     }
     if (readQuest(ctx, journal) !== 'complete') {
         const door = (await sdk.scanNearbyLocs(10)).find(loc => loc.id === 2406);

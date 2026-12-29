@@ -177,7 +177,20 @@ pub(crate) fn dialog(c: &Character, cat: &Catalog, username: &str) -> Value {
     }
     v
 }
+fn model_id(c: &Character, w: &Component) -> Option<i32> {
+    if w.kind != 6 {
+        return None;
+    }
+    let id =
+        c.ui.overrides
+            .get(&(w.id as u16))
+            .and_then(|o| o.model)
+            .map_or(w.model_id, |(_, id)| i32::from(id));
+    (id > 0).then_some(id)
+}
+
 fn interface(c: &Character, cat: &Catalog) -> Value {
+    let mut models = Vec::new();
     let id = c.ui.main;
     let mut options = Vec::new();
     let mut lines = Vec::new();
@@ -185,9 +198,20 @@ fn interface(c: &Character, cat: &Catalog) -> Value {
         if w.kind == 0 && hidden(c, w) {
             return false;
         }
+        let model = model_id(c, w);
+        if let Some(id) = model {
+            models.push(json!({"componentId":w.id,"modelId":id}));
+        }
         if matches!(w.button_kind, 1 | 2 | 5) && w.width > 0 && w.height > 0 {
-            let title = label(c, cat, w);
-            if !title.is_empty() {
+            let mut title = label(c, cat, w);
+            if let Some(id) = model {
+                if title.is_empty() {
+                    title = format!("Model {id}");
+                }
+                options.push(
+                    json!({"index":options.len()+1,"text":title,"componentId":w.id,"modelId":id}),
+                );
+            } else if !title.is_empty() {
                 options.push(json!({"index":options.len()+1,"text":title,"componentId":w.id}));
             }
         }
@@ -195,16 +219,23 @@ fn interface(c: &Character, cat: &Catalog) -> Value {
     });
     visit(cat, id, 0, 6, &mut |w, depth| {
         lines.push(format!(
-            "{}#{} type={} btn={} text={}",
+            "{}#{} type={} btn={} text={}{}",
             "  ".repeat(depth),
             w.id,
             w.kind,
             w.button_kind,
-            json!(normalized(widget_text(c, cat, w)))
+            json!(normalized(widget_text(c, cat, w))),
+            model_id(c, w)
+                .map(|id| format!(" model={id}"))
+                .unwrap_or_default()
         ));
         true
     });
-    json!({"isOpen":id!=-1,"interfaceId":id,"options":options,"debugInfo":lines})
+    let mut state = json!({"isOpen":id!=-1,"interfaceId":id,"options":options,"debugInfo":lines});
+    if !models.is_empty() {
+        state["models"] = Value::Array(models);
+    }
+    state
 }
 fn trade(c: &Character, cat: &Catalog) -> Value {
     let open = matches!(c.ui.main, 3323 | 3443);

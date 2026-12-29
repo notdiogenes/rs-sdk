@@ -103,15 +103,9 @@ function selectorLabel(selector: InterfaceOptionSelector): string {
  * - "localhost" or "localhost:PORT" → ws://localhost:PORT (plain WS)
  * - anything else → wss://HOST/gateway (TLS, remote gateway path)
  */
-// The demo server moved from rs-sdk-demo.fly.dev to rs-sdk.maxbittker.com.
-// Older bot.env files keep the old name; route them to the new one.
-const LEGACY_SERVER_HOSTS: Record<string, string> = {
-    'rs-sdk-demo.fly.dev': 'rs-sdk.maxbittker.com',
-};
-
-/** The current hostname for a server name, mapping retired demo hostnames forward. */
+/** Return the canonical hostname for a server name. */
 export function canonicalServerHost(server: string): string {
-    return LEGACY_SERVER_HOSTS[server] ?? server;
+    return server;
 }
 
 export function deriveGatewayUrl(server?: string): string {
@@ -212,7 +206,8 @@ interface PendingScreenshot {
 // importing the full SDK; re-exported here for existing consumers and tests.
 export { chunkMessage } from './chunking';
 import { chunkMessage } from './chunking';
-export { Spells, type SpellName } from './spells';
+export { Spells, type Spellbook, type SpellName } from './spells';
+import { spellbookOf } from './spells';
 
 export type StateDeliveryMode = 'full' | 'patch' | 'pending';
 
@@ -1453,8 +1448,26 @@ export class BotSDK {
         });
     }
 
+    /**
+     * The server drops a spell of the book that is not switched on without a
+     * message, so refuse it here instead. Null when the cast may go ahead.
+     */
+    private wrongSpellbook(component: number): ActionResult | null {
+        const active = this.state?.player?.spellbook;
+        const needed = spellbookOf(component);
+        if (!active || !needed || active === needed) return null;
+        return {
+            success: false,
+            message: `Spell ${component} is in the ${needed} spellbook, but the ${active} one is switched on`,
+            reason: 'wrong_spellbook',
+            phase: 'validation'
+        };
+    }
+
     /** Click a component using IF_BUTTON packet - for simple buttons, spellcasting, etc. */
     async sendClickComponent(componentId: number): Promise<ActionResult> {
+        const refused = this.wrongSpellbook(componentId);
+        if (refused) return refused;
         return this.sendAction({ type: 'clickComponent', componentId, reason: 'SDK' });
     }
 
@@ -1725,6 +1738,8 @@ export class BotSDK {
 
     /** Cast spell on NPC using spell component ID (OPNPCT). */
     async sendSpellOnNpc(npcIndex: number, spellComponent: number): Promise<ActionResult> {
+        const refused = this.wrongSpellbook(spellComponent);
+        if (refused) return refused;
         return this.sendAction({ type: 'spellOnNpc', npcIndex, spellComponent, reason: 'SDK' });
     }
 
@@ -1735,6 +1750,8 @@ export class BotSDK {
      * npc indices - use {@link sendSpellOnTarget} to avoid mixing them up.
      */
     async sendSpellOnPlayer(playerIndex: number, spellComponent: number): Promise<ActionResult> {
+        const refused = this.wrongSpellbook(spellComponent);
+        if (refused) return refused;
         return this.sendAction({ type: 'spellOnPlayer', playerIndex, spellComponent, reason: 'SDK' });
     }
 
@@ -1751,11 +1768,15 @@ export class BotSDK {
 
     /** Cast spell on inventory item. */
     async sendSpellOnItem(slot: number, spellComponent: number): Promise<ActionResult> {
+        const refused = this.wrongSpellbook(spellComponent);
+        if (refused) return refused;
         return this.sendAction({ type: 'spellOnItem', slot, spellComponent, reason: 'SDK' });
     }
 
     /** Cast spell on ground item (e.g., Telekinetic Grab). */
     async sendSpellOnGroundItem(x: number, z: number, itemId: number, spellComponent: number): Promise<ActionResult> {
+        const refused = this.wrongSpellbook(spellComponent);
+        if (refused) return refused;
         return this.sendAction({ type: 'spellOnGroundItem', x, z, itemId, spellComponent, reason: 'SDK' });
     }
 
@@ -1771,6 +1792,8 @@ export class BotSDK {
                 return { success: false, message: `Invalid ${name}: ${value} (expected an integer 0-65535)`, reason: 'invalid_argument', phase: 'validation' };
             }
         }
+        const refused = this.wrongSpellbook(spellComponent);
+        if (refused) return refused;
         return this.sendAction({ type: 'spellOnLoc', x, z, locId, spellComponent, reason: 'SDK' });
     }
 

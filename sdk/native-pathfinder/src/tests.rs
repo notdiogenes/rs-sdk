@@ -120,7 +120,7 @@ async fn http_and_door_state() {
         q["queuedAt"] = json!(0);
         q["queueDeadline"] = json!(9007199254740991u64);
         let (status, _, answer) = call(&mut client, Method::POST, "/route", q.clone()).await;
-        assert_eq!(status, StatusCode::OK, "{}", case["name"]);
+        assert_eq!(status, StatusCode::OK, "{} {}", case["name"], answer);
         assert_eq!(answer["id"], q["id"]);
         assert_eq!(answer["plan"], case["plan"], "{}", case["name"]);
         assert_eq!(answer["reason"], case["reason"], "{}", case["name"]);

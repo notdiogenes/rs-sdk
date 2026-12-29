@@ -289,6 +289,7 @@ pub(super) struct ScanCache {
     visited: Arc<Vec<bool>>,
     queue: VecDeque<Tile>,
     locations: Option<(i32, Vec<Value>)>,
+    location_vars: (u64, u64),
     published: bool,
     ground_dirty: bool,
     locations_dirty: bool,
@@ -484,7 +485,7 @@ impl Scene {
             let Some(entity) = self.npcs.get(slot) else {
                 continue;
             };
-            let Some(def) = catalog.npcs.get(entity.kind as usize) else {
+            let Some((visible_id, def)) = catalog.visible_npc(character, entity.kind) else {
                 continue;
             };
             let (sx, sz) = (entity.x - self.base_x, entity.z - self.base_z);
@@ -501,7 +502,7 @@ impl Scene {
             let percent = hp
                 .zip(max_hp)
                 .map(|(h, max)| ((f64::from(h) / f64::from(max)) * 100.).round() as u32);
-            let mut npc = json!({"kind":"npc","id":entity.kind,"index":slot,
+            let mut npc = json!({"kind":"npc","id":visible_id,"index":slot,
                 "name":text_or_unknown(catalog.text(def.name)),"combatLevel":def.level,
                 "x":self.base_x+(fx>>7),"z":self.base_z+(fz>>7),"tileX":entity.x,"tileZ":entity.z,
                 "size":def.size,"distance":(fx-px).abs().max((fz-pz).abs())>>7,
@@ -574,7 +575,13 @@ impl Scene {
         result
     }
 
-    fn collect_locs(&self, catalog: &Catalog, radius: i32, reach: Option<&Reach>) -> Vec<Value> {
+    fn collect_locs(
+        &self,
+        character: &Character,
+        catalog: &Catalog,
+        radius: i32,
+        reach: Option<&Reach>,
+    ) -> Vec<Value> {
         let mut result = Vec::new();
         if !self.built || radius < 0 {
             return result;
@@ -602,7 +609,19 @@ impl Scene {
                     let Some(def) = catalog.locations.get(id) else {
                         continue;
                     };
-                    let name = catalog.text(def.name);
+                    // Keep the map id and collision geometry for routing and clicks.
+                    let visible = if def.multiloc.is_empty() {
+                        def
+                    } else {
+                        let Some(form) = catalog
+                            .variant(character, def.multivarbit, def.multivarp, &def.multiloc)
+                            .and_then(|index| catalog.locations.get(index))
+                        else {
+                            continue;
+                        };
+                        form
+                    };
+                    let name = catalog.text(visible.name);
                     if name.is_empty() {
                         continue;
                     }
@@ -611,7 +630,7 @@ impl Scene {
                     } else {
                         name
                     };
-                    let (op, op_index) = options(catalog, &def.actions);
+                    let (op, op_index) = options(catalog, &visible.actions);
                     let mut loc = json!({"id":id,"name":name,"x":wx,"z":wz,"level":self.level,"distance":distance,
                         "optionsWithIndex":op_index,"options":op});
                     if let Some(probe) = reach {
@@ -718,7 +737,12 @@ impl Scene {
         })
     }
 
-    fn refresh_locations(&mut self, catalog: &Catalog, radius: i32) {
+    fn refresh_locations(&mut self, character: &Character, catalog: &Catalog, radius: i32) {
+        let vars = (character.ui.instance, character.varp_revision);
+        if self.nearby_cache.location_vars != vars {
+            self.nearby_cache.locations_changed();
+            self.nearby_cache.location_vars = vars;
+        }
         if self
             .nearby_cache
             .locations
@@ -727,7 +751,7 @@ impl Scene {
         {
             return;
         }
-        let rows = self.collect_locs(catalog, radius, self.reach().as_ref());
+        let rows = self.collect_locs(character, catalog, radius, self.reach().as_ref());
         self.nearby_cache.locations = Some((radius, rows));
         // Scans can change the radius between ticks, even without player movement.
         self.nearby_cache.locations_dirty = true;
@@ -743,7 +767,7 @@ impl Scene {
         use crate::runtime::Stage;
         self.refresh_for_scan();
         clock.finish(Stage::Collision);
-        self.refresh_locations(catalog, DEFAULT_RADIUS);
+        self.refresh_locations(character, catalog, DEFAULT_RADIUS);
         clock.finish(Stage::Locations);
         self.nearby_cache.refs.npcs.clear();
         self.nearby_cache.refs.players.clear();
@@ -751,9 +775,12 @@ impl Scene {
         self.nearby_cache.published = true;
         let mut keys = std::mem::take(&mut self.nearby_cache.scratch_keys);
         keys.extend(self.npc_order.iter().filter_map(|slot| {
-            self.npcs
-                .get(slot)
-                .map(|e| EntityKey::new(*slot, e, self.client_cycle, Some(character)))
+            self.npcs.get(slot).and_then(|e| {
+                let (id, _) = catalog.visible_npc(character, e.kind)?;
+                let mut key = EntityKey::new(*slot, e, self.client_cycle, Some(character));
+                key.kind = id as i32;
+                Some(key)
+            })
         }));
         let mut out = Value::Object(Default::default());
         if !reuse || keys != self.nearby_cache.npc_keys {
@@ -813,9 +840,14 @@ impl Scene {
         }
         out
     }
-    pub(crate) fn scan_locs(&mut self, catalog: &Catalog, radius: i32) -> Value {
+    pub(crate) fn scan_locs(
+        &mut self,
+        character: &Character,
+        catalog: &Catalog,
+        radius: i32,
+    ) -> Value {
         self.refresh_for_scan();
-        self.refresh_locations(catalog, radius);
+        self.refresh_locations(character, catalog, radius);
         Value::Array(self.nearby_cache.locations.as_ref().unwrap().1.clone())
     }
     pub(crate) fn scan_ground(&mut self, catalog: &Catalog, radius: i32) -> Value {

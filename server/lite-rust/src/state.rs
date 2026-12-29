@@ -122,6 +122,7 @@ pub struct Character {
     pub energy: u8,
     pub weight: i16,
     pub varps: BTreeMap<u16, i32>,
+    pub(crate) varp_revision: u64,
     stats: [Skill; 25],
     skills_changed: bool,
     pub(crate) offer_revision: u64,
@@ -208,6 +209,7 @@ impl Character {
             energy: 0,
             weight: 0,
             varps: BTreeMap::new(),
+            varp_revision: 0,
             stats: [Skill::default(); 25],
             skills_changed: true,
             offer_revision: 0,
@@ -259,10 +261,12 @@ impl Character {
             75 => {
                 let id = p.short()?;
                 self.varps.insert(id, i32::from(p.byte()? as i8));
+                self.varp_revision += 1;
             }
             97 => {
                 let id = p.short()?;
                 self.varps.insert(id, p.int()?);
+                self.varp_revision += 1;
             }
             172 => {} // No local varp edits in these interactions.
             107 => {

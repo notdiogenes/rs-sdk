@@ -6,7 +6,7 @@ Generated with `bun control/dashboard-progression-coverage.ts > docs/fleet-progr
 
 Every selectable activity uses the same [objectives](../control/progression-spec.ts), [readings](../control/dashboard-progress.js) and [history](../control/dashboard-milestones.ts). The dependency column includes transitive catalog requirements. Saved user requirements and conditional routes are resolved per plan. Current work can change without changing the objective. Confirmed finishes stay at 100% across cycles. Supplies count as goals only for explicit targets.
 
-35 quests report phases. 32 scripts call a detail reader directly. The other 3 use status and phase reporting. 206 [journal markers](../control/quest-progress.ts) are checked against the server sources. Marker counts describe supported evidence, not a stage total. A script can skip a page, follow a different branch, or finish before the next read. Only observed markers are credited. Start and completion use quest status. Older retained reads can recover only the text in their recorded tail. The [coverage test](../control/dashboard-progression.test.ts) checks the catalog and source mappings, not a live playthrough of every route.
+35 quests report phases. 32 scripts call a detail reader directly. The other 3 use status and phase reporting. 203 [journal markers](../control/quest-progress.ts) are checked against the server sources. Marker counts describe supported evidence, not a stage total. A script can skip a page, follow a different branch, or finish before the next read. Only observed markers are credited. Start and completion use quest status. Older retained reads can recover only the text in their recorded tail. The [coverage test](../control/dashboard-progression.test.ts) checks the catalog and source mappings, not a live playthrough of every route.
 
 | Finish | Measurement | Activities |
 | --- | --- | ---: |
@@ -36,7 +36,7 @@ Stage numbers refer to the planned objectives below. The highlighted stage is th
 | Goblin Diplomacy | 4 | Start the quest → Show the generals orange armour → Show the generals blue armour → Show the generals the original brown armour |
 | Druidic Ritual | 4 | Start the quest → Learn the ritual from Sanfew → Deliver the enchanted meats → Report back to Kaqemeex |
 | Dwarf Cannon | 9 | Start the quest → Repair the railings → Investigate the watchtower → Report to the Commander → Locate the goblin base → Rescue the dwarf child → Fix the multicannon → Find Nulodion → Return the mould and notes to the Commander |
-| Witch’s House | 5 | Start the quest → Find the magnet → Solve the garden door → Defeat the shapeshifter → Return the ball to the boy |
+| Witch’s House | 4 | Start the quest → Solve the garden door → Defeat the shapeshifter → Return the ball to the boy |
 | Black Knight’s Fortress | 5 | Start the quest → Infiltrate the fortress → Discover the potion’s weakness → Sabotage the potion → Report to Sir Amik Varze |
 | Doric’s Quest | 2 | Start the quest → Bring the clay and ore to Doric |
 | Cook’s Assistant | 2 | Start the quest → Deliver the cake ingredients to the Cook |
@@ -78,7 +78,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [chaeldar-assignment](../control/tasks/chaeldar-assignment.ts) | Setup | Outside plan catalog | — | — |
 | [lost-city](../control/tasks/quests/lost-city.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_zanaris/scripts/zanaris_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/lost-city.ts) |
 | [dragon-maze-recovery](../control/tasks/quests/dragon-maze-recovery.ts) | Setup | Outside plan catalog | — | — |
-| [heroes-quest](../control/tasks/quests/heroes-quest.ts) | Quests | complete | quest:shield-of-arrav, quest:lost-city, quest:merlins-crystal, quest:dragon-slayer | [Journal](../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2) · 11 markers · [phase and page](../control/tasks/quests/heroes-quest.ts) |
+| [heroes-quest](../control/tasks/quests/heroes-quest.ts) | Quests | complete | quest:shield-of-arrav, quest:lost-city, quest:merlins-crystal, quest:dragon-slayer | [Journal](../server/content/scripts/quests/quest_hero/scripts/hero_journal.rs2) · 9 markers · [phase and page](../control/tasks/quests/heroes-quest.ts) |
 | [dragon-slayer](../control/tasks/quests/dragon-slayer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_dragon/scripts/dragon_journal.rs2) · 10 markers · [phase and page](../control/tasks/quests/dragon-slayer.ts) |
 | [sheep-shearer](../control/tasks/quests/sheep-shearer.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_sheep/scripts/sheep_journal.rs2) · 0 markers · [phase and page](../control/tasks/quests/sheep-shearer.ts) |
 | [romeo-and-juliet](../control/tasks/quests/romeo-and-juliet.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_romeojuliet/scripts/romeojuliet_journal.rs2) · 5 markers · [phase and page](../control/tasks/quests/romeo-and-juliet.ts) |
@@ -87,7 +87,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [goblin-diplomacy](../control/tasks/quests/goblin-diplomacy.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_gobdip/scripts/gobdip_journal.rs2) · 4 markers · [phase and page](../control/tasks/quests/goblin-diplomacy.ts) |
 | [druidic-ritual](../control/tasks/quests/druidic-ritual.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_druid/scripts/druid_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/druidic-ritual.ts) |
 | [dwarf-cannon](../control/tasks/quests/dwarf-cannon.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_mcannon/scripts/mcannon_journal.rs2) · 7 markers · [phase and page](../control/tasks/quests/dwarf-cannon.ts) |
-| [witchs-house](../control/tasks/quests/witchs-house.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_ball/scripts/ball_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/witchs-house.ts) |
+| [witchs-house](../control/tasks/quests/witchs-house.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_ball/scripts/ball_journal.rs2) · 2 markers · [phase and page](../control/tasks/quests/witchs-house.ts) |
 | [black-knights-fortress](../control/tasks/quests/black-knights-fortress.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_blackknight/scripts/blackknight_journal.rs2) · 3 markers · [phase and page](../control/tasks/quests/black-knights-fortress.ts) |
 | [dorics-quest](../control/tasks/quests/dorics-quest.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_doric/scripts/doric_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/dorics-quest.ts) |
 | [cooks-assistant](../control/tasks/quests/cooks-assistant.ts) | Quests | complete | — | [Journal](../server/content/scripts/quests/quest_cook/scripts/cook_journal.rs2) · 0 markers · [phase and status only](../control/tasks/quests/cooks-assistant.ts) |

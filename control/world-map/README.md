@@ -19,17 +19,14 @@ navigation grid. The web service needs no external viewer or game feed.
 
 Use a separate [RS World checkout](https://github.com/MaxBittker/rs-world/tree/55ed3839fbcff385a7dd1df9b306e15fe8333219)
 with its dependencies and Sharp installed. The checked-in images were built
-with Bun 1.3.5, Sharp 0.35.6 and libwebp 1.6.0. From the SDK root, with the
+with Bun 1.3.14, Sharp 0.35.6 and libwebp 1.6.0. From the SDK root, with the
 viewer at `../rs-world`, run the following commands.
 
 ```sh
 git -C ../rs-world checkout 55ed3839fbcff385a7dd1df9b306e15fe8333219
-cache=../rs-world/caches/rs-sdk-289-f6c1bcd38d
-mkdir -p "$cache"
-for ext in dat idx0 idx1 idx2 idx3 idx4; do
-    name=main_file_cache.$ext
-    curl -fsSL "https://maxbittker.github.io/rs-world/caches/rs-sdk-289-f6c1bcd38d/$name" -o "$cache/$name"
-done
+(cd server/engine && BUILD_VERIFY=false bun run build)
+(cd ../rs-world && bun scripts/sync-rs-sdk-cache.ts --pack ../rs-sdk/server/engine/data/pack)
+cache=../rs-world/caches/rs-sdk-289-4fb905ba2b
 bun control/world-map/build.mjs ../rs-world "$cache"
 bun test control/dashboard-travel-runtime.test.ts control/dashboard-revision.test.ts
 ```

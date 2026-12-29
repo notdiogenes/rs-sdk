@@ -335,8 +335,8 @@ mes("Congratulations! You have completed the warriors trial!");
 if(~get_viking_thorvald_progress < ^thorvald_complete) {
     %viking = add(%viking, 1);
     ~set_viking_thorvald_progress(^thorvald_complete);
+    inv_add(inv, viking_sword, 1); // rs-sdk: one blade
 }
-inv_add(inv, viking_sword, 1);
 if(npc_finduid($uid) = true) {
     spotanim_map(smokepuff, npc_coord, 0, 0);
     ~.sound_area(smokepuff, 0, npc_coord, 10);
@@ -384,7 +384,7 @@ if (npc_stat(hitpoints) = 0) {
 if ($check_protect_prayer = true & ~check_protect_prayer(^melee_style) = true) { 
     $damage = 0;
 }
-queue*(combat_viking_damage_player, 0)($damage, npc_uid);
+strongqueue*(combat_viking_damage_player, 0)($damage, npc_uid);
 queue*(playerhit_n_retaliate, 0)(npc_uid);
 
 //  this should be strong queued. Some damage is queued, some isnt
@@ -447,6 +447,7 @@ if ((inv_totalcat(inv, armour_hands) > 0 | inv_totalcat(worn, armour_hands) > 0)
     | (inv_totalcat(inv, armour_helmet) > 0 | inv_totalcat(worn, armour_helmet) > 0) 
     | (inv_totalcat(inv, armour_body) > 0 | inv_totalcat(worn, armour_body) > 0) 
     | (inv_totalcat(inv, armour_legs) > 0 | inv_totalcat(worn, armour_legs) > 0) 
+    | (inv_totalcat(inv, armour_feet) > 0 | inv_totalcat(worn, armour_feet) > 0) // rs-sdk: armoured boots count too
     | (inv_totalcat(inv, armour_shield) > 0 | inv_totalcat(worn, armour_shield) > 0) 
     | (inv_totalcat(inv, armour_cape) > 0 | inv_totalcat(worn, armour_cape) > 0) 
     | (inv_totalcat(inv, armour_godcape) > 0 | inv_totalcat(worn, armour_godcape) > 0) 
@@ -467,6 +468,8 @@ if ((inv_totalcat(inv, armour_hands) > 0 | inv_totalcat(worn, armour_hands) > 0)
     | (inv_totalcat(inv, weapon_whip) > 0 | inv_totalcat(worn, weapon_whip) > 0) 
     | (inv_totalcat(inv, weapon_polearm) > 0 | inv_totalcat(worn, weapon_polearm) > 0)
     | (inv_totalcat(inv, arrows) > 0 | inv_totalcat(worn, arrows) > 0)
+    | (inv_totalcat(inv, bolts) > 0 | inv_totalcat(worn, bolts) > 0) // bolts and ogre arrows like the others
+    | (inv_totalcat(inv, ogre_arrows) > 0 | inv_totalcat(worn, ogre_arrows) > 0)
     | (inv_totalcat(worn, flowers) > 0) // doesn't check worn
     | (inv_totalcat(inv, category_149) > 0) // runes
     | (inv_total(inv, headless_arrow) > 0) // headless arrows
@@ -485,6 +488,7 @@ if ((inv_totalcat(inv, armour_hands) > 0 | inv_totalcat(worn, armour_hands) > 0)
     | (inv_totalcat(inv, trail_casket_easy) > 0)
     | (inv_totalcat(inv, trail_casket_medium) > 0)
     | (inv_totalcat(inv, trail_casket_hard) > 0)
+    | ~has_broken_barrows_weapon = true
     | (inv_totalcat(inv, cannon_parts) > 0)) {
     return(false);
 }

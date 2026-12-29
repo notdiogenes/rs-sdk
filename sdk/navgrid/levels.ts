@@ -396,7 +396,10 @@ export function toolkitPortalKey({ id, x, z, level, dest, locId, op }: Portal): 
 // Within-stratum reachability + path (rsmod, all levels). `arrive` = how close is "reached": a PORTAL
 // op-tile is a loc you can't stand ON (you climb it from ADJACENT), so approaching a ladder accepts
 // ~2 tiles (OPLOC self-routes the last step); the final GOAL wants exact (<=1).
+// The relocated Zanaris and cosmic altar require a portal, even though z < 6400.
+const inZanaris = (x: number, z: number) => x >= 2368 && x < 2496 && z >= 4352 && z < 4480;
 function routeWithin(level: number, sx: number, sz: number, dx: number, dz: number, arrive = 1): Array<{ x: number; z: number }> | null {
+    if (inZanaris(sx, sz) !== inZanaris(dx, dz)) return null;
     if (Math.max(Math.abs(sx - dx), Math.abs(sz - dz)) <= arrive) return [{ x: sx, z: sz }];
     const wp = findLongPath(level, sx, sz, dx, dz, 600);
     const end = wp.at(-1);
@@ -477,7 +480,7 @@ const overDeadline = (): boolean => { if (DEADLINE !== Infinity && Date.now() > 
 // Admissible-ish lower bound on the walk a -> b: Chebyshev only within one plane of one stratum
 // (surface vs the z>=6400 underground); across strata a ladder can shortcut, so 0.
 function walkLowerBound(a: Coord, b: Coord): number {
-    if (a.level !== b.level || (a.z >= 6400) !== (b.z >= 6400)) return 0;
+    if (a.level !== b.level || (a.z >= 6400) !== (b.z >= 6400) || inZanaris(a.x, a.z) !== inZanaris(b.x, b.z)) return 0;
     return Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
 }
 export function teleportLeg(t: TeleportDef): TeleportLeg {

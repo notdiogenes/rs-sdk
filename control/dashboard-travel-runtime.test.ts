@@ -56,7 +56,7 @@ test('RS World sheets cover surface, underground and upper floors with a matchin
     const { sheets } = JSON.parse(gunzipSync(await index.arrayBuffer()).toString()) as {
         sheets: { level: number; x: number; z: number; size: number; id: string }[];
     };
-    for (const position of [tile(3011, 3355), tile(3152, 9578), tile(3222, 3218, 2)]) {
+    for (const position of [tile(3011, 3355), tile(2384, 4458), tile(3222, 3218, 2)]) {
         for (const size of [256, 1024]) {
             const matches = sheets.filter(sheet => sheet.size === size && sheet.level === position.level &&
                 sheet.x === Math.floor(position.x / size) * size && sheet.z === Math.floor(position.z / size) * size);
@@ -134,18 +134,18 @@ test('route preview checks live gear, a quest gate and the exact endpoint withou
     const transport = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(intercept, { preconnect: globalThis.fetch.preconnect }));
     try {
         state.availability = 'stale';
-        expect(await preview(3152, 9578)).toMatchObject({ from: null, status: 'unknown' });
+        expect(await preview(2384, 4458)).toMatchObject({ from: null, status: 'unknown' });
         state.availability = 'live';
         state.carried = [772];
-        const gated = await preview(3152, 9578);
+        const gated = await preview(2384, 4458);
         expect(gated).toMatchObject({ status: 'requirements', needs: ['Equip Dramen staff.'] });
         expect(gated.legs[0].start).toEqual(tile(3166, 3222));
-        expect(gated.legs[0].landing).toEqual(tile(3220, 9592));
-        expect(gated.legs[1].points.at(-1)).toEqual([3152, 9578]);
+        expect(gated.legs[0].landing).toEqual(tile(2452, 4472));
+        expect(gated.legs[1].points.at(-1)).toEqual([2384, 4458]);
         expect(gated.pack).toBeUndefined();
         state.carried = [];
         state.worn = [772];
-        expect(await preview(3152, 9578)).toMatchObject({ status: 'ready', needs: [] });
+        expect(await preview(2384, 4458)).toMatchObject({ status: 'ready', needs: [] });
         state.player = { x: 3047, z: 3235, plane: 0 };
         expect((await preview(2834, 3335)).needs).toEqual(['Bank Dramen staff before boarding for Entrana.']);
         state.worn = [];

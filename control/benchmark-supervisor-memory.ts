@@ -16,8 +16,8 @@ const state = join(root, 'state');
 const entry = 'dashboard-supervisor-policy.ts';
 function git(...args: string[]) {
     const child = Bun.spawnSync(['git', '-c', 'user.name=Fleet test', '-c', 'user.email=fleet@example.test',
-        '-c', 'commit.gpgSign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root });
-    if (!child.success) throw new Error(child.stderr.toString());
+        '-c', 'commit.gpgSign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: root, stderr: 'pipe' });
+    if (!child.success) throw new Error(child.stderr?.toString() || `git failed with exit code ${child.exitCode}`);
     return child.stdout.toString().trim();
 }
 const call = (async (op: string) => {

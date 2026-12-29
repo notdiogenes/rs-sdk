@@ -139,6 +139,11 @@ const arrivalTiles: Record<string, [number, number] | null> = {
     '2241,3098': [2243, 3096], // Poison Waste
     '2765,3608': [2764, 3607], // Golden Apple Tree
     '3567,3488': [3566, 3489], // Haunted Woods
+    '2755,2755': [2754, 2754], // Ape Atoll
+    '3444,3243': [3445, 3245], // Abandoned Mine
+    '3371,3068': [3377, 3064], // River Elid
+    '3659,3520': [3657, 3519], // Ectofuntus
+    '2784,3670': [2782, 3672], // Mountain Camp
     '3548,3553': null, // Fenkenstrain's Castle
 };
 const settlements = new Set([

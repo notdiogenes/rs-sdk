@@ -4,7 +4,7 @@ import ScriptRunner from '#/engine/script/ScriptRunner.js';
 import { ScriptOpcode } from '#/engine/script/ScriptOpcode.js';
 import World from '#/engine/World.js';
 import { miningResources } from './resources.js';
-import JavaRandom from '#/util/JavaRandom.js';
+import { rollIndex } from './rolls.js';
 
 type Recorder = (kind: string, data: object) => void;
 type Probe = { misses?: number; sapphire?: boolean; exhaust?: number[][] };
@@ -37,12 +37,6 @@ export function traceMining(account: string, record: Recorder, probe?: Probe) {
     if (probe?.exhaust) depleteOnSwing(account, [...probe.exhaust], record);
     let misses = probe?.misses ?? 0;
     let forceSapphire = probe?.sapphire;
-    let draws = 0;
-    const next = JavaRandom.nextDouble.bind(JavaRandom);
-    JavaRandom.nextDouble = () => {
-        draws++;
-        return next();
-    };
     for (const op of [ScriptOpcode.RANDOM, ScriptOpcode.STAT_RANDOM]) {
         const handle = ScriptRunner.HANDLERS[op];
         ScriptRunner.HANDLERS[op] = state => {
@@ -51,7 +45,7 @@ export function traceMining(account: string, record: Recorder, probe?: Probe) {
             if (!loc || state._activePlayer?.username !== account ||
                 !/get_ore_(normal|fast)|mining_gem_table/.test(name)) return handle(state);
             const roll = op === ScriptOpcode.STAT_RANDOM ? 'ore' : name.includes('gem_table') ? 'gem' : 'bonus';
-            const index = draws;
+            const index = rollIndex();
             handle(state);
             if (roll === 'ore' && misses > 0) {
                 misses--;
@@ -69,5 +63,5 @@ export function traceMining(account: string, record: Recorder, probe?: Probe) {
             record('mining', { roll, index, result: state.intStack[state.isp - 1], rock: loc.type, x: loc.x, z: loc.z });
         };
     }
-    return () => { draws = 0; };
+
 }

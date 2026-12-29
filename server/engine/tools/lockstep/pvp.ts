@@ -32,13 +32,13 @@ import { PlayerLoading } from '#/engine/entity/PlayerLoading.js';
 import { MemoryClient, observe, bufferAction } from './duel-client.js';
 import Packet from '#/io/Packet.js';
 import Environment from '#/util/Environment.js';
-import JavaRandom from '#/util/JavaRandom.js';
+import { seedRolls } from './rolls.js';
 import { mix, randomStream } from './clock.js';
 
 export function seedPlayers(seed: number, frame: number) {
     const worldSeed = mix(seed, Math.floor(seed / 2 ** 32));
     Math.random = randomStream(mix(worldSeed, frame));
-    JavaRandom.setSeed(mix(worldSeed ^ 0x5bd1e995, frame) & 0x7fffffff);
+    seedRolls(worldSeed, frame);
 }
 
 export async function trainBench(spec: {

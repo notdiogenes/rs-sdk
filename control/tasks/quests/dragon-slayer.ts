@@ -100,13 +100,13 @@ async function takeMapFromChest(ctx: QuestContext, x: number, z: number, ids: re
 
 async function exitZanaris(ctx: QuestContext) {
     const p = position(ctx);
-    if (p.worldX < 3140 || p.worldX > 3270 || p.worldZ < 9536 || p.worldZ >= 9600) return;
+    if (p.worldX < 2368 || p.worldX >= 2496 || p.worldZ < 4416 || p.worldZ >= 4480) return;
     const { sdk, bot } = ctx;
     questPhase('dragon-slayer-leave-zanaris', 'Looking for a way out of Zanaris');
     await bot.closeInterface();
-    await sdk.sendBlockDoorTemporarily(0, 3238, 9558, 600_000);
-    await sdk.sendBlockDoorTemporarily(0, 3233, 9554, 600_000);
-    const bank = [3152, 9578] as const;
+    await sdk.sendBlockDoorTemporarily(0, 2470, 4438, 600_000);
+    await sdk.sendBlockDoorTemporarily(0, 2465, 4434, 600_000);
+    const bank = [2384, 4458] as const;
     const magic = questSkill(ctx, 'Magic');
     const air = /^air rune$/i;
     const fire = /^fire rune$/i;
@@ -151,7 +151,7 @@ async function exitZanaris(ctx: QuestContext) {
             if (!wield.success) throw new Error(wield.message);
         }
         questPhase('dragon-slayer-collect-teleport-rune', 'Collecting runes to teleport out of Zanaris');
-        await walk(ctx, 3156, 9545, 4);
+        await walk(ctx, 2388, 4425, 4);
         for (let attempt = 0; attempt < 28 && !spell(); attempt++) {
             if (await pickUp(ctx, 563, 10)) break;
             const state = await sdk.waitForCondition(s => s.nearbyNpcs.some(n => n.id === 126 && n.hp !== 0 && n.reachable !== false), 25000);
@@ -159,7 +159,7 @@ async function exitZanaris(ctx: QuestContext) {
             if (!target) continue;
             const plan = planQuestFight(ctx, being);
             await withQuestProtection(ctx, ['protect_from_melee'], () => fightQuestNpc(ctx, target, being, plan, {
-                retreat: () => walk(ctx, 3156, 9557, 2),
+                retreat: () => walk(ctx, 2388, 4437, 2),
             }));
             await sdk.waitForTicks(3);
             await pickUp(ctx, 563, 10);

@@ -132,7 +132,7 @@ fn sdk_projection_matches_stock() {
     }
     assert!(pubs > 0, "replay had no authoritative tick");
     if capture.is_none() {
-        assert_eq!(pubs, 8);
+        assert_eq!(pubs, 10);
         assert!(
             stock_tokens.len() >= 2,
             "synthetic dialogue token did not rotate"

@@ -26,6 +26,11 @@ if (~sa_enough_energy = false) {
 if (~duel_arena_spec_check = false) {
     return;
 }
+if (($weapon = dragon_spear | $weapon = dragon_spear_p | $weapon = tbwt_dragon_spear_kp) & ~in_duel_arena(coord) = true & ~duel_arena_movement_check = ^true) {
+    mes("You can't use that special attack in a no movement duel.");
+    %sa_attack = ^false;
+    return;
+}
 if (%damagetype = ^ranged_style) {
     if (~duel_arena_ranged_check = false) {
         return;
@@ -44,6 +49,7 @@ switch_obj($weapon) {
     case dragon_dagger, dragon_dagger_p : @pvp_dragon_dagger_sa;
     case dragon_longsword : @pvp_dragon_longsword_sa;
     case dragon_mace : @pvp_dragon_mace_sa;
+    case dragon_scimitar : @pvp_dragon_scimitar_sa;
     case magic_shortbow : @pvp_magic_shortbow_sa;
     case magic_longbow : @pvp_magic_longbow_sa;
     case rune_thrownaxe : @pvp_rune_thrownaxe_sa;

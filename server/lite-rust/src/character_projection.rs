@@ -365,10 +365,9 @@ impl Character {
             return Value::Null;
         }
         let player = &scene.local_entity;
-        let telem = &mut self.telemetry;
-        if telem.last_face != Some(player.face_entity) {
-            telem.face_since = scene.client_cycle;
-            telem.last_face = Some(player.face_entity);
+        if self.telemetry.last_face != Some(player.face_entity) {
+            self.telemetry.face_since = scene.client_cycle;
+            self.telemetry.last_face = Some(player.face_entity);
         }
         let (mut kind, mut index) = face_target(player.face_entity);
         let target = match kind {
@@ -377,12 +376,13 @@ impl Character {
             _ => None,
         };
         let can_attack = target
-            .and_then(|e| catalog.npcs.get(e.kind as usize))
+            .and_then(|e| catalog.visible_npc(self, e.kind).map(|(_, n)| n))
             .is_some_and(|n| {
                 n.actions
                     .iter()
                     .any(|t| catalog.text(*t).eq_ignore_ascii_case("attack"))
             });
+        let telem = &mut self.telemetry;
         if (kind == "npc" && !can_attack)
             || (player.combat_until <= scene.client_cycle
                 && scene.client_cycle.saturating_sub(telem.face_since) >= 500
@@ -425,7 +425,14 @@ impl Character {
         let combat_changed = self.telemetry.combat(scene, tick, revision, publish);
         let (name, combat) = appearance_identity(&scene.local_entity.appearance)
             .unwrap_or_else(|| ("Unknown".into(), 0));
-        let player = self.project_player(scene, catalog, &name, combat, tick);
+        let mut player = self.project_player(scene, catalog, &name, combat, tick);
+        if !player.is_null() {
+            match self.ui.icons[6] {
+                12855 => player["spellbook"] = json!("ancient"),
+                1151 => player["spellbook"] = json!("standard"),
+                _ => {}
+            }
+        }
         let mut out = json!({"player":player});
         let bank = self.bank_key();
         if !incremental || self.telemetry.bank_key != Some(bank) {

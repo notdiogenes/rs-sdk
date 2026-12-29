@@ -22,7 +22,7 @@ import * as path from 'path';
 // Constants from PlayerLoading
 const SAV_MAGIC = 0x2004;
 const SAV_VERSION = 6;
-const DEFAULT_VARP_COUNT = 309;
+const DEFAULT_VARP_COUNT = 1005;
 
 // Common inventory type IDs (from game config)
 export const InvTypes = {
@@ -150,7 +150,7 @@ export const Locations = {
     VARROCK_WEST_BANK: { x: 3185, z: 3436 },
     FALADOR_MINE: { x: 3045, z: 9780, level: 0 },  // Dwarven mine
     EDGEVILLE_DUNGEON: { x: 3132, z: 9912, level: 0 },  // Edgeville dungeon entrance area
-    ZANARIS: { x: 3220, z: 9592, level: 0 },  // Lost City (Zanaris)
+    ZANARIS: { x: 2452, z: 4472, level: 0 },  // Lost City (Zanaris)
     GNOME_STRONGHOLD_AGILITY: { x: 2474, z: 3436 },  // Gnome Agility Course start
 };
 
@@ -246,6 +246,7 @@ class BinaryWriter {
 export function createSaveData(config: SaveConfig): Uint8Array {
     const varps: number[] = new Array(DEFAULT_VARP_COUNT).fill(0);
     varps[281] = 1000; // Tutorial complete
+    varps[1004] = 1; // world_edition: already placed on the current map
     for (const [id, value] of Object.entries(config.varps ?? {})) {
         const index = Number(id);
         // The legacy format stores a two-byte count and one value per index.

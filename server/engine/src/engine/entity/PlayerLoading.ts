@@ -35,7 +35,8 @@ export class PlayerLoading {
         const name37 = toBase37(name); // always username.
         const safeName = fromBase37(name37); // always safe username.
         // Exchange participants use the atomic ledger checkpoint, including after a crash.
-        const checkpoint = playerSaveStore()?.saved(safeName);
+        // A final save the store was too busy to take is newer than what it holds.
+        const checkpoint = World.owedCheckpoint(safeName) ?? playerSaveStore()?.saved(safeName);
         if (checkpoint) sav = new Packet(checkpoint);
 
         const player = client ? new NetworkPlayer(safeName, name37, hash64, client) : new Player(safeName, name37, hash64);
@@ -123,6 +124,19 @@ export class PlayerLoading {
         if (pvpDeathMark !== -1 && pvpDeathMark !== 358 && player.vars[358] !== 0 && VarPlayerType.get(358).scope !== VarPlayerType.SCOPE_PERM) {
             player.vars[pvpDeathMark] = player.vars[358];
             player.vars[358] = 0;
+        }
+
+        // rs-sdk: the April 2005 varp pack moved the three permanent agility-course progress
+        // varps from 264..266 to 253..255 and reused 264..266 as temp interface vars (if4..if6).
+        // New saves never write temp varps, so a non-zero value at 264..266 is pre-April-2005 progress.
+        for (const [oldId, name] of [[264, 'gnome_course_progress'], [265, 'barbarian_course_progress'], [266, 'wilderness_course_progress']] as const) {
+            const newId = VarPlayerType.getId(name);
+            if (newId !== -1 && newId !== oldId && player.vars[oldId] !== 0 && VarPlayerType.get(oldId).scope !== VarPlayerType.SCOPE_PERM) {
+                if (player.vars[newId] === 0) {
+                    player.vars[newId] = player.vars[oldId];
+                }
+                player.vars[oldId] = 0;
+            }
         }
 
         const invCount = sav.g1();

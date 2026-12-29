@@ -46,7 +46,7 @@ const regions: [string, Bounds][] = [
     ['Catherby', [2780,3428,2845,3455]], ['Yanille', [2520,3072,2620,3110]],
     ['Brimhaven', [2750,3140,2812,3210]], ['Shilo Village', [2820,2940,2882,3004]],
     ['Karamja', [2740,3072,2860,3180]], ['Karamja', [2780,2890,2910,3071]],
-    ['Zanaris', [3136,9536,3263,9599]], ['Edgeville', [3070,3470,3126,3526]],
+    ['Zanaris', [2368,4416,2495,4479]], ['Edgeville', [3070,3470,3126,3526]],
     ['Port Sarim', [3016,3190,3059,3268]], ['Port Khazard', [2636,3160,2686,3204]],
     ['Tree Gnome Stronghold', [2390,3390,2495,3515]], ['Draynor Manor', [3090,3322,3126,3372]],
     ['Canifis', [3472,3470,3518,3515]], ['Burthorpe', [2871,3522,2922,3579]],
@@ -62,7 +62,7 @@ const provinces: [string, Bounds][] = [
 
 const landmarks: NamedLocation[] = [
     { name: 'Coal Trucks', x: 2581, z: 3474, level: 0 },
-    { name: 'Zanaris Bank', x: 3152, z: 9578, level: 0 },
+    { name: 'Zanaris Bank', x: 2384, z: 4458, level: 0 },
     { name: 'Brimhaven Dungeon entrance', x: 2743, z: 3153, level: 0 },
     { name: 'Brimhaven pier', x: 2775, z: 3234, level: 1 },
     { name: 'Ardougne pier', x: 2683, z: 3268, level: 1 },

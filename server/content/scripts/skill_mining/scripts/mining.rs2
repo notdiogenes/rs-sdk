@@ -153,8 +153,13 @@ if (random($chance) = ^true) {
         }
     }
 } else if (stat_random(mining, db_getfield($data, mining_table:rock_successchance, 0)) = true) {
+    def_loc $orig_loc = loc_type;
     // They added a 1t p_delay in this update: https://oldschool.runescape.wiki/w/Update:Special_Attacks
     p_delay(0);
+    if (loc_type ! $orig_loc | loc_param(mining_rock_empty) = ^true) {
+        anim(null, 0);
+        return;
+    }
     // deplete
     def_int $respawn = ~scale_by_playercount(db_getfield($data, mining_table:rock_respawnrate, 0));
     // Temp note: dur does not need updated
@@ -172,6 +177,7 @@ if (random($chance) = ^true) {
     if ($output = runite_ore) runite_mined(loc_coord); // rs-sdk: Lava Maze runite hiscores
     stat_advance(mining, db_getfield($data, mining_table:rock_exp, 0));
     mes("You manage to mine some <db_getfield($data, mining_table:ore_name, 0)>.");
+    ~dwarfrock_ore_mined;
     return;
 }
 p_oploc(3);
@@ -209,6 +215,7 @@ if (random($chance) = ^true) {
     inv_add(inv, db_getfield($data, mining_table:rock_output, 0), 1);
     stat_advance(mining, db_getfield($data, mining_table:rock_exp, 0));
     mes("You manage to mine some <db_getfield($data, mining_table:ore_name, 0)>.");
+    ~dwarfrock_ore_mined;
     return;
 }
 p_oploc(3);

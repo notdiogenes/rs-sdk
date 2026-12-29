@@ -376,7 +376,7 @@ pub fn execute(
                 let data = if t == "scanGroundItems" {
                     s.scan_ground(cat, radius)
                 } else {
-                    s.scan_locs(cat, radius)
+                    s.scan_locs(c, cat, radius)
                 };
                 let mut out = Outcome::ok(t, vec![]);
                 out.result["data"] = json!(data);

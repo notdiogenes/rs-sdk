@@ -139,6 +139,14 @@ if (.finduid(%duel2accept) = true) {
 %duel2accept = null;
 
 [if_button,duel_select_type:accept]
+// both can be chosen, but not accepted: https://youtu.be/22CuktwVMWw?t=22 (August 2007)
+if (testbit(%dueloptions, ^no_forfeit) = ^true & testbit(%dueloptions, ^flower_power) = ^true) {
+    if_settext(duel_select_type:status, "You can't have No Forfeit and Fun Weapons.");
+    return;
+}
+if (~duel_arena_fun_weapon_check = false) {
+    return;
+}
 %duelstatus = ^duelstatus_pending_accept;
 if (.finduid(%duel2accept) = true & ~enough_duel_space = true) { // https://youtu.be/WHpZQ5fbr5w
     if (.%duelstatus = ^duelstatus_pending_accept & ~.enough_duel_space = true) {
@@ -246,10 +254,26 @@ return(true);
 
 
 [if_button,duel_confirm:accept]
+if (~in_duel_arena(coord) = true | ~inzone_coord_pair_table(duel_arena_zones, coord) = false) {
+    if_close;
+    return;
+}
 %duelstatus = ^duelstatus_pending_confirm;
 
 if (.finduid(%duel2accept) = true) {
+    if (~.in_duel_arena(.coord) = true | ~.inzone_coord_pair_table(duel_arena_zones, .coord) = false) {
+        if_close;
+        return;
+    }
     if (.%duelstatus = ^duelstatus_pending_confirm) {
+        if (~enough_duel_space = false | ~.enough_duel_space = false) {
+            if_close;
+            return;
+        }
+        if (~duel_arena_fun_weapon_check = false) {
+            if_close;
+            return;
+        }
         mes("Accepted stake and duel options.");
         .mes("Accepted stake and duel options.");
 
@@ -258,8 +282,8 @@ if (.finduid(%duel2accept) = true) {
 
         if_close;
         .if_close;
-        queue(duel_arena_prepare_start, 0, 0);
-        .queue(duel_arena_prepare_start, 0, 0);
+        strongqueue(duel_arena_prepare_start, 0, 0);
+        .strongqueue(duel_arena_prepare_start, 0, 0);
     } else {
         .if_settext(duel_confirm:status, "Other player has accepted."); // https://youtu.be/HFp6hOkiCns?t=481
         if_settext(duel_confirm:status, "Waiting for other player..."); 
@@ -280,6 +304,9 @@ if ($amount <= 0) {
 }
 
 def_obj $obj = inv_getobj(dueloffer, $slot);
+if ($obj = null) { // rs-sdk: the stack left the slot while the amount was being typed
+    return;
+}
 def_int $total = inv_total(dueloffer, $obj);
 if ($amount < $total) $total = $amount;
 inv_moveitem(dueloffer, inv, $obj, $total);
@@ -307,6 +334,9 @@ if ($amount <= 0) {
 }
 
 def_obj $obj = inv_getobj(inv, $slot);
+if ($obj = null) { // rs-sdk: the stack left the slot while the amount was being typed
+    return;
+}
 
 if (oc_tradeable($obj) = false) {
     mes("You can't stake that item."); // RS3 message: https://archive.org/details/runelibris
@@ -368,7 +398,7 @@ if (~in_duel_arena(coord) = false) {
 if (~in_duel_arena(coord) = false) {
     return;
 }
-if (.finduid(%duel2accept) = true) {
+if (.finduid(%duel2accept) = true & .%duel2accept = uid) { // the opponent may stand in another duel by now
     .%duelstatus = ^duelstatus_reset;
     .%duel2accept = null;
     .if_close;
@@ -402,7 +432,7 @@ set_player_op("Challenge", 1, ^false);
 set_player_op(null, 2, ^false);
 
 [proc,toggle_duel_challenge_off]
-if_openoverlay(null);
+~close_overlay_after_leaving;
 set_player_op(null, 1, ^false);
 
 // Messages are taken from a variety of old sources and are always in the same order
@@ -536,7 +566,7 @@ switch_int($value) {
     case ^no_potions : return("You can not use drinks.");
     case ^no_food : return("You can not use food.");
     case ^no_prayer : return("You can not use prayer.");
-    case ^flower_power : return("You can only use flowers."); //Guess. Changed to fun weapons later.
+    case ^flower_power : return("You can only attack with 'fun' weapons."); // guess: from Void's rebuild of the arena of 2011 (BSD-3)
     case ^obstacles : return("There will be obstacles in the arena.");
     case default : return("");
 }

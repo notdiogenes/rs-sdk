@@ -28,10 +28,10 @@ export const enum Surface {
     FLOOR = 5,
 }
 
-/** Mapsquare-aligned extent of sdk/collision-data.json (mx 28..56, mz 20..161), every level. */
+/** Mapsquare-aligned extent of sdk/collision-data.json (mx 28..59, mz 20..161), every level. */
 export const MIN_X = 1792;
 export const MIN_Z = 1280;
-export const MAX_X = 3648;   // exclusive
+export const MAX_X = 3840;   // exclusive
 export const MAX_Z = 10368;  // exclusive
 export const LEVELS = 4;
 
@@ -40,7 +40,7 @@ export const CHUNK = 1 << CHUNK_SHIFT;          // 64 tiles: one mapsquare
 export const CHUNK_CELLS = CHUNK * CHUNK;       // 4096
 export const MX0 = MIN_X >> CHUNK_SHIFT;        // 28
 export const MZ0 = MIN_Z >> CHUNK_SHIFT;        // 20
-export const MSQ_W = (MAX_X - MIN_X) >> CHUNK_SHIFT;  // 29
+export const MSQ_W = (MAX_X - MIN_X) >> CHUNK_SHIFT;  // 32
 export const MSQ_H = (MAX_Z - MIN_Z) >> CHUNK_SHIFT;  // 142
 
 /** Everything at z >= this on level 0 is the underground ("z+6400") stratum. */

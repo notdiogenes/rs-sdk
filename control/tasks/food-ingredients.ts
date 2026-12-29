@@ -6,7 +6,7 @@ import { readQuest, travel, type QuestContext } from './quests/shared';
 
 type Tile = readonly [number, number];
 const eggs: Tile[] = [[3226,3301], [3229,3299], [2851,3372], [2852,3369], [2853,3370],
-    [3016,3295], [3017,3295], [3221,9596]];
+    [3016,3295], [3017,3295], [2453,4476]];
 const sigmund: LocalFoodShop = { id: 'cake-egg-rellekka', key: 'rellekka', npc: /^Sigmund The Merchant$/i,
     npcId: 1282, tile: [2641,3680], level: 0, itemId: 1944, quest: 10115 };
 
@@ -19,7 +19,7 @@ function spawn(ctx: QuestContext, itemId: 1944 | 1927, [x,z]: Tile) {
     const { sdk, bot } = ctx;
     const life = sdk.getState()?.player?.lifeId;
     const id = x === 3226 ? 'cake-egg' : 'cake-' + (itemId === 1944 ? 'egg' : 'milk') + '-spawn-' + x + '-' + z;
-    const entrana = x >= 2851 && x <= 2853, zanaris = z === 9596;
+    const entrana = x >= 2851 && x <= 2853, zanaris = z === 4476;
     const exit: Tile | undefined = entrana ? [3048,3234] : zanaris ? [3260,3171] : undefined;
     function current() {
         throwIfExecutionAborted();
@@ -31,8 +31,8 @@ function spawn(ctx: QuestContext, itemId: 1944 | 1927, [x,z]: Tile) {
     const count = () => countItems(current().inventory, itemId);
     function blocked() {
         if (onEntrana(ctx) !== entrana) return 'Use local island supplies before departure';
-        if (zanaris && (readQuest(ctx, 7367) !== 'complete' || current().player!.worldZ < 9500 ||
-            current().player!.worldZ >= 9600)) return 'Requires local access to Zanaris';
+        if (zanaris && (readQuest(ctx, 7367) !== 'complete' || current().player!.worldZ < 4416 ||
+            current().player!.worldZ >= 4480)) return 'Requires local access to Zanaris';
     }
     async function work() {
         if (count()) return;

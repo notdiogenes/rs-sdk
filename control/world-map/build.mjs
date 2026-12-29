@@ -23,8 +23,8 @@ for (const ext of ['dat', 'idx0', 'idx1', 'idx2', 'idx3', 'idx4']) {
     files.set(name, bytes);
     hash.update(new Uint8Array(bytes));
 }
-if (hash.digest('hex') !== '23cc8d741f8d44b0d14bfb7825e50b947bdb9a59d6d0d42a80eaa5e6e787e3bc') {
-    throw Error('Expected the rs-sdk-289-f6c1bcd38d game cache.');
+if (hash.digest('hex') !== 'b919723fe1013e27757428207fa925d7c92506e833127038d2f534e22d616823') {
+    throw Error('Expected the rs-sdk-289-4fb905ba2b game cache.');
 }
 await Bzip2.initWasm();
 const info = { game: 'runescape', revision: 289, environment: 'live' };

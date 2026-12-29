@@ -72,11 +72,11 @@ test('planner funds the crossing to Karamja and equips banked or carried Dramen 
     const state = fixture([item(995, 1000, 'Coins'), item(772, 1, 'Dramen staff')]);
     state.inventory = [item(995, 7)];
     expect((await prepare(state, 2918, 3176))?.withdraw).toEqual([{ id: 995, quantity: 23, name: 'Coins' }]);
-    expect(await prepare(state, 3152, 9578)).toMatchObject({
+    expect(await prepare(state, 2384, 4458)).toMatchObject({
         withdraw: [{ id: 772, quantity: 1, name: 'Dramen staff' }], equip: [{ id: 772, name: 'Dramen staff' }],
     });
     state.inventory.push(item(772));
-    expect(await prepare(state, 3152, 9578)).toMatchObject({ withdraw: [], equip: [{ id: 772, name: '772' }] });
+    expect(await prepare(state, 2384, 4458)).toMatchObject({ withdraw: [], equip: [{ id: 772, name: '772' }] });
 }, 30_000);
 
 test('no charge level of teleport jewellery is a travel supply or an allowed shortcut', () => {
@@ -292,8 +292,8 @@ test('manual travel checks live stock, closes the bank, and verifies arrival aft
     expect(events).toEqual(['open', 'withdraw 556 x 3', 'withdraw 563 x 1', 'close', 'travel 2725,3493']);
     const gear = fixture([item(772)]);
     events.length = 0;
-    await manualTravel(gear, events, 3152, 9578);
-    expect(events).toEqual(['withdraw 772 x 1', 'close', 'equip 772', 'travel 3152,9578']);
+    await manualTravel(gear, events, 2384, 4458);
+    expect(events).toEqual(['withdraw 772 x 1', 'close', 'equip 772', 'travel 2384,4458']);
 }, 30_000);
 
 test('a stale bank or full backpack leaves a walkable alternative intact without depositing items', async () => {
@@ -332,8 +332,8 @@ test('short walks skip banking, and an old empty snapshot cannot rule out newly 
     await manualTravel(state, events, 3093, 3243);
     expect(events).toEqual(['travel 3093,3243']);
     events.length = 0;
-    await manualTravel(state, events, 3152, 9578, false, []);
-    expect(events).toEqual(['open', 'withdraw 772 x 1', 'close', 'equip 772', 'travel 3152,9578']);
+    await manualTravel(state, events, 2384, 4458, false, []);
+    expect(events).toEqual(['open', 'withdraw 772 x 1', 'close', 'equip 772', 'travel 2384,4458']);
 }, 20_000);
 
 test('stopping during the supply search cancels before a bank trip or withdrawal', async () => {
@@ -351,6 +351,6 @@ test('a full backpack blocks required gear before withdrawing any part of a load
     const state = fixture([item(772)]);
     state.inventory = Array.from({ length: 28 }, () => item(385));
     const events: string[] = [];
-    await expect(manualTravel(state, events, 3152, 9578)).rejects.toThrow('Free space');
+    await expect(manualTravel(state, events, 2384, 4458)).rejects.toThrow('Free space');
     expect(events).toEqual(['close']);
 }, 20_000);

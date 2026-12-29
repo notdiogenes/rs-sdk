@@ -27,6 +27,9 @@ pub(crate) struct Npc {
     pub(crate) desc: Text,
     pub(crate) actions: Actions,
     pub(crate) level: i32,
+    pub(crate) multivarbit: i32,
+    pub(crate) multivarp: i32,
+    pub(crate) multinpc: Box<[i32]>,
     pub(crate) size: i32,
     pub(crate) minimap: bool,
     pub(crate) headicon: i32,
@@ -49,6 +52,7 @@ pub(crate) struct Location {
     pub(crate) mapfunction: i32,
     pub(crate) mapscene: i32,
     pub(crate) multivarbit: i32,
+    pub(crate) multivarp: i32,
     pub(crate) multiloc: Box<[i32]>,
 }
 #[derive(Deserialize, Serialize)]
@@ -56,6 +60,7 @@ pub(crate) struct Component {
     pub(crate) id: u32,
     pub(crate) parent: i32,
     pub(crate) kind: i32,
+    pub(crate) model_id: i32,
     pub(crate) button_kind: i32,
     pub(crate) client_code: i32,
     pub(crate) width: i32,
@@ -136,7 +141,7 @@ impl Catalog {
             .map_err(|e| format!("bot-catalog.json: {e}"))?;
         let mut out: Self = serde_json::from_reader(BufReader::new(input))
             .map_err(|e| format!("decode bot-catalog.json: {e}"))?;
-        if out.version != 2 || out.strings.is_empty() {
+        if out.version != 3 || out.strings.is_empty() {
             return Err("invalid catalog header".into());
         }
         let crc = std::fs::read(cache.join("crc")).map_err(|e| e.to_string())?;
@@ -171,5 +176,40 @@ impl Catalog {
             .find(|group| group.len() == 15)
             .unwrap_or_default();
         Ok(out)
+    }
+}
+
+impl Catalog {
+    // Match MultiVar.ts, including the inclusive end bit and invisible (-1) entries.
+    pub(crate) fn variant(
+        &self,
+        c: &crate::state::Character,
+        bit: i32,
+        varp: i32,
+        forms: &[i32],
+    ) -> Option<usize> {
+        let read = |id: i32| c.varps.get(&(id as u16)).copied().unwrap_or(0);
+        let index = if bit >= 0 {
+            let &[base, start, end] = self.varbits.get(bit as usize)?;
+            ((read(base) as u32 >> start) & (u32::MAX >> (31 - (end - start)))) as usize
+        } else if varp >= 0 {
+            read(varp) as usize
+        } else {
+            return None;
+        };
+        usize::try_from(*forms.get(index)?).ok()
+    }
+
+    pub(crate) fn visible_npc(
+        &self,
+        c: &crate::state::Character,
+        id: i32,
+    ) -> Option<(usize, &Npc)> {
+        let n = self.npcs.get(id as usize)?;
+        if n.multinpc.is_empty() {
+            return Some((id as usize, n));
+        }
+        let form = self.variant(c, n.multivarbit, n.multivarp, &n.multinpc)?;
+        Some((form, self.npcs.get(form)?))
     }
 }

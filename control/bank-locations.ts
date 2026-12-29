@@ -19,7 +19,7 @@ export const bankLocations = {
 };
 
 export const fleetBanks = [place('Catherby Bank', 2809, 3441), fishingGuildBank, ...Object.values(bankLocations)];
-export const travelBankPresets = [...fleetBanks, place('Zanaris Bank', 3152, 9578)];
+export const travelBankPresets = [...fleetBanks, place('Zanaris Bank', 2384, 4458)];
 
 // The Fishing Guild checks the current (including boosted) level at its gate.
 // Try a visible bank before applying this filter to overland destinations.

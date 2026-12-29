@@ -1,5 +1,9 @@
 # Prayer flicking for PvP training
 
+**December 29 update.** The results below predate the [one-tick prayer drain](../../../server/PATCHES.md#L585-L592). The server now charges the activation tick and preserves accumulated drain when a prayer is deactivated. Remeasure prayer use and attack timing before using the earlier estimates. See the [drain regression](../../../server/engine/test/prayer-drain.test.ts).
+
+## Prior experiment
+
 **Start with the [post-whip rule](prayer-flicking/after-whip.mjs).** Keep the existing policy in charge of attack, movement and protection choice. Allow a flick only after a visible whip swing. In 512 paired starts, Adaptive spent 59.2% less Prayer and preserved all 8,400 outgoing attack ticks and styles. The remaining problem is getting through longer fights on a low reserve. [Paired fights](prayer-flicking/pairs.csv) · [Carryover test](prayer-flicking/series.csv)
 
 ## Why a queued attack disappears

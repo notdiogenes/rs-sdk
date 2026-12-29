@@ -1,3 +1,5 @@
+import { mock } from 'bun:test';
+import { endRolls, seedRolls, simulationRoll } from './rolls.js';
 import { arenaMap } from './arena-map.js';
 // Separate entry point. Only the local bench invokes this process.
 import type ClientSocket from '#/server/ClientSocket.js';
@@ -14,9 +16,9 @@ if (!raw || Environment.node.production || Environment.easyStartup || !/^sp[0-9a
 const { seed, account, events, faults, dropAt, traceMining, miningProbe, pvp } = JSON.parse(raw);
 if (!Number.isSafeInteger(seed) || !/^sp[0-9a-f]{9}$/.test(account)) throw new Error('Invalid bench seed or account');
 const worldSeed = mix(seed, Math.floor(seed / 2 ** 32));
+mock.module('#/util/SecureRandom.js', () => ({ secureRandom: simulationRoll }));
 const World = (await import('#/engine/World.js')).default;
 const { isClientConnected } = await import('#/engine/entity/NetworkPlayer.js');
-const JavaRandom = (await import('#/util/JavaRandom.js')).default;
 const { disturbances } = await import('./faults.js');
 
 let anchor: number | undefined;
@@ -27,7 +29,7 @@ function record(kind: string, data: object = {}) {
 }
 const chaos = disturbances(World, worldSeed, account, faults, dropAt, record, traceMining);
 const originalRandom = Math.random;
-const resetDraws = traceMining ? (await import('./mining.js')).traceMining(account, record, miningProbe) : undefined;
+if (traceMining) (await import('./mining.js')).traceMining(account, record, miningProbe);
 record('engine', { seed, faults });
 const combat = pvp ? await import('./pvp.js') : undefined;
 if (pvp?.mode === 'direct' && combat) {
@@ -63,8 +65,7 @@ World.benchClock = {
         // network handshakes, workers and the account generator keep their own RNG.
         const n = tick - (anchor ?? 0);
         Math.random = randomStream(mix(worldSeed, n));
-        JavaRandom.setSeed(mix(worldSeed ^ 0x5bd1e995, n) & 0x7fffffff);
-        resetDraws?.();
+        seedRolls(worldSeed, n);
         if (!stopped && existsSync(events + '.stop')) {
             stopped = true;
             record('checkpoint', { acks });
@@ -77,6 +78,7 @@ World.benchClock = {
 
     schedule(next) {
         Math.random = originalRandom;
+        endRolls();
         const clients: ClientSocket[] = [];
         for (const player of World.playerLoop.all()) {
             if (!isClientConnected(player) || player.client.state !== 1) continue;

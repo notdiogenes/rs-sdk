@@ -70,8 +70,13 @@ pub fn route_coins(plan: &V, probes: &[V]) -> i64 {
 fn dist(a: C, b: C) -> i32 {
     (a.1 - b.1).abs().max((a.2 - b.2).abs())
 }
+// The relocated Zanaris and cosmic altar share surface-range coordinates,
+// but a walk cannot cross the boundary. Only portal legs can enter or leave.
+fn in_zanaris(c: C) -> bool {
+    (2368..2496).contains(&c.1) && (4352..4480).contains(&c.2)
+}
 fn lower(a: C, b: C) -> i32 {
-    if a.0 == b.0 && (a.2 >= 6400) == (b.2 >= 6400) {
+    if a.0 == b.0 && (a.2 >= 6400) == (b.2 >= 6400) && in_zanaris(a) == in_zanaris(b) {
         dist(a, b)
     } else {
         0
@@ -455,7 +460,7 @@ impl<'a> Search<'a> {
         self.client.is_closed() || self.budget.is_some_and(|d| self.start.elapsed() > d)
     }
     fn approach(&self, a: C, mut b: C, e: Option<&Edge>) -> Option<V> {
-        if self.cancelled() {
+        if self.cancelled() || in_zanaris(a) != in_zanaris(b) {
             return None;
         }
         let (mut w, mut h, mut angle, mut shape, mut force) = (1, 1, 0, -1, 0);

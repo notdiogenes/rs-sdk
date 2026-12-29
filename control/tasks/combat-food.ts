@@ -39,9 +39,9 @@ export async function provisionCombatFood(ctx: ScriptContext, options: {
     const returnTo = { x: start.player.worldX, z: start.player.worldZ, level: start.player.level };
     // The SDK has a tested Zanaris ladder and staff-gated return route.
     // Other enclosed areas must supply their own legal checkpoint.
-    const zanaris = returnTo.x >= 3136 && returnTo.x <= 3263 && returnTo.z >= 9536 && returnTo.z <= 9599 &&
+    const zanaris = returnTo.x >= 2368 && returnTo.x < 2496 && returnTo.z >= 4416 && returnTo.z < 4480 &&
         start.equipment.some(item => /^dramen staff$/i.test(item.name));
-    if (returnTo.level !== 0 || (returnTo.z >= 6400 && !zanaris))
+    if (returnTo.level !== 0 || (returnTo.z >= 4000 && !zanaris))
         throw new Error('Food production requires a mainland bank checkpoint.');
     const target = Math.max(options.missing, reserve.pending || options.reserve || defaultCombatFoodReserve);
     const goal: SupplyGoal = { itemId: cookedSharkId, quantity: target, location: 'bank' };

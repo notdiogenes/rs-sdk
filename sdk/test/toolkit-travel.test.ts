@@ -9,7 +9,7 @@ import { allTransports, planMultiLevel, teleportLeg, type Leg } from '../navgrid
 import type { BotWorldState } from '../types';
 
 const start = { x: 3166, z: 3222, level: 0 };
-const zanarisBank = { x: 3152, z: 9578, level: 0 };
+const zanarisBank = { x: 2384, z: 4458, level: 0 };
 const staff = { id: 772, name: 'Dramen staff', slot: 0, count: 1, optionsWithIndex: [] };
 
 function travelFixture(at = start) {
@@ -280,15 +280,15 @@ test('travel from the reported tile enters Zanaris with the staff worn and reach
         async sendInteractLoc(x: number, z: number, id: number, op: number) {
             expect([state.player?.worldX, state.player?.worldZ]).toEqual([3201, 3169]);
             opened.push([x, z, id, op]);
-            move({ x: 3220, z: 9592, level: 0 });
+            move({ x: 2452, z: 4472, level: 0 });
             return { success: true, message: 'Opened.' };
         },
     });
     const diagnostics: string[] = [];
     await expect(bot.travelTo(zanarisBank, { report: m => diagnostics.push(m) })).resolves.toMatchObject({ success: true });
     expect(opened).toEqual([[3202, 3169, 2406, 1]]);
-    expect(state.player).toMatchObject({ worldX: 3152, worldZ: 9578, level: 0 });
-    expect(diagnostics).toContain('Landed at (3220, 9592) on floor 0.');
+    expect(state.player).toMatchObject({ worldX: 2384, worldZ: 4458, level: 0 });
+    expect(diagnostics).toContain('Landed at (2452, 4472) on floor 0.');
 }, 20_000);
 
 test('Zanaris entry is unavailable with a Dramen staff in the backpack only', async () => {
@@ -329,7 +329,7 @@ test('travel abandons the shed approach when the walker opens the door and the t
             doorOpens++;
             state.nearbyLocs = [];
             setTimeout(() => {
-                move({ x: 3220, z: 9592, level: 0 });
+                move({ x: 2452, z: 4472, level: 0 });
                 for (const listener of listeners) listener(state);
             }, 5);
             return { success: true, message: 'Opened.' };
@@ -352,12 +352,12 @@ test('travel abandons the shed approach when the walker opens the door and the t
     expect(doorOpens).toBe(1);
     expect(groundTargetsAfterLanding).toEqual([]);
     expect(listeners.size).toBe(0);
-    expect(state.player).toMatchObject({ worldX: 3152, worldZ: 9578, level: 0 });
-    expect(diagnostics).toContain('Landed at (3220, 9592) on floor 0 while approaching the transition. Replanning from the landing.');
+    expect(state.player).toMatchObject({ worldX: 2384, worldZ: 4458, level: 0 });
+    expect(diagnostics).toContain('Landed at (2452, 4472) on floor 0 while approaching the transition. Replanning from the landing.');
 }, 20_000);
 
 test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladder to the shed', async method => {
-    const entry = { x: 3220, z: 9592, level: 0 };
+    const entry = { x: 2452, z: 4472, level: 0 };
     const shed = { x: 3201, z: 3169, level: 0 };
     const { sdk, bot, state, move } = travelFixture(entry);
     const interactions: number[][] = [];
@@ -369,11 +369,11 @@ test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladde
     } });
     Object.assign(sdk, {
         async scanNearbyLocs() {
-            return [{ id: 1755, level: 0, x: 3222, z: 9588, reachable: true,
+            return [{ id: 1755, level: 0, x: 2454, z: 4468, reachable: true,
                 optionsWithIndex: [{ opIndex: 1, text: 'Climb-up' }] }];
         },
         async sendInteractLoc(x: number, z: number, id: number, op: number) {
-            expect([state.player?.worldX, state.player?.worldZ]).toEqual([3222, 9589]);
+            expect([state.player?.worldX, state.player?.worldZ]).toEqual([2454, 4469]);
             interactions.push([x, z, id, op]);
             move(shed);
             return { success: true, message: 'Climbed.' };
@@ -381,7 +381,7 @@ test.each(['walkTo', 'travelTo'] as const)('%s climbs the Zanaris entrance ladde
     });
     const result = method === 'walkTo' ? await bot.walkTo(shed.x, shed.z, 0) : await bot.travelTo(shed);
     expect(result).toMatchObject({ success: true });
-    expect(interactions).toEqual([[3222, 9588, 1755, 1]]);
+    expect(interactions).toEqual([[2454, 4468, 1755, 1]]);
     expect(state.player).toMatchObject({ worldX: shed.x, worldZ: shed.z, level: 0 });
 });
 
