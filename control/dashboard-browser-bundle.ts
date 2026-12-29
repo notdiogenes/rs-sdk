@@ -1,4 +1,4 @@
-import { $, type BunPlugin } from 'bun';
+import type { BunPlugin } from 'bun';
 import { dirname, join, relative } from 'node:path';
 import { DEFAULT_RSA_EXPONENT, DEFAULT_RSA_MODULUS } from '../server/webclient/src/lite/net/login-config';
 
@@ -10,19 +10,26 @@ export function browserBundle(host = 'rs-sdk.maxbittker.com', secure = true,
     // A pull can update the worktree while Bun resolves imports. Read tracked
     // inputs from a single commit, including the worker and MIDI binary.
     let pinned: Promise<string> | undefined;
+    // Resolve imports without running a Bun shell inside each concurrent onLoad callback.
+    async function git(...args: string[]) {
+        const child = Bun.spawn(['git', ...args], { cwd: root, stdout: 'pipe', stderr: 'ignore' });
+        const [data, code] = await Promise.all([new Response(child.stdout).arrayBuffer(), child.exited]);
+        if (code !== 0) throw new Error('Cannot read the committed browser client.');
+        return Buffer.from(data);
+    }
     async function revision() {
-        const sha = checkout?.revision || (await $`git rev-parse --verify HEAD`.cwd(root).quiet().text()).trim();
+        const sha = checkout?.revision || (await git('rev-parse', '--verify', 'HEAD')).toString().trim();
         if (!/^[0-9a-f]{40}$/.test(sha)) throw Error('Unknown browser client revision.');
         return sha;
     }
     const sources = new Map<string, Promise<string>>();
     async function build(file: string) {
         const sha = checkout ? await (pinned ??= revision().catch(error => { pinned = undefined; throw error; })) : undefined;
-        const read = (path: string) => $`git show ${sha + ':' + relative(root, path)}`.cwd(root).quiet();
+        const read = (path: string) => git('show', sha + ':' + relative(root, path));
         if (file === 'midi') {
             const path = join(directory, '../server/webclient/src/3rdparty/tinymidipcm/tinymidipcm.wasm');
-            const bytes = sha ? await read(path).arrayBuffer() : await Bun.file(path).arrayBuffer();
-            return Buffer.from(bytes).toString('base64');
+            const bytes = sha ? await read(path) : Buffer.from(await Bun.file(path).arrayBuffer());
+            return bytes.toString('base64');
         }
         const worker = file === 'worker';
         if (!worker && file !== 'game') throw new Error('Unknown browser module.');
@@ -32,7 +39,7 @@ export function browserBundle(host = 'rs-sdk.maxbittker.com', secure = true,
                 builder.onLoad({ filter: /\.(?:[cm]?[jt]s|json)$/ }, async ({ path }) => {
                     if (path.includes('/node_modules/')) return;
                     const loader = path.endsWith('.json') ? 'json' : path.endsWith('.ts') ? 'ts' : 'js';
-                    return { contents: await read(path).text(), loader };
+                    return { contents: (await read(path)).toString(), loader };
                 });
             },
         };
