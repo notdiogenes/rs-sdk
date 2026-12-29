@@ -1,0 +1,130 @@
+{
+  "escape": {
+    "fallback": {
+      "eat": 64,
+      "overhead": "distance",
+      "boost": true,
+      "swap": false
+    },
+    "byKit": {
+      "depleted": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "melee": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "other": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "ranged": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "spell": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "switch": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      }
+    },
+    "rescue": {
+      "other": {
+        "eat": 64,
+        "overhead": "close",
+        "boost": false,
+        "swap": false,
+        "withdraw": 3,
+        "detour": true,
+        "wideWest": true,
+        "barrageGuard": {
+          "interval": 9,
+          "waitForThaw": true
+        }
+      },
+      "depleted": {
+        "eat": 64,
+        "overhead": "close",
+        "boost": false,
+        "swap": false,
+        "withdraw": 3,
+        "detour": true,
+        "wideWest": true
+      },
+      "unarmed": {
+        "eat": 64,
+        "overhead": "close",
+        "boost": false,
+        "swap": false,
+        "withdraw": 3,
+        "detour": true,
+        "wideWest": true,
+        "barrageGuard": {
+          "interval": 13
+        }
+      }
+    }
+  },
+  "deathmatch": {
+    "fallback": {
+      "eat": 48,
+      "overhead": "weapon",
+      "boost": true,
+      "swap": false
+    },
+    "byKit": {
+      "depleted": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "melee": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      },
+      "other": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "ranged": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "spell": {
+        "eat": 40,
+        "overhead": "close",
+        "boost": true,
+        "swap": false
+      },
+      "switch": {
+        "eat": 64,
+        "overhead": "melee",
+        "boost": true,
+        "swap": false
+      }
+    }
+  }
+}

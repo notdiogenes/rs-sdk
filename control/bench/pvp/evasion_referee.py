@@ -32,10 +32,10 @@ def panels():
     yield 'stop', STOP, {m: dict(assistant=current[m]) for m in ref.MODES}, 'reversal', prior.WEAK
 
 
-def audit():
+def audit(extra=()):
     ref.audit([*prior.PILOTS, *(spec for _, spec, _, _ in prior.development()),
                prior.TEST, prior.WHIP, prior.CONTROL, prior.STOP,
-               *PILOTS, *(spec for _, spec, *_ in panels())])
+               *PILOTS, *(spec for _, spec, *_ in panels()), *extra])
 
 
 def play(raw, jobs):
@@ -118,20 +118,21 @@ def check(data, panel, spec, arms, kits):
 DELAY = 8
 
 
-def replay(raw, jobs):
+def replay(raw, jobs, *, schedule=panels, arm='assistant'):
     """Only previously accepted windows. Keep both policies running for eight more ticks."""
     trials = []
-    for panel, spec, arms, rival, kits in panels():
+    for panel, spec, arms, rival, kits in schedule():
         if panel not in ('reversal', 'whipOnly'):
             continue
         games, nets = ref.games(spec, arms, opponent=rival, kits=kits, verify_escape=True)
         source = ref.rows(raw/('assist-'+panel))
         cases = []
         for g, original in zip(games, source, strict=True):
-            if original['arm'] == 'assistant' and original['outcome'] == 'logout':
+            if original['arm'] == arm and original['outcome'] == 'logout':
                 g['assistant']['probeAt'] = original['ticks'] + DELAY
                 cases.append((g, original))
-        path = raw/('delay-'+panel)
+        prefix_name = 'delay-' if arm == 'assistant' else 'delay-'+arm+'-'
+        path = raw/(prefix_name+panel)
         if not path.exists():
             ref.play_schedule(path, [g for g, _ in cases], nets, jobs)
         for (g, original), delayed in zip(cases, ref.rows(path), strict=True):
@@ -158,9 +159,9 @@ def replay(raw, jobs):
     return trials
 
 
-def timing(ledger, trials):
+def timing(ledger, trials, arm='assistant'):
     windows = [r for r in ledger if r['panel'] in ('reversal', 'whipOnly')
-               and r['arm'] == 'assistant' and r['result'] == 'logout']
+               and r['arm'] == arm and r['result'] == 'logout']
     for old, trial in zip(windows, trials, strict=True):
         if (any(old[k] != trial[k] for k in ('panel', 'cell', 'seed', 'side', 'kit')) or
                 old['ticks'] != trial['window'] or trial['first'] or trial['skull'] or
@@ -175,7 +176,7 @@ def timing(ledger, trials):
             for kit in (*prior.WEAK, 'all'):
                 def matches(r):
                     return r['panel'] == panel and r['cell'].startswith(cell) and (kit == 'all' or kit == r['kit'])
-                starts = sum(matches(r) and r['arm'] == 'assistant' for r in ledger)
+                starts = sum(matches(r) and r['arm'] == arm for r in ledger)
                 subset = [r for r in trials if matches(r)]
                 accepted = sum(r['result'] == 'logout' for r in subset)
                 rows.append(dict(panel=panel, cell=cell, kit=kit, starts=starts, windows=len(subset),

@@ -34,6 +34,10 @@ def fixture(kit):
 
 def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS, verify_escape=False):
     schedule, networks = [], {}
+    # Both members of a comparison (including single-arm delay replays) need
+    # the same collision map, even when the older policy never crosses west.
+    wide = verify_escape and any(p.get('wideWest') for model in arms.get('escape', {}).values()
+                                 for p in model.get('rescue', {}).values())
     for cell,first,n in blocks:
         rival = POLICY[cell[:-2]]['reversal']
         attacker = rival if opponent == 'reversal' else old.parent.opponents(cell[:-2])[opponent]
@@ -47,6 +51,8 @@ def games(blocks, arms, interrupt=False, opponent='reversal', kits=KITS, verify_
                     case = dict(fixture(kit),mode={'native':'observe','defence':'defend'}.get(arm,'retaliate'),plan=plan)
                     if verify_escape and cell.startswith('escape'):
                         case['verifyEscape'] = True
+                        if wide:
+                            case['wideMap'] = True
                     if interrupt:
                         case['stop'] = (0,3,8,15)[g['seed']-first]
                     schedule.append(dict(g,cell=cell,candidate=arm,assistant=case))

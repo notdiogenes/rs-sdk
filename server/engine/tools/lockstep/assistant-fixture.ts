@@ -21,6 +21,7 @@ export type Scenario = {
     plan: Plan | Model;
     stop?: number;
     verifyEscape?: boolean;
+    wideMap?: boolean;
     probeAt?: number;
 };
 

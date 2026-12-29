@@ -38,6 +38,9 @@ export function southStep(x: number, z: number): [number, number] {
 // The east crossing skirts the wall at x 3122 by going one band deeper.
 export const ESCAPE_ROUTES = {
     west: [[3110, DEEP.z], [3073, DEEP.z], [3073, 3706], [3099, 3706]],
+    // Stay on the clear row above the lava. If the pursuer remains in
+    // view at the bend, go around the shoreline and rejoin the old lane.
+    wideWest: [[3110, DEEP.z], [3060, DEEP.z], [3060, 3748], [3073, 3748], [3073, 3706], [3099, 3706]],
     east: [
         [3099, 3689], [3109, 3689], [3109, 3699], [3133, 3699], [3133, 3684],
         [3131, 3684], [3131, 3682], [3132, 3682], [3132, 3674], [3121, 3674],

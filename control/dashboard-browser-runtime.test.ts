@@ -110,6 +110,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(game).toContain('file=worker');
     expect(game).toContain('pvp-build');
     expect(game).toContain('waiting for Wilderness or a duel');
+    expect(game).toContain('wideWest');
+    expect(game).toContain('barrageGuard');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);
 });
 

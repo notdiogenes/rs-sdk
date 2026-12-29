@@ -48,7 +48,7 @@ export default class GameMap {
         this.freemap = new Set();
     }
 
-    init(arena?: { x: number; z: number; south?: boolean; northZ?: number }): void {
+    init(arena?: { x: number; z: number; south?: boolean; northZ?: number; west?: boolean }): void {
         if (!fs.existsSync(`${Environment.build.srcDir}/maps`)) {
             return;
         }
@@ -70,6 +70,10 @@ export default class GameMap {
         if (arena?.south) squares.push(`${arena.x >> 6}_${(arena.z >> 6) - 1}`);
         if (arena?.northZ) {
             for (let z = (arena.z >> 6) + 1; z <= arena.northZ >> 6; z++) squares.push(`${arena.x >> 6}_${z}`);
+        }
+        if (arena?.west && arena.northZ) {
+            // One extra collision square for the deep Assistant escape lane.
+            squares.push(`${(arena.x >> 6) - 1}_${arena.northZ >> 6}`);
         }
         const zipPath = 'data/pack/.cache/maps-server.zip';
         if (fs.existsSync(zipPath)) {

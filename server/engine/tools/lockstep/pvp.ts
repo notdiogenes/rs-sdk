@@ -94,8 +94,9 @@ export async function trainBench(spec: {
     let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
+    const west = !!schedule?.some(m => m.assistant?.verifyEscape && m.assistant.wideMap);
     World.benchClock = {
-        arena: arenaMap(!!spec.mobile, deep),
+        arena: { ...arenaMap(!!spec.mobile, deep), west },
         begin() {},
         directFrame() {
             if (frame >= 0) {
@@ -143,7 +144,8 @@ export async function trainBench(spec: {
                 throw Error('Deep cover geometry changed');
         }
         if (schedule?.some(m => m.assistant?.verifyEscape)) {
-            for (const path of Object.values(ESCAPE_ROUTES)) {
+            for (const [name, path] of Object.entries(ESCAPE_ROUTES)) {
+                if (name === 'wideWest' && !west) continue;
                 for (let i = 1; i < path.length; i++) {
                     const [a, b] = path[i - 1]!;
                     const [x, z] = path[i]!;
@@ -432,7 +434,7 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < 3073 || p.x > 3134 || p.z > DEEP.z + 6
+                            ? p.x < (west && p.z >= 3713 ? 3059 : 3073) || p.x > 3134 || p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )

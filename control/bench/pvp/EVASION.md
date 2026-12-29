@@ -1,5 +1,7 @@
 # Fleet Desk PvP Assistant · escape routes and logout timing
 
+> [The latest Assistant comparison](BREAKOUT.md) uses this version as its baseline and tests delayed logout on both sides.
+
 **The new routes created 820 confirmed logout windows in 1,792 vulnerable Escape starts.** The previous assistant had five boundary exits and zero confirmed logout windows on the same starts. The new routes had zero boundary exits and zero kills. These are opportunities for a manual logout. Fleet Desk never sends one. [Scores](evasion/scores.csv) · [Fleet Desk dispatch](../../fleet-pvp-assistant.ts) · [Referee](../../../server/engine/tools/lockstep/pvp.ts)
 
 ## Time available to act

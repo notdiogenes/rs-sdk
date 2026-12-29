@@ -9,7 +9,7 @@ import {
 } from '../server/engine/tools/lockstep/assistant';
 import { helper } from './fleet-pvp-assistant';
 import models from './bench/pvp/assistant/policies.json';
-import selected from './bench/pvp/evasion/policies.json';
+import selected from './bench/pvp/breakout/policies.json';
 
 const model: Model = { fallback: { eat: 60, overhead: 'close', boost: true, swap: true }, byKit: {} };
 const enemy = { key: '9/first', weapon: 4151, distance: 1, overhead: 0 };
@@ -352,7 +352,7 @@ describe('supply-aware Escape', () => {
         v.threats = [];
         v.nearby = [{ ...enemy, distance: 15 }];
         for (let i = 0; i < 3; i++) tick(false);
-        expect(moves[1]).toEqual([3073, 3753, true]);
+        expect(moves[1]).toEqual([3060, 3753, true]);
         v.visible.clear();
         v.nearby = [];
         for (let i = 0; i < 4; i++) tick(false);
@@ -365,6 +365,48 @@ describe('supply-aware Escape', () => {
         tick();
         expect(moves.length).toBe(2);
         expect(clicks).not.toContain(2458);
+    });
+
+    test('a visible Barrage gets separate unarmed and tool protection timings', () => {
+        for (const [weapon, guards, moveAt] of [
+            [-1, [12, 25], 31],
+            [1351, [12, 21, 30], 32],
+            [4151, [], 31]
+        ] as const) {
+            const { v, game, control, moves, tick } = runner();
+            Object.assign(v, { hp: 99, prayer: 70, weapon, effect: 369 });
+            if (weapon === 1351) v.pack = [[0, 385, 1]];
+            let elapsed = 0;
+            const magic: number[] = [];
+            game.clickComponent = id => {
+                if (id === 5621) magic.push(elapsed);
+                v.active = [id - 5609];
+                return true;
+            };
+            control.arm('retaliate', escape);
+            for (; elapsed <= moveAt; elapsed++) {
+                tick(elapsed % 4 === 0);
+                v.effect = -1;
+                expect(moves.length).toBe(elapsed === moveAt ? 1 : 0);
+                if (guards.some(t => elapsed === t + 1)) expect(v.active).toEqual([14]);
+            }
+            expect(magic).toEqual([...guards]);
+        }
+    });
+
+    test('spell effects alone never trigger commands and Blitz does not start the Barrage timing', () => {
+        for (const effect of [85, 367, 369]) {
+            const { v, control, clicks, moves, tick } = runner();
+            Object.assign(v, { hp: 99, prayer: 70, effect });
+            control.arm('retaliate', escape);
+            for (let i = 0; i < (effect === 367 ? 2 : 16); i++) tick(false);
+            expect([...clicks, ...moves]).toEqual([]);
+            if (effect === 367) {
+                v.active = [14];
+                for (let i = 0; i < 15; i++) tick();
+                expect(clicks).not.toContain(5621);
+            }
+        }
     });
 
     test('an active duel cannot request a detour at matching coordinates', () => {

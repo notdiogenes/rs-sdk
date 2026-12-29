@@ -1,5 +1,6 @@
 // Pure per-window policy shared with Fleet Desk. Only the game's pvp_retaliate
 // queue can acquire a target. No attack, cast-on-player or delayed work.
+import { ICE } from './ice-effects.js';
 import { DEEP, EDGE_Z, detourStep, southStep, type EscapeRoute } from './arena-map.js';
 
 export type Mode = 'observe' | 'defend' | 'retaliate';
@@ -12,6 +13,8 @@ export type Plan = {
     retreat?: number;
     withdraw?: number;
     detour?: boolean;
+    wideWest?: boolean;
+    barrageGuard?: { interval: number; waitForThaw?: boolean };
 };
 export type Threat = { key: string; distance: number; weapon: number; overhead: number };
 export type Reading = {
@@ -91,7 +94,7 @@ export type Loadout = 'depleted' | 'spell' | 'switch' | 'ranged' | 'melee' | 'ot
 export type Model = {
     fallback: Plan;
     byKit: Partial<Record<Loadout, Plan>>;
-    rescue?: Partial<Record<Loadout, Plan>>;
+    rescue?: Partial<Record<Loadout | 'unarmed', Plan>>;
 };
 
 // Stay on the mapped surface corridor. Never route an unrelated player across the map.
@@ -122,12 +125,13 @@ export class Assistant {
     private moved = -Infinity;
     private switched = -Infinity;
     private generation = 0;
+    private barrageAt = -Infinity;
     private thaw = -Infinity;
     private unbound = -Infinity;
 
     private plan: Plan;
     private route?: EscapeRoute;
-    private opening?: { key: string; kit: Loadout };
+    private opening?: { key: string; kit: Loadout | 'unarmed' };
 
     constructor(
         readonly mode: Mode,
@@ -155,7 +159,7 @@ export class Assistant {
         this.proposed = [];
         this.reason = 'Off';
         this.seen = undefined;
-        this.unbound = this.thaw = this.last = this.hitAt = this.ate = this.moved = this.switched = -Infinity;
+        this.barrageAt = this.unbound = this.thaw = this.last = this.hitAt = this.ate = this.moved = this.switched = -Infinity;
     }
 
     draft(value: string) {
@@ -170,9 +174,12 @@ export class Assistant {
         this.proposed = [];
         const gap = v.tick - this.last;
         this.last = v.tick;
-        if (gap > 1) this.unbound = this.thaw = -Infinity;
+        if (gap > 1) this.barrageAt = this.unbound = this.thaw = -Infinity;
         // Only visible spell effects, never the Referee's freeze timer.
-        if (v.iceCaught && v.tick >= this.thaw + 5) this.thaw = v.tick + v.iceCaught - 1;
+        if (v.iceCaught && v.tick >= this.thaw + 5) {
+            this.thaw = v.tick + v.iceCaught - 1;
+            this.barrageAt = v.iceCaught === ICE.barrage.duration ? v.tick : -Infinity;
+        }
         if (v.bound && v.tick >= this.unbound) this.unbound = v.tick + (v.active.includes(12) ? 12 : 24) - 1;
         const mobile = this.mode !== 'defend' && !v.duel && v.surface && Number.isInteger(v.x) && Number.isInteger(v.z);
         const direct = mobile ? escapeStep(v) : undefined;
@@ -215,14 +222,17 @@ export class Assistant {
         }
         if (!this.key && 'fallback' in this.model) {
             const kit = classify(v);
-            if (this.opening?.key !== foe.key) this.opening = { key: foe.key, kit };
+            if (this.opening?.key !== foe.key) {
+                const bare = v.weapon === -1 && this.model.rescue?.unarmed;
+                this.opening = { key: foe.key, kit: bare ? 'unarmed' : kit };
+            }
             // Only a fresh encounter inside the original corridor can start
             // a detour. Never acquire a different player on an outer leg.
             const rescue = direct && this.model.rescue?.[this.opening.kit];
             this.plan = rescue ?? this.model.byKit[kit] ?? this.model.fallback;
             this.route = undefined;
             if (rescue?.detour) {
-                if (v.z === DEEP.z) this.route = 'west';
+                if (v.z === DEEP.z) this.route = rescue.wideWest ? 'wideWest' : 'west';
                 if (v.z === 3689 && v.x >= 3099 && v.x <= 3109) this.route = 'east';
             }
             route = this.route ? detourStep(this.route, v.x, v.z) : direct;
@@ -237,12 +247,14 @@ export class Assistant {
             this.proposed.push(input);
             if (this.mode !== 'observe') send(input);
         };
+        const guard = route && this.plan.withdraw ? this.plan.barrageGuard : undefined;
+        const elapsed = v.tick - this.barrageAt;
         const retreat = () => {
             if (!route || !this.plan.withdraw) return;
             this.phase = 'disengaging';
             this.reason = this.route === 'east' ? 'Taking east route via level 23'
-                : this.route === 'west' ? 'Taking west route' : 'Breaking contact south';
-            if (v.tick < Math.max(this.thaw, this.unbound)) {
+                : this.route ? 'Taking west route' : 'Breaking contact south';
+            if (v.tick < Math.max(this.thaw, this.unbound) || (guard?.waitForThaw && elapsed < ICE.barrage.duration)) {
                 this.reason = 'Waiting for freeze to end';
                 return;
             }
@@ -278,7 +290,11 @@ export class Assistant {
             if (v.duel?.noPrayer) return;
             if (v.prayer > 0 && v.basePrayer >= (required[n] ?? Infinity) && !v.active.includes(n)) issue({ pray: n });
         };
-        prayer(protect);
+        // After an observed Barrage, anticipate a follow-up spell even at
+        // melee distance. Return to ordinary protection on the next tick.
+        const expectCast = guard && elapsed >= 12 && elapsed < ICE.barrage.duration &&
+            (elapsed - 12) % guard.interval === 0;
+        prayer(expectCast ? 12 : protect);
         const destination = this.plan.withdraw && route;
         const missing = v.maxHp - v.hp;
         if (v.tick - this.ate >= 3 && v.hp <= Math.max(this.plan.eat, v.maxHp * 0.35) && kit.reserve) {

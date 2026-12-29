@@ -123,7 +123,7 @@ class World {
     // uses the native scheduler. Production has no
     // simulator imports, environment switch or additional network endpoints.
     benchClock?: {
-        arena?: { x: number; z: number; south?: boolean; northZ?: number };
+        arena?: { x: number; z: number; south?: boolean; northZ?: number; west?: boolean };
         guestSave?(name: string): Uint8Array | undefined;
         beforePlayers?(): void;
         pausePlayers?(): boolean;

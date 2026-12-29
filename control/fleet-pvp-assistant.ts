@@ -7,7 +7,7 @@ import {
     type Input
 } from '../server/engine/tools/lockstep/assistant';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
-import models from './bench/pvp/evasion/policies.json';
+import models from './bench/pvp/breakout/policies.json';
 
 type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
     cycles: number[];
