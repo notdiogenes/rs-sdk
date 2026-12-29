@@ -59,6 +59,9 @@ function availableMiB() {
 }
 
 function launch() {
+    // A just-closed tab can leave large client/asset buffers awaiting collection.
+    // Recheck actual host headroom after collection. Keep the launch floor intact.
+    if (availableMiB() < 288) Bun.gc(true);
     const memory = availableMiB();
     if (!(memory >= 288)) throw Error('Arena needs 288 MiB available. Currently ' + Math.floor(memory) + ' MiB.');
     const dir = mkdtempSync(join(tmpdir(), 'fleet-pvp-'));
@@ -107,6 +110,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
             game = undefined;
             if (!next.stopping) failure = 'Arena exited. Check the Fleet Desk web log and restart.';
             rmSync(next.dir, { recursive: true, force: true });
+            Bun.gc(true);
         });
     }
     return async (req: Request) => {
@@ -134,6 +138,8 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         }
         const current = game;
         const status = ['start', 'stop', 'status'].includes(op);
+        if (op === 'state' && (!current || current.stopping))
+            return reply({ stopped: true, error: failure || 'Arena stopped.' }, 410);
         if (!current || current.stopping) return status
             ? reply({ state: current ? 'Stopping' : 'Stopped', error: failure })
             : error('Start the arena in Fleet Desk → Monitor.', 503);

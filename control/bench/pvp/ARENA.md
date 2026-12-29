@@ -126,6 +126,8 @@ Ctrl+C in the terminal. Closing only the browser ends the round.
 
 The Monitor toggle checks for 288 MiB available at startup and stops this
 arena if Linux MemAvailable falls below 64 MiB during its two-second checks.
+The game tab displays the shutdown reason and stops polling when the
+service stops. Close that tab before opening another match from Monitor.
 These thresholds are operating margins. The separate SSH launcher retains its
 original threshold.
 
@@ -306,7 +308,9 @@ click-to-countdown delay after a KO at tick 113. That last rematch verified
 both fighters 1,373 ms after server acceptance and unlocked combat after
 3,304 ms. The browser delay exceeded the one-second target. The run ended
 with one loss, seven escapes and a successful recovery and shutdown.
-These local samples exclude initial startup, full recovery and VPS latency.
+A fresh browser run with `--count 1` measured 276 ms after escape,
+438 ms on the switch to Frontier and 336 ms after KO. The long KO delay
+did not repeat. These samples exclude initial startup, full recovery and VPS latency.
 
 ### Local results on 2026-12-27
 

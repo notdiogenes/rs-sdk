@@ -185,6 +185,7 @@
                     24px Georgia,
                     serif;
             }
+            #veil { padding: 20px; text-align: center; }
             #veil[hidden] {
                 display: none;
             }
@@ -450,6 +451,19 @@
                 try {
                     const generation = busy ? -1 : request;
                     const res = await fetch('/state', { cache: 'no-store' });
+                    if (res.status === 410) {
+                        const status = await res.json();
+                        if (status.stopped) {
+                            lock();
+                            auto.checked = false;
+                            auto.disabled = byId('skip').disabled = true;
+                            byId('phase').textContent = 'Arena stopped';
+                            veil.hidden = false;
+                            veil.classList.remove('counting');
+                            veil.textContent = status.error + ' Close this tab and choose Play PvP in Monitor.';
+                            return;
+                        }
+                    }
                     if (!res.ok) throw Error();
                     const state = await res.json();
                     if (world && world !== state.world) return location.reload();
