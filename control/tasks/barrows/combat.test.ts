@@ -202,3 +202,17 @@ test('at the cap ordinary fights only make room for a missing brother in crowded
     expect(actions).toHaveLength(2);
     expect(progress(ctx).potential).toBe(1010);
 });
+
+test('separates a fresh dose from activation and rechecks protection without toggling it off', async () => {
+    const { ctx, state, actions, hooks } = fixture();
+    state.inventory.push(supply(2434), supply(139));
+    state.prayers.prayerPoints = 0;
+    hooks.tick = () => { state.prayers.activePrayers[14] = true; };
+    await care(ctx, 1);
+    expect(state.tick).toBe(1);
+    expect(actions).toEqual(['consume 2434']);
+    state.prayers.prayerPoints = 5;
+    await care(ctx, 1);
+    expect(state.tick).toBe(1);
+    expect(actions).toEqual(['consume 2434', 'consume 139']);
+});

@@ -1,0 +1,1794 @@
+{
+  "slug": "barrows",
+  "title": "Barrows",
+  "goal": "Defeat all six brothers, reach 1,012 potential, loot once and verify every reward at Varrock East Bank.",
+  "kind": "activity",
+  "script": "control/tasks/barrows.ts",
+  "sources": [
+    "control/dashboard-task-catalog.ts",
+    "control/dashboard-plan-runner.ts",
+    "server/content/scripts/minigames/game_barrows/scripts/barrows_chest.rs2",
+    "control/bench/barrows-results.json"
+  ],
+  "checksumFiles": [
+    "control/tasks/barrows-supplies.ts",
+    "control/tasks/barrows/combat.ts",
+    "control/tasks/barrows/context.ts",
+    "control/tasks/barrows/preparation.ts",
+    "control/tasks/barrows/crypts.ts",
+    "control/tasks/barrows/rooms.ts",
+    "control/tasks/barrows/tunnels.ts",
+    "control/bench/barrows-check.ts",
+    "control/bench/dt_campaign.py",
+    "control/bench/projects/falador-steel-cannonballs/support.py",
+    "control/dashboard-task-catalog.ts",
+    "sdk/runner.ts"
+  ],
+  "checkpoints": [
+    {
+      "id": "prepare",
+      "kind": "prep",
+      "entry": "At Varrock East Bank after Priest in Peril, with equipment worn and supplies available.",
+      "effect": "Confirm one spade, 36 prayer doses, seven meals, return runes and at least eight free slots.",
+      "resume": "Recount carried and banked stock before sourcing deficits.",
+      "next": [
+        "crypts"
+      ]
+    },
+    {
+      "id": "crypts",
+      "kind": "work",
+      "entry": "Equipped on the surface with the full expedition kit.",
+      "effect": "Reach the tunnel ladder with only the tunnel brother outstanding and five credited kills.",
+      "resume": "Read the personal flags and skip completed brothers.",
+      "next": [
+        "tunnels"
+      ]
+    },
+    {
+      "id": "tunnels",
+      "kind": "work",
+      "entry": "Below the mounds with five crypt credits and the tunnel brother outstanding.",
+      "effect": "Confirm six brothers and 1,012 potential, solve the puzzle and observe the chest gains.",
+      "resume": "Read the layout and credits again. Leave an already looted chest without claiming another receipt.",
+      "next": [
+        "bank"
+      ]
+    },
+    {
+      "id": "bank",
+      "kind": "finish",
+      "entry": "At the chest with newly observed rewards in the current invocation.",
+      "effect": "Teleport out, verify reset and deposit exactly the chest gains at Varrock East Bank.",
+      "resume": "Never attribute pre-existing inventory to the current launch. Require a new verified receipt.",
+      "next": [
+        "prepare"
+      ]
+    }
+  ],
+  "adapterFiles": [
+    "effects.py"
+  ],
+  "itemFallbacks": [
+    {
+      "cohort": "prepare",
+      "item": "Spade",
+      "itemId": 952,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#loadExpedition",
+      "limits": "Reuse a carried spade. When stock is absent, stand on the exact ground tile with teleports disabled and check for item 952. Recount before switching.",
+      "handoff": "Observe one spade in the departure kit and retain it for digging.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One banked spade and a free slot.",
+          "behavior": "withdraw-tool",
+          "fault": "Start with no carried spade and one spade in the bank.",
+          "case": "bank-spade"
+        },
+        {
+          "id": "spade-spawn-3120-3359",
+          "requires": "Reach Draynor Manor (3120,3359,0) with the pile present.",
+          "behavior": "ground-pickup",
+          "fault": "Remove spade 952 from the inventory and bank. Leave the Draynor spawn available.",
+          "case": "missing-spade"
+        },
+        {
+          "id": "spade-spawn-2981-3369",
+          "requires": "After Draynor yields no spade, reach (2981,3369,0) with a spade on that tile.",
+          "candidateReason": "The switch has simulated tests. The observed failed Falador pickups used an earlier approach. Force Draynor unavailable and verify Falador in gameplay."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Prayer potion (4)",
+      "itemId": 2434,
+      "count": 9,
+      "resolver": "control/tasks/barrows-supplies.ts#loadExpedition",
+      "limits": "Count 36 doses across 2434, 139, 141 and 143. Brew a shortfall before decanting. The departure kit requires nine full bottles.",
+      "handoff": "Verify nine 2434 in the departure inventory with eight free slots.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Complete the carried stock from banked four-dose bottles.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "decant-prayer",
+          "requires": "At least 36 total doses including partial potions. Combine partial bottles and preserve the dose count.",
+          "behavior": "combine-partial-potions",
+          "fault": "Remove full bottles and provide only three-dose prayer potions (139) in the bank, at least 12 bottles.",
+          "case": "partial-potions"
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Prayer potion (3)",
+      "itemId": 139,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "Each three-dose bottle supplies three of the 36 doses. Brew ceil((36 \u2212 available doses) / 3) only for a positive deficit, up to nine per batch.",
+      "handoff": "Verify each 139 gain, recount all doses and decant to the full-bottle target.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Existing three-dose bottles contribute to the dose count.",
+          "candidateReason": "The partial-potions case exercises banked 139 through the full-bottle target."
+        },
+        {
+          "id": "brew-prayer",
+          "requires": "Herblore 38, one unfinished ranarr potion 99 and one snape grass 231 per bottle.",
+          "candidateReason": "Preparation tests simulate mixing. The raw-ingredient route and level training still need gameplay."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Prayer potion (2)",
+      "itemId": 141,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#decantPrayer",
+      "limits": "Conditional stock only. Each bottle contributes 2 doses toward the shared total of 36.",
+      "handoff": "Preserve total doses and verify nine full bottles.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "A carried or banked 2-dose bottle and enough combined doses to decant.",
+          "candidateReason": "The gameplay decant control starts with three-dose bottles. This variant lacks an isolated run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Prayer potion (1)",
+      "itemId": 143,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#decantPrayer",
+      "limits": "Conditional stock only. Each bottle contributes 1 dose toward the shared total of 36.",
+      "handoff": "Preserve total doses and verify nine full bottles.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "A carried or banked 1-dose bottle and enough combined doses to decant.",
+          "candidateReason": "The gameplay decant control starts with three-dose bottles. This variant lacks an isolated run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Ranarr potion (unf)",
+      "itemId": 99,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "One per new three-dose prayer potion.",
+      "handoff": "Observe 99 before adding snape grass.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Reuse available stock before acquiring the remaining ingredients.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "mix-ranarr",
+          "requires": "Combine one ranarr weed 257 with one vial of water 227.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Ranarr weed",
+      "itemId": 257,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "One per missing unfinished potion.",
+      "handoff": "Observe 257 before mixing with water.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Reuse available stock before acquiring the remaining ingredients.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "identify-ranarr",
+          "requires": "Identify one herb 207.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Unidentified ranarr",
+      "itemId": 207,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "Only needed when clean ranarr stock is short.",
+      "handoff": "Identify 207 to make 257.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Reuse available stock before acquiring the remaining ingredients.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "ranarr-drop",
+          "requires": "Loot item 207 from a Man near (3207,3227). This is a chance drop.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Vial of water",
+      "itemId": 227,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "One per missing unfinished potion.",
+      "handoff": "Combine 227 with 257 and observe 99.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Reuse available stock before acquiring the remaining ingredients.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "ardougne-water-vial",
+          "requires": "Buy from Aemad or Kortan at (2613,3295) using the quoted price in coins 995.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Snape grass",
+      "itemId": 231,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#brewPrayer",
+      "limits": "One per new three-dose prayer potion.",
+      "handoff": "Combine 231 with 99 and observe 139.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Reuse available stock before acquiring the remaining ingredients.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "crafting-guild-snape-grass",
+          "requires": "Collect ground spawns near (2907,3295).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Law rune",
+      "itemId": 563,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#loadExpedition",
+      "limits": "Keep one law rune for a standard Varrock Teleport. Reconcile excess stock before departure.",
+      "handoff": "Reserve one 563 through the tunnels and verify consumption on escape.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One carried or banked law rune.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "wizard-drop",
+          "requires": "Loot law runes from a Wizard near (3111,3166). This is a chance drop.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Fire rune",
+      "itemId": 554,
+      "count": 1,
+      "resolver": "control/tasks/rune-supply.ts#acquireRuneDeficit",
+      "limits": "Advance the inventory requirement after counting stock. Shop ranking depends on current travel cost. Aubury is nearer at the east bank fixture.",
+      "handoff": "Reserve 1 \u00d7 554 through the tunnels and verify consumption on escape.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Withdraw any banked part of the remaining stack.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "aubury",
+          "requires": "Aubury at (3253,3402) with stock and funds at the live price.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "betty",
+          "requires": "Betty at (3012,3259) with stock and funds at the live price.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Air rune",
+      "itemId": 556,
+      "count": 3,
+      "resolver": "control/tasks/rune-supply.ts#acquireRuneDeficit",
+      "limits": "Advance the inventory requirement after counting stock. Shop ranking depends on current travel cost. Aubury is nearer at the east bank fixture.",
+      "handoff": "Reserve 3 \u00d7 556 through the tunnels and verify consumption on escape.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Withdraw any banked part of the remaining stack.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "aubury",
+          "requires": "Aubury at (3253,3402) with stock and funds at the live price.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "betty",
+          "requires": "Betty at (3012,3259) with stock and funds at the live price.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Abyssal whip",
+      "itemId": 4151,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Preferred kit slot 3. The shared provider scores available equipment. It does not purchase this specific item.",
+      "handoff": "Check slot 3 on the preferred-kit path.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "owned-gear",
+          "requires": "Already worn in slot 3 or available as an eligible carried or banked upgrade.",
+          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Rune platebody",
+      "itemId": 1127,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Preferred kit slot 4. The shared provider scores available equipment. It does not purchase this specific item.",
+      "handoff": "Check slot 4 on the preferred-kit path.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "owned-gear",
+          "requires": "Already worn in slot 4 or available as an eligible carried or banked upgrade.",
+          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Rune platelegs",
+      "itemId": 1079,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Preferred kit slot 7. The shared provider scores available equipment. It does not purchase this specific item.",
+      "handoff": "Check slot 7 on the preferred-kit path.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "owned-gear",
+          "requires": "Already worn in slot 7 or available as an eligible carried or banked upgrade.",
+          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Rune full helm",
+      "itemId": 1163,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Preferred kit slot 0. The shared provider scores available equipment. It does not purchase this specific item.",
+      "handoff": "Check slot 0 on the preferred-kit path.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "owned-gear",
+          "requires": "Already worn in slot 0 or available as an eligible carried or banked upgrade.",
+          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Rune kiteshield",
+      "itemId": 1201,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Preferred kit slot 5. The shared provider scores available equipment. It does not purchase this specific item.",
+      "handoff": "Check slot 5 on the preferred-kit path.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "owned-gear",
+          "requires": "Already worn in slot 5 or available as an eligible carried or banked upgrade.",
+          "candidateReason": "Gameplay starts with this item worn. Acquisition from an unequipped state still needs a forced run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Mithril mace",
+      "itemId": 1428,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Conditional weapon substitute only when no usable melee weapon is equipped. Flynn order is mithril, steel, iron.",
+      "handoff": "Verify a usable melee weapon in slot 3.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "flynn-mithril",
+          "requires": "Attack 20, coins and available stock at Flynn (2951,3386).",
+          "candidateReason": "The shared provider accepts this substitute. A Barrows trip in this gear remains untested."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Steel mace",
+      "itemId": 1424,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Conditional weapon substitute only when no usable melee weapon is equipped. Flynn order is mithril, steel, iron.",
+      "handoff": "Verify a usable melee weapon in slot 3.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "flynn-steel",
+          "requires": "Attack 5, coins and available stock at Flynn (2951,3386).",
+          "candidateReason": "The shared provider accepts this substitute. A Barrows trip in this gear remains untested."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Iron mace",
+      "itemId": 1420,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Conditional weapon substitute only when no usable melee weapon is equipped. Flynn order is mithril, steel, iron.",
+      "handoff": "Verify a usable melee weapon in slot 3.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "flynn-iron",
+          "requires": "Attack 1, coins and available stock at Flynn (2951,3386).",
+          "candidateReason": "The shared provider accepts this substitute. A Barrows trip in this gear remains untested."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Iron chainbody",
+      "itemId": 1101,
+      "count": 1,
+      "resolver": "control/tasks/melee-kit.ts#ensureMeleeKit",
+      "limits": "Conditional body substitute only when slot 4 is empty after checking available gear.",
+      "handoff": "Verify body equipment in slot 4.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "wayne",
+          "requires": "Defence 1, coins and available stock at Wayne (2973,3312).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "horvik",
+          "requires": "Defence 1, coins and available stock at Horvik (3229,3438).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Coins",
+      "itemId": 995,
+      "count": 1,
+      "resolver": "control/tasks/coin-supply.ts#ensureCoins",
+      "limits": "Only for a purchase. One coin is the smallest unit. Fund the live quote and any requested reserve. The shared provider checks health, room for loot and local access.",
+      "handoff": "Check the quoted funding requirement and recheck the outstanding purchase.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Available coins toward the quote.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "citizens",
+          "requires": "Eligible pickpocket target and Thieving 1.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "farmer",
+          "requires": "Eligible pickpocket target and Thieving 10.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "warrior",
+          "requires": "Eligible pickpocket target and Thieving 25.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "rogue",
+          "requires": "Eligible pickpocket target and Thieving 32.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "guard",
+          "requires": "Eligible pickpocket target and Thieving 40.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "fremennik",
+          "requires": "Eligible pickpocket target and Thieving 45 with The Fremennik Trials complete.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "knight",
+          "requires": "Eligible pickpocket target and Thieving 55.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "watchman",
+          "requires": "Eligible pickpocket target and Thieving 65.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "paladin",
+          "requires": "Eligible pickpocket target and Thieving 70.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "gnome",
+          "requires": "Eligible pickpocket target and Thieving 75.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "hero",
+          "requires": "Eligible pickpocket target and Thieving 80.",
+          "candidateReason": "Shared funding option. Barrows has not forced a cash shortage."
+        },
+        {
+          "id": "ground-local",
+          "requires": "Reachable nearby coin pile.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "ground-varrock-west",
+          "requires": "Mainland pile near (3228,3504).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "ground-varrock-east",
+          "requires": "Mainland pile near (3232,3500).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "ground-brimhaven-1",
+          "requires": "Karamja and mansion access to (2765,3198).",
+          "candidateReason": "This branch requires a Karamja starting location. The east bank fixture starts on the mainland."
+        },
+        {
+          "id": "ground-brimhaven-2",
+          "requires": "Karamja and mansion access to (2767,3197).",
+          "candidateReason": "This branch requires a Karamja starting location. The east bank fixture starts on the mainland."
+        },
+        {
+          "id": "ground-brimhaven-3",
+          "requires": "Karamja and mansion access to (2767,3199).",
+          "candidateReason": "This branch requires a Karamja starting location. The east bank fixture starts on the mainland."
+        },
+        {
+          "id": "ground-brimhaven-4",
+          "requires": "Karamja and mansion access to (2768,3198).",
+          "candidateReason": "This branch requires a Karamja starting location. The east bank fixture starts on the mainland."
+        },
+        {
+          "id": "ground-brimhaven-5",
+          "requires": "Karamja and mansion access to (2772,3197).",
+          "candidateReason": "This branch requires a Karamja starting location. The east bank fixture starts on the mainland."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Shark",
+      "itemId": 385,
+      "count": 7,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "The control uses seven sharks. Other accepted foods substitute one for one.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "Seven sharks are the stocked control. No separate food shortfall is forced."
+        },
+        {
+          "id": "cook-383",
+          "requires": "Cooking 80, a mainland range and raw item 383.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Manta ray",
+      "itemId": 391,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#expeditionPlan",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs. Only existing stock is counted for this ID.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Sea turtle",
+      "itemId": 397,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#expeditionPlan",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs. Only existing stock is counted for this ID.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Swordfish",
+      "itemId": 373,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "brimhaven-373",
+          "requires": "On Karamja, coins and stock at Alfonse the waiter (2793,3188).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cook-371",
+          "requires": "Cooking 45, a mainland range and raw item 371.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Lobster",
+      "itemId": 379,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "brimhaven-379",
+          "requires": "On Karamja, coins and stock at Alfonse the waiter (2793,3188).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cook-377",
+          "requires": "Cooking 40, a mainland range and raw item 377.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Salmon",
+      "itemId": 329,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "cook-331",
+          "requires": "Cooking 25, a mainland range and raw item 331.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Tuna",
+      "itemId": 361,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "brimhaven-361",
+          "requires": "On Karamja, coins and stock at Alfonse the waiter (2793,3188).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cook-359",
+          "requires": "Cooking 30, a mainland range and raw item 359.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Trout",
+      "itemId": 333,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "cook-335",
+          "requires": "Cooking 15, a mainland range and raw item 335.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Cake",
+      "itemId": 1891,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "baker",
+          "requires": "Baker at (2654,3311), available cakes and purchase funds.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "bakery-stall",
+          "requires": "Thieving 5, safe Hitpoints and enough free slots.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-oven",
+          "requires": "Cooking 40, a mainland range and uncooked cake 1889.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-mix",
+          "requires": "Cooking 40, a mainland range and one each of 1887, 1933, 1944 and 1927.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "2/3 cake",
+      "itemId": 1893,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Slice of cake",
+      "itemId": 1895,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Cooked meat",
+      "itemId": 2142,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "aemad",
+          "requires": "Cooked meat stock and coins at (2613,3295).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "kortan",
+          "requires": "Cooked meat stock and coins at (2613,3295).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "ground-meat",
+          "requires": "Reachable meat near (3077,3441).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "ground-meat-east",
+          "requires": "Reachable meat near (3080,3443).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cook-2132",
+          "requires": "Cooking 1, a mainland range and raw item 2132.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Cooked chicken",
+      "itemId": 2140,
+      "count": 1,
+      "resolver": "control/tasks/food.ts#ensureFood",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        },
+        {
+          "id": "cook-2138",
+          "requires": "Cooking 1, a mainland range and raw item 2138.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Shrimps",
+      "itemId": 315,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#expeditionPlan",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs. Only existing stock is counted for this ID.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Bread",
+      "itemId": 2309,
+      "count": 1,
+      "resolver": "control/tasks/barrows-supplies.ts#expeditionPlan",
+      "limits": "Conditional substitute. One item contributes one of seven meals across all IDs. Only existing stock is counted for this ID.",
+      "handoff": "Recount all accepted foods and keep exactly seven meals for the trip.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "Use available carried and banked stock toward the seven-meal total.",
+          "candidateReason": "An alternative meal mix has not been isolated in Barrows."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw shark",
+      "itemId": 383,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 385 at Cooking 80 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 385 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw swordfish",
+      "itemId": 371,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 373 at Cooking 45 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 373 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "gerrant-371",
+          "requires": "Gerrant already nearby with matching stock and available coins.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw lobster",
+      "itemId": 377,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 379 at Cooking 40 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 379 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "gerrant-377",
+          "requires": "Gerrant already nearby with matching stock and available coins.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw salmon",
+      "itemId": 331,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 329 at Cooking 25 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 329 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "gerrant-331",
+          "requires": "Gerrant already nearby with matching stock and available coins.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw tuna",
+      "itemId": 359,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 361 at Cooking 30 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 361 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "gerrant-359",
+          "requires": "Gerrant already nearby with matching stock and available coins.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw trout",
+      "itemId": 335,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 333 at Cooking 15 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 333 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "gerrant-335",
+          "requires": "Gerrant already nearby with matching stock and available coins.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw beef",
+      "itemId": 2132,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 2142 at Cooking 1 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 2142 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "wydin-2132",
+          "requires": "Coins and stock at Wydin (3014,3204).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cow",
+          "requires": "A safe farm encounter with the matching raw drop.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Raw chicken",
+      "itemId": 2138,
+      "count": 1,
+      "resolver": "control/tasks/food-cooking.ts#cookingSources",
+      "limits": "One per attempt to cook 2140 at Cooking 1 on the mainland. Recount after a burn.",
+      "handoff": "Observe a gain of 2140 and recount meals.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "bank",
+          "requires": "One matching raw item in inventory or bank.",
+          "candidateReason": "Ordinary stock is covered by the stocked control. No separate shortage is forced."
+        },
+        {
+          "id": "wydin-2138",
+          "requires": "Coins and stock at Wydin (3014,3204).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "chicken",
+          "requires": "A safe farm encounter with the matching raw drop.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Uncooked cake",
+      "itemId": 1889,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One per cake attempt, conditional on the shared cooking route.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-mix",
+          "requires": "One cake tin 1887, pot of flour 1933, egg 1944 and bucket of milk 1927.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Cake tin",
+      "itemId": 1887,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One for mixing. Check that cooking returns the tin.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "tin-arhein",
+          "requires": "Coins and stock at Arhein.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "tin-frenita",
+          "requires": "Coins and stock at Frenita.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "tin-guild",
+          "requires": "A worn chef\u2019s hat 1949 and access to the tin near (3141,3452,1).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Pot of flour",
+      "itemId": 1933,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One per cake attempt, conditional on the shared cooking route.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-flour-khazard",
+          "requires": "Available flour stock and purchase funds.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-flour-frenita",
+          "requires": "Available flour stock and purchase funds.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-flour-wydin",
+          "requires": "Available flour stock and purchase funds.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-flour-mill",
+          "requires": "A pot 1931 at Lumbridge mill. If the bin is empty, mill grain 1947.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Egg",
+      "itemId": 1944,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One per cake attempt, conditional on the shared cooking route.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-egg",
+          "requires": "Ground pickup near (3227,3300).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Bucket of milk",
+      "itemId": 1927,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One per cake attempt, conditional on the shared cooking route.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-milk",
+          "requires": "Use a bucket 1925 on the dairy cow.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Bucket",
+      "itemId": 1925,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One empty bucket for milking. Allow a second if an existing bucket is protected.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "cake-bucket",
+          "requires": "Ground pickup near (3225,3294).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Pot",
+      "itemId": 1931,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One if mill flour is needed.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "lumbridge-pot",
+          "requires": "Ground pickup near (3208,3213).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Grain",
+      "itemId": 1947,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "One if the flour bin is empty and milling is needed.",
+      "handoff": "Confirm the ingredient before continuing to the cake recipe.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "cake-bank",
+          "requires": "Available carried or banked cake inputs.",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        },
+        {
+          "id": "lumbridge-grain-and-hopper",
+          "requires": "Pick wheat near (3158,3300).",
+          "candidateReason": "This source has not been isolated in a Barrows preparation run."
+        }
+      ]
+    },
+    {
+      "cohort": "prepare",
+      "item": "Chef\u2019s hat",
+      "itemId": 1949,
+      "count": 1,
+      "resolver": "control/tasks/food-cake.ts#cakeSources",
+      "limits": "Only the guild tin route checks this equipment.",
+      "handoff": "Check access to the guild tin.",
+      "sourceCoverage": "behavior",
+      "sources": [
+        {
+          "id": "worn-hat",
+          "requires": "A chef\u2019s hat is already equipped.",
+          "candidateReason": "The guild branch requires the hat on entry. This provider does not source one."
+        }
+      ]
+    }
+  ],
+  "version": 2,
+  "cohorts": {
+    "prepare": {
+      "steps": [
+        "prepare"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": "apply",
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "bank-spade",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-bank",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "missing-spade",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-spade-spawn-3120-3359",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "partial-potions",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [
+            "I02"
+          ],
+          "checks": [
+            "source-decant-prayer",
+            "required-items"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "crypts": {
+      "steps": [
+        "crypts"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "crypts"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "tunnels": {
+      "steps": [
+        "tunnels"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "tunnels"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "bank": {
+      "steps": [
+        "bank"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "bank"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "prepare--crypts": {
+      "steps": [
+        "prepare",
+        "crypts"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "crypts--tunnels": {
+      "steps": [
+        "crypts",
+        "tunnels"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "crypts"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "tunnels--bank": {
+      "steps": [
+        "tunnels",
+        "bank"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "tunnels"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "bank--prepare": {
+      "steps": [
+        "bank",
+        "prepare"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "bank"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "handoff-2"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    },
+    "end-to-end": {
+      "steps": [
+        "completion"
+      ],
+      "coverage": {
+        "H01": null,
+        "H02": null,
+        "N01": null,
+        "N02": null,
+        "T01": null,
+        "I01": null,
+        "I02": null,
+        "D01": null,
+        "A01": null,
+        "R01": null,
+        "R02": null,
+        "C01": null,
+        "Q01": null,
+        "S01": null,
+        "V01": null
+      },
+      "cases": [
+        {
+          "id": "clean",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare"
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        }
+      ]
+    }
+  }
+}

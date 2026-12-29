@@ -2,7 +2,7 @@ import { auditEvent } from '../../sdk/audit-trace';
 import { throwIfExecutionAborted } from '../../sdk/execution-context';
 import type { ScriptContext } from '../../sdk/runner';
 import { reportTaskActivity } from '../dashboard-task-activity';
-import { defineFleetTask } from '../fleet-task';
+import { defineFleetTask, taskEnv } from '../fleet-task';
 import { care } from './barrows/combat';
 import { BROTHERS, progress, Restock, TARGET, type BarrowsContext } from './barrows/context';
 import { enterTunnels, underground } from './barrows/crypts';
@@ -12,6 +12,11 @@ import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpo
 
 /** One verified deposit per Managed cycle. Interrupted trips keep the server's kill flags. */
 export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskCheckpoint) {
+    // Only isolated script-project accounts may stop underground or prepare a second load.
+    const env = taskEnv();
+    const stop = /^127\.0\.0\.1:\d+$/.test(env.SERVER ?? '') && /^ws:\/\/127\.0\.0\.1:\d+$/.test(env.GATEWAY_URL ?? '') &&
+        /^sp[a-f0-9]{9}$/.test(env.BOT_USERNAME ?? '') ? env.RS_BENCH_STOP : undefined;
+    const repeatPrepare = stop === 'prepare' && env.RS_BENCH_REPEAT_PREPARE === '1';
     await sdk.waitForReady();
     const ctx: BarrowsContext = { sdk, bot, log(event, details = {}) {
         const state = sdk.getState();
@@ -36,6 +41,7 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
         if (!underground(ctx)) {
             reportTaskActivity('Barrows — checking equipment and supplies');
             await prepare(ctx);
+            if (stop === 'prepare' && !repeatPrepare) return;
             await checkpoint?.();
             reportTaskActivity('Barrows — travelling to the mounds');
             await travel(ctx);
@@ -45,9 +51,11 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
             reportTaskActivity('Barrows — searching the crypts');
             await enterTunnels(ctx);
             ctx.log('tunnels', { ...progress(ctx) });
+            if (stop === 'crypts') return;
             reportTaskActivity('Barrows — clearing the tunnels');
             loot = await runTunnels(ctx);
             if (!loot.size || !progress(ctx).looted) throw Error('Barrows chest rewards were not confirmed.');
+            if (stop === 'tunnels') return;
         } catch (error) {
             throwIfExecutionAborted();
             const player = sdk.getState()?.player;
@@ -70,6 +78,7 @@ export async function barrows({ sdk, bot }: ScriptContext, checkpoint?: TaskChec
             brothers: BROTHERS.length, potential: TARGET, loot: Object.fromEntries(loot),
         });
         reportTaskActivity('Barrows — all six brothers defeated and chest rewards banked');
+        if (repeatPrepare) await prepare(ctx);
         return;
     }
     throw Error('Barrows restock limit reached.');

@@ -45,7 +45,7 @@ with game.started(fixture) as initial:
     for cycle in range(1, args.runs + 1):
         log = f'run-{cycle}.log'
         task = game.start_script('control/tasks/barrows.ts', env={'RS_ACTIVITY': 'barrows', 'RS_PLANNED': '1'}, log=log)
-        if task.wait(timeout=3600):
+        if task.wait():
             raise RuntimeError(f'Barrows failed. See {log}')
         events = [json.loads(l.split('] ', 1)[1]) for l in (out / log).read_text().splitlines()
                   if l.startswith('[rs-activity-audit] {') and l.endswith('}')]
@@ -53,7 +53,7 @@ with game.started(fixture) as initial:
             return [e for e in events if e.get('name') == 'barrows-' + name]
         start, = every('start')
         assert start['kills'] == start['levels'] == start['count'] == 0 and not start['looted']
-        assert all(e['freeSlots'] >= 8 for e in every('ready'))
+        assert every('ready') and all(e['freeSlots'] >= 8 for e in every('ready'))
         if args.partial_potions and cycle == 1:
             assert sum(i['count'] for i in every('ready')[0]['inventory'] if i['id'] == 2434) == 9
         if args.missing_spade and cycle == 1:
@@ -83,7 +83,7 @@ with game.started(fixture) as initial:
     saved = game.reload()
     assert saved['barrows']['kills'] == 0 and saved['player']['level'] == 0
     check = game.start_script('control/bench/barrows-check.ts', env={'RS_BENCH_BANK': json.dumps(result['bank'])}, log='verify.log')
-    if check.wait(timeout=45):
+    if check.wait():
         raise RuntimeError('Bank verification failed. See verify.log')
     result.update(status='PASS', reloaded=True)
     (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')

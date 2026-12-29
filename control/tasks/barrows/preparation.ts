@@ -58,15 +58,19 @@ export function readyAtHills(ctx: BarrowsContext): boolean {
 
 /** Bank checkpoints own preparation. A started quest keeps its current kit until its own controller resumes. */
 export async function prepare(ctx: BarrowsContext) {
-    const { sdk, log } = ctx;
+    const { log } = ctx;
     const current = observe(ctx);
+    function ready(s: BotWorldState, source: 'carried' | 'bank') {
+        log('barrows-ready', { source, inventory: s.inventory.map(({ id, count }) => ({ id, count })),
+            equipment: s.equipment.map(i => i.id), freeSlots: 28 - s.inventory.length });
+    }
     if (current().player?.spellbook === 'ancient') throw new Error('Barrows requires the standard spellbook for the return teleport.');
     await waitForQuestJournal(ctx, 8115, 'available', 12_000);
     if (near(current(), east.x, east.z, 4)) await settleAtBank(ctx);
     const needs = activity('barrows').requirements ?? [];
     if (!nextActivityRequirement(needs, current()) && hasEscape(current()) && expeditionReady(ctx, teleport.runes!)) {
         await closeSupplyBank(ctx);
-        log('barrows-ready', { source: 'carried', freeSlots: 28 - sdk.getInventory().length });
+        ready(current(), 'carried');
         return;
     }
     if (atHills(current()) && hasEscape(current())) await escape(ctx);
@@ -84,8 +88,7 @@ export async function prepare(ctx: BarrowsContext) {
     }
     const s = current();
     if (s.questJournal?.[8115] !== 'complete' || !hasEscape(s)) throw new Error('Barrows access or return teleport unconfirmed.');
-    log('barrows-ready', { inventory: s.inventory.map(({ id, count }) => ({ id, count })),
-        equipment: s.equipment.map(i => i.id), freeSlots: 28 - s.inventory.length });
+    ready(s, 'bank');
 }
 
 // Never let the travel planner spend the escape runes on an outbound shortcut.

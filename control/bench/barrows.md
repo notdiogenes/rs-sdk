@@ -1,5 +1,7 @@
 # Barrows local verification
 
+See [script project #238](https://github.com/notdiogenes/rs-sdk/issues/238) and the [checkpoint fixtures](projects/barrows/README.md) for focused replays.
+
 Run [the activity](../tasks/barrows.ts) through the usual local game,
 gateway, Lite client and SDK. From the repository root, use a prepared
 [local engine](../../docs/agents/lockstep.md) and an unused output directory.

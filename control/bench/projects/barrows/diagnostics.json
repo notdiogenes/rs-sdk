@@ -1,0 +1,403 @@
+{
+  "note": "Targeted diagnostics on local changes to base. Checksums identify tested inputs.",
+  "runs": [
+    {
+      "cohort": "bank--prepare",
+      "onlyCase": "clean",
+      "mode": "lockstep",
+      "campaignSeed": 1752395689,
+      "gate": "simulation",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a",
+      "elapsedMs": 27219,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "confirmed": true,
+      "initialSaveSha256": "c366e44ca817532b0b8b26be5ec5d93a856c8e0a23c109c27fc36012317e5031",
+      "checkpointSaveSha256": "1fcd24671369c360f7082cf47f459e5b6f80b032bd4ee919208c957f3ca9a685",
+      "steps": {
+        "bank": 267,
+        "prepare": 280
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2382944,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "kit": {
+          "952": 1,
+          "554": 1,
+          "556": 3,
+          "563": 1,
+          "385": 7,
+          "2434": 9
+        },
+        "rewards": {
+          "995": 3602,
+          "562": 112,
+          "558": 535,
+          "565": 43
+        }
+      }
+    },
+    {
+      "cohort": "bank",
+      "onlyCase": "clean",
+      "mode": "realtime",
+      "campaignSeed": 1752395689,
+      "gate": "replay",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f6e43bb33e6ab978e8d8953186b63650e81491653af144d5d920eb1afb199e75",
+      "elapsedMs": 49391,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "initialSaveSha256": "2960f7a5b78a56f1cfdd39309f2e1c58fa7b63c65ab88b839dac66ac676beff8",
+      "checkpointSaveSha256": "873eb2bdde9ab782ebd8a331a249a5f5486bb7a81342a0dc6692f51f22f36370",
+      "steps": {
+        "bank": 89
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2382928,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "rewards": {
+          "565": 40,
+          "4740": 74,
+          "560": 157,
+          "995": 3156
+        }
+      }
+    },
+    {
+      "cohort": "prepare",
+      "onlyCase": "bank-spade",
+      "mode": "lockstep",
+      "campaignSeed": 1752395689,
+      "gate": "simulation",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a",
+      "elapsedMs": 16520,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "confirmed": true,
+      "initialSaveSha256": "a8c7dbf5753142d363cc663806fb428b44fd8b753df4df5ec42df2a6da6479f2",
+      "checkpointSaveSha256": "bd088ce52c7cd7efe6f462419f15577d971766ec36dbc48485e36ad79e21a9c0",
+      "steps": {
+        "prepare": 28
+      },
+      "source": {
+        "tick": 11,
+        "actions": 1,
+        "source": "bank"
+      },
+      "obtained": {
+        "id": 952,
+        "count": 1
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "kit": {
+          "952": 1,
+          "2434": 9,
+          "554": 1,
+          "556": 3,
+          "563": 1,
+          "385": 7
+        }
+      }
+    },
+    {
+      "cohort": "prepare",
+      "onlyCase": "missing-spade",
+      "mode": "lockstep",
+      "campaignSeed": 1752395689,
+      "gate": "simulation",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a",
+      "elapsedMs": 33675,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "confirmed": true,
+      "initialSaveSha256": "621002bb0a0b22a835b073ea9ea59eb0ef1f05feb6fa900f6efcca7d76e283d7",
+      "checkpointSaveSha256": "4e54ac9c89582018d88d5e1e39fe964fbf0be119b1074e7bf53826dbae564312",
+      "steps": {
+        "prepare": 418
+      },
+      "source": {
+        "tick": 231,
+        "actions": 1,
+        "source": "spade-spawn-3120-3359"
+      },
+      "obtained": {
+        "id": 952,
+        "count": 1
+      },
+      "reload": {
+        "tile": [
+          3185,
+          3436,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "kit": {
+          "952": 1,
+          "2434": 9,
+          "554": 1,
+          "556": 3,
+          "563": 1,
+          "385": 7
+        }
+      }
+    },
+    {
+      "cohort": "prepare",
+      "onlyCase": "partial-potions",
+      "mode": "lockstep",
+      "campaignSeed": 1752395689,
+      "gate": "simulation",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a",
+      "elapsedMs": 13712,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "confirmed": true,
+      "initialSaveSha256": "535a8f3954a5e9682683adb24d5dc26532aae4c9b4aef2e105d2c2cae3dc41e4",
+      "checkpointSaveSha256": "6d293a35df9dffa47f260acdf0ca540dd7abc2b98b8ffdbe107e1dd7a6211c44",
+      "steps": {
+        "prepare": 52
+      },
+      "source": {
+        "tick": 32,
+        "actions": 9,
+        "source": "decant-prayer"
+      },
+      "obtained": {
+        "id": 2434,
+        "count": 9
+      },
+      "reload": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 0,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "kit": {
+          "952": 1,
+          "2434": 9,
+          "554": 1,
+          "556": 3,
+          "563": 1,
+          "385": 7
+        }
+      }
+    },
+    {
+      "cohort": "tunnels",
+      "onlyCase": "clean",
+      "mode": "lockstep",
+      "campaignSeed": 1752395689,
+      "gate": "simulation",
+      "status": "PASS",
+      "freshGatePasses": 0,
+      "fixtureSeed": 6169801126671,
+      "inputs": "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a",
+      "elapsedMs": 27098,
+      "bun": "1.3.14",
+      "python": "3.12.16",
+      "clockMs": 400,
+      "confirmed": true,
+      "initialSaveSha256": "cb08a7403e1363291615f924108e90da4bdecb7d0e5774e39a71607e4789297c",
+      "checkpointSaveSha256": "27d4b507afbc34dc0d533719a422577cf5445f075255c59daa0a70897342875c",
+      "steps": {
+        "tunnels": 417
+      },
+      "reload": {
+        "tile": [
+          3551,
+          9694,
+          0
+        ],
+        "progress": {
+          "layout": 1678753924,
+          "kills": 63
+        },
+        "knife": 1,
+        "spade": 1
+      }
+    }
+  ],
+  "inputs": {
+    "f63e351fd5ff92e6b18973b1404cb9b82674cdb9effe38bcf80fd4fea388076a": {
+      "base": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "candidateChecksums": {
+        "control/tasks/barrows.ts": "084617028d5583e406bb8e78ac6b940a949fb40ccafd7544467de902896dc342",
+        "control/tasks/barrows-supplies.ts": "3f5f46e42c580d9b73f824086c7bcfbea50432c05e68f0418dc5174398a96185",
+        "control/tasks/barrows/combat.ts": "08565f1adc86a6a1702407e6948df50081673c1e0dc64c91744aa098273992e4",
+        "control/tasks/barrows/context.ts": "438e3ac70e6608857ec2cce03dbc799ef9863bb139150196429835d19766a5b7",
+        "control/tasks/barrows/preparation.ts": "31dc1d3ca12086aba474d4d258dde9aba6544853fd202e9555141d486be15026",
+        "control/tasks/barrows/crypts.ts": "8dc685ecc52ecfa703addac3968b5f8138a6246a8aba6c3979045ab56890cbaa",
+        "control/tasks/barrows/rooms.ts": "fb906af959e24072173e808948ecc019976eb9bf7f5f4d965c6d4c4729139034",
+        "control/tasks/barrows/tunnels.ts": "84fb45bf7840de19e6fd36391952e97a4d66fba7377eb63c27ab4982859a3c4f",
+        "control/bench/barrows-check.ts": "5fabf4fe1877b2cb6123bb7a08b2db93c860e805667d83a79afa0fc9e0e7eb6a",
+        "control/bench/dt_campaign.py": "51b68c0603e6dd1578c54a801ab3adb45f92aaf95813d518e5416d6331f73d06",
+        "control/bench/projects/falador-steel-cannonballs/support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+        "control/dashboard-task-catalog.ts": "91dd051b11d637b5ab2fafa4e74b3be7245932e6a600c06069268c5719d79796",
+        "sdk/runner.ts": "fc928824424e2f6dcde440523f736d06bbb0705d3fee51990dae5b96f97b6c4e"
+      },
+      "suiteChecksums": {
+        "suite.json": "bfccd9ebfb8c6d82b864bd7a58833954e2d5ea530b9f9c7a0bb968130853b83f",
+        "adapter.py": "8d9c336de1529858c1b967ad895621fe06ce2be299c8285d3b433b6e824e2fbe",
+        "effects.py": "f48b7defd92754adc74bdaacdee6059a400f8a70978cc9fb4a5e5174b0e38221",
+        "runner/main.py": "12f5820536e81eb46ba4df0dd66b6c8b1e17c3ab1f1b5d9b29b03dca6378acc3",
+        "runner/suite.py": "a63f1a96a5227ae80bc2a0bb3eb94253948c042c03f865cd177cb4cefddf1954",
+        "runner/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+        "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba",
+        "lockstep/planner": "43b6a56f00ffbdd97a92f2ed8381e2595ce6c203ed8217bb3e6e568703f795f6",
+        "lockstep/game-clock": "d058096bc8d374a8a91679ae11e23c3b353c316bba8ac56b3a83fedac41bb459",
+        "lockstep/world": "5a5ce1e221b395052f466c417a8b40b425418d8545d8080cad2356e0c4adb5d2",
+        "lockstep/client/lite.mjs": "16bd9bf8fb274cf6445d7c449c97da2b58b03a5f08916f6192c7bc4740419cbe",
+        "lockstep/client/controller.mjs": "980203ac96671db57f9dd0ae990a562455d34913af04162f77ed2d7d344fc5d2",
+        "lockstep/engine/population.ts": "a029309b910f8ae769a4a96d774f31caf4e5e4a7c3b0e53a34974626d9d79707",
+        "lockstep/engine/forecast.ts": "862b2dd7afc208ad94b9bd132a9948b053f96f4179186e1ac660544a6738fb00",
+        "lockstep/engine/arena-map.ts": "b688262a882f3d61fd88908cf4de6cc2e33b5c39f1bdae2062c9e99dd684c259",
+        "lockstep/engine/freeze.ts": "5738ac413869396b35bdd25fc467f0a2916a3a405e310dadd7a4c379749cf500",
+        "lockstep/engine/mining.ts": "c7a4413902badd0233cc9bffcbd4f141de91b35b888ec8c6222bf5ad63896f9d",
+        "lockstep/engine/opponent.ts": "dfdf96982bf9f0e90607df83c7bc9fdded48a4b52981512adcf547ef6dac677b",
+        "lockstep/engine/rolls.ts": "62b7a8fe412f2ba204d6da27399fa2736d11060544c791e40f61006673dc10f7",
+        "lockstep/engine/faults.ts": "6a2f5dd02e0b12fee15c0c6b1c0470e3c28fd129ede1ba1170c90e899e50742a",
+        "lockstep/engine/LICENSE": "204828a6969820d1aa21e3c28f281c883aa12f01b77b1a36e696f32b32d347f2",
+        "lockstep/engine/timing.ts": "7667aef8e9bd97a104139e5a1a8d8cd070ee796fdadefa9b4ab6f6d34662cc6a",
+        "lockstep/engine/tick-reply.ts": "bbeaa087a0231a5a9c8ebf149d386a037e97bf98c7ccb14a6702b515701b0838",
+        "lockstep/engine/pursuit.ts": "de26ca875900300f6a6747b964f5baaf75d7450e80f8a6d7f31017ff199d89b5",
+        "lockstep/engine/cast-recovery.ts": "27dacd445ebaa47f650babf0d458283aed52f4b1fa9fb7f24ebbc04506ce0660",
+        "lockstep/engine/assistant-fixture.ts": "ea0f34f5119a7661976dd89a2054fdc4e381d51d299b92e41f7805090a16398c",
+        "lockstep/engine/single-strike.ts": "2631b36aa0de0513cab7c5d49abc8c1271e29040b324b9ed885deda7e3c8a316",
+        "lockstep/engine/saradomin.ts": "0e75228ebd27a7bf5f8246af5cddfe3f41b4aadac460f33030cbe50d08bddcde",
+        "lockstep/engine/experiment.ts": "f5cc9fc2b32be44e232a046fbb77539a36a7b9c81b5578564fbed92a13c1eb96",
+        "lockstep/engine/successor.ts": "f1aeaa9a811ff811ccbae15fb7c20472ffa2c1bb61d51f43b1a9c912300061ea",
+        "lockstep/engine/duel-client.ts": "ae9523a68dff1a3b4abcd9254358775ba91031c794345a252344a3b044f238dd",
+        "lockstep/engine/adaptive-opponent.ts": "8e0efd466044641a18e9ce6ef6bd18ad9d03624f8e9f5d8a2df4b841c3ceddd6",
+        "lockstep/engine/cover-style.ts": "0a6ffa210a0d6d37f5ccfe316ae64592c1cca13af3bfeb5f35f0d7354f328233",
+        "lockstep/engine/attack-hold.ts": "3dc4af8d2be2511d236b65c0f7d8d04ccbf845ba4c6068460d46708e0ae5aae5",
+        "lockstep/engine/duel.ts": "a5a61be1ce07122b9b254506e473c11fc045a190290e99ec670ea01d79c81806",
+        "lockstep/engine/turn-fighter.ts": "e4547c734373cad43419885d780523b94d5f3f3eaa5ffdc009cb7249fbcd57eb",
+        "lockstep/engine/assistant.ts": "93d446d0e2066c2d3b32c64f28fe413dabd49fe2379aac390b15ff91f3854476",
+        "lockstep/engine/red-feint.ts": "b9c821125a299562aedd7d7a51a53fa847bc6e59674f4f5c99364c17ba0425d7",
+        "lockstep/engine/style-offense.ts": "f686bbcb83c581a39088267168e557414ddbaaf9aaaf5bf8fa03341234f1fdbc",
+        "lockstep/engine/engine.ts": "e54f407834a1c48e66628a0fcb83ad55a05dd5d3fbbfa7695b4be6cb2f7c0eba",
+        "lockstep/engine/offensive-release.ts": "f1b1f09fe960271252ddb51ab717ed1163b727f5cc29900a272a51454cefd7fb",
+        "lockstep/engine/intervention.ts": "ed682cb23d91c5e84d25281f92540a97e2c3c5a920f02f28a6ae6d2c0d6e1fc0",
+        "lockstep/engine/encounter.ts": "0ab6e48d7fb26210c87237a67b1287c8c2d33a9439ed7ef90c17a13c300d21a7",
+        "lockstep/engine/reversal.ts": "bc8478e47b904cabfee1537503928d1a8e1b39ad6a1e7a4ef53ce6667d70d95d",
+        "lockstep/engine/walk-under.ts": "493d8c2cff259a355157302b8bf5fb74e4b3117c1e9f3bff8e88b0b7b89173d7",
+        "lockstep/engine/doors.ts": "689ad459fab9d8d8d2908ca1667a78509d80dc735d93f065f8688a73cf2d0412",
+        "lockstep/engine/intercept.ts": "c8fa7ec0b68a83497547ef5d2aeb38b53f233f61b28feb1633f9dd171df87a30",
+        "lockstep/engine/field.ts": "3701197160991d5d648f014a693d07462b8c1948442e66bc9b2e1778c288562f",
+        "lockstep/engine/adaptive.ts": "a4241be6599d65e7f9505eed23f3510a2f1a47809a79c23416b9e8a19cc4cd5b",
+        "lockstep/engine/rush-read.ts": "060503f1fe4ab828aa7ad438e76940bd666f155500f0e67a4ea48a8c15299ac3",
+        "lockstep/engine/ice.ts": "705f0e5523bbfe7a700540a4e317e6cf2fb15af0a7d377b8ed3f7678966e7dba",
+        "lockstep/engine/arena-clock.ts": "14a19639a9c508dfc6236df6c1ca2847a3dfc4ffa0561af8b617dab82cf3a391",
+        "lockstep/engine/gear.ts": "856c9e9a7fbbd5e70c118bcab01cccd09d41c3fd6b753c58216cd5ef842a41ff",
+        "lockstep/engine/ice-effects.ts": "1307bfafee731c503586215607b5e7aae46b7f47ad7f7615bc853b4a4c1f2228",
+        "lockstep/engine/ice-counter.ts": "1e0a0d21980267911fbd318b875748b253bf50ec94cce0734d07c0ec9e6fa19e",
+        "lockstep/engine/pvp.ts": "28ccc32c78534105de42d0a20d21153269655c4f0ba15e6ce77481e03ec3ec9a",
+        "lockstep/engine/hybrid.ts": "85ac5ef80ec1c0ac31e1d497cc6f57ebe864aaa65c63c2f6617e1709163cc2e2",
+        "lockstep/engine/sara-chase.ts": "3aff8e4cc40fabc1a8df6f9f652c6722677ea1bf6eba536f900f0b8779a58d3e",
+        "lockstep/engine/retreat.ts": "fce691bcb5c7d62105b94be0c4e667d9b9e9c29acd7211739c40b487cbea6971",
+        "lockstep/engine/counterplay.ts": "3babcb8b149bbad20d586e5d8e139ac9397b4507535728a64015e808c9ac41dd",
+        "lockstep/engine/stair-chase.ts": "cf03aa5ca7cdd33633d904d0e63a257550c5d7e843faffb2d6695aef465fe0f9",
+        "lockstep/engine/entangle-queue.ts": "e206b27725017dc1c86276f7e55180044bd965b64bf53e86b885fc0247ad4ff0",
+        "lockstep/engine/blue-tactics.ts": "5a038015698821234acb19ff559a9d257b6c2dc1d7094dcfc1f786fe08f6839f",
+        "lockstep/engine/resources.ts": "2bf45b09df1e8c1268d19f48c9e91b8c6ce6ea711370dd1629ca5cf03baa1a09",
+        "lockstep/engine/arena-record.ts": "2d7ccf0f868640c01b1420625321bb9967b1004121c8027cb01456cb8d946777",
+        "lockstep/engine/clock.ts": "a1138fa7be49a46919c0caa71c69c00fc516bef56f11792bc5ac98ca37cdf108",
+        "lockstep/engine/breakaway.ts": "262ebbf7f2fdefa1f010bb83228df6d5f5c235e012c0295c6ef2666229adc080",
+        "lockstep/engine/manual.ts": "efd3bc6b675887973937d9ee3556c899e8d132f77ed7a583c62d4d805d2366de",
+        "lockstep/engine/combat-audit.ts": "02ca94d914a803fe042e979c63672ef1b314dd3da23dfd4ed55bc9a5d163c88e",
+        "lockstep/engine/tactics.ts": "4a356a4a36bb97818d65ceb51ea61f888408900c78961e008f2f4c04d4445143"
+      }
+    },
+    "f6e43bb33e6ab978e8d8953186b63650e81491653af144d5d920eb1afb199e75": {
+      "base": "5e3e2e6d930d7f61fa32d22e001f0b7d5b13959b",
+      "candidateChecksums": {
+        "control/tasks/barrows.ts": "084617028d5583e406bb8e78ac6b940a949fb40ccafd7544467de902896dc342",
+        "control/tasks/barrows-supplies.ts": "3f5f46e42c580d9b73f824086c7bcfbea50432c05e68f0418dc5174398a96185",
+        "control/tasks/barrows/combat.ts": "08565f1adc86a6a1702407e6948df50081673c1e0dc64c91744aa098273992e4",
+        "control/tasks/barrows/context.ts": "438e3ac70e6608857ec2cce03dbc799ef9863bb139150196429835d19766a5b7",
+        "control/tasks/barrows/preparation.ts": "31dc1d3ca12086aba474d4d258dde9aba6544853fd202e9555141d486be15026",
+        "control/tasks/barrows/crypts.ts": "8dc685ecc52ecfa703addac3968b5f8138a6246a8aba6c3979045ab56890cbaa",
+        "control/tasks/barrows/rooms.ts": "fb906af959e24072173e808948ecc019976eb9bf7f5f4d965c6d4c4729139034",
+        "control/tasks/barrows/tunnels.ts": "84fb45bf7840de19e6fd36391952e97a4d66fba7377eb63c27ab4982859a3c4f",
+        "control/bench/barrows-check.ts": "5fabf4fe1877b2cb6123bb7a08b2db93c860e805667d83a79afa0fc9e0e7eb6a",
+        "control/bench/dt_campaign.py": "51b68c0603e6dd1578c54a801ab3adb45f92aaf95813d518e5416d6331f73d06",
+        "control/bench/projects/falador-steel-cannonballs/support.py": "d63aa2ad0258413e4f51b063c4f2ec558d91ea2d2ed44ff6372c36fa89a813eb",
+        "control/dashboard-task-catalog.ts": "91dd051b11d637b5ab2fafa4e74b3be7245932e6a600c06069268c5719d79796",
+        "sdk/runner.ts": "fc928824424e2f6dcde440523f736d06bbb0705d3fee51990dae5b96f97b6c4e"
+      },
+      "suiteChecksums": {
+        "suite.json": "bfccd9ebfb8c6d82b864bd7a58833954e2d5ea530b9f9c7a0bb968130853b83f",
+        "adapter.py": "8d9c336de1529858c1b967ad895621fe06ce2be299c8285d3b433b6e824e2fbe",
+        "effects.py": "f48b7defd92754adc74bdaacdee6059a400f8a70978cc9fb4a5e5174b0e38221",
+        "runner/main.py": "12f5820536e81eb46ba4df0dd66b6c8b1e17c3ab1f1b5d9b29b03dca6378acc3",
+        "runner/suite.py": "a63f1a96a5227ae80bc2a0bb3eb94253948c042c03f865cd177cb4cefddf1954",
+        "runner/local_game.py": "58fbfa434bd62e3855f842e12a67f591ec7bc957c89b4d881fd00ddbdf821a65",
+        "runner/seed.ts": "5ace98df00e5b0555497e6e96a72b9b4ad4c8cd2bc64421d257ed4f35c7a73df",
+        "runner/logout.ts": "7d785ca1ba480b7ab4ed7266a1322ffd0ee5b697ff856b838a2b10571c541fed",
+        "runner/bench_resources.py": "92303c3fd058a38e7bdc98551f2e92f37849686f84b99cdeced6fb421413b8ba"
+      }
+    }
+  }
+}

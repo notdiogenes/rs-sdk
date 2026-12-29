@@ -42,7 +42,10 @@ export async function care(ctx: BarrowsContext, brother?: number): Promise<void>
             const result = await bot.eatFood(dose, { urgent: true });
             const after = read().prayers.prayerPoints;
             ctx.log('barrows-drink', { id: dose.id, before, after, consumed: result.success });
-            if (!result.success || after <= before) await sdk.waitForTicks(1);
+            // The potion update can arrive while a prayer toggle still cannot
+            // take effect. Wait for the next game tick only if activation is pending.
+            if (!result.success || after <= before || !read().prayers.activePrayers[PRAYER_INDICES[desired]])
+                await sdk.waitForTicks(1);
             continue;
         }
         const active = overheads.find(p => prayers.activePrayers[PRAYER_INDICES[p]]);
