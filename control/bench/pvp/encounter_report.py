@@ -32,7 +32,9 @@ def measure(r):
     own, received = r['landed'][::1-2*i]
     attacks = [a for a in r['rolls'] if a['side'] == i]
     other = [a for a in r['rolls'] if a['side'] != i]
-    ancient = r.get('arm') in ICE and len(f[0])==27
+    # A self-play record adds the rival's four evaluation columns. Policy
+    # names need not match spell names. Check the actual Ancient rune kit.
+    ancient = len(f[0]) in (27,31) and f[0][23:26]==[800,400,1200]
     casts = [a for a in attacks if a['style'] in ICE] if ancient else [a for a in attacks if a['style']=='bind']
     success = [a['tick'] for a in casts if a['accurate']]
     if ((400-end[24])/2 if ancient else end[9]) != len(casts):
@@ -42,7 +44,9 @@ def measure(r):
         # The ice graphic also appears on damage-only hits. Only a newly
         # armed private timer confirms a hold, one/two ticks after the roll.
         actual = [t-1-i for t in timers]
-        if any(f[t][4]!=(23 if r['arm']=='blitz' else 31) for t in timers) or not set(actual)<=set(success):
+        matching = {a['tick']:a['style'] for a in casts if a['accurate']}
+        if not set(actual)<=set(success) or any(
+                f[t][4]!=(23 if matching[t-1-i]=='blitz' else 31) for t in timers):
             raise ValueError('Unmatched ice hold')
         success = actual
     elif any(f[t][4] not in (11, 23) or not {t-2, t-1}.intersection(success) for t in timers):
@@ -60,8 +64,8 @@ def measure(r):
     for j, (a, (tick, damage)) in enumerate(zip(positive, received)):
         delay = tick-a['tick']-(1-i)
         spell = a['style'] in MAGIC
-        # Fire Wave can arrive one tick earlier in close quarters.
-        minimum = 3 if a['style']=='wave' else 4
+        # Barrage uses Ancient spell timing. Fire Wave can arrive a tick early.
+        minimum = 2 if a['style']=='barrage' else 3 if a['style']=='wave' else 4
         # Player.applyDamage caps at HP on delivery. An earlier projectile
         # may still be in flight at roll time. Poison is recorded separately.
         capped = False

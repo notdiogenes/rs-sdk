@@ -1,3 +1,4 @@
+import { counterplay } from './ice-counter.js';
 import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
@@ -67,7 +68,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
+    log: { changes: number; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -77,6 +78,7 @@ export function pressure(
         charged = false;
     const recovery = rule.recover && rule.sight && rule.intercept?.walkable
         ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
+    const reader = rule.ice?.counter && counterplay(rule.ice.counter);
     const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait) : undefined;
     const separate = rule.ice && iceSeparation();
     const clock = rule.ice && iceClock();
@@ -94,7 +96,10 @@ export function pressure(
     return (t, input) => {
         const v = input as MobileView;
         const left = clock?.(t, v);
-        const expectSpell = bait?.(v);
+        const reaction = reader?.(t,v);
+        if (reaction && (reaction.cycling || reaction.replying))
+            (log.counters ??= []).push([t, +reaction.replying, +reaction.cycling, +reaction.protect]);
+        const expectSpell = reaction?.protect || bait?.(v);
         const exit = separate?.(v, rule.intercept?.walkable);
         const choice = controller?.(t, v);
         if (choice) (log.estimates ??= []).push(choice.lead);
@@ -181,7 +186,8 @@ export function pressure(
         };
         if (rule.ice) {
             if (exit) return { walk: exit };
-            return resolve(iceAction(rule.ice, v, left!, ready - t, guarded, chase, swap,
+            const ice = reaction?.guard !== undefined && !chase ? { ...rule.ice, guard: reaction.guard } : rule.ice;
+            return resolve(iceAction(ice, v, left!, ready - t, guarded, chase, swap,
                 rule.intercept?.walkable, t < rooted));
         }
         if (chase && pursue) return resolve(pursue(t, v, ready, swap, guarded, choice));

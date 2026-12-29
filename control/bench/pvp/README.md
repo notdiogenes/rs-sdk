@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Adaptive counterplay against Barrage, Combined, Red 4 and Blue 4](ADAPTIVE-COUNTER.md)
+
 [Ancient Magicks Red and Blue self-play](ICE-DUEL.md)
 
 [Blue training with Ice Barrage and Ice Blitz](ANCIENT-ICE.md)

@@ -1,0 +1,45 @@
+import type { MobileView } from './tactics.js';
+
+export type CounterPlan = {
+    // Visible responses to our melee protection, or repeated protection
+    // changes at contact. Every trigger requires at least two observations.
+    spells: number;
+    bait: number;
+    guard: number;
+    cycle: number;
+    forget: number;
+};
+
+export function counterplay(plan: CounterPlan) {
+    let own = 0, theirs = 0, contact = false, staff = false, sawIce = false;
+    const casts: number[] = [];
+    const turns: number[] = [];
+    return (tick: number, v: MobileView) => {
+        const close = v.foe.distance === 1;
+        const showingStaff = v.foe.weapon === 2417;
+        const lookback = tick - plan.forget;
+        while (casts.length && casts[0] < lookback) casts.shift();
+        while (turns.length && turns[0] < lookback) turns.shift();
+
+        // A staff swap and an ice graphic may describe the same cast.
+        // Require an actual ice effect before treating a staff as a spell cue.
+        if (v.iceCaught) sawIce = true;
+        if (contact && own && (v.iceCaught || (sawIce && showingStaff && !staff)) &&
+            tick - (casts.at(-1) ?? -10) >= 4) casts.push(tick);
+        if (contact && close && theirs >= 2 && v.overhead === 32) turns.push(tick);
+
+        own = v.active.includes(14) ? own + 1 : 0;
+        theirs = v.overhead === 8 ? theirs + 1 : 0;
+        contact = close;
+        staff = showingStaff;
+
+        const cycling = turns.length >= 2;
+        const replying = casts.length >= plan.spells;
+        const wait = cycling ? plan.cycle : replying ? plan.bait : 0;
+        return {
+            replying, cycling,
+            protect: close && wait > 0 && own >= wait,
+            guard: cycling ? plan.guard : undefined
+        };
+    };
+}

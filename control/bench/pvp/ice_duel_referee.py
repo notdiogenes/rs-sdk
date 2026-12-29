@@ -14,7 +14,8 @@ from ice_duel import BASE, bt, common, ix, MODES
 def ledger(r,side,policy):
     f = r['sample']['frames']
     ours = side==r['side']
-    timer,slot = (4,23) if ours else (27,28)
+    # Rival columns are last even when the measured side uses standard magic.
+    timer,slot = (4,23) if ours else (-4,len(f[0])-3)
     spell = policy['pressure']['ice']['spell']
     cost = (4,2,6) if spell=='barrage' else (2,2,3)
     attacks = [h for h in r['rolls'] if h['side']==side]

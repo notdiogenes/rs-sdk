@@ -1,3 +1,4 @@
+import type { CounterPlan } from './ice-counter.js';
 import type { MobileAction, MobileView } from './tactics.js';
 import type { Line } from './cast-recovery.js';
 import { EDGE_Z } from './arena-map.js';
@@ -9,6 +10,7 @@ export const ICE = {
 export type IceSpell = keyof typeof ICE;
 export type IcePlan = {
     spell: IceSpell;
+    counter?: CounterPlan;
     guard: number;
     reserve: boolean;
     opener: boolean;
