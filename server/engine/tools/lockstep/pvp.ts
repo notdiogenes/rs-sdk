@@ -275,6 +275,13 @@ export async function trainBench(spec: {
                 decide[1-i] = counterplay('spear', decide[1-i], { changes: 0 }, () => {});
 
         }
+        // Allow an independently stateful, frozen Adaptive opponent in either seat.
+        if (match && study?.rivalPolicy) {
+            const rival = 1 - match.side;
+            if (!gear?.[rival].goondelf || race) throw Error('Invalid Adaptive opponent');
+            decide[rival] = successor(study.rivalPolicy, !!gear[rival].deathmatch, decide[rival],
+                { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a)));
+        }
         const extras: MobileAction[][] = [[],[]];
         if (gear) for (const i of [0,1]) {
             if (gear[i].goondelf) decide[i] = match ? onKit(decide[i]) :

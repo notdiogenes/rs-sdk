@@ -1,5 +1,6 @@
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
+import { intercept, type Intercept } from './sara-chase.js';
 import { equip } from './style-offense.js';
 import { EDGE_Z } from './arena-map.js';
 import type { View } from './duel.js';
@@ -37,8 +38,15 @@ export function onKit(base: (t: number, v: View) => MobileAction) {
     return (t: number, v: View) => kitAction(base(t, kitView(v)));
 }
 
-
-export type Pressure = { display: number; cast: 'never' | 'guard' | 'mix' | 'always'; opener: boolean };
+export type Pressure = {
+    display: number;
+    cast: 'never' | 'guard' | 'mix' | 'always';
+    opener: boolean;
+    // New trials only. Count consecutive observed melee protections.
+    guardTicks?: number;
+    closeGuard?: boolean;
+    intercept?: Intercept;
+};
 type Decide = (t: number, v: View) => MobileAction;
 
 // Duel timing overlay. The V9 controller still owns healing, fleeing, confirmed
@@ -56,12 +64,15 @@ export function pressure(
         lastNature = 0,
         lastBlood = 0,
         charged = false;
+    const pursue = rule.intercept && intercept(rule.intercept);
+    let guarded = 0;
     let swings = 0,
         chase = false,
         rooted = -1,
         prayer = -5;
     return (t, input) => {
         const v = input as MobileView;
+        guarded = v.overhead === 8 ? guarded + 1 : 0;
         queued.length = 0;
         const planned = base(t, input);
         const count = (id: number) => v.pack!.find(it => it[1] === id)?.[2] ?? 0;
@@ -81,7 +92,7 @@ export function pressure(
         if (!origin) origin = v.foeZ!;
         if (v.breakContact && v.foeZ! <= origin - 2) chase = true;
         if (
-            chase ||
+            (chase && !pursue) ||
             v.dead ||
             v.hp <= 1 ||
             v.z < EDGE_Z ||
@@ -95,12 +106,13 @@ export function pressure(
             const a = equip(v, id);
             if (a) send(a);
         };
-        const protect = v.foe.distance > 1 || v.foe.weapon === 2417 ? 12 : 14;
+        const protect = v.foe.distance > 1 || (!rule.closeGuard && v.foe.weapon === 2417) ? 12 : 14;
         if (v.points && t - prayer >= 2 && !v.active.includes(protect)) {
             send({ pray: protect });
             prayer = t;
         }
         for (const p of [10, 11]) if (v.points && !v.active.includes(p)) send({ pray: p });
+        if (chase && pursue) return pursue(t, v, ready, swap);
         const gap = v.foe.distance;
         const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
         if (!charged && t === 0 && magic) send({ charge: true });
@@ -108,7 +120,8 @@ export function pressure(
             magic &&
             ((gap > 1 && (rule.opener || t < rooted || swings > 0)) ||
                 (gap === 1 &&
-                    (rule.cast === 'always' ||
+                    ((rule.guardTicks !== undefined && guarded >= rule.guardTicks) ||
+                        rule.cast === 'always' ||
                         (v.overhead === 8 && (rule.cast === 'guard' || (rule.cast === 'mix' && swings % 2 === 0))))));
         if (t >= ready && cast) {
             swap(4091);

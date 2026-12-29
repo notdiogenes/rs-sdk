@@ -13,12 +13,15 @@ def entry(level,dm):
     return [dict(kit,deep=True,deathmatch=dm) for kit in gear],round_policy(bot['policy'],dm)
 
 
-def replay(root,level,dm,seed,runner=None):
+def replay(root,level,dm,seed,runner=None,*,candidate=None):
     gear,plan=entry(level,dm)
     challenger=dict(plan)
-    del challenger['adaptive']
+    if candidate is None:
+        del challenger['adaptive']
+    else:
+        plan = dict(plan, adaptive=candidate)
     out=root/str(seed)
-    out.mkdir(parents=True,exist_ok=True)
+    out.mkdir(parents=True,exist_ok=candidate is None)
     for mode in ('direct','arena'):
         if not (out/mode/'result.json').exists():
             run(out/mode,mode,seed,1,2,[50,50],mobile=[challenger,plan],gear=gear,runner=runner)
@@ -28,11 +31,11 @@ def replay(root,level,dm,seed,runner=None):
                 auxiliary=sum(len(f['extras'][1]) for f in frames),**result)
 
 
-def suite(root):
+def suite(root, *, candidate=None, first=1853000000):
     results=[]
     for i,(level,dm,runner) in enumerate([(l,d,None) for l in (30,22) for d in (False,True)]+
                                           [(30,False,'immediate'),(22,False,'short')]):
-        r=replay(root,level,dm,1853000000+i,runner)
+        r=replay(root,level,dm,first+i,runner,candidate=candidate)
         print(r,flush=True)
         results.append(r)
     (root/'replay.json').write_text(json.dumps(results,indent=2)+'\n')

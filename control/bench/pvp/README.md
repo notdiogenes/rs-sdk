@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Pressure and southbound interception against Adaptive](INTERCEPTION.md)
+
 [Tribrid v9 · Adaptive in Fleet Desk with Goondelf’s equipment](ADAPTIVE-SARA.md)
 
 [Tribrid v9 Adaptive at levels 30, 22 and 1](ADAPTIVE-V9.md)

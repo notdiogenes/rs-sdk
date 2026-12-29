@@ -12,7 +12,7 @@ EXTRA = ('stepEligible','stepStarts','stepOrders','spellOrders','climbEligible',
          'stepChanged','stairChanged','postWin','postStart','froze','rollsStopped')
 
 
-def reduce_block(file,panel,cell,block):
+def reduce_block(file,panel,cell,block,policy_arms=('adaptive','wait','pursue','resume','initial')):
     rows=[]
     with gzip.open(file) as src:
         for raw in map(json.loads,src):
@@ -21,7 +21,7 @@ def reduce_block(file,panel,cell,block):
             stair=raw.get('stairs') or {}
             post=int(panel=='retreat' and r['ticks']>80)
             arm=r['arm']
-            if (arm in ('adaptive','wait','pursue','resume','initial'))!=bool(events):
+            if (arm in policy_arms)!=bool(events):
                 raise ValueError('Wrong policy')
             r.update(stepEligible=int('hold' in events),stepStarts=int(bool(events.get('steps'))),
                      stepOrders=events.get('steps',0),spellOrders=events.get('spells',0),
