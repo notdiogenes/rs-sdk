@@ -249,6 +249,9 @@
                     <hr />
                     <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
+                        <option value="reaper">Tribrid v7 · Reaper</option>
+                        <option value="depth">Tribrid v6 · Depth</option>
+                        <option value="rush">Tribrid v5 · Rush</option>
                         <option value="frontier">Tribrid v4 · Frontier</option>
                         <option value="feint">Tribrid v3 · Whip Feint</option>
                         <option value="field">Tribrid v2 · Tactical</option>
@@ -257,6 +260,7 @@
                         <option value="bis">BIS</option>
                         <option value="random">Random gear</option>
                     </select>
+                    <p id="specialty" aria-live="polite" hidden></p>
                     <div id="power" hidden aria-label="Opponent power ratings" aria-live="polite">
                         <div>Escape<strong id="escapePower"></strong></div>
                         <div>Deathmatch<strong id="deathmatchPower"></strong></div>
@@ -322,6 +326,15 @@
                 drill.querySelector('[value="hug"]').disabled = edge;
                 if (!field || (edge && drill.value === 'hug')) drill.value = 'auto';
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
+                const specialty = byId('specialty');
+                specialty.textContent = ({
+                    rush: !edge && byId('deathmatch').value === '0'
+                        ? 'Rush watches your opening and can switch tactics on tick 3.'
+                        : 'Rush plays as Frontier here. Choose Level 30 and Escape for the Rush opening.',
+                    depth: 'Depth uses a different Blue policy for each Wilderness level.',
+                    reaper: 'Reaper uses the Red checkpoint that led the safety 50 Deathmatch benchmark.'
+                })[group.value] || '';
+                specialty.hidden = !specialty.textContent;
                 if (!ladder) return;
 
                 const mode = byId('deathmatch').value === '1' ? 'deathmatch' : 'escape';
@@ -394,11 +407,12 @@
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const tribrid = ['tri', 'field', 'feint', 'frontier'].includes(state.group);
+                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper'].includes(state.group);
+                const tribrid = state.group === 'tri' || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'
                     : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
-                    (['field', 'feint', 'frontier'].includes(state.group) ? ' Select Entangle and click your opponent to freeze them.' : '');
+                    (entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
                 byId('kit').hidden = !tribrid;
                 if (ladder) byId('gear').textContent = tribrid
                     ? 'Both fighters use the tribrid BIS kit. '

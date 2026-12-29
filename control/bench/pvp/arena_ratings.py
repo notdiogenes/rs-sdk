@@ -7,10 +7,10 @@ from pathlib import Path
 
 import numpy as np
 
-from arena import fleet_match, round_policy
+from arena import FLEET_OPPONENTS, fleet_match, round_policy
 from field_rl import episodes
 
-GROUPS = ('frontier', 'feint', 'field', 'tri', 'mixed', 'bis')
+GROUPS = tuple(FLEET_OPPONENTS)
 PAIRS = list(combinations(GROUPS, 2))
 SETTINGS = list(product((50, 0, 100), ('escape', 'deathmatch')))
 FIRST, COUNT = 89000000, 64
@@ -42,26 +42,22 @@ def schedule(safety, mode, count=COUNT, start=FIRST):
 
 def collect(root, safety, mode, jobs, count=COUNT, start=FIRST, previous=None):
     games, networks = schedule(safety, mode, count, start)
-    # Preserve batch boundaries for the original ten pairs. A full rerun
-    # and an extension from validated local records use the same order.
-    def play(frontier):
-        matches = [m for m in games if (m['candidate'] == 'frontier') == frontier]
-        for m, r in episodes(root, matches, jobs, size=1280, networks=networks):
-            if mode == 'deathmatch' and r['outcome'] != 'ko':
-                raise ValueError('Deathmatch ended without a KO')
-            yield [m['seed'], m['candidate'], m['rival'], m['side'], r['outcome'], *r['dead'], r['ticks']]
-
+    # A previous field can supply exact pair rows for unchanged fighters.
     filename = f'{mode}-{safety}.json'
-    if previous is None:
-        prior = list(play(False))
-    else:
-        prior = json.loads((previous/filename).read_text())
     rows = {}
-    for row in prior + list(play(True)):
-        key = tuple(row[:4])
-        if key in rows:
-            raise ValueError('Duplicate tournament row')
-        rows[key] = row
+    if previous is not None:
+        for row in json.loads((previous/filename).read_text()):
+            key = tuple(row[:4])
+            if key in rows:
+                raise ValueError('Duplicate tournament row')
+            rows[key] = row
+    def key_of(m):
+        return m['seed'], m['candidate'], m['rival'], m['side']
+    matches = [m for m in games if key_of(m) not in rows]
+    for m, r in episodes(root, matches, jobs, size=2304, networks=networks):
+        if mode == 'deathmatch' and r['outcome'] != 'ko':
+            raise ValueError('Deathmatch ended without a KO')
+        rows[key_of(m)] = [*key_of(m), r['outcome'], *r['dead'], r['ticks']]
     if len(rows) != len(games):
         raise ValueError('Incomplete tournament')
     ordered = [rows[(g['seed'], g['candidate'], g['rival'], g['side'])] for g in games]
@@ -145,7 +141,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('--jobs', type=int, default=6, choices=range(1, 9))
-    parser.add_argument('--previous', type=Path, help='Original five-way raw results from the same seed schedule')
+    parser.add_argument('--previous', type=Path, help='Unchanged pairs with raw results from the same seed schedule')
     parser.add_argument('--report-only', action='store_true')
     args = parser.parse_args()
     target = args.root.resolve()

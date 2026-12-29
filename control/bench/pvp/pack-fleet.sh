@@ -3,6 +3,11 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dest=$PWD/control/bench/pvp
+# dashboard-pvp.ts rewrites this exact worker URL into the authenticated bridge.
+if ! grep -Fq 'new URL("./ondemandworker.js", import.meta.url)' server/webclient/out/standard/client.js; then
+    echo 'Rebuild the standard client with BUILD_MODE=standard bun run build:dev in server/webclient.' >&2
+    exit 1
+fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 engine="$stage/server/engine"

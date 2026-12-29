@@ -9,6 +9,43 @@ from style_rl import HERE, NETWORKS, load, matches, schedule as style
 
 
 class ArenaRatingsTest(unittest.TestCase):
+    def test_specialist_releases_match_frozen_fighters(self):
+        import permanent
+        from arena_releases import releases
+
+        self.assertEqual(releases(), load(HERE/'arena-releases-model.json'))
+        for cell in permanent.CELLS:
+            deep = cell.endswith('30')
+            dm = cell.startswith('deathmatch')
+            _, ids = permanent.frozen(cell)
+            for ver, name in enumerate(('rush', 'depth', 'reaper'), 5):
+                gear, bot = fleet_match(name, 50, deep, dm)
+                self.assertEqual((bot['selection'], bot['generation']), (name, ver))
+                self.assertEqual(gear[0], gear[1])
+                actor = (dict(gear[1], deep=deep, deathmatch=dm), round_policy(bot['policy'], dm))
+                historical = 'population-red-g2-alt1' if name == 'reaper' else name
+                self.assertEqual(permanent.digest(actor), ids[historical])
+
+    def test_specialists_honor_safety_and_rush_scope(self):
+        for safety, mode in SETTINGS:
+            for deep in (False, True):
+                dm = mode == 'deathmatch'
+                def plan(group):
+                    return round_policy(fleet_match(group, safety, deep, dm)[1]['policy'], dm)
+                base = plan('frontier')
+                rush = plan('rush')
+                if deep and not dm:
+                    self.assertIn('rushRead', rush)
+                else:
+                    self.assertEqual(rush, base)
+                for name in ('rush', 'depth', 'reaper'):
+                    actor = plan(name)
+                    self.assertEqual(actor['walkUnder']['safety'], safety)
+                    if safety != 50:
+                        self.assertEqual(actor['tickRows'], base['tickRows'])
+                    if dm:
+                        self.assertFalse(any(row[2] for row in actor['tickRows']))
+
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
         for group in FLEET_OPPONENTS:

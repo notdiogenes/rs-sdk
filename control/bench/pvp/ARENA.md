@@ -30,6 +30,20 @@ rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
+The three newer opponents use the same tribrid kit and Entangle runes as Frontier.
+
+| Next opponent | What to try |
+|---|---|
+| **Tribrid v7 · Reaper** | Choose Deathmatch to face [Population Red g2-alt1](BENCHMARK.md#results-at-safety-50), the highest win rate in the v1 Deathmatch field. |
+| **Tribrid v6 · Depth** | Try the same opening at both levels. [Depth Blue](DEPTH.md) selects a different learned policy at each location. |
+| **Tribrid v5 · Rush** | Choose Level 30 and Escape. [Rush](RUSH-GATE.md) checks your opening on tick 3 and can switch to pressure. It uses Frontier in the other settings. |
+
+At safety 50 these opponents match the [frozen fighters](benchmark-v1/manifest.json).
+Safety 0 and 100 combine their tactics with the selected safety's eating
+and retreat settings. Deathmatch disables retreat. The [release data](arena-releases-model.json)
+is generated locally with `python3 arena_releases.py` and checked by
+[the Arena tests](test_arena_ratings.py). Fleet needs no training libraries.
+
 For **[Tribrid v4 · Frontier](FRONTIER.md)**, choose it under **Next opponent**
 and start a fight. It opens with Tactical, can switch to Whip Feint
 pressure and keeps queued Entangle recovery. Both players receive Entangle
@@ -149,12 +163,12 @@ Playwright, Chromium and psutil installed. Pass `--chromium PATH` for a
 custom Chromium binary.
 
 ```sh
-python3 -B control/bench/pvp/fleet_smoke.py --count 3 --switches 72 --memory-log /tmp/arena.jsonl
+python3 -B control/bench/pvp/fleet_smoke.py --count 3 --switches 108 --memory-log /tmp/arena.jsonl
 ```
 
 The [browser check](fleet_smoke.py) exercises three manual rematches, an
 automatic rematch, a change to Frontier, a KO and another rematch. It then
-cycles through all six opponents, three safety levels, two locations and
+cycles through all nine opponents, three safety levels, two locations and
 both rule sets before explicit recovery and shutdown. It checks each
 new round ID, world, score and selected settings. Click timings end at
 the first countdown frame.

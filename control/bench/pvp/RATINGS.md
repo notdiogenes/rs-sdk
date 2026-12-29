@@ -2,65 +2,72 @@
 
 [Play in Fleet Desk](ARENA.md) · [Selector values](arena-ratings.json) · [Scores and matchups](arena-tournament.json) · [Tournament code](arena_ratings.py) · [Issue 235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
-**[Tribrid v4 · Frontier](FRONTIER.md) leads all six pools.** At safety 50, Frontier won 1,175 of 1,280 deathmatches. It won 383 escape fights, drew 883 and lost 14. At safety 100 in escape, Frontier's four-point lead over Tactical is small relative to the uncertainty. [Results](arena-tournament.json)
+**Depth leads Escape and Reaper leads Deathmatch at safety 50.** Rush and Frontier had the same win, draw and loss counts in both safety-50 pools. Rush uses Frontier outside level 30 Escape. [Results](arena-tournament.json) · [Releases and settings](ARENA.md)
 
-Versions track [arena releases](arena.py) within melee and tribrid. Elo measures each fighter with its own kit against the other five bots in that pool. Human matches are outside this tournament. The default remains Tribrid v1 · Classic at safety 50. The [previous five-way ratings](https://github.com/notdiogenes/rs-sdk/blob/1cd2ab190b49ec0155b37ccfb56ae1dc009e52df/control/bench/pvp/RATINGS.md) used a different opponent mix.
+Elo compares each of the nine opponents against the other eight using the [Arena kits](arena.py). The default remains Tribrid v1 · Classic at safety 50. The [previous six-way ladder](https://github.com/notdiogenes/rs-sdk/blob/8ce1f8ee0e2facac9a90a78cf9800535c7817a57/control/bench/pvp/RATINGS.md) used a different opponent mix. Use the [permanent safety-50 benchmark](BENCHMARK.md) for historical comparisons.
 
 ## Tournament results
 
-Each row covers 1,280 fights per mode. W / D / L means wins, draws and losses, counting escapes as draws. Parentheses give 95% bootstrap intervals. Each pool averages 1500 before rounding.
+Each row covers 2,048 fights per mode. W / D / L means wins, draws and losses, counting escapes as draws. Parentheses give 95% bootstrap intervals. Each pool averages 1500 before rounding. [Score totals](arena-tournament.json) · [Rating calculation](arena_ratings.py)
 
 ### Safety 50
 
 | Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v4 · Frontier | 1588 (1581–1596) | 383 / 883 / 14 | 1863 (1836–1893) | 1,175 / 4 / 101 |
-| Tribrid v3 · Whip Feint | 1502 (1496–1508) | 84 / 1,120 / 76 | 1480 (1464–1497) | 624 / 7 / 649 |
-| Tribrid v2 · Tactical | 1564 (1557–1572) | 345 / 859 / 76 | 1507 (1495–1518) | 676 / 2 / 602 |
-| Tribrid v1 · Classic | 1529 (1523–1534) | 169 / 1,063 / 48 | 1498 (1481–1513) | 657 / 6 / 617 |
-| Melee v2 · Tick | 1418 (1408–1428) | 36 / 865 / 379 | 1306 (1288–1323) | 312 / 7 / 961 |
-| Melee v1 · Classic | 1398 (1390–1407) | 13 / 830 / 437 | 1346 (1333–1359) | 383 / 0 / 897 |
+| Tribrid v7 · Reaper | 1542 (1536–1548) | 397 / 1,509 / 142 | 1819 (1795–1844) | 1,694 / 4 / 350 |
+| Tribrid v6 · Depth | 1570 (1564–1577) | 478 / 1,526 / 44 | 1729 (1709–1750) | 1,520 / 7 / 521 |
+| Tribrid v5 · Rush | 1565 (1559–1570) | 442 / 1,562 / 44 | 1727 (1712–1743) | 1,516 / 8 / 524 |
+| Tribrid v4 · Frontier | 1565 (1559–1570) | 442 / 1,562 / 44 | 1727 (1712–1743) | 1,516 / 8 / 524 |
+| Tribrid v3 · Whip Feint | 1492 (1486–1498) | 107 / 1,775 / 166 | 1398 (1380–1417) | 792 / 9 / 1,247 |
+| Tribrid v2 · Tactical | 1531 (1524–1537) | 359 / 1,515 / 174 | 1366 (1352–1380) | 721 / 7 / 1,320 |
+| Tribrid v1 · Classic | 1516 (1511–1521) | 203 / 1,735 / 110 | 1367 (1350–1384) | 723 / 8 / 1,317 |
+| Melee v2 · Tick | 1372 (1357–1387) | 40 / 1,184 / 824 | 1167 (1146–1187) | 322 / 7 / 1,719 |
+| Melee v1 · Classic | 1348 (1335–1360) | 13 / 1,102 / 933 | 1200 (1185–1213) | 383 / 0 / 1,665 |
 
 ### Safety 0
 
 | Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v4 · Frontier | 1820 (1798–1846) | 1,123 / 45 / 112 | 1862 (1834–1894) | 1,173 / 8 / 99 |
-| Tribrid v3 · Whip Feint | 1486 (1469–1502) | 604 / 52 / 624 | 1480 (1462–1497) | 623 / 10 / 647 |
-| Tribrid v2 · Tactical | 1544 (1531–1558) | 715 / 48 / 517 | 1521 (1507–1533) | 701 / 3 / 576 |
-| Tribrid v1 · Classic | 1473 (1458–1488) | 589 / 34 / 657 | 1472 (1455–1489) | 612 / 3 / 665 |
-| Melee v2 · Tick | 1328 (1308–1345) | 321 / 40 / 919 | 1322 (1300–1342) | 335 / 11 / 934 |
-| Melee v1 · Classic | 1349 (1337–1363) | 371 / 15 / 894 | 1344 (1330–1357) | 375 / 7 / 898 |
+| Tribrid v7 · Reaper | 1517 (1505–1530) | 1,010 / 123 / 915 | 1796 (1773–1820) | 1,656 / 13 / 379 |
+| Tribrid v6 · Depth | 1753 (1733–1774) | 1,569 / 88 / 391 | 1730 (1708–1752) | 1,530 / 5 / 513 |
+| Tribrid v5 · Rush | 1759 (1743–1776) | 1,583 / 82 / 383 | 1726 (1710–1743) | 1,518 / 12 / 518 |
+| Tribrid v4 · Frontier | 1759 (1743–1776) | 1,583 / 82 / 383 | 1726 (1710–1743) | 1,518 / 12 / 518 |
+| Tribrid v3 · Whip Feint | 1446 (1428–1465) | 858 / 72 / 1,118 | 1397 (1376–1417) | 779 / 22 / 1,247 |
+| Tribrid v2 · Tactical | 1438 (1423–1452) | 825 / 97 / 1,126 | 1383 (1367–1397) | 756 / 3 / 1,289 |
+| Tribrid v1 · Classic | 1396 (1380–1412) | 741 / 58 / 1,249 | 1354 (1334–1373) | 691 / 4 / 1,353 |
+| Melee v2 · Tick | 1213 (1193–1232) | 329 / 77 / 1,642 | 1188 (1163–1212) | 347 / 14 / 1,687 |
+| Melee v1 · Classic | 1219 (1206–1231) | 371 / 15 / 1,662 | 1201 (1188–1214) | 375 / 7 / 1,666 |
 
 ### Safety 100
 
 | Opponent | Escape Elo | W / D / L | Deathmatch Elo | W / D / L |
 | --- | ---: | ---: | ---: | ---: |
-| Tribrid v4 · Frontier | 1551 (1544–1557) | 224 / 1,051 / 5 | 1852 (1825–1883) | 1,169 / 2 / 109 |
-| Tribrid v3 · Whip Feint | 1507 (1504–1510) | 39 / 1,233 / 8 | 1515 (1497–1535) | 688 / 5 / 587 |
-| Tribrid v2 · Tactical | 1547 (1542–1554) | 216 / 1,054 / 10 | 1502 (1491–1515) | 665 / 3 / 612 |
-| Tribrid v1 · Classic | 1507 (1504–1510) | 45 / 1,221 / 14 | 1472 (1457–1487) | 607 / 8 / 665 |
-| Melee v2 · Tick | 1452 (1446–1459) | 1 / 1,070 / 209 | 1327 (1305–1349) | 348 / 1 / 931 |
-| Melee v1 · Classic | 1436 (1426–1445) | 0 / 1,001 / 279 | 1330 (1312–1347) | 351 / 5 / 924 |
+| Tribrid v7 · Reaper | 1530 (1526–1535) | 217 / 1,810 / 21 | 1790 (1767–1815) | 1,659 / 6 / 383 |
+| Tribrid v6 · Depth | 1537 (1533–1541) | 242 / 1,802 / 4 | 1704 (1682–1728) | 1,487 / 3 / 558 |
+| Tribrid v5 · Rush | 1534 (1530–1539) | 230 / 1,810 / 8 | 1721 (1703–1740) | 1,522 / 4 / 522 |
+| Tribrid v4 · Frontier | 1534 (1530–1539) | 230 / 1,810 / 8 | 1721 (1703–1740) | 1,522 / 4 / 522 |
+| Tribrid v3 · Whip Feint | 1503 (1501–1506) | 47 / 1,974 / 27 | 1429 (1408–1450) | 853 / 8 / 1,187 |
+| Tribrid v2 · Tactical | 1529 (1525–1534) | 220 / 1,797 / 31 | 1372 (1358–1387) | 724 / 4 / 1,320 |
+| Tribrid v1 · Classic | 1503 (1500–1505) | 48 / 1,969 / 31 | 1352 (1334–1369) | 677 / 9 / 1,362 |
+| Melee v2 · Tick | 1426 (1415–1436) | 1 / 1,565 / 482 | 1218 (1186–1247) | 399 / 1 / 1,648 |
+| Melee v1 · Classic | 1403 (1390–1414) | 0 / 1,425 / 623 | 1193 (1173–1211) | 351 / 5 / 1,692 |
 
-## Frontier at safety 50
+## Safety 50 against Frontier
 
-Each column shows wins / draws / losses for Frontier in 256 matches. The [full results](arena-tournament.json) break down all 15 pairings by depth, including exits, separation draws and mutual knockouts.
+Each pairing has 256 starts per mode. [Matchups by Wilderness level](arena-tournament.json)
 
-| Rival | Escape | Deathmatch |
+| Challenger | Escape W / D / L | Deathmatch W / D / L |
 | --- | ---: | ---: |
-| Tribrid v3 · Whip Feint | 28 / 228 / 0 | 201 / 1 / 54 |
-| Tribrid v2 · Tactical | 24 / 226 / 6 | 235 / 1 / 20 |
-| Tribrid v1 · Classic | 15 / 235 / 6 | 230 / 2 / 24 |
-| Melee v2 · Tick | 152 / 102 / 2 | 253 / 0 / 3 |
-| Melee v1 · Classic | 164 / 92 / 0 | 256 / 0 / 0 |
+| Tribrid v5 · Rush | 13 / 230 / 13 | 127 / 2 / 127 |
+| Tribrid v6 · Depth | 12 / 232 / 12 | 125 / 1 / 130 |
+| Tribrid v7 · Reaper | 5 / 217 / 34 | 171 / 1 / 84 |
 
 ## Design
 
-- [Registered plan](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150511285) and [separate pilot](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8150554942). The local lockstep tournament has 23,040 fights. The extension reused 15,360 archived fights after matching each previous pool summary exactly and added 7,680 Frontier fights. Safeties 50, 0 and 100 run in that order, each with escape followed by deathmatch. Each pool receives 128 consecutive seeds from 89,000,000 through 89,000,767. The first 64 use level 1, the rest level 30. All pairs play both seats on every seed.
+- [Nine-fighter release](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8172726488). The local lockstep tournament reran all 55,296 fights from the same [schedule](arena_ratings.py). Safeties 50, 0 and 100 run in that order, each with escape followed by deathmatch. Each pool receives 128 consecutive seeds from 89,000,000 through 89,000,767. The first 64 use level 1, the rest level 30. All pairs play both seats on every seed.
 - The [schedule](arena_ratings.py) loads the actual opponents from [Fleet Desk](arena.py), including each bot's own starting kit. The arena's deathmatch transformation disables retreat. [Whip Feint](STYLE.md) uses the winning offense and cover choices with the selected safety's base policy, network, freeze thresholds and mode flag. The safety 50 escape configuration matches the training checkpoint. Tactical uses automatic model choice. Manually selected drills are unrated.
 - A surviving knockout winner earns one point and the loser zero. Exits, separation draws and simultaneous deaths split a point. All deathmatches ended by KO. The [fit](arena_ratings.py) solves the Elo expected score equation `1 / (1 + 10^((opponent − own) / 400))` for the whole balanced schedule. A single half-point pseudo-game per pair regularizes the fit. The numbers are independent of game order. Score counts exclude pseudo-games.
-- Each interval resamples 4,000 times within starting depth, preserving all 15 matchups and both seats for each sampled seed. Ratings are refit on each sample. These intervals quantify variation across seeds for this roster. They do not measure the effect of changing opponents or varying the share of melee fights. [Estimator and validation](arena_ratings.py)
+- Each interval resamples 4,000 times within starting depth, preserving all 36 matchups and both seats for each sampled seed. Ratings are refit on each sample. These intervals quantify variation across seeds for this roster. They do not measure the effect of changing opponents or varying the share of melee fights. [Estimator and validation](arena_ratings.py)
 
 ## Reproduce locally
 

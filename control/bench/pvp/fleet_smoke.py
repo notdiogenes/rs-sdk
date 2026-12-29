@@ -110,7 +110,7 @@ def check(browser, origin, count, switches=0):
     assert op("state")["phase"] == "fighting"
     if switches:
         page.check("#skip")
-        groups = ["bis", "mixed", "tri", "field", "feint", "frontier"]
+        groups = ["bis", "mixed", "tri", "field", "feint", "frontier", "rush", "depth", "reaper"]
         previous = op("state")
         for i in range(switches):
             group = groups[i % len(groups)]
@@ -137,6 +137,14 @@ def check(browser, origin, count, switches=0):
                 bool(deep),
                 bool(deathmatch),
             )
+            for mode in ("escape", "deathmatch"):
+                expected = current["ladder"]["ratings"][mode][str(safety)][group]
+                assert page.locator("#"+mode+"Power").inner_text() == str(expected)
+            if group in ("rush", "depth", "reaper"):
+                assert page.locator("#specialty").is_visible()
+                assert "Entangle" in page.locator("#rules").inner_text()
+                if group == "rush":
+                    assert ("tick 3" in page.locator("#specialty").inner_text()) == (deep and not deathmatch)
             previous = current
             if (i + 1) % len(groups) == 0:
                 print("Settings switches", i + 1, current["world"])
@@ -157,7 +165,7 @@ if __name__ == "__main__":
     parser.add_argument("--chromium")
     parser.add_argument("--count", type=int, default=6)
     parser.add_argument(
-        "--switches", type=int, default=0, help="72 exercises every Fleet settings combination"
+        "--switches", type=int, default=0, help="108 exercises every Fleet settings combination"
     )
     parser.add_argument("--memory-log", type=Path, help="Linux smaps samples in JSONL (requires psutil)")
     args = parser.parse_args()

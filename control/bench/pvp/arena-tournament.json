@@ -3,70 +3,436 @@
     "50": {
       "firstSeed": 89000000,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 383,
-          "draws": 883,
-          "losses": 14,
-          "elo": 1588,
+        "reaper": {
+          "wins": 397,
+          "draws": 1509,
+          "losses": 142,
+          "elo": 1542,
           "interval95": [
-            1581,
-            1596
+            1536,
+            1548
+          ]
+        },
+        "depth": {
+          "wins": 478,
+          "draws": 1526,
+          "losses": 44,
+          "elo": 1570,
+          "interval95": [
+            1564,
+            1577
+          ]
+        },
+        "rush": {
+          "wins": 442,
+          "draws": 1562,
+          "losses": 44,
+          "elo": 1565,
+          "interval95": [
+            1559,
+            1570
+          ]
+        },
+        "frontier": {
+          "wins": 442,
+          "draws": 1562,
+          "losses": 44,
+          "elo": 1565,
+          "interval95": [
+            1559,
+            1570
           ]
         },
         "feint": {
-          "wins": 84,
-          "draws": 1120,
-          "losses": 76,
-          "elo": 1502,
+          "wins": 107,
+          "draws": 1775,
+          "losses": 166,
+          "elo": 1492,
           "interval95": [
-            1496,
-            1508
+            1486,
+            1498
           ]
         },
         "field": {
-          "wins": 345,
-          "draws": 859,
-          "losses": 76,
-          "elo": 1564,
+          "wins": 359,
+          "draws": 1515,
+          "losses": 174,
+          "elo": 1531,
           "interval95": [
-            1557,
-            1572
+            1524,
+            1537
           ]
         },
         "tri": {
-          "wins": 169,
-          "draws": 1063,
-          "losses": 48,
-          "elo": 1529,
+          "wins": 203,
+          "draws": 1735,
+          "losses": 110,
+          "elo": 1516,
           "interval95": [
-            1523,
-            1534
+            1511,
+            1521
           ]
         },
         "mixed": {
-          "wins": 36,
-          "draws": 865,
-          "losses": 379,
-          "elo": 1418,
+          "wins": 40,
+          "draws": 1184,
+          "losses": 824,
+          "elo": 1372,
           "interval95": [
-            1408,
-            1428
+            1357,
+            1387
           ]
         },
         "bis": {
           "wins": 13,
-          "draws": 830,
-          "losses": 437,
-          "elo": 1398,
+          "draws": 1102,
+          "losses": 933,
+          "elo": 1348,
           "interval95": [
-            1390,
-            1407
+            1335,
+            1360
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 0,
+            "losses": 2,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 2,
+            "losses": 29,
+            "exit": 1,
+            "draw": 96,
+            "mutual": 0
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 0,
+            "losses": 3,
+            "exit": 125,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 5,
+            "losses": 31,
+            "exit": 0,
+            "draw": 92,
+            "mutual": 0
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 3,
+            "exit": 125,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 5,
+            "losses": 31,
+            "exit": 0,
+            "draw": 92,
+            "mutual": 0
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 4,
+            "losses": 2,
+            "exit": 122,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 16,
+            "losses": 16,
+            "exit": 1,
+            "draw": 95,
+            "mutual": 0
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 11,
+            "losses": 1,
+            "exit": 116,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 28,
+            "losses": 2,
+            "exit": 1,
+            "draw": 97,
+            "mutual": 0
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 5,
+            "losses": 12,
+            "exit": 111,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 12,
+            "losses": 10,
+            "exit": 0,
+            "draw": 106,
+            "mutual": 0
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 52,
+            "losses": 0,
+            "exit": 76,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 89,
+            "losses": 0,
+            "exit": 0,
+            "draw": 39,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 63,
+            "losses": 0,
+            "exit": 65,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 105,
+            "losses": 0,
+            "exit": 0,
+            "draw": 23,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 12,
+            "losses": 12,
+            "exit": 9,
+            "draw": 95,
+            "mutual": 0
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 12,
+            "losses": 12,
+            "exit": 9,
+            "draw": 95,
+            "mutual": 0
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 11,
+            "losses": 0,
+            "exit": 117,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 31,
+            "losses": 5,
+            "exit": 14,
+            "draw": 78,
+            "mutual": 0
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 6,
+            "losses": 1,
+            "exit": 121,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 29,
+            "losses": 4,
+            "exit": 8,
+            "draw": 87,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 6,
+            "losses": 1,
+            "exit": 121,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 24,
+            "losses": 5,
+            "exit": 14,
+            "draw": 85,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 51,
+            "losses": 0,
+            "exit": 77,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 101,
+            "losses": 2,
+            "exit": 1,
+            "draw": 24,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 56,
+            "losses": 0,
+            "exit": 72,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 108,
+            "losses": 0,
+            "exit": 0,
+            "draw": 20,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 13,
+            "losses": 13,
+            "exit": 10,
+            "draw": 92,
+            "mutual": 0
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 4,
+            "losses": 0,
+            "exit": 124,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 24,
+            "losses": 0,
+            "exit": 15,
+            "draw": 89,
+            "mutual": 0
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 8,
+            "losses": 0,
+            "exit": 120,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 16,
+            "losses": 6,
+            "exit": 4,
+            "draw": 102,
+            "mutual": 0
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 3,
+            "losses": 2,
+            "exit": 123,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 12,
+            "losses": 4,
+            "exit": 9,
+            "draw": 103,
+            "mutual": 0
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 51,
+            "losses": 0,
+            "exit": 77,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 101,
+            "losses": 2,
+            "exit": 1,
+            "draw": 24,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 56,
+            "losses": 0,
+            "exit": 72,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 108,
+            "losses": 0,
+            "exit": 0,
+            "draw": 20,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 4,
@@ -312,70 +678,436 @@
     "0": {
       "firstSeed": 89000256,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 1123,
-          "draws": 45,
-          "losses": 112,
-          "elo": 1820,
+        "reaper": {
+          "wins": 1010,
+          "draws": 123,
+          "losses": 915,
+          "elo": 1517,
           "interval95": [
-            1798,
-            1846
+            1505,
+            1530
+          ]
+        },
+        "depth": {
+          "wins": 1569,
+          "draws": 88,
+          "losses": 391,
+          "elo": 1753,
+          "interval95": [
+            1733,
+            1774
+          ]
+        },
+        "rush": {
+          "wins": 1583,
+          "draws": 82,
+          "losses": 383,
+          "elo": 1759,
+          "interval95": [
+            1743,
+            1776
+          ]
+        },
+        "frontier": {
+          "wins": 1583,
+          "draws": 82,
+          "losses": 383,
+          "elo": 1759,
+          "interval95": [
+            1743,
+            1776
           ]
         },
         "feint": {
-          "wins": 604,
-          "draws": 52,
-          "losses": 624,
-          "elo": 1486,
+          "wins": 858,
+          "draws": 72,
+          "losses": 1118,
+          "elo": 1446,
           "interval95": [
-            1469,
-            1502
+            1428,
+            1465
           ]
         },
         "field": {
-          "wins": 715,
-          "draws": 48,
-          "losses": 517,
-          "elo": 1544,
+          "wins": 825,
+          "draws": 97,
+          "losses": 1126,
+          "elo": 1438,
           "interval95": [
-            1531,
-            1558
+            1423,
+            1452
           ]
         },
         "tri": {
-          "wins": 589,
-          "draws": 34,
-          "losses": 657,
-          "elo": 1473,
+          "wins": 741,
+          "draws": 58,
+          "losses": 1249,
+          "elo": 1396,
           "interval95": [
-            1458,
-            1488
+            1380,
+            1412
           ]
         },
         "mixed": {
-          "wins": 321,
-          "draws": 40,
-          "losses": 919,
-          "elo": 1328,
+          "wins": 329,
+          "draws": 77,
+          "losses": 1642,
+          "elo": 1213,
           "interval95": [
-            1308,
-            1345
+            1193,
+            1232
           ]
         },
         "bis": {
           "wins": 371,
           "draws": 15,
-          "losses": 894,
-          "elo": 1349,
+          "losses": 1662,
+          "elo": 1219,
           "interval95": [
-            1337,
-            1363
+            1206,
+            1231
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 1,
+            "losses": 104,
+            "exit": 23,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 17,
+            "losses": 106,
+            "exit": 0,
+            "draw": 5,
+            "mutual": 0
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 2,
+            "losses": 103,
+            "exit": 23,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 16,
+            "losses": 106,
+            "exit": 0,
+            "draw": 6,
+            "mutual": 0
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 2,
+            "losses": 103,
+            "exit": 23,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 16,
+            "losses": 106,
+            "exit": 0,
+            "draw": 6,
+            "mutual": 0
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 37,
+            "losses": 86,
+            "exit": 5,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 57,
+            "losses": 69,
+            "exit": 0,
+            "draw": 1,
+            "mutual": 1
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 87,
+            "losses": 37,
+            "exit": 4,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 109,
+            "losses": 13,
+            "exit": 0,
+            "draw": 6,
+            "mutual": 0
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 62,
+            "losses": 64,
+            "exit": 2,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 109,
+            "losses": 16,
+            "exit": 0,
+            "draw": 3,
+            "mutual": 0
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 114,
+            "losses": 0,
+            "exit": 13,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 2,
+            "exit": 0,
+            "draw": 1,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 63,
+            "losses": 62,
+            "exit": 2,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 63,
+            "losses": 62,
+            "exit": 0,
+            "draw": 2,
+            "mutual": 1
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 63,
+            "losses": 62,
+            "exit": 2,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 63,
+            "losses": 62,
+            "exit": 0,
+            "draw": 2,
+            "mutual": 1
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 100,
+            "losses": 24,
+            "exit": 3,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 97,
+            "losses": 29,
+            "exit": 0,
+            "draw": 2,
+            "mutual": 0
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 96,
+            "losses": 16,
+            "exit": 16,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 115,
+            "losses": 10,
+            "exit": 0,
+            "draw": 3,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 97,
+            "losses": 23,
+            "exit": 7,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 104,
+            "losses": 20,
+            "exit": 0,
+            "draw": 4,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 117,
+            "losses": 0,
+            "exit": 10,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 63,
+            "losses": 63,
+            "exit": 0,
+            "draw": 2,
+            "mutual": 0
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 102,
+            "losses": 22,
+            "exit": 3,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 101,
+            "losses": 24,
+            "exit": 0,
+            "draw": 3,
+            "mutual": 0
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 100,
+            "losses": 15,
+            "exit": 13,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 102,
+            "losses": 19,
+            "exit": 0,
+            "draw": 7,
+            "mutual": 0
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 109,
+            "losses": 17,
+            "exit": 2,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 111,
+            "losses": 12,
+            "exit": 0,
+            "draw": 5,
+            "mutual": 0
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 117,
+            "losses": 0,
+            "exit": 10,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 102,
@@ -621,70 +1353,436 @@
     "100": {
       "firstSeed": 89000512,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 224,
-          "draws": 1051,
-          "losses": 5,
-          "elo": 1551,
+        "reaper": {
+          "wins": 217,
+          "draws": 1810,
+          "losses": 21,
+          "elo": 1530,
           "interval95": [
-            1544,
-            1557
+            1526,
+            1535
+          ]
+        },
+        "depth": {
+          "wins": 242,
+          "draws": 1802,
+          "losses": 4,
+          "elo": 1537,
+          "interval95": [
+            1533,
+            1541
+          ]
+        },
+        "rush": {
+          "wins": 230,
+          "draws": 1810,
+          "losses": 8,
+          "elo": 1534,
+          "interval95": [
+            1530,
+            1539
+          ]
+        },
+        "frontier": {
+          "wins": 230,
+          "draws": 1810,
+          "losses": 8,
+          "elo": 1534,
+          "interval95": [
+            1530,
+            1539
           ]
         },
         "feint": {
-          "wins": 39,
-          "draws": 1233,
-          "losses": 8,
-          "elo": 1507,
+          "wins": 47,
+          "draws": 1974,
+          "losses": 27,
+          "elo": 1503,
           "interval95": [
-            1504,
-            1510
+            1501,
+            1506
           ]
         },
         "field": {
-          "wins": 216,
-          "draws": 1054,
-          "losses": 10,
-          "elo": 1547,
+          "wins": 220,
+          "draws": 1797,
+          "losses": 31,
+          "elo": 1529,
           "interval95": [
-            1542,
-            1554
+            1525,
+            1534
           ]
         },
         "tri": {
-          "wins": 45,
-          "draws": 1221,
-          "losses": 14,
-          "elo": 1507,
+          "wins": 48,
+          "draws": 1969,
+          "losses": 31,
+          "elo": 1503,
           "interval95": [
-            1504,
-            1510
+            1500,
+            1505
           ]
         },
         "mixed": {
           "wins": 1,
-          "draws": 1070,
-          "losses": 209,
-          "elo": 1452,
+          "draws": 1565,
+          "losses": 482,
+          "elo": 1426,
           "interval95": [
-            1446,
-            1459
+            1415,
+            1436
           ]
         },
         "bis": {
           "wins": 0,
-          "draws": 1001,
-          "losses": 279,
-          "elo": 1436,
+          "draws": 1425,
+          "losses": 623,
+          "elo": 1403,
           "interval95": [
-            1426,
-            1445
+            1390,
+            1414
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 0,
+            "losses": 2,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 0,
+            "losses": 3,
+            "exit": 2,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 0,
+            "losses": 1,
+            "exit": 127,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 0,
+            "losses": 4,
+            "exit": 1,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 1,
+            "exit": 127,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 0,
+            "losses": 4,
+            "exit": 1,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 2,
+            "losses": 0,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 4,
+            "losses": 3,
+            "exit": 3,
+            "draw": 118,
+            "mutual": 0
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 3,
+            "losses": 0,
+            "exit": 125,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 7,
+            "losses": 1,
+            "exit": 5,
+            "draw": 115,
+            "mutual": 0
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 2,
+            "losses": 0,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 2,
+            "losses": 2,
+            "exit": 1,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 26,
+            "losses": 0,
+            "exit": 102,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 65,
+            "losses": 0,
+            "exit": 0,
+            "draw": 63,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 27,
+            "losses": 0,
+            "exit": 101,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 79,
+            "losses": 0,
+            "exit": 0,
+            "draw": 49,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 2,
+            "losses": 0,
+            "exit": 10,
+            "draw": 116,
+            "mutual": 0
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 2,
+            "losses": 0,
+            "exit": 10,
+            "draw": 116,
+            "mutual": 0
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 1,
+            "losses": 1,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 5,
+            "losses": 2,
+            "exit": 4,
+            "draw": 117,
+            "mutual": 0
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 2,
+            "losses": 0,
+            "exit": 126,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 7,
+            "losses": 1,
+            "exit": 3,
+            "draw": 117,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 3,
+            "losses": 0,
+            "exit": 125,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 4,
+            "losses": 0,
+            "exit": 2,
+            "draw": 122,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 25,
+            "losses": 0,
+            "exit": 103,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 66,
+            "losses": 0,
+            "exit": 0,
+            "draw": 62,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 43,
+            "losses": 0,
+            "exit": 85,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 77,
+            "losses": 0,
+            "exit": 1,
+            "draw": 50,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 1,
+            "losses": 1,
+            "exit": 4,
+            "draw": 122,
+            "mutual": 0
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 7,
+            "losses": 2,
+            "exit": 2,
+            "draw": 117,
+            "mutual": 0
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 1,
+            "losses": 0,
+            "exit": 127,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 1,
+            "losses": 2,
+            "exit": 2,
+            "draw": 123,
+            "mutual": 0
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 0,
+            "losses": 0,
+            "exit": 128,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 6,
+            "losses": 1,
+            "exit": 2,
+            "draw": 119,
+            "mutual": 0
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 25,
+            "losses": 0,
+            "exit": 103,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 66,
+            "losses": 0,
+            "exit": 0,
+            "draw": 62,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 43,
+            "losses": 0,
+            "exit": 85,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 75,
+            "losses": 0,
+            "exit": 0,
+            "draw": 53,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 0,
@@ -932,70 +2030,436 @@
     "50": {
       "firstSeed": 89000128,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 1175,
+        "reaper": {
+          "wins": 1694,
           "draws": 4,
-          "losses": 101,
-          "elo": 1863,
+          "losses": 350,
+          "elo": 1819,
           "interval95": [
-            1836,
-            1893
+            1795,
+            1844
+          ]
+        },
+        "depth": {
+          "wins": 1520,
+          "draws": 7,
+          "losses": 521,
+          "elo": 1729,
+          "interval95": [
+            1709,
+            1750
+          ]
+        },
+        "rush": {
+          "wins": 1516,
+          "draws": 8,
+          "losses": 524,
+          "elo": 1727,
+          "interval95": [
+            1712,
+            1743
+          ]
+        },
+        "frontier": {
+          "wins": 1516,
+          "draws": 8,
+          "losses": 524,
+          "elo": 1727,
+          "interval95": [
+            1712,
+            1743
           ]
         },
         "feint": {
-          "wins": 624,
-          "draws": 7,
-          "losses": 649,
-          "elo": 1480,
+          "wins": 792,
+          "draws": 9,
+          "losses": 1247,
+          "elo": 1398,
           "interval95": [
-            1464,
-            1497
+            1380,
+            1417
           ]
         },
         "field": {
-          "wins": 676,
-          "draws": 2,
-          "losses": 602,
-          "elo": 1507,
+          "wins": 721,
+          "draws": 7,
+          "losses": 1320,
+          "elo": 1366,
           "interval95": [
-            1495,
-            1518
+            1352,
+            1380
           ]
         },
         "tri": {
-          "wins": 657,
-          "draws": 6,
-          "losses": 617,
-          "elo": 1498,
+          "wins": 723,
+          "draws": 8,
+          "losses": 1317,
+          "elo": 1367,
           "interval95": [
-            1481,
-            1513
+            1350,
+            1384
           ]
         },
         "mixed": {
-          "wins": 312,
+          "wins": 322,
           "draws": 7,
-          "losses": 961,
-          "elo": 1306,
+          "losses": 1719,
+          "elo": 1167,
           "interval95": [
-            1288,
-            1323
+            1146,
+            1187
           ]
         },
         "bis": {
           "wins": 383,
           "draws": 0,
-          "losses": 897,
-          "elo": 1346,
+          "losses": 1665,
+          "elo": 1200,
           "interval95": [
-            1333,
-            1359
+            1185,
+            1213
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 81,
+            "losses": 47,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 84,
+            "losses": 43,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 83,
+            "losses": 45,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 88,
+            "losses": 39,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 83,
+            "losses": 45,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 88,
+            "losses": 39,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 98,
+            "losses": 30,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 102,
+            "losses": 26,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 123,
+            "losses": 5,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 121,
+            "losses": 6,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 118,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 62,
+            "losses": 66,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 63,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 62,
+            "losses": 66,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 63,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 98,
+            "losses": 30,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 99,
+            "losses": 28,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 115,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 3
+          },
+          "30": {
+            "wins": 124,
+            "losses": 4,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 127,
+            "losses": 1,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 63,
+            "losses": 63,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 2
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 97,
+            "losses": 30,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 104,
+            "losses": 24,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 8,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 117,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 113,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 97,
@@ -1241,70 +2705,436 @@
     "0": {
       "firstSeed": 89000384,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 1173,
-          "draws": 8,
-          "losses": 99,
-          "elo": 1862,
+        "reaper": {
+          "wins": 1656,
+          "draws": 13,
+          "losses": 379,
+          "elo": 1796,
           "interval95": [
-            1834,
-            1894
+            1773,
+            1820
+          ]
+        },
+        "depth": {
+          "wins": 1530,
+          "draws": 5,
+          "losses": 513,
+          "elo": 1730,
+          "interval95": [
+            1708,
+            1752
+          ]
+        },
+        "rush": {
+          "wins": 1518,
+          "draws": 12,
+          "losses": 518,
+          "elo": 1726,
+          "interval95": [
+            1710,
+            1743
+          ]
+        },
+        "frontier": {
+          "wins": 1518,
+          "draws": 12,
+          "losses": 518,
+          "elo": 1726,
+          "interval95": [
+            1710,
+            1743
           ]
         },
         "feint": {
-          "wins": 623,
-          "draws": 10,
-          "losses": 647,
-          "elo": 1480,
+          "wins": 779,
+          "draws": 22,
+          "losses": 1247,
+          "elo": 1397,
           "interval95": [
-            1462,
-            1497
+            1376,
+            1417
           ]
         },
         "field": {
-          "wins": 701,
+          "wins": 756,
           "draws": 3,
-          "losses": 576,
-          "elo": 1521,
+          "losses": 1289,
+          "elo": 1383,
           "interval95": [
-            1507,
-            1533
+            1367,
+            1397
           ]
         },
         "tri": {
-          "wins": 612,
-          "draws": 3,
-          "losses": 665,
-          "elo": 1472,
+          "wins": 691,
+          "draws": 4,
+          "losses": 1353,
+          "elo": 1354,
           "interval95": [
-            1455,
-            1489
+            1334,
+            1373
           ]
         },
         "mixed": {
-          "wins": 335,
-          "draws": 11,
-          "losses": 934,
-          "elo": 1322,
+          "wins": 347,
+          "draws": 14,
+          "losses": 1687,
+          "elo": 1188,
           "interval95": [
-            1300,
-            1342
+            1163,
+            1212
           ]
         },
         "bis": {
           "wins": 375,
           "draws": 7,
-          "losses": 898,
-          "elo": 1344,
+          "losses": 1666,
+          "elo": 1201,
           "interval95": [
-            1330,
-            1357
+            1188,
+            1214
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 77,
+            "losses": 51,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 71,
+            "losses": 56,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 86,
+            "losses": 41,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 75,
+            "losses": 51,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 2
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 86,
+            "losses": 41,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 75,
+            "losses": 51,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 2
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 103,
+            "losses": 23,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 2
+          },
+          "30": {
+            "wins": 103,
+            "losses": 22,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 3
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 121,
+            "losses": 7,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 114,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 126,
+            "losses": 1,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 61,
+            "losses": 67,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 69,
+            "losses": 58,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 61,
+            "losses": 67,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 69,
+            "losses": 58,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 99,
+            "losses": 28,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 97,
+            "losses": 31,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 108,
+            "losses": 20,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 126,
+            "losses": 1,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 99,
+            "losses": 29,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 99,
+            "losses": 23,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 6
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 118,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 118,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 113,
+            "losses": 15,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 126,
+            "losses": 1,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 125,
+            "losses": 3,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 99,
@@ -1550,70 +3380,436 @@
     "100": {
       "firstSeed": 89000640,
       "seeds": 128,
-      "games": 3840,
+      "games": 9216,
       "scores": {
-        "frontier": {
-          "wins": 1169,
-          "draws": 2,
-          "losses": 109,
-          "elo": 1852,
+        "reaper": {
+          "wins": 1659,
+          "draws": 6,
+          "losses": 383,
+          "elo": 1790,
           "interval95": [
-            1825,
-            1883
+            1767,
+            1815
+          ]
+        },
+        "depth": {
+          "wins": 1487,
+          "draws": 3,
+          "losses": 558,
+          "elo": 1704,
+          "interval95": [
+            1682,
+            1728
+          ]
+        },
+        "rush": {
+          "wins": 1522,
+          "draws": 4,
+          "losses": 522,
+          "elo": 1721,
+          "interval95": [
+            1703,
+            1740
+          ]
+        },
+        "frontier": {
+          "wins": 1522,
+          "draws": 4,
+          "losses": 522,
+          "elo": 1721,
+          "interval95": [
+            1703,
+            1740
           ]
         },
         "feint": {
-          "wins": 688,
-          "draws": 5,
-          "losses": 587,
-          "elo": 1515,
+          "wins": 853,
+          "draws": 8,
+          "losses": 1187,
+          "elo": 1429,
           "interval95": [
-            1497,
-            1535
+            1408,
+            1450
           ]
         },
         "field": {
-          "wins": 665,
-          "draws": 3,
-          "losses": 612,
-          "elo": 1502,
+          "wins": 724,
+          "draws": 4,
+          "losses": 1320,
+          "elo": 1372,
           "interval95": [
-            1491,
-            1515
+            1358,
+            1387
           ]
         },
         "tri": {
-          "wins": 607,
-          "draws": 8,
-          "losses": 665,
-          "elo": 1472,
+          "wins": 677,
+          "draws": 9,
+          "losses": 1362,
+          "elo": 1352,
           "interval95": [
-            1457,
-            1487
+            1334,
+            1369
           ]
         },
         "mixed": {
-          "wins": 348,
+          "wins": 399,
           "draws": 1,
-          "losses": 931,
-          "elo": 1327,
+          "losses": 1648,
+          "elo": 1218,
           "interval95": [
-            1305,
-            1349
+            1186,
+            1247
           ]
         },
         "bis": {
           "wins": 351,
           "draws": 5,
-          "losses": 924,
-          "elo": 1330,
+          "losses": 1692,
+          "elo": 1193,
           "interval95": [
-            1312,
-            1347
+            1173,
+            1211
           ]
         }
       },
       "pairs": {
+        "reaper-depth": {
+          "1": {
+            "wins": 87,
+            "losses": 40,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 87,
+            "losses": 41,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-rush": {
+          "1": {
+            "wins": 75,
+            "losses": 52,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 87,
+            "losses": 41,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-frontier": {
+          "1": {
+            "wins": 75,
+            "losses": 52,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 87,
+            "losses": 41,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-feint": {
+          "1": {
+            "wins": 97,
+            "losses": 29,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 2
+          },
+          "30": {
+            "wins": 102,
+            "losses": 26,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-field": {
+          "1": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 118,
+            "losses": 10,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-tri": {
+          "1": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 113,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "reaper-mixed": {
+          "1": {
+            "wins": 122,
+            "losses": 6,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "reaper-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-rush": {
+          "1": {
+            "wins": 61,
+            "losses": 67,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 62,
+            "losses": 65,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-frontier": {
+          "1": {
+            "wins": 61,
+            "losses": 67,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 62,
+            "losses": 65,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          }
+        },
+        "depth-feint": {
+          "1": {
+            "wins": 96,
+            "losses": 32,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 100,
+            "losses": 28,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-field": {
+          "1": {
+            "wins": 120,
+            "losses": 8,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-tri": {
+          "1": {
+            "wins": 115,
+            "losses": 13,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-mixed": {
+          "1": {
+            "wins": 122,
+            "losses": 6,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "depth-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-frontier": {
+          "1": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 64,
+            "losses": 64,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-feint": {
+          "1": {
+            "wins": 101,
+            "losses": 26,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 104,
+            "losses": 24,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-field": {
+          "1": {
+            "wins": 120,
+            "losses": 7,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 1
+          },
+          "30": {
+            "wins": 116,
+            "losses": 12,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-tri": {
+          "1": {
+            "wins": 119,
+            "losses": 9,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 114,
+            "losses": 14,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-mixed": {
+          "1": {
+            "wins": 122,
+            "losses": 6,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 117,
+            "losses": 11,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
+        "rush-bis": {
+          "1": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          },
+          "30": {
+            "wins": 128,
+            "losses": 0,
+            "exit": 0,
+            "draw": 0,
+            "mutual": 0
+          }
+        },
         "frontier-feint": {
           "1": {
             "wins": 101,

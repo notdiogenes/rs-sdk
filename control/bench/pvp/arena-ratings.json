@@ -1,54 +1,72 @@
 {
   "escape": {
     "50": {
-      "frontier": 1588,
-      "feint": 1502,
-      "field": 1564,
-      "tri": 1529,
-      "mixed": 1418,
-      "bis": 1398
+      "reaper": 1542,
+      "depth": 1570,
+      "rush": 1565,
+      "frontier": 1565,
+      "feint": 1492,
+      "field": 1531,
+      "tri": 1516,
+      "mixed": 1372,
+      "bis": 1348
     },
     "0": {
-      "frontier": 1820,
-      "feint": 1486,
-      "field": 1544,
-      "tri": 1473,
-      "mixed": 1328,
-      "bis": 1349
+      "reaper": 1517,
+      "depth": 1753,
+      "rush": 1759,
+      "frontier": 1759,
+      "feint": 1446,
+      "field": 1438,
+      "tri": 1396,
+      "mixed": 1213,
+      "bis": 1219
     },
     "100": {
-      "frontier": 1551,
-      "feint": 1507,
-      "field": 1547,
-      "tri": 1507,
-      "mixed": 1452,
-      "bis": 1436
+      "reaper": 1530,
+      "depth": 1537,
+      "rush": 1534,
+      "frontier": 1534,
+      "feint": 1503,
+      "field": 1529,
+      "tri": 1503,
+      "mixed": 1426,
+      "bis": 1403
     }
   },
   "deathmatch": {
     "50": {
-      "frontier": 1863,
-      "feint": 1480,
-      "field": 1507,
-      "tri": 1498,
-      "mixed": 1306,
-      "bis": 1346
+      "reaper": 1819,
+      "depth": 1729,
+      "rush": 1727,
+      "frontier": 1727,
+      "feint": 1398,
+      "field": 1366,
+      "tri": 1367,
+      "mixed": 1167,
+      "bis": 1200
     },
     "0": {
-      "frontier": 1862,
-      "feint": 1480,
-      "field": 1521,
-      "tri": 1472,
-      "mixed": 1322,
-      "bis": 1344
+      "reaper": 1796,
+      "depth": 1730,
+      "rush": 1726,
+      "frontier": 1726,
+      "feint": 1397,
+      "field": 1383,
+      "tri": 1354,
+      "mixed": 1188,
+      "bis": 1201
     },
     "100": {
-      "frontier": 1852,
-      "feint": 1515,
-      "field": 1502,
-      "tri": 1472,
-      "mixed": 1327,
-      "bis": 1330
+      "reaper": 1790,
+      "depth": 1704,
+      "rush": 1721,
+      "frontier": 1721,
+      "feint": 1429,
+      "field": 1372,
+      "tri": 1352,
+      "mixed": 1218,
+      "bis": 1193
     }
   }
 }
