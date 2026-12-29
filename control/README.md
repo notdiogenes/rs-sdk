@@ -1075,6 +1075,9 @@ Use `ps -A | head -10` to inspect the largest resident sets. The authenticated
 of reuse. Values are in bytes in JSON and MiB in the terminal. Process
 and service figures overlap. RSS counts shared pages in each process, PSS
 apportions them. A dash indicates missing data. No disk scan is required.
+Run `supervisor` for heap and allocator counters, visible cached policy
+modules and open SQLite file counts. These overlapping statistics are
+sampled on demand with ten seconds of reuse. Paths are never returned.
 
 After the scan, use `du -h /state | sort -hr`, `snapshots | head -10` or
 `audit`. The terminal interprets commands in the browser. The signed-in

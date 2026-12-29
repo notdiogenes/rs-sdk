@@ -1,7 +1,7 @@
 // Interpret the prompt locally. No command, filter or path is sent to the host.
 const help = [
     'Fleet terminal · read-only host diagnostics',
-    'memory    free -m    ps -A    top    services    pmap PID    meminfo    vmstat',
+    'memory    free -m    ps -A    top    services    supervisor    pmap PID    meminfo    vmstat',
     'ps shows managed processes. ps -A shows host memory. A dash means unavailable.',
     'ls [-lh] [path]    cd [path]    pwd    du [-ah] [path]    df -h',
     'scan    audit    snapshots    revisions    ps     history    refresh    clear    help',
@@ -42,7 +42,7 @@ function filter(lines, part) {
     throw Error('Unknown filter or options. Type help.');
 }
 
-const memoryCommand = /^(free|top|services|meminfo|vmstat|memory|ps\s+-A|pmap|cat\s+\/proc\/meminfo)(?:\s|\||$)/;
+const memoryCommand = /^(free|top|services|supervisor|meminfo|vmstat|memory|ps\s+-A|pmap|cat\s+\/proc\/meminfo)(?:\s|\||$)/;
 
 export function memoryLines(line, report) {
     const [first, ...pipe] = line.split('|').map(s => s.trim());
@@ -51,6 +51,10 @@ export function memoryLines(line, report) {
     const fmt = n => Number.isFinite(n) ? (n / 1048576).toFixed(1) : '—';
     const cols = fields => fields.map(v => String(v).padStart(7)).join(' ');
     const values = (obj, keys) => cols(keys.map(k => fmt(obj[k])));
+    if (first === 'supervisor') {
+        const rows = Object.entries(report.bytes).map(([name,n]) => name.padEnd(22) + fmt(n) + ' MiB');
+        return pipe.reduce(filter, [...rows, ...Object.entries(report.counts).map(([name,n]) => name.padEnd(22) + n)]);
+    }
     const summary = ['          Total    Free   Avail    Anon   Cache   Slab   Shmem  (MiB)',
         'RAM     ' + values(host,['MemTotal','MemFree','MemAvailable','AnonPages','Cached','Slab','Shmem']),
         'Swap    ' + values(host,['SwapTotal','SwapFree'])];
@@ -197,9 +201,11 @@ export function monitorTerminal(dialog, request, monitor) {
         pending = job;
         input.readOnly = true;
         try {
-            const data = await request('/bots/activity?view=memory-report', undefined, job.signal);
+            const supervisor = line.split('|')[0].trim() === 'supervisor';
+            const view = supervisor ? 'supervisor-memory' : 'memory-report';
+            const data = await request('/bots/activity?view=' + view, undefined, job.signal);
             if (job.signal.aborted) return;
-            if (!data.host || !Array.isArray(data.processes)) throw Error('Memory report unavailable.');
+            if (supervisor ? !data.counts : !data.host || !Array.isArray(data.processes)) throw Error('Memory report unavailable.');
             print('Host · ' + new Date(data.sampledAt).toLocaleTimeString() + (data.truncated ? ' · truncated' : ''),
                 ...memoryLines(line, data));
         } catch (error) {

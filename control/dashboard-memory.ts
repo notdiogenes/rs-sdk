@@ -1,4 +1,6 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, readlink } from 'node:fs/promises';
+
+import { createRequire } from 'node:module';
 
 const read = (path: string) => readFile(path, 'utf8').catch(() => '');
 const slice = '/sys/fs/cgroup/system.slice';
@@ -28,6 +30,46 @@ export async function processUsage(pid: number, load = read) {
     return { pid, name, group, rss: memory.VmRSS ?? 0, ...memory, ...fair };
 }
 
+// Report counts only, never paths, arguments, source text or heap contents.
+export function policyCount(names: string[]) {
+    return names.filter(name => /\/\.fleet-policy-[^/]+\/policy\.mjs$/.test(name)).length;
+}
+
+export async function supervisorMemory() {
+    const { rss, heapTotal, heapUsed, external } = process.memoryUsage();
+    const bytes: Record<string, number> = { rss, heapTotal, heapUsed, external };
+    const counts: Record<string, number> = { pid: process.pid, uptimeSeconds: Math.floor(process.uptime()) };
+    try {
+        counts.policyModules = policyCount(Object.keys(createRequire(import.meta.url).cache));
+    } catch { /* The module registry is runtime-dependent. */ }
+    try {
+        const jsc = await import('bun:jsc');
+        const stats = jsc.heapStats();
+        bytes.heapCapacity = stats.heapCapacity;
+        bytes.heapSize = stats.heapSize;
+        bytes.extraMemory = stats.extraMemorySize;
+        counts.jsObjects = stats.objectCount;
+        bytes.allocatorCommit = jsc.memoryUsage().currentCommit;
+    } catch { /* Node tests and older runtimes lack these counters. */ }
+    const fds = await readdir('/proc/self/fd').catch(() => []);
+    if (fds.length) {
+        counts.openDescriptors = fds.length;
+        counts.sqliteFiles = 0;
+        counts.metricsFiles = 0;
+        counts.writeAheadLogs = 0;
+        counts.descriptorsChecked = Math.min(4096, fds.length);
+        for (let i = 0; i < counts.descriptorsChecked; i += 32) {
+            const names = await Promise.all(fds.slice(i,i+32).map(fd => readlink('/proc/self/fd/' + fd).catch(() => '')));
+            for (const name of names) {
+                if (name.endsWith('.sqlite')) counts.sqliteFiles++;
+                if (name.endsWith('/lightsail-metrics.sqlite')) counts.metricsFiles++;
+                if (name.endsWith('.sqlite-wal')) counts.writeAheadLogs++;
+            }
+        }
+    }
+    return { bytes, counts };
+}
+
 async function sampleMemory() {
     const host = counters(await read('/proc/meminfo'), hostFields);
     if (!host.MemTotal) throw Error('Memory counters unavailable');
@@ -52,6 +94,8 @@ async function sampleMemory() {
 
 export function memoryReport(sample = sampleMemory) {
     let last = 0;
+    let supervisor: ReturnType<typeof supervisorMemory> | undefined;
+    let measured = 0;
     let pending: ReturnType<typeof sample> | undefined;
     return async (request: Request, authenticate: (request: Request) => Promise<unknown>) => {
         const reply = (data: unknown, status = 200) => Response.json(data, {
@@ -59,6 +103,14 @@ export function memoryReport(sample = sampleMemory) {
         });
         if (request.method !== 'GET') return reply({ error: 'Use GET.' }, 405);
         if (!await authenticate(request).catch(() => undefined)) return reply({ error: 'Sign in to Fleet Desk.' }, 401);
+        if (new URL(request.url).search === '?view=supervisor-memory') {
+            if (!supervisor || Date.now() - measured >= 10_000) {
+                measured = Date.now();
+                supervisor = supervisorMemory();
+            }
+            try { return reply({ sampledAt: measured, ...await supervisor }); }
+            catch { return reply({ error: 'Supervisor memory unavailable.' }, 503); }
+        }
         if (new URL(request.url).search !== '?view=memory-report') return reply({ error: 'No options supported.' }, 400);
         if (!pending || Date.now() - last >= 5000) {
             last = Date.now();

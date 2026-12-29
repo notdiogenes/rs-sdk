@@ -36,3 +36,15 @@ test('authenticate on every call, including cached reads, and reject options', a
     assert.equal((await handler(req(),async()=>false)).status,401);
     assert.equal(calls,1);
 });
+
+test('supervisor counters omit file paths and require a session', async () => {
+    const { policyCount } = await import('./dashboard-memory.ts');
+    assert.equal(policyCount(['/state/.fleet-policy-abc123/policy.mjs','/app/other.mjs']),1);
+    const handler = memoryReport();
+    const req = new Request('https://example.org/bots/activity?view=supervisor-memory');
+    assert.equal((await handler(req,async()=>false)).status,401);
+    const data = await (await handler(req,async()=>true)).json();
+    assert.ok(data.bytes.rss > 0);
+    assert.doesNotMatch(JSON.stringify(data),/\//);
+    assert.match(memoryLines('supervisor | grep pid',data)[0], /pid +\d+/);
+});

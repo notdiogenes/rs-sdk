@@ -191,7 +191,7 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
     }
     async function handle(request: Request) {
         const url = new URL(request.url);
-        if (url.pathname === '/bots/activity' && url.searchParams.get('view') === 'memory-report')
+        if (url.pathname === '/bots/activity' && ['memory-report', 'supervisor-memory'].includes(url.searchParams.get('view') ?? ''))
             return memory(request, runtime.sessions.authenticate);
         if (storage && url.pathname === '/bots/activity' && url.searchParams.get('view') === 'storage-report')
             return storage(request, runtime.sessions.authenticate);
