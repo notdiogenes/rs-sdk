@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Fixed Reserve + Split pursuit qualification](FIXED-PURSUIT.md)
+
 [Mode selection, pursuit and stair reacquisition](MODE-INTERCEPT.md)
 
 [Reserve + Split against Adaptive and retreating opponents](RESERVE-SPLIT.md)

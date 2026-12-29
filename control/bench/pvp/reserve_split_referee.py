@@ -13,8 +13,8 @@ common=ct.common
 RUNNERS=tuple(dict.fromkeys(k for names in GROUPS.values() for k in names if k!='adaptive'))
 
 
-def annotate(raw, *, start_tick=None):
-    data=trials.annotate(raw)
+def annotate(raw, *, start_tick=None, counters=None):
+    data=trials.annotate(raw) if counters is None else counters
     frames=raw['sample']['frames']
     rival=raw['rival']
     start=start_tick if start_tick is not None else dict(double=10,turn=15,immediate=1,late=48,stairs=12,stairsLate=56).get(rival)

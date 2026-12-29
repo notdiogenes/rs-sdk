@@ -23,7 +23,7 @@ def prefix(raw):
     return 'adaptive',next((x[0] for x in log.get('counters',[])),None)
 
 
-def annotate(raw, departure=None):
+def annotate(raw, departure=None, *, legacy=False):
     frames=raw['sample']['frames']
     breaks=raw['sample'].get('breaks',[])
     stairs=raw['stairs'] or {}
@@ -32,7 +32,12 @@ def annotate(raw, departure=None):
         raise ValueError('Reentry order without visible overlap')
     start=departure if departure is not None else {'stairs16':16,'stairs24':24}.get(raw['rival'])
     variant='adaptive' if raw['arm']=='adaptive' else 'reserveSplit'
-    result=previous.annotate(dict(raw,arm=variant),start_tick=start)
+    counters=None
+    if legacy:
+        if raw['sample'].get('counters') or breaks or reentry or len(frames[0])!=22:
+            raise ValueError('Expected standard v9 without counterplay')
+        counters=dict(pauses=0,resumes=0,falseStarts=0,inactive=0,offensive=0,both=0,firstPause=-1)
+    result=previous.annotate(dict(raw,arm=variant),start_tick=start,counters=counters)
     crossed=stairs.get('crossings',[])
     hits=[a['tick'] for a in raw['rolls'] if a['side']==raw['side']]
     after=[t-crossed[0] for t in hits if crossed and t>=crossed[0]]
