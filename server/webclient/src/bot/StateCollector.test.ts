@@ -286,6 +286,17 @@ describe('BotStateCollector combat styles', () => {
         return (new BotStateCollector(client) as any).collectCombatStyle();
     }
 
+    test('publishes the two Barrows progress values including reset', () => {
+        const client = createClient();
+        client.var = [];
+        client.var[452] = (3 << 29) | 16;
+        client.var[453] = (1000 << 6) | 63;
+        const collector = new BotStateCollector(client);
+        expect(collector.collectState(1).barrows).toEqual({ layout: client.var[452], kills: client.var[453] });
+        client.var[453] = 0;
+        expect(collector.collectState(2).barrows?.kills).toBe(0);
+    });
+
     test('specialEnergy is percent and specialActive follows the toggle', () => {
         const client = createClient();
         client.var = [];

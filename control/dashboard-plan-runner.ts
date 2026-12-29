@@ -15,7 +15,7 @@ import { activity, planCatalog, finishContract, type ActivityId, type ActivityOp
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import type { ActiveTaskUpdate } from './dashboard-task-update';
 import type { MeleeGoal } from './melee-training';
-import { isSupplyFinishType, supplyFinishItems, supplyFinishLimit, supplyFinishRules } from './dashboard-supply-finish';
+import { barrowsBankObservation, isSupplyFinishType, supplyFinishItems, supplyFinishLimit, supplyFinishRules } from './dashboard-supply-finish';
 
 export type Plan = {
     bot: string;
@@ -142,6 +142,14 @@ function verifiedCompletion(work: Work, status: ControllerStatus, activityFor: t
         !Number.isSafeInteger(proof.observed) || proof.observed < 0) return;
     const condition = finishConditionOf(work.finish, exit.completion);
     if (!condition) return;
+    if (condition.type === 'complete') {
+        if (work.task !== 'barrows' || exit.runId !== runId) return;
+        const deposit = barrowsBankObservation(proof.barrows);
+        if (!deposit || deposit.observed !== proof.observed || deposit.items.length !== proof.items?.length ||
+            !deposit.items.every(id => proof.items?.includes(id))) return;
+        const verified = { ...finishEvidence(condition, deposit.observed, deposit.items), source: 'verified Barrows chest deposit' };
+        return { verified, at: proof.at, runId };
+    }
     if (condition.type === 'bank-stock') {
         const expected = activityFor(work.task).bankStockIds;
         if (proof.observed < condition.quantity || !expected?.length || expected.length !== proof.items?.length ||

@@ -459,8 +459,8 @@ fn read_crc(path: &Path) -> Result<[u32; 9]> {
         return Err("invalid game cache CRC table length".into());
     }
     let mut crcs = [0; 9];
-    for (out, bytes) in crcs.iter_mut().zip(bytes.as_chunks::<4>().0) {
-        *out = u32::from_be_bytes(*bytes);
+    for (out, bytes) in crcs.iter_mut().zip(bytes.chunks_exact(4)) {
+        *out = u32::from_be_bytes(bytes.try_into().unwrap());
     }
     let checksum = crcs.iter().fold(1234u32, |current, next| {
         current.wrapping_mul(2).wrapping_add(*next)

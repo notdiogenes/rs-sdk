@@ -590,6 +590,8 @@ interface BotWorldState {
   combatStyle?: CombatStyleState;
   combatEvents: CombatEvent[];
   prayers: PrayerState;
+  /** Transmitted Barrows layout and kill flags (varps 452, 453). Absent on older clients. */
+  barrows?: { layout: number; kills: number };
   /** Absent when the connected client predates authoritative PK-skull telemetry. */
   isSkulled?: boolean;
   /** Absent when the connected client predates authoritative auto-retaliate telemetry. */

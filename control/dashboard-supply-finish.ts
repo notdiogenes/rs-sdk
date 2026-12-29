@@ -1,4 +1,27 @@
+import { BROTHERS, TARGET } from './tasks/barrows/context';
+
 const locations = ['bank', 'backpack'] as const;
+
+/** One bank receipt for one full chest. Keep the quantities for a second
+ * check at plan handoff, independent of the supervisor's event parser. */
+export function barrowsBankObservation(entry?: Record<string, unknown>) {
+    if (entry?.kind !== 'milestone' || entry.name !== 'barrows-chest-banked' || entry.truncated ||
+        entry.brothers !== BROTHERS.length || entry.potential !== TARGET ||
+        !entry.loot || typeof entry.loot !== 'object' || Array.isArray(entry.loot)) return;
+    const rows = Object.entries(entry.loot);
+    if (!rows.length || rows.length > BROTHERS.length + 1) return;
+    const items: number[] = [];
+    for (const [key, count] of rows) {
+        const id = Number(key);
+        // The ordinary drops and the 24 unnoted pieces in barrows_chest.rs2.
+        const piece = id >= 4708 && id <= 4738 && id % 2 === 0 || id >= 4745 && id <= 4759 && id % 2 === 1;
+        if (String(id) !== key || !Number.isSafeInteger(count) || count <= 0 ||
+            (piece ? count !== 1 : ![558, 560, 562, 565, 985, 987, 995, 1149, 4740].includes(id))) return;
+        items.push(id);
+    }
+    const { kind, name, brothers, potential, loot } = entry;
+    return { observed: 1, items, barrows: { kind, name, brothers, potential, loot } };
+}
 export const bankStockFinishRule = {
     label: 'Bank total', evidence: 'verified bank stock', unit: 'items', baseline: 'absolute',
     quantity: { min: 1, max: 100_000, default: 250 },

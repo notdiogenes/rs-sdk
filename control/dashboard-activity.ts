@@ -1,4 +1,5 @@
-export type TaskCompletionProof = { runId: string; at: number; observed: number; items?: number[] };
+export type TaskCompletionProof = { runId: string; at: number; observed: number; items?: number[];
+    barrows?: Record<string, unknown> };
 
 export type ControllerStatus = {
     bot: string | null;
@@ -14,7 +15,7 @@ export type ControllerStatus = {
         agentRun?: boolean;
         recovery?: { since: string; resumeAt: number };
     } | null;
-    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: import('./dashboard-supply-finish').SupplyFinishType | 'bank-stock';
+    lastTask?: { name: string; exitCode: number; finishedAt: string; completion?: import('./dashboard-supply-finish').SupplyFinishType | 'bank-stock' | 'complete';
         pendingFoodReserve?: number; proof?: TaskCompletionProof; runId?: string; updateId?: string; agentRun?: boolean } | null;
 };
 

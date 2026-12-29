@@ -197,6 +197,7 @@ export class BotStateCollector implements ScanProvider {
             modalOpen: (c.mainModalId ?? -1) !== -1,
             modalInterface: c.mainModalId ?? -1,
             prayers: this.collectPrayerState(),
+            barrows: { layout: c.var?.[452] ?? 0, kills: c.var?.[453] ?? 0 },
             // These policy-critical settings are ordinary server varps. Keep
             // them explicit rather than making controllers infer state from a
             // head icon or blindly click a control that might already be set.

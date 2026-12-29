@@ -575,6 +575,16 @@ Knights to close a Thieving gap as those targets become available, and trains
 Hitpoints separately if the Heroes plan requires it. The Heroes activity has
 an 80 Hitpoints floor in the planner.
 
+For **Barrows**, choose **Combat → Barrows — all six brothers and maximum reward potential**.
+One [activity](tasks/barrows.ts) finishes after banking one chest. Use **Repeat**
+on a single-step plan to select the number of chests. Each cycle checks Priest
+in Peril, 43 Prayer and 25 Magic, then prepares melee gear, a spade, food,
+Prayer potions and the runes for a standard Varrock Teleport. The task
+reserves seven reward slots and one for a replacement Wolfbane. It checks [individual kills](tasks/barrows/context.ts)
+and 1,012 [reward potential](../wiki/quests/barrows.md#the-chest) before searching.
+The [Managed receipt](dashboard-supply-finish.ts) requires confirmed loot at
+Varrock East Bank. See the [local replay](bench/barrows.md) for test conditions.
+
 A paused plan retains its current step and credited time. Timed steps count
 time while their activity and the game client are running, including travel
 and recovery. Plans and credited time persist in `activity-plans.sqlite`.

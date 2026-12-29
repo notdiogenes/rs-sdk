@@ -128,6 +128,9 @@ const finishRules: { [Type in FinishKind]: FinishRule<Type> } = {
     complete: {
         parse: () => ({ type: 'complete' }),
         observe(_condition, work, state) {
+            // A banked chest belongs to one launch. A prior run or the
+            // Priest in Peril journal can never finish the next trip.
+            if (work.task === 'barrows') return;
             const complete = work.task === 'skip-tutorial'
                 ? !!state.player && inTutorialDestination(state.player.worldX, state.player.worldZ, state.player.level)
                 : questComplete(state, work.task);

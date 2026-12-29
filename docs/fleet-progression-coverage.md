@@ -2,7 +2,7 @@
 
 Generated with `bun control/dashboard-progression-coverage.ts > docs/fleet-progression-coverage.md`.
 
-171 registered activities, 165 selectable and 6 outside the plan catalog. 469 selectable activity and finish combinations.
+172 registered activities, 166 selectable and 6 outside the plan catalog. 470 selectable activity and finish combinations.
 
 Every selectable activity uses the same [objectives](../control/progression-spec.ts), [readings](../control/dashboard-progress.js) and [history](../control/dashboard-milestones.ts). The dependency column includes transitive catalog requirements. Saved user requirements and conditional routes are resolved per plan. Current work can change without changing the objective. Confirmed finishes stay at 100% across cycles. Supplies count as goals only for explicit targets.
 
@@ -10,7 +10,7 @@ Every selectable activity uses the same [objectives](../control/progression-spec
 
 | Finish | Measurement | Activities |
 | --- | --- | ---: |
-| complete | completion | 35 |
+| complete | completion | 36 |
 | level | skill | 126 |
 | melee-levels | skills | 3 |
 | bank-stock | stock | 53 |
@@ -73,6 +73,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [high-alch-yew-longbows](../control/tasks/high-alch-yew-longbows.ts) | Combat | alch-supplies-exhausted | — | — |
 | [train-firemaking](../control/tasks/train-skill.ts) | Firemaking | level | — | — |
 | [train-herblore](../control/tasks/train-skill.ts) | Herblore | level | quest:druidic-ritual | — |
+| [barrows](../control/tasks/barrows.ts) | Combat | complete | quest:priest-in-peril, level:Prayer:43, level:Magic:25 | — |
 | [yanille-lockpicks](../control/tasks/yanille-lockpicks.ts) | Agility | bank-stock | — | — |
 | [inspect-slayer-assignment](../control/tasks/inspect-slayer-assignment.ts) | Setup | Outside plan catalog | — | — |
 | [chaeldar-assignment](../control/tasks/chaeldar-assignment.ts) | Setup | Outside plan catalog | — | — |

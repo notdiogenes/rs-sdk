@@ -125,7 +125,7 @@ pub fn login_hello(username: &str) -> [u8; 2] {
         };
         value = value * 37 + u64::from(delta);
     }
-    while value > 0 && value.is_multiple_of(37) {
+    while value > 0 && value % 37 == 0 {
         value /= 37;
     }
     [14, ((value >> 16) & 31) as u8]

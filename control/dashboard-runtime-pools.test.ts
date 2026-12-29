@@ -800,3 +800,29 @@ test('compatible snapshots share across releases, retain independent leases and 
         expect(counts.get(next)).toBe(0);
     }
 });
+
+test('Barrows supervisor accepts only the confirmed chest bank milestone from its own launch', async () => {
+    const f = fixture('void 0;');
+    try {
+        expect((await f.clientStart()).status).toBe(202);
+        f.online();
+        const backend = f.worker.planBackend('Scout');
+        const receipt = { kind: 'milestone', name: 'barrows-chest-banked', brothers: 6, potential: 1012, loot: { 995: 780, 4759: 1 } };
+        for (const task of ['barrows', 'pickpocket-men'] as const) {
+            await backend.start(task);
+            const runId = backend.activeUpdate()!.runId;
+            const host = await until(() => f.hosts.find(host => host.kind === 'sdk'));
+            const sessionId = (await until(() => host.packets.findLast(p => p.type === 'sdk-start'))).sessionId;
+            host.receive({ type: 'sdk-stdout', sessionId, chunk: auditPrefix + JSON.stringify(receipt) + '\n' });
+            host.receive({ type: 'sdk-ended', sessionId, exitCode: 0 });
+            const exit = await until(() => backend.status().lastTask ?? undefined);
+            if (task === 'barrows') {
+                expect(exit).toMatchObject({ name: task, runId, exitCode: 0, completion: 'complete',
+                    proof: { runId, observed: 1, items: [995, 4759], barrows: receipt } });
+            } else {
+                expect(exit.proof).toBeUndefined();
+                expect(exit.completion).toBeUndefined();
+            }
+        }
+    } finally { await f.close(); }
+});

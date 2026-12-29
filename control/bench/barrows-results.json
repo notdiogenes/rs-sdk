@@ -1,0 +1,415 @@
+[
+  {
+    "gate": "simulation",
+    "seed": 245001,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": false,
+    "attempt": 1,
+    "status": "FAIL",
+    "retreats": [
+      {
+        "tick": 1249,
+        "brothers": 4,
+        "potential": 451,
+        "reason": "Error: No Barrows combat progress against Ahrim the Blighted."
+      }
+    ],
+    "failure": "Loadout preparation requires a fresh, safe player in the same life.",
+    "partialPotions": false,
+    "stateWaitElapsedMs": []
+  },
+  {
+    "gate": "simulation",
+    "seed": 245001,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": false,
+    "chests": [
+      {
+        "cycle": 1,
+        "tunnel": 5,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "558": 306,
+          "560": 157,
+          "562": 243,
+          "4740": 71
+        },
+        "ticks": 3857,
+        "doors": 9,
+        "meals": 0,
+        "restocks": 2,
+        "wolfbane": {
+          "tick": 384,
+          "freeSlots": 6
+        },
+        "prayerDoses": 16,
+        "brothers": 6,
+        "levels": 1000,
+        "puzzleSolved": true,
+        "puzzleClicks": 3,
+        "freeSlots": 7,
+        "tunnelBrother": "Verac"
+      }
+    ],
+    "bank": {
+      "560": 157,
+      "558": 306,
+      "4740": 71,
+      "562": 243
+    },
+    "attempt": 2,
+    "status": "PASS",
+    "reloaded": true,
+    "partialPotions": false
+  },
+  {
+    "gate": "simulation",
+    "seed": 746697441,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": false,
+    "chests": [
+      {
+        "cycle": 1,
+        "tunnel": 2,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "558": 579,
+          "562": 134,
+          "565": 43,
+          "995": 1098
+        },
+        "ticks": 3382,
+        "doors": 14,
+        "meals": 1,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 401,
+          "freeSlots": 6
+        },
+        "prayerDoses": 18,
+        "brothers": 6,
+        "levels": 1000,
+        "puzzleSolved": true,
+        "puzzleClicks": 3,
+        "freeSlots": 7,
+        "tunnelBrother": "Guthan"
+      },
+      {
+        "cycle": 2,
+        "tunnel": 5,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "562": 130,
+          "565": 41,
+          "995": 2242,
+          "4726": 1
+        },
+        "ticks": 3665,
+        "doors": 22,
+        "meals": 2,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 3414,
+          "freeSlots": 10
+        },
+        "prayerDoses": 27,
+        "brothers": 6,
+        "levels": 1000,
+        "puzzleSolved": true,
+        "puzzleClicks": 1,
+        "freeSlots": 7,
+        "tunnelBrother": "Verac"
+      }
+    ],
+    "bank": {
+      "995": 5840,
+      "565": 84,
+      "558": 579,
+      "562": 264,
+      "4726": 1
+    },
+    "attempt": 3,
+    "status": "PASS",
+    "reloaded": true,
+    "partialPotions": false
+  },
+  {
+    "gate": "simulation",
+    "seed": 1327286101,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": true,
+    "chests": [
+      {
+        "cycle": 1,
+        "tunnel": 4,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "558": 274,
+          "565": 41,
+          "995": 1334,
+          "4740": 37
+        },
+        "ticks": 3946,
+        "doors": 8,
+        "meals": 3,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 1875,
+          "freeSlots": 6
+        },
+        "prayerDoses": 12,
+        "brothers": 6,
+        "levels": 1000,
+        "puzzleSolved": true,
+        "puzzleClicks": 3,
+        "freeSlots": 7,
+        "tunnelBrother": "Torag"
+      }
+    ],
+    "bank": {
+      "565": 41,
+      "995": 3834,
+      "4740": 37,
+      "558": 274
+    },
+    "attempt": 4,
+    "status": "PASS",
+    "reloaded": true,
+    "partialPotions": false
+  },
+  {
+    "gate": "simulation",
+    "seed": 1543827896,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": true,
+    "attempt": 5,
+    "status": "FAIL",
+    "retreats": [
+      {
+        "tick": 2357,
+        "brothers": 6,
+        "potential": 1012,
+        "reason": "Error: Keep seven free inventory slots for Barrows rewards."
+      },
+      {
+        "tick": 3361,
+        "brothers": 6,
+        "potential": 1012,
+        "reason": "Error: waitForTicks(1) safety timeout - no state updates received"
+      }
+    ],
+    "failure": "Barrows travel requires fresh state from the same living player.",
+    "partialPotions": false,
+    "stateWaitElapsedMs": [
+      84763
+    ]
+  },
+  {
+    "gate": "simulation",
+    "seed": 2017016949,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Magic": 25
+    },
+    "missingSpade": false,
+    "partialPotions": true,
+    "attempt": 6,
+    "status": "FAIL",
+    "retreats": [
+      {
+        "tick": 900,
+        "brothers": 1,
+        "potential": 117,
+        "reason": "Error: waitForTicks(1) safety timeout - no state updates received"
+      }
+    ],
+    "failure": "Barrows travel requires fresh state from the same living player.",
+    "stateWaitElapsedMs": [
+      84834
+    ]
+  },
+  {
+    "gate": "simulation",
+    "seed": 118505515,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 99,
+      "Magic": 99
+    },
+    "missingSpade": true,
+    "partialPotions": true,
+    "chests": [
+      {
+        "cycle": 1,
+        "tunnel": 3,
+        "kills": 63,
+        "levels": 1000,
+        "brothers": 6,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "loot": {
+          "560": 78,
+          "565": 43,
+          "995": 2120,
+          "4740": 36
+        },
+        "ticks": 2792,
+        "doors": 12,
+        "prayerDoses": 11,
+        "meals": 3,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 1049,
+          "freeSlots": 7
+        },
+        "puzzleClicks": 1,
+        "freeSlots": 8,
+        "tunnelBrother": "Karil"
+      },
+      {
+        "cycle": 2,
+        "tunnel": 4,
+        "kills": 63,
+        "levels": 1000,
+        "brothers": 6,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "loot": {
+          "558": 291,
+          "560": 153,
+          "562": 136,
+          "995": 590,
+          "4740": 37
+        },
+        "ticks": 2084,
+        "doors": 8,
+        "prayerDoses": 15,
+        "meals": 0,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 2819,
+          "freeSlots": 13
+        },
+        "puzzleClicks": 1,
+        "freeSlots": 8,
+        "tunnelBrother": "Torag"
+      }
+    ],
+    "bank": {
+      "995": 5210,
+      "560": 231,
+      "4740": 73,
+      "565": 43,
+      "562": 136,
+      "558": 291
+    },
+    "attempt": 7,
+    "spade": {
+      "x": 3120,
+      "z": 3359,
+      "attempts": 1
+    },
+    "status": "PASS",
+    "reloaded": true
+  },
+  {
+    "gate": "simulation",
+    "seed": 2017016949,
+    "skills": {
+      "Attack": 99,
+      "Strength": 99,
+      "Defence": 99,
+      "Hitpoints": 99,
+      "Prayer": 43,
+      "Magic": 25
+    },
+    "missingSpade": false,
+    "partialPotions": true,
+    "chests": [
+      {
+        "cycle": 1,
+        "tunnel": 4,
+        "kills": 63,
+        "levels": 1000,
+        "brothers": 6,
+        "potential": 1012,
+        "puzzleSolved": true,
+        "loot": {
+          "558": 281,
+          "560": 79,
+          "565": 82,
+          "995": 1354,
+          "4740": 36
+        },
+        "ticks": 2173,
+        "doors": 8,
+        "prayerDoses": 30,
+        "meals": 0,
+        "restocks": 0,
+        "wolfbane": {
+          "tick": 558,
+          "freeSlots": 7
+        },
+        "puzzleClicks": 1,
+        "freeSlots": 8,
+        "tunnelBrother": "Torag"
+      }
+    ],
+    "bank": {
+      "558": 281,
+      "995": 3854,
+      "565": 82,
+      "560": 79,
+      "4740": 36
+    },
+    "attempt": 8,
+    "status": "PASS",
+    "reloaded": true
+  }
+]

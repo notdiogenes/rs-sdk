@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { BotWorldState } from '../sdk/types';
 import { parseSteps } from './dashboard-plan';
 import { activity, isActivity, type ActivityId } from './dashboard-task-catalog';
-import { supplyFinishRules } from './dashboard-supply-finish';
+import { barrowsBankObservation, supplyFinishRules } from './dashboard-supply-finish';
 import { dashboardAudit } from './dashboard-audit';
 import { readDashboardAudit } from './dashboard-audit-report';
 import { createPlanManager, PlanEditConflict, type PlanBackend } from './dashboard-plan-runner';
@@ -52,7 +52,7 @@ function fixture() {
         const runId = `run:${started.length}`;
         const { completion } = extra;
         const items = completion === 'bank-stock' ? isActivity(name) && activity(name).bankStockIds :
-            completion && [supplyFinishRules[completion].item];
+            completion && completion !== 'complete' && [supplyFinishRules[completion].item];
         const proof = items && { runId, items: [...items], observed: completion === 'bank-stock' ? target! : 0, at: Date.now() };
         status.lastTask = { name, runId, exitCode: 0, finishedAt: new Date().toISOString(), ...(proof && { proof }), ...extra };
         status.task = null;
@@ -861,3 +861,62 @@ test('switch from Heroes to the Knights routine preserves the Guild step and rep
         ]);
     } finally { await run.close(); }
 }, 30_000);
+
+function barrowsPlan() {
+    const run = fixture();
+    run.game.skills = ['Prayer', 'Magic'].map(name => ({ name, baseLevel: 99, level: 99, experience: 13034431 }));
+    run.game.questJournal = { 8115: 'complete' };
+    const steps = parseSteps([{ task: 'barrows', finish: { type: 'complete' } }]);
+    const deposit = barrowsBankObservation({ kind: 'milestone', name: 'barrows-chest-banked',
+        brothers: 6, potential: 1012, loot: { 995: 840, 565: 41 } })!;
+    const proof = (runId: string) => ({ ...deposit, runId, at: Date.now() });
+    return { run, steps, proof };
+}
+
+test('Barrows requires a new bank receipt and a matching launch for each repeat cycle', async () => {
+    const { run, steps, proof } = barrowsPlan();
+    try {
+        run.manager.start(bot, steps, { type: 'cycles', cycles: 2 });
+        await until(() => run.started.length === 1);
+        expect(run.started[0]?.task).toBe('barrows');
+        run.end({ completion: 'complete' });
+        await until(() => run.manager.get(bot)?.evidenceWait?.includes('verified completion') === true);
+        expect(run.manager.get(bot)?.lastFinished).toBeUndefined();
+        run.status.lastTask!.proof = proof('run:1');
+        await until(() => run.started.length === 2);
+        expect(run.manager.get(bot)).toMatchObject({ cycles: 1, index: 0, lastFinished: { runId: 'run:1', observed: 1 } });
+        run.end({ completion: 'complete', proof: proof('run:1') });
+        await until(() => run.manager.get(bot)?.evidenceWait?.includes('verified completion') === true);
+        expect(run.manager.get(bot)?.cycles).toBe(1);
+        run.status.lastTask!.proof = proof('run:2');
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(run.started.map(s => s.task)).toEqual(['barrows', 'barrows']);
+        expect(run.manager.get(bot)).toMatchObject({ cycles: 2, index: 1,
+            lastFinished: { task: 'barrows', finish: { type: 'complete' }, source: 'verified Barrows chest deposit',
+                runId: 'run:2', observed: 1, items: [565, 995] } });
+    } finally { await run.close(); }
+}, 25_000);
+
+test('Barrows cannot advance on a failed exit even with the current bank receipt', async () => {
+    const { run, steps, proof } = barrowsPlan();
+    try {
+        run.manager.start(bot, steps);
+        await until(() => run.started.length === 1);
+        run.end({ exitCode: 1, completion: 'complete', proof: proof('run:1') });
+        await until(() => run.manager.get(bot)?.status === 'blocked');
+        expect(run.manager.get(bot)?.index).toBe(0);
+        expect(run.manager.get(bot)?.lastFinished).toBeUndefined();
+    } finally { await run.close(); }
+}, 12_000);
+
+test('Barrows bank proof accepts the lockstep chest and rejects incomplete or malformed rewards', () => {
+    // Seed 118505515, cycle one, recorded in control/bench/barrows-results.json.
+    const receipt = { kind: 'milestone', name: 'barrows-chest-banked', brothers: 6,
+        potential: 1012, loot: { 560: 78, 565: 43, 995: 2120, 4740: 36 } } as const;
+    expect(barrowsBankObservation(receipt)).toEqual({ observed: 1, items: [560, 565, 995, 4740], barrows: receipt });
+    for (const change of [
+        { kind: 'task-event' }, { name: 'barrows-chest' }, { truncated: true },
+        { brothers: 5 }, { potential: 1010 }, { loot: {} }, { loot: { 995: 0 } },
+        { loot: { 995: -1 } }, { loot: { 995: 1.5 } }, { loot: { 4726: 2 } }, { loot: { 952: 1 } },
+    ]) expect(barrowsBankObservation({ ...receipt, ...change })).toBeUndefined();
+});

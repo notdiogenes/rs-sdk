@@ -1,6 +1,6 @@
 // Quest route adapted from q-priest-in-peril.ts. See STUN-LICENSE.md.
 import { groundItem, questPhase, readQuest, talk, talkAt, type QuestContext } from './shared';
-import { defineRecoverableToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
+import { defineRecoverableToolkitQuest, executeToolkitQuest, settleQuestReward, toolkitFight, toolkitJournal, toolkitLoc } from './toolkit-quest';
 import { crossAt } from './burthorpe-quest';
 import { journalEvidence, normalizeJournal } from '../../quest-progress';
 import { auditEvent } from '../../../sdk/audit-trace';
@@ -253,6 +253,11 @@ async function priest(ctx: QuestContext) {
         await leaveMausoleum(ctx);
     }
     await confirm('Drezel',() => readQuest(ctx,journal)==='complete');
+}
+
+// Inline callers keep the existing connection and verify the same journal and exit as Fleet Desk.
+export function priestInPeril(ctx: QuestContext) {
+    return executeToolkitQuest(ctx, 'Priest in Peril', journal, priest, leaveMausoleum);
 }
 
 export const runFleetTask = defineRecoverableToolkitQuest('Priest in Peril', journal, priest, leaveMausoleum);

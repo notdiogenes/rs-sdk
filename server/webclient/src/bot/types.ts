@@ -461,6 +461,8 @@ export interface BotState {
     modalInterface: number;
     /** Prayer state (active prayers, prayer points) */
     prayers: PrayerState;
+    /** Transmitted Barrows layout and kill flags (varps 452, 453). Absent on older clients. */
+    barrows?: { layout: number; kills: number };
     /** Authoritative client varp 78: a PK skull is currently active. */
     isSkulled: boolean;
     /** Authoritative client varp 172: server auto-retaliation is enabled. */

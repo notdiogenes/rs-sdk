@@ -27,6 +27,9 @@ const providers: Record<PrerequisiteProvider, Bind> = {
     'troll-stronghold'({ finish }) {
         if (finish.type === 'complete') return async ctx => (await import('./quests/troll-stronghold')).trollStronghold(ctx);
     },
+    'priest-in-peril'({ finish }) {
+        if (finish.type === 'complete') return async ctx => (await import('./quests/priest-in-peril')).priestInPeril(ctx);
+    },
     'rune-mysteries'({ finish }) {
         if (finish.type === 'complete') return runeMysteries;
     },

@@ -463,6 +463,7 @@ pub fn collect(
         out["prayers"] =
             json!({"prayerPoints":prayer,"prayerLevel":prayer_max,"activePrayers":active});
     }
+    out["barrows"] = json!({"layout":var(c, 452),"kills":var(c, 453)});
     out["isSkulled"] = json!(var(c, 78) > 0);
     out["autoRetaliateEnabled"] = json!(var(c, 172) == 0);
     out["specialEnergy"] = json!(var(c, 300).div_euclid(10));

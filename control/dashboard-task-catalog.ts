@@ -42,7 +42,7 @@ export const finishContract = {
 export type Finish = FinishCondition & { version?: typeof finishContract.version; anyOf?: FinishCondition[] };
 
 export type Requirement = ActivityRequirement<TrainingSkill>;
-export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'death-plateau' | 'troll-stronghold' | 'skill';
+export type PrerequisiteProvider = 'mining' | 'smithing' | 'dwarf-cannon' | 'druidic-ritual' | 'rune-mysteries' | 'priest-in-peril' | 'death-plateau' | 'troll-stronghold' | 'skill';
 
 type CheckboxOption = 'banking' | 'stunAlchemy' | 'coordinatePockets' | 'finishOnEssenceExhausted' | 'arravBlackArm' | 'rangedTraining' | 'tickManipulation';
 type ActivityOption = { id: CheckboxOption; type: 'checkbox'; label: string }
@@ -242,6 +242,13 @@ export const activityCatalog = {
     },
     'train-firemaking': skillTrainer('Firemaking', 'Train Firemaking with logs'),
     'train-herblore': skillTrainer('Herblore', 'Train Herblore with guam'),
+    barrows: {
+        label: 'Barrows — all six brothers and maximum reward potential', category: 'Combat',
+        usage: 'repeatable', script: 'barrows.ts', verification: 'unverified',
+        finishModes: ['complete'], defaultFinish: 'complete',
+        requirements: [{ type: 'quest', task: 'priest-in-peril' }, level('Prayer', 43), level('Magic', 25)],
+        finishAt: { bank: 'east', depositOutput: true },
+    },
     'yanille-lockpicks': {
         label: 'Collect and bank lockpicks in Yanille', category: 'Agility',
         usage: 'repeatable', script: 'yanille-lockpicks.ts', verification: 'unverified',
@@ -392,7 +399,7 @@ export const activityCatalog = {
         verification: 'lockstep-verified',
     },
     'priest-in-peril': {
-        label: 'Priest in Peril', category: 'Quests', usage: 'once', script: 'quests/priest-in-peril.ts', journal: 8115,
+        label: 'Priest in Peril', category: 'Quests', usage: 'once', script: 'quests/priest-in-peril.ts', provider: 'priest-in-peril', journal: 8115,
         verification: 'lockstep-verified',
     },
     'the-dig-site': {

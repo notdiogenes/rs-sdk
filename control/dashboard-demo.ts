@@ -14,7 +14,7 @@ import type { DashboardAudit } from './dashboard-audit';
 import type { MonitorProcess, MonitorSample } from './dashboard-monitor';
 import { taskActivityLabel } from './dashboard-task-activity';
 import { activity, activityIds, activityOptionsFor, isActivity, type ActivityId, type ActivityOptions } from './dashboard-task-catalog';
-import { bankStockObservation, isSupplyFinishType, supplyFinishObservation } from './dashboard-supply-finish';
+import { bankStockObservation, barrowsBankObservation, isSupplyFinishType, supplyFinishObservation } from './dashboard-supply-finish';
 import { taskEnvironment } from './dashboard-task-policy';
 import type { DashboardWorkerUpdates, WorkerRelease } from './dashboard-task-policy-contract';
 import { taskUpdateChannel } from './dashboard-task-update';
@@ -242,6 +242,14 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                             }
                             if (entry.kind === 'milestone' && entry.name === 'script-finish' && entry.outcome === 'complete') {
                                 running.finishedScript = true;
+                            }
+                            if (running.name === 'barrows') {
+                                const observation = barrowsBankObservation(entry);
+                                if (observation) {
+                                    milestone(running, 'Banked a full Barrows chest');
+                                    running.completion = 'complete';
+                                    running.proof = { runId: running.runId, at: Date.now(), ...observation };
+                                }
                             }
                             for (const type of running.definition.finishModes ?? []) {
                                 if (!isSupplyFinishType(type)) continue;
@@ -572,7 +580,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             bankTarget, sharkStockLimit, skill, release: selected,
             runId: auditId ?? randomUUID(), revision: launchRevision, script: definition.script, update, agentRun: agentRun || undefined,
             standalone: planned || agentRun ? undefined : {
-                task: name, finish: { type: definition.usage === 'once' ? 'complete' : 'forever' },
+                task: name, finish: { type: definition.usage === 'once' || name === 'barrows' ? 'complete' : 'forever' },
                 requirements: [], options, configurationVersion: definition.settingsVersion ?? 1,
             },
         };
