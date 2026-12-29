@@ -44,6 +44,7 @@ export function helper(
     clock = () => performance.now()
 ) {
     let policy: Assistant | undefined;
+    let duel: Reading['duel'];
     let cycles: number[] = [];
     let previous = '';
     let last = 0;
@@ -51,6 +52,7 @@ export function helper(
     function stop(reason = 'Off') {
         policy?.stop();
         policy = undefined;
+        duel = undefined;
         previous = '';
         render(reason, false);
     }
@@ -64,6 +66,7 @@ export function helper(
         if (mode === 'retaliate' && start.autoSpell && !capabilities({ ...start, tick: 0, hit: false }).single)
             return stop('Check autocast and runes · only Ice Blitz and Fire Wave supported');
         previous = '';
+        duel = start.duel;
         cycles = start.cycles.slice();
         last = clock();
         policy = new Assistant(mode, model);
@@ -84,6 +87,15 @@ export function helper(
             last = clock();
             const v = game.pvpFrame();
             if (!v || v.hp <= 0) return stop();
+            // A duel is one encounter. Keep the first visible identity through
+            // gaps in visibility and require a new Arm for the next match.
+            if (duel && (!v.duel || v.duel.slot !== duel.slot || (duel.started && !v.duel.started))) {
+                return stop('Off · duel ended');
+            }
+            if (duel?.opponent && v.duel?.opponent && duel.opponent !== v.duel.opponent) {
+                return stop('Off · duel opponent changed');
+            }
+            if (v.duel && (!duel?.opponent || v.duel.opponent)) duel = v.duel;
             if (
                 current.mode === 'retaliate' &&
                 (!v.native || (v.autoSpell && !capabilities({ ...v, tick, hit: false }).single))
@@ -111,8 +123,11 @@ export function helper(
             if (current !== policy) return;
             if (current.phase === 'disabled') return stop();
             const labels = current.mode === 'observe' ? current.proposed.map(label) : sent;
+            const status = v.duel
+                ? v.duel.started ? 'Duel · ' + current.reason : 'Armed · waiting for FIGHT!'
+                : v.blocked ? 'Armed · waiting for Wilderness or a duel' : current.reason;
             render(
-                v.blocked ? 'Armed · waiting for Wilderness play' : current.reason,
+                status,
                 true,
                 labels.length
                     ? tick + ' · ' + (current.mode === 'observe' ? 'Proposed ' : 'Requested ') + labels.join(', ')

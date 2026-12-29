@@ -233,6 +233,7 @@ export class Client extends GameShell {
     private hintType: number = 0;
     private hintNpc: number = 0;
     private hintPlayer: number = 0;
+    private duelStarted = false;
     private hintTileX: number = 0;
     private hintTileZ: number = 0;
     private hintHeight: number = 0;
@@ -791,11 +792,13 @@ export class Client extends GameShell {
         const nearby = [];
         const visible = new Set<string>();
         const face = 32768 + this.selfSlot;
+        let opponent = '';
         for (let i = 0; i < this.playerCount; i++) {
             const index = this.playerIds[i];
             const p = this.players[index];
             if (!p || p === self || !p.name) continue;
             const key = index + '/' + p.name;
+            if (index === this.hintPlayer) opponent = key;
             visible.add(key);
             const weapon = p.appearance?.[3] ?? 0;
             const player = { key, weapon: weapon >= 512 ? weapon - 512 : -1,
@@ -817,9 +820,19 @@ export class Client extends GameShell {
         for (let i = 0; i < 15; i++) if (this.var[83 + i] === 1) active.push(i);
         const levels = this.statEffectiveLevel;
         const surface = this.mainOverlayId === 193 && this.minusedlevel === 0;
-        return { threats, visible, nearby, effect: self.spotanimId, npc, pack, active, surface,
+        // Overlay 201 is the challenge area. In the ring the server clears it,
+        // offers Fight and points a player hint at the assigned opponent.
+        const inRing = this.mainOverlayId === -1 && this.hintType === 10 && this.playerOp[1] === 'Fight';
+        const rules = inRing ? this.varServ[286] : 0; // dueloptions in game_duelarena/configs
+        const duel = inRing ? {
+            slot: this.hintPlayer, opponent, started: this.duelStarted,
+            noFood: (rules & (1 << 8)) !== 0, noPrayer: (rules & (1 << 9)) !== 0
+        } : undefined;
+        const eligible = duel ? duel.started && !!opponent && threats.every(p => p.key === opponent)
+                              : surface || this.mainOverlayId === 197;
+        return { threats, visible, nearby, effect: self.spotanimId, npc, pack, active, surface, duel,
             x: this.mapBuildBaseX + (self.x >> 7), z: this.mapBuildBaseZ + (self.z >> 7),
-            blocked: (!surface && this.mainOverlayId !== 197) || this.mainModalId !== -1 ||
+            blocked: !eligible || this.mainModalId !== -1 ||
                 this.sideModalId !== -1 || this.chatModalId !== -1,
             cycles: Array.from(self.damageCycles), types: Array.from(self.damageTypes),
             hp: levels[3], maxHp: this.statBaseLevel[3], prayer: levels[5], basePrayer: this.statBaseLevel[5],
@@ -4405,6 +4418,7 @@ export class Client extends GameShell {
                 this.rebootTimer = 0;
                 this.logoutTimer = 0;
                 this.hintType = 0;
+                this.duelStarted = false;
                 this.menuNumEntries = 0;
                 this.isMenuOpen = false;
                 this.idleTimer = performance.now();
@@ -9417,6 +9431,7 @@ export class Client extends GameShell {
             }
 
             if (this.ptype === ServerProt.HINT_ARROW) {
+                this.duelStarted = false;
                 this.hintType = this.in.g1();
 
                 if (this.hintType === 1) {
@@ -10698,6 +10713,10 @@ export class Client extends GameShell {
 
         if ((mask & PlayerUpdate.SAY) !== 0) {
             player.chatMessage = buf.gjstr();
+            // Only our scripted SAY ends the countdown. Public chat uses CHAT.
+            if (player === this.localPlayer && player.chatMessage === 'FIGHT!' && this.hintType === 10 && this.playerOp[1] === 'Fight') {
+                this.duelStarted = true;
+            }
 
             if (player.chatMessage.charAt(0) === '~') {
                 player.chatMessage = player.chatMessage.substring(1);

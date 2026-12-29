@@ -18,6 +18,7 @@ export type Reading = {
     x: number;
     z: number;
     surface: boolean;
+    duel?: { slot: number; opponent: string; started: boolean; noFood: boolean; noPrayer: boolean };
     hit: boolean;
     threats: Threat[];
     nearby?: Threat[];
@@ -80,7 +81,7 @@ export function capabilities(v: Reading) {
         count(565) >= 1 &&
         count(556) >= 5 &&
         (v.weapon === 1387 || count(554) >= 7);
-    const reserve = v.pack.reduce((sum, [, id, n]) => sum + (food.get(id) ?? 0) * n, 0);
+    const reserve = v.duel?.noFood ? 0 : v.pack.reduce((sum, [, id, n]) => sum + (food.get(id) ?? 0) * n, 0);
     return { reserve, single: blitz || wave, ranged: ranged.has(v.weapon), melee: melee.has(v.weapon) };
 }
 
@@ -170,7 +171,7 @@ export class Assistant {
         // Only visible spell effects, never the Referee's freeze timer.
         if (v.iceCaught && v.tick >= this.thaw + 5) this.thaw = v.tick + v.iceCaught - 1;
         if (v.bound && v.tick >= this.unbound) this.unbound = v.tick + (v.active.includes(12) ? 12 : 24) - 1;
-        const route = this.mode !== 'defend' ? escapeStep(v) : undefined;
+        const route = this.mode !== 'defend' && !v.duel ? escapeStep(v) : undefined;
         // A pursuer can clear its face, even while standing on our tile. Only
         // keep moving for the same continuously visible identity. Never start
         // from proximity, or extend prayer/food decisions on proximity alone.
@@ -256,6 +257,7 @@ export class Assistant {
                           ? 13
                           : 14;
         const prayer = (n: number) => {
+            if (v.duel?.noPrayer) return;
             if (v.prayer > 0 && v.basePrayer >= (required[n] ?? Infinity) && !v.active.includes(n)) issue({ pray: n });
         };
         prayer(protect);
@@ -275,6 +277,7 @@ export class Assistant {
         if (
             this.plan.retreat &&
             this.mode !== 'defend' &&
+            !v.duel &&
             v.surface &&
             v.z >= 3520 &&
             v.hp + kit.reserve <= this.plan.retreat
@@ -292,7 +295,7 @@ export class Assistant {
             prayer(10);
             prayer(11);
         }
-        if (!current || !this.plan.swap || v.autoSpell || v.tick - this.switched < 4) return;
+        if (v.duel || !current || !this.plan.swap || v.autoSpell || v.tick - this.switched < 4) return;
         // Only swap between recognized one-handed weapons, never touch tools or armour.
         const wantDarts = foe.distance > 1 || (foe.overhead & 8) !== 0;
         const swap = v.pack.find(([, id]) =>
