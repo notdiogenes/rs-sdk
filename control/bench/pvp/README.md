@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Active runners and repeated Entangle at safety 50](BREAKAWAY.md)
+
 [Permanent safety-50 leaderboard and scorecard](BENCHMARK.md) · [Downloadable offline leaderboard](benchmark-v1/leaderboard.html) · [Frontier II fresh-seed results](FRONTIER-II.md)
 
 **[Play a private browser match against the frozen bot](ARENA.md)** · [Current arena selections](ARENA.md#promoted-policies) · [Training and safety results](LOADOUTS.md) · [Offline tick league and dagger timing](TICK.md)

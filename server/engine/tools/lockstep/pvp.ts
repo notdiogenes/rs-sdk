@@ -1,3 +1,4 @@
+import { hunter, runner } from './breakaway.js';
 import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
@@ -229,6 +230,14 @@ export async function trainBench(spec: {
             : match
               ? players.map((_, i) => (i === match.side ? controller(match) : fighter(match.opponent)))
               : spec.safety.map((safety, i) => fighter(safety, i === 0 ? spec.policy : undefined));
+        // A scheduled local race leaves every ordinary duel unchanged.
+        const race = match?.breakaway;
+        const raceFrames: number[][] | undefined = race ? [] : undefined;
+        if (race && match) {
+            const i = match.side;
+            decide[i] = hunter(race.strategy, decide[i]);
+            decide[1 - i] = runner(race.runner);
+        }
         // A counterfactual controller has its own history. Once its first
         // input differs it must be replayed from the seed in its own round.
         const alternatives = match?.alternatives?.map(interventions => {
@@ -299,6 +308,16 @@ export async function trainBench(spec: {
             const outcome = result(views) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
             const done = outcome !== null;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
+            if (raceFrames && match) {
+                const i = match.side;
+                const a = decisions[i], b = decisions[1 - i];
+                const foe = players[1 - i], p = players[i];
+                // Private observations for scoring only. Record cooldown and freeze relative to the next cycle.
+                raceFrames.push([p.x, p.z, foe.x, foe.z, Number(foe.getVar(42)) - World.currentTick,
+                    Number(p.getVar(58)) - World.currentTick, +(!!b && 'walk' in b),
+                    a && 'cast' in a && a.component === 1592 ? 1 : a && 'walk' in a ? 2 : a && 'attack' in a ? 3 : 0,
+                    +(!!(views[i] as MobileView).impact), stats![i].casts]);
+            }
             if (audit && match) {
                 const intent = mobile?.[match.side].freeze?.queue
                     ? freezeLog?.tick
@@ -342,6 +361,7 @@ export async function trainBench(spec: {
                     poison,
                     step,
                     differentAt,
+                    raceFrames,
                     audit: audit?.finish(),
                     ...(snapshot ? { observations, referee } : {}),
                     ...(trial ? { trial, health } : {}),

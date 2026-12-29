@@ -1,3 +1,4 @@
+import type { Race } from './breakaway.js';
 import type { Pair } from './gear.js';
 import { hasLead } from './tactics.js';
 import type { Intervention, Mobile, MobileAction, MobileView } from './tactics.js';
@@ -10,6 +11,7 @@ export type Match = {
     opponent: number;
     agents?: [string | null, string | null];
     epsilon?: number;
+    breakaway?: Race;
     recordOpponent?: boolean;
     measureCombat?: boolean;
     recordDamage?: boolean;
