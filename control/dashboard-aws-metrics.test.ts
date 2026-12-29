@@ -133,3 +133,42 @@ test('prunes expired history, retains failed-metric history and does not zero mi
         expect(report.count).toBe(1);
     } finally { service.close(); await rm(dir,{recursive:true,force:true}); }
 });
+
+test('replacement policies share a single metrics refresh while an earlier request is pending', async () => {
+    const dir = await mkdtemp(join(process.cwd(), '.aws-metric-test-'));
+    const pending = Promise.withResolvers<void>();
+    const started = Promise.withResolvers<void>();
+    let reads = 0;
+    const metrics = awsMetricsStore(dir, async () => {
+        reads++;
+        started.resolve();
+        await pending.promise;
+        return [];
+    });
+    const call = (async (op: string) => {
+        if (op === 'authenticate') return 'signed-in';
+        if (op === 'monitor') return snapshot();
+        throw Error(op);
+    }) as RuntimeCall;
+    const policy = () => createSupervisorHandler(call, {} as never, dir, metrics);
+    const report = async (handler: ReturnType<typeof policy>) =>
+        (await handler(new Request('https://fleet.test/bots/activity?view=aws-metrics'))).json();
+    try {
+        await writeFile(join(dir, awsCredentialFile), JSON.stringify(credential), { mode: 0o600 });
+        const first = policy();
+        const refresh = metrics.poll(async () => snapshot(), end);
+        await started.promise;
+        const next = policy();
+        await next.poll();
+        expect((await report(next)).lastChecked).toBe(end);
+        pending.resolve();
+        await refresh;
+        expect(reads).toBe(2);
+        expect((await report(first)).status).toBe('ok');
+        expect(await report(next)).toEqual(await report(first));
+    } finally {
+        pending.resolve();
+        metrics.close();
+        await rm(dir, { recursive: true, force: true });
+    }
+});

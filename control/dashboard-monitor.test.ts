@@ -16,7 +16,7 @@ test('reports filesystem blocks available to the service and handles a missing p
     expect(await readMonitorFilesystem(join(process.cwd(), 'dashboard-monitor-test-missing', 'mount'))).toBeNull();
 });
 
-test('the monitor adds filesystem usage when the runtime returns an older snapshot', async () => {
+test('the monitor adds supervisor RSS and filesystem usage when the runtime returns an older snapshot', async () => {
     const stateDir = await mkdtemp(join(process.cwd(), '.fleet-monitor-'));
     const snapshot = { sampledAt: 10, sampleIntervalMs: 500, processes: [], history: [], downsampled: false };
     const call = (async (operation: string) => {
@@ -35,6 +35,9 @@ test('the monitor adds filesystem usage when the runtime returns an older snapsh
         expect(response.status).toBe(200);
         const reading = await response.json();
         expect(reading).toMatchObject(snapshot);
+        expect(reading.supervisor.pid).toBe(process.pid);
+        expect(reading.supervisor.rssBytes).toBeGreaterThan(0);
+        expect(reading.processes).toEqual([]);
         const stat = await statfs(stateDir);
         expect(reading.storage.state.totalBytes).toBe(stat.blocks * stat.bsize);
         expect(reading.storage.cache.totalBytes).toBe(stat.blocks * stat.bsize);

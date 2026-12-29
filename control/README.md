@@ -1098,6 +1098,32 @@ total. Rust pools list the Bun adapter and Rust Lite worker separately and count
 both PIDs. The shared pathfinder appears once. The worker samples every 500 ms
 and keeps up to one hour of readings in memory.
 
+**Supervisor memory** shows the supervisor PID and current RSS separately
+from managed fleet processes. The supervisor adds `supervisor.pid` and
+`supervisor.rssBytes` to the Monitor response. These are live readings,
+outside the runtime history and fleet totals. The supervisor owns one
+metrics store across policy changes. Restart only the supervisor to pick up
+changes to its service, revision loader or process-owned metrics store.
+
+Run `bun control/benchmark-supervisor-memory.ts 30` from the repository root
+to exercise successive Git revisions in an isolated checkout. It uses the
+actual supervisor policy and SQLite store with a simulated runtime and
+checks the loaded revision, Monitor and metrics responses. On Linux, check
+for zero temporary policy modules and one metrics database and WAL handle
+each. RSS includes allocator and compiler memory and can fluctuate.
+
+Local Linux comparison with Bun 1.5.0, a fresh supervisor per run and no
+forced garbage collections, changing the policy on each deployment
+
+| Run | Deployments after startup | Initial RSS | Final RSS | Cached policy modules at end | Metrics DB / WAL handles at end |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before (123b8376) | 30 | 46.01 MiB | 90.54 MiB | 31 | 31 / 31 |
+| Patched | 30 | 47.03 MiB | 72.05 MiB | 0 | 1 / 1 |
+| Patched extended run | 100 | 47.37 MiB | 81.72 MiB | 0 | 1 / 1 |
+
+The extended run peaked at 97.43 MiB RSS. All 101 samples had zero temporary
+policy modules, one metrics database handle and one WAL handle.
+
 Use `GET /bots/activity?view=monitor&window=30` with a dashboard session or
 control Bearer credential. The window is in seconds and accepts `30`, `300`,
 or `3600`. Samples include timestamps for matching PIDs against `atop`.

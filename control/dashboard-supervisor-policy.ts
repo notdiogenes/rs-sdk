@@ -12,9 +12,9 @@ import { decodeResponse, encodeRequest, fleetRuntimeProtocol, type RuntimeCall }
 export { fleetSupervisorPolicyVersion as supervisorPolicyVersion } from './dashboard-runtime-transport';
 export const runtimeProtocol = fleetRuntimeProtocol;
 
-export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>, stateDir?: string) {
+export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNullable<DashboardWorkerApiRuntime['updateSource']>,
+    stateDir?: string, aws = stateDir ? awsMetricsStore(stateDir) : undefined) {
     const deposits = stateDir ? deferredDeposits(stateDir, call) : undefined;
-    const aws = stateDir ? awsMetricsStore(stateDir) : undefined;
     const memory = memoryReport();
     const storage = stateDir ? storageReport(async () => measureStorage(await storageRoots(stateDir))) : undefined;
     const runtime = {
@@ -165,7 +165,8 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
                     stateDir ? readMonitorFilesystem(stateDir) : null,
                     stateDir ? readMonitorFilesystem(taskSnapshotCache(stateDir)) : null,
                 ]);
-                return { ...reading, storage: { runtime, state, cache } };
+                const supervisor = { pid: process.pid, rssBytes: process.memoryUsage().rss };
+                return { ...reading, supervisor, storage: { runtime, state, cache } };
             },
         },
         managedWorkers: () => [{ monitorTimeline: since => call('monitorEvents', since) }],

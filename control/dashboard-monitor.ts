@@ -54,6 +54,7 @@ export type MonitorSnapshot = {
     spikes?: Spike[];
     summary?: ReturnType<typeof summarizeMonitorHistory>;
     host?: MonitorHost;
+    supervisor?: { pid: number; rssBytes: number };
     storage?: { runtime: MonitorFilesystem | null; state: MonitorFilesystem | null; cache?: MonitorFilesystem | null };
 };
 

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, statfs, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -107,15 +108,18 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
     }
 
     async function instantiate<T>({ revision, code }: PolicyBundle, valid: (module: unknown) => boolean, label: string): Promise<Loaded<T>> {
-        const directory = await mkdtemp(join(runtimeDirectory, '.fleet-policy-'));
+        const directory = await mkdtemp(join(resolve(runtimeDirectory), '.fleet-policy-'));
+        const modulePath = join(directory, 'policy.mjs');
         try {
-            const modulePath = join(directory, 'policy.mjs');
             await symlink(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir');
             await writeFile(modulePath, code, { mode: 0o600 });
             const value: unknown = await import(pathToFileURL(modulePath).href);
             if (!valid(value)) throw new Error(`Fleet Desk ${label} is incompatible with the running worker.`);
             return { revision, value: value as T };
         } finally {
+            // Each bundle is imported exactly once. Active releases and in-flight
+            // requests own their exports, so Bun need not retain the temporary URL.
+            delete createRequire(import.meta.url).cache[modulePath];
             await rm(directory, { recursive: true, force: true });
         }
     }

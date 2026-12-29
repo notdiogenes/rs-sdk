@@ -3423,6 +3423,12 @@ import { createLocationResolver } from '../sdk/location-resolver';
         setText(monitorField('fleet-detail'), monitorData
             ? `${processes.length} ${processes.length === 1 ? 'process' : 'processes'} · CPU ${monitorCpu(monitorTotal(processes, 'cpuPercent'))}` : '—');
         const host = monitorData?.host;
+        const supervisorMemory = monitorField('supervisor-rss');
+        if (supervisorMemory) {
+            const supervisor = monitorData?.supervisor;
+            setText(supervisorMemory, monitorRss(supervisor?.rssBytes));
+            setText(monitorField('supervisor-detail'), supervisor ? `PID ${supervisor.pid} · RSS` : '—');
+        }
         const hostMemory = monitorField('host-memory');
         if (hostMemory) {
             setText(hostMemory, monitorRss(host?.availableBytes));

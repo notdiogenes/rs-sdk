@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -225,6 +226,8 @@ test('reloads a committed module as a unit, retaining the last compatible policy
         repo.put('sdk/file.ts', '');
         repo.put('server/vendor/rsmod-pathfinder/file.js', '');
         repo.put('wiki/items/file.md', '');
+        const cachedPolicies = () => Object.keys(createRequire(import.meta.url).cache)
+            .filter(path => path.startsWith(join(repo.runtime, '.fleet-policy-')));
         const firstRevision = repo.commit('First');
         repo.git('pack-refs', '--all');
         const load = repo.revisions.load<{ label: string }>('policy.ts', module =>
@@ -247,6 +250,8 @@ test('reloads a committed module as a unit, retaining the last compatible policy
         repo.put('control/catalog.ts', "export const label = 'third';");
         const fixedRevision = repo.commit('Fixed');
         expect(await load()).toEqual({ revision: fixedRevision, value: { label: 'third' } });
+        expect(first.value.label).toBe('first');
+        expect(cachedPolicies()).toEqual([]);
     } finally {
         repo.close();
     }

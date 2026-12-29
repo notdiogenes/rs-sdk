@@ -472,10 +472,11 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
       <thead><tr><th>Period start</th><th>AWS CPU</th><th>Linux CPU</th><th>Fleet CPU</th><th>Burst</th><th>Fleet RSS mean</th><th>Available MEM</th></tr></thead>
       <tbody id="monitor-aws-readings"></tbody></table></div></details>
   </section>
-  <section class="monitor-summary" aria-label="Resource totals">
+  <section class="monitor-summary monitor-resources" aria-label="Resource totals">
     <article class="metric monitor-bots"><span>Bot processes</span><strong id="monitor-bot-rss">—</strong><small id="monitor-bot-detail">Lite clients and SDK tasks</small></article>
     <article class="metric monitor-shared"><span>Shared pathfinder</span><strong id="monitor-shared-rss">—</strong><small id="monitor-shared-detail">—</small></article>
     <article class="metric"><span>Fleet process MEM</span><strong id="monitor-fleet-rss">—</strong><small id="monitor-fleet-detail">—</small></article>
+    <article class="metric"><span>Supervisor memory</span><strong id="monitor-supervisor-rss">—</strong><small id="monitor-supervisor-detail">—</small></article>
     <article class="metric"><span>Host available memory</span><strong id="monitor-host-memory">—</strong><small id="monitor-host-pressure">—</small><small id="monitor-planner-workers">—</small></article>
   </section>
   <section class="monitor-summary monitor-storage" aria-label="Filesystem space">

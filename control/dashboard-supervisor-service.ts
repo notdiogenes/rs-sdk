@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { dashboardRevisions } from './dashboard-revisions';
+import { awsMetricsStore } from './dashboard-aws-metrics';
 import { connectDashboardRuntime, fleetSupervisorPolicyVersion, type RuntimeHealth } from './dashboard-runtime-transport';
 import type * as SupervisorPolicy from './dashboard-supervisor-policy';
 import { isTaskPolicy, type DashboardTaskPolicy } from './dashboard-task-policy-contract';
@@ -26,12 +27,15 @@ export async function createDashboardSupervisorHandler(source: string, stateDir:
         }),
         changedPaths: revisions.changedPaths,
     };
+    // Keep one database connection and polling schedule across policy swaps,
+    // including while a previous policy still has a refresh in flight.
+    const metrics = awsMetricsStore(stateDir);
     const handlers = new WeakMap<object, ReturnType<typeof SupervisorPolicy.createSupervisorHandler>>();
     const load = revisions.load<typeof SupervisorPolicy>('dashboard-supervisor-policy.ts', (module: unknown) => {
         const candidate = module as Partial<typeof SupervisorPolicy> | null;
         if (candidate?.supervisorPolicyVersion !== fleetSupervisorPolicyVersion ||
             candidate.runtimeProtocol !== health.protocol || typeof candidate.createSupervisorHandler !== 'function') return false;
-        const handle = candidate.createSupervisorHandler(runtime.call, updates, stateDir);
+        const handle = candidate.createSupervisorHandler(runtime.call, updates, stateDir, metrics);
         if (typeof handle !== 'function') return false;
         handlers.set(candidate, handle);
         return true;
