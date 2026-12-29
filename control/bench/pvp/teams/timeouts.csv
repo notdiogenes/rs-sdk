@@ -1,0 +1,5 @@
+panel,seed,side,arm,rival,ticks,lastRoll,x,z,enemyX,enemyZ,hp,enemyHP
+challenge,1900400006,1,interceptor,caster,3000,88,3108,3739,3108,3739,10,66
+challenge,1900400006,1,combined,caster,3000,88,3108,3739,3108,3739,7,59
+challenge,1900400006,1,blue,caster,3000,88,3108,3739,3108,3739,28,66
+challenge,1900402009,0,blue,pivot,3000,39,3103,3679,3103,3677,99,87

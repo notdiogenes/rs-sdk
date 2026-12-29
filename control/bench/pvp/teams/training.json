@@ -1,0 +1,532 @@
+{
+  "red": {
+    "instant": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 0,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 1,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      }
+    },
+    "patient": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 3,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 8,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      }
+    },
+    "switch": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 1,
+          "opener": true,
+          "closeGuard": false,
+          "guardTicks": 3,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      }
+    },
+    "whip": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 0,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 1000,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      }
+    },
+    "early": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 3,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 1,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      },
+      "feint": {
+        "start": 6,
+        "tiles": 6
+      }
+    },
+    "delayed": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 0,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 5,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      },
+      "feint": {
+        "start": 17,
+        "tiles": 8
+      }
+    },
+    "double": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 2,
+          "opener": true,
+          "closeGuard": true,
+          "guardTicks": 3,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      },
+      "feint": {
+        "start": 10,
+        "tiles": 6,
+        "repeat": 24
+      }
+    },
+    "counter": {
+      "rivalPolicy": {
+        "delay": true,
+        "step": {
+          "key": "tick",
+          "min": 0,
+          "below": false
+        },
+        "stairs": {
+          "key": "reserve",
+          "min": 40,
+          "below": false
+        },
+        "reacquire": true,
+        "recast": true,
+        "pressure": {
+          "cast": "never",
+          "display": 1,
+          "opener": true,
+          "closeGuard": false,
+          "guardTicks": 8,
+          "intercept": {
+            "lead": 0,
+            "prepare": 0,
+            "strike": "never",
+            "reserve": false
+          },
+          "retreat": {
+            "tiles": 3,
+            "window": 4,
+            "reverse": 2,
+            "returnMargin": 1
+          }
+        }
+      },
+      "feint": {
+        "start": 14,
+        "tiles": 4,
+        "repeat": 32
+      }
+    }
+  },
+  "chosen": {
+    "escape": {
+      "duel": "whip",
+      "feint": "delayed"
+    },
+    "deathmatch": {
+      "duel": "whip",
+      "feint": "delayed"
+    }
+  },
+  "generations": [
+    {
+      "escape": [
+        [
+          5,
+          4,
+          4,
+          5,
+          -2,
+          1,
+          3
+        ],
+        [
+          2,
+          2,
+          5,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          4,
+          3,
+          8,
+          2,
+          -1,
+          3,
+          2
+        ],
+        [
+          7,
+          6,
+          4,
+          7,
+          -3,
+          -2,
+          5
+        ],
+        [
+          3,
+          5,
+          12,
+          3,
+          2,
+          -1,
+          2
+        ],
+        [
+          9,
+          7,
+          6,
+          4,
+          -3,
+          2,
+          6
+        ]
+      ],
+      "deathmatch": [
+        [
+          5,
+          4,
+          4,
+          5,
+          -2,
+          1,
+          3
+        ],
+        [
+          2,
+          2,
+          5,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          4,
+          3,
+          8,
+          2,
+          -1,
+          3,
+          2
+        ],
+        [
+          7,
+          6,
+          4,
+          7,
+          -3,
+          -2,
+          5
+        ],
+        [
+          3,
+          5,
+          12,
+          3,
+          2,
+          -1,
+          2
+        ],
+        [
+          9,
+          7,
+          6,
+          4,
+          -3,
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "escape": [
+        [
+          7,
+          6,
+          4,
+          7,
+          -3,
+          -2,
+          5
+        ],
+        [
+          3,
+          5,
+          12,
+          3,
+          2,
+          -1,
+          2
+        ],
+        [
+          3,
+          5,
+          12,
+          7,
+          -3,
+          -2,
+          2
+        ],
+        [
+          7,
+          6,
+          4,
+          3,
+          2,
+          -1,
+          5
+        ],
+        [
+          6,
+          7,
+          3,
+          6,
+          -4,
+          -1,
+          5
+        ]
+      ],
+      "deathmatch": [
+        [
+          3,
+          5,
+          12,
+          3,
+          2,
+          -1,
+          2
+        ],
+        [
+          7,
+          6,
+          4,
+          7,
+          -3,
+          -2,
+          5
+        ],
+        [
+          7,
+          6,
+          4,
+          3,
+          2,
+          -1,
+          5
+        ],
+        [
+          3,
+          5,
+          12,
+          7,
+          -3,
+          -2,
+          2
+        ],
+        [
+          2,
+          6,
+          11,
+          2,
+          1,
+          0,
+          2
+        ]
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
+import { blueTactics, type Blue } from './blue-tactics.js';
 import { retreat, type RetreatRule } from './retreat.js';
 import { intercept, type Intercept } from './sara-chase.js';
 import { equip } from './style-offense.js';
@@ -49,6 +50,7 @@ export type Pressure = {
     intercept?: Intercept;
     retreat?: RetreatRule;
     disengage?: boolean;
+    blue?: Blue;
     predictMelee?: boolean;
 };
 type Decide = (t: number, v: View) => MobileAction;
@@ -60,7 +62,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number }
+    log: { changes: number; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -68,6 +70,7 @@ export function pressure(
         lastNature = 0,
         lastBlood = 0,
         charged = false;
+    const controller = rule.blue && blueTactics(rule.blue);
     let previousGap = Infinity, lastX = 0, lastZ = 0, stationary = 0, counter = -100;
     let confirm = rule.retreat && retreat(rule.retreat);
     let pursue = rule.intercept && intercept(rule.intercept);
@@ -78,6 +81,8 @@ export function pressure(
         prayer = -5;
     return (t, input) => {
         const v = input as MobileView;
+        const choice = controller?.(t, v);
+        if (choice) (log.estimates ??= []).push(choice.lead);
         const gapNow = v.foe.distance;
         const incoming = rule.predictMelee && v.foe.weapon === 4151 && gapNow <= 3 &&
             (gapNow < previousGap && previousGap < Infinity || previousGap <= 1);
@@ -109,7 +114,7 @@ export function pressure(
         if (v.breakContact) {
             // A stationary counterattack can end pursuit far from the departure point.
             // Clear the old path so a subsequent retreat needs fresh movement.
-            if (rule.disengage && chase && stationary >= 5 && t - counter <= 4 && rule.retreat)
+            if (rule.disengage && chase && stationary >= (choice?.contact ?? 5) && t - counter <= 4 && rule.retreat)
                 confirm = retreat(rule.retreat);
             const following = confirm ? confirm(v.foeZ!) : chase || v.foeZ! <= origin - 2;
             if (following && !chase) {
@@ -144,7 +149,7 @@ export function pressure(
             prayer = t;
         }
         for (const p of [10, 11]) if (v.points && !v.active.includes(p)) send({ pray: p });
-        if (chase && pursue) return pursue(t, v, ready, swap, guarded);
+        if (chase && pursue) return pursue(t, v, ready, swap, guarded, choice);
         const gap = v.foe.distance;
         const magic = air >= 4 && blood >= 2 && count(554) >= 2 && gap > 0 && gap <= 9;
         if (!charged && t === 0 && magic) send({ charge: true });
@@ -152,7 +157,7 @@ export function pressure(
             magic &&
             ((gap > 1 && (rule.opener || t < rooted || swings > 0)) ||
                 (gap === 1 &&
-                    ((rule.guardTicks !== undefined && guarded >= rule.guardTicks) ||
+                    ((rule.guardTicks !== undefined && guarded >= (choice?.guard ?? rule.guardTicks)) ||
                         rule.cast === 'always' ||
                         (v.overhead === 8 && (rule.cast === 'guard' || (rule.cast === 'mix' && swings % 2 === 0))))));
         if (t >= ready && cast) {

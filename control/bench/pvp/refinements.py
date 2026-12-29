@@ -137,15 +137,15 @@ def extract(raw, case):
     return rows
 
 
-def validate(rows):
-    standard.validate(rows, MODELS, cases, schedule)
+def validate(rows, models=MODELS, scenarios=cases, fixtures=schedule, dm_exempt='predict'):
+    standard.validate(rows, models, scenarios, fixtures)
     ref = {(r['seed'],r['side'],r['rival']):r for r in rows if r['arm']=='interceptor'}
     for r in rows:
         if r['commits']-r['returns'] not in (0,1) or (r['onset']>=0) != bool(r['commits']):
             raise ValueError('Inconsistent pursuit')
         if r['cell'].startswith('deathmatch'):
             k = r['seed'],r['side'],r['rival']
-            if r['commits'] or (r['arm']!='predict' and dict(r,arm='interceptor') != ref[k]):
+            if r['commits'] or (r['arm']!=dm_exempt and dict(r,arm='interceptor') != ref[k]):
                 raise ValueError(f'Deathmatch divergence at {k}')
         if any((r['hp'+str(t)] >= 0) != (r['ticks'] > t) for t in LANDMARKS):
             raise ValueError('Terminal observation')
@@ -169,7 +169,7 @@ def metrics(rows):
     return m
 
 
-def tables(rows):
+def tables(rows, models=MODELS, scenarios=cases, comparisons=None):
     scores = list(common.group_rows(rows, metrics=metrics))
     yield 'scores', scores
     yield 'exits', list(v10.exit_breakdown(rows))
@@ -189,11 +189,11 @@ def tables(rows):
         rivals[r['panel'],r['cell'],r['arm'],r['rival']].append(r)
     yield 'rivals', [dict(panel=p,cell=c,arm=a,rival=k,**metrics(group))
                      for (p,c,a,k),group in rivals.items()]
-    pairs = [('interceptor',a) for a in list(MODELS)[1:]]
+    pairs = comparisons or [('interceptor',a) for a in list(models)[1:]]
     extra = ('exitPP','meals','rivalMeals','stock','rivalStock','netStock','netDamage','chaseTicks','shared')
     paired = [dict(r,exitPP=100*int(r['result']=='exit' and r['enemyExit']),
                    netStock=r['stock']-r['rivalStock'],netDamage=r['dealt']-r['taken']) for r in rows]
-    yield 'paired', list(common.effects(paired,cases,lambda p,c:pairs,lambda p,c:MODELS,
+    yield 'paired', list(common.effects(paired,scenarios,lambda p,c:pairs,lambda p,c:models,
                                        extra=True,per_start=extra))
     yield 'forecasts', list(forecasts(rows))
     yield 'holds', list(holds(rows))

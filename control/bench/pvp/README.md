@@ -2,6 +2,8 @@
 
 [Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
 
+[Combined and Adaptive Blue against Interceptor · Red training and independent evaluation](TEAMS.md)
+
 [Five individual Interceptor changes, HP budgets and Entangle follow-ups](REFINEMENTS.md)
 
 [Tribrid v10 · Interceptor in Fleet Desk and the retreat trigger benchmark](INTERCEPTOR-V10.md)

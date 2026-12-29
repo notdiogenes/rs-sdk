@@ -21,7 +21,8 @@ export function intercept(rule: Intercept) {
     let z = 0;
     let prior = 0, previousX = 0, still = 0;
     let waiting = false;
-    return (t: number, v: MobileView, ready: number, swap: (id: number) => void, guarded = 0): MobileAction => {
+    return (t: number, v: MobileView, ready: number, swap: (id: number) => void, guarded = 0,
+        choice?: { still: number; under: number }): MobileAction => {
         const X = v.foeX!;
         const Z = v.foeZ!;
         const gap = v.foe.distance;
@@ -56,7 +57,7 @@ export function intercept(rule: Intercept) {
             return { walk: tile };
         };
         // Queue all equipment alongside the spell. Pursue during its cooldown.
-        const settled = rule.conditional && gap === 1 && still >= 4;
+        const settled = rule.conditional && gap === 1 && still >= (choice?.still ?? 4);
         if (left <= -5 && bind && !settled) {
             if (gap && gap <= 9 && t >= ready) return spell(1592);
             if (gap > 1 || !gap || moving) return run(gap > 1 ? 2 : 1);
@@ -71,7 +72,7 @@ export function intercept(rule: Intercept) {
         }
         // Only use local terrain and visible positions. Leave a tick for the
         // step out and keep the final four ticks available for the chase.
-        if (rule.localStep && rule.walkable && left > 4 && gap <= 1) {
+        if (rule.localStep && rule.walkable && left > (choice?.under ?? 4) && gap <= 1) {
             const exit = [[0,-1],[-1,0],[1,0],[0,1]].find(([dx,dz]) =>
                 Z + dz >= EDGE_Z && rule.walkable!(0, X, Z, X + dx, Z + dz));
             if (exit) {

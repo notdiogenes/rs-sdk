@@ -1,3 +1,4 @@
+import { redFeint } from './red-feint.js';
 import { turnFighter } from './turn-fighter.js';
 import { arenaOpponent } from './adaptive-opponent.js';
 import { kitAction, onKit } from './saradomin.js';
@@ -284,6 +285,10 @@ export async function trainBench(spec: {
             if (!gear?.[rival].goondelf || race) throw Error('Invalid Adaptive opponent');
             decide[rival] = successor(study.rivalPolicy, !!gear[rival].deathmatch, decide[rival],
                 { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a)));
+        }
+        if (match && study?.feint) {
+            const rival = 1 - match.side;
+            decide[rival] = redFeint(study.feint, decide[rival], isLineOfWalk);
         }
         if (match && study?.turnAt !== undefined) {
             const turn = turnFighter(study.turnAt, !!gear?.[0].deathmatch, isLineOfWalk);

@@ -13,6 +13,7 @@ export type Encounter = {
     panel: 'duel' | 'south' | 'stairs' | 'reactive' | 'recovery' | 'timing' | 'retreat';
     departure?: number;
     turnAt?: number;
+    feint?: import('./red-feint.js').Feint;
     recordResources?: boolean;
 };
 type Decide = (t: number, input: View) => MobileAction;
