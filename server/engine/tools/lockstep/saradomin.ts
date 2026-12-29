@@ -1,3 +1,4 @@
+import { frozenRange, type RangePolicy, type RangeLog } from './frozen-range.js';
 import { reversalWindow, spacingTile, type ReversalPlan } from './reversal.js';
 import { counterplay } from './ice-counter.js';
 import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
@@ -55,6 +56,7 @@ export type Pressure = {
     retreat?: RetreatRule;
     lateIntercept?: boolean;
     reversal?: ReversalPlan;
+    frozenRange?: RangePolicy;
     disengage?: boolean;
     blue?: Blue;
     ice?: IcePlan;
@@ -71,7 +73,7 @@ export function pressure(
     base: Decide,
     queued: MobileAction[],
     send: (a: MobileAction) => void,
-    log: { changes: number; reversals?: number[]; spacing?: number[]; breaks?: number[]; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
+    log: RangeLog & { changes: number; reversals?: number[]; spacing?: number[]; breaks?: number[]; counters?: number[][]; commits?: number; returns?: number; onset?: number; chaseTicks?: number; estimates?: number[]; repairs?: number[]; freezeOrders?: number[]; shadow?: number[]; remaining?: number[] }
 ): Decide {
     let ready = 0,
         origin = 0,
@@ -81,6 +83,7 @@ export function pressure(
         charged = false;
     const recovery = rule.recover && rule.sight && rule.intercept?.walkable
         ? castRecovery(rule.intercept.walkable, rule.sight) : undefined;
+    const range = rule.frozenRange && frozenRange(rule.frozenRange, log);
     const observeTurn = rule.reversal && reversalWindow(rule.reversal.duration);
     const observeBreak = rule.lateIntercept && lateRetreat();
     const reader = rule.ice?.counter && counterplay(rule.ice.counter);
@@ -196,6 +199,21 @@ export function pressure(
         };
         if (rule.ice) {
             if (exit) return { walk: exit };
+            const move = range?.(t, v, choice?.lead ?? 0, guarded, left!, ready - t,
+                t < rooted, chase || !!fleeing);
+            if (move === 'wait') {
+                (log.rangeMoves ??= []).push(t);
+                swap(2503);
+                swap(4087);
+                return null;
+            }
+            if (move === 'step') {
+                const tile = spacingTile(v, rule.intercept?.walkable, rule.sight);
+                if (tile) {
+                    (log.rangeMoves ??= []).push(t);
+                    return { walk: tile };
+                }
+            }
             const turn = rule.reversal;
             if (turn && returned && !fleeing && guarded >= turn.guard) {
                 (log.reversals ??= []).push(t);
