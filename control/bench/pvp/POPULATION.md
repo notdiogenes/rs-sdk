@@ -2,6 +2,8 @@
 
 **Keep Frontier and Rush in Fleet. Keep Red as a deathmatch sparring partner and Blue as a level 30 escape candidate.** Red beat Blue 76–52 in direct deathmatches, but won 46 fewer deathmatches than Frontier against the historical lineup. Blue's escape gain against that lineup repeated at level 30. Direct games did not establish a Blue advantage. [Main results](population-results.json) · [Repeat and parent results](population-parent.json) · [Experiment log](https://github.com/notdiogenes/rs-sdk/issues/235)
 
+[Next experiment with separate Red specialists and Blue](SPLIT.md)
+
 ## Direct games on fresh seeds
 
 Each row has 128 starts, split evenly between levels 1 and 30. Both fighters played both seats on each seed. The difference is the first fighter's score minus the second's. The [referee](population_referee.py) kept the two modes separate. [Match records](population-results.json)

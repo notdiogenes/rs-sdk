@@ -1,0 +1,7276 @@
+{
+  "safety": 50,
+  "history": {
+    "redDM": [
+      {
+        "champion": "start0",
+        "winner": "start0",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.9607,
+              -0.32124,
+              0.01956,
+              0.29073,
+              -0.05508,
+              0.85007,
+              0.77021,
+              -0.2785,
+              -0.13084,
+              -0.07481,
+              0.1502,
+              -0.02048,
+              -0.0445,
+              -0.04552,
+              0.05572,
+              0.40852,
+              0.05913,
+              0.21815,
+              -0.35234,
+              -0.1789
+            ],
+            [
+              -1.21169,
+              0.2831,
+              0.04078,
+              -0.00092,
+              -0.08116,
+              -0.31007,
+              -0.03129,
+              -0.15528,
+              -0.21315,
+              -0.47154,
+              -0.00619,
+              0.15618,
+              0.45169,
+              0.04373,
+              -0.08137,
+              -0.07056,
+              0.04365,
+              -0.21553,
+              0.21638,
+              0.37132
+            ],
+            [
+              -0.81854,
+              0.75375,
+              -0.09196,
+              -0.11196,
+              0.04911,
+              0.36601,
+              -0.34516,
+              -0.02524,
+              -0.07042,
+              0.10634,
+              -0.11345,
+              -0.27753,
+              -0.16311,
+              0.11133,
+              0.01934,
+              -0.06954,
+              -0.05798,
+              0.06731,
+              0.01684,
+              0.22277
+            ],
+            [
+              -1.09504,
+              0.20261,
+              -0.08622,
+              0.12669,
+              0.02998,
+              -0.0507,
+              -0.35115,
+              -0.01435,
+              0.21067,
+              -0.24555,
+              0.14996,
+              0.25769,
+              0.19782,
+              -0.18545,
+              -0.0315,
+              -0.44721,
+              -0.14716,
+              0.01392,
+              0.04375,
+              -0.15039
+            ],
+            [
+              -1.22254,
+              -0.05648,
+              0.10176,
+              -0.0142,
+              0.13375,
+              0.27121,
+              -0.14312,
+              -0.19346,
+              -0.52182,
+              -0.26242,
+              0.18253,
+              -0.01722,
+              0.04699,
+              -0.54974,
+              0.21166,
+              0.24852,
+              -0.10108,
+              2.30711,
+              0.27672,
+              -0.00825
+            ],
+            [
+              -1.24052,
+              -0.48555,
+              0.37451,
+              0.23759,
+              0.76582,
+              -0.2021,
+              -0.74542,
+              0.44259,
+              -0.16958,
+              -0.01452,
+              -0.25201,
+              0.14781,
+              0.46447,
+              -0.25495,
+              -0.09644,
+              0.16367,
+              0.22835,
+              0.17738,
+              -0.10608,
+              -0.14139
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 25,
+            "survived": 25,
+            "deaths": 23,
+            "score5": 225,
+            "seats5": [
+              126,
+              99
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 108
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 9,
+              "current/bluePrior": 90,
+              "frontier/frontier": 36,
+              "previous/blueBase": 36,
+              "rush/rush": 36,
+              "self/redDMPrior": 18
+            },
+            "turns": 7716,
+            "changes": 0,
+            "actions": [
+              7716,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 25,
+            "survived": 25,
+            "deaths": 23,
+            "score5": 225,
+            "seats5": [
+              81,
+              144
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 108
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 18,
+              "current/bluePrior": 72,
+              "frontier/frontier": 45,
+              "previous/blueBase": 36,
+              "rush/rush": 36,
+              "self/redDMPrior": 18
+            },
+            "turns": 7566,
+            "changes": 5216,
+            "actions": [
+              4219,
+              478,
+              181,
+              1367,
+              0,
+              1009,
+              312
+            ],
+            "attacks": 3347,
+            "changedStarts": 48
+          },
+          "start0": {
+            "starts": 48,
+            "wins": 35,
+            "survived": 35,
+            "deaths": 13,
+            "score5": 315,
+            "seats5": [
+              135,
+              180
+            ],
+            "cells5": {
+              "deathmatch1": 144,
+              "deathmatch30": 171
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 27,
+              "current/bluePrior": 108,
+              "frontier/frontier": 54,
+              "previous/blueBase": 54,
+              "rush/rush": 54,
+              "self/redDMPrior": 18
+            },
+            "turns": 7591,
+            "changes": 5169,
+            "actions": [
+              4246,
+              493,
+              0,
+              1418,
+              0,
+              1056,
+              378
+            ],
+            "attacks": 3345,
+            "changedStarts": 48
+          },
+          "start1": {
+            "starts": 48,
+            "wins": 23,
+            "survived": 23,
+            "deaths": 25,
+            "score5": 207,
+            "seats5": [
+              126,
+              81
+            ],
+            "cells5": {
+              "deathmatch1": 108,
+              "deathmatch30": 99
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 9,
+              "current/bluePrior": 99,
+              "frontier/frontier": 27,
+              "previous/blueBase": 27,
+              "rush/rush": 36,
+              "self/redDMPrior": 9
+            },
+            "turns": 7514,
+            "changes": 1966,
+            "actions": [
+              119,
+              1520,
+              0,
+              0,
+              0,
+              482,
+              5393
+            ],
+            "attacks": 7395,
+            "changedStarts": 48
+          },
+          "start2": {
+            "starts": 48,
+            "wins": 14,
+            "survived": 14,
+            "deaths": 34,
+            "score5": 126,
+            "seats5": [
+              54,
+              72
+            ],
+            "cells5": {
+              "deathmatch1": 81,
+              "deathmatch30": 45
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 0,
+              "current/bluePrior": 54,
+              "frontier/frontier": 18,
+              "previous/blueBase": 18,
+              "rush/rush": 27,
+              "self/redDMPrior": 9
+            },
+            "turns": 8456,
+            "changes": 3123,
+            "actions": [
+              320,
+              4064,
+              0,
+              3964,
+              0,
+              108,
+              0
+            ],
+            "attacks": 8136,
+            "changedStarts": 48
+          },
+          "start3": {
+            "starts": 48,
+            "wins": 25,
+            "survived": 25,
+            "deaths": 23,
+            "score5": 225,
+            "seats5": [
+              126,
+              99
+            ],
+            "cells5": {
+              "deathmatch1": 108,
+              "deathmatch30": 117
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 9,
+              "current/bluePrior": 90,
+              "frontier/frontier": 36,
+              "previous/blueBase": 36,
+              "rush/rush": 36,
+              "self/redDMPrior": 18
+            },
+            "turns": 7840,
+            "changes": 3598,
+            "actions": [
+              5957,
+              69,
+              0,
+              48,
+              0,
+              1766,
+              0
+            ],
+            "attacks": 1883,
+            "changedStarts": 13
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 16,
+            "survived": 16,
+            "deaths": 32,
+            "score5": 144,
+            "seats5": [
+              63,
+              81
+            ],
+            "cells5": {
+              "deathmatch1": 36,
+              "deathmatch30": 108
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 0,
+              "current/bluePrior": 36,
+              "frontier/frontier": 27,
+              "previous/blueBase": 36,
+              "rush/rush": 27,
+              "self/redDMPrior": 18
+            },
+            "turns": 8250,
+            "changes": 3474,
+            "actions": [
+              2805,
+              182,
+              0,
+              4828,
+              0,
+              230,
+              205
+            ],
+            "attacks": 5445,
+            "changedStarts": 48
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 21,
+            "survived": 21,
+            "deaths": 27,
+            "score5": 189,
+            "seats5": [
+              117,
+              72
+            ],
+            "cells5": {
+              "deathmatch1": 99,
+              "deathmatch30": 90
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 27,
+              "current/bluePrior": 54,
+              "frontier/frontier": 36,
+              "previous/blueBase": 27,
+              "rush/rush": 36,
+              "self/redDMPrior": 9
+            },
+            "turns": 7539,
+            "changes": 4218,
+            "actions": [
+              5245,
+              223,
+              227,
+              0,
+              0,
+              1541,
+              303
+            ],
+            "attacks": 2294,
+            "changedStarts": 44
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 22,
+            "survived": 22,
+            "deaths": 26,
+            "score5": 198,
+            "seats5": [
+              108,
+              90
+            ],
+            "cells5": {
+              "deathmatch1": 135,
+              "deathmatch30": 63
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 18,
+              "current/bluePrior": 72,
+              "frontier/frontier": 36,
+              "previous/blueBase": 27,
+              "rush/rush": 36,
+              "self/redDMPrior": 9
+            },
+            "turns": 8017,
+            "changes": 5205,
+            "actions": [
+              4264,
+              374,
+              0,
+              96,
+              0,
+              1392,
+              1891
+            ],
+            "attacks": 3753,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 26,
+            "survived": 26,
+            "deaths": 22,
+            "score5": 234,
+            "seats5": [
+              99,
+              135
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 117
+            },
+            "rivals5": {
+              "cross/redEscapePrior": 9,
+              "current/bluePrior": 108,
+              "frontier/frontier": 36,
+              "previous/blueBase": 18,
+              "rush/rush": 45,
+              "self/redDMPrior": 18
+            },
+            "turns": 8442,
+            "changes": 3781,
+            "actions": [
+              4572,
+              7,
+              140,
+              3285,
+              0,
+              423,
+              15
+            ],
+            "attacks": 3870,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "start0",
+          "m1-1",
+          "start3"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -1.14381,
+              -0.16905,
+              -0.21255,
+              0.02794,
+              -0.19885,
+              0.58556,
+              -0.07023,
+              -0.53249,
+              -0.12957,
+              -0.03609,
+              0.22794,
+              0.17117,
+              -0.02641,
+              -0.06052,
+              0.18745,
+              0.81915,
+              0.03989,
+              0.05379,
+              -0.34308,
+              -0.02134
+            ],
+            [
+              -1.2324,
+              0.45252,
+              -0.14367,
+              -0.08609,
+              0.4361,
+              -0.19342,
+              -0.07895,
+              -0.08902,
+              -0.15876,
+              -0.37997,
+              -0.02867,
+              -0.05515,
+              0.3705,
+              -0.06937,
+              0.03547,
+              -0.03852,
+              0.17965,
+              -0.50933,
+              0.27693,
+              0.44677
+            ],
+            [
+              -0.8703,
+              0.7869,
+              -0.13335,
+              0.07192,
+              0.43279,
+              0.03757,
+              -0.52558,
+              0.13776,
+              -0.23833,
+              -0.06064,
+              0.03768,
+              -0.34627,
+              -0.36645,
+              0.06545,
+              -0.01152,
+              0.04984,
+              -0.08363,
+              0.16712,
+              0.04352,
+              0.48307
+            ],
+            [
+              -1.09008,
+              0.2582,
+              -0.0578,
+              -0.02546,
+              0.0296,
+              -0.37286,
+              0.13667,
+              -0.05684,
+              0.32115,
+              -0.36031,
+              -0.0009,
+              0.36268,
+              0.19209,
+              -0.35315,
+              -0.05288,
+              -0.05081,
+              -0.19484,
+              -0.49153,
+              -0.03544,
+              0.02113
+            ],
+            [
+              -1.26073,
+              0.0693,
+              -0.09874,
+              -0.20936,
+              0.18428,
+              0.39483,
+              0.17553,
+              -0.10591,
+              -0.50567,
+              -0.41081,
+              0.34636,
+              -0.21887,
+              0.03738,
+              -0.63382,
+              0.09955,
+              0.0224,
+              0.10212,
+              2.16295,
+              0.18499,
+              0.001
+            ],
+            [
+              -1.48028,
+              -0.2225,
+              -0.03075,
+              0.34152,
+              0.68458,
+              -0.30156,
+              -1.01658,
+              0.20134,
+              -0.12458,
+              0.21942,
+              -0.3097,
+              0.22525,
+              0.52649,
+              -0.37648,
+              -0.25763,
+              0.50578,
+              0.36928,
+              0.18197,
+              0.10428,
+              -0.30482
+            ]
+          ]
+        },
+        "opponents": {
+          "current/bluePrior": 16,
+          "previous/blueBase": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redDMPrior": 4,
+          "cross/redEscapePrior": 4
+        }
+      },
+      {
+        "champion": "keep0",
+        "winner": "prior",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.9607,
+              -0.32124,
+              0.01956,
+              0.29073,
+              -0.05508,
+              0.85007,
+              0.77021,
+              -0.2785,
+              -0.13084,
+              -0.07481,
+              0.1502,
+              -0.02048,
+              -0.0445,
+              -0.04552,
+              0.05572,
+              0.40852,
+              0.05913,
+              0.21815,
+              -0.35234,
+              -0.1789
+            ],
+            [
+              -1.21169,
+              0.2831,
+              0.04078,
+              -0.00092,
+              -0.08116,
+              -0.31007,
+              -0.03129,
+              -0.15528,
+              -0.21315,
+              -0.47154,
+              -0.00619,
+              0.15618,
+              0.45169,
+              0.04373,
+              -0.08137,
+              -0.07056,
+              0.04365,
+              -0.21553,
+              0.21638,
+              0.37132
+            ],
+            [
+              -0.81854,
+              0.75375,
+              -0.09196,
+              -0.11196,
+              0.04911,
+              0.36601,
+              -0.34516,
+              -0.02524,
+              -0.07042,
+              0.10634,
+              -0.11345,
+              -0.27753,
+              -0.16311,
+              0.11133,
+              0.01934,
+              -0.06954,
+              -0.05798,
+              0.06731,
+              0.01684,
+              0.22277
+            ],
+            [
+              -1.09504,
+              0.20261,
+              -0.08622,
+              0.12669,
+              0.02998,
+              -0.0507,
+              -0.35115,
+              -0.01435,
+              0.21067,
+              -0.24555,
+              0.14996,
+              0.25769,
+              0.19782,
+              -0.18545,
+              -0.0315,
+              -0.44721,
+              -0.14716,
+              0.01392,
+              0.04375,
+              -0.15039
+            ],
+            [
+              -1.22254,
+              -0.05648,
+              0.10176,
+              -0.0142,
+              0.13375,
+              0.27121,
+              -0.14312,
+              -0.19346,
+              -0.52182,
+              -0.26242,
+              0.18253,
+              -0.01722,
+              0.04699,
+              -0.54974,
+              0.21166,
+              0.24852,
+              -0.10108,
+              2.30711,
+              0.27672,
+              -0.00825
+            ],
+            [
+              -1.24052,
+              -0.48555,
+              0.37451,
+              0.23759,
+              0.76582,
+              -0.2021,
+              -0.74542,
+              0.44259,
+              -0.16958,
+              -0.01452,
+              -0.25201,
+              0.14781,
+              0.46447,
+              -0.25495,
+              -0.09644,
+              0.16367,
+              0.22835,
+              0.17738,
+              -0.10608,
+              -0.14139
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 24,
+            "survived": 24,
+            "deaths": 24,
+            "score5": 216,
+            "seats5": [
+              117,
+              99
+            ],
+            "cells5": {
+              "deathmatch1": 108,
+              "deathmatch30": 108
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/blue0": 72,
+              "frontier/frontier": 36,
+              "previous/blueBase": 36,
+              "rush/rush": 36,
+              "self/redDM0": 18
+            },
+            "turns": 7586,
+            "changes": 0,
+            "actions": [
+              7586,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 31,
+            "survived": 31,
+            "deaths": 17,
+            "score5": 279,
+            "seats5": [
+              135,
+              144
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 162
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/blue0": 90,
+              "frontier/frontier": 54,
+              "previous/blueBase": 45,
+              "rush/rush": 54,
+              "self/redDM0": 18
+            },
+            "turns": 8735,
+            "changes": 5871,
+            "actions": [
+              4958,
+              507,
+              149,
+              1559,
+              0,
+              1226,
+              336
+            ],
+            "attacks": 3777,
+            "changedStarts": 48
+          },
+          "keep0": {
+            "starts": 48,
+            "wins": 28,
+            "survived": 28,
+            "deaths": 20,
+            "score5": 252,
+            "seats5": [
+              108,
+              144
+            ],
+            "cells5": {
+              "deathmatch1": 90,
+              "deathmatch30": 162
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/blue0": 81,
+              "frontier/frontier": 36,
+              "previous/blueBase": 45,
+              "rush/rush": 54,
+              "self/redDM0": 18
+            },
+            "turns": 8560,
+            "changes": 5770,
+            "actions": [
+              4830,
+              498,
+              0,
+              1589,
+              0,
+              1228,
+              415
+            ],
+            "attacks": 3730,
+            "changedStarts": 48
+          },
+          "keep1": {
+            "starts": 48,
+            "wins": 17,
+            "survived": 17,
+            "deaths": 31,
+            "score5": 153,
+            "seats5": [
+              90,
+              63
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 81
+            },
+            "rivals5": {
+              "cross/redEscape0": 0,
+              "current/blue0": 72,
+              "frontier/frontier": 27,
+              "previous/blueBase": 9,
+              "rush/rush": 27,
+              "self/redDM0": 18
+            },
+            "turns": 9295,
+            "changes": 4239,
+            "actions": [
+              5070,
+              9,
+              114,
+              3533,
+              0,
+              537,
+              32
+            ],
+            "attacks": 4225,
+            "changedStarts": 48
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 23,
+            "survived": 23,
+            "deaths": 25,
+            "score5": 207,
+            "seats5": [
+              99,
+              108
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 135
+            },
+            "rivals5": {
+              "cross/redEscape0": 9,
+              "current/blue0": 63,
+              "frontier/frontier": 45,
+              "previous/blueBase": 36,
+              "rush/rush": 27,
+              "self/redDM0": 27
+            },
+            "turns": 8567,
+            "changes": 5794,
+            "actions": [
+              3267,
+              1048,
+              0,
+              1686,
+              0,
+              921,
+              1645
+            ],
+            "attacks": 5300,
+            "changedStarts": 48
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 22,
+            "survived": 22,
+            "deaths": 26,
+            "score5": 198,
+            "seats5": [
+              117,
+              81
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 81
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/blue0": 72,
+              "frontier/frontier": 27,
+              "previous/blueBase": 36,
+              "rush/rush": 36,
+              "self/redDM0": 9
+            },
+            "turns": 8220,
+            "changes": 3722,
+            "actions": [
+              4408,
+              352,
+              0,
+              2199,
+              0,
+              1261,
+              0
+            ],
+            "attacks": 3812,
+            "changedStarts": 48
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 4,
+            "deaths": 44,
+            "score5": 36,
+            "seats5": [
+              9,
+              27
+            ],
+            "cells5": {
+              "deathmatch1": 18,
+              "deathmatch30": 18
+            },
+            "rivals5": {
+              "cross/redEscape0": 9,
+              "current/blue0": 9,
+              "frontier/frontier": 0,
+              "previous/blueBase": 18,
+              "rush/rush": 0,
+              "self/redDM0": 0
+            },
+            "turns": 9018,
+            "changes": 5567,
+            "actions": [
+              3708,
+              0,
+              4434,
+              597,
+              0,
+              275,
+              4
+            ],
+            "attacks": 5310,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 23,
+            "survived": 23,
+            "deaths": 25,
+            "score5": 207,
+            "seats5": [
+              99,
+              108
+            ],
+            "cells5": {
+              "deathmatch1": 135,
+              "deathmatch30": 72
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/blue0": 72,
+              "frontier/frontier": 18,
+              "previous/blueBase": 27,
+              "rush/rush": 36,
+              "self/redDM0": 36
+            },
+            "turns": 9450,
+            "changes": 4722,
+            "actions": [
+              3557,
+              1057,
+              0,
+              4373,
+              0,
+              463,
+              0
+            ],
+            "attacks": 5893,
+            "changedStarts": 48
+          },
+          "m2+1": {
+            "starts": 48,
+            "wins": 28,
+            "survived": 28,
+            "deaths": 20,
+            "score5": 252,
+            "seats5": [
+              108,
+              144
+            ],
+            "cells5": {
+              "deathmatch1": 117,
+              "deathmatch30": 135
+            },
+            "rivals5": {
+              "cross/redEscape0": 36,
+              "current/blue0": 90,
+              "frontier/frontier": 45,
+              "previous/blueBase": 36,
+              "rush/rush": 27,
+              "self/redDM0": 18
+            },
+            "turns": 7799,
+            "changes": 5538,
+            "actions": [
+              108,
+              4561,
+              47,
+              1180,
+              802,
+              1101,
+              0
+            ],
+            "attacks": 7691,
+            "changedStarts": 48
+          },
+          "m2-1": {
+            "starts": 48,
+            "wins": 9,
+            "survived": 9,
+            "deaths": 39,
+            "score5": 81,
+            "seats5": [
+              54,
+              27
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 54
+            },
+            "rivals5": {
+              "cross/redEscape0": 0,
+              "current/blue0": 18,
+              "frontier/frontier": 27,
+              "previous/blueBase": 9,
+              "rush/rush": 9,
+              "self/redDM0": 18
+            },
+            "turns": 9335,
+            "changes": 5431,
+            "actions": [
+              3941,
+              0,
+              202,
+              2126,
+              8,
+              1487,
+              1571
+            ],
+            "attacks": 5394,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "keep0",
+          "m2+1",
+          "m0+1"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -0.63207,
+              0.37922,
+              -0.2675,
+              0.28779,
+              0.29941,
+              0.66361,
+              0.94291,
+              -1.19406,
+              0.23041,
+              -0.02085,
+              0.24815,
+              0.1612,
+              0.3386,
+              0.45758,
+              0.22162,
+              0.73508,
+              0.27751,
+              0.47493,
+              -0.04894,
+              -0.04999
+            ],
+            [
+              -0.90153,
+              0.22657,
+              -0.561,
+              0.56405,
+              -0.2374,
+              -0.14149,
+              -0.45474,
+              -0.12447,
+              -0.15266,
+              -0.28719,
+              -0.07689,
+              -0.34202,
+              0.68613,
+              0.03563,
+              0.14985,
+              0.62213,
+              -0.07478,
+              -0.91721,
+              -0.22592,
+              0.26463
+            ],
+            [
+              -1.22142,
+              0.52771,
+              -0.13999,
+              -0.03356,
+              0.0212,
+              0.30081,
+              -0.11912,
+              0.00847,
+              0.05339,
+              0.16911,
+              -0.1704,
+              -0.53657,
+              -0.22549,
+              0.24533,
+              0.30709,
+              0.42475,
+              0.51263,
+              -0.42819,
+              0.46985,
+              0.72331
+            ],
+            [
+              -0.97006,
+              0.11621,
+              0.29919,
+              0.61177,
+              0.29096,
+              -0.29649,
+              -0.82072,
+              -0.26517,
+              0.58574,
+              -0.29544,
+              -0.01968,
+              0.28245,
+              0.67728,
+              0.25218,
+              0.29535,
+              0.62747,
+              -0.32435,
+              -0.37228,
+              -0.02935,
+              -0.05193
+            ],
+            [
+              -1.34434,
+              -0.58343,
+              0.1368,
+              -0.36034,
+              -0.23207,
+              -0.45162,
+              1.43375,
+              0.43017,
+              -0.44279,
+              -0.41491,
+              -0.27982,
+              -0.12174,
+              -0.15941,
+              -0.16718,
+              0.99055,
+              -0.31387,
+              0.14547,
+              1.937,
+              0.6829,
+              -0.00662
+            ],
+            [
+              -0.87258,
+              -0.15069,
+              0.09943,
+              0.37844,
+              -0.02599,
+              -0.19246,
+              -1.4977,
+              0.26216,
+              -0.35663,
+              -0.26345,
+              -0.49298,
+              0.58391,
+              0.7149,
+              -0.30606,
+              -0.18523,
+              -0.48789,
+              -0.57326,
+              0.3893,
+              0.17321,
+              -0.13778
+            ]
+          ]
+        },
+        "opponents": {
+          "current/blue0": 16,
+          "previous/blueBase": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redDM0": 4,
+          "cross/redEscape0": 4
+        }
+      },
+      {
+        "champion": "keep0",
+        "winner": "keep0",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.9607,
+              -0.32124,
+              0.01956,
+              0.29073,
+              -0.05508,
+              0.85007,
+              0.77021,
+              -0.2785,
+              -0.13084,
+              -0.07481,
+              0.1502,
+              -0.02048,
+              -0.0445,
+              -0.04552,
+              0.05572,
+              0.40852,
+              0.05913,
+              0.21815,
+              -0.35234,
+              -0.1789
+            ],
+            [
+              -1.21169,
+              0.2831,
+              0.04078,
+              -0.00092,
+              -0.08116,
+              -0.31007,
+              -0.03129,
+              -0.15528,
+              -0.21315,
+              -0.47154,
+              -0.00619,
+              0.15618,
+              0.45169,
+              0.04373,
+              -0.08137,
+              -0.07056,
+              0.04365,
+              -0.21553,
+              0.21638,
+              0.37132
+            ],
+            [
+              -0.81854,
+              0.75375,
+              -0.09196,
+              -0.11196,
+              0.04911,
+              0.36601,
+              -0.34516,
+              -0.02524,
+              -0.07042,
+              0.10634,
+              -0.11345,
+              -0.27753,
+              -0.16311,
+              0.11133,
+              0.01934,
+              -0.06954,
+              -0.05798,
+              0.06731,
+              0.01684,
+              0.22277
+            ],
+            [
+              -1.09504,
+              0.20261,
+              -0.08622,
+              0.12669,
+              0.02998,
+              -0.0507,
+              -0.35115,
+              -0.01435,
+              0.21067,
+              -0.24555,
+              0.14996,
+              0.25769,
+              0.19782,
+              -0.18545,
+              -0.0315,
+              -0.44721,
+              -0.14716,
+              0.01392,
+              0.04375,
+              -0.15039
+            ],
+            [
+              -1.22254,
+              -0.05648,
+              0.10176,
+              -0.0142,
+              0.13375,
+              0.27121,
+              -0.14312,
+              -0.19346,
+              -0.52182,
+              -0.26242,
+              0.18253,
+              -0.01722,
+              0.04699,
+              -0.54974,
+              0.21166,
+              0.24852,
+              -0.10108,
+              2.30711,
+              0.27672,
+              -0.00825
+            ],
+            [
+              -1.24052,
+              -0.48555,
+              0.37451,
+              0.23759,
+              0.76582,
+              -0.2021,
+              -0.74542,
+              0.44259,
+              -0.16958,
+              -0.01452,
+              -0.25201,
+              0.14781,
+              0.46447,
+              -0.25495,
+              -0.09644,
+              0.16367,
+              0.22835,
+              0.17738,
+              -0.10608,
+              -0.14139
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 20,
+            "survived": 20,
+            "deaths": 28,
+            "score5": 180,
+            "seats5": [
+              99,
+              81
+            ],
+            "cells5": {
+              "deathmatch1": 108,
+              "deathmatch30": 72
+            },
+            "rivals5": {
+              "cross/redEscape1": 18,
+              "current/blue1": 63,
+              "frontier/frontier": 36,
+              "previous/blue0": 9,
+              "rush/rush": 36,
+              "self/redDM0": 18,
+              "self/redDM1": 0
+            },
+            "turns": 7963,
+            "changes": 0,
+            "actions": [
+              7963,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 30,
+            "survived": 30,
+            "deaths": 18,
+            "score5": 270,
+            "seats5": [
+              135,
+              135
+            ],
+            "cells5": {
+              "deathmatch1": 126,
+              "deathmatch30": 144
+            },
+            "rivals5": {
+              "cross/redEscape1": 27,
+              "current/blue1": 108,
+              "frontier/frontier": 36,
+              "previous/blue0": 45,
+              "rush/rush": 36,
+              "self/redDM0": 9,
+              "self/redDM1": 9
+            },
+            "turns": 8698,
+            "changes": 5846,
+            "actions": [
+              4851,
+              532,
+              130,
+              1518,
+              0,
+              1193,
+              474
+            ],
+            "attacks": 3847,
+            "changedStarts": 48
+          },
+          "keep0": {
+            "starts": 48,
+            "wins": 36,
+            "survived": 36,
+            "deaths": 12,
+            "score5": 324,
+            "seats5": [
+              144,
+              180
+            ],
+            "cells5": {
+              "deathmatch1": 171,
+              "deathmatch30": 153
+            },
+            "rivals5": {
+              "cross/redEscape1": 27,
+              "current/blue1": 126,
+              "frontier/frontier": 54,
+              "previous/blue0": 63,
+              "rush/rush": 36,
+              "self/redDM0": 9,
+              "self/redDM1": 9
+            },
+            "turns": 8723,
+            "changes": 5767,
+            "actions": [
+              4915,
+              544,
+              0,
+              1530,
+              0,
+              1232,
+              502
+            ],
+            "attacks": 3808,
+            "changedStarts": 48
+          },
+          "keep1": {
+            "starts": 48,
+            "wins": 28,
+            "survived": 28,
+            "deaths": 20,
+            "score5": 252,
+            "seats5": [
+              90,
+              162
+            ],
+            "cells5": {
+              "deathmatch1": 144,
+              "deathmatch30": 108
+            },
+            "rivals5": {
+              "cross/redEscape1": 36,
+              "current/blue1": 99,
+              "frontier/frontier": 36,
+              "previous/blue0": 36,
+              "rush/rush": 45,
+              "self/redDM0": 0,
+              "self/redDM1": 0
+            },
+            "turns": 7859,
+            "changes": 5700,
+            "actions": [
+              90,
+              4542,
+              61,
+              1056,
+              970,
+              1140,
+              0
+            ],
+            "attacks": 7769,
+            "changedStarts": 48
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 21,
+            "survived": 21,
+            "deaths": 27,
+            "score5": 189,
+            "seats5": [
+              72,
+              117
+            ],
+            "cells5": {
+              "deathmatch1": 99,
+              "deathmatch30": 90
+            },
+            "rivals5": {
+              "cross/redEscape1": 18,
+              "current/blue1": 54,
+              "frontier/frontier": 27,
+              "previous/blue0": 45,
+              "rush/rush": 36,
+              "self/redDM0": 0,
+              "self/redDM1": 9
+            },
+            "turns": 8564,
+            "changes": 4540,
+            "actions": [
+              4039,
+              46,
+              71,
+              2892,
+              0,
+              592,
+              924
+            ],
+            "attacks": 4525,
+            "changedStarts": 48
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 13,
+            "survived": 13,
+            "deaths": 35,
+            "score5": 117,
+            "seats5": [
+              45,
+              72
+            ],
+            "cells5": {
+              "deathmatch1": 81,
+              "deathmatch30": 36
+            },
+            "rivals5": {
+              "cross/redEscape1": 9,
+              "current/blue1": 36,
+              "frontier/frontier": 9,
+              "previous/blue0": 18,
+              "rush/rush": 27,
+              "self/redDM0": 9,
+              "self/redDM1": 9
+            },
+            "turns": 8391,
+            "changes": 4025,
+            "actions": [
+              6027,
+              175,
+              0,
+              235,
+              0,
+              1806,
+              148
+            ],
+            "attacks": 2364,
+            "changedStarts": 44
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 30,
+            "survived": 30,
+            "deaths": 18,
+            "score5": 270,
+            "seats5": [
+              108,
+              162
+            ],
+            "cells5": {
+              "deathmatch1": 135,
+              "deathmatch30": 135
+            },
+            "rivals5": {
+              "cross/redEscape1": 9,
+              "current/blue1": 72,
+              "frontier/frontier": 72,
+              "previous/blue0": 36,
+              "rush/rush": 45,
+              "self/redDM0": 18,
+              "self/redDM1": 18
+            },
+            "turns": 7725,
+            "changes": 4083,
+            "actions": [
+              0,
+              5407,
+              36,
+              1878,
+              0,
+              404,
+              0
+            ],
+            "attacks": 7725,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 22,
+            "survived": 22,
+            "deaths": 26,
+            "score5": 198,
+            "seats5": [
+              99,
+              99
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 135
+            },
+            "rivals5": {
+              "cross/redEscape1": 18,
+              "current/blue1": 63,
+              "frontier/frontier": 45,
+              "previous/blue0": 27,
+              "rush/rush": 27,
+              "self/redDM0": 9,
+              "self/redDM1": 9
+            },
+            "turns": 8453,
+            "changes": 5176,
+            "actions": [
+              914,
+              2093,
+              1,
+              18,
+              3360,
+              2067,
+              0
+            ],
+            "attacks": 7539,
+            "changedStarts": 48
+          },
+          "m2+1": {
+            "starts": 48,
+            "wins": 28,
+            "survived": 28,
+            "deaths": 20,
+            "score5": 252,
+            "seats5": [
+              126,
+              126
+            ],
+            "cells5": {
+              "deathmatch1": 135,
+              "deathmatch30": 117
+            },
+            "rivals5": {
+              "cross/redEscape1": 9,
+              "current/blue1": 90,
+              "frontier/frontier": 45,
+              "previous/blue0": 45,
+              "rush/rush": 54,
+              "self/redDM0": 0,
+              "self/redDM1": 9
+            },
+            "turns": 8218,
+            "changes": 4690,
+            "actions": [
+              2075,
+              3559,
+              42,
+              654,
+              22,
+              1326,
+              540
+            ],
+            "attacks": 6143,
+            "changedStarts": 48
+          },
+          "m2-1": {
+            "starts": 48,
+            "wins": 17,
+            "survived": 17,
+            "deaths": 31,
+            "score5": 153,
+            "seats5": [
+              63,
+              90
+            ],
+            "cells5": {
+              "deathmatch1": 99,
+              "deathmatch30": 54
+            },
+            "rivals5": {
+              "cross/redEscape1": 18,
+              "current/blue1": 27,
+              "frontier/frontier": 45,
+              "previous/blue0": 18,
+              "rush/rush": 27,
+              "self/redDM0": 9,
+              "self/redDM1": 9
+            },
+            "turns": 9030,
+            "changes": 5599,
+            "actions": [
+              1303,
+              574,
+              0,
+              4116,
+              2167,
+              869,
+              1
+            ],
+            "attacks": 7727,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "keep0",
+          "m1+1",
+          "m2+1"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -0.48325,
+              0.43261,
+              -0.33259,
+              0.28594,
+              0.63021,
+              0.70293,
+              1.24724,
+              -1.05167,
+              0.53957,
+              -0.17015,
+              0.27683,
+              0.02537,
+              0.53962,
+              0.40909,
+              0.29614,
+              1.02893,
+              0.60688,
+              0.77948,
+              -0.32535,
+              0.1114
+            ],
+            [
+              -0.80417,
+              0.36283,
+              -0.75649,
+              0.97307,
+              -0.46846,
+              -0.11718,
+              -0.48648,
+              -0.16315,
+              -0.14179,
+              -0.30747,
+              -0.02603,
+              -0.34765,
+              0.70989,
+              0.08269,
+              0.26952,
+              0.76128,
+              -0.4463,
+              -0.97943,
+              -0.50841,
+              0.18905
+            ],
+            [
+              -1.06779,
+              0.64604,
+              0.05485,
+              -0.21676,
+              0.38283,
+              0.51393,
+              0.50942,
+              0.07303,
+              0.482,
+              0.18575,
+              -0.3551,
+              -0.55598,
+              -0.20092,
+              0.3307,
+              0.44216,
+              0.43745,
+              0.35835,
+              -1.14494,
+              0.49067,
+              0.9691
+            ],
+            [
+              -1.07116,
+              0.47176,
+              0.19753,
+              0.7009,
+              0.16993,
+              -0.91529,
+              -0.3237,
+              -0.24553,
+              0.79865,
+              -0.34542,
+              -0.15944,
+              0.05547,
+              0.34139,
+              0.2901,
+              0.20061,
+              0.3308,
+              -0.23447,
+              -0.80262,
+              0.00443,
+              -0.09907
+            ],
+            [
+              -1.50143,
+              -0.94324,
+              0.21433,
+              -0.18393,
+              -0.79993,
+              -0.66173,
+              1.47356,
+              0.59292,
+              -0.20007,
+              -0.56191,
+              -0.25386,
+              0.02047,
+              0.07737,
+              -0.37055,
+              0.83968,
+              -0.31609,
+              0.15388,
+              1.6969,
+              0.80545,
+              -0.17143
+            ],
+            [
+              -0.9143,
+              0.24067,
+              -0.15599,
+              0.37407,
+              -0.11467,
+              -0.22428,
+              -1.80177,
+              0.44979,
+              -0.62811,
+              -0.26695,
+              -0.45225,
+              0.57299,
+              0.70952,
+              -0.04785,
+              -0.26873,
+              -0.19038,
+              -0.54903,
+              0.50683,
+              0.24662,
+              -0.17578
+            ]
+          ]
+        },
+        "opponents": {
+          "current/blue1": 16,
+          "previous/blue0": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redDM0": 2,
+          "self/redDM1": 2,
+          "cross/redEscape1": 4
+        }
+      }
+    ],
+    "redEscape": [
+      {
+        "champion": "m1-1",
+        "winner": "m1-1",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.65141,
+              -0.19988,
+              0.00691,
+              -0.16314,
+              -0.0574,
+              0.25107,
+              0.70889,
+              -0.04806,
+              0.01616,
+              -0.07226,
+              0.11039,
+              0.14442,
+              0.05573,
+              0.15125,
+              -0.05503,
+              0.78478,
+              -0.04139,
+              0.16145,
+              -0.06582,
+              -0.09485
+            ],
+            [
+              -0.94032,
+              0.10972,
+              0.13822,
+              -0.02012,
+              0.21494,
+              -0.32192,
+              -0.08286,
+              -0.06317,
+              0.10613,
+              0.04014,
+              -0.06271,
+              -0.29343,
+              0.21817,
+              -0.34125,
+              0.24696,
+              0.11196,
+              0.24549,
+              -0.17455,
+              -0.19437,
+              -0.34032
+            ],
+            [
+              -1.0735,
+              0.02682,
+              0.32061,
+              -0.09265,
+              -0.06686,
+              0.10459,
+              0.10649,
+              -0.07055,
+              -0.19935,
+              0.01929,
+              0.48863,
+              0.13412,
+              0.08688,
+              -0.04579,
+              0.06759,
+              -0.09122,
+              -0.06887,
+              0.06956,
+              -0.11946,
+              0.37375
+            ],
+            [
+              -0.98593,
+              -0.10682,
+              -0.02223,
+              -0.08199,
+              -0.05365,
+              -0.30397,
+              0.03985,
+              -0.02601,
+              0.14608,
+              -0.20521,
+              -0.77714,
+              0.05498,
+              0.10832,
+              0.6232,
+              -0.30368,
+              0.3251,
+              0.16392,
+              0.13112,
+              -0.01036,
+              0.11795
+            ],
+            [
+              -0.95296,
+              0.28909,
+              0.30605,
+              0.25173,
+              0.23423,
+              -0.00052,
+              -0.07209,
+              -0.07669,
+              0.15738,
+              -0.02348,
+              0.09967,
+              -0.18133,
+              0.1416,
+              -0.15253,
+              -0.29158,
+              -0.00021,
+              0.07978,
+              -0.07382,
+              -0.14847,
+              0.76918
+            ],
+            [
+              -0.92716,
+              0.30038,
+              -0.14762,
+              0.30714,
+              0.81872,
+              -0.27806,
+              -2.22019,
+              0.41198,
+              -0.34948,
+              -0.00299,
+              -0.04557,
+              -1.00145,
+              0.30698,
+              -0.2493,
+              0.01884,
+              -0.54109,
+              -0.209,
+              -0.16077,
+              -0.05678,
+              0.09442
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 197,
+            "seats5": [
+              94,
+              103
+            ],
+            "cells5": {
+              "escape1": 80,
+              "escape30": 117
+            },
+            "rivals5": {
+              "cross/redDM0": 18,
+              "current/bluePrior": 61,
+              "frontier/frontier": 32,
+              "previous/blueBase": 32,
+              "rush/rush": 28,
+              "self/redEscapePrior": 26
+            },
+            "turns": 4297,
+            "changes": 0,
+            "actions": [
+              4297,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 3,
+            "survived": 33,
+            "deaths": 15,
+            "score5": 147,
+            "seats5": [
+              78,
+              69
+            ],
+            "cells5": {
+              "escape1": 102,
+              "escape30": 45
+            },
+            "rivals5": {
+              "cross/redDM0": 13,
+              "current/bluePrior": 40,
+              "frontier/frontier": 28,
+              "previous/blueBase": 24,
+              "rush/rush": 24,
+              "self/redEscapePrior": 18
+            },
+            "turns": 4632,
+            "changes": 3478,
+            "actions": [
+              2551,
+              205,
+              155,
+              1169,
+              0,
+              393,
+              159
+            ],
+            "attacks": 2081,
+            "changedStarts": 48
+          },
+          "start0": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 40,
+            "deaths": 8,
+            "score5": 185,
+            "seats5": [
+              99,
+              86
+            ],
+            "cells5": {
+              "escape1": 97,
+              "escape30": 88
+            },
+            "rivals5": {
+              "cross/redDM0": 16,
+              "current/bluePrior": 71,
+              "frontier/frontier": 37,
+              "previous/blueBase": 24,
+              "rush/rush": 16,
+              "self/redEscapePrior": 21
+            },
+            "turns": 4332,
+            "changes": 2568,
+            "actions": [
+              2513,
+              663,
+              0,
+              0,
+              460,
+              696,
+              0
+            ],
+            "attacks": 1819,
+            "changedStarts": 39
+          },
+          "start1": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 44,
+            "deaths": 4,
+            "score5": 201,
+            "seats5": [
+              102,
+              99
+            ],
+            "cells5": {
+              "escape1": 116,
+              "escape30": 85
+            },
+            "rivals5": {
+              "cross/redDM0": 16,
+              "current/bluePrior": 61,
+              "frontier/frontier": 32,
+              "previous/blueBase": 47,
+              "rush/rush": 33,
+              "self/redEscapePrior": 12
+            },
+            "turns": 4037,
+            "changes": 510,
+            "actions": [
+              103,
+              993,
+              0,
+              0,
+              0,
+              0,
+              2941
+            ],
+            "attacks": 3934,
+            "changedStarts": 48
+          },
+          "start2": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 45,
+            "deaths": 3,
+            "score5": 205,
+            "seats5": [
+              107,
+              98
+            ],
+            "cells5": {
+              "escape1": 96,
+              "escape30": 109
+            },
+            "rivals5": {
+              "cross/redDM0": 21,
+              "current/bluePrior": 69,
+              "frontier/frontier": 37,
+              "previous/blueBase": 33,
+              "rush/rush": 33,
+              "self/redEscapePrior": 12
+            },
+            "turns": 4317,
+            "changes": 777,
+            "actions": [
+              2527,
+              863,
+              927,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 1790,
+            "changedStarts": 41
+          },
+          "start3": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 39,
+            "deaths": 9,
+            "score5": 161,
+            "seats5": [
+              77,
+              84
+            ],
+            "cells5": {
+              "escape1": 101,
+              "escape30": 60
+            },
+            "rivals5": {
+              "cross/redDM0": 12,
+              "current/bluePrior": 52,
+              "frontier/frontier": 24,
+              "previous/blueBase": 28,
+              "rush/rush": 28,
+              "self/redEscapePrior": 17
+            },
+            "turns": 4714,
+            "changes": 3758,
+            "actions": [
+              1725,
+              548,
+              0,
+              0,
+              2263,
+              178,
+              0
+            ],
+            "attacks": 2989,
+            "changedStarts": 48
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 177,
+            "seats5": [
+              85,
+              92
+            ],
+            "cells5": {
+              "escape1": 101,
+              "escape30": 76
+            },
+            "rivals5": {
+              "cross/redDM0": 21,
+              "current/bluePrior": 56,
+              "frontier/frontier": 28,
+              "previous/blueBase": 28,
+              "rush/rush": 32,
+              "self/redEscapePrior": 12
+            },
+            "turns": 4778,
+            "changes": 4358,
+            "actions": [
+              2029,
+              617,
+              0,
+              0,
+              1882,
+              250,
+              0
+            ],
+            "attacks": 2749,
+            "changedStarts": 48
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 42,
+            "deaths": 6,
+            "score5": 188,
+            "seats5": [
+              98,
+              90
+            ],
+            "cells5": {
+              "escape1": 97,
+              "escape30": 91
+            },
+            "rivals5": {
+              "cross/redDM0": 16,
+              "current/bluePrior": 75,
+              "frontier/frontier": 32,
+              "previous/blueBase": 28,
+              "rush/rush": 16,
+              "self/redEscapePrior": 21
+            },
+            "turns": 4249,
+            "changes": 2549,
+            "actions": [
+              2520,
+              581,
+              0,
+              0,
+              451,
+              697,
+              0
+            ],
+            "attacks": 1729,
+            "changedStarts": 39
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 2,
+            "survived": 41,
+            "deaths": 7,
+            "score5": 174,
+            "seats5": [
+              85,
+              89
+            ],
+            "cells5": {
+              "escape1": 92,
+              "escape30": 82
+            },
+            "rivals5": {
+              "cross/redDM0": 17,
+              "current/bluePrior": 52,
+              "frontier/frontier": 28,
+              "previous/blueBase": 37,
+              "rush/rush": 28,
+              "self/redEscapePrior": 12
+            },
+            "turns": 4647,
+            "changes": 1546,
+            "actions": [
+              259,
+              1508,
+              0,
+              0,
+              809,
+              0,
+              2071
+            ],
+            "attacks": 4388,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 42,
+            "deaths": 6,
+            "score5": 208,
+            "seats5": [
+              114,
+              94
+            ],
+            "cells5": {
+              "escape1": 121,
+              "escape30": 87
+            },
+            "rivals5": {
+              "cross/redDM0": 17,
+              "current/bluePrior": 70,
+              "frontier/frontier": 24,
+              "previous/blueBase": 37,
+              "rush/rush": 33,
+              "self/redEscapePrior": 27
+            },
+            "turns": 4714,
+            "changes": 1318,
+            "actions": [
+              507,
+              1037,
+              0,
+              46,
+              0,
+              280,
+              2844
+            ],
+            "attacks": 4207,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "m1-1",
+          "start2",
+          "start1"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.1,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.5,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.4,
+              0.6,
+              -2.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.0,
+              0.0,
+              0.65,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "opponents": {
+          "current/bluePrior": 16,
+          "previous/blueBase": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redEscapePrior": 4,
+          "cross/redDM0": 4
+        }
+      },
+      {
+        "champion": "m2-1",
+        "winner": "m2-1",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.82928,
+              -0.26262,
+              -0.42245,
+              -0.34618,
+              0.03767,
+              0.48335,
+              0.92517,
+              -0.1146,
+              0.13779,
+              0.36891,
+              1.15723,
+              0.042,
+              -0.01552,
+              -0.20271,
+              -0.33763,
+              0.70956,
+              0.38019,
+              0.08063,
+              0.08771,
+              -1.06017
+            ],
+            [
+              -0.99726,
+              -0.05682,
+              0.24969,
+              0.00759,
+              0.65778,
+              -0.74123,
+              0.23554,
+              0.26712,
+              0.05368,
+              0.05987,
+              0.05661,
+              -1.47691,
+              0.49591,
+              0.13197,
+              0.21398,
+              0.04959,
+              -0.00687,
+              -0.00437,
+              -0.2559,
+              -0.54433
+            ],
+            [
+              -1.14175,
+              -0.67582,
+              -0.10756,
+              0.29519,
+              0.39288,
+              0.00146,
+              -0.04607,
+              0.0002,
+              -0.13195,
+              -0.03485,
+              -0.17948,
+              0.45479,
+              -0.30033,
+              -0.32852,
+              0.4054,
+              -0.04634,
+              -0.38558,
+              -0.09842,
+              -0.23337,
+              -0.13223
+            ],
+            [
+              -1.58657,
+              0.75358,
+              -0.13772,
+              0.28499,
+              0.08457,
+              -0.32355,
+              0.40149,
+              0.09909,
+              -0.39638,
+              -0.11414,
+              -0.84378,
+              0.26271,
+              -0.18419,
+              -1.27186,
+              -0.14509,
+              -0.22989,
+              0.09199,
+              -0.20571,
+              0.19529,
+              -0.4558
+            ],
+            [
+              -0.8699,
+              -0.15728,
+              0.23492,
+              -0.41145,
+              0.34974,
+              0.12575,
+              0.57861,
+              -0.17152,
+              0.00787,
+              -0.19682,
+              0.1485,
+              -0.3634,
+              -0.0483,
+              0.60412,
+              -0.49736,
+              0.18875,
+              -0.17795,
+              -0.11425,
+              -0.0022,
+              0.35945
+            ],
+            [
+              -1.04041,
+              0.28515,
+              -0.32152,
+              0.5813,
+              0.11834,
+              -0.27353,
+              -1.1872,
+              0.58353,
+              0.11705,
+              -0.22375,
+              0.14787,
+              -0.34595,
+              0.14996,
+              -0.67127,
+              -0.17044,
+              -0.53861,
+              0.38541,
+              -0.32831,
+              -0.04714,
+              -0.02314
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 6,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 202,
+            "seats5": [
+              103,
+              99
+            ],
+            "cells5": {
+              "escape1": 88,
+              "escape30": 114
+            },
+            "rivals5": {
+              "cross/redDM1": 12,
+              "current/blue0": 84,
+              "frontier/frontier": 38,
+              "previous/blueBase": 32,
+              "rush/rush": 28,
+              "self/redEscape0": 8
+            },
+            "turns": 4215,
+            "changes": 0,
+            "actions": [
+              4215,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 2,
+            "survived": 44,
+            "deaths": 4,
+            "score5": 186,
+            "seats5": [
+              85,
+              101
+            ],
+            "cells5": {
+              "escape1": 92,
+              "escape30": 94
+            },
+            "rivals5": {
+              "cross/redDM1": 21,
+              "current/blue0": 56,
+              "frontier/frontier": 28,
+              "previous/blueBase": 28,
+              "rush/rush": 37,
+              "self/redEscape0": 16
+            },
+            "turns": 4950,
+            "changes": 3651,
+            "actions": [
+              2753,
+              163,
+              188,
+              1201,
+              0,
+              489,
+              156
+            ],
+            "attacks": 2197,
+            "changedStarts": 48
+          },
+          "keep0": {
+            "starts": 48,
+            "wins": 2,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 182,
+            "seats5": [
+              85,
+              97
+            ],
+            "cells5": {
+              "escape1": 106,
+              "escape30": 76
+            },
+            "rivals5": {
+              "cross/redDM1": 21,
+              "current/blue0": 56,
+              "frontier/frontier": 28,
+              "previous/blueBase": 37,
+              "rush/rush": 24,
+              "self/redEscape0": 16
+            },
+            "turns": 4658,
+            "changes": 1324,
+            "actions": [
+              474,
+              1048,
+              0,
+              26,
+              0,
+              351,
+              2759
+            ],
+            "attacks": 4184,
+            "changedStarts": 48
+          },
+          "keep1": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 38,
+            "deaths": 10,
+            "score5": 177,
+            "seats5": [
+              82,
+              95
+            ],
+            "cells5": {
+              "escape1": 99,
+              "escape30": 78
+            },
+            "rivals5": {
+              "cross/redDM1": 21,
+              "current/blue0": 61,
+              "frontier/frontier": 29,
+              "previous/blueBase": 24,
+              "rush/rush": 33,
+              "self/redEscape0": 9
+            },
+            "turns": 4491,
+            "changes": 829,
+            "actions": [
+              2466,
+              923,
+              1102,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 2025,
+            "changedStarts": 43
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 38,
+            "deaths": 10,
+            "score5": 172,
+            "seats5": [
+              95,
+              77
+            ],
+            "cells5": {
+              "escape1": 103,
+              "escape30": 69
+            },
+            "rivals5": {
+              "cross/redDM1": 17,
+              "current/blue0": 66,
+              "frontier/frontier": 37,
+              "previous/blueBase": 16,
+              "rush/rush": 24,
+              "self/redEscape0": 12
+            },
+            "turns": 4903,
+            "changes": 1965,
+            "actions": [
+              701,
+              594,
+              0,
+              59,
+              8,
+              1366,
+              2175
+            ],
+            "attacks": 4202,
+            "changedStarts": 46
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 41,
+            "deaths": 7,
+            "score5": 184,
+            "seats5": [
+              87,
+              97
+            ],
+            "cells5": {
+              "escape1": 107,
+              "escape30": 77
+            },
+            "rivals5": {
+              "cross/redDM1": 4,
+              "current/blue0": 70,
+              "frontier/frontier": 37,
+              "previous/blueBase": 29,
+              "rush/rush": 28,
+              "self/redEscape0": 16
+            },
+            "turns": 4382,
+            "changes": 844,
+            "actions": [
+              31,
+              1352,
+              1,
+              69,
+              0,
+              69,
+              2860
+            ],
+            "attacks": 4351,
+            "changedStarts": 48
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 38,
+            "deaths": 10,
+            "score5": 157,
+            "seats5": [
+              77,
+              80
+            ],
+            "cells5": {
+              "escape1": 84,
+              "escape30": 73
+            },
+            "rivals5": {
+              "cross/redDM1": 8,
+              "current/blue0": 56,
+              "frontier/frontier": 24,
+              "previous/blueBase": 28,
+              "rush/rush": 24,
+              "self/redEscape0": 17
+            },
+            "turns": 4812,
+            "changes": 3561,
+            "actions": [
+              1006,
+              71,
+              1626,
+              1104,
+              0,
+              1005,
+              0
+            ],
+            "attacks": 3806,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 41,
+            "deaths": 7,
+            "score5": 184,
+            "seats5": [
+              98,
+              86
+            ],
+            "cells5": {
+              "escape1": 97,
+              "escape30": 87
+            },
+            "rivals5": {
+              "cross/redDM1": 17,
+              "current/blue0": 64,
+              "frontier/frontier": 24,
+              "previous/blueBase": 29,
+              "rush/rush": 33,
+              "self/redEscape0": 17
+            },
+            "turns": 4765,
+            "changes": 109,
+            "actions": [
+              516,
+              4249,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 4249,
+            "changedStarts": 41
+          },
+          "m2+1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 177,
+            "seats5": [
+              84,
+              93
+            ],
+            "cells5": {
+              "escape1": 101,
+              "escape30": 76
+            },
+            "rivals5": {
+              "cross/redDM1": 21,
+              "current/blue0": 60,
+              "frontier/frontier": 32,
+              "previous/blueBase": 24,
+              "rush/rush": 28,
+              "self/redEscape0": 12
+            },
+            "turns": 4858,
+            "changes": 482,
+            "actions": [
+              47,
+              87,
+              0,
+              4346,
+              320,
+              0,
+              58
+            ],
+            "attacks": 4811,
+            "changedStarts": 48
+          },
+          "m2-1": {
+            "starts": 48,
+            "wins": 5,
+            "survived": 46,
+            "deaths": 2,
+            "score5": 209,
+            "seats5": [
+              97,
+              112
+            ],
+            "cells5": {
+              "escape1": 97,
+              "escape30": 112
+            },
+            "rivals5": {
+              "cross/redDM1": 17,
+              "current/blue0": 74,
+              "frontier/frontier": 37,
+              "previous/blueBase": 32,
+              "rush/rush": 32,
+              "self/redEscape0": 17
+            },
+            "turns": 4360,
+            "changes": 1287,
+            "actions": [
+              1806,
+              844,
+              988,
+              0,
+              0,
+              295,
+              427
+            ],
+            "attacks": 2554,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "m2-1",
+          "m0-1",
+          "m1-1"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -0.46606,
+              -0.12888,
+              -0.11375,
+              -0.03763,
+              -0.11,
+              0.21342,
+              0.8313,
+              0.04797,
+              -0.03783,
+              0.05249,
+              -0.01719,
+              0.45626,
+              0.05877,
+              0.05682,
+              -0.0732,
+              0.90186,
+              -0.11478,
+              0.16835,
+              0.04108,
+              -0.19182
+            ],
+            [
+              -1.01369,
+              0.13713,
+              0.13889,
+              -0.16295,
+              0.20055,
+              -0.38803,
+              0.09352,
+              0.11115,
+              0.23979,
+              0.01928,
+              -0.0695,
+              -0.34685,
+              0.23866,
+              -0.20709,
+              0.24099,
+              0.1986,
+              0.39274,
+              -0.32725,
+              -0.16003,
+              -0.21151
+            ],
+            [
+              -0.95718,
+              0.17647,
+              0.39283,
+              -0.13257,
+              -0.00556,
+              0.08413,
+              0.04249,
+              -0.08278,
+              -0.09354,
+              0.1877,
+              0.29462,
+              0.23889,
+              0.02499,
+              -0.13033,
+              0.14367,
+              -0.01877,
+              -0.20065,
+              0.09451,
+              -0.24551,
+              0.33899
+            ],
+            [
+              -1.2334,
+              -0.00367,
+              -0.04841,
+              -0.10437,
+              -0.07709,
+              -0.28965,
+              0.07936,
+              0.05126,
+              0.20824,
+              -0.33839,
+              -1.00632,
+              -0.06949,
+              0.07964,
+              0.86574,
+              -0.44241,
+              0.44611,
+              0.1291,
+              0.15776,
+              -0.06971,
+              0.02881
+            ],
+            [
+              -0.87131,
+              0.17686,
+              0.20532,
+              0.20537,
+              0.08759,
+              -0.02089,
+              -0.09111,
+              0.01053,
+              0.22149,
+              -0.02544,
+              -0.14707,
+              -0.0972,
+              0.15734,
+              0.05724,
+              -0.32078,
+              0.14343,
+              -0.06489,
+              -0.10256,
+              -0.1764,
+              0.82554
+            ],
+            [
+              -0.91115,
+              0.40499,
+              -0.18801,
+              0.21067,
+              0.89058,
+              -0.54819,
+              -2.14579,
+              0.44043,
+              -0.45819,
+              0.11417,
+              -0.19953,
+              -0.75397,
+              0.40006,
+              -0.05237,
+              -0.03772,
+              -0.50823,
+              -0.26387,
+              -0.1942,
+              0.00656,
+              0.14697
+            ]
+          ]
+        },
+        "opponents": {
+          "current/blue0": 16,
+          "previous/blueBase": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redEscape0": 4,
+          "cross/redDM1": 4
+        }
+      },
+      {
+        "champion": "keep1",
+        "winner": "keep1",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -0.46606,
+              -0.12888,
+              -0.11375,
+              -0.03763,
+              -0.11,
+              0.21342,
+              0.8313,
+              0.04797,
+              -0.03783,
+              0.05249,
+              -0.01719,
+              0.45626,
+              0.05877,
+              0.05682,
+              -0.0732,
+              0.90186,
+              -0.11478,
+              0.16835,
+              0.04108,
+              -0.19182
+            ],
+            [
+              -1.01369,
+              0.13713,
+              0.13889,
+              -0.16295,
+              0.20055,
+              -0.38803,
+              0.09352,
+              0.11115,
+              0.23979,
+              0.01928,
+              -0.0695,
+              -0.34685,
+              0.23866,
+              -0.20709,
+              0.24099,
+              0.1986,
+              0.39274,
+              -0.32725,
+              -0.16003,
+              -0.21151
+            ],
+            [
+              -0.95718,
+              0.17647,
+              0.39283,
+              -0.13257,
+              -0.00556,
+              0.08413,
+              0.04249,
+              -0.08278,
+              -0.09354,
+              0.1877,
+              0.29462,
+              0.23889,
+              0.02499,
+              -0.13033,
+              0.14367,
+              -0.01877,
+              -0.20065,
+              0.09451,
+              -0.24551,
+              0.33899
+            ],
+            [
+              -1.2334,
+              -0.00367,
+              -0.04841,
+              -0.10437,
+              -0.07709,
+              -0.28965,
+              0.07936,
+              0.05126,
+              0.20824,
+              -0.33839,
+              -1.00632,
+              -0.06949,
+              0.07964,
+              0.86574,
+              -0.44241,
+              0.44611,
+              0.1291,
+              0.15776,
+              -0.06971,
+              0.02881
+            ],
+            [
+              -0.87131,
+              0.17686,
+              0.20532,
+              0.20537,
+              0.08759,
+              -0.02089,
+              -0.09111,
+              0.01053,
+              0.22149,
+              -0.02544,
+              -0.14707,
+              -0.0972,
+              0.15734,
+              0.05724,
+              -0.32078,
+              0.14343,
+              -0.06489,
+              -0.10256,
+              -0.1764,
+              0.82554
+            ],
+            [
+              -0.91115,
+              0.40499,
+              -0.18801,
+              0.21067,
+              0.89058,
+              -0.54819,
+              -2.14579,
+              0.44043,
+              -0.45819,
+              0.11417,
+              -0.19953,
+              -0.75397,
+              0.40006,
+              -0.05237,
+              -0.03772,
+              -0.50823,
+              -0.26387,
+              -0.1942,
+              0.00656,
+              0.14697
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 43,
+            "deaths": 5,
+            "score5": 177,
+            "seats5": [
+              93,
+              84
+            ],
+            "cells5": {
+              "escape1": 92,
+              "escape30": 85
+            },
+            "rivals5": {
+              "cross/redDM2": 12,
+              "current/blue1": 56,
+              "frontier/frontier": 32,
+              "previous/blue0": 28,
+              "rush/rush": 32,
+              "self/redEscape0": 4,
+              "self/redEscape1": 13
+            },
+            "turns": 4295,
+            "changes": 0,
+            "actions": [
+              4295,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "prior": {
+            "starts": 48,
+            "wins": 3,
+            "survived": 39,
+            "deaths": 9,
+            "score5": 171,
+            "seats5": [
+              91,
+              80
+            ],
+            "cells5": {
+              "escape1": 89,
+              "escape30": 82
+            },
+            "rivals5": {
+              "cross/redDM2": 21,
+              "current/blue1": 52,
+              "frontier/frontier": 29,
+              "previous/blue0": 28,
+              "rush/rush": 24,
+              "self/redEscape0": 13,
+              "self/redEscape1": 4
+            },
+            "turns": 4934,
+            "changes": 3655,
+            "actions": [
+              2749,
+              166,
+              211,
+              1118,
+              0,
+              461,
+              229
+            ],
+            "attacks": 2185,
+            "changedStarts": 48
+          },
+          "keep0": {
+            "starts": 48,
+            "wins": 7,
+            "survived": 46,
+            "deaths": 2,
+            "score5": 219,
+            "seats5": [
+              118,
+              101
+            ],
+            "cells5": {
+              "escape1": 97,
+              "escape30": 122
+            },
+            "rivals5": {
+              "cross/redDM2": 21,
+              "current/blue1": 69,
+              "frontier/frontier": 24,
+              "previous/blue0": 47,
+              "rush/rush": 37,
+              "self/redEscape0": 13,
+              "self/redEscape1": 8
+            },
+            "turns": 4078,
+            "changes": 1350,
+            "actions": [
+              1607,
+              776,
+              1006,
+              0,
+              0,
+              306,
+              383
+            ],
+            "attacks": 2471,
+            "changedStarts": 48
+          },
+          "keep1": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 45,
+            "deaths": 3,
+            "score5": 220,
+            "seats5": [
+              104,
+              116
+            ],
+            "cells5": {
+              "escape1": 121,
+              "escape30": 99
+            },
+            "rivals5": {
+              "cross/redDM2": 21,
+              "current/blue1": 80,
+              "frontier/frontier": 32,
+              "previous/blue0": 33,
+              "rush/rush": 32,
+              "self/redEscape0": 18,
+              "self/redEscape1": 4
+            },
+            "turns": 4039,
+            "changes": 745,
+            "actions": [
+              19,
+              1194,
+              0,
+              69,
+              0,
+              60,
+              2697
+            ],
+            "attacks": 4020,
+            "changedStarts": 48
+          },
+          "m0+1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 41,
+            "deaths": 7,
+            "score5": 184,
+            "seats5": [
+              80,
+              104
+            ],
+            "cells5": {
+              "escape1": 98,
+              "escape30": 86
+            },
+            "rivals5": {
+              "cross/redDM2": 13,
+              "current/blue1": 57,
+              "frontier/frontier": 32,
+              "previous/blue0": 33,
+              "rush/rush": 28,
+              "self/redEscape0": 8,
+              "self/redEscape1": 13
+            },
+            "turns": 4966,
+            "changes": 1623,
+            "actions": [
+              532,
+              786,
+              2015,
+              0,
+              0,
+              264,
+              1369
+            ],
+            "attacks": 4434,
+            "changedStarts": 48
+          },
+          "m0-1": {
+            "starts": 48,
+            "wins": 4,
+            "survived": 42,
+            "deaths": 6,
+            "score5": 188,
+            "seats5": [
+              103,
+              85
+            ],
+            "cells5": {
+              "escape1": 88,
+              "escape30": 100
+            },
+            "rivals5": {
+              "cross/redDM2": 21,
+              "current/blue1": 56,
+              "frontier/frontier": 24,
+              "previous/blue0": 28,
+              "rush/rush": 33,
+              "self/redEscape0": 8,
+              "self/redEscape1": 18
+            },
+            "turns": 4128,
+            "changes": 1716,
+            "actions": [
+              2110,
+              1229,
+              608,
+              0,
+              0,
+              150,
+              31
+            ],
+            "attacks": 2018,
+            "changedStarts": 48
+          },
+          "m1+1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 42,
+            "deaths": 6,
+            "score5": 173,
+            "seats5": [
+              84,
+              89
+            ],
+            "cells5": {
+              "escape1": 101,
+              "escape30": 72
+            },
+            "rivals5": {
+              "cross/redDM2": 12,
+              "current/blue1": 60,
+              "frontier/frontier": 28,
+              "previous/blue0": 32,
+              "rush/rush": 24,
+              "self/redEscape0": 13,
+              "self/redEscape1": 4
+            },
+            "turns": 4285,
+            "changes": 548,
+            "actions": [
+              26,
+              515,
+              8,
+              2557,
+              1,
+              6,
+              1172
+            ],
+            "attacks": 4259,
+            "changedStarts": 48
+          },
+          "m1-1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 39,
+            "deaths": 9,
+            "score5": 161,
+            "seats5": [
+              68,
+              93
+            ],
+            "cells5": {
+              "escape1": 101,
+              "escape30": 60
+            },
+            "rivals5": {
+              "cross/redDM2": 16,
+              "current/blue1": 52,
+              "frontier/frontier": 28,
+              "previous/blue0": 24,
+              "rush/rush": 29,
+              "self/redEscape0": 8,
+              "self/redEscape1": 4
+            },
+            "turns": 4404,
+            "changes": 1210,
+            "actions": [
+              301,
+              984,
+              1869,
+              0,
+              0,
+              436,
+              814
+            ],
+            "attacks": 4103,
+            "changedStarts": 48
+          },
+          "m2+1": {
+            "starts": 48,
+            "wins": 1,
+            "survived": 41,
+            "deaths": 7,
+            "score5": 169,
+            "seats5": [
+              80,
+              89
+            ],
+            "cells5": {
+              "escape1": 96,
+              "escape30": 73
+            },
+            "rivals5": {
+              "cross/redDM2": 12,
+              "current/blue1": 52,
+              "frontier/frontier": 24,
+              "previous/blue0": 28,
+              "rush/rush": 37,
+              "self/redEscape0": 8,
+              "self/redEscape1": 8
+            },
+            "turns": 5070,
+            "changes": 1788,
+            "actions": [
+              122,
+              802,
+              3591,
+              0,
+              0,
+              554,
+              1
+            ],
+            "attacks": 4948,
+            "changedStarts": 48
+          },
+          "m2-1": {
+            "starts": 48,
+            "wins": 10,
+            "survived": 42,
+            "deaths": 6,
+            "score5": 218,
+            "seats5": [
+              96,
+              122
+            ],
+            "cells5": {
+              "escape1": 126,
+              "escape30": 92
+            },
+            "rivals5": {
+              "cross/redDM2": 26,
+              "current/blue1": 81,
+              "frontier/frontier": 28,
+              "previous/blue0": 34,
+              "rush/rush": 32,
+              "self/redEscape0": 13,
+              "self/redEscape1": 4
+            },
+            "turns": 4518,
+            "changes": 1098,
+            "actions": [
+              455,
+              787,
+              95,
+              233,
+              0,
+              14,
+              2934
+            ],
+            "attacks": 4063,
+            "changedStarts": 48
+          }
+        },
+        "eliteNames": [
+          "keep1",
+          "keep0",
+          "m2-1"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -0.82928,
+              -0.26262,
+              -0.42245,
+              -0.34618,
+              0.03767,
+              0.48335,
+              0.92517,
+              -0.1146,
+              0.13779,
+              0.36891,
+              1.15723,
+              0.042,
+              -0.01552,
+              -0.20271,
+              -0.33763,
+              0.70956,
+              0.38019,
+              0.08063,
+              0.08771,
+              -1.06017
+            ],
+            [
+              -0.99726,
+              -0.05682,
+              0.24969,
+              0.00759,
+              0.65778,
+              -0.74123,
+              0.23554,
+              0.26712,
+              0.05368,
+              0.05987,
+              0.05661,
+              -1.47691,
+              0.49591,
+              0.13197,
+              0.21398,
+              0.04959,
+              -0.00687,
+              -0.00437,
+              -0.2559,
+              -0.54433
+            ],
+            [
+              -1.14175,
+              -0.67582,
+              -0.10756,
+              0.29519,
+              0.39288,
+              0.00146,
+              -0.04607,
+              0.0002,
+              -0.13195,
+              -0.03485,
+              -0.17948,
+              0.45479,
+              -0.30033,
+              -0.32852,
+              0.4054,
+              -0.04634,
+              -0.38558,
+              -0.09842,
+              -0.23337,
+              -0.13223
+            ],
+            [
+              -1.58657,
+              0.75358,
+              -0.13772,
+              0.28499,
+              0.08457,
+              -0.32355,
+              0.40149,
+              0.09909,
+              -0.39638,
+              -0.11414,
+              -0.84378,
+              0.26271,
+              -0.18419,
+              -1.27186,
+              -0.14509,
+              -0.22989,
+              0.09199,
+              -0.20571,
+              0.19529,
+              -0.4558
+            ],
+            [
+              -0.8699,
+              -0.15728,
+              0.23492,
+              -0.41145,
+              0.34974,
+              0.12575,
+              0.57861,
+              -0.17152,
+              0.00787,
+              -0.19682,
+              0.1485,
+              -0.3634,
+              -0.0483,
+              0.60412,
+              -0.49736,
+              0.18875,
+              -0.17795,
+              -0.11425,
+              -0.0022,
+              0.35945
+            ],
+            [
+              -1.04041,
+              0.28515,
+              -0.32152,
+              0.5813,
+              0.11834,
+              -0.27353,
+              -1.1872,
+              0.58353,
+              0.11705,
+              -0.22375,
+              0.14787,
+              -0.34595,
+              0.14996,
+              -0.67127,
+              -0.17044,
+              -0.53861,
+              0.38541,
+              -0.32831,
+              -0.04714,
+              -0.02314
+            ]
+          ]
+        },
+        "opponents": {
+          "current/blue1": 16,
+          "previous/blue0": 8,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/redEscape0": 2,
+          "self/redEscape1": 2,
+          "cross/redDM2": 4
+        }
+      }
+    ],
+    "blue": [
+      {
+        "champion": "style_minus",
+        "winner": "incumbent",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -1.03787,
+              -0.09938,
+              0.01147,
+              -0.16971,
+              -1.06292,
+              0.16133,
+              0.41599,
+              -0.06438,
+              0.25875,
+              0.23085,
+              -0.00327,
+              -0.70578,
+              0.11747,
+              -0.22748,
+              -0.1093,
+              0.03348,
+              0.23422,
+              -0.14847,
+              -0.08328,
+              0.62059
+            ],
+            [
+              -0.93076,
+              0.14292,
+              0.05809,
+              0.1376,
+              0.27845,
+              -0.98161,
+              0.09759,
+              0.08663,
+              0.02033,
+              0.22184,
+              -0.26481,
+              -0.59196,
+              0.0103,
+              -0.0378,
+              -0.67229,
+              0.0755,
+              0.0891,
+              -0.02898,
+              -0.17364,
+              0.51299
+            ],
+            [
+              -1.24337,
+              -0.03982,
+              -0.36099,
+              -0.33727,
+              0.4299,
+              -0.05443,
+              -0.45528,
+              -0.08101,
+              -0.13132,
+              -0.1472,
+              -0.41685,
+              -0.4199,
+              0.16595,
+              -0.12627,
+              -0.06612,
+              0.06533,
+              0.26548,
+              0.18376,
+              -0.25665,
+              0.20353
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 12,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 196,
+            "seats5": [
+              98,
+              98
+            ],
+            "cells5": {
+              "deathmatch1": 45,
+              "deathmatch30": 54,
+              "escape1": 44,
+              "escape30": 53
+            },
+            "rivals5": {
+              "cross/redEscape0": 9,
+              "current/redDM0": 36,
+              "frontier/frontier": 34,
+              "previous/redDMBase": 18,
+              "rush/rush": 34,
+              "current/redEscape0": 33,
+              "previous/redEscapeBase": 16,
+              "self/bluePrior": 16
+            },
+            "turns": 3184,
+            "changes": 0,
+            "actions": [
+              3184,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "incumbent": {
+            "starts": 48,
+            "wins": 20,
+            "survived": 40,
+            "deaths": 8,
+            "score5": 260,
+            "seats5": [
+              135,
+              125
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 99,
+              "escape1": 53,
+              "escape30": 45
+            },
+            "rivals5": {
+              "cross/redEscape0": 36,
+              "current/redDM0": 54,
+              "frontier/frontier": 30,
+              "previous/redDMBase": 27,
+              "rush/rush": 48,
+              "current/redEscape0": 37,
+              "previous/redEscapeBase": 12,
+              "self/bluePrior": 16
+            },
+            "turns": 3159,
+            "changes": 77,
+            "actions": [
+              3087,
+              24,
+              48,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 72,
+            "changedStarts": 42
+          },
+          "local_plus": {
+            "starts": 48,
+            "wins": 19,
+            "survived": 40,
+            "deaths": 8,
+            "score5": 255,
+            "seats5": [
+              134,
+              121
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 99,
+              "escape1": 48,
+              "escape30": 45
+            },
+            "rivals5": {
+              "cross/redEscape0": 36,
+              "current/redDM0": 54,
+              "frontier/frontier": 30,
+              "previous/redDMBase": 27,
+              "rush/rush": 48,
+              "current/redEscape0": 32,
+              "previous/redEscapeBase": 12,
+              "self/bluePrior": 16
+            },
+            "turns": 3138,
+            "changes": 104,
+            "actions": [
+              3047,
+              43,
+              48,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 91,
+            "changedStarts": 41
+          },
+          "local_minus": {
+            "starts": 48,
+            "wins": 16,
+            "survived": 37,
+            "deaths": 11,
+            "score5": 228,
+            "seats5": [
+              116,
+              112
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 63,
+              "escape1": 44,
+              "escape30": 49
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/redDM0": 45,
+              "frontier/frontier": 34,
+              "previous/redDMBase": 18,
+              "rush/rush": 57,
+              "current/redEscape0": 28,
+              "previous/redEscapeBase": 12,
+              "self/bluePrior": 16
+            },
+            "turns": 3134,
+            "changes": 134,
+            "actions": [
+              3042,
+              0,
+              92,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 92,
+            "changedStarts": 42
+          },
+          "cue_plus": {
+            "starts": 48,
+            "wins": 10,
+            "survived": 33,
+            "deaths": 15,
+            "score5": 182,
+            "seats5": [
+              102,
+              80
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 63,
+              "escape1": 44,
+              "escape30": 48
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/redDM0": 36,
+              "frontier/frontier": 34,
+              "previous/redDMBase": 9,
+              "rush/rush": 25,
+              "current/redEscape0": 28,
+              "previous/redEscapeBase": 16,
+              "self/bluePrior": 16
+            },
+            "turns": 2905,
+            "changes": 750,
+            "actions": [
+              1979,
+              9,
+              917,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 926,
+            "changedStarts": 48
+          },
+          "cue_minus": {
+            "starts": 48,
+            "wins": 12,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 196,
+            "seats5": [
+              111,
+              85
+            ],
+            "cells5": {
+              "deathmatch1": 45,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 58
+            },
+            "rivals5": {
+              "cross/redEscape0": 0,
+              "current/redDM0": 36,
+              "frontier/frontier": 25,
+              "previous/redDMBase": 27,
+              "rush/rush": 34,
+              "current/redEscape0": 42,
+              "previous/redEscapeBase": 16,
+              "self/bluePrior": 16
+            },
+            "turns": 3054,
+            "changes": 227,
+            "actions": [
+              2922,
+              81,
+              0,
+              51,
+              0,
+              0,
+              0
+            ],
+            "attacks": 132,
+            "changedStarts": 36
+          },
+          "style_plus": {
+            "starts": 48,
+            "wins": 11,
+            "survived": 32,
+            "deaths": 16,
+            "score5": 183,
+            "seats5": [
+              108,
+              75
+            ],
+            "cells5": {
+              "deathmatch1": 45,
+              "deathmatch30": 45,
+              "escape1": 44,
+              "escape30": 49
+            },
+            "rivals5": {
+              "cross/redEscape0": 18,
+              "current/redDM0": 18,
+              "frontier/frontier": 34,
+              "previous/redDMBase": 18,
+              "rush/rush": 34,
+              "current/redEscape0": 33,
+              "previous/redEscapeBase": 12,
+              "self/bluePrior": 16
+            },
+            "turns": 2980,
+            "changes": 151,
+            "actions": [
+              2857,
+              36,
+              1,
+              86,
+              0,
+              0,
+              0
+            ],
+            "attacks": 123,
+            "changedStarts": 22
+          },
+          "style_minus": {
+            "starts": 48,
+            "wins": 20,
+            "survived": 40,
+            "deaths": 8,
+            "score5": 260,
+            "seats5": [
+              135,
+              125
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 99,
+              "escape1": 53,
+              "escape30": 45
+            },
+            "rivals5": {
+              "cross/redEscape0": 36,
+              "current/redDM0": 54,
+              "frontier/frontier": 30,
+              "previous/redDMBase": 27,
+              "rush/rush": 48,
+              "current/redEscape0": 37,
+              "previous/redEscapeBase": 12,
+              "self/bluePrior": 16
+            },
+            "turns": 3159,
+            "changes": 77,
+            "actions": [
+              3087,
+              24,
+              48,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 72,
+            "changedStarts": 42
+          }
+        },
+        "eliteNames": [
+          "style_minus",
+          "local_plus",
+          "local_minus"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -0.87826,
+              -0.0871,
+              -0.01822,
+              -0.16667,
+              -1.12037,
+              0.10903,
+              0.48398,
+              -0.15183,
+              0.27031,
+              0.25708,
+              -0.02299,
+              -0.68387,
+              0.05857,
+              -0.2236,
+              -0.13918,
+              0.01311,
+              0.32962,
+              -0.2731,
+              -0.05193,
+              0.62701
+            ],
+            [
+              -0.99037,
+              0.10512,
+              0.05128,
+              0.15023,
+              0.35778,
+              -0.9916,
+              0.10343,
+              0.15302,
+              -0.01873,
+              0.23229,
+              -0.27325,
+              -0.56541,
+              -0.02832,
+              0.04444,
+              -0.53684,
+              0.04693,
+              0.03658,
+              0.03566,
+              -0.16411,
+              0.40645
+            ],
+            [
+              -0.9243,
+              0.01863,
+              -0.15027,
+              -0.11037,
+              0.19574,
+              -0.06229,
+              -0.44885,
+              -0.03628,
+              -0.11071,
+              -0.32912,
+              -0.47919,
+              -0.14409,
+              0.10885,
+              -0.27745,
+              -0.05858,
+              0.28005,
+              -0.01435,
+              0.08136,
+              0.00339,
+              0.32374
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "opponents": {
+          "current/redEscape0": 8,
+          "current/redDM0": 8,
+          "previous/redEscapeBase": 4,
+          "previous/redDMBase": 4,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/bluePrior": 4,
+          "cross/redEscape0": 4
+        }
+      },
+      {
+        "champion": "style_minus",
+        "winner": "neutral",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -1.38787,
+              -0.08739,
+              0.1844,
+              0.04442,
+              -0.94874,
+              0.27107,
+              0.15784,
+              -0.17213,
+              0.35749,
+              0.2396,
+              0.09854,
+              -0.49409,
+              0.08416,
+              0.05384,
+              -0.06368,
+              -0.02118,
+              0.18545,
+              -0.19683,
+              -0.20331,
+              0.63705
+            ],
+            [
+              -0.93076,
+              0.14292,
+              0.05809,
+              0.1376,
+              0.27845,
+              -0.98161,
+              0.09759,
+              0.08663,
+              0.02033,
+              0.22184,
+              -0.26481,
+              -0.59196,
+              0.0103,
+              -0.0378,
+              -0.67229,
+              0.0755,
+              0.0891,
+              -0.02898,
+              -0.17364,
+              0.51299
+            ],
+            [
+              -1.24337,
+              -0.03982,
+              -0.36099,
+              -0.33727,
+              0.4299,
+              -0.05443,
+              -0.45528,
+              -0.08101,
+              -0.13132,
+              -0.1472,
+              -0.41685,
+              -0.4199,
+              0.16595,
+              -0.12627,
+              -0.06612,
+              0.06533,
+              0.26548,
+              0.18376,
+              -0.25665,
+              0.20353
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 14,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 206,
+            "seats5": [
+              94,
+              112
+            ],
+            "cells5": {
+              "deathmatch1": 45,
+              "deathmatch30": 54,
+              "escape1": 48,
+              "escape30": 59
+            },
+            "rivals5": {
+              "current/redDM1": 36,
+              "frontier/frontier": 35,
+              "previous/redDM0": 0,
+              "rush/rush": 34,
+              "self/blue0": 17,
+              "cross/redEscape1": 18,
+              "cross/redDM1": 8,
+              "current/redEscape1": 32,
+              "previous/redEscape0": 26
+            },
+            "turns": 3455,
+            "changes": 0,
+            "actions": [
+              3455,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "incumbent": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 30,
+            "deaths": 18,
+            "score5": 160,
+            "seats5": [
+              75,
+              85
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 40
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 34,
+              "previous/redDM0": 9,
+              "rush/rush": 16,
+              "self/blue0": 17,
+              "cross/redEscape1": 18,
+              "cross/redDM1": 8,
+              "current/redEscape1": 24,
+              "previous/redEscape0": 16
+            },
+            "turns": 3304,
+            "changes": 95,
+            "actions": [
+              3224,
+              32,
+              48,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 80,
+            "changedStarts": 42
+          },
+          "local_plus": {
+            "starts": 48,
+            "wins": 9,
+            "survived": 30,
+            "deaths": 18,
+            "score5": 165,
+            "seats5": [
+              76,
+              89
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 45
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 34,
+              "previous/redDM0": 9,
+              "rush/rush": 16,
+              "self/blue0": 17,
+              "cross/redEscape1": 18,
+              "cross/redDM1": 8,
+              "current/redEscape1": 24,
+              "previous/redEscape0": 21
+            },
+            "turns": 3261,
+            "changes": 133,
+            "actions": [
+              3150,
+              58,
+              53,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 111,
+            "changedStarts": 40
+          },
+          "local_minus": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 31,
+            "deaths": 17,
+            "score5": 164,
+            "seats5": [
+              75,
+              89
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 44
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 34,
+              "previous/redDM0": 9,
+              "rush/rush": 16,
+              "self/blue0": 17,
+              "cross/redEscape1": 18,
+              "cross/redDM1": 8,
+              "current/redEscape1": 28,
+              "previous/redEscape0": 16
+            },
+            "turns": 3301,
+            "changes": 95,
+            "actions": [
+              3221,
+              30,
+              50,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 80,
+            "changedStarts": 42
+          },
+          "cue_plus": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 29,
+            "deaths": 19,
+            "score5": 156,
+            "seats5": [
+              67,
+              89
+            ],
+            "cells5": {
+              "deathmatch1": 18,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 45
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 21,
+              "previous/redDM0": 0,
+              "rush/rush": 43,
+              "self/blue0": 8,
+              "cross/redEscape1": 9,
+              "cross/redDM1": 8,
+              "current/redEscape1": 28,
+              "previous/redEscape0": 21
+            },
+            "turns": 3318,
+            "changes": 128,
+            "actions": [
+              3254,
+              52,
+              12,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 64,
+            "changedStarts": 37
+          },
+          "cue_minus": {
+            "starts": 48,
+            "wins": 7,
+            "survived": 27,
+            "deaths": 21,
+            "score5": 143,
+            "seats5": [
+              80,
+              63
+            ],
+            "cells5": {
+              "deathmatch1": 36,
+              "deathmatch30": 9,
+              "escape1": 48,
+              "escape30": 50
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 25,
+              "previous/redDM0": 18,
+              "rush/rush": 16,
+              "self/blue0": 8,
+              "cross/redEscape1": 0,
+              "cross/redDM1": 8,
+              "current/redEscape1": 24,
+              "previous/redEscape0": 26
+            },
+            "turns": 3363,
+            "changes": 321,
+            "actions": [
+              3082,
+              14,
+              267,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 281,
+            "changedStarts": 47
+          },
+          "style_plus": {
+            "starts": 48,
+            "wins": 8,
+            "survived": 30,
+            "deaths": 18,
+            "score5": 160,
+            "seats5": [
+              75,
+              85
+            ],
+            "cells5": {
+              "deathmatch1": 27,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 40
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 34,
+              "previous/redDM0": 9,
+              "rush/rush": 16,
+              "self/blue0": 17,
+              "cross/redEscape1": 18,
+              "cross/redDM1": 8,
+              "current/redEscape1": 24,
+              "previous/redEscape0": 16
+            },
+            "turns": 3335,
+            "changes": 101,
+            "actions": [
+              3245,
+              42,
+              48,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 90,
+            "changedStarts": 39
+          },
+          "style_minus": {
+            "starts": 48,
+            "wins": 9,
+            "survived": 33,
+            "deaths": 15,
+            "score5": 177,
+            "seats5": [
+              75,
+              102
+            ],
+            "cells5": {
+              "deathmatch1": 36,
+              "deathmatch30": 45,
+              "escape1": 48,
+              "escape30": 48
+            },
+            "rivals5": {
+              "current/redDM1": 18,
+              "frontier/frontier": 34,
+              "previous/redDM0": 9,
+              "rush/rush": 34,
+              "self/blue0": 17,
+              "cross/redEscape1": 9,
+              "cross/redDM1": 8,
+              "current/redEscape1": 32,
+              "previous/redEscape0": 16
+            },
+            "turns": 3406,
+            "changes": 87,
+            "actions": [
+              3338,
+              15,
+              53,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 68,
+            "changedStarts": 42
+          }
+        },
+        "eliteNames": [
+          "style_minus",
+          "local_plus",
+          "local_minus"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -1.05385,
+              -0.14815,
+              0.03791,
+              -0.12782,
+              -1.10835,
+              0.18617,
+              0.46246,
+              -0.10941,
+              0.33039,
+              0.20297,
+              0.02714,
+              -0.63385,
+              0.07207,
+              -0.17116,
+              -0.14052,
+              0.14951,
+              0.19218,
+              -0.11468,
+              -0.13696,
+              0.5733
+            ],
+            [
+              -1.00327,
+              0.06328,
+              0.04695,
+              0.08058,
+              0.3858,
+              -1.02947,
+              0.05379,
+              0.09463,
+              0.00277,
+              0.22386,
+              -0.3602,
+              -0.55366,
+              0.04667,
+              -0.12145,
+              -0.6421,
+              0.11304,
+              0.12619,
+              0.07272,
+              -0.15259,
+              0.58589
+            ],
+            [
+              -1.26954,
+              -0.01773,
+              -0.39199,
+              -0.18939,
+              0.3641,
+              -0.05132,
+              -0.46492,
+              -0.07719,
+              -0.07613,
+              -0.09614,
+              -0.34797,
+              -0.39668,
+              0.20975,
+              -0.03961,
+              -0.1239,
+              0.07336,
+              0.28024,
+              0.20729,
+              -0.27111,
+              0.20523
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "opponents": {
+          "current/redEscape1": 8,
+          "current/redDM1": 8,
+          "previous/redEscape0": 4,
+          "previous/redDM0": 4,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/blue0": 4,
+          "cross/redEscape1": 2,
+          "cross/redDM1": 2
+        }
+      },
+      {
+        "champion": "cue_plus",
+        "winner": "cue_plus",
+        "baseline": "neutral",
+        "policy": {
+          "weights": [
+            [
+              -1.22086,
+              -0.11777,
+              0.11116,
+              -0.0417,
+              -1.02854,
+              0.22862,
+              0.31015,
+              -0.14077,
+              0.34394,
+              0.22128,
+              0.06284,
+              -0.56397,
+              0.00784,
+              -0.08708,
+              -0.21277,
+              0.15426,
+              -0.03668,
+              0.15519,
+              -0.59464,
+              0.60226
+            ],
+            [
+              -0.96702,
+              0.1031,
+              0.05252,
+              0.10909,
+              0.33212,
+              -1.00554,
+              0.07569,
+              0.09063,
+              0.01155,
+              0.22285,
+              -0.31251,
+              -0.57281,
+              0.2064,
+              -0.06982,
+              -0.56846,
+              0.30512,
+              -0.11726,
+              -0.22363,
+              -0.01049,
+              0.55982
+            ],
+            [
+              -1.25645,
+              -0.02878,
+              -0.37649,
+              -0.26333,
+              0.397,
+              -0.05288,
+              -0.4601,
+              -0.0791,
+              -0.10372,
+              -0.12167,
+              -0.38241,
+              -0.40829,
+              0.16331,
+              -0.20426,
+              -0.1744,
+              0.13141,
+              0.31617,
+              0.53628,
+              -0.41757,
+              0.33542
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "scores": {
+          "neutral": {
+            "starts": 48,
+            "wins": 11,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 191,
+            "seats5": [
+              89,
+              102
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 36,
+              "escape1": 48,
+              "escape30": 44
+            },
+            "rivals5": {
+              "current/redDM2": 36,
+              "frontier/frontier": 34,
+              "previous/redDM0": 0,
+              "rush/rush": 34,
+              "self/blue0": 18,
+              "previous/redDM1": 9,
+              "self/blue1": 0,
+              "cross/redDM2": 16,
+              "current/redEscape2": 28,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 8
+            },
+            "turns": 3310,
+            "changes": 0,
+            "actions": [
+              3310,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 0,
+            "changedStarts": 0
+          },
+          "incumbent": {
+            "starts": 48,
+            "wins": 11,
+            "survived": 32,
+            "deaths": 16,
+            "score5": 183,
+            "seats5": [
+              80,
+              103
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 18,
+              "escape1": 44,
+              "escape30": 49
+            },
+            "rivals5": {
+              "current/redDM2": 27,
+              "frontier/frontier": 30,
+              "previous/redDM0": 18,
+              "rush/rush": 30,
+              "self/blue0": 9,
+              "previous/redDM1": 0,
+              "self/blue1": 9,
+              "cross/redDM2": 16,
+              "current/redEscape2": 28,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 8
+            },
+            "turns": 3285,
+            "changes": 74,
+            "actions": [
+              3222,
+              6,
+              57,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 63,
+            "changedStarts": 44
+          },
+          "local_plus": {
+            "starts": 48,
+            "wins": 11,
+            "survived": 31,
+            "deaths": 17,
+            "score5": 179,
+            "seats5": [
+              76,
+              103
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 18,
+              "escape1": 40,
+              "escape30": 49
+            },
+            "rivals5": {
+              "current/redDM2": 27,
+              "frontier/frontier": 30,
+              "previous/redDM0": 18,
+              "rush/rush": 30,
+              "self/blue0": 9,
+              "previous/redDM1": 0,
+              "self/blue1": 9,
+              "cross/redDM2": 16,
+              "current/redEscape2": 24,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 8
+            },
+            "turns": 3266,
+            "changes": 60,
+            "actions": [
+              3212,
+              1,
+              53,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 54,
+            "changedStarts": 44
+          },
+          "local_minus": {
+            "starts": 48,
+            "wins": 12,
+            "survived": 33,
+            "deaths": 15,
+            "score5": 192,
+            "seats5": [
+              85,
+              107
+            ],
+            "cells5": {
+              "deathmatch1": 72,
+              "deathmatch30": 18,
+              "escape1": 53,
+              "escape30": 49
+            },
+            "rivals5": {
+              "current/redDM2": 27,
+              "frontier/frontier": 25,
+              "previous/redDM0": 18,
+              "rush/rush": 34,
+              "self/blue0": 9,
+              "previous/redDM1": 0,
+              "self/blue1": 9,
+              "cross/redDM2": 16,
+              "current/redEscape2": 42,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 4
+            },
+            "turns": 3362,
+            "changes": 144,
+            "actions": [
+              3251,
+              40,
+              71,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 111,
+            "changedStarts": 45
+          },
+          "cue_plus": {
+            "starts": 48,
+            "wins": 15,
+            "survived": 35,
+            "deaths": 13,
+            "score5": 215,
+            "seats5": [
+              80,
+              135
+            ],
+            "cells5": {
+              "deathmatch1": 81,
+              "deathmatch30": 27,
+              "escape1": 48,
+              "escape30": 59
+            },
+            "rivals5": {
+              "current/redDM2": 27,
+              "frontier/frontier": 48,
+              "previous/redDM0": 18,
+              "rush/rush": 34,
+              "self/blue0": 9,
+              "previous/redDM1": 0,
+              "self/blue1": 9,
+              "cross/redDM2": 16,
+              "current/redEscape2": 33,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 13
+            },
+            "turns": 3232,
+            "changes": 156,
+            "actions": [
+              3119,
+              15,
+              96,
+              2,
+              0,
+              0,
+              0
+            ],
+            "attacks": 113,
+            "changedStarts": 44
+          },
+          "cue_minus": {
+            "starts": 48,
+            "wins": 14,
+            "survived": 35,
+            "deaths": 13,
+            "score5": 210,
+            "seats5": [
+              107,
+              103
+            ],
+            "cells5": {
+              "deathmatch1": 54,
+              "deathmatch30": 54,
+              "escape1": 44,
+              "escape30": 58
+            },
+            "rivals5": {
+              "current/redDM2": 36,
+              "frontier/frontier": 34,
+              "previous/redDM0": 0,
+              "rush/rush": 34,
+              "self/blue0": 9,
+              "previous/redDM1": 9,
+              "self/blue1": 18,
+              "cross/redDM2": 16,
+              "current/redEscape2": 33,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 13
+            },
+            "turns": 3390,
+            "changes": 143,
+            "actions": [
+              3303,
+              29,
+              58,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 87,
+            "changedStarts": 23
+          },
+          "style_plus": {
+            "starts": 48,
+            "wins": 14,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 206,
+            "seats5": [
+              103,
+              103
+            ],
+            "cells5": {
+              "deathmatch1": 54,
+              "deathmatch30": 45,
+              "escape1": 44,
+              "escape30": 63
+            },
+            "rivals5": {
+              "current/redDM2": 27,
+              "frontier/frontier": 52,
+              "previous/redDM0": 18,
+              "rush/rush": 25,
+              "self/blue0": 0,
+              "previous/redDM1": 0,
+              "self/blue1": 9,
+              "cross/redDM2": 21,
+              "current/redEscape2": 28,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 18
+            },
+            "turns": 3390,
+            "changes": 296,
+            "actions": [
+              3167,
+              22,
+              201,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 223,
+            "changedStarts": 47
+          },
+          "style_minus": {
+            "starts": 48,
+            "wins": 11,
+            "survived": 34,
+            "deaths": 14,
+            "score5": 191,
+            "seats5": [
+              89,
+              102
+            ],
+            "cells5": {
+              "deathmatch1": 63,
+              "deathmatch30": 36,
+              "escape1": 48,
+              "escape30": 44
+            },
+            "rivals5": {
+              "current/redDM2": 36,
+              "frontier/frontier": 34,
+              "previous/redDM0": 0,
+              "rush/rush": 34,
+              "self/blue0": 18,
+              "previous/redDM1": 9,
+              "self/blue1": 0,
+              "cross/redDM2": 16,
+              "current/redEscape2": 28,
+              "previous/redEscape0": 8,
+              "previous/redEscape1": 8
+            },
+            "turns": 3304,
+            "changes": 14,
+            "actions": [
+              3297,
+              7,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "attacks": 7,
+            "changedStarts": 0
+          }
+        },
+        "eliteNames": [
+          "cue_plus",
+          "cue_minus",
+          "style_plus"
+        ],
+        "runner": {
+          "weights": [
+            [
+              -1.22086,
+              -0.11777,
+              0.11116,
+              -0.0417,
+              -1.02854,
+              0.22862,
+              0.31015,
+              -0.14077,
+              0.34394,
+              0.22128,
+              0.06284,
+              -0.56397,
+              0.14839,
+              -0.03024,
+              0.00857,
+              -0.02593,
+              0.41431,
+              -0.4667,
+              0.25437,
+              0.60809
+            ],
+            [
+              -0.96702,
+              0.1031,
+              0.05252,
+              0.10909,
+              0.33212,
+              -1.00554,
+              0.07569,
+              0.09063,
+              0.01155,
+              0.22285,
+              -0.31251,
+              -0.57281,
+              -0.14943,
+              -0.08943,
+              -0.74593,
+              -0.11658,
+              0.33255,
+              0.26737,
+              -0.31574,
+              0.53906
+            ],
+            [
+              -1.25645,
+              -0.02878,
+              -0.37649,
+              -0.26333,
+              0.397,
+              -0.05288,
+              -0.4601,
+              -0.0791,
+              -0.10372,
+              -0.12167,
+              -0.38241,
+              -0.40829,
+              0.21239,
+              0.03838,
+              -0.01562,
+              0.00728,
+              0.22955,
+              -0.14523,
+              -0.11019,
+              0.07334
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "opponents": {
+          "current/redDM2": 8,
+          "current/redEscape2": 8,
+          "previous/redDM0": 2,
+          "previous/redDM1": 2,
+          "previous/redEscape0": 2,
+          "previous/redEscape1": 2,
+          "frontier/frontier": 8,
+          "rush/rush": 8,
+          "self/blue0": 2,
+          "self/blue1": 2,
+          "cross/redDM2": 4
+        }
+      }
+    ]
+  },
+  "final": {
+    "redDM": {
+      "champion": "g0",
+      "winner": "g0",
+      "baseline": "neutral",
+      "policy": {
+        "weights": [
+          [
+            -0.9607,
+            -0.32124,
+            0.01956,
+            0.29073,
+            -0.05508,
+            0.85007,
+            0.77021,
+            -0.2785,
+            -0.13084,
+            -0.07481,
+            0.1502,
+            -0.02048,
+            -0.0445,
+            -0.04552,
+            0.05572,
+            0.40852,
+            0.05913,
+            0.21815,
+            -0.35234,
+            -0.1789
+          ],
+          [
+            -1.21169,
+            0.2831,
+            0.04078,
+            -0.00092,
+            -0.08116,
+            -0.31007,
+            -0.03129,
+            -0.15528,
+            -0.21315,
+            -0.47154,
+            -0.00619,
+            0.15618,
+            0.45169,
+            0.04373,
+            -0.08137,
+            -0.07056,
+            0.04365,
+            -0.21553,
+            0.21638,
+            0.37132
+          ],
+          [
+            -0.81854,
+            0.75375,
+            -0.09196,
+            -0.11196,
+            0.04911,
+            0.36601,
+            -0.34516,
+            -0.02524,
+            -0.07042,
+            0.10634,
+            -0.11345,
+            -0.27753,
+            -0.16311,
+            0.11133,
+            0.01934,
+            -0.06954,
+            -0.05798,
+            0.06731,
+            0.01684,
+            0.22277
+          ],
+          [
+            -1.09504,
+            0.20261,
+            -0.08622,
+            0.12669,
+            0.02998,
+            -0.0507,
+            -0.35115,
+            -0.01435,
+            0.21067,
+            -0.24555,
+            0.14996,
+            0.25769,
+            0.19782,
+            -0.18545,
+            -0.0315,
+            -0.44721,
+            -0.14716,
+            0.01392,
+            0.04375,
+            -0.15039
+          ],
+          [
+            -1.22254,
+            -0.05648,
+            0.10176,
+            -0.0142,
+            0.13375,
+            0.27121,
+            -0.14312,
+            -0.19346,
+            -0.52182,
+            -0.26242,
+            0.18253,
+            -0.01722,
+            0.04699,
+            -0.54974,
+            0.21166,
+            0.24852,
+            -0.10108,
+            2.30711,
+            0.27672,
+            -0.00825
+          ],
+          [
+            -1.24052,
+            -0.48555,
+            0.37451,
+            0.23759,
+            0.76582,
+            -0.2021,
+            -0.74542,
+            0.44259,
+            -0.16958,
+            -0.01452,
+            -0.25201,
+            0.14781,
+            0.46447,
+            -0.25495,
+            -0.09644,
+            0.16367,
+            0.22835,
+            0.17738,
+            -0.10608,
+            -0.14139
+          ]
+        ]
+      },
+      "scores": {
+        "neutral": {
+          "starts": 144,
+          "wins": 71,
+          "survived": 71,
+          "deaths": 73,
+          "score5": 639,
+          "seats5": [
+            297,
+            342
+          ],
+          "cells5": {
+            "deathmatch1": 315,
+            "deathmatch30": 324
+          },
+          "rivals5": {
+            "cross/redEscape2": 72,
+            "current/blue2": 207,
+            "frontier/frontier": 108,
+            "previous/blue0": 36,
+            "previous/blue1": 54,
+            "rush/rush": 108,
+            "self/redDM0": 36,
+            "self/redDM2": 18
+          },
+          "turns": 24347,
+          "changes": 0,
+          "actions": [
+            24347,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 0,
+          "changedStarts": 0
+        },
+        "prior": {
+          "starts": 144,
+          "wins": 89,
+          "survived": 89,
+          "deaths": 55,
+          "score5": 801,
+          "seats5": [
+            423,
+            378
+          ],
+          "cells5": {
+            "deathmatch1": 387,
+            "deathmatch30": 414
+          },
+          "rivals5": {
+            "cross/redEscape2": 81,
+            "current/blue2": 234,
+            "frontier/frontier": 180,
+            "previous/blue0": 63,
+            "previous/blue1": 54,
+            "rush/rush": 126,
+            "self/redDM0": 36,
+            "self/redDM2": 27
+          },
+          "turns": 25966,
+          "changes": 17560,
+          "actions": [
+            14758,
+            1433,
+            450,
+            4533,
+            0,
+            3671,
+            1121
+          ],
+          "attacks": 11208,
+          "changedStarts": 144
+        },
+        "g0": {
+          "starts": 144,
+          "wins": 90,
+          "survived": 90,
+          "deaths": 54,
+          "score5": 810,
+          "seats5": [
+            441,
+            369
+          ],
+          "cells5": {
+            "deathmatch1": 387,
+            "deathmatch30": 423
+          },
+          "rivals5": {
+            "cross/redEscape2": 63,
+            "current/blue2": 297,
+            "frontier/frontier": 153,
+            "previous/blue0": 36,
+            "previous/blue1": 45,
+            "rush/rush": 162,
+            "self/redDM0": 27,
+            "self/redDM2": 27
+          },
+          "turns": 25340,
+          "changes": 17094,
+          "actions": [
+            14389,
+            1424,
+            0,
+            4564,
+            0,
+            3685,
+            1278
+          ],
+          "attacks": 10951,
+          "changedStarts": 144
+        }
+      },
+      "eliteNames": [
+        "g0"
+      ],
+      "changedFrom": {
+        "prior": {
+          "neutral": 144,
+          "prior": 0,
+          "g0": 113
+        },
+        "neutral": {
+          "neutral": 0,
+          "prior": 144,
+          "g0": 144
+        }
+      },
+      "runner": {
+        "weights": [
+          [
+            -0.9607,
+            -0.32124,
+            0.01956,
+            0.29073,
+            -0.05508,
+            0.85007,
+            0.77021,
+            -0.2785,
+            -0.13084,
+            -0.07481,
+            0.1502,
+            -0.02048,
+            -0.0445,
+            -0.04552,
+            0.05572,
+            0.40852,
+            0.05913,
+            0.21815,
+            -0.35234,
+            -0.1789
+          ],
+          [
+            -1.16043,
+            0.29704,
+            -0.14382,
+            0.0205,
+            0.01802,
+            -0.32587,
+            0.0256,
+            -0.16905,
+            -0.19156,
+            -0.42175,
+            -0.07371,
+            0.16292,
+            0.41543,
+            0.15452,
+            0.04629,
+            -0.22221,
+            0.07685,
+            -0.11018,
+            0.32195,
+            0.39945
+          ],
+          [
+            -0.81854,
+            0.75375,
+            -0.09196,
+            -0.11196,
+            0.04911,
+            0.36601,
+            -0.34516,
+            -0.02524,
+            -0.07042,
+            0.10634,
+            -0.11345,
+            -0.27753,
+            -0.16311,
+            0.11133,
+            0.01934,
+            -0.06954,
+            -0.05798,
+            0.06731,
+            0.01684,
+            0.22277
+          ],
+          [
+            -1.09504,
+            0.20261,
+            -0.08622,
+            0.12669,
+            0.02998,
+            -0.0507,
+            -0.35115,
+            -0.01435,
+            0.21067,
+            -0.24555,
+            0.14996,
+            0.25769,
+            0.19782,
+            -0.18545,
+            -0.0315,
+            -0.44721,
+            -0.14716,
+            0.01392,
+            0.04375,
+            -0.15039
+          ],
+          [
+            -1.23348,
+            -0.04806,
+            0.0154,
+            0.02686,
+            0.14841,
+            0.21478,
+            -0.04853,
+            -0.17821,
+            -0.45377,
+            -0.14902,
+            0.07886,
+            0.00122,
+            0.00643,
+            -0.58131,
+            0.17247,
+            0.21556,
+            -0.10962,
+            2.25231,
+            0.33963,
+            0.05554
+          ],
+          [
+            -1.13224,
+            -0.52161,
+            0.36605,
+            0.18854,
+            0.76946,
+            -0.04368,
+            -0.78207,
+            0.45608,
+            -0.21689,
+            0.0558,
+            -0.25138,
+            0.32003,
+            0.35667,
+            -0.25994,
+            -0.12452,
+            0.16657,
+            0.17952,
+            0.26428,
+            -0.27176,
+            -0.14324
+          ]
+        ]
+      },
+      "opponents": {
+        "current/blue2": 48,
+        "previous/blue1": 12,
+        "previous/blue0": 12,
+        "frontier/frontier": 24,
+        "rush/rush": 24,
+        "self/redDM2": 6,
+        "self/redDM0": 6,
+        "cross/redEscape2": 12
+      }
+    },
+    "redEscape": {
+      "champion": "g1",
+      "winner": "neutral",
+      "baseline": "neutral",
+      "policy": {
+        "weights": [
+          [
+            -0.82928,
+            -0.26262,
+            -0.42245,
+            -0.34618,
+            0.03767,
+            0.48335,
+            0.92517,
+            -0.1146,
+            0.13779,
+            0.36891,
+            1.15723,
+            0.042,
+            -0.01552,
+            -0.20271,
+            -0.33763,
+            0.70956,
+            0.38019,
+            0.08063,
+            0.08771,
+            -1.06017
+          ],
+          [
+            -0.99726,
+            -0.05682,
+            0.24969,
+            0.00759,
+            0.65778,
+            -0.74123,
+            0.23554,
+            0.26712,
+            0.05368,
+            0.05987,
+            0.05661,
+            -1.47691,
+            0.49591,
+            0.13197,
+            0.21398,
+            0.04959,
+            -0.00687,
+            -0.00437,
+            -0.2559,
+            -0.54433
+          ],
+          [
+            -1.14175,
+            -0.67582,
+            -0.10756,
+            0.29519,
+            0.39288,
+            0.00146,
+            -0.04607,
+            0.0002,
+            -0.13195,
+            -0.03485,
+            -0.17948,
+            0.45479,
+            -0.30033,
+            -0.32852,
+            0.4054,
+            -0.04634,
+            -0.38558,
+            -0.09842,
+            -0.23337,
+            -0.13223
+          ],
+          [
+            -1.58657,
+            0.75358,
+            -0.13772,
+            0.28499,
+            0.08457,
+            -0.32355,
+            0.40149,
+            0.09909,
+            -0.39638,
+            -0.11414,
+            -0.84378,
+            0.26271,
+            -0.18419,
+            -1.27186,
+            -0.14509,
+            -0.22989,
+            0.09199,
+            -0.20571,
+            0.19529,
+            -0.4558
+          ],
+          [
+            -0.8699,
+            -0.15728,
+            0.23492,
+            -0.41145,
+            0.34974,
+            0.12575,
+            0.57861,
+            -0.17152,
+            0.00787,
+            -0.19682,
+            0.1485,
+            -0.3634,
+            -0.0483,
+            0.60412,
+            -0.49736,
+            0.18875,
+            -0.17795,
+            -0.11425,
+            -0.0022,
+            0.35945
+          ],
+          [
+            -1.04041,
+            0.28515,
+            -0.32152,
+            0.5813,
+            0.11834,
+            -0.27353,
+            -1.1872,
+            0.58353,
+            0.11705,
+            -0.22375,
+            0.14787,
+            -0.34595,
+            0.14996,
+            -0.67127,
+            -0.17044,
+            -0.53861,
+            0.38541,
+            -0.32831,
+            -0.04714,
+            -0.02314
+          ]
+        ]
+      },
+      "scores": {
+        "neutral": {
+          "starts": 144,
+          "wins": 19,
+          "survived": 136,
+          "deaths": 8,
+          "score5": 639,
+          "seats5": [
+            300,
+            339
+          ],
+          "cells5": {
+            "escape1": 305,
+            "escape30": 334
+          },
+          "rivals5": {
+            "cross/redDM2": 54,
+            "current/blue2": 214,
+            "frontier/frontier": 107,
+            "previous/blue0": 49,
+            "previous/blue1": 53,
+            "rush/rush": 93,
+            "self/redEscape0": 29,
+            "self/redEscape2": 40
+          },
+          "turns": 13010,
+          "changes": 0,
+          "actions": [
+            13010,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 0,
+          "changedStarts": 0
+        },
+        "prior": {
+          "starts": 144,
+          "wins": 12,
+          "survived": 117,
+          "deaths": 27,
+          "score5": 528,
+          "seats5": [
+            242,
+            286
+          ],
+          "cells5": {
+            "escape1": 282,
+            "escape30": 246
+          },
+          "rivals5": {
+            "cross/redDM2": 64,
+            "current/blue2": 158,
+            "frontier/frontier": 76,
+            "previous/blue0": 45,
+            "previous/blue1": 46,
+            "rush/rush": 88,
+            "self/redEscape0": 21,
+            "self/redEscape2": 30
+          },
+          "turns": 15372,
+          "changes": 11141,
+          "actions": [
+            8628,
+            482,
+            531,
+            3645,
+            0,
+            1493,
+            593
+          ],
+          "attacks": 6744,
+          "changedStarts": 144
+        },
+        "g0": {
+          "starts": 144,
+          "wins": 10,
+          "survived": 123,
+          "deaths": 21,
+          "score5": 542,
+          "seats5": [
+            275,
+            267
+          ],
+          "cells5": {
+            "escape1": 320,
+            "escape30": 222
+          },
+          "rivals5": {
+            "cross/redDM2": 40,
+            "current/blue2": 197,
+            "frontier/frontier": 80,
+            "previous/blue0": 53,
+            "previous/blue1": 45,
+            "rush/rush": 81,
+            "self/redEscape0": 26,
+            "self/redEscape2": 20
+          },
+          "turns": 14241,
+          "changes": 4032,
+          "actions": [
+            1573,
+            3300,
+            1,
+            118,
+            1,
+            1055,
+            8193
+          ],
+          "attacks": 12668,
+          "changedStarts": 144
+        },
+        "g1": {
+          "starts": 144,
+          "wins": 17,
+          "survived": 126,
+          "deaths": 18,
+          "score5": 589,
+          "seats5": [
+            285,
+            304
+          ],
+          "cells5": {
+            "escape1": 296,
+            "escape30": 293
+          },
+          "rivals5": {
+            "cross/redDM2": 33,
+            "current/blue2": 216,
+            "frontier/frontier": 88,
+            "previous/blue0": 44,
+            "previous/blue1": 50,
+            "rush/rush": 94,
+            "self/redEscape0": 30,
+            "self/redEscape2": 34
+          },
+          "turns": 13557,
+          "changes": 4469,
+          "actions": [
+            5342,
+            2643,
+            3156,
+            0,
+            0,
+            1222,
+            1194
+          ],
+          "attacks": 8215,
+          "changedStarts": 143
+        },
+        "g2": {
+          "starts": 144,
+          "wins": 12,
+          "survived": 132,
+          "deaths": 12,
+          "score5": 588,
+          "seats5": [
+            298,
+            290
+          ],
+          "cells5": {
+            "escape1": 314,
+            "escape30": 274
+          },
+          "rivals5": {
+            "cross/redDM2": 49,
+            "current/blue2": 209,
+            "frontier/frontier": 88,
+            "previous/blue0": 63,
+            "previous/blue1": 48,
+            "rush/rush": 90,
+            "self/redEscape0": 16,
+            "self/redEscape2": 25
+          },
+          "turns": 13423,
+          "changes": 2706,
+          "actions": [
+            130,
+            4019,
+            2,
+            222,
+            0,
+            294,
+            8756
+          ],
+          "attacks": 13293,
+          "changedStarts": 144
+        }
+      },
+      "eliteNames": [
+        "g1",
+        "g2",
+        "g0"
+      ],
+      "changedFrom": {
+        "prior": {
+          "neutral": 144,
+          "prior": 0,
+          "g0": 144,
+          "g1": 144,
+          "g2": 144
+        },
+        "neutral": {
+          "neutral": 0,
+          "prior": 144,
+          "g0": 144,
+          "g1": 143,
+          "g2": 144
+        }
+      },
+      "runner": {
+        "weights": [
+          [
+            -0.46606,
+            -0.12888,
+            -0.11375,
+            -0.03763,
+            -0.11,
+            0.21342,
+            0.8313,
+            0.04797,
+            -0.03783,
+            0.05249,
+            -0.01719,
+            0.45626,
+            0.05877,
+            0.05682,
+            -0.0732,
+            0.90186,
+            -0.11478,
+            0.16835,
+            0.04108,
+            -0.19182
+          ],
+          [
+            -1.01369,
+            0.13713,
+            0.13889,
+            -0.16295,
+            0.20055,
+            -0.38803,
+            0.09352,
+            0.11115,
+            0.23979,
+            0.01928,
+            -0.0695,
+            -0.34685,
+            0.23866,
+            -0.20709,
+            0.24099,
+            0.1986,
+            0.39274,
+            -0.32725,
+            -0.16003,
+            -0.21151
+          ],
+          [
+            -0.95718,
+            0.17647,
+            0.39283,
+            -0.13257,
+            -0.00556,
+            0.08413,
+            0.04249,
+            -0.08278,
+            -0.09354,
+            0.1877,
+            0.29462,
+            0.23889,
+            0.02499,
+            -0.13033,
+            0.14367,
+            -0.01877,
+            -0.20065,
+            0.09451,
+            -0.24551,
+            0.33899
+          ],
+          [
+            -1.2334,
+            -0.00367,
+            -0.04841,
+            -0.10437,
+            -0.07709,
+            -0.28965,
+            0.07936,
+            0.05126,
+            0.20824,
+            -0.33839,
+            -1.00632,
+            -0.06949,
+            0.07964,
+            0.86574,
+            -0.44241,
+            0.44611,
+            0.1291,
+            0.15776,
+            -0.06971,
+            0.02881
+          ],
+          [
+            -0.87131,
+            0.17686,
+            0.20532,
+            0.20537,
+            0.08759,
+            -0.02089,
+            -0.09111,
+            0.01053,
+            0.22149,
+            -0.02544,
+            -0.14707,
+            -0.0972,
+            0.15734,
+            0.05724,
+            -0.32078,
+            0.14343,
+            -0.06489,
+            -0.10256,
+            -0.1764,
+            0.82554
+          ],
+          [
+            -0.91115,
+            0.40499,
+            -0.18801,
+            0.21067,
+            0.89058,
+            -0.54819,
+            -2.14579,
+            0.44043,
+            -0.45819,
+            0.11417,
+            -0.19953,
+            -0.75397,
+            0.40006,
+            -0.05237,
+            -0.03772,
+            -0.50823,
+            -0.26387,
+            -0.1942,
+            0.00656,
+            0.14697
+          ]
+        ]
+      },
+      "opponents": {
+        "current/blue2": 48,
+        "previous/blue1": 12,
+        "previous/blue0": 12,
+        "frontier/frontier": 24,
+        "rush/rush": 24,
+        "self/redEscape2": 6,
+        "self/redEscape0": 6,
+        "cross/redDM2": 12
+      }
+    },
+    "blue": {
+      "champion": "g2",
+      "winner": "g2",
+      "baseline": "neutral",
+      "policy": {
+        "weights": [
+          [
+            -1.22086,
+            -0.11777,
+            0.11116,
+            -0.0417,
+            -1.02854,
+            0.22862,
+            0.31015,
+            -0.14077,
+            0.34394,
+            0.22128,
+            0.06284,
+            -0.56397,
+            0.00784,
+            -0.08708,
+            -0.21277,
+            0.15426,
+            -0.03668,
+            0.15519,
+            -0.59464,
+            0.60226
+          ],
+          [
+            -0.96702,
+            0.1031,
+            0.05252,
+            0.10909,
+            0.33212,
+            -1.00554,
+            0.07569,
+            0.09063,
+            0.01155,
+            0.22285,
+            -0.31251,
+            -0.57281,
+            0.2064,
+            -0.06982,
+            -0.56846,
+            0.30512,
+            -0.11726,
+            -0.22363,
+            -0.01049,
+            0.55982
+          ],
+          [
+            -1.25645,
+            -0.02878,
+            -0.37649,
+            -0.26333,
+            0.397,
+            -0.05288,
+            -0.4601,
+            -0.0791,
+            -0.10372,
+            -0.12167,
+            -0.38241,
+            -0.40829,
+            0.16331,
+            -0.20426,
+            -0.1744,
+            0.13141,
+            0.31617,
+            0.53628,
+            -0.41757,
+            0.33542
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "scores": {
+        "neutral": {
+          "starts": 144,
+          "wins": 44,
+          "survived": 103,
+          "deaths": 41,
+          "score5": 632,
+          "seats5": [
+            309,
+            323
+          ],
+          "cells5": {
+            "deathmatch1": 126,
+            "deathmatch30": 171,
+            "escape1": 145,
+            "escape30": 190
+          },
+          "rivals5": {
+            "cross/redEscape2": 54,
+            "current/redDM2": 81,
+            "frontier/frontier": 103,
+            "previous/redDM0": 18,
+            "previous/redDM1": 9,
+            "rush/rush": 102,
+            "self/blue0": 25,
+            "self/blue2": 34,
+            "cross/redDM2": 21,
+            "current/redEscape2": 112,
+            "previous/redEscape0": 34,
+            "previous/redEscape1": 39
+          },
+          "turns": 9864,
+          "changes": 0,
+          "actions": [
+            9864,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 0,
+          "changedStarts": 0
+        },
+        "prior": {
+          "starts": 144,
+          "wins": 38,
+          "survived": 102,
+          "deaths": 42,
+          "score5": 598,
+          "seats5": [
+            289,
+            309
+          ],
+          "cells5": {
+            "deathmatch1": 162,
+            "deathmatch30": 126,
+            "escape1": 145,
+            "escape30": 165
+          },
+          "rivals5": {
+            "cross/redEscape2": 18,
+            "current/redDM2": 108,
+            "frontier/frontier": 111,
+            "previous/redDM0": 36,
+            "previous/redDM1": 0,
+            "rush/rush": 93,
+            "self/blue0": 25,
+            "self/blue2": 25,
+            "cross/redDM2": 26,
+            "current/redEscape2": 98,
+            "previous/redEscape0": 29,
+            "previous/redEscape1": 29
+          },
+          "turns": 9443,
+          "changes": 273,
+          "actions": [
+            9199,
+            94,
+            150,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 244,
+          "changedStarts": 138
+        },
+        "g0": {
+          "starts": 144,
+          "wins": 38,
+          "survived": 102,
+          "deaths": 42,
+          "score5": 598,
+          "seats5": [
+            289,
+            309
+          ],
+          "cells5": {
+            "deathmatch1": 162,
+            "deathmatch30": 126,
+            "escape1": 145,
+            "escape30": 165
+          },
+          "rivals5": {
+            "cross/redEscape2": 18,
+            "current/redDM2": 108,
+            "frontier/frontier": 111,
+            "previous/redDM0": 36,
+            "previous/redDM1": 0,
+            "rush/rush": 93,
+            "self/blue0": 25,
+            "self/blue2": 25,
+            "cross/redDM2": 26,
+            "current/redEscape2": 98,
+            "previous/redEscape0": 29,
+            "previous/redEscape1": 29
+          },
+          "turns": 9443,
+          "changes": 273,
+          "actions": [
+            9199,
+            94,
+            150,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 244,
+          "changedStarts": 138
+        },
+        "g1": {
+          "starts": 144,
+          "wins": 40,
+          "survived": 105,
+          "deaths": 39,
+          "score5": 620,
+          "seats5": [
+            312,
+            308
+          ],
+          "cells5": {
+            "deathmatch1": 171,
+            "deathmatch30": 144,
+            "escape1": 150,
+            "escape30": 155
+          },
+          "rivals5": {
+            "cross/redEscape2": 54,
+            "current/redDM2": 108,
+            "frontier/frontier": 102,
+            "previous/redDM0": 36,
+            "previous/redDM1": 0,
+            "rush/rush": 93,
+            "self/blue0": 25,
+            "self/blue2": 25,
+            "cross/redDM2": 26,
+            "current/redEscape2": 98,
+            "previous/redEscape0": 29,
+            "previous/redEscape1": 24
+          },
+          "turns": 9683,
+          "changes": 265,
+          "actions": [
+            9469,
+            19,
+            195,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attacks": 214,
+          "changedStarts": 138
+        },
+        "g2": {
+          "starts": 144,
+          "wins": 43,
+          "survived": 105,
+          "deaths": 39,
+          "score5": 635,
+          "seats5": [
+            295,
+            340
+          ],
+          "cells5": {
+            "deathmatch1": 189,
+            "deathmatch30": 144,
+            "escape1": 146,
+            "escape30": 156
+          },
+          "rivals5": {
+            "cross/redEscape2": 27,
+            "current/redDM2": 117,
+            "frontier/frontier": 111,
+            "previous/redDM0": 27,
+            "previous/redDM1": 18,
+            "rush/rush": 111,
+            "self/blue0": 25,
+            "self/blue2": 25,
+            "cross/redDM2": 26,
+            "current/redEscape2": 99,
+            "previous/redEscape0": 25,
+            "previous/redEscape1": 24
+          },
+          "turns": 9776,
+          "changes": 561,
+          "actions": [
+            9382,
+            42,
+            336,
+            16,
+            0,
+            0,
+            0
+          ],
+          "attacks": 394,
+          "changedStarts": 138
+        }
+      },
+      "eliteNames": [
+        "g2",
+        "g1"
+      ],
+      "changedFrom": {
+        "prior": {
+          "neutral": 138,
+          "prior": 0,
+          "g0": 0,
+          "g1": 47,
+          "g2": 77
+        },
+        "neutral": {
+          "neutral": 0,
+          "prior": 138,
+          "g0": 138,
+          "g1": 138,
+          "g2": 138
+        }
+      },
+      "runner": {
+        "weights": [
+          [
+            -1.38787,
+            -0.08739,
+            0.1844,
+            0.04442,
+            -0.94874,
+            0.27107,
+            0.15784,
+            -0.17213,
+            0.35749,
+            0.2396,
+            0.09854,
+            -0.49409,
+            0.08416,
+            0.05384,
+            -0.06368,
+            -0.02118,
+            0.18545,
+            -0.19683,
+            -0.20331,
+            0.63705
+          ],
+          [
+            -0.93076,
+            0.14292,
+            0.05809,
+            0.1376,
+            0.27845,
+            -0.98161,
+            0.09759,
+            0.08663,
+            0.02033,
+            0.22184,
+            -0.26481,
+            -0.59196,
+            0.0103,
+            -0.0378,
+            -0.67229,
+            0.0755,
+            0.0891,
+            -0.02898,
+            -0.17364,
+            0.51299
+          ],
+          [
+            -1.24337,
+            -0.03982,
+            -0.36099,
+            -0.33727,
+            0.4299,
+            -0.05443,
+            -0.45528,
+            -0.08101,
+            -0.13132,
+            -0.1472,
+            -0.41685,
+            -0.4199,
+            0.16595,
+            -0.12627,
+            -0.06612,
+            0.06533,
+            0.26548,
+            0.18376,
+            -0.25665,
+            0.20353
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "opponents": {
+        "current/redDM2": 24,
+        "current/redEscape2": 24,
+        "previous/redDM1": 6,
+        "previous/redEscape0": 6,
+        "previous/redEscape1": 6,
+        "previous/redDM0": 6,
+        "frontier/frontier": 24,
+        "rush/rush": 24,
+        "self/blue2": 6,
+        "self/blue0": 6,
+        "cross/redDM2": 4,
+        "cross/redEscape2": 8
+      }
+    }
+  }
+}
