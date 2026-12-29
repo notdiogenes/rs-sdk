@@ -1,6 +1,7 @@
 import { readFile, readdir, readlink } from 'node:fs/promises';
 
 import { createRequire } from 'node:module';
+import { parseProcStat } from './dashboard-monitor.ts';
 
 const read = (path: string) => readFile(path, 'utf8').catch(() => '');
 const slice = '/sys/fs/cgroup/system.slice';
@@ -19,6 +20,17 @@ const hostFields = ['MemTotal','MemFree','MemAvailable','Buffers','Cached','Swap
     'AnonPages','Mapped','Shmem','Slab','SReclaimable','SUnreclaim','KernelStack','PageTables','Dirty','Writeback',
     'Active(file)','Inactive(file)','Active(anon)','Inactive(anon)','Unevictable','Zswap','Zswapped'];
 
+// Cumulative host ticks use the same units as process ticks. Subtract two
+// reports and match (pid, startTicks) to handle exits and PID reuse.
+export function cpuCounters(raw: string) {
+    const fields = /^cpu[ \t]+(.+)$/m.exec(raw)?.[1]?.trim().split(/\s+/, 8).map(Number);
+    if (fields?.length !== 8 || !fields.every(n => Number.isSafeInteger(n) && n >= 0)) return undefined;
+    const cores = (raw.match(/^cpu\d+ /gm) ?? []).length;
+    if (!cores) return undefined;
+    const totalTicks = fields.reduce((sum, n) => sum + n, 0);
+    return { cores, totalTicks, busyTicks: totalTicks - fields[3]! - fields[4]! - fields[7]!, stealTicks: fields[7]! };
+}
+
 export async function processUsage(pid: number, load = read) {
     const base = '/proc/' + pid;
     const status = await load(base + '/status');
@@ -27,7 +39,9 @@ export async function processUsage(pid: number, load = read) {
     const name = /^Name:\s*([^\n]+)/m.exec(status)?.[1]?.trim().slice(0, 30) ?? '?';
     const group = /^0::.*\/([\w@.-]+\.service)(?:\/|$)/m.exec(await load(base + '/cgroup'))?.[1];
     const fair = counters(await load(base + '/smaps_rollup'), ['Pss','Pss_Anon','Pss_File','Pss_Shmem','SwapPss']);
-    return { pid, name, group, rss: memory.VmRSS ?? 0, ...memory, ...fair };
+    const stat = parseProcStat(await load(base + '/stat'));
+    const cpu = stat && { parentPid: stat.parentPid, startTicks: stat.startTicks, cpuTicks: stat.cpuTicks };
+    return { pid, name, group, ...cpu, rss: memory.VmRSS ?? 0, ...memory, ...fair };
 }
 
 // Report counts only, never paths, arguments, source text or heap contents.
@@ -86,10 +100,12 @@ async function sampleMemory() {
     for (const name of [...groups].slice(0, 64)) {
         const data = counters(await read(slice + '/' + name + '/memory.stat'),
             ['anon','file','shmem','kernel','slab_reclaimable','slab_unreclaimable','inactive_file','pagetables'], 1);
-        if (Object.keys(data).length) services.push({ name, ...data });
+        const cpu = counters(await read(slice + '/' + name + '/cpu.stat'), ['usage_usec'], 1);
+        if (Object.keys(data).length || Object.keys(cpu).length) services.push({ name, ...data, ...cpu });
     }
     const vm = counters(await read('/proc/vmstat'), ['pswpin','pswpout','pgmajfault','oom_kill'], 1);
-    return { sampledAt: Date.now(), host, vm, services, processes, truncated: pids.length > 1024 || groups.size > 64 };
+    const cpu = cpuCounters(await read('/proc/stat'));
+    return { sampledAt: Date.now(), ...(cpu && { cpu }), host, vm, services, processes, truncated: pids.length > 1024 || groups.size > 64 };
 }
 
 export function memoryReport(sample = sampleMemory) {

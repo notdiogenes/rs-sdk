@@ -48,3 +48,21 @@ test('supervisor counters omit file paths and require a session', async () => {
     assert.doesNotMatch(JSON.stringify(data),/\//);
     assert.match(memoryLines('supervisor | grep pid',data)[0], /pid +\d+/);
 });
+
+test('CPU counters separate guest, idle, wait and steal and preserve process identity', async () => {
+    const { cpuCounters } = await import('./dashboard-memory.ts');
+    const host = 'cpu  100 2 20 300 4 5 6 7 8 9\ncpu0 0\ncpu1 0\n';
+    assert.deepEqual(cpuCounters(host), { cores: 2, totalTicks: 444, busyTicks: 133, stealTicks: 7 });
+    assert.equal(cpuCounters('cpu 1 2 3\n'), undefined);
+    const sample = (start: number) => processUsage(42, async path => {
+        if (path.endsWith('/status')) return 'Name:\tbun\nVmRSS: 1024 kB';
+        if (path.endsWith('/stat')) return '42 (engine) worker) S 12 ' +
+            [...Array(9).fill(0), 7, 4, ...Array(6).fill(0), start, 0, 128].join(' ');
+        return '';
+    });
+    const first = await sample(202), next = await sample(303);
+    assert.equal(first?.parentPid, 12);
+    assert.equal(first?.cpuTicks, 11);
+    assert.equal(first?.startTicks, 202);
+    assert.equal(next?.startTicks, 303);
+});
