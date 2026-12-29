@@ -454,9 +454,14 @@ export function fleetPage({ nonce, revision = '', data, taskActivity, questCatal
     <div class="monitor-tools">
       <button type="button" id="terminal-connect">Connect</button>
       <button type="button" id="terminal-expand" aria-pressed="false" hidden>Expand</button>
-      <span id="terminal-status" role="status">Sign in with your VPS account to run commands and edit files.</span>
+      <span id="terminal-status" role="status">Confirm your Fleet Desk password, then sign in with your VPS administrator account.</span>
       <a id="terminal-setup" href="https://github.com/notdiogenes/rs-sdk/blob/main/control/README.md#one-time-host-setup" target="_blank" rel="noopener noreferrer" hidden>Setup guide ↗</a>
     </div>
+    <form id="terminal-confirm" class="monitor-tools" method="post" hidden>
+      <label for="terminal-password">Fleet Desk password</label>
+      <input id="terminal-password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button type="submit">Unlock terminal</button>
+    </form>
     <div id="terminal-view"></div>
   </details>
   <details id="monitor-reports" class="monitor-panel monitor-tool">

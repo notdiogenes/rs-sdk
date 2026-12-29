@@ -10,6 +10,7 @@ import { dashboardPresentation } from './dashboard-presentation';
 import { loadQuestCatalog, type QuestColumn } from './dashboard-quests';
 import { readTaskActivity } from './dashboard-task-activity';
 import type { LastActivity } from './dashboard-last-activity';
+import { consoleAccess } from './dashboard-console';
 import { dashboardSessions } from './dashboard-session';
 import { itemArt } from './dashboard-item-art';
 import { worldMapImages } from './dashboard-travel-map';
@@ -366,7 +367,16 @@ export async function startDashboardWeb(runtimeDir: string, worker: CallSupervis
     const handle = dashboardWebHandler(worker, presentation, () =>
         db ??= new Database(join(runtimeDir, 'activity-audit.sqlite'), { readonly: true }), questCatalog, authenticate, readPlan,
         dashboardWorkerRestart(authenticate), plannerDirectory, mapBookmarks(join(runtimeDir, 'map-bookmarks.sqlite')));
-    return Bun.serve({ hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384, fetch: handle });
+    const access = consoleAccess(runtimeDir, authenticate);
+    return Bun.serve({
+        hostname: '127.0.0.1', port: 3721, maxRequestBodySize: 16_384,
+        fetch(request) {
+            const url = new URL(request.url);
+            if (url.pathname === '/internal/console-auth') return access(request, true);
+            if (url.pathname === '/bots/activity' && url.search === '?view=terminal') return access(request, false);
+            return handle(request);
+        },
+    });
 }
 
 if (import.meta.main) {

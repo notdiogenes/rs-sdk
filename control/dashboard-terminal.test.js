@@ -27,61 +27,107 @@ function fixture() {
     return { dialog, element, connect: element('#terminal-connect'), view: element('#terminal-view') };
 }
 
-test('only Connect opens the fixed terminal component and a close removes it', async () => {
-    const { dialog, element, connect, view } = fixture();
-    const expand = element('#terminal-expand');
-    const requests = [];
+function controls(mock) {
+    const f = fixture();
+    const calls = [];
+    const { element, dialog, connect, view } = f;
+    const password = element('#terminal-password');
+    const form = element('#terminal-confirm');
+    dialog.ownerDocument.createElement = tag => element(tag);
+    form.hidden = true;
+    password.focus = () => {};
     attachTerminal(dialog, async (path, options) => {
-        requests.push({path, options});
-        return Response.json({service:'cockpit'});
+        const action = options.body ? JSON.parse(options.body).action : undefined;
+        calls.push({ path, action, options });
+        if (mock) return mock(path, options, action);
+        if (action === 'open') return Response.json({id:'one',account:'operator',idleMs:600000});
+        if (action === 'close') return Response.json({closed:true});
+        if (path.endsWith('/ping')) return Response.json({service:'cockpit'});
+        return Response.json({configured:true});
     });
-    assert.equal(requests.length, 0);
+    async function confirm() {
+        password.value = 'test-password';
+        await form.submit({preventDefault(){}});
+    }
+    return { element, dialog, connect, view, calls, form, password, confirm };
+}
+
+test('no terminal traffic until Connect, explicit confirmation and a successful gated ping', async () => {
+    const { dialog, element, connect, view, calls, form, password, confirm } = controls();
+    const expand = element('#terminal-expand');
+    assert.equal(calls.length, 0);
     await connect.click();
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].path, '/fleet-console/ping');
-    assert.equal(requests[0].options.credentials, 'omit');
-    assert.equal(requests[0].options.redirect, 'error');
-    assert.equal(view.firstChild.tag, 'iframe');
-    assert.equal(view.firstChild.src, '/fleet-console/cockpit/@localhost/system/terminal.html');
+    assert.equal(form.hidden, false);
+    assert.equal(view.firstChild, undefined);
+    assert.equal(calls.length, 1);
+    await confirm();
+    assert.equal(password.value, '');
+    assert.equal(calls[1].action, 'open');
+    assert.equal(calls[1].options.method, 'POST');
+    assert.equal(calls[2].path, '/bots/console/ping');
+    assert.equal(calls[2].options.credentials, 'same-origin');
+    assert.equal(calls[2].options.redirect, 'error');
+    assert.equal(view.firstChild.src, '/bots/console/cockpit/@localhost/system/terminal.html');
     assert.equal(view.firstChild.referrerPolicy, 'no-referrer');
     const frame = view.firstChild;
     expand.click();
     assert.equal(expand['aria-pressed'], 'true');
     assert.equal(view.firstChild, frame);
     dialog.close();
+    assert.equal(calls.at(-1).action,'close');
+    assert.equal(calls.at(-1).options.keepalive,true);
     assert.equal(expand.hidden, true);
     assert.equal(expand['aria-pressed'], 'false');
     assert.equal(view.firstChild, undefined);
     await connect.click();
-    assert.notEqual(view.firstChild, frame);
+    assert.equal(view.firstChild, undefined);
+    await confirm();
     element('window').pagehide();
     assert.equal(view.firstChild, undefined);
 });
 
-test('invalid, unavailable or cancelled services never mount a frame', async () => {
-    const {dialog, element, connect, view} = fixture();
-    const replies = [new Response('missing',{status:404}), new Response('<html>'), Response.json({service:'other'})];
-    let finish, signal;
-    attachTerminal(dialog, (path, options) => {
-        signal = options.signal;
-        return replies.shift() ?? new Promise(resolve => { finish = resolve; });
-    });
-    for (let i = 0; i < 3; i++) {
-        await connect.click();
-        assert.equal(connect.textContent,'Retry');
-        assert.equal(element('#terminal-setup').hidden, false);
-        if (i === 0) assert.match(element('#terminal-status').textContent, /HTTP 404/);
-        assert.equal(view.firstChild,undefined);
-    }
-    for (const cancel of [() => connect.click(), () => dialog.close()]) {
-        const pending = connect.click();
-        await cancel();
-        assert.ok(signal.aborted);
-        finish(Response.json({service:'cockpit'}));
-        await pending;
-        assert.equal(view.firstChild, undefined);
-        assert.equal(connect.textContent, 'Connect');
-    }
+test('missing host configuration gives a setup path without asking for passwords', async () => {
+    const f = controls(() => Response.json({configured:false}));
+    await f.connect.click();
+    assert.equal(f.form.hidden, true);
+    assert.equal(f.element('#terminal-setup').hidden, false);
+    assert.match(f.element('#terminal-status').textContent, /install-fleet-console.sh/);
+    assert.equal(f.view.firstChild, undefined);
+});
+
+test('denial retains no password and never loads Cockpit', async () => {
+    const f = controls((path,options,action) => action ? Response.json({error:'Denied'},{status:403})
+        : Response.json({configured:true}));
+    await f.connect.click();
+    await f.confirm();
+    assert.equal(f.calls.length,2);
+    assert.equal(f.password.value,'');
+    assert.equal(f.view.firstChild,undefined);
+    assert.equal(f.element('#terminal-status').textContent, 'Denied');
+});
+
+test('a failed console check after approval releases the grant', async () => {
+    const f = controls((path,options,action) => path.endsWith('/ping')
+        ? new Response('missing',{status:404}) : Response.json({configured:true,id:'one',account:'operator',idleMs:600000}));
+    await f.connect.click();
+    await f.confirm();
+    assert.equal(f.calls.at(-1).action,'close');
+    assert.equal(f.view.firstChild,undefined);
+    assert.match(f.element('#terminal-status').textContent,/HTTP 404/);
+});
+
+test('an approval arriving after closure cannot reopen a terminal', async () => {
+    let finish;
+    const f = controls((path,options,action) => action === 'open' ? new Promise(resolve=>{ finish=resolve; })
+        : Response.json({configured:true}));
+    await f.connect.click();
+    const pending = f.confirm();
+    f.dialog.close();
+    assert.equal(f.calls[1].options.signal.aborted, true);
+    finish(Response.json({id:'late',account:'operator',idleMs:600000}));
+    await pending;
+    assert.equal(f.calls.at(-1).action,'close');
+    assert.equal(f.view.firstChild,undefined);
 });
 
 test('storage and snapshot reports retain repeated revisions and indicate incomplete scans', () => {

@@ -1364,7 +1364,11 @@ body.roster-visible dialog[open]{visibility:visible}
 .monitor-tool summary{cursor:pointer;padding:11px 13px;font-size:15px;font-weight:600;color:var(--gold)}
 .monitor-tool small{margin-left:8px;color:var(--muted);font-weight:400}
 .monitor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 13px 11px;color:var(--muted);font-size:12px}
+.monitor-tools[hidden],.monitor-tools [hidden]{display:none}
 .monitor-tools input{max-width:100%}
+#terminal-confirm{border-top:1px solid var(--line);padding-top:12px;margin:0}
+#terminal-confirm input{flex:1 1 180px;min-width:0;max-width:320px}
+#terminal-setup{color:var(--gold)}
 .monitor-tools [role=status]{flex:1 1 210px}
 #terminal-view iframe{display:block;width:100%;height:clamp(320px,55dvh,780px);border:0;background:#101311}
 #monitor-terminal.expanded{display:flex;flex-direction:column;position:fixed;inset:8px;margin:0;z-index:10}

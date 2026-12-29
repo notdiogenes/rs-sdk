@@ -1061,73 +1061,97 @@ and retain the local measurements for attribution.
 
 ### Monitor terminal
 
-Open **Fleet controls → Monitor → Terminal → Connect** and sign in to
-Cockpit with your VPS account. The [Cockpit terminal](https://docs.cockpit-project.org/cockpit-guide/latest/guide/embedding.html)
-runs your interactive shell with that account's permissions. Commands, file
-edits, pipes, signals and terminal applications go through Cockpit. Fleet Desk
-has no command parser or command execution endpoint.
+Open **Fleet controls → Monitor → Terminal → Connect**. Confirm your Fleet
+Desk password, then sign in to [Cockpit](https://docs.cockpit-project.org/cockpit-guide/latest/guide/authentication.html)
+with the **Linux account** shown in Monitor. Enter each password only at
+its own prompt. Keep the terminal in the same browser that completed the
+checks. For a supervised support session, use the browser's secure sign-in
+flow and disconnect when the work is done.
+
+The embedded [terminal](https://docs.cockpit-project.org/cockpit-guide/latest/guide/embedding.html)
+runs as that Linux account with its existing permissions. Commands, shell
+history, interactive applications, pipes and signals are handled by Cockpit.
+Fleet Desk does not receive shell commands or terminal output. Its dashboard
+password confirms operator access. The Cockpit PAM account check restricts
+the Linux login to the single account in `/etc/cockpit/fleet-desk-admin`.
 
 **Expand** and **Restore** resize the same terminal. Collapsing the panel
-keeps it open. **Disconnect** or closing Monitor removes the terminal frame
-and can interrupt a foreground job. The Cockpit login is independent. Use
-Cockpit's own session controls at `/fleet-console/` to sign out of Cockpit.
-A Fleet Desk session alone grants no VPS login.
+keeps it open. **Disconnect** and closing Monitor remove the terminal frame,
+request revocation and can interrupt a foreground process. A new connection
+requires a new approval. Monitor locks after 10 minutes without interaction
+or one hour total. Dashboard polling and console output do not count as
+interaction. Reopening from another tab with the same dashboard session
+replaces the previous approval.
 
 #### One-time host setup
 
-This requires a separately administered, authenticated Cockpit installation.
-The dashboard update does not install packages or change system accounts,
-sudo permissions, the firewall or Nginx. If **Connect** reports that the
-console is unavailable, check the following on the VPS.
+On a fresh Debian or Ubuntu installation with the project's HTTPS server,
+open Lightsail **Connect using SSH** as the regular user who owns the Fleet
+Desk service. Keep this SSH connection open until the browser test succeeds.
 
-1. Use the [distribution packages](https://cockpit-project.org/running.html)
-   for Cockpit, including the system terminal. Keep the normal system login
-   and the host's account access policy. Confirm the intended account can
-   sign in. Bind the [Cockpit socket](https://docs.cockpit-project.org/cockpit-guide/latest/guide/listen.html)
-   to loopback with this drop-in at
-   `/etc/systemd/system/cockpit.socket.d/listen.conf`.
+```sh
+bash ~/rs-sdk-sync/control/install-fleet-console.sh
+```
 
-   ```ini
-   [Socket]
-   ListenStream=
-   ListenStream=127.0.0.1:9090
-   ```
+The [installer](install-fleet-console.sh) runs only when invoked manually.
+It checks the site, the web access handler, and Nginx's
+[auth_request module](https://nginx.org/en/docs/http/ngx_http_auth_request_module.html).
+It stops on conflicting configuration. Review the package list at the apt
+prompt. If a local password is missing, the installer checks the default SSH
+password settings and asks whether to launch the system password utility.
+Setting a Linux password affects other services using that password. Verify
+any account-specific SSH policies before choosing yes. The installer leaves
+SSH, sudo rules and firewall settings alone.
 
-2. Merge these values into the existing `[WebService]` section of
-   [`/etc/cockpit/cockpit.conf`](https://docs.cockpit-project.org/cockpit-guide/latest/man/cockpit.conf.5.html).
-   The prefix applies to the whole Cockpit installation. The proxy sets
-   the forwarded protocol and preserves the HTTPS hostname.
+The installer binds `cockpit.socket` to `127.0.0.1:9090` before installing the
+distribution's Cockpit packages. It adds an account restriction to the
+Cockpit PAM stack and saves the original as `/etc/pam.d/cockpit.before-fleet-desk`.
+It installs the [Nginx include](fleet-console.nginx.conf), tests Nginx, and
+reloads it. Keep port 9090 private. This setup uses the existing HTTPS
+hostname on port 443. The old `/fleet-console/` path and any previously
+installed standalone proxy are incompatible with this setup.
 
-   ```ini
-   [WebService]
-   UrlRoot=/fleet-console
-   ProtocolHeader=X-Forwarded-Proto
-   ```
+The installer checks the loopback response for `"service": "cockpit"` and
+verifies that signed-out HTTPS requests are denied. Then use **Connect**.
+Run this in the new terminal to check the account and read/write access in
+its home directory. The test creates a uniquely named file and prints its
+path. It leaves existing files alone.
 
-3. On a host using this project's HTTPS installer, use the
-   [Nginx include](fleet-console.nginx.conf) for the same HTTPS origin.
-   It forwards WebSocket upgrades and leaves authentication to Cockpit.
-   This makes the Cockpit login available at `/fleet-console/` independently
-   of the Fleet Desk login. Apply the site's administrative access controls
-   to this location. From the synced checkout, after configuring Cockpit,
-   apply the socket and proxy changes during a Cockpit maintenance window.
+```sh
+whoami
+probe=$(mktemp "$HOME/fleet-test.XXXXXXXX") &&
+  printf '%s\n' 'Fleet Desk read/write OK' >"$probe" &&
+  cat -- "$probe" && printf '%s\n' "$probe"
+```
 
-   ```sh
-   sudo systemctl daemon-reload
-   sudo systemctl enable cockpit.socket
-   sudo systemctl restart cockpit.socket
-   sudo systemctl try-restart cockpit.service
-   sudo install -m 0644 control/fleet-console.nginx.conf /etc/nginx/rs-sdk-control/https/fleet-console.conf
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
+#### Session checks and audit records
 
-4. Verify that `/fleet-console/ping` on the Fleet Desk HTTPS host returns
-   JSON with `"service": "cockpit"`. This checks availability only. Open
-   Monitor, connect and confirm the account using `whoami`. Test in a
-   disposable directory owned by that account. Change directories, write
-   and read a scratch file, then interrupt a foreground process with Ctrl+C.
-   See the [Cockpit Nginx guide](https://cockpit-project.org/external/wiki/Proxying-Cockpit-over-NGINX)
-   if the login loads but the terminal cannot connect.
+The dashboard web process verifies the browser session and the submitted
+password. Approval requires a second short-lived, secure, HTTP-only cookie
+on `/bots/console/`. Nginx checks both cookies through an internal subrequest
+on each new HTTP request and WebSocket handshake. Only the Cockpit cookie
+goes to the console. The web process stores approvals in memory. A restart,
+logout, password change or expiry denies new handshakes. Monitor checks
+active approvals every 15 seconds and removes the frame on failure.
+Nginx checks an upgrade once. Revoking a grant does not terminate a Linux
+process or close an already upgraded connection outside Monitor.
+
+Read approval, rejection, upgrade, close and expiry events in the journal.
+An approved upgrade is not proof of a successful Linux login. Use Cockpit's
+system login records for that check. Fleet Desk logs the designated account
+and a correlation ID, without recording passwords, cookies or keystrokes.
+
+```sh
+sudo journalctl -u rs-sdk-public-status --since today --grep fleet-console
+sudo journalctl -u cockpit.service --since today
+```
+
+To take the console offline without restarting any bots, stop Cockpit and
+its activation socket. This affects every current Cockpit user on the VPS.
+
+```sh
+sudo systemctl stop cockpit.socket cockpit.service
+```
 
 #### Host reports
 
