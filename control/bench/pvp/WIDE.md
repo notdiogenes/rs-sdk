@@ -4,6 +4,8 @@
 
 [Frozen Blue](wide-model.json) · [Main results](wide-results.json) · [Nine-opponent confirmation](wide-confirm.json) · [Reactive repeat](wide-repeat.json) · [Protocol](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8168839343)
 
+[Next experiment with separate escape policies](DEPTH.md)
+
 ## Performance against the same nine opponents
 
 Each fighter played 1,152 starts per mode. For each level, 32 new seeds were paired across both seats and all nine opponents. The standard safety-50 score is win fraction plus 0.8 times survival fraction. A mutual knockout counts as a draw and a death. Direct damage per second excludes poison. [Fight metrics](hybrid_report.py) · [Escape](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8169008305) · [Deathmatch](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8169053856)
