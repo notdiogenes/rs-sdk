@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import combat from '../server/engine/tools/lockstep/combat-data.js';
+import { weaponStyle } from '../server/engine/tools/lockstep/combat-read';
 import {
     Assistant,
     capabilities,
@@ -530,4 +532,158 @@ test('only the visible freeze effect delays retreat, with prayer shortening Enta
         tick(false);
         expect(moves).toBe(1);
     }
+});
+
+describe('game combat definitions', () => {
+    test('every game weapon and combat spell is indexed and every autocast menu is checked', () => {
+        expect(Object.keys(combat.weapons)).toHaveLength(301);
+        expect(Object.keys(combat.spells)).toHaveLength(48);
+        for (const [id, [style]] of Object.entries(combat.weapons)) {
+            if (!style) throw Error('Missing style for ' + id);
+            expect(weaponStyle(+id) === style).toBe(true);
+        }
+        const v = frame();
+        for (const spell of Object.values(combat.spells)) {
+            v.autoSpell = spell.name;
+            v.pack = spell.runes.map(([rune, count], slot) => [slot, rune!, count!]);
+            v.weapon = 1379;
+            v.ancient = false;
+            if (!spell.menus.length) expect(capabilities(v).single).toBe(false);
+            for (const tab of spell.menus) {
+                v.ancient = tab === 'zaros_staff_spells';
+                v.weapon = v.ancient ? 4675 : tab === 'slayer_staff_spells' ? 4170 : 1379;
+                v.magic = spell.level;
+                expect(capabilities(v).single).toBe(!spell.area);
+                v.magic--;
+                expect(capabilities(v).single).toBe(false);
+                v.magic++;
+                const last = v.pack.pop()!;
+                expect(capabilities(v).single).toBe(false);
+                v.pack.push(last);
+            }
+        }
+    });
+
+    test('Wind Bolt, elemental staffs and Slayer restrictions use actual spell costs', () => {
+        const v = frame();
+        v.weapon = 1381;
+        v.autoSpell = 'Wind Bolt';
+        v.magic = 17;
+        v.pack = [[0, 562, 1]];
+        expect(capabilities(v).single).toBe(true);
+        v.autoSpell = 'Air Bolt';
+        expect(capabilities(v).single).toBe(true);
+        v.weapon = 1379;
+        expect(capabilities(v).single).toBe(false);
+        v.pack.push([1, 556, 2]);
+        expect(capabilities(v).single).toBe(true);
+        v.weapon = 4170;
+        expect(capabilities(v).single).toBe(false);
+        v.magic = 99;
+        v.autoSpell = 'Magic Dart';
+        v.pack = [[0, 560, 1], [1, 558, 4]];
+        expect(capabilities(v).single).toBe(true);
+        v.weapon = 1381;
+        expect(capabilities(v).single).toBe(false);
+        v.weapon = 3053;
+        v.autoSpell = 'Earth Bolt';
+        v.pack = [[0, 562, 1], [1, 556, 2]];
+        expect(capabilities(v).single).toBe(true);
+        v.weapon = 4675;
+        expect(capabilities(v).single).toBe(false);
+    });
+
+    test('Retaliate arms on Wind Bolt, disarms on missing runes, and Defend stays available', () => {
+        const { v, clicks, control, tick, states } = setup();
+        Object.assign(v, { hp: 99, weapon: 1381, autoSpell: 'Wind Bolt', pack: [[0, 562, 1]], surface: false,
+            duel: { slot: 9, opponent: enemy.key, started: true, noFood: false, noPrayer: false } });
+        control.arm('retaliate', selected.escape as Model);
+        tick();
+        expect(clicks).toEqual([5623]);
+        v.pack = [];
+        tick();
+        expect(states.at(-1)).toEqual(['Off · Check runes for Wind Bolt', false]);
+        control.arm('defend', selected.escape as Model);
+        tick();
+        expect(clicks).toEqual([5623, 5623]);
+    });
+});
+
+describe('reading a marked opponent', () => {
+    test('a defensive block leaves the crossbow estimate intact and a refused prayer is labelled', () => {
+        const { v, game, control, states, tick } = setup();
+        v.hp = 99;
+        v.threats = [{ ...enemy, weapon: 837, animation: 424 }];
+        game.clickComponent = () => false;
+        control.arm('defend', selected.deathmatch as Model);
+        tick();
+        expect(JSON.stringify(states.at(-1))).toContain('Protect from Missiles · Request blocked');
+    });
+
+    for (const setting of ['escape', 'deathmatch'] as const) for (const mode of ['defend', 'retaliate', 'observe'] as const) {
+        test(setting + ' ' + mode + ' follows adjacent switches, even with no food', () => {
+            for (const stocked of [false, true]) {
+                const { v, clicks, states, control, tick } = setup();
+                const foe = { ...enemy, weapon: 1321 };
+                Object.assign(v, { surface: false, threats: [foe], nearby: [foe], weapon: 1205, hp: 99,
+                    pack: stocked ? [[0, 385, 2]] : [],
+                    duel: { slot: 9, opponent: foe.key, started: true, noFood: false, noPrayer: false } });
+                control.arm(mode, selected[setting] as Model);
+                tick(false);
+                expect(clicks).toEqual([]);
+                expect(JSON.stringify(states.at(-1))).toContain('Waiting for contact');
+                tick();
+                v.active = [14, 10, 11];
+                foe.weapon = 1381;
+                tick(false);
+                expect(JSON.stringify(states.at(-1))).toContain('Staff of air equipped');
+                expect(JSON.stringify(states.at(-1))).toContain('Protect from Magic');
+                v.active = [12, 10, 11];
+                tick(false);
+                expect(JSON.stringify(states.at(-1))).toContain('Active');
+                foe.weapon = 837;
+                tick(false);
+                expect(JSON.stringify(states.at(-1))).toContain('Protect from Missiles');
+                v.active = [13, 10, 11];
+                foe.weapon = 1205;
+                tick(false);
+                expect(clicks.filter(n => typeof n === 'number' && n >= 5621)).toEqual(
+                    mode === 'observe' ? [] : [5623, 5621, 5622, 5623]);
+            }
+        });
+    }
+
+    test('an actual staff swing overrides the staff, a fresh cast overrides the swing, a new weapon clears both', () => {
+        const policy = new Assistant('defend', selected.deathmatch as Model);
+        const v = frame();
+        const foe: Reading['threats'][number] = { ...enemy, weapon: 1381, animation: 419 };
+        Object.assign(v, { hp: 99, threats: [foe], nearby: [foe], surface: false });
+        const inputs: Input[] = [];
+        const step = () => { policy.step(v, x => inputs.push(x)); v.tick++; };
+        policy.arm();
+        step();
+        v.active = [14];
+        delete foe.animation;
+        step();
+        foe.castEffect = 117;
+        step();
+        expect(policy.decision).toContain('Wind Bolt cast');
+        delete foe.castEffect;
+        foe.weapon = 1321;
+        v.active = [12];
+        step();
+        expect(inputs).toEqual([{ pray: 14 }, { pray: 12 }, { pray: 14 }]);
+    });
+
+    test('incoming cast survives a delayed hit but cannot start assistance by itself', () => {
+        const { v, control, tick, clicks } = setup();
+        v.hp = 99;
+        v.threats = [{ ...enemy, animation: 711 }];
+        control.arm('defend', selected.deathmatch as Model);
+        tick(false);
+        expect(clicks).toEqual([]);
+        v.threats = [];
+        tick();
+        expect(clicks).toEqual([5621]);
+    });
 });

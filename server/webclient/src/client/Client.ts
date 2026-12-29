@@ -784,6 +784,37 @@ export class Client extends GameShell {
         this.onGameTickCallback = callback;
     }
 
+    // Publish cues once per PLAYER_INFO, before clearing the packet batch.
+    // An animation which is still rendering must not overrule a new weapon.
+    private pvpSignals?: Map<ClientPlayer, { animation?: number; castEffect?: number; projectile?: number }>;
+
+    private pvpSignal(player: ClientPlayer, kind: 'animation' | 'castEffect' | 'projectile', id: number) {
+        if (!this.pvpAssistant || player === this.localPlayer || id < 0) return;
+        const signals = this.pvpSignals ??= new Map();
+        const entry = signals.get(player) ?? {};
+        entry[kind] = id;
+        signals.set(player, entry);
+    }
+
+    private pvpProjectile(target: number, x: number, z: number, spot: number) {
+        if (!this.pvpAssistant || this.selfSlot < 0 || target !== -this.selfSlot - 1) return;
+        // MAP_PROJANIM names a destination but no caster. Ignore ambiguous origins.
+        const atOrigin = (p: ClientEntity) => p.routeX[0] === x && p.routeZ[0] === z;
+        let source: ClientPlayer | undefined;
+        for (let i = 0; i < this.playerCount; i++) {
+            const player = this.players[this.playerIds[i]];
+            if (!player || player === this.localPlayer || !atOrigin(player)) continue;
+            if (source) return;
+            source = player;
+        }
+        if (!source) return;
+        for (let i = 0; i < this.npcCount; i++) {
+            const npc = this.npc[this.npcIds[i]];
+            if (npc && atOrigin(npc)) return;
+        }
+        this.pvpSignal(source, 'projectile', spot);
+    }
+
     // One snapshot per decoded PLAYER_INFO. No draft text or guessed damage source.
     pvpFrame() {
         const self = this.localPlayer;
@@ -801,7 +832,7 @@ export class Client extends GameShell {
             if (index === this.hintPlayer) opponent = key;
             visible.add(key);
             const weapon = p.appearance?.[3] ?? 0;
-            const player = { key, weapon: weapon >= 512 ? weapon - 512 : -1,
+            const player = { key, ...this.pvpSignals?.get(p), weapon: weapon >= 512 ? weapon - 512 : -1,
                 distance: Math.max(Math.abs(p.x - self.x), Math.abs(p.z - self.z)) >> 7, overhead: p.headicons & 56 };
             nearby.push(player);
             if (p.faceEntity === face) threats.push(player);
@@ -5100,6 +5131,7 @@ export class Client extends GameShell {
 
         this.stream = null;
         this.pvpAssistant?.stop();
+        this.pvpSignals?.clear();
         this.ingame = false;
         this.loginscreen = 0;
         this.loginUser = '';
@@ -5149,6 +5181,7 @@ export class Client extends GameShell {
         const oldStream = this.stream;
 
         this.pvpAssistant?.stop();
+        this.pvpSignals?.clear();
         this.ingame = false;
         await this.login(this.loginUser, this.loginPass, true);
         if (!this.ingame) {
@@ -9185,6 +9218,7 @@ export class Client extends GameShell {
                 this.awaitingPlayerInfo = false;
 
                 try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop(); }
+                finally { this.pvpSignals?.clear(); }
                 // Publish this tick only after its player update is fully decoded.
                 if (this.onGameTickCallback) {
                     this.onGameTickCallback();
@@ -10100,6 +10134,7 @@ export class Client extends GameShell {
             const startpos: number = buf.g1();
 
             if (x >= 0 && z >= 0 && x < BuildArea.SIZE && z < BuildArea.SIZE && x2 >= 0 && z2 >= 0 && x2 < BuildArea.SIZE && z2 < BuildArea.SIZE) {
+                this.pvpProjectile(targetEntity, x, z, spotanim);
                 x = x * 128 + 64;
                 z = z * 128 + 64;
                 x2 = x2 * 128 + 64;
@@ -10669,7 +10704,10 @@ export class Client extends GameShell {
             buf.gdata(length, 0, data);
 
             this.playerAppearanceBuffer[index] = appearance;
+            const previousWeapon = player.appearance?.[3];
             player.setAppearance(appearance);
+            // A projectile queued before this switch belongs to the previous weapon.
+            if (previousWeapon !== player.appearance?.[3]) this.pvpSignals?.delete(player);
         }
 
         if ((mask & PlayerUpdate.ANIM) !== 0) {
@@ -10678,6 +10716,7 @@ export class Client extends GameShell {
                 seqId = -1;
             }
 
+            this.pvpSignal(player, 'animation', seqId);
             if (seqId === player.primaryAnim) {
                 player.primaryAnimLoop = 0;
             }
@@ -10805,6 +10844,7 @@ export class Client extends GameShell {
             if (player.spotanimId === 65535) {
                 player.spotanimId = -1;
             }
+            this.pvpSignal(player, 'castEffect', player.spotanimId);
         }
 
         if ((mask & PlayerUpdate.EXACTMOVE) !== 0) {

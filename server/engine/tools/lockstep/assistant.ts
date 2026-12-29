@@ -1,5 +1,6 @@
 // Pure per-window policy shared with Fleet Desk. Only the game's pvp_retaliate
 // queue can acquire a target. No attack, cast-on-player or delayed work.
+import { attackCue, autocastProblem, equippedCue, meleeLoadout, protection, weaponStyle, type Evidence } from './combat-read.js';
 import { ICE } from './ice-effects.js';
 import { DEEP, EDGE_Z, detourStep, southStep, type EscapeRoute } from './arena-map.js';
 
@@ -16,7 +17,10 @@ export type Plan = {
     wideWest?: boolean;
     barrageGuard?: { interval: number; waitForThaw?: boolean };
 };
-export type Threat = { key: string; distance: number; weapon: number; overhead: number };
+export type Threat = {
+    key: string; distance: number; weapon: number; overhead: number;
+    animation?: number; castEffect?: number; projectile?: number;
+};
 export type Reading = {
     tick: number;
     x: number;
@@ -56,37 +60,20 @@ export const food = new Map([
     [333, 7],
     [2140, 3]
 ]);
-const ranged = new Set([806, 807, 808, 809, 810, 811, 841, 843, 845, 847, 849, 851, 853, 855, 857, 859, 861]);
-const melee = new Map([
+// Keep legacy training switches restricted to known one-handed pairs.
+const switchWeapons = new Map([
     [4151, 70],
     [4587, 60],
     [1333, 40],
     [1323, 1],
     [1321, 1]
 ]);
-const staff = new Set([2415, 2416, 2417, 4675, 1381, 1383, 1385, 1387]);
 const required = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43];
 
 export function capabilities(v: Reading) {
-    const count = (id: number) => v.pack.find(i => i[1] === id)?.[2] ?? 0;
-    const spell = v.autoSpell.toLowerCase();
-    const blitz =
-        v.weapon === 4675 &&
-        v.ancient &&
-        spell === 'ice blitz' &&
-        v.magic >= 82 &&
-        count(560) >= 2 &&
-        count(565) >= 2 &&
-        count(555) >= 3;
-    const wave =
-        !v.ancient &&
-        spell === 'fire wave' &&
-        v.magic >= 75 &&
-        count(565) >= 1 &&
-        count(556) >= 5 &&
-        (v.weapon === 1387 || count(554) >= 7);
+    const single = !!v.autoSpell && !autocastProblem(v);
     const reserve = v.duel?.noFood ? 0 : v.pack.reduce((sum, [, id, n]) => sum + (food.get(id) ?? 0) * n, 0);
-    return { reserve, single: blitz || wave, ranged: ranged.has(v.weapon), melee: melee.has(v.weapon) };
+    return { reserve, single, ranged: weaponStyle(v.weapon) === 'ranged', melee: meleeLoadout(v.weapon) };
 }
 
 export type Loadout = 'depleted' | 'spell' | 'switch' | 'ranged' | 'melee' | 'other';
@@ -117,6 +104,8 @@ export class Assistant {
     phase: Phase = 'disabled';
     reason = 'Off';
     proposed: Input[] = [];
+    decision = '';
+    private cue?: { key: string; weapon: number; tick: number; evidence: Evidence };
     private key = '';
     private seen?: { foe: Threat; tick: number };
     private last = -Infinity;
@@ -151,6 +140,8 @@ export class Assistant {
     }
 
     stop() {
+        this.cue = undefined;
+        this.decision = '';
         this.opening = undefined;
         this.route = undefined;
         this.generation++;
@@ -172,6 +163,7 @@ export class Assistant {
         if (this.phase === 'disabled' || v.tick === this.last) return;
         if (v.tick < this.last || v.hp <= 0 || !Number.isFinite(v.hp)) return this.stop();
         this.proposed = [];
+        this.decision = '';
         const gap = v.tick - this.last;
         this.last = v.tick;
         if (gap > 1) this.barrageAt = this.unbound = this.thaw = -Infinity;
@@ -200,21 +192,39 @@ export class Assistant {
         if (gap > 1 || (this.opening && !v.nearby?.some(p => p.key === this.opening?.key))) {
             this.opening = undefined;
         }
-        if (gap > 1) this.seen = undefined;
+        if (gap > 1) this.cue = this.seen = undefined;
         const [current] = v.threats;
         const age = this.seen ? v.tick - this.seen.tick : Infinity;
         // Allow a projectile to land just after the facing mask clears.
-        const foe = current ?? (this.key ? tracked : undefined) ?? (age <= 2 ? this.seen?.foe : undefined);
+        const recent = age <= 2 ? this.seen?.foe : undefined;
+        const visibleFoe = current ?? (this.key ? tracked : undefined) ??
+            (recent && v.nearby?.find(p => p.key === recent.key));
+        const foe = visibleFoe ?? recent;
         if (lost || v.blocked || v.npc || v.threats.length > 1 || (this.key && foe && this.key !== foe.key)) {
             this.phase = 'disengaging';
             this.seen = undefined;
+            this.cue = undefined;
             this.opening = undefined;
             this.reason = 'Input paused · uncertain encounter';
             this.key = '';
             return;
         }
         if (current) this.seen = { foe: current, tick: v.tick };
+        // Remember a visible cast while its damage is in flight. Never let that
+        // evidence start support, survive a weapon change, or follow another player.
+        // Normal casts have a five-tick action delay. Reassess at the next cast.
+        if (!foe || this.cue?.key !== foe.key || this.cue.weapon !== foe.weapon || v.tick - this.cue.tick >= 5)
+            this.cue = undefined;
+        if (visibleFoe) {
+            const evidence = attackCue(visibleFoe);
+            if (evidence) this.cue = { key: visibleFoe.key, weapon: visibleFoe.weapon, tick: v.tick, evidence };
+        }
         if (!foe || foe.distance > (tracked ? limit : 10) || !foe.key || (!this.key && !v.hit)) {
+            const marked = v.duel?.started && v.nearby?.find(p => p.key === v.duel?.opponent);
+            if (marked) {
+                const hint = this.cue?.evidence ?? attackCue(marked) ?? equippedCue(marked);
+                if (hint) this.decision = 'Opponent · ' + hint.style + ' (' + hint.source + ') · Waiting for contact';
+            }
             this.phase = this.key ? 'disengaging' : 'armed';
             this.reason = this.key ? 'Releasing control' : 'Watching for PvP';
             this.key = '';
@@ -266,35 +276,26 @@ export class Assistant {
         if (tracked && (v.tick - this.hitAt > 10 || (!current && age > 2))) return retreat();
         const fight = this.mode !== 'defend' && v.native && !v.special && (!v.autoSpell || kit.single);
         this.reason = this.mode === 'observe' ? 'Preview' : fight ? 'Supporting auto retaliation' : 'Defence only';
-        const protect =
-            this.plan.overhead === 'melee'
-                ? 14
-                : this.plan.overhead === 'close'
-                  ? foe.distance <= 1
-                      ? 14
-                      : ranged.has(foe.weapon)
-                        ? 13
-                        : 12
-                  : this.plan.overhead === 'magic'
-                    ? 12
-                    : this.plan.overhead === 'distance' && foe.distance > 1
-                      ? ranged.has(foe.weapon)
-                          ? 13
-                          : 12
-                      : staff.has(foe.weapon)
-                        ? 12
-                        : ranged.has(foe.weapon)
-                          ? 13
-                          : 14;
+        const evidence = this.cue?.evidence ?? equippedCue(foe);
+        const fallback = this.plan.overhead === 'magic' ||
+            (foe.distance > 1 && ['close', 'distance'].includes(this.plan.overhead)) ? 12 : 14;
+        const protect = evidence ? protection[evidence.style] : fallback;
         const prayer = (n: number) => {
             if (v.duel?.noPrayer) return;
             if (v.prayer > 0 && v.basePrayer >= (required[n] ?? Infinity) && !v.active.includes(n)) issue({ pray: n });
         };
         // After an observed Barrage, anticipate a follow-up spell even at
         // melee distance. Return to ordinary protection on the next tick.
-        const expectCast = guard && elapsed >= 12 && elapsed < ICE.barrage.duration &&
+        const expectCast = guard && !this.cue && elapsed >= 12 && elapsed < ICE.barrage.duration &&
             (elapsed - 12) % guard.interval === 0;
-        prayer(expectCast ? 12 : protect);
+        const chosen = expectCast ? protection.magic : protect;
+        const observed = evidence ? evidence.style + ' (' + evidence.source + ')' : 'unknown (policy fallback)';
+        const label = chosen === 12 ? 'Protect from Magic' : chosen === 13 ? 'Protect from Missiles' : 'Protect from Melee';
+        const action = v.duel?.noPrayer ? 'No prayer rule' : v.prayer <= 0 ? 'No prayer points'
+            : v.basePrayer < required[chosen]! ? 'Prayer level too low'
+            : v.active.includes(chosen) ? 'Active' : this.mode === 'observe' ? 'Proposed' : 'Selected';
+        this.decision = 'Opponent · ' + observed + ' → ' + label + (expectCast ? ' (Barrage timing)' : '') + ' · ' + action;
+        prayer(chosen);
         const destination = this.plan.withdraw && route;
         const missing = v.maxHp - v.hp;
         if (v.tick - this.ate >= 3 && v.hp <= Math.max(this.plan.eat, v.maxHp * 0.35) && kit.reserve) {
@@ -334,8 +335,8 @@ export class Assistant {
         const wantDarts = foe.distance > 1 || (foe.overhead & 8) !== 0;
         const swap = v.pack.find(([, id]) =>
             wantDarts
-                ? kit.melee && id === 811 && v.ranged >= 40
-                : v.weapon === 811 && v.attack >= (melee.get(id) ?? Infinity)
+                ? switchWeapons.has(v.weapon) && id === 811 && v.ranged >= 40
+                : v.weapon === 811 && v.attack >= (switchWeapons.get(id) ?? Infinity)
         );
         if (swap) {
             this.switched = v.tick;

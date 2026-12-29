@@ -1,11 +1,11 @@
 import {
     Assistant,
-    capabilities,
     type Mode,
     type Model,
     type Reading,
     type Input
 } from '../server/engine/tools/lockstep/assistant';
+import { autocastProblem } from '../server/engine/tools/lockstep/combat-read';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
 import models from './bench/pvp/breakout/policies.json';
 
@@ -40,7 +40,7 @@ function dispatch(game: Game, a: Input) {
 
 export function helper(
     game: Game,
-    render: (state: string, active: boolean, record?: string) => void,
+    render: (state: string, active: boolean, record?: string, decision?: string) => void,
     clock = () => performance.now()
 ) {
     let policy: Assistant | undefined;
@@ -65,8 +65,8 @@ export function helper(
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
         if (mode === 'retaliate' && !start.native) return stop('Enable Auto Retaliate in game or choose Defend');
-        if (mode === 'retaliate' && start.autoSpell && !capabilities({ ...start, tick: 0, hit: false }).single)
-            return stop('Check autocast and runes · only Ice Blitz and Fire Wave supported');
+        const problem = mode === 'retaliate' && autocastProblem(start);
+        if (problem) return stop('Off · ' + problem);
         previous = '';
         duel = start.duel;
         cycles = start.cycles.slice();
@@ -100,11 +100,11 @@ export function helper(
                 return stop('Off · duel opponent changed');
             }
             if (v.duel && (!duel?.opponent || v.duel.opponent)) duel = v.duel;
-            if (
-                current.mode === 'retaliate' &&
-                (!v.native || (v.autoSpell && !capabilities({ ...v, tick, hit: false }).single))
-            )
-                return stop('Off · check Auto Retaliate and autocast');
+            if (current.mode === 'retaliate') {
+                if (!v.native) return stop('Off · check Auto Retaliate');
+                const problem = autocastProblem(v);
+                if (problem) return stop('Off · ' + problem);
+            }
             const hit = v.cycles.some((cycle, i) => cycle > (cycles[i] ?? 0) && v.types[i]! <= 1);
             cycles = v.cycles.slice();
             const lost = !!previous && !v.visible.has(previous);
@@ -116,6 +116,7 @@ export function helper(
             }
             previous = v.threats[0]?.key ?? (lost ? '' : previous);
             const sent: string[] = [];
+            let protectionBlocked = false;
             current.step(
                 {
                     ...v,
@@ -127,7 +128,9 @@ export function helper(
                 },
                 input => {
                     if (current !== policy) return;
-                    sent.push(label(input) + (dispatch(game, input) ? '' : ' (blocked)'));
+                    const ok = dispatch(game, input);
+                    if (!ok && 'pray' in input && input.pray >= 12) protectionBlocked = true;
+                    sent.push(label(input) + (ok ? '' : ' (blocked)'));
                 }
             );
             if (current !== policy) return;
@@ -142,7 +145,8 @@ export function helper(
                 true,
                 labels.length
                     ? tick + ' · ' + (current.mode === 'observe' ? 'Proposed ' : 'Requested ') + labels.join(', ')
-                    : undefined
+                    : undefined,
+                protectionBlocked ? current.decision.replace(/Selected$/, 'Request blocked') : current.decision
             );
         }
     };
@@ -163,7 +167,9 @@ export function installAssistant(game: Game) {
     const status = get('status');
     const history = get('history');
     const button = get<HTMLButtonElement>('arm');
-    const controller = helper(game, (text, active, record) => {
+    const readout = get('decision');
+    const controller = helper(game, (text, active, record, decision) => {
+        if (readout && readout.textContent !== (decision || '')) readout.textContent = decision || '';
         status.textContent = text;
         mode.disabled = settings.disabled = active;
         button.textContent = active ? 'Stop' : 'Arm';

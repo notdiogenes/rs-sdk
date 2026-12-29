@@ -1,0 +1,319 @@
+{
+  "trials": 64,
+  "exchanges": 24,
+  "refusals": {
+    "previous/retaliate/air staff": 128
+  },
+  "results": {
+    "previous": {
+      "paired": {
+        "samples": 33792,
+        "before": 11156,
+        "after": 19840,
+        "changes": 15548
+      },
+      "escape": {
+        "samples": 16896,
+        "before": 5621,
+        "after": 10373,
+        "changes": 8481
+      },
+      "defend": {
+        "samples": 18432,
+        "before": 6089,
+        "after": 10863,
+        "changes": 8545
+      },
+      "bronze scimitar": {
+        "samples": 6144,
+        "before": 1958,
+        "after": 2866,
+        "changes": 1670
+      },
+      "cue/shortbow": {
+        "samples": 2772,
+        "before": 280,
+        "after": 1240,
+        "changes": 1630
+      },
+      "adjacent": {
+        "samples": 22418,
+        "before": 9156,
+        "after": 10780,
+        "changes": 7380
+      },
+      "cue/dagger": {
+        "samples": 2882,
+        "before": 1884,
+        "after": 2882,
+        "changes": 998
+      },
+      "cue/ancient spell": {
+        "samples": 2904,
+        "before": 600,
+        "after": 1180,
+        "changes": 1456
+      },
+      "cue/staff": {
+        "samples": 2882,
+        "before": 600,
+        "after": 1280,
+        "changes": 1504
+      },
+      "cue/dart": {
+        "samples": 2948,
+        "before": 240,
+        "after": 1500,
+        "changes": 1822
+      },
+      "cue/manual bolt": {
+        "samples": 3036,
+        "before": 720,
+        "after": 1300,
+        "changes": 1424
+      },
+      "distance": {
+        "samples": 11374,
+        "before": 2000,
+        "after": 9060,
+        "changes": 8168
+      },
+      "cue/unseen staff swing": {
+        "samples": 2530,
+        "before": 1782,
+        "after": 2530,
+        "changes": 748
+      },
+      "cue/unseen manual spell": {
+        "samples": 3080,
+        "before": 660,
+        "after": 1180,
+        "changes": 1326
+      },
+      "cue/bolt in flight": {
+        "samples": 2772,
+        "before": 600,
+        "after": 1380,
+        "changes": 1466
+      },
+      "cue/staff swing": {
+        "samples": 2838,
+        "before": 1924,
+        "after": 2838,
+        "changes": 914
+      },
+      "cue/crossbow": {
+        "samples": 2618,
+        "before": 180,
+        "after": 0,
+        "changes": 1416
+      },
+      "cue/scimitar": {
+        "samples": 2530,
+        "before": 1686,
+        "after": 2530,
+        "changes": 844
+      },
+      "bronze dagger": {
+        "samples": 6144,
+        "before": 2044,
+        "after": 3772,
+        "changes": 3084
+      },
+      "rune dart": {
+        "samples": 6144,
+        "before": 2044,
+        "after": 3772,
+        "changes": 3084
+      },
+      "shortbow": {
+        "samples": 6144,
+        "before": 2044,
+        "after": 3772,
+        "changes": 3084
+      },
+      "air staff": {
+        "samples": 3072,
+        "before": 1022,
+        "after": 1886,
+        "changes": 1542
+      },
+      "ancient staff": {
+        "samples": 6144,
+        "before": 2044,
+        "after": 3772,
+        "changes": 3084
+      },
+      "retaliate": {
+        "samples": 15360,
+        "before": 5067,
+        "after": 8977,
+        "changes": 7003
+      },
+      "deathmatch": {
+        "samples": 16896,
+        "before": 5535,
+        "after": 9467,
+        "changes": 7067
+      }
+    },
+    "updated": {
+      "paired": {
+        "samples": 33792,
+        "before": 10758,
+        "after": 28182,
+        "changes": 23078
+      },
+      "escape": {
+        "samples": 16896,
+        "before": 5379,
+        "after": 14091,
+        "changes": 11539
+      },
+      "defend": {
+        "samples": 18432,
+        "before": 5868,
+        "after": 15372,
+        "changes": 12588
+      },
+      "bronze scimitar": {
+        "samples": 6144,
+        "before": 1956,
+        "after": 5124,
+        "changes": 4196
+      },
+      "cue/shortbow": {
+        "samples": 2772,
+        "before": 528,
+        "after": 2772,
+        "changes": 2244
+      },
+      "adjacent": {
+        "samples": 22418,
+        "before": 7282,
+        "after": 18106,
+        "changes": 15202
+      },
+      "cue/dagger": {
+        "samples": 2882,
+        "before": 858,
+        "after": 2882,
+        "changes": 2024
+      },
+      "cue/ancient spell": {
+        "samples": 2904,
+        "before": 1078,
+        "after": 2904,
+        "changes": 1826
+      },
+      "cue/staff": {
+        "samples": 2882,
+        "before": 990,
+        "after": 2882,
+        "changes": 1892
+      },
+      "cue/dart": {
+        "samples": 2948,
+        "before": 594,
+        "after": 2948,
+        "changes": 2354
+      },
+      "cue/manual bolt": {
+        "samples": 3036,
+        "before": 1320,
+        "after": 3036,
+        "changes": 1716
+      },
+      "distance": {
+        "samples": 11374,
+        "before": 3476,
+        "after": 10076,
+        "changes": 7876
+      },
+      "cue/unseen staff swing": {
+        "samples": 2530,
+        "before": 858,
+        "after": 0,
+        "changes": 1584
+      },
+      "cue/unseen manual spell": {
+        "samples": 3080,
+        "before": 1144,
+        "after": 0,
+        "changes": 2068
+      },
+      "cue/bolt in flight": {
+        "samples": 2772,
+        "before": 1078,
+        "after": 2772,
+        "changes": 1694
+      },
+      "cue/staff swing": {
+        "samples": 2838,
+        "before": 946,
+        "after": 2838,
+        "changes": 1892
+      },
+      "cue/crossbow": {
+        "samples": 2618,
+        "before": 660,
+        "after": 2618,
+        "changes": 1958
+      },
+      "cue/scimitar": {
+        "samples": 2530,
+        "before": 704,
+        "after": 2530,
+        "changes": 1826
+      },
+      "bronze dagger": {
+        "samples": 6144,
+        "before": 1956,
+        "after": 5124,
+        "changes": 4196
+      },
+      "rune dart": {
+        "samples": 6144,
+        "before": 1956,
+        "after": 5124,
+        "changes": 4196
+      },
+      "shortbow": {
+        "samples": 6144,
+        "before": 1956,
+        "after": 5124,
+        "changes": 4196
+      },
+      "air staff": {
+        "samples": 3072,
+        "before": 978,
+        "after": 2562,
+        "changes": 2098
+      },
+      "ancient staff": {
+        "samples": 6144,
+        "before": 1956,
+        "after": 5124,
+        "changes": 4196
+      },
+      "retaliate": {
+        "samples": 15360,
+        "before": 4890,
+        "after": 12810,
+        "changes": 10490
+      },
+      "newly supported": {
+        "samples": 3072,
+        "before": 978,
+        "after": 2562,
+        "changes": 2098
+      },
+      "deathmatch": {
+        "samples": 16896,
+        "before": 5379,
+        "after": 14091,
+        "changes": 11539
+      }
+    }
+  }
+}

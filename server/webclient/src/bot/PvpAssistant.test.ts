@@ -50,7 +50,7 @@ function fixture() {
             return true;
         }
     });
-    const states: [string, boolean, string?][] = [];
+    const states: [string, boolean, string?, string?][] = [];
     const control = helper(c, (...state) => states.push(state));
     const plan = { fallback: { eat: 60, overhead: 'close' as const, boost: false, swap: false }, byKit: {} };
     control.arm('retaliate', plan);
@@ -284,4 +284,84 @@ test('PLAYER_INFO publishes local duel speech and damage to the assistant in ord
     expect(actions).toEqual([]);
     await update(PlayerUpdate.HITMARK, 2, 1, 40, 99);
     expect(actions).toEqual([5623, [0, 1]]);
+});
+
+test('the real duel client can arm Wind Bolt with an air staff and detects missing chaos runes', async () => {
+    const { c, actions, states, control, plan, say, tick } = await ring();
+    IfType.list[352] = { text: 'Wind Bolt' } as any;
+    IfType.list[1688]!.linkObjType![3] = 1382;
+    IfType.list[3214] = { linkObjType: [563], linkObjNumber: [1] } as any;
+    c.var[108] = 3;
+    c.players[1].appearance[3] = 1381 + 512;
+    control.arm('retaliate', plan);
+    say('FIGHT!');
+    tick();
+    expect(actions).toEqual([5621]);
+    expect(states.at(-1)?.[3]).toContain('Staff of air equipped');
+    IfType.list[3214]!.linkObjType![0] = 0;
+    tick();
+    expect(states.at(-1)?.[0]).toContain('Check runes for Wind Bolt');
+});
+
+test('visible casting on a melee weapon overrides distance and expires on a switch', async () => {
+    const { c, actions, say, states, receive } = await ring();
+    c.entityUpdateIds = [];
+    c.statEffectiveLevel[3] = 99;
+    c.localPlayer = c.players[2047] = Object.assign(new ClientPlayer(), c.localPlayer);
+    const foe = c.players[1] = Object.assign(new ClientPlayer(), c.players[1]);
+    say('FIGHT!');
+    c.getPlayerPosDecodeExtended(foe, 1, PlayerUpdate.ANIM, new Packet(Uint8Array.of(2, 199, 0))); // 711
+    expect(c.pvpFrame().threats[0].animation).toBe(711);
+    c.getPlayerPosDecodeExtended(foe, 1, PlayerUpdate.SPOTANIM, new Packet(Uint8Array.of(0, 117, 0, 0, 0, 0)));
+    await receive(ServerProt.PLAYER_INFO, [0x80, 0x47, 0xff, PlayerUpdate.HITMARK, 2, 1, 93, 99]);
+    expect(states.at(-1)?.[3]).toContain('Wind Bolt cast');
+    expect(actions).toEqual([5621]);
+    expect(c.pvpFrame().threats[0].animation).toBeUndefined();
+    expect(c.pvpFrame().threats[0].castEffect).toBeUndefined();
+    c.var[95] = 1;
+    foe.appearance[3] = 837 + 512;
+    c.pvpAssistant.tick();
+    expect(actions.at(-1)).toBe(5622);
+});
+
+test('only new projectiles targeting self from a unique enemy origin contribute to protection', async () => {
+    const { c, actions, say, states, receive } = await ring();
+    c.entityUpdateIds = [];
+    c.statEffectiveLevel[3] = 99;
+    c.localPlayer = c.players[2047] = Object.assign(new ClientPlayer(), c.localPlayer);
+    Object.assign(c, { zoneUpdateX: 0, zoneUpdateZ: 0, projectiles: [], getAvH: () => 0 });
+    const rival = c.players[1] = Object.assign(new ClientPlayer(), c.players[1]);
+    const other = c.players[0] = Object.assign(new ClientPlayer(), c.players[0]);
+    rival.routeX[0] = 3;
+    rival.routeZ[0] = 2;
+    const shot = (target: number, id = 118, tile = 0x32) => receive(ServerProt.MAP_PROJANIM,
+        [tile, 255, 0, target >> 8 & 255, target & 255, 0, id, 10, 8, 0, 0, 0, 24, 16, 5]);
+    say('FIGHT!');
+    await shot(-11);
+    await shot(10);
+    await shot(-10, 118, 0x42);
+    expect(c.pvpFrame().threats[0].projectile).toBeUndefined();
+    other.routeX[0] = 3;
+    other.routeZ[0] = 2;
+    await shot(-10);
+    expect(c.pvpFrame().threats[0].projectile).toBeUndefined();
+    other.routeX[0] = 4;
+    await shot(-10);
+    expect(c.pvpFrame().threats[0].projectile).toBe(118);
+    await receive(ServerProt.PLAYER_INFO, [0x80, 0x47, 0xff, PlayerUpdate.HITMARK, 2, 1, 93, 99]);
+    expect(actions).toEqual([5621]);
+    expect(states.at(-1)?.[3]).toContain('incoming projectile');
+    expect(c.pvpFrame().threats[0].projectile).toBeUndefined();
+    c.var[95] = 1;
+    await shot(-10, 10);
+    c.pvpAssistant.tick();
+    expect(actions.at(-1)).toBe(5622);
+    // The old bolt and a weapon change arrive in one batch, before the next tick.
+    await shot(-10);
+    c.playerAppearanceBuffer = [];
+    rival.setAppearance = () => { rival.appearance[3] = 837 + 512; };
+    c.getPlayerPosDecodeExtended(rival, 1, PlayerUpdate.APPEARANCE, new Packet(Uint8Array.of(0)));
+    expect(c.pvpFrame().threats[0].projectile).toBeUndefined();
+    c.pvpAssistant.tick();
+    expect(states.at(-1)?.[3]).toContain('Crossbow equipped');
 });

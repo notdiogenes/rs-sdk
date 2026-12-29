@@ -1,5 +1,6 @@
 import { CoordGrid } from '#/engine/CoordGrid.js';
 import { findPath } from '#/engine/GameMap.js';
+import { PlayerInfoProt } from '#/network/rsbuf/index.js';
 import ClientGameProt from '#/network/game/client/ClientGameProt.js';
 import World from '#/engine/World.js';
 import type Player from '#/engine/entity/Player.js';
@@ -15,7 +16,7 @@ export type Scenario = {
     food: number;
     darts: number;
     robes: boolean;
-    spell: 'ice' | 'wave' | 'dry' | '';
+    spell: 'ice' | 'wave' | 'wind' | 'dry' | '';
     bare: boolean;
     mode: Mode;
     plan: Plan | Model;
@@ -57,6 +58,9 @@ export function prepare(p: Player, s: Scenario) {
         p.invAdd(93, 555, 300);
         p.invAdd(93, 560, 200);
         p.invAdd(93, 565, 200);
+    } else if (s.spell === 'wind') {
+        p.invAdd(93, 562, 100);
+        if (s.weapon !== 1381) p.invAdd(93, 556, 200);
     } else if (s.spell === 'wave') {
         p.invAdd(93, 554, 700);
         p.invAdd(93, 556, 500);
@@ -68,8 +72,8 @@ export function initial(p: Player, s: Scenario) {
     p.levels[3] = s.hp;
     p.levels[5] = s.prayer;
     p.setVar(172, 0);
-    if (s.spell === 'wave' || s.spell === 'ice') {
-        p.setVar(59, s.spell === 'wave' ? 15 : 211);
+    if (s.spell === 'wave' || s.spell === 'ice' || s.spell === 'wind') {
+        p.setVar(59, s.spell === 'wind' ? 4 : s.spell === 'wave' ? 15 : 211);
         p.setVar(108, 3);
     }
     if (
@@ -102,9 +106,15 @@ export function session(s: Scenario, client: MemoryClient) {
             }
         },
         record(t: number, v: MobileView, facing: boolean, done: boolean, p: Player, rival: Player) {
-            const foe = { key: 'rival', distance: v.foe.distance, weapon: v.foe.weapon ?? -1, overhead: v.overhead! };
+            // Only the same fresh public masks emitted to the browser, never a rival's selected spell.
+            const foe = {
+                key: 'rival', distance: v.foe.distance, weapon: v.foe.weapon ?? -1, overhead: v.overhead!,
+                animation: rival.masks & PlayerInfoProt.ANIM ? rival.animId : undefined,
+                castEffect: rival.masks & PlayerInfoProt.SPOT_ANIM ? rival.spotanimId : undefined
+            };
             const hit = v.hits.some(h => h.type === 'damage_taken');
-            const autoSpell = p.getVar(108) !== 3 ? '' : s.spell === 'wave' ? 'Fire Wave' : 'Ice Blitz';
+            const autoSpell = p.getVar(108) !== 3 ? '' :
+                s.spell === 'wind' ? 'Wind Bolt' : s.spell === 'wave' ? 'Fire Wave' : 'Ice Blitz';
             if (s.stop === t && policy.draft('stop')) stopped = t;
             if (!done) {
                 policy.step(

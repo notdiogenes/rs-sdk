@@ -18,6 +18,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 .pvp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}select{font:inherit;background:#192c34;color:inherit;border:1px solid #415860;border-radius:6px;padding:6px}
 #pvp-arm{min-width:66px;font-weight:600;background:#135549}#pvp-arm[aria-pressed=true]{background:#883535;border-color:#ef9a88}
 #pvp-status{margin-left:auto;color:#a1e2da}details{margin-top:6px;font-size:13px;color:#bfd0d4}summary{cursor:pointer}
+#pvp-decision:not(:empty){margin-top:8px;border-left:3px solid #56c4b1;padding:7px 10px;background:#17292e;color:#d5f7f0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 #pvp-history{max-height:130px;overflow:auto;line-height:1.6}details p{line-height:1.45;max-width:76ch}
 @media(max-width:780px){section{padding-inline:10px}header{gap:6px}#pvp-status{margin-left:0}}
 </style>
@@ -30,9 +31,11 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
 <output id="pvp-status" aria-live="polite">Off</output></div>
+<div id="pvp-decision" aria-live="polite" aria-atomic="true"></div>
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
 <p>In the Duel Arena, arm for each match. One player must open the fight. After FIGHT! the assistant waits for a fresh hit and checks that the marked opponent is facing you or was within the last two ticks. It respects No food and No prayer, leaves movement to you and disarms when the duel ends.</p>
-<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run if supplies are low or your weapon is unrecognized. On the mapped level 22 lane it can turn east through level 23. On the level 30 lane it can turn west. Check logout yourself when you break contact. The assistant never logs you out. Deathmatch and Defend never move you. Choose Ice Blitz or Fire Wave for supported autocasting. Area spells can skull you.</p>
+<p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run if supplies are low or your weapon is unrecognized. On the mapped level 22 lane it can turn east through level 23. On the level 30 lane it can turn west. Check logout yourself when you break contact. The assistant never logs you out. Deathmatch and Defend never move you. Retaliate checks single-target autocasts such as Wind Bolt against your staff, spellbook, Magic level and runes. Use Defend for area spells or manual casting.</p>
+<p>Equipped gear suggests a style. A visible cast, attack animation or incoming projectile can override it. Selected shows a choice. Active confirms the prayer in game.</p>
 <p>Stop ends helper requests. Your in-game settings, active prayers and queued movement or attacks stay under game control. The last 30 decisions stay in this window.</p>
 <ol id="pvp-history" aria-label="Recent assistant decisions"></ol></details></section></main>
 <script type="module" src="/bots/activity?view=browser&amp;file=game"></script></html>`;
