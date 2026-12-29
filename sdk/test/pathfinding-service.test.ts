@@ -40,3 +40,13 @@ test('reports a missing service and preserves the task cancellation reason', asy
     await expect(executionContext.run({ signal: AbortSignal.abort(reason) }, () => requestPathfinding(socket, query)))
         .rejects.toBe(reason);
 });
+
+test('a straight segment reports the Paterdomus gate between its endpoints in either direction', async () => {
+    for (const [srcZ, destZ] of [[9906, 9892], [9892, 9906]] as const) {
+        const route = await (await query({
+            type: 'route', level: 0, srcX: 3405, srcZ, destX: 3405, destZ, maxWaypoints: 500,
+        })).json() as RouteReply;
+        expect(route.waypoints).toEqual([{ x: 3405, z: destZ, level: 0 }]);
+        expect(route.doors).toMatchObject([{ x: 3405, z: 9895, shape: 0, angle: 3 }]);
+    }
+});

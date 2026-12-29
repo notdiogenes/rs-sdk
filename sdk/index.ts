@@ -2066,7 +2066,9 @@ export class BotSDK {
     private findLocalRoute(destX: number, destZ: number, maxWaypoints: number): PathfindingResult {
         const result = this.findLocalPath(destX, destZ, maxWaypoints);
         const pathfinding = localPathfinding();
-        if (result.waypoints.length) result.doors = pathfinding.findDoorsAlongPath(result.waypoints);
+        const player = this.getState()?.player;
+        if (result.waypoints.length) result.doors = pathfinding.findDoorsAlongPath(result.waypoints,
+            player ? { x: player.worldX, z: player.worldZ } : undefined);
         else if (!result.error) {
             const level = this.getState()?.player?.level;
             if (level !== undefined) result.destinationWalkable = pathfinding.isTileWalkable(level, destX, destZ);

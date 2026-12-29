@@ -198,12 +198,28 @@ export function isZoneLikelyLand(level: number, x: number, z: number): boolean {
  * beside a door tile rather than onto it).  Results are in path order.
  */
 export function findDoorsAlongPath(
-    waypoints: Array<{ x: number; z: number; level: number }>
+    waypoints: Array<{ x: number; z: number; level: number }>,
+    start?: { x: number; z: number },
 ): DoorInfo[] {
     const doors: DoorInfo[] = [];
     const seen = new Set<string>();
 
+    let from = start;
     for (const wp of waypoints) {
+        // Compressed straight runs can cross a door many tiles from either turn.
+        if (from && (from.x === wp.x || from.z === wp.z)) {
+            const dx = Math.sign(wp.x - from.x);
+            const dz = Math.sign(wp.z - from.z);
+            for (let x = from.x, z = from.z; x !== wp.x || z !== wp.z; x += dx, z += dz) {
+                const key = doorKey(wp.level, x, z);
+                const door = doorIndex.get(key);
+                if (door?.shape === 0 && !seen.has(key)) {
+                    seen.add(key);
+                    doors.push(door);
+                }
+            }
+        }
+        from = wp;
         // Check the waypoint tile and its 4 cardinal neighbours
         const candidates = [
             doorKey(wp.level, wp.x, wp.z),

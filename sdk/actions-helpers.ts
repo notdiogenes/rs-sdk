@@ -1,6 +1,7 @@
 // Bot SDK - Action Helpers
 // Private helper methods extracted from BotActions for reusability
 
+import { crossesDoor, type DoorInfo } from './pathfinding-doors';
 import { BotSDK } from './index';
 import { auditEnabled, auditEvent } from './audit-trace';
 import { executionWait, throwIfExecutionAborted } from './execution-context';
@@ -170,13 +171,14 @@ export class ActionHelpers {
      * @param maxDistance - Maximum distance to search for openable objects (default 15 tiles)
      * @returns true if the obstacle was opened, crossed, or excluded from routing
      */
-    async tryOpenBlockingDoor(target: { x: number; z: number }, maxDistance: number = 15): Promise<boolean> {
+    async tryOpenBlockingDoor(target: { x: number; z: number }, maxDistance = 15, doors: DoorInfo[] = []): Promise<boolean> {
         const player = this.sdk.getState()?.player;
         if (!player) return false;
         const dx = target.x - player.worldX;
         const dz = target.z - player.worldZ;
         const length = Math.hypot(dx, dz);
         if (!length) return false;
+        const wallAt = (loc: NearbyLoc) => doors.find(d => d.level === loc.level && d.x === loc.x && d.z === loc.z && d.shape === 0);
         const openables = this.sdk.getNearbyLocs()
             .filter(l => l.optionsWithIndex.some(o => /^open$/i.test(o.text)))
             .filter(l => l.level === player.level && l.distance <= maxDistance && l.reachable !== false)
@@ -184,6 +186,8 @@ export class ActionHelpers {
             .filter(l => l.id !== 2048 && l.id !== 2049 ||
                 (player.worldX <= 2556 && target.x >= 2559) || (player.worldX >= 2559 && target.x <= 2556))
             .filter(l => {
+                const wall = wallAt(l);
+                if (wall) return crossesDoor(wall, { x: player.worldX, z: player.worldZ }, target);
                 const x = l.x - player.worldX;
                 const z = l.z - player.worldZ;
                 // A wall gate can share the blocked walker's tile.
@@ -198,7 +202,7 @@ export class ActionHelpers {
         }
 
         const door = openables[0]!;
-        const result = await this.openDoorAt(door.x, door.z);
+        const result = await this.openDoorAt(door.x, door.z, wallAt(door));
         return result === 'opened' || result === 'already_open' || result === 'reroute';
     }
 
@@ -491,7 +495,7 @@ export class ActionHelpers {
      * Try to open a door at the given coordinates.
      * A toll crossing or bypass requires the caller to re-query its route.
      */
-    async openDoorAt(doorX: number, doorZ: number): Promise<'opened' | 'already_open' | 'locked' | 'cant_reach' | 'not_found' | 'reroute'> {
+    async openDoorAt(doorX: number, doorZ: number, wall?: DoorInfo): Promise<'opened' | 'already_open' | 'locked' | 'cant_reach' | 'not_found' | 'reroute'> {
         const locs = this.sdk.getNearbyLocs();
         const door = locs.find(l => l.x === doorX && l.z === doorZ);
         if (!door) return 'not_found';
@@ -503,10 +507,13 @@ export class ActionHelpers {
         }
 
         const start = this.sdk.getState()?.player;
-        // The Ardougne wall door itself force-moves the player across.
+        // A scripted gate may already have closed by the next observation.
         const crossed = (state: BotWorldState | null) => {
             const player = state?.player;
-            return !!start && !!player && player.level === start.level && (door.id === 2048 || door.id === 2049)
+            if (!start || !player || player.level !== start.level) return false;
+            if (wall?.shape === 0 && crossesDoor(wall, { x: start.worldX, z: start.worldZ },
+                { x: player.worldX, z: player.worldZ })) return true;
+            return (door.id === 2048 || door.id === 2049)
                 && ((start.worldX <= 2556 && player.worldX >= 2559) || (start.worldX >= 2559 && player.worldX <= 2556));
         };
         const doorIsOpen = (state: BotWorldState | null) => {

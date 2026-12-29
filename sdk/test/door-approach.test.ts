@@ -24,10 +24,11 @@ function crossing({ start = 3283, gate = 3300, changeLife = false, refusedOnce =
     Object.assign(sdk, {
         getState: state,
         getNearbyLocs: nearby,
+        waitForTicks: async (count: number) => { tick += count; return state(); },
         sendFindPath: async () => ({
             success: true, reachedDestination: true,
             waypoints: [{ x: 3053, z: 3302, level: 0 }],
-            doors: [{ x: 3053, z: gate, level: 0, shape: 0, angle: 3, blockrange: false }],
+            doors: [{ x: 3053, z: gate, level: 0, shape: 0, angle: gate === 3283 ? 1 : 3, blockrange: false }],
         }),
         sendWalk: async (x: number, destZ: number) => {
             expect(x).toBe(3053);
@@ -93,7 +94,7 @@ test('a visible gate is opened without an intermediate walk', async () => {
     const trip = crossing({ start: 3287 });
     expect((await trip.walk()).success).toBe(true);
     expect(trip.opened).toEqual([3300]);
-    expect(trip.walks).toEqual([3302, 3302]);
+    expect(trip.walks).toEqual([3302]);
 });
 
 test('a closed gate can lie on the player tile', async () => {

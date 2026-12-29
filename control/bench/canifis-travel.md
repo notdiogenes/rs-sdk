@@ -31,3 +31,20 @@ The [planner and executor](../../sdk/navgrid/README.md#L8-L14) have separate rol
 - The interrupted case closed the warning on tick 29. The executor checked the barrier again and received a new refusal before the second interaction with Drezel. It completed the warning and landed at (3423, 3485).
   It reached Canifis on tick 206. Finish and reload checks passed on ticks 207 and 7.
 - All 95 tests in the six travel suites passed (toolkit travel, Brimhaven travel, toolkit transport catalog, travel route, dashboard travel runtime and dashboard travel supplies). All 53 tests in `bun run test:progression` passed.
+
+## Paterdomus gate regression
+
+Run `python3 -B control/bench/canifis-travel.py ../gate-replay surface repeat` in a prepared checkout.
+The engine moves the player through these gates. On `bba582dbe`, the walker opened gate 3445 while
+heading for (3430, 9897), landed at (3432, 9897), then walked back toward the approach.
+The surface audit recorded three attempts at gate 3445 on ticks 120, 128 and 133.
+Both scenarios still reached Canifis. The controller now asserts the exact gate sequence.
+
+| Local replay | Gate IDs in order | Stalled waypoints | Finish tick | Reload tick |
+| --- | --- | ---: | ---: | ---: |
+| Surface before | 3444, 3445, 3445, 3445 | 3 | 238 | 12 |
+| Surface with fix | 3444, 3445 | 0 | 227 | 8 |
+| Round trip before | 3445, 3444, 3444, 3445, 3445, 3445 | 5 | 458 | 8 |
+| Round trip with fix | 3445, 3444, 3444, 3445 | 0 | 447 | 7 |
+
+Counts come from `interactLoc` actions for the two gates and `travel-waypoint-stalled` events in each local task log.

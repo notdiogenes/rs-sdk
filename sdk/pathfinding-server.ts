@@ -43,7 +43,7 @@ function route(query: RouteRequest): RouteReply {
     const destinationAllocated = isZoneAllocated(level, destX, destZ);
     const destinationWalkable = isTileWalkable(level, destX, destZ);
     const waypoints = findLongPath(level, srcX, srcZ, destX, destZ, Math.min(maxWaypoints, searchAreaTiles), blockedDoors);
-    return { waypoints, doors: findDoorsAlongPath(waypoints), sourceAllocated, destinationAllocated, destinationWalkable };
+    return { waypoints, doors: findDoorsAlongPath(waypoints, { x: srcX, z: srcZ }), sourceAllocated, destinationAllocated, destinationWalkable };
 }
 
 function execute(query: PathfindingRequest): PathfindingReply {

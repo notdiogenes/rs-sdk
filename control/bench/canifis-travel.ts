@@ -20,6 +20,13 @@ const result = await runScript(async ({ sdk, bot }) => {
         return executionContext.run({ ...parent, signal: parent?.signal ?? new AbortController().signal,
             travelCompletions: new Set([8115]) }, () => travel(3510, 3480));
     };
+    // Reaching Canifis alone misses a gate that carried us through, back, then through again.
+    const gates: number[] = [];
+    const interact = sdk.sendInteractLoc.bind(sdk);
+    sdk.sendInteractLoc = async (...args) => {
+        if (args[2] === 3444 || args[2] === 3445) gates.push(args[2]);
+        return interact(...args);
+    };
     let talks = 0;
     const talk = sdk.sendInteractNpc.bind(sdk);
     sdk.sendInteractNpc = async (...args) => {
@@ -44,10 +51,12 @@ const result = await runScript(async ({ sdk, bot }) => {
     assert.equal((await enter()).status, 'succeeded');
     assert.equal(interrupted, scenario === 'interrupted');
     assert.equal(talks, scenario === 'direct' ? 0 : scenario === 'lost' || interrupted ? 2 : 1);
+    if (scenario === 'surface') assert.deepEqual(gates, [3444, 3445]);
     if (scenario === 'repeat') {
         assert.equal((await travel(3405, 3506)).status, 'succeeded');
         assert.equal((await enter()).status, 'succeeded');
         assert.equal(talks, 1);
+        assert.deepEqual(gates, [3445, 3444, 3444, 3445]);
     }
 }, { printState: false });
 process.exitCode = result.success ? 0 : 1;

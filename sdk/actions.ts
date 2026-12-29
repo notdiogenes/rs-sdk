@@ -16,6 +16,7 @@ import { alKharidTollOnSegment, isAlKharidTollDialog, isAlKharidTollTile } from 
 import { crossFishingGuild, fishingGuildCrossing } from './fishing-guild';
 import { exitEssenceMine, insideEssenceMine } from './essence-mine';
 import { checkToolkitTransport, requestToolkitRoute } from './navgrid/planner-client';
+import { crossesDoor } from './pathfinding-doors';
 import { PathfindingServiceError } from './pathfinding-transport';
 import { travelCapabilities } from './navgrid/travel-capabilities';
 import { confirmsTravelLanding, isZanarisToSurface, planTravelRoute, sameTravelTile, sameWalkingRegion, travelPortalKey, type TravelLeg, type TravelTile } from './travel-route';
@@ -1577,7 +1578,7 @@ export class BotActions {
                 const short = Math.round(this.helpers.distance(endWp.x, endWp.z, x, z));
                 const key = `partial:${endWp.x},${endWp.z}`;
                 if (pos.x === endWp.x && pos.z === endWp.z) {
-                    if (recoveredRoutes.has(key) || !await this.helpers.tryOpenBlockingDoor(target)) {
+                    if (recoveredRoutes.has(key) || !await this.helpers.tryOpenBlockingDoor(target, 15, path.doors)) {
                         return { success: false, reason: 'no_path',
                             message: `Path to (${x}, ${z}) stops ${short} tiles short at (${endWp.x}, ${endWp.z}): the route ends at the same tile.` };
                     }
@@ -1595,7 +1596,7 @@ export class BotActions {
             const doorKey = requiredDoors.map(door => `${door.level},${door.x},${door.z}:${doorFailCounts.get(`${door.x},${door.z}`) ?? 0}`).join(';');
             const routeKey = `${current?.player?.level}:${pos.x},${pos.z}>${path.waypoints.map(wp => `${wp.x},${wp.z}`).join(';')}|${doorKey}`;
             if (attemptedRoutes.has(routeKey)) {
-                if (recoveredRoutes.has(routeKey) || !await this.helpers.tryOpenBlockingDoor(path.waypoints[0]!)) {
+                if (recoveredRoutes.has(routeKey) || !await this.helpers.tryOpenBlockingDoor(path.waypoints[0]!, 15, path.doors)) {
                     return { success: false, reason: 'no_path', message: `Stuck at (${pos.x}, ${pos.z}): the same route made no lasting progress.` };
                 }
                 recoveredRoutes.add(routeKey);
@@ -1617,65 +1618,50 @@ export class BotActions {
                         continue route;
                     }
                 }
-                // Proactively open doors the path requires — only when we're close enough to see them
-                if (requiredDoorKeys.size > 0) {
-                    const wpDoorKey = `${wp.x},${wp.z}`;
-                    const isNearDoor = requiredDoorKeys.has(wpDoorKey) ||
-                        requiredDoorKeys.has(`${wp.x + 1},${wp.z}`) ||
-                        requiredDoorKeys.has(`${wp.x - 1},${wp.z}`) ||
-                        requiredDoorKeys.has(`${wp.x},${wp.z + 1}`) ||
-                        requiredDoorKeys.has(`${wp.x},${wp.z - 1}`);
-
-                    if (isNearDoor) {
-                        const dist = this.helpers.distance(pos.x, pos.z, wp.x, wp.z);
-                        if (dist <= 15) {
-                            // Find which required door is closest to this waypoint
-                            for (const door of requiredDoors) {
-                                const dk = `${door.x},${door.z}`;
-                                if (this.sdk.isDoorTemporarilyBlocked(door.level, door.x, door.z)) break;
-                                const doorDist = Math.abs(door.x - wp.x) + Math.abs(door.z - wp.z);
-                                if (doorDist <= 1) {
-                                    const result = await this.helpers.openDoorAt(door.x, door.z);
-                                    if (result === 'reroute') {
-                                        lastPartialEnd = null;
-                                        continue route;
-                                    }
-                                    if (result === 'opened' || result === 'already_open') {
-                                        requiredDoorKeys.delete(dk);
-                                        await this.sdk.waitForTicks(1);
-                                    } else if (result === 'locked') {
-                                        // Definitely locked right now — avoid it for
-                                        // this session's next path queries.
-                                        await this.sdk.sendBlockDoorTemporarily(door.level, door.x, door.z);
-                                        requiredDoorKeys.delete(dk);
-                                        console.log(`[walkTo] Temporarily avoiding locked door at (${door.x}, ${door.z}) — re-routing`);
-                                        continue route;
-                                    } else {
-                                        // A door present in static collision can be absent from the
-                                        // current Lite map. That is not a failed open attempt: continue
-                                        // walking so a phantom door cannot cause endless re-planning.
-                                        if (result === 'not_found') {
-                                            requiredDoorKeys.delete(dk);
-                                            continue;
-                                        }
-
-                                        // cant_reach — transient failure, track attempts
-                                        const fails = Math.min(3, (doorFailCounts.get(dk) ?? 0) + 1);
-                                        doorFailCounts.set(dk, fails);
-                                        if (fails >= 3) {
-                                            await this.sdk.sendBlockDoorTemporarily(door.level, door.x, door.z);
-                                            requiredDoorKeys.delete(dk);
-                                            console.log(`[walkTo] Temporarily avoiding impassable door at (${door.x}, ${door.z}) after ${fails} failures — re-routing`);
-                                        } else {
-                                            console.log(`[walkTo] Door at (${door.x}, ${door.z}) ${result} (attempt ${fails}/3) — retrying`);
-                                        }
-                                        continue route;
-                                    }
-                                    break;
-                                }
-                            }
-                        }
+                // An adjacent waypoint may still be on this side. Opening a scripted
+                // gate there can carry us across, then send us back to that waypoint.
+                for (const door of requiredDoors) {
+                    const dk = `${door.x},${door.z}`;
+                    if (!requiredDoorKeys.has(dk) || !crossesDoor(door, pos, wp) ||
+                        this.helpers.distance(pos.x, pos.z, door.x, door.z) > 15 ||
+                        this.sdk.isDoorTemporarilyBlocked(door.level, door.x, door.z)) continue;
+                    const result = await this.helpers.openDoorAt(door.x, door.z, door);
+                    if (result === 'reroute') {
+                        lastPartialEnd = null;
+                        continue route;
                     }
+                    if (result === 'opened' || result === 'already_open') {
+                        requiredDoorKeys.delete(dk);
+                        await this.sdk.waitForTicks(1);
+                    } else if (result === 'locked') {
+                        // Definitely locked right now — avoid it for
+                        // this session's next path queries.
+                        await this.sdk.sendBlockDoorTemporarily(door.level, door.x, door.z);
+                        requiredDoorKeys.delete(dk);
+                        console.log(`[walkTo] Temporarily avoiding locked door at (${door.x}, ${door.z}) — re-routing`);
+                        continue route;
+                    } else {
+                        // A door present in static collision can be absent from the
+                        // current Lite map. That is not a failed open attempt: continue
+                        // walking so a phantom door cannot cause endless re-planning.
+                        if (result === 'not_found') {
+                            requiredDoorKeys.delete(dk);
+                            continue;
+                        }
+
+                        // cant_reach — transient failure, track attempts
+                        const fails = Math.min(3, (doorFailCounts.get(dk) ?? 0) + 1);
+                        doorFailCounts.set(dk, fails);
+                        if (fails >= 3) {
+                            await this.sdk.sendBlockDoorTemporarily(door.level, door.x, door.z);
+                            requiredDoorKeys.delete(dk);
+                            console.log(`[walkTo] Temporarily avoiding impassable door at (${door.x}, ${door.z}) after ${fails} failures — re-routing`);
+                        } else {
+                            console.log(`[walkTo] Door at (${door.x}, ${door.z}) ${result} (attempt ${fails}/3) — retrying`);
+                        }
+                        continue route;
+                    }
+                    break;
                 }
 
                 // The path may end beside the target (e.g. a ladder). Reserve
@@ -1698,7 +1684,7 @@ export class BotActions {
                     auditEvent('setback', 'travel-waypoint-stalled', { waypoint: wp, position: pos, tick: observed?.tick });
                     // Some doors are missing from the static route. Give the
                     // nearby obstacle one chance before re-querying.
-                    if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor(wp)) {
+                    if (!recoveredRoutes.has(routeKey) && await this.helpers.tryOpenBlockingDoor(wp, 15, path.doors)) {
                         recoveredRoutes.add(routeKey);
                     } else {
                         // A closed gate can lie beyond the local 15-tile door
@@ -1718,7 +1704,7 @@ export class BotActions {
                             const stopped = walkingInterrupted();
                             if (stopped) return stopped;
                             if (this.helpers.distance(approach.pos.x, approach.pos.z, wp.x, wp.z) < distance) {
-                                const opened = await this.helpers.tryOpenBlockingDoor(wp);
+                                const opened = await this.helpers.tryOpenBlockingDoor(wp, 15, path.doors);
                                 auditEvent('check', 'travel-waypoint-approach', { waypoint: wp, position: approach.pos, opened });
                                 continue route;
                             }

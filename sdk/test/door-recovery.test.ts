@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { crossesDoor } from '../pathfinding-doors';
 import { ActionHelpers } from '../actions-helpers';
 import type { BotSDK } from '../index';
 import type { BotWorldState, NearbyLoc } from '../types';
@@ -54,5 +55,29 @@ test('repositioning rechecks the door before clicking again', async () => {
         return true;
     };
     expect(await helpers.openDoorAt(2561, 3299)).toBe('already_open');
+    expect(clicks).toEqual([100]);
+});
+
+for (const [angle, dx, dz] of [[0,-1,0], [1,0,1], [2,1,0], [3,0,-1]] as const) {
+    test(`wall angle ${angle} opens across the edge, never approaching or leaving on the same side`, () => {
+        const wall = { level: 0, x: 100, z: 100, angle, shape: 0, blockrange: false };
+        const at = (i: number) => ({ x: wall.x + i * dx, z: wall.z + i * dz });
+        expect(crossesDoor(wall, at(-4), at(0))).toBe(false);
+        expect(crossesDoor(wall, at(0), at(3))).toBe(true);
+        expect(crossesDoor(wall, at(3), at(0))).toBe(true);
+        expect(crossesDoor(wall, at(1), at(4))).toBe(false);
+        expect(crossesDoor(wall, at(0), { x: wall.x + dz, z: wall.z + dx })).toBe(false);
+    });
+}
+
+test('a gate that closes behind the walker is never opened back toward the approach', async () => {
+    const wall = { level: 0, x: 3431, z: 3299, angle: 2, shape: 0, blockrange: false };
+    const { helpers, sdk, state, clicks } = fixture(3430, [door(100, wall.x, 1)]);
+    sdk.sendInteractLoc = async (_x, _z, id) => {
+        clicks.push(id);
+        state.player.worldX = 3432;
+    };
+    expect(await helpers.openDoorAt(wall.x, wall.z, wall)).toBe('reroute');
+    expect(await helpers.tryOpenBlockingDoor({ x: 3437, z: 3299 }, 15, [wall])).toBe(false);
     expect(clicks).toEqual([100]);
 });
