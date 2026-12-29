@@ -44,8 +44,9 @@ function category(kind: Root['kind'], path: string) {
 // One GNU du traversal counts hard-linked blocks once. Depth limits report detail, not subtree accounting.
 export async function measureStorage(roots: Root[]) {
     if (!roots.length) throw new Error('No storage roots');
+    const idle = await lstat('/usr/bin/ionice').then(() => ['/usr/bin/ionice', '-c', '3'], () => []);
     const { stdout, partial } = await new Promise<{ stdout: string; partial: boolean }>((resolve, reject) => {
-        execFile('/usr/bin/nice', ['-n', '15', '/usr/bin/du', '--one-file-system', '--no-dereference',
+        execFile('/usr/bin/nice', ['-n', '15', ...idle, '/usr/bin/du', '--one-file-system', '--no-dereference',
             '--block-size=1', '--all', '--max-depth=2', '--null', '--time', '--time-style=+%s',
             '--threshold=1M', '--', ...roots.map(root => root.path)],
         { encoding: 'utf8', timeout: 90_000, maxBuffer: 8 * MiB, env: { LC_ALL: 'C' } }, (error, stdout) => {

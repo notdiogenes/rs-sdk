@@ -2,7 +2,7 @@
 const help = [
     'Storage terminal · read-only inventory, not a login shell',
     'ls [-lh] [path]    cd [path]    pwd    du [-ah] [path]    df -h',
-    'snapshots          revisions    ps     history    refresh    clear    help',
+    'scan    audit    snapshots    revisions    ps     history    refresh    clear    help',
     'Filters  | grep [-i] text  | sort [-hrn]  | head -10  | tail -5  | wc -l',
     'Try  du -h /state | sort -hr    or    snapshots | head -10',
     'Paths are aliases. Sizes include descendants. Only selected entries ≥1 MiB appear.',
@@ -66,7 +66,7 @@ export function terminalSession(monitor) {
                 [size(fs.totalBytes), size(fs.usedBytes), size(fs.availableBytes),
                     Math.round(1000 * fs.usedBytes / fs.totalBytes) / 10 + '%'].join('   ')];
         }
-        if (cmd === 'ps' || cmd === 'revisions') {
+        if (cmd === 'ps' || cmd === 'revisions' || cmd === 'audit') {
             if (!live?.processes) throw Error('Waiting for process readings.');
             if (cmd === 'ps') return ['PID     CPU     RSS       Process', ...live.processes.map(p =>
                 [p.pid, p.cpuPercent == null ? '—' : p.cpuPercent.toFixed(1) + '%',
@@ -76,9 +76,31 @@ export function terminalSession(monitor) {
                 const rev = w.placement?.task?.slice(0,12);
                 if (rev) counts.set(rev, (counts.get(rev) || 0) + 1);
             }
+            if (cmd === 'audit') {
+                if (!entries.length) throw Error('Run scan first.');
+                const rows = below('/state/task-snapshots', false);
+                if (!rows.length) throw Error('No snapshot details available.');
+                const unmatched = rows.filter(row => !counts.has(row.path.split('/').at(-1).slice(0,12)));
+                const groups = new Map();
+                for (const row of rows) {
+                    const id = row.path.split('/').at(-1).slice(0,12);
+                    const group = groups.get(id) ?? { count: 0, bytes: 0 };
+                    group.count++;
+                    group.bytes += row.bytes;
+                    groups.set(id, group);
+                }
+                const describe = list => list.length + ' directories · ' + size(list.reduce((total, row) => total + row.bytes, 0));
+                return [describe(rows) + ' · ' + groups.size + ' revisions',
+                    counts.size ? describe(unmatched) + ' without a visible task match' : 'Task revisions unavailable',
+                    'The planner and runtime may hold additional pins. Check ownership before cleanup.',
+                    'Repeated revisions · all copies included',
+                    ...[...groups].filter(([,g]) => g.count > 1).sort((a,b) => b[1].bytes - a[1].bytes)
+                        .map(([id,g]) => size(g.bytes).padStart(12) + '  ' + id + '  × ' + g.count)];
+            }
             return ['Visible task revisions only. Other pins may exist.', ...Array.from(counts, ([rev,n]) => rev + '   ' + n + ' tasks')];
         }
         if (!['cd','du','ls','snapshots'].includes(cmd)) throw Error(cmd + ': unavailable in this read-only terminal. Type help.');
+        if (!entries.length) throw Error('Run scan first.');
         const options = args.filter(a => a.startsWith('-')).join('');
         const paths = args.filter(a => !a.startsWith('-'));
         if (!/^[-ahl]+$/.test(options || '-') || paths.length > 1) throw Error('Check options with help.');
@@ -179,7 +201,10 @@ export function monitorTerminal(dialog, request, monitor) {
     panel.addEventListener('toggle', () => {
         if (!panel.open) return;
         input.focus({preventScroll:true});
-        if (!ready) void scan();
+        if (!ready && !output.textContent) {
+            print('Read-only · df -h, ps and revisions use live Monitor samples.',
+                'Type scan for directory sizes, then audit to compare snapshots. Scanning can increase disk I/O.');
+        }
     });
     input.addEventListener('keydown', event => {
         const key = event.key;
@@ -206,7 +231,7 @@ export function monitorTerminal(dialog, request, monitor) {
             position = history.length;
             print(session.cwd + ' $ ' + line);
             if (line === 'clear') output.textContent = '';
-            else if (line === 'refresh') void scan();
+            else if (line === 'refresh' || line === 'scan') void scan();
             else {
                 try { print(...session.run(line, history)); }
                 catch (error) { print(error.message); }

@@ -40,6 +40,10 @@ test('prompt sends only an empty scan request and forgets history on close', asy
     }, () => null);
     panel.open = true;
     panel.toggle();
+    assert.equal(calls, 0);
+    input.value = 'scan';
+    input.keydown({key: 'Enter', preventDefault() {}});
+
     await new Promise(resolve => setTimeout(resolve, 0));
     const key = key => input.keydown({key, preventDefault() {}});
     input.value = 'ls /sta';
@@ -54,4 +58,15 @@ test('prompt sends only an empty scan request and forgets history on close', asy
     assert.equal(input.value, '');
     assert.equal(element('pre').textContent, '');
     assert.equal(calls, 1);
+});
+
+test('audit separates repeated revisions from unmatched directories', () => {
+    const session = terminalSession(() => ({ processes: [{workers: [{ placement: { task: 'a'.repeat(40) } }]}] }));
+    assert.throws(() => session.run('audit'), /scan first/);
+    session.update({groups:[{ label:'/state', children:['aaaaaaaaaaaa-123456','bbbbbbbbbbbb-123456','bbbbbbbbbbbb-abcdef']
+        .map(id => ({label:'task-snapshots/' + id,bytes:2**20})) }]});
+    const result = session.run('audit').join('\n');
+    assert.match(result, /3 directories · 3.00MiB · 2 revisions/);
+    assert.match(result, /2 directories · 2.00MiB without a visible task match/);
+    assert.match(result, /bbbbbbbbbbbb  × 2/);
 });

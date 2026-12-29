@@ -1059,6 +1059,24 @@ limit or an automatic change to bot activity. AWS points more than 15 minutes
 old are flagged stale. For benchmarking, use AWS CPU as the provider reference
 and retain the local measurements for attribution.
 
+### Monitor terminal
+
+Open **Fleet controls → Monitor → Terminal**. Try `help`, `df -h`, `ps` or
+`revisions` for live Monitor data. Type `scan` to request a read-only
+inventory. Scanning can increase disk I/O. The supervisor runs one low-priority
+scan at a time and reuses a completed report for five minutes. Ctrl+C stops
+waiting in this tab. Closing Monitor clears the local transcript and history.
+
+After the scan, use `du -h /state | sort -hr`, `snapshots | head -10` or
+`audit`. The terminal interprets commands in the browser. The signed-in
+storage endpoint accepts an empty JSON object and scans fixed locations only.
+Paths are aliases. The inventory shows selected entries of at least 1 MiB,
+counts hard links once, and includes descendants in directory totals.
+A partial result can undercount usage. Dates are newest modifications in UTC.
+The audit compares snapshot directories with task revision prefixes visible
+in Monitor. The planner and runtime can still hold references, so an unmatched
+directory requires an ownership check before cleanup.
+
 ### VPS resource monitor
 
 Open **Monitor** beside **New bot** to see CPU, resident memory, VPS PIDs,
