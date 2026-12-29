@@ -1,0 +1,704 @@
+{
+  "all": {
+    "ticks": 35841,
+    "held": 16130,
+    "flick": 6585,
+    "cycles": 5536,
+    "rolls": 8400,
+    "incoming": 7703,
+    "protected": 4263,
+    "damage": 65459,
+    "received": 46488,
+    "win": 377,
+    "death": 135,
+    "identicalRolls": 511,
+    "pairs": 512,
+    "savingsPct": 59.175,
+    "dps": 4.5659,
+    "less": 512,
+    "more": 0,
+    "minimumLeft": 33
+  },
+  "bySetting": [
+    {
+      "level": 22,
+      "mode": "escape",
+      "ticks": 8963,
+      "held": 4043,
+      "flick": 1719,
+      "cycles": 1355,
+      "rolls": 2082,
+      "incoming": 1880,
+      "protected": 973,
+      "damage": 16446,
+      "received": 11234,
+      "win": 95,
+      "death": 33,
+      "identicalRolls": 127,
+      "pairs": 128,
+      "savingsPct": 57.482,
+      "dps": 4.5872,
+      "less": 128,
+      "more": 0,
+      "minimumLeft": 33
+    },
+    {
+      "level": 22,
+      "mode": "deathmatch",
+      "ticks": 8289,
+      "held": 3712,
+      "flick": 1506,
+      "cycles": 1281,
+      "rolls": 1972,
+      "incoming": 1828,
+      "protected": 1062,
+      "damage": 16214,
+      "received": 11521,
+      "win": 93,
+      "death": 35,
+      "identicalRolls": 128,
+      "pairs": 128,
+      "savingsPct": 59.429,
+      "dps": 4.8902,
+      "less": 128,
+      "more": 0,
+      "minimumLeft": 40
+    },
+    {
+      "level": 30,
+      "mode": "escape",
+      "ticks": 9387,
+      "held": 4227,
+      "flick": 1725,
+      "cycles": 1438,
+      "rolls": 2165,
+      "incoming": 1957,
+      "protected": 1046,
+      "damage": 16436,
+      "received": 11514,
+      "win": 95,
+      "death": 33,
+      "identicalRolls": 128,
+      "pairs": 128,
+      "savingsPct": 59.191,
+      "dps": 4.3773,
+      "less": 128,
+      "more": 0,
+      "minimumLeft": 33
+    },
+    {
+      "level": 30,
+      "mode": "deathmatch",
+      "ticks": 9202,
+      "held": 4148,
+      "flick": 1635,
+      "cycles": 1462,
+      "rolls": 2181,
+      "incoming": 2038,
+      "protected": 1182,
+      "damage": 16363,
+      "received": 12219,
+      "win": 94,
+      "death": 34,
+      "identicalRolls": 128,
+      "pairs": 128,
+      "savingsPct": 60.583,
+      "dps": 4.4455,
+      "less": 128,
+      "more": 0,
+      "minimumLeft": 41
+    }
+  ],
+  "carry": {
+    "base": {
+      "left1": 5065,
+      "left2": 1450,
+      "left3": 40,
+      "dry": 122,
+      "wins": 256,
+      "deaths": 128,
+      "ticks": 26807,
+      "damage": 47892,
+      "n": 128,
+      "dryByBout": [
+        0,
+        25,
+        122
+      ],
+      "minimum": 0,
+      "meanLeft": 0.3125,
+      "dps": 4.4664
+    },
+    "safe": {
+      "left1": 7368,
+      "left2": 5834,
+      "left3": 4136,
+      "dry": 2,
+      "wins": 286,
+      "deaths": 98,
+      "ticks": 26272,
+      "damage": 49061,
+      "n": 128,
+      "dryByBout": [
+        0,
+        0,
+        2
+      ],
+      "minimum": 0,
+      "meanLeft": 32.3125,
+      "dps": 4.6686
+    }
+  },
+  "lite": [
+    {
+      "seed": 1938000000,
+      "outcome": "ko",
+      "frames": 86,
+      "counts": {
+        "cast": 4,
+        "attack": 51,
+        "eat": 4
+      },
+      "seat": 0,
+      "level": 22,
+      "deathmatch": false,
+      "cycles": 11,
+      "points": 48
+    },
+    {
+      "seed": 1938010000,
+      "outcome": "ko",
+      "frames": 73,
+      "counts": {
+        "pray": 20,
+        "cast": 2,
+        "charge": 1,
+        "equip": 2,
+        "attack": 43,
+        "eat": 2
+      },
+      "seat": 1,
+      "level": 22,
+      "deathmatch": true,
+      "cycles": 10,
+      "points": 56
+    },
+    {
+      "seed": 1938020000,
+      "outcome": "ko",
+      "frames": 112,
+      "counts": {
+        "cast": 8,
+        "pray": 7,
+        "equip": 23,
+        "attack": 72,
+        "charge": 1,
+        "eat": 4,
+        "walk": 7
+      },
+      "seat": 0,
+      "level": 30,
+      "deathmatch": false,
+      "cycles": 19,
+      "points": 52
+    },
+    {
+      "seed": 1938030000,
+      "outcome": "ko",
+      "frames": 112,
+      "counts": {
+        "cast": 4,
+        "attack": 67,
+        "eat": 4
+      },
+      "seat": 1,
+      "level": 30,
+      "deathmatch": true,
+      "cycles": 20,
+      "points": 53
+    }
+  ],
+  "drain100": [
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": null,
+      "spent": 15,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 1,
+      "spent": 0,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 2,
+      "spent": 0,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 3,
+      "spent": 0,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 4,
+      "spent": 0,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 5,
+      "spent": 0,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12
+      ],
+      "pairEveryTicks": 6,
+      "spent": 12,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": null,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 1,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 2,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 3,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 4,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 5,
+      "spent": 45,
+      "allActiveFrames": 100
+    },
+    {
+      "start": [
+        12,
+        10,
+        11
+      ],
+      "pairEveryTicks": 6,
+      "spent": 45,
+      "allActiveFrames": 100
+    }
+  ],
+  "opcode": [
+    {
+      "readyTick5Inputs": [],
+      "prayerTrace": [],
+      "rolls": [
+        [
+          1,
+          "melee"
+        ],
+        [
+          5,
+          "bind"
+        ]
+      ]
+    },
+    {
+      "readyTick5Inputs": [
+        {
+          "pray": 12
+        }
+      ],
+      "prayerTrace": [
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": 93,
+          "hadTarget": true,
+          "after": -1
+        }
+      ],
+      "rolls": [
+        [
+          1,
+          "melee"
+        ]
+      ]
+    },
+    {
+      "readyTick5Inputs": [
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        },
+        {
+          "cast": 2,
+          "component": 1592
+        }
+      ],
+      "prayerTrace": [
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": 93,
+          "hadTarget": true,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        }
+      ],
+      "rolls": [
+        [
+          1,
+          "melee"
+        ],
+        [
+          5,
+          "bind"
+        ]
+      ]
+    },
+    {
+      "readyTick5Inputs": [
+        {
+          "cast": 2,
+          "component": 1592
+        },
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        }
+      ],
+      "prayerTrace": [
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": 93,
+          "hadTarget": true,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        }
+      ],
+      "rolls": [
+        [
+          1,
+          "melee"
+        ]
+      ]
+    },
+    {
+      "readyTick5Inputs": [
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        },
+        {
+          "pray": 12
+        },
+        {
+          "cast": 2,
+          "component": 1592
+        }
+      ],
+      "prayerTrace": [
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": 93,
+          "hadTarget": true,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        },
+        {
+          "script": "[label,activate_prayer_protectfrommagic]",
+          "opcode": 2071,
+          "prior": -1,
+          "hadTarget": false,
+          "after": -1
+        }
+      ],
+      "rolls": [
+        [
+          1,
+          "melee"
+        ],
+        [
+          6,
+          "bind"
+        ]
+      ]
+    }
+  ],
+  "outliers": [
+    {
+      "level": 22,
+      "mode": "escape",
+      "seed": 1939000014,
+      "seat": 1,
+      "opponent": "without-adaptive",
+      "start": 21,
+      "firstZero": 96,
+      "ticks": 107,
+      "cycles": 13
+    },
+    {
+      "level": 30,
+      "mode": "escape",
+      "seed": 1939020005,
+      "seat": 1,
+      "opponent": "without-adaptive",
+      "start": 28,
+      "firstZero": 125,
+      "ticks": 127,
+      "cycles": 18
+    }
+  ],
+  "exception": {
+    "level": 22,
+    "mode": "escape",
+    "seed": 1938000000,
+    "seat": 0,
+    "opponent": "without-adaptive",
+    "heldRoll": {
+      "tick": 151,
+      "side": 0,
+      "style": "melee",
+      "attack": 18260,
+      "defence": 11556,
+      "accurate": true,
+      "max": 26,
+      "hp": 11,
+      "protected": false,
+      "robes": true,
+      "damage": 11
+    },
+    "flickRoll": {
+      "tick": 151,
+      "side": 0,
+      "style": "melee",
+      "attack": 20584,
+      "defence": 11556,
+      "accurate": true,
+      "max": 29,
+      "hp": 11,
+      "protected": false,
+      "robes": true,
+      "damage": 11
+    },
+    "heldBefore": 0,
+    "flickBefore": 42
+  },
+  "exploration": {
+    "base": {
+      "pairs": 256,
+      "spent": 7850,
+      "changedTimingOrStyle": 0,
+      "changedRolls": 0
+    },
+    "swing": {
+      "pairs": 256,
+      "spent": 1686,
+      "changedTimingOrStyle": 9,
+      "changedRolls": 18
+    },
+    "switch": {
+      "pairs": 256,
+      "spent": 942,
+      "changedTimingOrStyle": 6,
+      "changedRolls": 13
+    },
+    "clock": {
+      "pairs": 256,
+      "spent": 643,
+      "changedTimingOrStyle": 12,
+      "changedRolls": 42
+    },
+    "guard": {
+      "pairs": 256,
+      "spent": 1718,
+      "changedTimingOrStyle": 7,
+      "changedRolls": 9
+    },
+    "strict": {
+      "pairs": 256,
+      "spent": 3759,
+      "changedTimingOrStyle": 2,
+      "changedRolls": 2
+    },
+    "gear": {
+      "pairs": 256,
+      "spent": 1749,
+      "changedTimingOrStyle": 5,
+      "changedRolls": 7
+    }
+  },
+  "timingTrials": 3360,
+  "combined": {
+    "ticks": 9257,
+    "held": 4202,
+    "flick": 1606,
+    "cycles": 1499,
+    "rolls": 2238,
+    "incoming": 2100,
+    "protected": 2097,
+    "damage": 17601,
+    "received": 10201,
+    "win": 117,
+    "death": 11,
+    "identicalRolls": 128,
+    "pairs": 128,
+    "savingsPct": 61.78,
+    "dps": 4.7534,
+    "less": 128,
+    "more": 0,
+    "minimumLeft": 46
+  },
+  "matrix": {
+    "on": [
+      12
+    ],
+    "off": [
+      12
+    ],
+    "pair": [
+      12,
+      12
+    ],
+    "switch": [
+      12
+    ],
+    "stack": [
+      10,
+      11,
+      12,
+      12
+    ],
+    "initialPrayers": {
+      "on": [],
+      "off": [
+        12
+      ],
+      "pair": [
+        12
+      ],
+      "switch": [
+        14
+      ],
+      "stack": [
+        12,
+        10,
+        11
+      ]
+    },
+    "orders": {
+      "hold": "No prayer intervention",
+      "early": "toggle at 4",
+      "due": "toggle at 5",
+      "resubmit": "toggle then attack at 5",
+      "reverse": "attack then toggle at 5",
+      "fresh": "toggle before original request at 3",
+      "late": "toggle at 6"
+    }
+  }
+}

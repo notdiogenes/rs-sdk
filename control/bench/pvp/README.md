@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Prayer flicking and queued attacks · training brief](PRAYER-FLICKING.md)
+
 [Pressure and southbound interception against Adaptive](INTERCEPTION.md)
 
 [Tribrid v9 · Adaptive in Fleet Desk with Goondelf’s equipment](ADAPTIVE-SARA.md)
