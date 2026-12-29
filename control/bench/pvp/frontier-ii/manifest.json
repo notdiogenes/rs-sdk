@@ -1,0 +1,211 @@
+{
+  "safety": 50,
+  "routing": {
+    "escape1": "split-redDM-g1-alt1",
+    "escape30": "rush",
+    "deathmatch1": "population-red-g2-alt1",
+    "deathmatch30": "popBlue"
+  },
+  "source": "43c97802619d479add9e94815689e05c188ee76cfe2b48d870628ff65193316d",
+  "panels": {
+    "fixed": {
+      "escape1": {
+        "players": {
+          "frontierII": "41ff242cd487cfc28de7e925090188c665e9a1b1f2378d49953b9e76e0840cdc",
+          "frontier": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "rush": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "depth": "17a2e4f69c576a8407f621957481a4a061caa4b80f348ebb5d51935aa97ec193",
+          "wide": "680d4de4b037811d326aa27b16d4a0292277c571be696ef7714994755a4888f1",
+          "reaper": "c29f00525367161d784a8da98336bfcb859f8ca10c9e2303531a3c4ffb257a1d",
+          "script": "b8d569107ce2d3f2c65b6e9b3383d96784c2a23582f9559f0fb0909538d19b0d"
+        },
+        "opponents": {
+          "mixed": "78bd8a7b5a5ae3455630457c9029699af1f8e43931235386798f6dddabe2565c",
+          "bis": "9622a26d98285ffdea87e5ae25c6a4df7dc8759012ffd74a8e1198c8857e9a9e",
+          "tri": "9a81faef71bcbe7cdf40532db0d25385f5b1a248b6d53e77e03ffa55bcb176d7",
+          "field": "7d534dd3de49e18e30f2f4e618198297ed2a71f8dfcebb3d935251ffde267c96",
+          "feint": "c49a982e184af45605cec22a8b30b4f52d47d53aadda092b966b0bcd81aa38f4",
+          "frontier": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "rush": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "redOpen": "da0c41f284cfd80beee4693e58d15ff559c7beae5676bfa498ea6241f72c14e4",
+          "redDM": "1e825ee8f61f0e68b6938e765aa23f4718f6fcfa9b030eda68781194bb802535",
+          "redEscape": "491fcafa66f8a759a0562755b5ceb5e49f4952dc46410e4e1b53c003434c14df",
+          "wide": "680d4de4b037811d326aa27b16d4a0292277c571be696ef7714994755a4888f1"
+        },
+        "first": 1346000000,
+        "seeds": 32,
+        "simulations": 3840,
+        "sha256": "0e52dcea3de43d8ce01b0c6b826208f2b9939cc29598c31b22e43c8fc1e78405"
+      },
+      "escape30": {
+        "players": {
+          "frontierII": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+          "frontier": "f86b08ba9523a72aa748ab4cb04fb92eea7e6cd2e30c57972853caabf6d3ce6d",
+          "rush": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+          "depth": "20f32e3f9b3a7d3d61dead924f1b725b5ddd210f299945e0f0f0eb4b838cdb63",
+          "wide": "d8712d53964c80e2c8d8561e48504379a27bb7188d6195b1ae3a514ee54a2269",
+          "reaper": "e217eebceda2502e8db1b1508c959613b30a358dcc868141b77b22fd67f1270b",
+          "script": "dcd8ead0748eba8472ded9ee99d5e70d9749009226a885c51e4c57f542c0551a"
+        },
+        "opponents": {
+          "mixed": "63ed7e86c24f78021a66046a318087359bfcd6214f68e45536fa2ea622e480ce",
+          "bis": "87325e6eb260fff78ac160fd772a4af358a358b03b4a2577d94c663aca743825",
+          "tri": "1d616b77078ed89403759ee447469aff8c598b793c2d8e73f993b69b167c26fd",
+          "field": "714bd081876a6b87c7ae956ab9b69f2695cc615063691328212ae60526fbe626",
+          "feint": "d3b786a960949e481d7ccd4e88a33590e94f4aa8f498e64cb7375319cb0811bc",
+          "frontier": "f86b08ba9523a72aa748ab4cb04fb92eea7e6cd2e30c57972853caabf6d3ce6d",
+          "rush": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+          "redOpen": "4594b61db597a48f9e7108b7ce55c1718efb928d4c858edea83b78dead20441a",
+          "redDM": "ffe07d8b9bef54eebda769c7b345587e2853af83f021a346cec7ca489c0eb885",
+          "redEscape": "e139a7d1878b9147a16169e2745ff52e4ea044db350f172ebd67e8afd3f4f84b",
+          "wide": "d8712d53964c80e2c8d8561e48504379a27bb7188d6195b1ae3a514ee54a2269"
+        },
+        "first": 1346010000,
+        "seeds": 32,
+        "simulations": 4224,
+        "sha256": "98013662bb7892cb80926e170124f9ee78392ad7715a4df1734a8079aeff2fc9"
+      },
+      "deathmatch1": {
+        "players": {
+          "frontierII": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4",
+          "frontier": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "rush": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "depth": "8961ea3fb53fd8221069c3d53526c0be984bdf6683348dabe5d4dc1877e1f9a8",
+          "wide": "d9752eb31a4acf7ed11d289b24f58ea630ba387954a87d4e7feb679be720605e",
+          "reaper": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4",
+          "script": "afd78da70b9bf8134ed0ade2e7217eae8a7c44da701ab2c0f1d1578fdd1679be"
+        },
+        "opponents": {
+          "mixed": "15bb87457730590ca0bdfcc8e5c5b39e1d979c6bda3c628e60a7818e9dfaa398",
+          "bis": "ffce4bf1ad12f0ff0b949fd747d5e84ecf2de8ea83501cb38899281279544073",
+          "tri": "d943d80491f1b1d3c916004ef2a13e46799265f2d50948479178cb5f1c049c6a",
+          "field": "a5cba7a3c3e8f7e37816905aa417401ad493b2fe07bd1a48397a6001e35d8d1e",
+          "feint": "f099dc617f90f19df3deddf8ea85e0593e8f330185f6480766c5a6e88eea782e",
+          "frontier": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "rush": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "redOpen": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "redDM": "0953da7bf54167df59da2c85ba76abc3834a5b88330e326c75f035782735ebaa",
+          "redEscape": "ec4356451c142d78c5645aba458bc35468decfac3414c48a1f97634d83a9f2fb",
+          "wide": "d9752eb31a4acf7ed11d289b24f58ea630ba387954a87d4e7feb679be720605e"
+        },
+        "first": 1346020000,
+        "seeds": 32,
+        "simulations": 2880,
+        "sha256": "926bbe1e2995f52b1f525d0bc40744ad774829f1b0306f9113cfe5cf1b53a6f2"
+      },
+      "deathmatch30": {
+        "players": {
+          "frontierII": "7757f17c036e1aee660649f8a2ff0b715aa5df22e6dd35b177cc6ffff5c34b25",
+          "frontier": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "rush": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "depth": "5cba69bd118d28286867eedeccd9657c6f2089e3b20bc0f247902946b370ae0e",
+          "wide": "c9a8a2e9a27fe7e856debafa4e581596449fc1d391d60d725135373ff672e429",
+          "reaper": "8934814d0c913831146ed7e653d3ee45174c4e47a730e74f1d45ef642470dabc",
+          "script": "b65bdc743682b6dd2d51cf52c1150bf6971fe554de615ce7a7a5670b00aeec9b"
+        },
+        "opponents": {
+          "mixed": "3903dbb2d0805faf4615dd18795bd1a20f5a8ee2abacfc5eef37321e5e6b198e",
+          "bis": "324a5e932964277663309f58d209cd6231e931dc13cbcd8e85a65803c3722ac5",
+          "tri": "2951e82c8bb8d04129663878272172ef5889d0f53085d3a1e98f95268fdf2413",
+          "field": "b82e1f419a2544cc17cdf60553578b10c96de7a7f4bd376b85e29bca9f1d4c75",
+          "feint": "3c298f42b566f0b46f964ffc113d751ab5958aa36290890f01daec095a2488bd",
+          "frontier": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "rush": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "redOpen": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "redDM": "f8a5dff1a28e233f998f02679f2282f45c07c04d797dbec84555611ac6bf06d5",
+          "redEscape": "c2b0f39f36f99fb2720369e9d6f7f1a6fd3828105efc90d0bce8508f6d5189b0",
+          "wide": "c9a8a2e9a27fe7e856debafa4e581596449fc1d391d60d725135373ff672e429"
+        },
+        "first": 1346030000,
+        "seeds": 32,
+        "simulations": 3456,
+        "sha256": "308f125b93708c24c0efd8f2dc27ec28b6b618ba17565fcf39ff62feee6f8e81"
+      }
+    },
+    "current": {
+      "escape1": {
+        "players": {
+          "frontierII": "41ff242cd487cfc28de7e925090188c665e9a1b1f2378d49953b9e76e0840cdc",
+          "frontier": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "rush": "9910b61792b47bfe09c2c30ca75d7d505edd5ae06a5a6eb63b68177d5374a1f0",
+          "depth": "17a2e4f69c576a8407f621957481a4a061caa4b80f348ebb5d51935aa97ec193",
+          "wide": "680d4de4b037811d326aa27b16d4a0292277c571be696ef7714994755a4888f1",
+          "reaper": "c29f00525367161d784a8da98336bfcb859f8ca10c9e2303531a3c4ffb257a1d",
+          "script": "b8d569107ce2d3f2c65b6e9b3383d96784c2a23582f9559f0fb0909538d19b0d"
+        },
+        "opponents": {
+          "vs-redDM": "1e825ee8f61f0e68b6938e765aa23f4718f6fcfa9b030eda68781194bb802535",
+          "vs-redEscape": "491fcafa66f8a759a0562755b5ceb5e49f4952dc46410e4e1b53c003434c14df",
+          "vs-depth": "17a2e4f69c576a8407f621957481a4a061caa4b80f348ebb5d51935aa97ec193"
+        },
+        "first": 1347000000,
+        "seeds": 8,
+        "simulations": 288,
+        "sha256": "e8c36d475de98482beabd3a998dc70704ddf12f8aecc276abe0e1fd8776b3496"
+      },
+      "escape30": {
+        "players": {
+          "frontierII": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+          "frontier": "f86b08ba9523a72aa748ab4cb04fb92eea7e6cd2e30c57972853caabf6d3ce6d",
+          "rush": "900be17a0b7595c3b4389e05efc4120e3b36bcf49550aea7bbf7c6da9c97796e",
+          "depth": "20f32e3f9b3a7d3d61dead924f1b725b5ddd210f299945e0f0f0eb4b838cdb63",
+          "wide": "d8712d53964c80e2c8d8561e48504379a27bb7188d6195b1ae3a514ee54a2269",
+          "reaper": "e217eebceda2502e8db1b1508c959613b30a358dcc868141b77b22fd67f1270b",
+          "script": "dcd8ead0748eba8472ded9ee99d5e70d9749009226a885c51e4c57f542c0551a"
+        },
+        "opponents": {
+          "vs-redDM": "ffe07d8b9bef54eebda769c7b345587e2853af83f021a346cec7ca489c0eb885",
+          "vs-redEscape": "e139a7d1878b9147a16169e2745ff52e4ea044db350f172ebd67e8afd3f4f84b",
+          "vs-depth": "20f32e3f9b3a7d3d61dead924f1b725b5ddd210f299945e0f0f0eb4b838cdb63",
+          "8/darts/12/weapon": "cd14d3f10d8cf0b20debf073b518f1c2d7754072f2d7282b6d3899223d3b87fd",
+          "11/whip/16/cast": "99ccddc9fa1d67a4109388b7571cbd91516ce3e9f613d1841db3913266890f1d",
+          "14/weave/19/prayer": "52c1943b20f57657192474b45ed2d98c5f7f21f1102271e83ad53c8cb73edea6"
+        },
+        "first": 1347010000,
+        "seeds": 8,
+        "simulations": 576,
+        "sha256": "72a5f21f015dee8c415b14a12d8a36ea3b2519f690ccf25438fd8a09ab9627ea"
+      },
+      "deathmatch1": {
+        "players": {
+          "frontierII": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4",
+          "frontier": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "rush": "738a8336debc31dd180b1e3abc7f431459f91de3b0c87c8cbb52d1f571281a19",
+          "depth": "8961ea3fb53fd8221069c3d53526c0be984bdf6683348dabe5d4dc1877e1f9a8",
+          "wide": "d9752eb31a4acf7ed11d289b24f58ea630ba387954a87d4e7feb679be720605e",
+          "reaper": "d98d968e3882f01b648a49c633ff17b7d97c4926050b25df018d902a920644d4",
+          "script": "afd78da70b9bf8134ed0ade2e7217eae8a7c44da701ab2c0f1d1578fdd1679be"
+        },
+        "opponents": {
+          "vs-redDM": "0953da7bf54167df59da2c85ba76abc3834a5b88330e326c75f035782735ebaa",
+          "vs-redEscape": "ec4356451c142d78c5645aba458bc35468decfac3414c48a1f97634d83a9f2fb",
+          "vs-depth": "8961ea3fb53fd8221069c3d53526c0be984bdf6683348dabe5d4dc1877e1f9a8"
+        },
+        "first": 1347020000,
+        "seeds": 8,
+        "simulations": 240,
+        "sha256": "997ad08ccc05a127b388c82819ae84e4a1eb9c166389bdc804b0bf224b529ac6"
+      },
+      "deathmatch30": {
+        "players": {
+          "frontierII": "7757f17c036e1aee660649f8a2ff0b715aa5df22e6dd35b177cc6ffff5c34b25",
+          "frontier": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "rush": "7704759ee5c3c0ec8588cd96c7ea05a9da58b1a47476fb46dce0585c5f5f2ac2",
+          "depth": "5cba69bd118d28286867eedeccd9657c6f2089e3b20bc0f247902946b370ae0e",
+          "wide": "c9a8a2e9a27fe7e856debafa4e581596449fc1d391d60d725135373ff672e429",
+          "reaper": "8934814d0c913831146ed7e653d3ee45174c4e47a730e74f1d45ef642470dabc",
+          "script": "b65bdc743682b6dd2d51cf52c1150bf6971fe554de615ce7a7a5670b00aeec9b"
+        },
+        "opponents": {
+          "vs-redDM": "f8a5dff1a28e233f998f02679f2282f45c07c04d797dbec84555611ac6bf06d5",
+          "vs-redEscape": "c2b0f39f36f99fb2720369e9d6f7f1a6fd3828105efc90d0bce8508f6d5189b0",
+          "vs-depth": "5cba69bd118d28286867eedeccd9657c6f2089e3b20bc0f247902946b370ae0e"
+        },
+        "first": 1347030000,
+        "seeds": 8,
+        "simulations": 288,
+        "sha256": "267a6023cba35599ac9d1e1da6d45fdf39b95df3f23e96e533801bae35ee0e8d"
+      }
+    }
+  }
+}
