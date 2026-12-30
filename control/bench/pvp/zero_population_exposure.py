@@ -18,7 +18,7 @@ def summarize(batches, arm, through):
         for j, row in enumerate(batch["rows"]):
             t = row["training"]
             source = batch["sources"][j // 8] if "sources" in batch else t["opponent"]
-            mode = p.z.CELLS[(j // 2) % 4][:-2]
+            mode = batch.get("mode") or p.z.CELLS[(j // 2) % 4][:-2]
             for key in ("all", source):
                 cells.setdefault((mode, key), []).append(row)
     for (mode, source), rows in sorted(cells.items()):
@@ -40,9 +40,13 @@ def summarize(batches, arm, through):
 
 
 def report(base):
+    return compare([("historical", p.old.BASE), ("population", base)])
+
+
+def compare(arms):
     rows = []
     width = p.EPOCH // p.BATCH
-    for arm, source in [("historical", p.old.BASE), ("population", base)]:
+    for arm, source in arms:
         records = [p.z.read(source / f"extensions-{i}.json.gz") for i in range(p.N)]
         for offset in range(0, (p.END - p.START) // p.BATCH, width):
             chunks = [b for r in records for b in r[offset : offset + width]]

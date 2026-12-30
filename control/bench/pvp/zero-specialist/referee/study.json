@@ -1,0 +1,114 @@
+{
+  "safety": 50,
+  "opponent": "timed",
+  "stages": [
+    "plain",
+    "jointDouble",
+    "jointQuadruple",
+    "escapeDouble",
+    "escapeQuadruple",
+    "deathmatchDouble",
+    "deathmatchQuadruple"
+  ],
+  "weights": {
+    "timed": "ffb88d0fc0643638b237134523df7351c60f78a756827e79c527b2552d272eb9",
+    "plain0": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+    "plain1": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+    "plain2": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+    "plain3": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+    "plain4": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+    "jointDouble0": "005c59529bd6e4ef9925df7a72f44bb7c83a63208471d3487eaa018d305c358f",
+    "jointDouble1": "82de39f2294dfdfa9ec472202df8ace4e20a08e921841e242fdfc52658d2298c",
+    "jointDouble2": "79870232b3f47294ad0ffdee8430c393d245f586f5ae2f0b9b51d084e8fe87dc",
+    "jointDouble3": "5c9178995f741cca2f7d722db4ee4ce22b542ae95f304655303147888c76e966",
+    "jointDouble4": "94434d204b6d4bfcae46a0549f6aa09036ea01a90bad17d38520d6750b0b5bc1",
+    "jointQuadruple0": "1aa3141894a496caf27b6ea41897ac2f208b543ad065e32e34183eaffbc65e17",
+    "jointQuadruple1": "4ad15595a1da8f39cf08739d352821dba3557dea02c8c3233718c02a944d5b4c",
+    "jointQuadruple2": "723620d66a6214fa4c1017014b7bcbf907ae41c5f23ab88dc2788e0612d9a90c",
+    "jointQuadruple3": "350240b9ff36acfe5401f2b615b26ff3edb2ada252b74e07bd51bdfffff5a566",
+    "jointQuadruple4": "282b962450792e4d563fb68c7bd4ba7f0ca031f96ce756260f608c54a82d6579",
+    "escapeDouble0": "343d4e97d842db8f74f17bc7a16832c14aa330afa499f4a64cbb5c9102343d6e",
+    "escapeDouble1": "19e32e699fd60e9d10f39259e009f995d6dd9706b4898c0cfa97f60832add241",
+    "escapeDouble2": "ddd33794dd789b48490e7a02fce2552f52b886cdbed872543f29ead88e86c024",
+    "escapeDouble3": "b904e1aa144a9d454bb4fefc1a660bb732934619ff0dc63ceddc7a981248db14",
+    "escapeDouble4": "7ff5b97b098ebcfb38f7080a4ccc0fe0a1bc74b0408e1befa9f9fcf25144b8fa",
+    "escapeQuadruple0": "2cf19ea5ad9458fda1bc66f26f15a51ddca9492ba91765c97033c9a51e47f772",
+    "escapeQuadruple1": "a3d01b17aa075a9375b5e374e2cfdab1c4c8fddd6f6d5b050fefd36b58a0e8bd",
+    "escapeQuadruple2": "da05d2945ec1187e1636616f25a3095852b508c866d8e08b6b7a8a77ef19acba",
+    "escapeQuadruple3": "bcea510a761b5c34bc1cfe0739edf550985019cc510242c4237b8feae4c02e25",
+    "escapeQuadruple4": "c1ad48f53b67fb3bd8d541b8f7d28ae75985597ea426750fd81ad9495370aa70",
+    "deathmatchDouble0": "6bd58079d632dcfd8f1614a49923ddeb1426cdefac04418cc14ecc8e77dbccd7",
+    "deathmatchDouble1": "b86bf6aaa7af55dc7f216c658f68400f609264fbbe31a8cdbcb6f35bc8b68d2d",
+    "deathmatchDouble2": "3964ac62763c32d3847e7b8d0eb5239f0e02900ce23e198305c91ee9a47a0b08",
+    "deathmatchDouble3": "157fdd00fcb1b2d5b650c4562e7e23de132f9f75000a47efdce1fb79475fc82e",
+    "deathmatchDouble4": "b6fc5c83e5eff778cac0a9b471cdb49f574bca80efb88e8027f90c638f16dede",
+    "deathmatchQuadruple0": "84b9003db86614ada4005bdb7a4e21f136d1956ca75b08e6f8937d02a64ce8d1",
+    "deathmatchQuadruple1": "2f4510872194fdce438b0fd372cea10a983ea000b398946a1f0719733af0587b",
+    "deathmatchQuadruple2": "216b1b7d948d245840227d2b3b4a99ec51d884629db487f1e47ca863e4e323af",
+    "deathmatchQuadruple3": "b897ca7e51276975d3585a3fcd63875b89059ddcd24c9f4f611e334a6a580a68",
+    "deathmatchQuadruple4": "cc696af3800f35999520e5367efb10a77b63255a53a856a9192f25cb03600893"
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3690000000,
+        32
+      ],
+      [
+        "deathmatch30",
+        3690001000,
+        32
+      ],
+      [
+        "escape22",
+        3690002000,
+        32
+      ],
+      [
+        "deathmatch22",
+        3690003000,
+        32
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3690000500,
+        32
+      ],
+      [
+        "deathmatch30",
+        3690001500,
+        32
+      ],
+      [
+        "escape22",
+        3690002500,
+        32
+      ],
+      [
+        "deathmatch22",
+        3690003500,
+        32
+      ]
+    ]
+  ],
+  "starts": 18432,
+  "ticks": 1828386,
+  "seeds": 256,
+  "timeouts": 0,
+  "startsSHA256": "b26978b43efabefa59f036642e03bac92b67491bcec79952cb888d70e612bfac",
+  "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Both seats and all five fixed replicas stay together.",
+  "normalized": "Equal mode weights. Deathmatch wins and Escape score / 1.8. Combined winPP uses raw wins in both modes.",
+  "family": {
+    "quantity": "Two mode scores and combined win rate in percentage points, thirteen joint and specialist contrasts.",
+    "draws": 50000,
+    "comparisons": 39,
+    "quantiles": [
+      0.000641025641025641,
+      0.9993589743589744
+    ],
+    "method": "95% familywise Bonferroni percentile intervals from paired seed resamples within block, level and mode."
+  }
+}

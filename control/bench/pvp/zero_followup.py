@@ -246,7 +246,9 @@ def uninterrupted(folder, chunks, batch=768):
     print("Uninterrupted and resumed trajectories and states match", len(rows), flush=True)
 
 
-def check_batch(r, init, first, n, *, population_pairs=None):
+def check_batch(r, init, first, n, *, population_pairs=None, mode=None):
+    if mode not in (None, "escape", "deathmatch"):
+        raise ValueError("Unexpected training mode")
     rows = r["rows"]
     if (
         r["first"] != first
@@ -268,7 +270,7 @@ def check_batch(r, init, first, n, *, population_pairs=None):
             opponent = "population" if rival >= 0 else "self"
             if t.get("rivalIndex") != (rival if rival >= 0 else None):
                 raise ValueError("Wrong population opponent")
-        dm = z.CELLS[(j // 2) % 4].startswith("deathmatch")
+        dm = (mode or z.CELLS[(j // 2) % 4]).startswith("deathmatch")
         score = 0 if t["timeout"] else int(t["win"]) if dm else (t["win"] + 0.8 * t["alive"]) / 1.8
         if (
             row["seed"] != first + j // 2

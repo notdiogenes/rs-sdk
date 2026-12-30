@@ -1,5 +1,7 @@
 # Project Zero · Persistent opponents against Timed v12
 
+See the [single-mode training study](ZERO-SPECIALIST.md) for a fresh comparison of Escape-only, Deathmatch-only and joint training.
+
 **The population did not prevent the Escape regression.** At 4× both training methods won 215 of 1,280 Escape starts. The population model won 27 more Deathmatches at that budget. Neither budget showed a clear improvement over its same-budget control on any of the three registered measures. [Referee scores](zero-population/referee/scores.csv) · [Adjusted differences](zero-population/referee/family.csv)
 
 ## Fresh local results

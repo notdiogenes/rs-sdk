@@ -98,10 +98,11 @@ def record(ledger, r, pairs):
             ledger[index][1] += 1 - row["training"]["score"]
 
 
-def check(r, i, pos, prev, pairs, sources, pool_hash):
+def check(r, i, pos, prev, pairs, sources, pool_hash, *, mode=None):
     first = 3_900_000_000 + i * 1_000_000 + (pos - 768) // 2
     if (
         r["previous"] != prev
+        or r.get("mode") != mode
         or r.get("prayer") != old.MEASURE
         or r.get("pool") != pool_hash
         or r.get("pairs") != pairs
@@ -110,11 +111,32 @@ def check(r, i, pos, prev, pairs, sources, pool_hash):
         or "configuration" in r
     ):
         raise ValueError("Population history or sampling changed")
-    f.check_batch(r, 45000 + i, first, BATCH, population_pairs=pairs)
+    f.check_batch(r, 45000 + i, first, BATCH, population_pairs=pairs, mode=mode)
     old.prior.totals(r["rows"])
 
 
-def advance(folder, i, state, pool, pool_hash, clusters, ledger):
+def fixtures(first, count, mode):
+    """Keep all seeds, levels and seats, changing only the specialist's mode."""
+    games, nets = z.fixtures(first, count)
+    if mode is None:
+        return games, nets
+    if mode not in ("escape", "deathmatch"):
+        raise ValueError("Unknown specialist")
+    dm = mode == "deathmatch"
+    templates = games[:8]
+    for j, game in enumerate(games):
+        choice = templates[4 * (j // 4 % 2) + 2 * dm + j % 2]
+        if (
+            choice["side"] != j % 2
+            or choice["safety"] != 50
+            or any(k["deathmatch"] != dm or k["studyLevel"] != (30, 22)[j // 4 % 2] for k in choice["gear"])
+        ):
+            raise ValueError("Specialist schedule changed")
+        games[j] = dict(choice, seed=game["seed"])
+    return games, nets
+
+
+def advance(folder, i, state, pool, pool_hash, clusters, ledger, *, mode=None):
     first_game = state["games"]
     batches = []
     for pos in range(first_game, first_game + EPOCH, BATCH):
@@ -137,7 +159,7 @@ def advance(folder, i, state, pool, pool_hash, clusters, ledger):
                 "populationPlan": {"pool": pool, "pairs": pairs},
             }
             with TemporaryDirectory(dir=folder) as tmp:
-                net, rows = f.rollout(Path(tmp) / "engine", *z.fixtures(first, BATCH), cfg)
+                net, rows = f.rollout(Path(tmp) / "engine", *fixtures(first, BATCH, mode), cfg)
             state = net["rollout"]
             r = {
                 "first": first,
@@ -155,8 +177,10 @@ def advance(folder, i, state, pool, pool_hash, clusters, ledger):
                 "ticks": sum(v["ticks"] for v in rows),
                 "timeouts": sum(v["training"]["timeout"] for v in rows),
             }
+            if mode is not None:
+                r["mode"] = mode
         old.check_state(state, i, pos + BATCH, r["state"], r["checkpoint"])
-        check(r, i, pos, prev, pairs, sources, pool_hash)
+        check(r, i, pos, prev, pairs, sources, pool_hash, mode=mode)
         if not path.exists():
             temp = path.with_suffix(".tmp.gz")
             z.save(temp, {"state": state, "receipt": r})
@@ -214,7 +238,7 @@ def freeze(dest, games, nets):
     temp.replace(path)
 
 
-def manifest(dest):
+def manifest(dest, *, mode=None):
     parents = old.prior.verify()["replicas"]
     replicas = [
         {"init": 45000 + i, "plain": p["plain"], "initialState": p["branches"]["plain"]["state"]}
@@ -249,7 +273,7 @@ def manifest(dest):
                 batch = records[i][j]
                 at = START + j * BATCH
                 pairs, sources = plan(i, at, clusters, ledger)
-                check(batch, i, at, previous[i], pairs, sources, digest)
+                check(batch, i, at, previous[i], pairs, sources, digest, mode=mode)
                 record(ledger, batch, pairs)
                 for k, index in enumerate(pairs):
                     if index >= 0:
@@ -293,22 +317,25 @@ def manifest(dest):
     )
 
 
-def verify(dest=BASE):
-    data = manifest(dest)
+def verify(dest=BASE, *, mode=None):
+    data = manifest(dest, mode=mode)
     if data != z.read(dest / "training.json"):
         raise ValueError("Persistent population evidence changed")
     return data
 
 
 def publish(root):
-    dest = root / "zero-population"
+    return publish_chunks(root / "chunks", root / "zero-population")
+
+
+def publish_chunks(folder, dest, *, mode=None):
     if (dest / "referee").exists():
         raise ValueError("Keep results with their original checkpoints")
     snapshots_by_time = {pos: [] for pos in range(START + EPOCH, END + 1, EPOCH)}
     for i in range(N):
         receipts = []
         for pos in range(START, END, BATCH):
-            data = z.read(root / "chunks" / f"{i}-{pos}.json.gz")
+            data = z.read(folder / f"{i}-{pos}.json.gz")
             state, r = data["state"], data["receipt"]
             old.check_state(state, i, pos + BATCH, r["state"], r["checkpoint"])
             receipts.append(r)
@@ -318,7 +345,7 @@ def publish(root):
         z.save(dest / f"resume-{i}.json.gz", state)
     for pos, nets in snapshots_by_time.items():
         freeze(dest, pos, nets)
-    data = manifest(dest)
+    data = manifest(dest, mode=mode)
     (dest / "training.json").write_text(json.dumps(data, indent=2) + "\n")
     return data
 
@@ -343,9 +370,9 @@ def reproduce_probe(states):
         raise ValueError("Observation replay diverged")
 
 
-def restore(dest=BASE):
+def restore(dest=BASE, *, mode=None):
     """Restore the complete pool and per-learner history for the next refresh."""
-    data = verify(dest)
+    data = verify(dest, mode=mode)
     pool, _ = founders()
     for pos in range(START + EPOCH, END + 1, EPOCH):
         pool.extend(z.read(snapshots(dest, pos)))
