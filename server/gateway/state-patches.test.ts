@@ -155,6 +155,28 @@ test('a real gateway keeps legacy and incremental observers independent across r
         const expanded = [{ index: 4, x: 21 }, { index: 9 }];
         expect((await b.read()).changes).toEqual({ tick: 15, nearbyNpcs: expanded });
         expect(await legacy.read()).toMatchObject({ type: 'sdk_state', state: { ...state, tick: 15, nearbyNpcs: expanded } });
+
+        // A compact observer joins late. The old partialRows capability alone
+        // must never enable player edits or chat tails on an older reader.
+        const c = await connect({ ...observer, statePatches: true, rowPatches: true, partialRows: true, compactV1: true });
+        expect((await c.read()).sequence).toBe(1);
+        const player = { index: 1, x: 5, animId: 8 };
+        const chat = { text: 'hello', tick: 15, type: 0, fromSelf: false, sender: '' };
+        bot.send({ type: 'state_patch', base: 5, changes: { nearbyPlayers: [player], gameMessages: [chat] }, removed: [] });
+        for (const peer of [a, b, c, legacy]) await peer.read();
+        c.send({ type: 'sdk_state_resync' });
+        expect((await c.read()).sequence).toBe(1);
+        const added = { ...chat, tick: 16 };
+        const compact = { rows: { nearbyPlayers: [[0, { x: 6 }]] }, chatTail: [1, [added]] };
+        bot.send({ type: 'state_patch', base: 6, changes: { tick: 16 }, removed: [], ...compact });
+        expect(await c.read()).toMatchObject({ ...compact, base: 1, changes: { tick: 16 } });
+        const old = await a.read();
+        expect(old).not.toHaveProperty('chatTail');
+        const full = { nearbyPlayers: [{ ...player, x: 6 }], gameMessages: [chat, added] };
+        expect(old.rows).toEqual({ nearbyPlayers: full.nearbyPlayers });
+        expect(old.changes).toEqual({ tick: 16, gameMessages: full.gameMessages });
+        expect((await b.read()).changes).toEqual({ tick: 16, ...full });
+        expect((await legacy.read()).state).toMatchObject(full);
     } finally {
         for (const socket of sockets) socket.close();
         gateway.kill();
@@ -259,4 +281,52 @@ test('partial changes require negotiation, matching array baseline and safe exis
         [0, { x: 0 }, 4], [0, { reachable: true }], [0, JSON.parse('{"__proto__":{"x":1}}')]]) {
         expect(applyPatch(one, 1, { ...patch, rows: { nearbyNpcs: [entry] } })).toBeNull();
     }
+});
+
+test('compact SDK patches use unfiltered, unmodified baselines and refresh player aliases', () => {
+    const sdk = new BotSDK({ botUsername: 'offline', password: 'test', showChat: false });
+    const receive = (data: unknown) => (sdk as unknown as { handleMessage(data: string): void }).handleMessage(JSON.stringify(data));
+    const chat = (tick: number, type = 0) => ({ type, tick, observationId: tick, sender: '', text: 'same', fromSelf: false });
+    receive({ type: 'sdk_state', sequence: 1, state: {
+        tick: 2, nearbyPlayers: [{ index: 1, name: 'One', x: 11, z: 12 }], gameMessages: [chat(1), chat(2, 2)]
+    } });
+    const old = sdk.getState()!;
+    expect(old.gameMessages).toEqual([chat(1)]);
+    expect(sdk.getNewChat({ types: [0, 2] })).toEqual([chat(1)]);
+    old.nearbyPlayers[0]!.name = 'Mutated';
+    old.gameMessages[0]!.text = 'Mutated';
+    receive({ type: 'sdk_state_patch', base: 1, changes: { tick: 3 }, removed: [],
+        rows: { nearbyPlayers: [[0, { x: 42, z: 43 }]] }, chatTail: [2, [chat(3), chat(3), chat(3, 2)]] });
+    const next = sdk.getState()!;
+    expect(next.nearbyPlayers[0]).toMatchObject({ name: 'One', x: 42, z: 43, worldX: 42, worldZ: 43 });
+    expect(old.nearbyPlayers[0]!.worldX).toBe(11);
+    expect(next.gameMessages).toEqual([chat(1), chat(3), chat(3)]);
+    expect(sdk.getNewChat({ types: [0, 2] })).toEqual([chat(3), chat(3)]);
+    receive({ type: 'sdk_state_patch', base: 2, changes: { tick: 4 }, removed: [], chatTail: [1, []] });
+    expect(sdk.getState()!.gameMessages).toEqual([]);
+    expect(sdk.getNewChat({ types: [0, 2] })).toEqual([]);
+});
+
+test('bad compact patches request a single resync and never contaminate the next baseline', () => {
+    const receiver = new StateReceiver<BotWorldState>();
+    const snapshot = (x: number) => ({ nearbyPlayers: [{ x }], gameMessages: [{ text: 'first' }] }) as unknown as BotWorldState;
+    const state = snapshot(1);
+    const valid = { base: 1, changes: {}, removed: [], rows: { nearbyPlayers: [[0, { x: 2 }]] }, chatTail: [1, []] };
+    for (const change of [{ chatTail: [2, []] }, { chatTail: [1, [null]] }, { chatTail: [1, Array(50).fill({})] },
+        { chatTail: [1, 'bad'] }, { changes: { gameMessages: [] } }, { removed: ['gameMessages'] },
+        { rows: { nearbyPlayers: [[0, { name: 'wrong' }]] } }]) {
+        const bad = { ...valid, ...change } as unknown as Parameters<typeof applyPatch>[2];
+        expect(applyPatch(state, 1, bad, true)).toBeNull();
+    }
+    let requests = 0;
+    const resync = () => requests++;
+    receiver.snapshot(1, state);
+    const frame = { ...valid, chatTail: [1, []] as [number, object[]] };
+    expect(receiver.patch(state, { ...frame, chatTail: [99, []] }, resync)).toBeNull();
+    expect(receiver.patch(state, frame, resync)).toBeNull();
+    expect(requests).toBe(1);
+    const fresh = snapshot(5);
+    receiver.snapshot(1, fresh);
+    expect(receiver.patch(fresh, { ...frame, rows: { nearbyPlayers: [0] } }, resync)).toEqual(snapshot(5));
+    expect(state).toEqual(snapshot(1));
 });

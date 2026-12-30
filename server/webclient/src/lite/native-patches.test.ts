@@ -20,7 +20,7 @@ test('private deltas restore independent SDK rows, preserve order, and retain re
     subscriber.next(before);
     const next = expandNativeTick(before, { patch: { tick: 8 },
         rows: { nearbyPlayers: [1, [0, { animId: -1, inCombat: false, hp: null, combatTargetType: 'none' }]] },
-        chatTail: [1, [{ text: 'same', tick: 8 } as BotWorldState['gameMessages'][number]]] });
+        chatTail: [1, [{ text: 'same', tick: 8, sender: '', fromSelf: false, type: 0 }]] });
     expect(before).toEqual(fixture());
     expect(next.nearbyPlayers.map(row => row.index)).toEqual([5, 2]);
     expect(next.nearbyPlayers[0]).toBe(before.nearbyPlayers[1]!);
@@ -58,4 +58,26 @@ test('invalid references and attempts to change identity fail without modifying 
     for (const keep of [-1, 0, 1.5, 3]) expect(() => expandNativeTick(before, { patch: {}, chatTail: [keep, []] })).toThrow();
     expect(() => expandNativeTick(before, { patch: { gameMessages: [] }, chatTail: [1, []] })).toThrow();
     expect(before).toEqual(fixture());
+});
+
+test('compact frames need exact baselines, including after skipped chat and player updates', () => {
+    const before = fixture();
+    const fast = new StatePublisher(true, true, true), slow = new StatePublisher(true, true, true);
+    for (const reader of [fast, slow]) reader.next(before);
+    const change = (tick: number) => ({ patch: { tick }, rows: { nearbyPlayers: [[0, { animId: tick }], 1] },
+        chatTail: [1, [{ text: 'same', tick, sender: '', fromSelf: false, type: 0 }]] as [number, BotWorldState['gameMessages']] });
+    const middle = expandNativeTick(before, change(8));
+    const next = expandNativeTick(middle, change(9));
+    for (const [i, state] of [middle, next].entries()) {
+        const frame = fast.next(state);
+        if (frame.type !== 'state_patch') throw Error('Expected patch');
+        expect(frame.changes).toEqual({ tick: i + 8 });
+        expect(frame.chatTail).toEqual(change(i + 8).chatTail);
+        expect(frame.rows).toEqual(change(i + 8).rows);
+        expect(applyPatch(i ? middle : before, i + 1, structuredClone(frame))).toEqual(state);
+    }
+    const catchup = slow.next(next);
+    expect(catchup.rows).toBeUndefined();
+    expect(catchup).not.toHaveProperty('chatTail');
+    expect(applyPatch(before, 1, catchup)).toEqual(next);
 });

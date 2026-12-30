@@ -78,3 +78,55 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
         rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('embedded Lite and SDK staging preserve player and chat deltas across both local hops', async () => {
+    const { offerLocalFrames } = await import('../sdk/local-sdk-frames');
+    const { StatePublisher } = await import('../sdk/state-stream');
+    const { expandNativeTick } = await import('../server/webclient/src/lite/native-patches');
+    const username = 'LocalReplay', password = crypto.randomUUID(), clientId = 'local-lite';
+    const session = registerFleetSession(username, password);
+    const offer = offerLocalFrames(username);
+    const url = 'ws://127.0.0.1:' + session.port + '/gateway';
+    const bot = new WebSocket(url);
+    let sdk: WebSocket | undefined;
+    try {
+        const ready = Promise.withResolvers<void>();
+        bot.onopen = () => bot.send(JSON.stringify({ type: 'connected', username, password, clientId }));
+        bot.onmessage = e => { if (JSON.parse(e.data).compactV1) ready.resolve(); };
+        await ready.promise;
+        const connected = Promise.withResolvers<void>(), received = Promise.withResolvers<object>();
+        sdk = new WebSocket(url);
+        sdk.onopen = () => sdk!.send(JSON.stringify({ type: 'sdk_connect', username, password, localFrames: offer.token,
+            statePatches: true, rowPatches: true, partialRows: true, compactV1: true }));
+        sdk.onmessage = e => {
+            if (!e.data.startsWith('@')) {
+                if (JSON.parse(e.data).type === 'sdk_connected') connected.resolve();
+                else received.reject(Error('Expected staged SDK frame'));
+                return;
+            }
+            const frame = offer.take(e.data) as { type: string };
+            if (frame.type === 'sdk_state_patch') received.resolve(frame);
+        };
+        await connected.promise;
+        const publisher = new StatePublisher();
+        const send = (state: object) => {
+            const id = session.stage(clientId, publisher.next(state));
+            expect(id).toBeDefined();
+            bot.send(JSON.stringify({ type: 'local_frame', id }));
+        };
+        const chat = { tick: 1, type: 0, sender: '', text: 'same', fromSelf: false };
+        const first = { tick: 1, nearbyPlayers: [{ index: 2, x: 4 }], gameMessages: [chat] } as unknown as Parameters<typeof expandNativeTick>[0];
+        const rows = { nearbyPlayers: [[0, { x: 5 }]] };
+        const added = { ...chat, tick: 2 };
+        send(first);
+        send(expandNativeTick(first, { patch: { tick: 2 }, rows, chatTail: [1, [added]] }));
+        const patch = await received.promise;
+        expect(patch).toMatchObject({ base: 1, rows, chatTail: [1, [added]] });
+        expect(Reflect.get(patch, 'changes')).toEqual({ tick: 2 });
+    } finally {
+        sdk?.close();
+        bot.close();
+        offer.close();
+        session.release();
+    }
+});

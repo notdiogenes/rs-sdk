@@ -335,7 +335,8 @@ export class LiteGatewayRunner {
             // Only serialize references on a negotiated remote connection.
             this.publisher = new StatePublisher(
                 !this.stage && (msg.type === 'status' ? msg.rowPatches === true : this.publisher?.rowPatches === true),
-                !this.stage && (msg.type === 'status' ? msg.partialRows === true : this.publisher?.partialRows === true));
+                !this.stage && (msg.type === 'status' ? msg.partialRows === true : this.publisher?.partialRows === true),
+                !this.stage && (msg.type === 'status' ? msg.compactV1 === true : this.publisher?.compactV1 === true));
             return;
         }
         if (msg.type === 'action') {

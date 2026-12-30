@@ -359,7 +359,7 @@ export class BotSDK {
 
             this.ws.onopen = () => {
                 this.send({
-                    type: 'sdk_connect', statePatches: true, rowPatches: true, partialRows: true,
+                    type: 'sdk_connect', statePatches: true, rowPatches: true, partialRows: true, compactV1: true,
                     username: this.config.botUsername,
                     password: this.config.password,
                     clientId: this.sdkClientId,
@@ -2294,7 +2294,7 @@ export class BotSDK {
             if (!next) return;
             message.state = next;
         } else if (message.type === 'sdk_state' && message.state) {
-            this.receiver.snapshot(message.sequence);
+            this.receiver.snapshot(message.sequence, message.state);
         }
         if ((message.type === 'sdk_state' || incremental) && message.state) {
             const mode = incremental || message.sequence === 1 ? 'patch' : 'full';
@@ -2302,7 +2302,8 @@ export class BotSDK {
             this.updateDeliveryMode(mode, incremental && (this.appliedPatches === 1 || this.appliedPatches % 20 === 0));
             // Unchanged fields already have their SDK aliases, filters and skill
             // proxy. Keep references stable without wrapping a proxy again.
-            const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key) || !!message.rows?.[key];
+            const changed = (key: string) => !incremental || Object.hasOwn(message.changes!, key) || !!message.rows?.[key] ||
+                (key === 'gameMessages' && message.chatTail !== undefined);
             // Filter out player chat messages unless showChat is enabled. Player
             // chat = public (types 1/2) and private (3/6/7); system/game messages
             // (level-ups, combat, examines) always pass through. Note this also
