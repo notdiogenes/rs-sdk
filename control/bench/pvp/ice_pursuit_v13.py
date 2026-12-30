@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-MODEL = Path(__file__).with_name("unified-v14-model.json")
+MODEL = Path(__file__).with_name("ice-pursuit-v13-model.json")
 SCHEMA = "pvp.ko-only.v1"
 
 

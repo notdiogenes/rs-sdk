@@ -3,7 +3,7 @@
 import json
 
 import arena
-import unified_v14 as unified
+import ice_pursuit_v13 as ice_pursuit
 
 
 def reference(dm):
@@ -41,8 +41,8 @@ def build():
     a, b = reference(False), reference(True)
     if a["network"] != b["network"]:
         raise ValueError("Expected one shared network")
-    return {"schema": unified.SCHEMA, "policy": merge(a, b)}
+    return {"schema": ice_pursuit.SCHEMA, "policy": merge(a, b)}
 
 
 if __name__ == "__main__":
-    unified.MODEL.write_text(json.dumps(build(), sort_keys=True, separators=(",", ":")) + "\n")
+    ice_pursuit.MODEL.write_text(json.dumps(build(), sort_keys=True, separators=(",", ":")) + "\n")

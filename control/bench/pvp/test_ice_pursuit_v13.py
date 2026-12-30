@@ -9,7 +9,7 @@ import zero_escape_referee as referee
 from zero_transfer_referee import z
 
 
-class BlueReleaseTests(unittest.TestCase):
+class IcePursuitReleaseTests(unittest.TestCase):
     def test_frozen_fighter(self):
         decision = z.read(referee.BASE / "qualification.json")
         self.assertEqual(decision["escapeQualified"], ["blue"])

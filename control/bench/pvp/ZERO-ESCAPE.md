@@ -1,6 +1,6 @@
 # Independent Escape qualification · Red and Blue
 
-**Blue is the new qualified Escape benchmark. Keep Timed v12 for Deathmatch.** Both candidates passed the Arena comparisons. Only Blue also cleared the historical requirements at both levels. Blue won the direct duel, but neither adjusted panel comparison separated Red from Blue. The [predeclared rule](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8229270843) therefore leaves the overall lead unresolved. The subsequent [v13 Arena release](BLUE-V13.md) uses this qualification. [Combined decision](zero-escape/qualification.json)
+**Blue is the new qualified Escape benchmark. Keep Timed v12 for Deathmatch.** Both candidates passed the Arena comparisons. Only Blue also cleared the historical requirements at both levels. Blue won the direct duel, but neither adjusted panel comparison separated Red from Blue. The [predeclared rule](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8229270843) therefore leaves the overall lead unresolved. The subsequent [v13 Arena release](ICE-PURSUIT-V13.md) uses this qualification. [Combined decision](zero-escape/qualification.json)
 
 ## Fresh-seed results
 

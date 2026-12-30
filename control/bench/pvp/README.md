@@ -1,6 +1,6 @@
 # Local PvP melee benchmark
 
-[Fleet Desk · Tribrid v13 · Ice Pursuit and Tribrid v14 · Unified Ice](BLUE-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
+[Fleet Desk · Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
 
 [Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
 

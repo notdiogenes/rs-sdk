@@ -1,4 +1,4 @@
-"""Local paired replay check for the consolidated policy. No fitting or selection."""
+"""Local paired replay check for v13 Ice Pursuit. No fitting or selection."""
 
 import argparse
 import gzip
@@ -8,13 +8,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import arena
-import build_unified_v14 as builder
-import unified_v14 as unified
+import build_ice_pursuit_v13 as builder
+import ice_pursuit_v13 as ice_pursuit
 import zero_transfer_referee as ref
 
 DESIGN = ref.bt.blocks(3_785_000_000, 16)
-ARMS = ("reference", "unified")
-REPORT = arena.HERE / "unified-v14-parity.json"
+ARMS = ("reference", "ice_pursuit")
+REPORT = arena.HERE / "ice-pursuit-v13-parity.json"
 
 
 def schedule(cell, first, count):
@@ -36,7 +36,7 @@ def schedule(cell, first, count):
         mobile.pop("adaptive")
         if mobile != g["mobile"][side] or network != nets[g["agents"][side]]:
             raise ValueError("Release fixture changed")
-        if g["candidate"] == "unified":
+        if g["candidate"] == "ice_pursuit":
             g["mobile"] = list(g["mobile"])
             g["mobile"][side] = mobile
             nets[g["agents"][side]] = network
@@ -82,7 +82,7 @@ def collect(path, games):
             if raw["outcome"] not in ("ko", "exit", "draw") or not raw["sample"]["frames"]:
                 raise ValueError("Incomplete fight")
             records[arm][key] = ref.z.digest(raw)
-            if arm == "unified":
+            if arm == "ice_pursuit":
                 row = totals[cell]
                 row["pairs"] += 1
                 row["ticks"] += raw["ticks"]
@@ -95,15 +95,15 @@ def collect(path, games):
         for side in (0, 1)
         for r in ref.RIVALS
     }
-    if records["reference"].keys() != expected or records["reference"] != records["unified"]:
+    if records["reference"].keys() != expected or records["reference"] != records["ice_pursuit"]:
         raise ValueError("Missing fixtures or divergent trajectories")
     return {
-        "modelSHA256": hashlib.sha256(unified.MODEL.read_bytes()).hexdigest(),
+        "modelSHA256": hashlib.sha256(ice_pursuit.MODEL.read_bytes()).hexdigest(),
         "rivals": ref.RIVALS,
         "cells": totals,
         "fights": len(games),
         "identicalPairs": len(expected),
-        "trajectoriesSHA256": ref.z.digest(sorted(records["unified"].items())),
+        "trajectoriesSHA256": ref.z.digest(sorted(records["ice_pursuit"].items())),
     }
 
 

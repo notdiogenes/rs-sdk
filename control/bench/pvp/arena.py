@@ -19,7 +19,7 @@ ENGINE = ROOT / 'server/engine'
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 OBSERVED = {
-    'blue': (13, 'unified-v14-model.json'),
+    'blue': (13, 'ice-pursuit-v13-model.json'),
     'timed': (12, 'timed-close/policies.json'),
     'frozen-range': (11, 'frozen-range/policies.json'),
     'interceptor': (10, 'interceptor-model.json'),
@@ -75,7 +75,7 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
             raise ValueError(f'{group.title()} qualified for level 22 or 30 at safety 50')
         version, filename = OBSERVED[group]
         if group == 'blue':
-            from unified_v14 import policy
+            from ice_pursuit_v13 import policy
             return [dict(ANCIENT_GOONDELF, midReplay=mid)] * 2, dict(
                 selection=group, generation=version, policy=policy(deathmatch, HERE/filename))
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
