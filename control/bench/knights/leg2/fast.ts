@@ -1,0 +1,143 @@
+// Approximate rollouts for policy search only. No score from here is a Referee score.
+import { Agent, rng, type Obs, type Option, type Policy } from './actor';
+const walks: Option[] = [];
+for (const x of [2645, 2655, 2665, 2675])
+    for (const z of [3283, 3293, 3303, 3313]) walks.push({ kind: 'walk', x, z });
+const booths: Option[] = [3283, 3286].flatMap((z) =>
+    [1, 2].map((op) => ({ kind: 'open' as const, id: 2213, op, x: 2656, z })),
+);
+const dist = (dx: number, dz: number) => Math.max(Math.abs(dx), Math.abs(dz));
+const step = (v: number) => Math.max(-1, Math.min(1, v));
+function transfers(list: Option[], kind: 'deposit' | 'withdraw', id: number, n: number) {
+    if (n > 0) for (const amount of [1, 5, 10, -1]) if (amount === -1 || amount < n) list.push({ kind, id, amount });
+}
+export function episode(m: Policy, seed: number, horizon: number, band: number, long = false, endurance = false) {
+    const draw = rng(seed);
+    const pick = (n: number) => Math.floor(draw() * n);
+    const start = band === 0 ? [2655, 3285] : band === 1 ? [2654, 3300] : [2645 + pick(30), 3282 + pick(29)];
+    const loot = band === 0 ? 50 * (1 + pick(250)) : band === 1 ? 0 : pick(2) * 50 * pick(250);
+    let initial = band === 1 ? 99 : 15 + pick(85);
+    const s: Obs = {
+        x: start[0]!,
+        z: start[1]!,
+        hp: initial,
+        food: band === 1 ? 8 : pick(11),
+        gp: loot,
+        bank: false,
+        stun: false,
+    };
+    if (band === 3 || band === 4) {
+        s.bank = band === 3;
+        s.x = 2655;
+        s.z = s.bank ? 3285 : 3300;
+        s.food = pick(2);
+        s.hp = initial = 12 + pick(45);
+    }
+    const npcs: Option[] = [
+        [2653, 3300],
+        [2672, 3298],
+        [2671, 3313],
+        [2652, 3318],
+    ].map(([x, z], i) => ({
+        kind: 'pick',
+        x: x! - 4 + pick(9),
+        z: z! - 4 + pick(9),
+        id: 100 + i,
+        op: 3,
+    }));
+    const agent = new Agent(m);
+    let time = 0,
+        blocked = 0,
+        bank = 0,
+        supply = 1000,
+        consumed = 0,
+        withdrawn = 0;
+    const pace = 1 + pick(2);
+    let mid = 0,
+        late = 0;
+    while (time < horizon && s.hp > 0) {
+        if (time < horizon / 2) mid = bank;
+        if (time < 0.75 * horizon) late = bank;
+        s.stun = blocked > time;
+        const opts: Option[] = [{ kind: 'wait' }];
+        if (s.bank) {
+            opts.push({ kind: 'close' });
+            transfers(opts, 'deposit', 995, s.gp);
+            transfers(opts, 'deposit', 385, s.food);
+            transfers(opts, 'withdraw', 995, bank);
+            transfers(opts, 'withdraw', 385, supply);
+        } else {
+            for (const n of npcs) if (dist(n.x! - s.x, n.z! - s.z) <= 15) opts.push(n);
+            opts.push(...booths);
+            if (s.food) opts.push({ kind: 'eat', op: 1 });
+            opts.push(...walks);
+            for (const [dx, dz] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ] as const)
+                opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
+        }
+        const { a, span } = agent.choose(s, opts, draw, 0.1);
+        if (a.kind === 'eat') {
+            s.hp = Math.min(99, s.hp + 20);
+            s.food--;
+            consumed++;
+        } else if (a.kind === 'close') s.bank = false;
+        else if (a.kind === 'deposit' || a.kind === 'withdraw') {
+            const out = a.kind === 'withdraw',
+                coins = a.id === 995;
+            const available = coins ? (out ? bank : s.gp) : out ? supply : s.food;
+            const n =
+                Math.min(
+                    available,
+                    a.amount === -1 ? available : a.amount!,
+                    out && !coins ? 28 - s.food - +!!s.gp : Infinity,
+                ) * (out ? 1 : -1);
+            if (coins) {
+                bank -= n;
+                s.gp += n;
+            } else {
+                supply -= n;
+                s.food += n;
+                if (n > 0) withdrawn += n;
+            }
+        } else if (a.x !== undefined && !s.stun) {
+            const dx = a.x - s.x,
+                dz = a.z! - s.z,
+                d = dist(dx, dz);
+            const delay = Math.ceil(Math.max(0, d - 1) / pace);
+            for (let i = 0; i < Math.min(span * pace, d - 1); i++) {
+                s.x += step(a.x - s.x);
+                s.z += step(a.z! - s.z);
+            }
+            if (delay < span) {
+                if (a.kind === 'open' && a.op === 2) s.bank = true;
+                if (a.kind === 'pick' && (s.gp || s.food < 28)) {
+                    const ok = pick(256) < 241;
+                    if (ok) s.gp += 50;
+                    else s.hp -= 3;
+                    blocked = time + delay + (ok ? 2 : 11);
+                }
+            }
+        }
+        time += span;
+        for (const n of npcs)
+            if (draw() < 0.12 * span) {
+                n.x = n.x! + pick(3) - 1;
+                n.z = n.z! + pick(3) - 1;
+            }
+    }
+    const earned = bank + s.gp - loot;
+    // Net wealth, credit for secure holdings, supply and health cost. No action labels.
+    const score =
+        (0.12 * earned + 0.88 * (bank - 0.5 * loot)) / 50 -
+        (long ? 5 : 1.2) * consumed +
+        (long ? 0.7 : 0.09) * (s.hp - initial) -
+        (s.hp <= 0 ? (long ? 450 : 200) : 0);
+    // Relative value of late production. Do not credit the initial purse twice.
+    const sustained =
+        score + Math.max(0, bank - Math.max(mid, loot)) / 50 + Math.max(0, bank - Math.max(late, loot)) / 25;
+    return { score: endurance ? sustained : score, bank, earned, consumed, withdrawn, hp: s.hp };
+}

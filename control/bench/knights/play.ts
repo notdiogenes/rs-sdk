@@ -1,6 +1,6 @@
 import { runScript } from '../../../sdk/runner';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { Actor, execute, fresh, count } from './policy';
+import { Actor, execute, fresh, count, choices } from './policy';
 
 const { DIR, MODE, BUDGET, SEED, INPUT, GATEWAY_URL, RS_BENCH_ACK } = process.env;
 if (
@@ -25,6 +25,11 @@ const result = await runScript(
         const start = frame();
         const model = INPUT ? JSON.parse(readFileSync(INPUT, 'utf8')) : fresh();
         const actor = new Actor(model, Number(SEED));
+        const next = model.extra ? await import('./leg2/actor') : undefined;
+        const agent = next ? new next.Agent(model, MODE === 'train') : undefined;
+        const draw = next?.rng(Number(SEED));
+        const scan = agent ? (await sdk.scanNearbyLocs(40)).filter((t) => /^bank booth$/i.test(t.name)) : [];
+        const log: string[] = [];
         const actions: Record<string, number> = {};
         let wins = 0,
             stuns = 0,
@@ -80,23 +85,70 @@ const result = await runScript(
                     await sdk.waitForTicks(1);
                     continue;
                 }
-                const a = actor.act({ ...s, player: s.player });
+                const options = agent
+                    ? choices({
+                          ...s,
+                          player: s.player,
+                          nearbyLocs: [
+                              ...scan,
+                              ...s.nearbyLocs.filter(
+                                  (t) => !scan.some((b) => t.id === b.id && t.x === b.x && t.z === b.z),
+                              ),
+                          ],
+                      })
+                    : [];
+                const order = agent?.choose(
+                    {
+                        x: s.player.worldX,
+                        z: s.player.worldZ,
+                        hp: s.player.hp,
+                        food: count(s.inventory, 385),
+                        gp: before.coins,
+                        bank: s.bank.isOpen,
+                        stun: s.gameMessages.some(
+                            (m) => m.type === 0 && m.tick >= s.tick - 4 && /stunned|fail to pick/i.test(m.text),
+                        ),
+                    },
+                    options,
+                    draw!,
+                    0.1,
+                );
+                const a = order?.a ?? actor.act({ ...s, player: s.player });
+                if (order)
+                    log.push(
+                        JSON.stringify([
+                            s.tick,
+                            s.player.worldX,
+                            s.player.worldZ,
+                            s.player.hp,
+                            before.coins,
+                            count(s.inventory, 385),
+                            s.bank.isOpen,
+                            order.span,
+                            a,
+                        ]),
+                    );
                 actions[a.kind] = (actions[a.kind] ?? 0) + 1;
                 const r = await execute(sdk, a);
                 if (r && !r.success) failures++;
-                if (state().tick === before.tick) await sdk.waitForTicks(1);
+                const wait =
+                    Math.min(order?.span ?? 1, start.tick + Number(BUDGET) - before.tick) -
+                    (state().tick - before.tick);
+                if (wait > 0) await sdk.waitForTicks(wait);
                 const after = frame();
-                const confirmed = Math.min(wins, high / 50);
+                const confirmed = Math.min(wins, Math.max(0, high - start.coins) / 50);
                 const reward =
                     0.2 * (wins - prior) +
                     0.8 * (confirmed - credited) -
                     0.002 * (after.tick - before.tick) -
                     10 * +(before.life !== after.life);
                 credited = confirmed;
-                if (MODE === 'train') actor.learn(Math.max(-10, Math.min(10, reward)), after.tick - before.tick);
+                if (MODE === 'train')
+                    (agent ?? actor).learn(Math.max(-10, Math.min(10, reward)), after.tick - before.tick);
             }
         }
         const end = frame();
+        if (agent) writeFileSync(DIR + '/orders.jsonl', log.join('\n'));
         // Stop all orders, charge a fixed drain for outstanding interactions, then tear down.
         await sdk.waitForTicks(48);
         const settled = frame();

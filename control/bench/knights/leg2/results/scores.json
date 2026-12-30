@@ -1,0 +1,1715 @@
+{
+  "summary": {
+    "script": {
+      "ticks": 8055,
+      "savedGP": 119300,
+      "heldGP": 26300,
+      "bankGP": 93000,
+      "xp": 5028494,
+      "sharks": 11,
+      "wins": 2386,
+      "stuns": 153,
+      "deaths": 0,
+      "visits": 4,
+      "withdrawals": 4,
+      "newDeposits": 4,
+      "completed": 4,
+      "late": 6,
+      "savedGPPerHour": 133296.09,
+      "bankGPPerHour": 103910.61,
+      "sharksPerHour": 12.29,
+      "xpPerHour": 5618429.05,
+      "runsWithReturn": 3,
+      "cutoffGP": 119050,
+      "cutoffBankGP": 93000,
+      "replenished": 4,
+      "runsReplenished": 3
+    },
+    "independent": {
+      "ticks": 8044,
+      "savedGP": 129350,
+      "heldGP": 22350,
+      "bankGP": 107000,
+      "xp": 5452102,
+      "sharks": 29,
+      "wins": 2587,
+      "stuns": 145,
+      "deaths": 0,
+      "visits": 9,
+      "withdrawals": 10,
+      "newDeposits": 5,
+      "completed": 5,
+      "late": 5,
+      "savedGPPerHour": 144722.77,
+      "bankGPPerHour": 119716.56,
+      "sharksPerHour": 32.45,
+      "xpPerHour": 6100064.4,
+      "runsWithReturn": 3,
+      "cutoffGP": 129100,
+      "cutoffBankGP": 107000,
+      "replenished": 5,
+      "runsReplenished": 3
+    },
+    "collective": {
+      "ticks": 8044,
+      "savedGP": 135550,
+      "heldGP": 135550,
+      "bankGP": 0,
+      "xp": 5713432,
+      "sharks": 19,
+      "wins": 2711,
+      "stuns": 152,
+      "deaths": 0,
+      "visits": 1,
+      "withdrawals": 0,
+      "newDeposits": 0,
+      "completed": 0,
+      "late": 3,
+      "savedGPPerHour": 151659.62,
+      "bankGPPerHour": 0.0,
+      "sharksPerHour": 21.26,
+      "xpPerHour": 6392452.51,
+      "runsWithReturn": 0,
+      "cutoffGP": 135200,
+      "cutoffBankGP": 0,
+      "replenished": 0,
+      "runsReplenished": 0
+    },
+    "assisted": {
+      "ticks": 8044,
+      "savedGP": 114400,
+      "heldGP": 8950,
+      "bankGP": 105450,
+      "xp": 4821959,
+      "sharks": 31,
+      "wins": 2288,
+      "stuns": 140,
+      "deaths": 0,
+      "visits": 11,
+      "withdrawals": 12,
+      "newDeposits": 7,
+      "completed": 6,
+      "late": 8,
+      "savedGPPerHour": 127996.02,
+      "bankGPPerHour": 117982.35,
+      "sharksPerHour": 34.68,
+      "xpPerHour": 5395031.2,
+      "runsWithReturn": 2,
+      "cutoffGP": 114300,
+      "cutoffBankGP": 105450,
+      "replenished": 5,
+      "runsReplenished": 2
+    }
+  },
+  "rows": [
+    {
+      "entry": "script",
+      "modelHash": null,
+      "seed": 159552120,
+      "mode": "script",
+      "budget": 2200,
+      "ticks": 2249,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 37200,
+      "bankGP": 25000,
+      "heldGP": 12200,
+      "sharks": 2,
+      "xp": 1567980,
+      "late": 0,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2206,
+        "xp": 2564330,
+        "hp": 47,
+        "life": 1,
+        "coins": 12150
+      },
+      "settled": {
+        "tick": 2254,
+        "xp": 2566438,
+        "hp": 47,
+        "life": 1,
+        "coins": 12200
+      },
+      "wins": 744,
+      "stuns": 38,
+      "high": 25000,
+      "cycles": 1,
+      "actions": {},
+      "failures": 0,
+      "updates": 0,
+      "deaths": 0,
+      "visits": 1,
+      "withdrawals": 1,
+      "newDeposits": 1,
+      "completed": 1,
+      "returnGaps": [
+        23
+      ],
+      "cutoffHeldGP": 12000,
+      "cutoffBankGP": 25000,
+      "restockedReturns": [
+        1528
+      ]
+    },
+    {
+      "entry": "script",
+      "modelHash": null,
+      "seed": 266054220,
+      "mode": "script",
+      "budget": 2200,
+      "ticks": 2257,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 31050,
+      "bankGP": 25000,
+      "heldGP": 6050,
+      "sharks": 2,
+      "xp": 1308757,
+      "late": 1,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2214,
+        "xp": 2307215,
+        "hp": 38,
+        "life": 1,
+        "coins": 6050
+      },
+      "settled": {
+        "tick": 2262,
+        "xp": 2307215,
+        "hp": 38,
+        "life": 1,
+        "coins": 6050
+      },
+      "wins": 621,
+      "stuns": 41,
+      "high": 25000,
+      "cycles": 1,
+      "actions": {},
+      "failures": 0,
+      "updates": 0,
+      "deaths": 0,
+      "visits": 1,
+      "withdrawals": 1,
+      "newDeposits": 1,
+      "completed": 1,
+      "returnGaps": [
+        31
+      ],
+      "cutoffHeldGP": 6050,
+      "cutoffBankGP": 25000,
+      "restockedReturns": [
+        1884
+      ]
+    },
+    {
+      "entry": "script",
+      "modelHash": null,
+      "seed": 872913337,
+      "mode": "script",
+      "budget": 3500,
+      "ticks": 3549,
+      "food": 3,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 51050,
+      "bankGP": 43000,
+      "heldGP": 8050,
+      "sharks": 7,
+      "xp": 2151757,
+      "late": 5,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 3506,
+        "xp": 3148108,
+        "hp": 52,
+        "life": 1,
+        "coins": 8000
+      },
+      "settled": {
+        "tick": 3554,
+        "xp": 3150215,
+        "hp": 52,
+        "life": 1,
+        "coins": 8050
+      },
+      "wins": 1021,
+      "stuns": 74,
+      "high": 43000,
+      "cycles": 2,
+      "actions": {},
+      "failures": 0,
+      "updates": 0,
+      "deaths": 0,
+      "visits": 2,
+      "withdrawals": 2,
+      "newDeposits": 2,
+      "completed": 2,
+      "returnGaps": [
+        41,
+        38
+      ],
+      "cutoffHeldGP": 8000,
+      "cutoffBankGP": 43000,
+      "restockedReturns": [
+        1309,
+        3071
+      ]
+    },
+    {
+      "entry": "independent",
+      "modelHash": "6ff7bc1df034f61aa5119cf9d5d92431c6c2fe9375f7877930aa029b45f45b36",
+      "seed": 159552120,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 36100,
+      "bankGP": 32000,
+      "heldGP": 4100,
+      "sharks": 10,
+      "xp": 1521615,
+      "late": 3,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 2520073,
+        "hp": 79,
+        "life": 1,
+        "coins": 4100
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 2520073,
+        "hp": 79,
+        "life": 1,
+        "coins": 4100
+      },
+      "wins": 722,
+      "stuns": 37,
+      "high": 32000,
+      "cycles": 1,
+      "actions": {
+        "pick": 1935,
+        "eat": 10,
+        "open": 144,
+        "deposit": 5,
+        "withdraw": 2,
+        "close": 2,
+        "walk": 2
+      },
+      "failures": 4,
+      "updates": 5784,
+      "deaths": 0,
+      "visits": 4,
+      "withdrawals": 2,
+      "newDeposits": 1,
+      "completed": 1,
+      "returnGaps": [
+        41
+      ],
+      "cutoffHeldGP": 4050,
+      "cutoffBankGP": 32000,
+      "restockedReturns": [
+        1946
+      ]
+    },
+    {
+      "entry": "independent",
+      "modelHash": "6ff7bc1df034f61aa5119cf9d5d92431c6c2fe9375f7877930aa029b45f45b36",
+      "seed": 266054220,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 33950,
+      "bankGP": 26850,
+      "heldGP": 7100,
+      "sharks": 10,
+      "xp": 1430992,
+      "late": 2,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 2429450,
+        "hp": 62,
+        "life": 1,
+        "coins": 7100
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 2429450,
+        "hp": 62,
+        "life": 1,
+        "coins": 7100
+      },
+      "wins": 679,
+      "stuns": 45,
+      "high": 26850,
+      "cycles": 1,
+      "actions": {
+        "pick": 2024,
+        "eat": 10,
+        "open": 58,
+        "deposit": 2,
+        "withdraw": 2,
+        "close": 2,
+        "walk": 2
+      },
+      "failures": 1,
+      "updates": 5784,
+      "deaths": 0,
+      "visits": 2,
+      "withdrawals": 2,
+      "newDeposits": 1,
+      "completed": 1,
+      "returnGaps": [
+        39
+      ],
+      "cutoffHeldGP": 7100,
+      "cutoffBankGP": 26850,
+      "restockedReturns": [
+        1724
+      ]
+    },
+    {
+      "entry": "independent",
+      "modelHash": "6ff7bc1df034f61aa5119cf9d5d92431c6c2fe9375f7877930aa029b45f45b36",
+      "seed": 872913337,
+      "mode": "frozen",
+      "budget": 3500,
+      "ticks": 3548,
+      "food": 3,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 59300,
+      "bankGP": 48150,
+      "heldGP": 11150,
+      "sharks": 9,
+      "xp": 2499495,
+      "late": 0,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 3505,
+        "xp": 3495845,
+        "hp": 89,
+        "life": 1,
+        "coins": 11100
+      },
+      "settled": {
+        "tick": 3553,
+        "xp": 3497953,
+        "hp": 89,
+        "life": 1,
+        "coins": 11150
+      },
+      "wins": 1186,
+      "stuns": 63,
+      "high": 48150,
+      "cycles": 3,
+      "actions": {
+        "pick": 3315,
+        "eat": 9,
+        "open": 98,
+        "deposit": 3,
+        "withdraw": 6,
+        "close": 6
+      },
+      "failures": 1,
+      "updates": 5784,
+      "deaths": 0,
+      "visits": 3,
+      "withdrawals": 6,
+      "newDeposits": 3,
+      "completed": 3,
+      "returnGaps": [
+        14,
+        30,
+        33
+      ],
+      "cutoffHeldGP": 10950,
+      "cutoffBankGP": 48150,
+      "restockedReturns": [
+        1032,
+        2225,
+        2871
+      ]
+    },
+    {
+      "entry": "collective",
+      "modelHash": "aa1eae2c08a1784777f959a10ec5d34947c1403c859a829a7e304ebf5202c6cc",
+      "seed": 159552120,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 38850,
+      "bankGP": 0,
+      "heldGP": 38850,
+      "sharks": 8,
+      "xp": 1637527,
+      "late": 1,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 2633878,
+        "hp": 88,
+        "life": 1,
+        "coins": 38800
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 2635985,
+        "hp": 88,
+        "life": 1,
+        "coins": 38850
+      },
+      "wins": 777,
+      "stuns": 45,
+      "high": 0,
+      "cycles": 0,
+      "actions": {
+        "pick": 2192,
+        "eat": 8
+      },
+      "failures": 0,
+      "updates": 5781,
+      "deaths": 0,
+      "visits": 0,
+      "withdrawals": 0,
+      "newDeposits": 0,
+      "completed": 0,
+      "returnGaps": [],
+      "cutoffHeldGP": 38700,
+      "cutoffBankGP": 0,
+      "restockedReturns": []
+    },
+    {
+      "entry": "collective",
+      "modelHash": "aa1eae2c08a1784777f959a10ec5d34947c1403c859a829a7e304ebf5202c6cc",
+      "seed": 266054220,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 36500,
+      "bankGP": 0,
+      "heldGP": 36500,
+      "sharks": 8,
+      "xp": 1538475,
+      "late": 1,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 2534825,
+        "hp": 77,
+        "life": 1,
+        "coins": 36450
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 2536933,
+        "hp": 77,
+        "life": 1,
+        "coins": 36500
+      },
+      "wins": 730,
+      "stuns": 52,
+      "high": 0,
+      "cycles": 0,
+      "actions": {
+        "pick": 2191,
+        "eat": 9
+      },
+      "failures": 0,
+      "updates": 5781,
+      "deaths": 0,
+      "visits": 0,
+      "withdrawals": 0,
+      "newDeposits": 0,
+      "completed": 0,
+      "returnGaps": [],
+      "cutoffHeldGP": 36300,
+      "cutoffBankGP": 0,
+      "restockedReturns": []
+    },
+    {
+      "entry": "collective",
+      "modelHash": "aa1eae2c08a1784777f959a10ec5d34947c1403c859a829a7e304ebf5202c6cc",
+      "seed": 872913337,
+      "mode": "frozen",
+      "budget": 3500,
+      "ticks": 3548,
+      "food": 3,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 60200,
+      "bankGP": 0,
+      "heldGP": 60200,
+      "sharks": 3,
+      "xp": 2537430,
+      "late": 1,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 3505,
+        "xp": 3535888,
+        "hp": 29,
+        "life": 1,
+        "coins": 60200
+      },
+      "settled": {
+        "tick": 3553,
+        "xp": 3535888,
+        "hp": 29,
+        "life": 1,
+        "coins": 60200
+      },
+      "wins": 1204,
+      "stuns": 55,
+      "high": 0,
+      "cycles": 0,
+      "actions": {
+        "pick": 3182,
+        "eat": 8,
+        "open": 78
+      },
+      "failures": 0,
+      "updates": 5781,
+      "deaths": 0,
+      "visits": 1,
+      "withdrawals": 0,
+      "newDeposits": 0,
+      "completed": 0,
+      "returnGaps": [],
+      "cutoffHeldGP": 60200,
+      "cutoffBankGP": 0,
+      "restockedReturns": []
+    },
+    {
+      "entry": "assisted",
+      "modelHash": "830c5087fc1a8e1e0eb6c03ff18b49d85cc15a4797ff83094a0b750831daccc9",
+      "seed": 159552120,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 22450,
+      "bankGP": 22450,
+      "heldGP": 0,
+      "sharks": 10,
+      "xp": 946267,
+      "late": 0,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 1944725,
+        "hp": 76,
+        "life": 1,
+        "coins": 0
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 1944725,
+        "hp": 77,
+        "life": 1,
+        "coins": 0
+      },
+      "wins": 449,
+      "stuns": 28,
+      "high": 22450,
+      "cycles": 0,
+      "actions": {
+        "eat": 29,
+        "pick": 1299,
+        "open": 22,
+        "deposit": 2,
+        "withdraw": 2,
+        "close": 1,
+        "wait": 823
+      },
+      "failures": 11,
+      "updates": 8680,
+      "deaths": 0,
+      "visits": 3,
+      "withdrawals": 2,
+      "newDeposits": 1,
+      "completed": 0,
+      "returnGaps": [],
+      "cutoffHeldGP": 0,
+      "cutoffBankGP": 22450,
+      "restockedReturns": []
+    },
+    {
+      "entry": "assisted",
+      "modelHash": "830c5087fc1a8e1e0eb6c03ff18b49d85cc15a4797ff83094a0b750831daccc9",
+      "seed": 266054220,
+      "mode": "frozen",
+      "budget": 2200,
+      "ticks": 2248,
+      "food": 8,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 37200,
+      "bankGP": 35100,
+      "heldGP": 2100,
+      "sharks": 12,
+      "xp": 1567980,
+      "late": 3,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 2205,
+        "xp": 2566438,
+        "hp": 62,
+        "life": 1,
+        "coins": 2100
+      },
+      "settled": {
+        "tick": 2253,
+        "xp": 2566438,
+        "hp": 63,
+        "life": 1,
+        "coins": 2100
+      },
+      "wins": 744,
+      "stuns": 46,
+      "high": 35100,
+      "cycles": 2,
+      "actions": {
+        "eat": 33,
+        "pick": 2023,
+        "open": 47,
+        "deposit": 4,
+        "withdraw": 4,
+        "close": 2,
+        "wait": 40
+      },
+      "failures": 16,
+      "updates": 8680,
+      "deaths": 0,
+      "visits": 2,
+      "withdrawals": 4,
+      "newDeposits": 2,
+      "completed": 2,
+      "returnGaps": [
+        47,
+        63
+      ],
+      "cutoffHeldGP": 2100,
+      "cutoffBankGP": 35100,
+      "restockedReturns": [
+        1375,
+        2091
+      ]
+    },
+    {
+      "entry": "assisted",
+      "modelHash": "830c5087fc1a8e1e0eb6c03ff18b49d85cc15a4797ff83094a0b750831daccc9",
+      "seed": 872913337,
+      "mode": "frozen",
+      "budget": 3500,
+      "ticks": 3548,
+      "food": 3,
+      "tile": [
+        2654,
+        3300
+      ],
+      "savedGP": 54750,
+      "bankGP": 47900,
+      "heldGP": 6850,
+      "sharks": 9,
+      "xp": 2307712,
+      "late": 5,
+      "start": {
+        "tick": 5,
+        "xp": 998458,
+        "hp": 99,
+        "life": 1,
+        "coins": 0
+      },
+      "end": {
+        "tick": 3505,
+        "xp": 3306170,
+        "hp": 59,
+        "life": 1,
+        "coins": 6850
+      },
+      "settled": {
+        "tick": 3553,
+        "xp": 3306170,
+        "hp": 56,
+        "life": 1,
+        "coins": 6850
+      },
+      "wins": 1095,
+      "stuns": 66,
+      "high": 47900,
+      "cycles": 4,
+      "actions": {
+        "eat": 23,
+        "pick": 3152,
+        "open": 142,
+        "deposit": 9,
+        "close": 4,
+        "wait": 21,
+        "withdraw": 6
+      },
+      "failures": 16,
+      "updates": 8680,
+      "deaths": 0,
+      "visits": 6,
+      "withdrawals": 6,
+      "newDeposits": 4,
+      "completed": 4,
+      "returnGaps": [
+        14,
+        22,
+        39,
+        44
+      ],
+      "cutoffHeldGP": 6750,
+      "cutoffBankGP": 47900,
+      "restockedReturns": [
+        1611,
+        2392,
+        3170
+      ]
+    }
+  ],
+  "training": {
+    "independent": {
+      "next": {
+        "sha256": "4ebbb0a27e18af286a703d3f5555cdf59c3123edc8ddad1a81ff4c3080659c28",
+        "seed": 290410,
+        "rounds": 32,
+        "winner": {
+          "score": 206.96406249999998,
+          "secured": 393650,
+          "earned": 345050,
+          "used": 222,
+          "complete": 30
+        },
+        "development": {
+          "seed": 810028,
+          "mode": "frozen",
+          "budget": 950,
+          "ticks": 998,
+          "food": 8,
+          "tile": [
+            2654,
+            3300
+          ],
+          "savedGP": 13750,
+          "bankGP": 11400,
+          "heldGP": 2350,
+          "sharks": 8,
+          "xp": 579562,
+          "late": 0,
+          "start": {
+            "tick": 5,
+            "xp": 998458,
+            "hp": 99,
+            "life": 1,
+            "coins": 0
+          },
+          "end": {
+            "tick": 955,
+            "xp": 1575913,
+            "hp": 57,
+            "life": 1,
+            "coins": 2300
+          },
+          "settled": {
+            "tick": 1003,
+            "xp": 1578020,
+            "hp": 58,
+            "life": 1,
+            "coins": 2350
+          },
+          "wins": 275,
+          "stuns": 17,
+          "high": 11400,
+          "cycles": 2,
+          "actions": {
+            "eat": 15,
+            "pick": 829,
+            "open": 74,
+            "deposit": 4,
+            "close": 4,
+            "wait": 8
+          },
+          "failures": 3,
+          "updates": 3600,
+          "deaths": 0,
+          "visits": 2,
+          "withdrawals": 0,
+          "newDeposits": 2,
+          "completed": 2,
+          "returnGaps": [
+            37,
+            28
+          ]
+        }
+      },
+      "long": {
+        "sha256": "87223b0e60b7b0419b9954f3cfb83e070c022489719bf0edd239aebf270685c7",
+        "seed": 920704,
+        "rounds": 24,
+        "winner": {
+          "score": 404.2575,
+          "secured": 785700,
+          "earned": 744800,
+          "used": 157,
+          "complete": 31
+        }
+      },
+      "native": {
+        "sha256": "f2094c1770e7ac657863591425adcf48c1f27cc1b957188007e59c5a3359457c",
+        "blocks": [
+          {
+            "seed": 812117,
+            "mode": "train",
+            "budget": 1100,
+            "ticks": 1148,
+            "food": 1,
+            "tile": [
+              2654,
+              3300
+            ],
+            "savedGP": 17900,
+            "bankGP": 17900,
+            "heldGP": 0,
+            "sharks": 1,
+            "xp": 628035,
+            "late": 0,
+            "startingGP": 3000,
+            "startingHP": 42,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 42,
+              "life": 1,
+              "coins": 3000
+            },
+            "end": {
+              "tick": 1105,
+              "xp": 1626493,
+              "hp": 10,
+              "life": 1,
+              "coins": 0
+            },
+            "settled": {
+              "tick": 1153,
+              "xp": 1626493,
+              "hp": 10,
+              "life": 1,
+              "coins": 0
+            },
+            "wins": 298,
+            "stuns": 21,
+            "high": 17900,
+            "cycles": 2,
+            "actions": {
+              "eat": 1,
+              "pick": 921,
+              "open": 129,
+              "deposit": 6,
+              "wait": 21,
+              "close": 18
+            },
+            "failures": 3,
+            "updates": 4696,
+            "deaths": 0,
+            "netGP": 14900,
+            "peakAboveStart": 14900
+          },
+          {
+            "seed": 812118,
+            "mode": "train",
+            "budget": 1100,
+            "ticks": 1148,
+            "food": 4,
+            "tile": [
+              2655,
+              3286
+            ],
+            "savedGP": 25450,
+            "bankGP": 6500,
+            "heldGP": 18950,
+            "sharks": 4,
+            "xp": 798742,
+            "late": 2,
+            "startingGP": 6500,
+            "startingHP": 68,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 68,
+              "life": 1,
+              "coins": 6500
+            },
+            "end": {
+              "tick": 1105,
+              "xp": 1795093,
+              "hp": 46,
+              "life": 1,
+              "coins": 18900
+            },
+            "settled": {
+              "tick": 1153,
+              "xp": 1797200,
+              "hp": 46,
+              "life": 1,
+              "coins": 18950
+            },
+            "wins": 379,
+            "stuns": 21,
+            "high": 6500,
+            "cycles": 1,
+            "actions": {
+              "eat": 4,
+              "open": 2,
+              "deposit": 2,
+              "close": 2,
+              "wait": 12,
+              "pick": 1066
+            },
+            "failures": 1,
+            "updates": 5784,
+            "deaths": 0,
+            "netGP": 18950,
+            "peakAboveStart": 0
+          }
+        ]
+      },
+      "endure": {
+        "sha256": "a6e7371176f81da3ce59b95596a1a9482d259c2b36cc7f3612b92e1ec96b5d1c",
+        "seed": 31207842,
+        "rounds": 24,
+        "winner": {
+          "value": 2442.148,
+          "consumed": 172,
+          "deaths": 0,
+          "secured": 1215500
+        }
+      },
+      "scarce": {
+        "sha256": "6ff7bc1df034f61aa5119cf9d5d92431c6c2fe9375f7877930aa029b45f45b36",
+        "seed": 67849912,
+        "rounds": 16,
+        "winner": {
+          "value": 1351.3699999999997,
+          "consumed": 233,
+          "deaths": 1,
+          "secured": 1069650
+        }
+      }
+    },
+    "collective": {
+      "next": {
+        "sha256": "b185e41608ffef42380eec13fcc080febbb9c3d7585db48e660e9bef747ee5c1",
+        "seed": 290410,
+        "rounds": 32,
+        "winner": {
+          "score": 199.91749999999993,
+          "secured": 374950,
+          "earned": 319600,
+          "used": 196,
+          "complete": 30
+        },
+        "development": {
+          "seed": 810028,
+          "mode": "frozen",
+          "budget": 950,
+          "ticks": 998,
+          "food": 8,
+          "tile": [
+            2654,
+            3300
+          ],
+          "savedGP": 14900,
+          "bankGP": 13550,
+          "heldGP": 1350,
+          "sharks": 8,
+          "xp": 628035,
+          "late": 0,
+          "start": {
+            "tick": 5,
+            "xp": 998458,
+            "hp": 99,
+            "life": 1,
+            "coins": 0
+          },
+          "end": {
+            "tick": 955,
+            "xp": 1624385,
+            "hp": 57,
+            "life": 1,
+            "coins": 1300
+          },
+          "settled": {
+            "tick": 1003,
+            "xp": 1626493,
+            "hp": 58,
+            "life": 1,
+            "coins": 1350
+          },
+          "wins": 298,
+          "stuns": 17,
+          "high": 13550,
+          "cycles": 1,
+          "actions": {
+            "eat": 8,
+            "pick": 870,
+            "open": 36,
+            "deposit": 3,
+            "close": 1,
+            "wait": 5
+          },
+          "failures": 3,
+          "updates": 3600,
+          "deaths": 0,
+          "visits": 2,
+          "withdrawals": 0,
+          "newDeposits": 1,
+          "completed": 1,
+          "returnGaps": [
+            21
+          ]
+        }
+      },
+      "long": {
+        "sha256": "fa292fd0e14f606df9492da3941c3afce644229a3e9328ad21271565bf5b0eab",
+        "seed": 920704,
+        "rounds": 24,
+        "winner": {
+          "score": 386.4093749999998,
+          "secured": 781100,
+          "earned": 702600,
+          "used": 159,
+          "complete": 32
+        }
+      },
+      "native": {
+        "sha256": "1df973673a79c046215aa2e8ab15f206c7712f978f48f47a28b94c743e23bdb2",
+        "blocks": [
+          {
+            "seed": 812117,
+            "mode": "train",
+            "budget": 550,
+            "ticks": 598,
+            "food": 1,
+            "tile": [
+              2654,
+              3300
+            ],
+            "savedGP": 13250,
+            "bankGP": 0,
+            "heldGP": 13250,
+            "sharks": 1,
+            "xp": 432037,
+            "late": 0,
+            "startingGP": 3000,
+            "startingHP": 42,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 42,
+              "life": 1,
+              "coins": 3000
+            },
+            "end": {
+              "tick": 555,
+              "xp": 1428388,
+              "hp": 37,
+              "life": 1,
+              "coins": 13200
+            },
+            "settled": {
+              "tick": 603,
+              "xp": 1430495,
+              "hp": 38,
+              "life": 1,
+              "coins": 13250
+            },
+            "wins": 205,
+            "stuns": 10,
+            "high": 0,
+            "cycles": 0,
+            "actions": {
+              "eat": 2,
+              "pick": 547
+            },
+            "failures": 1,
+            "updates": 4149,
+            "deaths": 0,
+            "netGP": 10250,
+            "peakAboveStart": 0
+          },
+          {
+            "seed": 812119,
+            "mode": "train",
+            "budget": 550,
+            "ticks": 598,
+            "food": 0,
+            "tile": [
+              2655,
+              3286
+            ],
+            "savedGP": 16000,
+            "bankGP": 0,
+            "heldGP": 16000,
+            "sharks": 0,
+            "xp": 379350,
+            "late": 0,
+            "startingGP": 7000,
+            "startingHP": 57,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 57,
+              "life": 1,
+              "coins": 7000
+            },
+            "end": {
+              "tick": 555,
+              "xp": 1375700,
+              "hp": 26,
+              "life": 1,
+              "coins": 15950
+            },
+            "settled": {
+              "tick": 603,
+              "xp": 1377808,
+              "hp": 27,
+              "life": 1,
+              "coins": 16000
+            },
+            "wins": 180,
+            "stuns": 12,
+            "high": 0,
+            "cycles": 0,
+            "actions": {
+              "pick": 549
+            },
+            "failures": 0,
+            "updates": 4698,
+            "deaths": 0,
+            "netGP": 9000,
+            "peakAboveStart": 0
+          },
+          {
+            "seed": 812118,
+            "mode": "train",
+            "budget": 550,
+            "ticks": 598,
+            "food": 4,
+            "tile": [
+              2655,
+              3286
+            ],
+            "savedGP": 16250,
+            "bankGP": 6500,
+            "heldGP": 9750,
+            "sharks": 4,
+            "xp": 410962,
+            "late": 1,
+            "startingGP": 6500,
+            "startingHP": 68,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 68,
+              "life": 1,
+              "coins": 6500
+            },
+            "end": {
+              "tick": 555,
+              "xp": 1409420,
+              "hp": 76,
+              "life": 1,
+              "coins": 9750
+            },
+            "settled": {
+              "tick": 603,
+              "xp": 1409420,
+              "hp": 77,
+              "life": 1,
+              "coins": 9750
+            },
+            "wins": 195,
+            "stuns": 9,
+            "high": 6500,
+            "cycles": 1,
+            "actions": {
+              "eat": 11,
+              "pick": 517,
+              "open": 2,
+              "deposit": 2,
+              "close": 1,
+              "walk": 1
+            },
+            "failures": 6,
+            "updates": 5232,
+            "deaths": 0,
+            "netGP": 9750,
+            "peakAboveStart": 0
+          },
+          {
+            "seed": 812120,
+            "mode": "train",
+            "budget": 550,
+            "ticks": 598,
+            "food": 2,
+            "tile": [
+              2654,
+              3300
+            ],
+            "savedGP": 10750,
+            "bankGP": 0,
+            "heldGP": 10750,
+            "sharks": 2,
+            "xp": 410962,
+            "late": 1,
+            "startingGP": 1000,
+            "startingHP": 36,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 36,
+              "life": 1,
+              "coins": 1000
+            },
+            "end": {
+              "tick": 555,
+              "xp": 1407313,
+              "hp": 48,
+              "life": 1,
+              "coins": 10700
+            },
+            "settled": {
+              "tick": 603,
+              "xp": 1409420,
+              "hp": 49,
+              "life": 1,
+              "coins": 10750
+            },
+            "wins": 195,
+            "stuns": 11,
+            "high": 0,
+            "cycles": 0,
+            "actions": {
+              "eat": 5,
+              "pick": 544
+            },
+            "failures": 2,
+            "updates": 5781,
+            "deaths": 0,
+            "netGP": 9750,
+            "peakAboveStart": 0
+          }
+        ]
+      },
+      "endure": {
+        "sha256": "9dd918320022b77569b0253a67669ca12b91c7e4ab757917efd3d0d92c4405e5",
+        "seed": 31207842,
+        "rounds": 24,
+        "winner": {
+          "value": 2118.9770399999998,
+          "consumed": 120,
+          "deaths": 1,
+          "secured": 1049687
+        }
+      },
+      "scarce": {
+        "sha256": "aa1eae2c08a1784777f959a10ec5d34947c1403c859a829a7e304ebf5202c6cc",
+        "seed": 67849912,
+        "rounds": 16,
+        "winner": {
+          "value": 919.6630133333333,
+          "consumed": 60,
+          "deaths": 0,
+          "secured": 495329
+        }
+      }
+    },
+    "assisted": {
+      "next": {
+        "sha256": "0910032c871df47f5bcbeab27c6d03506b67e835e092b7e9bb70654e7d078aa1",
+        "seed": 290410,
+        "rounds": 48,
+        "winner": {
+          "score": 199.86875,
+          "secured": 380250,
+          "earned": 355900,
+          "used": 227,
+          "complete": 30
+        },
+        "development": {
+          "seed": 810028,
+          "mode": "frozen",
+          "budget": 950,
+          "ticks": 998,
+          "food": 8,
+          "tile": [
+            2654,
+            3300
+          ],
+          "savedGP": 10650,
+          "bankGP": 9350,
+          "heldGP": 1300,
+          "sharks": 8,
+          "xp": 448897,
+          "late": 0,
+          "start": {
+            "tick": 5,
+            "xp": 998458,
+            "hp": 99,
+            "life": 1,
+            "coins": 0
+          },
+          "end": {
+            "tick": 955,
+            "xp": 1445248,
+            "hp": 54,
+            "life": 1,
+            "coins": 1250
+          },
+          "settled": {
+            "tick": 1003,
+            "xp": 1447355,
+            "hp": 55,
+            "life": 1,
+            "coins": 1300
+          },
+          "wins": 213,
+          "stuns": 18,
+          "high": 9350,
+          "cycles": 2,
+          "actions": {
+            "eat": 15,
+            "pick": 730,
+            "open": 154,
+            "deposit": 4,
+            "close": 2
+          },
+          "failures": 3,
+          "updates": 5400,
+          "deaths": 0,
+          "visits": 2,
+          "withdrawals": 0,
+          "newDeposits": 2,
+          "completed": 2,
+          "returnGaps": [
+            44,
+            40
+          ]
+        }
+      },
+      "long": {
+        "sha256": "c51f2a7c277c5a108d323324c231f3217657a113eeae4fb14410c8f0fb845c7c",
+        "seed": 920704,
+        "rounds": 36,
+        "winner": {
+          "score": 379.79562500000003,
+          "secured": 754550,
+          "earned": 706450,
+          "used": 161,
+          "complete": 32
+        }
+      },
+      "native": {
+        "sha256": "4f88a2bfc72045cff1d1339777bc975a4cba54b048ef44399e38516ad0c64086",
+        "blocks": [
+          {
+            "seed": 812117,
+            "mode": "train",
+            "budget": 1100,
+            "ticks": 1148,
+            "food": 1,
+            "tile": [
+              2654,
+              3300
+            ],
+            "savedGP": 21800,
+            "bankGP": 0,
+            "heldGP": 21800,
+            "sharks": 1,
+            "xp": 792420,
+            "late": 0,
+            "startingGP": 3000,
+            "startingHP": 42,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 42,
+              "life": 1,
+              "coins": 3000
+            },
+            "end": {
+              "tick": 1105,
+              "xp": 1790878,
+              "hp": 7,
+              "life": 1,
+              "coins": 21800
+            },
+            "settled": {
+              "tick": 1153,
+              "xp": 1790878,
+              "hp": 7,
+              "life": 1,
+              "coins": 21800
+            },
+            "wins": 376,
+            "stuns": 22,
+            "high": 0,
+            "cycles": 0,
+            "actions": {
+              "eat": 2,
+              "pick": 1073,
+              "open": 24
+            },
+            "failures": 1,
+            "updates": 6499,
+            "deaths": 0,
+            "netGP": 18800,
+            "peakAboveStart": 0
+          },
+          {
+            "seed": 812118,
+            "mode": "train",
+            "budget": 1100,
+            "ticks": 1148,
+            "food": 4,
+            "tile": [
+              2655,
+              3286
+            ],
+            "savedGP": 25450,
+            "bankGP": 6500,
+            "heldGP": 18950,
+            "sharks": 4,
+            "xp": 798742,
+            "late": 1,
+            "startingGP": 6500,
+            "startingHP": 68,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 68,
+              "life": 1,
+              "coins": 6500
+            },
+            "end": {
+              "tick": 1105,
+              "xp": 1795093,
+              "hp": 43,
+              "life": 1,
+              "coins": 18900
+            },
+            "settled": {
+              "tick": 1153,
+              "xp": 1797200,
+              "hp": 43,
+              "life": 1,
+              "coins": 18950
+            },
+            "wins": 379,
+            "stuns": 22,
+            "high": 6500,
+            "cycles": 1,
+            "actions": {
+              "eat": 11,
+              "pick": 1064,
+              "open": 2,
+              "deposit": 2,
+              "close": 1,
+              "walk": 1
+            },
+            "failures": 6,
+            "updates": 7580,
+            "deaths": 0,
+            "netGP": 18950,
+            "peakAboveStart": 0
+          },
+          {
+            "seed": 812121,
+            "mode": "train",
+            "budget": 1100,
+            "ticks": 1148,
+            "food": 0,
+            "tile": [
+              2654,
+              3300
+            ],
+            "savedGP": 26600,
+            "bankGP": 0,
+            "heldGP": 26600,
+            "sharks": 0,
+            "xp": 762915,
+            "late": 1,
+            "startingGP": 8500,
+            "startingHP": 53,
+            "start": {
+              "tick": 5,
+              "xp": 998458,
+              "hp": 53,
+              "life": 1,
+              "coins": 8500
+            },
+            "end": {
+              "tick": 1105,
+              "xp": 1761373,
+              "hp": 7,
+              "life": 1,
+              "coins": 26600
+            },
+            "settled": {
+              "tick": 1153,
+              "xp": 1761373,
+              "hp": 7,
+              "life": 1,
+              "coins": 26600
+            },
+            "wins": 362,
+            "stuns": 19,
+            "high": 0,
+            "cycles": 0,
+            "actions": {
+              "pick": 981,
+              "open": 119
+            },
+            "failures": 0,
+            "updates": 8680,
+            "deaths": 0,
+            "netGP": 18100,
+            "peakAboveStart": 0
+          }
+        ]
+      },
+      "endure": {
+        "sha256": "7ae7cabc64d0e8fe6195467ca1f9218fe74ba3c08849ea3559cd9197a172cc13",
+        "seed": 31207842,
+        "rounds": 36,
+        "winner": {
+          "value": 2045.8619999999999,
+          "consumed": 178,
+          "deaths": 0,
+          "secured": 1134350
+        }
+      },
+      "scarce": {
+        "sha256": "830c5087fc1a8e1e0eb6c03ff18b49d85cc15a4797ff83094a0b750831daccc9",
+        "seed": 67849912,
+        "rounds": 24,
+        "winner": {
+          "value": 1649.3573333333336,
+          "consumed": 281,
+          "deaths": 0,
+          "secured": 1315650
+        }
+      }
+    }
+  }
+}
