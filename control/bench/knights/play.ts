@@ -1,0 +1,128 @@
+import { runScript } from '../../../sdk/runner';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Actor, execute, fresh, count } from './policy';
+
+const { DIR, MODE, BUDGET, SEED, INPUT, GATEWAY_URL, RS_BENCH_ACK } = process.env;
+if (
+    !DIR ||
+    !RS_BENCH_ACK ||
+    !/^ws:\/\/127\.0\.0\.1:\d+$/.test(GATEWAY_URL ?? '') ||
+    !['train', 'frozen', 'script'].includes(MODE ?? '')
+)
+    throw Error('Disposable lockstep only');
+const result = await runScript(
+    async (ctx) => {
+        const { sdk } = ctx;
+        await sdk.waitForReady();
+        const state = () => sdk.getState()!;
+        const frame = () => ({
+            tick: state().tick,
+            xp: sdk.getSkill('Thieving')!.experience,
+            hp: state().player!.hp,
+            life: state().player!.lifeId,
+            coins: count(state().inventory, 995),
+        });
+        const start = frame();
+        const model = INPUT ? JSON.parse(readFileSync(INPUT, 'utf8')) : fresh();
+        const actor = new Actor(model, Number(SEED));
+        const actions: Record<string, number> = {};
+        let wins = 0,
+            stuns = 0,
+            high = 0,
+            cycles = 0,
+            lastWin = -1,
+            lastStun = -1,
+            awaitReturn = false;
+        let failures = 0;
+        const off = sdk.onStateUpdate((s) => {
+            if (s.bank.isOpen) {
+                const balance = count(s.bank.items, 995);
+                if (balance > high) {
+                    high = balance;
+                    awaitReturn = true;
+                }
+            }
+
+            for (const m of s.gameMessages) {
+                if (m.type !== 0 || m.sender || m.tick < start.tick) continue;
+                if (m.tick > lastWin && m.text.startsWith('You pick the ')) {
+                    lastWin = m.tick;
+                    wins++;
+                    if (awaitReturn) {
+                        cycles++;
+                        awaitReturn = false;
+                    }
+                }
+                if (m.tick > lastStun && m.text.startsWith('You fail to pick')) {
+                    lastStun = m.tick;
+                    stuns++;
+                }
+            }
+        });
+        const done = () => state().tick - start.tick >= Number(BUDGET);
+        if (MODE === 'script') {
+            const { adventure } = await import('../../tasks/adventure');
+            const stop = Symbol();
+            try {
+                await adventure(ctx, async () => {
+                    if (done()) throw stop;
+                }).pickpocket('knights', true);
+            } catch (e) {
+                if (e !== stop) throw e;
+            }
+        } else {
+            let credited = 0;
+            while (!done()) {
+                const before = frame(),
+                    prior = wins;
+                const s = state();
+                if (!s.player || s.player.isDead) {
+                    await sdk.waitForTicks(1);
+                    continue;
+                }
+                const a = actor.act({ ...s, player: s.player });
+                actions[a.kind] = (actions[a.kind] ?? 0) + 1;
+                const r = await execute(sdk, a);
+                if (r && !r.success) failures++;
+                if (state().tick === before.tick) await sdk.waitForTicks(1);
+                const after = frame();
+                const confirmed = Math.min(wins, high / 50);
+                const reward =
+                    0.2 * (wins - prior) +
+                    0.8 * (confirmed - credited) -
+                    0.002 * (after.tick - before.tick) -
+                    10 * +(before.life !== after.life);
+                credited = confirmed;
+                if (MODE === 'train') actor.learn(Math.max(-10, Math.min(10, reward)), after.tick - before.tick);
+            }
+        }
+        const end = frame();
+        // Stop all orders, charge a fixed drain for outstanding interactions, then tear down.
+        await sdk.waitForTicks(48);
+        const settled = frame();
+        off();
+        if (state().bank.isOpen || state().modalInterface !== -1 || state().dialog?.isOpen) {
+            await sdk.sendCloseModal();
+            await sdk.waitForTicks(3);
+        }
+        writeFileSync(
+            DIR + '/play.json',
+            JSON.stringify({
+                start,
+                end,
+                settled,
+                wins,
+                stuns,
+                high,
+                cycles,
+                actions,
+                failures,
+                updates: model.updates,
+                deaths: state().player!.respawnCount,
+            }),
+        );
+        if (MODE === 'train') writeFileSync(DIR + '/model.json', JSON.stringify(model));
+    },
+    { printState: false },
+);
+if (!result.success) process.exitCode = 1;
