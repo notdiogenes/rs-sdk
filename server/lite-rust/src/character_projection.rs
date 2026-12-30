@@ -120,6 +120,8 @@ struct ChatMetadata {
 pub(super) struct CharacterTelemetry {
     chat: VecDeque<ChatMetadata>,
     chat_owner: Option<String>,
+    chat_dirty: bool,
+    chat_keep: usize,
     pub(super) bank_key: Option<(bool, bool)>,
     was_dead: Option<bool>,
     life_id: u32,
@@ -254,7 +256,7 @@ impl Character {
             .collect()
     }
     pub(crate) fn add_wire_chat(&mut self, kind: u8, text: String, sender: String, filter: bool) {
-        self.telemetry.chat_owner = None;
+        self.telemetry.chat_dirty = true;
         if self.chat.len() == 100 {
             self.chat.pop_back();
             self.telemetry.chat.pop_back();
@@ -273,7 +275,21 @@ impl Character {
         self.telemetry.last_npc_hit.get(&id).copied()
     }
 
-    fn project_chat(&mut self, own: &str, tick: u32, revision: u32, publish: bool) -> Vec<Value> {
+    pub(crate) fn chat_keep(&self) -> usize {
+        self.telemetry.chat_keep
+    }
+
+    fn project_chat(
+        &mut self,
+        own: &str,
+        tick: u32,
+        revision: u32,
+        publish: bool,
+        prior: Option<&mut Vec<Value>>,
+    ) -> Vec<Value> {
+        // Leave placeholders in the previous array. Shrinking it could
+        // make two identical same-tick rows look like a single unchanged row.
+        let mut retained = prior.into_iter().flatten().rev();
         let mut messages = Vec::new();
         for (text, meta) in self.chat.iter().zip(self.telemetry.chat.iter_mut()) {
             if text.is_empty() {
@@ -281,6 +297,16 @@ impl Character {
             }
             if messages.len() == 50 {
                 break;
+            }
+            // The queue is newest-first and only evicts from the back.
+            // Already published, non-empty entries are the previous SDK
+            // array's suffix in reverse order. Never match on text.
+            if meta.revision.is_some() {
+                if let Some(row) = retained.next() {
+                    messages.push(row.take());
+                    self.telemetry.chat_keep += 1;
+                    continue;
+                }
             }
             let seen = meta.first_observed.get_or_insert(tick);
             if publish {
@@ -419,8 +445,9 @@ impl Character {
         catalog: &Catalog,
         tick: u32,
         revision: u32,
-        incremental: bool,
+        previous: Option<&mut Value>,
     ) -> Value {
+        let incremental = previous.is_some();
         let publish = true;
         let combat_changed = self.telemetry.combat(scene, tick, revision, publish);
         let (name, combat) = appearance_identity(&scene.local_entity.appearance)
@@ -439,8 +466,16 @@ impl Character {
             out["bank"] = self.project_bank(catalog, bank);
             self.telemetry.bank_key = Some(bank);
         }
-        if !incremental || self.telemetry.chat_owner.as_deref() != Some(name.as_str()) {
-            out["gameMessages"] = Value::Array(self.project_chat(&name, tick, revision, publish));
+        self.telemetry.chat_keep = 0;
+        let same_owner = self.telemetry.chat_owner.as_deref() == Some(name.as_str());
+        if !incremental || !same_owner || self.telemetry.chat_dirty {
+            let prior = previous
+                .filter(|_| same_owner)
+                .and_then(|p| p.get_mut("gameMessages"))
+                .and_then(Value::as_array_mut);
+            out["gameMessages"] =
+                Value::Array(self.project_chat(&name, tick, revision, publish, prior));
+            self.telemetry.chat_dirty = false;
             self.telemetry.chat_owner = Some(name);
         }
         if !incremental || combat_changed {
@@ -497,19 +532,19 @@ mod tests {
         payload.extend([0x61, 0xbb, 0x40]); // "hello"
         c.handle(255, &payload).unwrap();
         c.add_chat(7, "Second".into(), "@cr2@Party Pal".into());
-        let first = c.project_chat("A B", 8, 0, false);
+        let first = c.project_chat("A B", 8, 0, false, None);
         assert_eq!(
             first[0],
             json!({"type":2,"text":"Hello","sender":"A B","tick":8,"fromSelf":true})
         );
         assert_eq!(first[1]["sender"], "Party Pal");
-        let published = c.project_chat("A B", 9, 1, true);
+        let published = c.project_chat("A B", 9, 1, true, None);
         assert_eq!(published[0]["tick"], 8);
         assert_eq!(published[0]["observationId"], 1);
         for i in 0..105 {
             c.add_chat(0, i.to_string(), String::new());
         }
-        let next = c.project_chat("A B", 10, 2, true);
+        let next = c.project_chat("A B", 10, 2, true, None);
         assert_eq!(c.chat.len(), 100);
         assert_eq!(next.len(), 50);
         assert_eq!(next[0]["text"], "55");
@@ -526,23 +561,23 @@ mod tests {
         let cat = Catalog::default();
         c.ui.main = 5292;
         scene.local_entity.hit_slots[0] = (1, 3);
-        let first = c.project_character(&scene, &cat, 1, 1, false);
+        let first = c.project_character(&scene, &cat, 1, 1, None);
         assert_eq!(first["bank"]["isOpen"], true);
         assert_eq!(first["combatEvents"][0]["damage"], 3);
-        let next = c.project_character(&scene, &cat, 2, 2, true);
+        let next = c.project_character(&scene, &cat, 2, 2, Some(&mut json!({})));
         for field in ["bank", "gameMessages", "combatEvents"] {
             assert!(next.get(field).is_none());
         }
         c.handle(28, &5382u16.to_be_bytes()).unwrap();
         c.add_chat(0, "new".into(), String::new());
         scene.local_entity.hit_slots[0] = (2, 5);
-        let changed = c.project_character(&scene, &cat, 51, 3, true);
+        let changed = c.project_character(&scene, &cat, 51, 3, Some(&mut json!({})));
         assert_eq!(changed["bank"]["items"], json!([]));
         assert_eq!(changed["gameMessages"][0]["text"], "new");
         assert_eq!(changed["combatEvents"][0]["damage"], 5);
         c.ui.main = -1;
         c.varps.insert(115, 1);
-        let last = c.project_character(&scene, &cat, 101, 4, true);
+        let last = c.project_character(&scene, &cat, 101, 4, Some(&mut json!({})));
         assert_eq!(last["bank"]["isOpen"], false);
         assert_eq!(last["bank"]["noteMode"], true);
         assert_eq!(last["combatEvents"], json!([]));

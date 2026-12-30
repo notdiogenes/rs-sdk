@@ -8,6 +8,7 @@ mod character_projection;
 use character_projection::CharacterTelemetry;
 pub(crate) use character_projection::{appearance_identity, decode_g37, unpack_chat};
 
+#[cfg_attr(test, derive(Default))]
 pub struct InterfaceDefs(Vec<u32>);
 impl InterfaceDefs {
     pub fn load(cache: &Path) -> Result<Self, String> {

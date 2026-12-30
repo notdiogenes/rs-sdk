@@ -5,7 +5,7 @@ use super::{cell, inside, Scene, SIZE};
 use crate::catalog::Catalog;
 use crate::state::{appearance_identity, Character};
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
 type Tile = (i32, i32);
@@ -217,6 +217,68 @@ fn reusable_rows(
     result
 }
 
+// Motion and hit updates do not require decoding a player's name, gear or
+// level again. Keep ownership in the current snapshot, even with a legacy
+// reader that needs the entire changed row.
+pub(crate) type PlayerEdits = BTreeMap<&'static str, Value>;
+
+fn combat_target(target: i32) -> (&'static str, i32) {
+    match target {
+        i if i < 0 => ("none", -1),
+        i if i >= 32768 => ("player", i - 32768),
+        i => ("npc", i),
+    }
+}
+
+impl EntityKey {
+    fn player_changes(&self, old: &Self, scene: &Scene, reach: Option<&Reach>) -> PlayerEdits {
+        let mut changes = BTreeMap::new();
+        if self.anim != old.anim {
+            changes.insert("animId", self.anim.into());
+        }
+        if self.spot != old.spot {
+            changes.insert("spotanimId", self.spot.into());
+        }
+        if self.health != old.health || self.target != old.target {
+            let target = |k: &Self| combat_target(if k.health.is_some() { k.target } else { -1 });
+            let (kind, id) = target(self);
+            let (before, prior) = target(old);
+            if kind != before {
+                changes.insert("combatTargetType", kind.into());
+            }
+            if id != prior {
+                changes.insert("combatTargetIndex", id.into());
+            }
+            if self.health.is_some() != old.health.is_some() {
+                changes.insert("inCombat", self.health.is_some().into());
+            }
+            let hp = self.health.filter(|h| h[3] > 0);
+            let was = old.health.filter(|h| h[3] > 0);
+            for (field, i) in [("hp", 2), ("maxHp", 3)] {
+                if hp.map(|h| h[i]) != was.map(|h| h[i]) {
+                    changes.insert(field, hp.map(|h| h[i]).into());
+                }
+            }
+        }
+        if self.x != old.x || self.z != old.z {
+            let (x, z) = (self.x - scene.base_x, self.z - scene.base_z);
+            changes.insert("x", self.x.into());
+            changes.insert("z", self.z.into());
+            changes.insert(
+                "distance",
+                (x - scene.local_x)
+                    .abs()
+                    .max((z - scene.local_z).abs())
+                    .into(),
+            );
+            if let Some(probe) = reach {
+                changes.insert("reachable", probe.can_reach(x, z, (0, 0, 1, 1, 0)).into());
+            }
+        }
+        changes
+    }
+}
+
 // Reachability from A is identical to reachability from B if A can reach B
 // and B can get back to A on the same map. Check the return edge explicitly:
 // collision can be directional. A two-step return handles running.
@@ -232,8 +294,10 @@ fn can_reuse(flags: &[u32], visited: &[bool], old: Tile, new: Tile) -> bool {
 
 #[derive(Default)]
 pub(crate) struct RowSources {
+    pub chat_keep: usize,
     pub npcs: HashMap<u16, usize>,
     pub players: HashMap<u16, usize>,
+    pub player_edits: HashMap<u16, (usize, PlayerEdits)>,
 }
 
 impl Scene {
@@ -428,7 +492,7 @@ fn worn_weapon(appearance: &[u8]) -> Option<u16> {
 }
 
 fn sort_by_distance(items: &mut [Value]) {
-    items.sort_by_key(|item| item["distance"].as_i64().unwrap_or(0));
+    items.sort_by_cached_key(|item| item["distance"].as_i64().unwrap_or(0));
 }
 
 impl Scene {
@@ -522,17 +586,46 @@ impl Scene {
     fn collect_players(
         &self,
         catalog: &Catalog,
-        mut retained: HashMap<u16, Value>,
-        reach: Option<&Reach>,
+        keys: &[EntityKey],
+        previous: Option<&mut Value>,
+        refs: &mut RowSources,
     ) -> Vec<Value> {
+        let reach = self.reach();
         let (px, pz) = (self.base_x + self.local_x, self.base_z + self.local_z);
-        let mut result = Vec::with_capacity(self.player_order.len());
-        for slot in &self.player_order {
-            if let Some(row) = retained.remove(slot) {
-                result.push(row);
-                continue;
+        let mut result = Vec::with_capacity(keys.len());
+        let mut prior = HashMap::new();
+        if let Some(Value::Array(rows)) = previous.and_then(|p| p.get_mut("nearbyPlayers")) {
+            // Use the preceding *sorted* wire positions, never server slot order.
+            for (i, row) in rows.iter_mut().enumerate() {
+                if let Some(slot) = row["index"].as_u64().and_then(|v| u16::try_from(v).ok()) {
+                    prior.insert(slot, (i, row));
+                }
             }
-            let Some(player) = self.players.get(slot) else {
+        }
+        let old_keys: HashMap<_, _> = self
+            .nearby_cache
+            .player_keys
+            .iter()
+            .map(|k| (k.slot, k))
+            .collect();
+        for key in keys {
+            let slot = key.slot;
+            if let (Some((i, row)), Some(old)) = (prior.remove(&slot), old_keys.get(&slot)) {
+                if old.appearance == key.appearance {
+                    let edits = key.player_changes(old, self, reach.as_ref());
+                    if edits.is_empty() {
+                        refs.players.insert(slot, i);
+                    } else {
+                        for (&name, value) in &edits {
+                            row[name] = value.clone();
+                        }
+                        refs.player_edits.insert(slot, (i, edits));
+                    }
+                    result.push(row.take());
+                    continue;
+                }
+            }
+            let Some(player) = self.players.get(&slot) else {
                 continue;
             };
             let Some((name, level)) = appearance_identity(&player.appearance) else {
@@ -543,11 +636,7 @@ impl Scene {
             }
             let in_combat = player.combat_until > self.client_cycle;
             let target = if in_combat { player.target() } else { -1 };
-            let (kind, id) = match target {
-                i if i < 0 => ("none", -1),
-                i if i >= 32768 => ("player", i - 32768),
-                i => ("npc", i),
-            };
+            let (kind, id) = combat_target(target);
             let weapon = worn_weapon(&player.appearance);
             let weapon_name = weapon.map_or("Unarmed", |id| {
                 catalog
@@ -562,7 +651,7 @@ impl Scene {
                 "animId":player.anim(),"spotanimId":player.spotanim(),"weaponId":weapon,"weaponName":weapon_name,
                 "headicons":player.appearance.get(1).copied().unwrap_or(0),"hp":health_known.then_some(player.hit[2]),
                 "maxHp":health_known.then_some(player.hit[3])});
-            if let Some(probe) = reach {
+            if let Some(probe) = &reach {
                 item["reachable"] = json!(probe.can_reach(
                     player.x - self.base_x,
                     player.z - self.base_z,
@@ -769,8 +858,10 @@ impl Scene {
         clock.finish(Stage::Collision);
         self.refresh_locations(character, catalog, DEFAULT_RADIUS);
         clock.finish(Stage::Locations);
+        self.nearby_cache.refs.chat_keep = character.chat_keep();
         self.nearby_cache.refs.npcs.clear();
         self.nearby_cache.refs.players.clear();
+        self.nearby_cache.refs.player_edits.clear();
         let reuse = previous.is_some() && self.nearby_cache.published;
         self.nearby_cache.published = true;
         let mut keys = std::mem::take(&mut self.nearby_cache.scratch_keys);
@@ -810,19 +901,14 @@ impl Scene {
                 .map(|e| EntityKey::new(*slot, e, self.client_cycle, None))
         }));
         if !reuse || keys != self.nearby_cache.player_keys {
-            let retained = if reuse {
-                reusable_rows(
-                    previous.as_deref_mut(),
-                    "nearbyPlayers",
-                    &self.nearby_cache.player_keys,
-                    &keys,
-                    &mut self.nearby_cache.refs.players,
-                )
-            } else {
-                HashMap::new()
-            };
-            out["nearbyPlayers"] =
-                Value::Array(self.collect_players(catalog, retained, self.reach().as_ref()));
+            let mut refs = std::mem::take(&mut self.nearby_cache.refs);
+            out["nearbyPlayers"] = Value::Array(self.collect_players(
+                catalog,
+                &keys,
+                previous.filter(|_| reuse),
+                &mut refs,
+            ));
+            self.nearby_cache.refs = refs;
             std::mem::swap(&mut self.nearby_cache.player_keys, &mut keys);
         }
         keys.clear();

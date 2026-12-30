@@ -77,7 +77,10 @@ impl Output {
                 static PARTIAL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
                     std::env::var("RS_LITE_PARTIAL_ROWS").as_deref() == Ok("1")
                 });
-                message.compact(old, sources, *PARTIAL);
+                static PRIVATE: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+                    std::env::var("RS_LITE_COMPACT_V1").as_deref() == Ok("1")
+                });
+                message.compact(old, sources, *PARTIAL, *PRIVATE);
             }
         }
         let _ = Self::write(&message);
@@ -137,6 +140,8 @@ struct TickFrame<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     removed: Vec<&'a str>,
     filter_chat: Vec<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chat_tail: Option<(usize, &'a [Value])>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     rows: BTreeMap<&'static str, Vec<WireRow<'a>>>,
 }
@@ -146,6 +151,7 @@ struct TickFrame<'a> {
 enum WireRow<'a> {
     Previous(usize),
     Partial(usize, BTreeMap<&'a str, &'a Value>),
+    Player(usize, &'a crate::world::nearby::PlayerEdits),
     Changed(&'a Value),
 }
 
@@ -196,10 +202,16 @@ fn delta<'a>(base: usize, old: &Value, item: &'a Value) -> WireRow<'a> {
 impl<'a> TickFrame<'a> {
     // References always address the preceding account snapshot in wire order.
     // Arrays are represented in their NEW order, so removals cost nothing.
-    fn compact(&mut self, old: &Value, sources: &RowSources, partial: bool) {
+    fn compact(&mut self, old: &Value, sources: &'a RowSources, partial: bool, private: bool) {
         let Some(patch) = self.patch.as_mut() else {
             return;
         };
+        if private && sources.chat_keep > 0 {
+            if let Some(Value::Array(messages)) = patch.get("gameMessages").copied() {
+                self.chat_tail = Some((sources.chat_keep, &messages[sources.chat_keep..]));
+                patch.remove("gameMessages");
+            }
+        }
         for field in ["nearbyNpcs", "nearbyPlayers", "nearbyLocs", "groundItems"] {
             let Some(Value::Array(items)) = patch.get(field).copied() else {
                 continue;
@@ -226,15 +238,23 @@ impl<'a> TickFrame<'a> {
                         }
                     }
                 }
-                if refs.is_empty() && slots.is_empty() {
+                let players =
+                    private && field == "nearbyPlayers" && !sources.player_edits.is_empty();
+                if refs.is_empty() && slots.is_empty() && !players {
                     continue;
                 }
                 for item in items {
                     let slot = item["index"].as_u64();
-                    let position = slot
-                        .and_then(|n| u16::try_from(n).ok())
-                        .and_then(|slot| refs.get(&slot))
-                        .copied();
+                    let index = slot.and_then(|n| u16::try_from(n).ok());
+                    if players {
+                        if let Some((base, edits)) =
+                            index.and_then(|n| sources.player_edits.get(&n))
+                        {
+                            wire.push(WireRow::Player(*base, edits));
+                            continue;
+                        }
+                    }
+                    let position = index.and_then(|slot| refs.get(&slot)).copied();
                     wire.push(if let Some(i) = position {
                         WireRow::Previous(i)
                     } else if let Some((i, row)) =
@@ -295,6 +315,7 @@ impl<'a> TickFrame<'a> {
             state: Some(state),
             patch: None,
             rows: BTreeMap::new(),
+            chat_tail: None,
             removed: vec![],
             filter_chat,
         };
@@ -329,9 +350,14 @@ pub(crate) fn replay_tick(
 ) {
     let mut frame = TickFrame::new("replay", current, prior, vec![]);
     if let Some(old) = prior {
-        frame.compact(old, sources, true);
+        frame.compact(old, sources, true, true);
     }
     let packet: Value = serde_json::from_slice(&serde_json::to_vec(&frame).unwrap()).unwrap();
+    apply_replay(decoded, &packet);
+}
+
+#[cfg(test)]
+fn apply_replay(decoded: &mut Value, packet: &Value) {
     if let Some(full) = packet.get("state") {
         *decoded = full.clone();
         return;
@@ -346,6 +372,12 @@ pub(crate) fn replay_tick(
                 .unwrap()
                 .remove(key.as_str().unwrap());
         }
+    }
+    if let Some(tail) = packet["chatTail"].as_array() {
+        let keep = tail[0].as_u64().unwrap() as usize;
+        let prior = decoded["gameMessages"].as_array_mut().unwrap();
+        prior.drain(..prior.len() - keep);
+        prior.extend_from_slice(tail[1].as_array().unwrap());
     }
     if let Some(rows) = packet["rows"].as_object() {
         for (key, entries) in rows {
@@ -1262,7 +1294,8 @@ mod tests {
         let current = json!({"tick":2,"nearbyNpcs":[{"index":4,"id":8,"x":1},{"index":3,"id":12,"x":3,"hp":null}],
             "nearbyLocs":[{"x":5,"z":1,"id":2,"distance":6},{"x":2,"z":1,"id":1,"distance":3}]});
         let mut frame = TickFrame::new("test", &current, Some(&old), vec![]);
-        frame.compact(&old, &RowSources::default(), true);
+        let sources = RowSources::default();
+        frame.compact(&old, &sources, true, false);
         let packet = serde_json::to_value(frame).unwrap();
         assert_eq!(
             packet["rows"]["nearbyNpcs"][1],
@@ -1302,7 +1335,7 @@ mod tests {
         sources.npcs.insert(3, 1);
         sources.players.insert(4, 0);
         let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
-        frame.compact(&prior, &sources, false);
+        frame.compact(&prior, &sources, false, false);
         let wire = serde_json::to_value(frame).unwrap();
         assert_eq!(wire["rows"].as_object().unwrap().len(), 4);
         let mut decoded = wire["patch"].clone();
@@ -1321,7 +1354,8 @@ mod tests {
         }
         assert_eq!(decoded, current);
         let mut frame = TickFrame::new("p", &current, Some(&prior), vec![]);
-        frame.compact(&prior, &RowSources::default(), false);
+        let empty = RowSources::default();
+        frame.compact(&prior, &empty, false, false);
         assert!(frame.patch.unwrap().contains_key("nearbyNpcs"));
     }
 
@@ -1386,3 +1420,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "crowd_test.rs"]
+mod crowd_test;
