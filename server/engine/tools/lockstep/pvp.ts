@@ -109,7 +109,7 @@ export async function trainBench(spec: {
     let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
-    const release = !!schedule?.some(m => m.mixed?.arenaRelease || m.mixed?.v15 || m.mixed?.rivalWeights);
+    const release = !!schedule?.some(m => m.mixed?.arenaRelease || m.mixed?.v15 || m.mixed?.rivalV15 || m.mixed?.rivalWeights);
     const west = release || !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
     const east = release || !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
     World.benchClock = {
@@ -516,8 +516,8 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights || mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) ||
-                              p.x > (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights || mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) ||
+                            ? p.x < (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalV15 || mixed?.rivalWeights || mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) ||
+                              p.x > (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalV15 || mixed?.rivalWeights || mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) ||
                               p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
@@ -696,7 +696,7 @@ export async function trainBench(spec: {
                             throw Error(`Unexpected disconnect for seed ${seed}`);
                         if (helper) helper.data.logoutAccepted = true;
                         record.outcome = 'logout';
-                        if (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights) {
+                        if (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalV15 || mixed?.rivalWeights) {
                             const logoutProof = { seat: match.side, ...escapeWindow, accepted: true };
                             Object.assign(record, { logoutProof });
                             Object.assign(sample!, { logoutProof });
@@ -716,7 +716,7 @@ export async function trainBench(spec: {
             }
             for (const [i, c] of clients.entries()) {
                 const action = decisions[i];
-                if (verifyEscape && (mixed?.v15 || mixed?.rivalWeights) && action && 'walk' in action) {
+                if (verifyEscape && (mixed?.v15 || mixed?.rivalV15 || mixed?.rivalWeights) && action && 'walk' in action) {
                     const stats = sample as unknown as {full: object; rivalFull: object};
                     routedWalk(c, players[i], action.walk, action.via, () => blockedPath(i === match!.side ? stats.full : stats.rivalFull));
                 } else if (mixed?.arenaRelease && action && 'walk' in action && action.via) routedWalk(c, players[i], action.walk, action.via);

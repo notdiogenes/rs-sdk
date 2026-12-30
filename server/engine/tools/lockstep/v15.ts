@@ -1,3 +1,4 @@
+import { sequencePolicy, V15_SEQUENCE_SIZE, type SequenceTrace } from './v15-sequence.js';
 // One outcome-trained action scorer. No incumbent action or match seed is an input.
 import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
 import type { MobileAction } from './tactics.js';
@@ -9,14 +10,15 @@ import { DEEP, EDGE_Z } from './arena-map.js';
 export function v15Audit() {
     return { steps: 0, choices: 0, hash: 0, adjacentSnare: 0, selectedSnare: 0, selectedAdjacentSnare: 0, counts: { attack: 0, cast: 0, eat: 0, walk: 0, wait: 0 } };
 }
-export type V15Audit = ReturnType<typeof v15Audit>;
+export type V15Audit = ReturnType<typeof v15Audit> & SequenceTrace;
 // Shared context for primary orders and concurrent protection, boost and gear choices.
 // The last ten coefficients score action attributes. Every coefficient is trainable.
 const WIDTH = 20;
 export const V15_SIZE = 14 * WIDTH + 10;
 export function autonomous(config: CombatConfig, w: number[]) {
-    if (w.length !== V15_SIZE || !w.every(Number.isFinite) || config.weights || config.backbone) throw Error('Invalid standalone v15');
+    if ((w.length !== V15_SIZE && w.length !== V15_SEQUENCE_SIZE) || !w.every(Number.isFinite) || config.weights || config.backbone) throw Error('Invalid standalone v15');
     const { opponent, duel, map, audit } = config;
+    const sequence = w.length === V15_SEQUENCE_SIZE ? sequencePolicy(w, config.explore, audit) : undefined;
     let stopped = false,
         last = -1,
         lastMeal = -Infinity,
@@ -92,6 +94,8 @@ export function autonomous(config: CombatConfig, w: number[]) {
                 equip = id;
             }
         };
+        const menu = sequence?.(v, ctx, !!duel);
+        menu?.offer(0, null, current, 0);
         const sight = map.sight(0, v.x, v.z, v.foeX!, v.foeZ!);
         const weaponValue = (id: number) => attr(0) * +(id === current) + (attr(1) * (items[id]?.[5] ?? 0)) / 100;
         if (gap >= 1 && (!v.armed || !rules.noSpecial)) {
@@ -100,9 +104,16 @@ export function autonomous(config: CombatConfig, w: number[]) {
             if (!rules.noMelee && ((gap === 1 && sight) || (!rules.noMovement && !v.caught))) {
                 const ids = new Set(kit.melee);
                 if (weaponStyle(current) !== 'ranged') ids.add(current);
-                for (const id of ids) offer(melee + weaponValue(id), { attack: opponent }, id);
+                for (const id of ids) {
+                    offer(melee + weaponValue(id), { attack: opponent }, id);
+                    menu?.offer(1, { attack: opponent }, id, weaponValue(id));
+                }
             }
-            for (const id of kit.ranged) if (sight && gap <= items[id]![3]) offer(ranged + weaponValue(id), { attack: opponent }, id);
+            for (const id of kit.ranged)
+                if (sight && gap <= items[id]![3]) {
+                    offer(ranged + weaponValue(id), { attack: opponent }, id);
+                    menu?.offer(2, { attack: opponent }, id, weaponValue(id));
+                }
         }
         if (gap >= 1 && gap <= 9 && sight) {
             const magic = score(3),
@@ -110,10 +121,15 @@ export function autonomous(config: CombatConfig, w: number[]) {
             for (const { spell, weapon } of kit.magic) {
                 if (spell.freeze && rules.noMovement) continue;
                 if (spell.name === 'snare' && gap === 1) snare = true;
+                menu?.offer(spell.freeze ? 4 : 3, { cast: opponent, component: spell.component }, weapon, (attr(2) * spell.hit) / 30 + (attr(3) * spell.freeze) / 32 + attr(0) * +(weapon === current));
                 offer((spell.freeze ? hold : magic) + (attr(2) * spell.hit) / 30 + (attr(3) * spell.freeze) / 32 + attr(0) * +(weapon === current), { cast: opponent, component: spell.component }, weapon);
             }
         }
-        if (t - lastMeal >= 3 && v.hp < v.maxHp) for (const [eat, id] of kit.meals) offer(score(5), { eat, id });
+        if (t - lastMeal >= 3 && v.hp < v.maxHp)
+            for (const [eat, id] of kit.meals) {
+                offer(score(5), { eat, id });
+                menu?.offer(5, { eat, id }, current, 0);
+            }
         if (!rules.noMovement && !v.caught) {
             const walk = score(6);
             for (const length of [1, 4, 8])
@@ -126,8 +142,16 @@ export function autonomous(config: CombatConfig, w: number[]) {
                         if (duel ? !duel.inside(x, z) : x < 3073 || x > 3197 || z > DEEP.z + 4 || z < (config.mode === 'escape' ? EDGE_Z - 1 : EDGE_Z)) continue;
                         const d = Math.max(Math.abs(x - v.foeX!), Math.abs(z - v.foeZ!));
                         const value = walk + attr(4) * i + attr(5) * j + (attr(6) * length) / 8 + (attr(7) * (d - gap)) / 8;
-                        if (value > best && map.walk(0, v.x, v.z, x, z)) offer(value, { walk: [x, z] });
+                        if ((menu || value > best) && map.walk(0, v.x, v.z, x, z)) {
+                            offer(value, { walk: [x, z] });
+                            menu?.offer(6, { walk: [x, z] }, current, 0, [i, j, length / 8, (d - gap) / 8]);
+                        }
                     }
+        }
+        if (menu) {
+            const selected = menu.choose();
+            out.primary = selected.action;
+            equip = selected.id;
         }
         const equipItem = (id: number) => {
             const item = v.pack!.find(s => s[1] === id);

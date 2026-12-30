@@ -59,6 +59,7 @@ export type CombatConfig = {
     backbone?: Backbone;
     weights?: number[];
     v15?: number[];
+    explore?: number;
     audit?: V15Audit;
     safety?: number;
 };

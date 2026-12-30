@@ -1,0 +1,44 @@
+[
+  {
+    "stage": 1,
+    "steps": 39875,
+    "planChanged": 765,
+    "memoryChanged": 773,
+    "weights": "ed971d796fb1f7537de607b8568444f5ac21eb8fa0c235b2f4fffb89bc1d15f1"
+  },
+  {
+    "stage": 2,
+    "steps": 40629,
+    "planChanged": 671,
+    "memoryChanged": 915,
+    "weights": "08bbeada116b01c568e9b0c79aff682671c071effb60c381ad862c508c12597f"
+  },
+  {
+    "stage": 3,
+    "steps": 37189,
+    "planChanged": 502,
+    "memoryChanged": 669,
+    "weights": "52da9a5180a2e73fca3c942e329225e838d51d4fe5ebd3bc15927f04d3f8a551"
+  },
+  {
+    "stage": 4,
+    "steps": 39224,
+    "planChanged": 304,
+    "memoryChanged": 458,
+    "weights": "86adf14ff89f5441d7dbbc1a3a47b39f0052210aa144600e57e80a429af40f47"
+  },
+  {
+    "stage": 5,
+    "steps": 39299,
+    "planChanged": 341,
+    "memoryChanged": 669,
+    "weights": "fc95456db460537200153cff16998a29463ca60b732908131f03a1ce13183ccb"
+  },
+  {
+    "stage": 6,
+    "steps": 43134,
+    "planChanged": 292,
+    "memoryChanged": 769,
+    "weights": "1769cf509f76bd25a52908892bc12a1bc1e2c91d72e94f522fc301af98c787ed"
+  }
+]

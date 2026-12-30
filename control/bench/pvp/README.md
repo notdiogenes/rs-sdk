@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Sequence Combat candidate](V15-SEQUENCE.md) · [Paired Referee results and water-staff test](V15-SEQUENCE-REFEREE.md)
+
 [v15 · Independent Combat candidate](V15.md) · [Independent decision audit and benchmarks](V15-REFEREE.md)
 
 [Unified v14 · Break Contact](UNIFIED-BROWSER.md) · [Independent browser qualification](UNIFIED-REFEREE.md) · [PvP Arena Frontier qualification](ALIGNED-ARENA-REFEREE.md) · [Previous Arena scoring](UNIFIED-ARENA-REFEREE.md)

@@ -48,7 +48,9 @@ type Fixture = {
     arm: string;
     defender: Outfit;
     attacker: Outfit;
-    rival?: 'v14';
+    rival?: 'v14' | 'v15';
+    rivalV15?: number[];
+    explore?: number;
     staffProbe?: boolean;
     v15?: number[];
 };
@@ -84,7 +86,9 @@ function dispatch(p: SimPlayer, other: SimPlayer, a: MobileAction) {
 for (const [i, game] of games.entries()) {
     const { seed, side, arm, defender, attacker } = game;
     assert.ok(side === 0 || side === 1);
-    if (game.rival === 'v14') {
+    if (game.rival) {
+        assert.ok(game.rival === 'v14' ? !game.rivalV15 : game.rival === 'v15' && game.rivalV15?.length === 290);
+        assert.ok(game.explore === undefined || (game.v15 && Number.isSafeInteger(game.explore)));
         assert.equal(game.safety, 50);
         assert.ok(!game.weights && !game.adaptive);
         assert.ok(arm === 'v14' ? game.unified && !game.v15 : !game.unified && game.v15?.length);
@@ -132,12 +136,12 @@ for (const [i, game] of games.entries()) {
         opponent: b.slot,
         map,
         duel: arena,
-        ...(game.rival === 'v14' ? unifiedPolicy('deathmatch', 50) : {})
+        ...(game.rival === 'v14' ? unifiedPolicy('deathmatch', 50) : game.rival === 'v15' ? { v15: game.rivalV15, safety: 50 } : {})
     });
     const weights = game.v15;
     const audit = v15Audit();
     const controller = weights
-        ? candidateCombat(() => ({ v15: weights, audit, allowRescue: false }))
+        ? candidateCombat(() => ({ v15: weights, audit, explore: game.explore, allowRescue: false }))
         : game.unified
           ? game.weights
               ? candidateCombat((mode, safety) => unifiedPolicy(mode, safety, game.weights))

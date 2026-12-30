@@ -28,9 +28,11 @@ export type Mixed = {
     actor?: 'v15' | 'v13' | 'v14' | 'reversal';
     v15?: number[];
     rivalWeights?: number[];
+    rivalV15?: number[];
+    explore?: number;
     hunter?: boolean;
     development?: boolean;
-    opponent?: 'v14' | 'v13' | 'reversal';
+    opponent?: 'v15' | 'v14' | 'v13' | 'reversal';
     backbone?: string;
     arenaRelease?: boolean;
     rivalBackbone?: string;
@@ -67,12 +69,14 @@ const animations = cues.animations as Record<number, Style>;
 export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Player, map: Terrain, client: MemoryClient, test: Mixed, defending: boolean, base?: Backbone) {
     const actor = defending ? test.actor : test.opponent;
     const audit = actor === 'v15' ? v15Audit() : undefined;
+    const candidateWeights = defending ? test.v15 : test.rivalV15;
     const weights = defending ? test.weights : test.rivalWeights;
-    if (actor === 'v15' ? !test.v15 : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');
+    if (actor === 'v15' ? !candidateWeights : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');
     if (!defending && test.hunter) mode = 'deathmatch';
     const config = {
         backbone: actor === 'v14' || actor === 'v13' ? base : undefined,
-        v15: actor === 'v15' ? test.v15 : undefined,
+        v15: actor === 'v15' ? candidateWeights : undefined,
+        explore: defending ? test.explore : undefined,
         audit,
         safety: test.safety,
         weights: actor === 'v14' ? weights : undefined,
@@ -85,7 +89,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     };
     const candidate =
         actor === 'v15' && test.fleet
-            ? candidateCombat(() => ({ v15: test.v15!, audit, allowRescue: false }))
+            ? candidateCombat(() => ({ v15: test.v15!, audit, explore: test.explore, allowRescue: false }))
             : defending && actor === 'v14' && test.fleet
               ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
               : undefined;
@@ -121,7 +125,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     };
     if (audit) Object.assign(counts, { v15: audit });
     const miss =
-        test.v15 || test.rivalWeights
+        test.v15 || test.rivalWeights || test.rivalV15
             ? () => {
                   blockedPath(counts);
               }
