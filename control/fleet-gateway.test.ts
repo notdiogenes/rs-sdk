@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { registerFleetSession } from '../server/gateway/gateway';
 import { openFleetGateway, readFleetGateway } from './fleet-gateway';
+import { localGatewayActive } from './dashboard-live-state';
 import { gatewayCredentials, hostedBotState } from './hosted-bot';
 
 test('private sessions authenticate each account, reconstruct state, rotate on restart and leave hosted clients alone', async () => {
@@ -13,6 +14,7 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
     writeFileSync(join(dir, 'bot.env'), 'BOT_USERNAME=Scout\nPASSWORD=game-only\nSERVER=rs-sdk.maxbittker.com\n');
     const hosted = await gatewayCredentials(username, dir, dir);
     expect(hosted.gatewayUrl).toBe('wss://rs-sdk.maxbittker.com/gateway');
+    expect(await localGatewayActive(username, dir, dir)).toBeFalse();
     let a = openFleetGateway(dir, username, password, registerFleetSession);
     const b = openFleetGateway(dir, 'Atlas', password, registerFleetSession);
     const base = a.gatewayUrl.replace('ws:', 'http:');
@@ -37,6 +39,7 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
         expect(await (await status(a.gatewayPassword)).json()).toMatchObject({ status: 'dead', controllers: [] });
         expect((await fetch(url, { headers: { origin: 'https://example.org' } })).status).toBe(403);
         expect(await hostedBotState(username, dir, false, dir)).toBeNull();
+        expect(await localGatewayActive(username, dir, dir)).toBeFalse();
         const ready = Promise.withResolvers<void>();
         ws = new WebSocket(a.gatewayUrl);
         ws.onopen = () => ws!.send(JSON.stringify({ type: 'connected', username, password: local.password }));
@@ -54,6 +57,12 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
         }
         expect(sample?.state).toMatchObject({ tick: 2, skills: [] });
         expect(sample?.state).not.toHaveProperty('target');
+        expect(await localGatewayActive(username, dir, dir)).toBeFalse();
+        ws.send(JSON.stringify({ type: 'state_patch', base: 2, changes: {
+            tick: 3, inGame: true, player: { name: username, worldX: 2660, worldZ: 3300 },
+        }, removed: [] }));
+        for (let n = 0; n < 50 && !await localGatewayActive(username, dir, dir); n++) await Bun.sleep(10);
+        expect(await localGatewayActive(username, dir, dir)).toBeTrue();
         a.release();
         expect(await gatewayCredentials(username, dir, dir)).toEqual(hosted);
         a = openFleetGateway(dir, username, password, registerFleetSession);

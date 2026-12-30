@@ -51,6 +51,7 @@ export type PlanBackend = {
     status(): ControllerStatus;
     prepare(signal: AbortSignal): Promise<void>;
     observe(): Promise<BotWorldState | null>;
+    supplyHeartbeat?(runId: string): Promise<number | undefined>;
     readJournal?(): BotWorldState['questJournal'];
     readBank?(signal: AbortSignal): Promise<BotWorldState | null>;
     start(task: ActivityId, skill?: string, bankTarget?: number, options?: ActivityOptions, release?: WorkerRelease,
@@ -456,11 +457,17 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     function requestUpdate(bot: string, index: number, planRevision: string, runId: string,
         release: WorkerRelease, mode: 'safe' | 'now', reviewed?: Step) {
-        const running = jobs.get(bot.toLowerCase())?.backend?.activeUpdate?.();
+        const backend = jobs.get(bot.toLowerCase())?.backend;
+        const running = backend?.activeUpdate?.();
         if (running?.runId === runId && (running.placement?.mode === 'adapter' || running.placement?.restartRequired)) {
             // Re-read run, plan and pending state in queueUpdate after the asynchronous Git check.
-            return adapterUpdateBlock(running, release, updates).then(reason => {
+            return adapterUpdateBlock(running, release, updates).then(async reason => {
                 if (reason) throw new PlanEditConflict(reason);
+                // A lightweight poll never authorizes a stop. Refresh before the
+                // initial safety check as well as at the actual transition.
+                if (mode === 'now' && backend?.supplyHeartbeat && !await backend.observe()) {
+                    throw new PlanEditConflict('Wait for fresh game state before updating.');
+                }
                 queueUpdate(bot, index, planRevision, runId, release, mode, reviewed);
             });
         }
@@ -790,6 +797,8 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 returningCommand?.resolve();
                 returningCommand = undefined;
                 let lastLive = Date.now();
+                let heartbeatCount = 0;
+                let heartbeatTick: number | undefined;
                 let reportedStateLoss = false;
                 let previous = lastLive;
                 let endedAt = 0;
@@ -797,15 +806,37 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
                 let missingEditSince = 0;
                 let command: Extract<PendingTransition, { kind: 'command' }> | undefined;
                 let finishing: { step: Step; completion: StepCompletion } | undefined;
+                // A single supply condition needs a verified task exit. Between full
+                // reads, verify gateway and client liveness without encoding the world.
+                // Recheck plan ownership after I/O. Never use a heartbeat as proof.
+                const steady = () => !job.pending && !job.commandActive && plan.steps[plan.index] === step &&
+                    !plan.evidenceWait && !missedReading && !reportedStateLoss && !missingFinishSince &&
+                    !work.inserted && isSupplyFinishType(work.finish.type) && !work.finish.anyOf?.length &&
+                    (!plan.repeat || plan.repeat.type === 'forever' || plan.repeat.type === 'cycles') &&
+                    backend?.activeUpdate?.()?.runId === runId;
                 for (;;) {
                     signal.throwIfAborted();
                     await Bun.sleep(interval);
                     signal.throwIfAborted();
                     // Some backends refresh a shared state object in place.
-                    const previousTick = state.tick;
+                    const previousTick = heartbeatTick ?? state.tick;
+                    if (runId && backend.supplyHeartbeat && heartbeatCount < 3 && steady()) {
+                        const tick = await backend.supplyHeartbeat(runId).catch(() => undefined);
+                        signal.throwIfAborted();
+                        if (!job.pending && !job.commandActive) syncRoutine(plan);
+                        if (tick !== undefined && tick > previousTick && steady()) {
+                            capture(plan);
+                            heartbeatCount++;
+                            heartbeatTick = tick;
+                            previous = lastLive = Date.now();
+                            continue;
+                        }
+                    }
+                    heartbeatTick = undefined;
                     const snapshot = await backend.observe().catch(() => null);
                     signal.throwIfAborted();
                     const now = Date.now();
+                    heartbeatCount = 0;
                     let status = backend.status();
                     if (plan.steps[plan.index] === step) {
                         const observed = status.task?.name === work.task ? status.task.pendingFoodReserve :

@@ -340,3 +340,26 @@ test('explicit objectives outlive batches but yield to nested providers, proof a
     expect(rows()[2].state).toBe('Planned');
     expect(rows().at(-1).state).toBe('Running');
 });
+
+test('milestone polling merges names in insertion order across unrelated activity and honors the run cursor', () => {
+    const dir = mkdtempSync(join(process.cwd(), '.progress-test-'));
+    const audit = dashboardAudit(dir);
+    try {
+        const first = audit.begin('Scout', 'pickpocket-knights', null, null, []);
+        const other = audit.begin('Rover', 'pickpocket-knights', null, null, []);
+        audit.append(first, { kind: 'milestone', name: 'requirement-satisfied' });
+        audit.append(other, { kind: 'milestone', name: 'requirement-satisfied' });
+        audit.appendBatch(first, Array.from({ length: 1000 }, () => ({ kind: 'action', name: 'pickpocket' })));
+        audit.append(first, { kind: 'decision', name: 'activity-objective' });
+        audit.append(first, { kind: 'milestone', name: 'requirement-satisfied' });
+        const records = audit.history.events(first, 0);
+        expect(records.map(row => JSON.parse(row.data).name)).toEqual([
+            'requirement-satisfied', 'activity-objective', 'requirement-satisfied',
+        ]);
+        expect(audit.history.events(first, records[0]!.id)).toEqual(records.slice(1));
+        expect(audit.history.events(first, records[2]!.id)).toEqual([]);
+    } finally {
+        audit.close();
+        rmSync(dir, { recursive: true, force: true });
+    }
+});

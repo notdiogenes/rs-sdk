@@ -111,7 +111,7 @@ function fixture() {
     });
     let manager = open();
     return {
-        directory, status, game, get manager() { return manager; }, started, settings, channel, messages, end, stateEvents,
+        directory, status, game, backend, get manager() { return manager; }, started, settings, channel, messages, end, stateEvents,
         async reopen() {
             await manager.pause(bot);
             manager.close();
@@ -950,3 +950,64 @@ test('Barrows never replaces an explicit journal value or finishes Priest in Per
         expect(prerequisiteState(barrows, absent, { readJournal: () => live.questJournal })).toBe(absent);
     }
 });
+
+test('supply heartbeat skips only steady polls and never completes a plan without the exit receipt', async () => {
+    const run = fixture();
+    const observe = spyOn(run.backend, 'observe');
+    let beats = 0;
+    run.backend.supplyHeartbeat = async () => {
+        beats++;
+        if (beats === 2) return run.game.tick; // A stuck feed requires a full read.
+        if (beats === 3) run.end({ completion: 'shark-stock-low' });
+        return run.game.tick + beats;
+    };
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 50 } }]));
+        await until(() => run.started.length === 1);
+        const initial = observe.mock.calls.length;
+        await until(() => beats === 1);
+        expect(observe).toHaveBeenCalledTimes(initial);
+        expect(run.manager.get(bot)?.status).toBe('running');
+        await until(() => beats === 2);
+        expect(observe).toHaveBeenCalledTimes(initial + 1);
+        await until(() => run.manager.get(bot)?.status === 'complete');
+        expect(observe).toHaveBeenCalledTimes(initial + 2);
+        expect(run.manager.get(bot)?.lastFinished?.finish.type).toBe('shark-stock-low');
+    } finally { await run.close(); }
+}, 22_000);
+
+test('a checkpoint request during a heartbeat gets a full read before proceeding', async () => {
+    const run = fixture();
+    const observe = spyOn(run.backend, 'observe');
+    const poll = Promise.withResolvers<number>();
+    let entered = false;
+    run.backend.supplyHeartbeat = async () => { entered = true; return poll.promise; };
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 50 } }]));
+        await until(() => entered);
+        const initial = observe.mock.calls.length;
+        run.channel.receive({ type: 'fleet-update-supported' });
+        await run.manager.requestUpdate(bot, 0, run.manager.get(bot)!.revision, 'run:1', laterRelease, 'safe');
+        poll.resolve(run.game.tick + 1);
+        await until(() => run.messages.length === 1);
+        expect(observe).toHaveBeenCalledTimes(initial + 1);
+        expect(run.messages[0]?.type).toBe('fleet-update-request');
+        expect(run.stopped()).toBe(0);
+    } finally { poll.resolve(0); await run.close(); }
+}, 20_000);
+
+test('after three lightweight polls a continuing supply plan reads the full world again', async () => {
+    const run = fixture();
+    const observe = spyOn(run.backend, 'observe');
+    let beats = 0;
+    run.backend.supplyHeartbeat = async () => run.game.tick + ++beats;
+    try {
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'shark-stock-low', quantity: 50 } }]));
+        await until(() => run.started.length === 1);
+        const initial = observe.mock.calls.length;
+        await until(() => observe.mock.calls.length > initial, 14_000);
+        expect(beats).toBe(3);
+        expect(run.manager.get(bot)?.status).toBe('running');
+        expect(run.stopped()).toBe(0);
+    } finally { await run.close(); }
+}, 24_000);

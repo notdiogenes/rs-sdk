@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { inventoryControls } from './dashboard-inventory';
-import { dashboardClientFeed, fleetAvailability } from './dashboard-live-state';
+import { dashboardClientFeed, fleetAvailability, localGatewayActive } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
 import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
@@ -1031,6 +1031,19 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                         await Bun.sleep(4000);
                     }
                 }
+            },
+            async supplyHeartbeat(runId: string) {
+                const active = client;
+                const running = task;
+                if (!active || active.browser || active.stopping || active.process?.exitCode !== null ||
+                    !running || running.runId !== runId || running.stopping || running.process.placement?.mode !== 'adapter') return;
+                if (!await localGatewayActive(bot, workingDir, runtimeDir)) return;
+                if (active !== client || active.stopping || active.process.exitCode !== null || running !== task ||
+                    running.stopping || running.finishedScript || running.completion || running.process.exitCode !== null) return;
+                const frame = active.feed.state();
+                if (!frame?.state.inGame || !frame.state.player || !Number.isSafeInteger(frame.state.tick)) return;
+                const age = Date.now() - frame.at;
+                if (age >= 0 && age <= 2000) return frame.state.tick;
             },
             async observe() {
                 const sample = await hostedBotState(bot, workingDir, false, client?.browser ? undefined : runtimeDir).catch(error => {

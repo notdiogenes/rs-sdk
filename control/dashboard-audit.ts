@@ -124,8 +124,11 @@ export function dashboardAudit(directory: string, clock = Date.now) {
             SELECT 1 FROM audit_events e WHERE e.run_id = r.id AND e.name = 'task-started'
             AND e.kind = 'worker' AND json_extract(e.data, '$.planned') = 1)
         ORDER BY started_at DESC`).all();
+    // The plan cursor only advances on a milestone. A run/id range scan would
+    // reread every unrelated action on every poll until the next milestone.
+    // Seek each eligible name, then order just the matches across names.
     const timeline = db.query<{ id:number; at:number; data:string }, [string,number]>(`
-        SELECT id, at, data FROM audit_events WHERE run_id = ? AND id > ?
+        SELECT id, at, data FROM audit_events INDEXED BY audit_events_run_name WHERE run_id = ? AND id > ?
         AND name IN ('activity-objective','production-prerequisite','air-staff-purchased','camelot-demand','wind-strike-demand','requirement-source','strike-rune-source','runecraft-batch-confirmed','requirement-satisfied','requirement-source-outcome',
             'mining-product-confirmed','cooking-batch-completed','quest-ground-item-picked','dragon-slayer-maze-door-passed',
             'heroes-accepted','production-prerequisite-confirmed','fishing-production-order','fishing-tackle-route',

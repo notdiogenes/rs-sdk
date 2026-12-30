@@ -762,7 +762,9 @@ test('reloads a committed Fleet Desk presentation while the same audit writer ke
     const audit = dashboardAudit(directory);
     const reports = new Database(join(directory, 'activity-audit.sqlite'), { readonly: true });
     try {
+        mkdirSync(join(source, 'tasks/barrows'), { recursive: true });
         for (const file of [
+            'tasks/barrows/context.ts',
             'activity-explanations.ts', 'activity-explanation-contract.ts', 'dashboard-goal-detail.js', 'dashboard-goal-work.js', 'dashboard-roster-view.js', 'dashboard-roster-plan.js',
             'dashboard-roster-style.js', 'dashboard-roster-ui.js', 'dashboard-roster-map.js', 'dashboard-roster-art.js',
             'dashboard-roster-panes.js', 'dashboard-roster-history.js', 'dashboard-bank-selection.js', 'dashboard-roster-assets.js',

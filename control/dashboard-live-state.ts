@@ -1,6 +1,6 @@
 import type { FleetBankFrame, FleetStateFrame, FleetTransportFrame, FleetViewState } from '../sdk/fleet-telemetry';
 import type { BankItem, BotWorldState } from '../sdk/types';
-import { hostedBotState, isFreshBotState } from './hosted-bot';
+import { gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
 
 export type FleetStateReading = {
     state: (FleetViewState & { bank?: BotWorldState['bank'] }) | null;
@@ -50,4 +50,19 @@ export function dashboardStateReader(runtimeDir?: string) {
         }
         return request;
     };
+}
+
+// A liveness check for an already attached adapter. Never use this as a
+// world snapshot, a finish receipt or evidence that it is safe to stop.
+export async function localGatewayActive(bot: string, directory: string, runtimeDir: string): Promise<boolean> {
+    const { username, password, gatewayUrl } = await gatewayCredentials(bot, directory, runtimeDir);
+    const url = new URL(`/status/${encodeURIComponent(username)}`, gatewayUrl);
+    if (url.protocol !== 'ws:' || url.hostname !== '127.0.0.1') return false;
+    url.protocol = 'http:';
+    const response = await fetch(url, { signal: AbortSignal.timeout(1000), redirect: 'error',
+        headers: { Authorization: 'Bearer ' + password } });
+    if (!response.ok) return false;
+    const status = await response.json() as { status?: string; inGame?: boolean; player?: object; stateAge?: number };
+    return status.status === 'active' && status.inGame === true && !!status.player &&
+        typeof status.stateAge === 'number' && isFreshBotState(status.stateAge) && status.stateAge <= 2000;
 }
