@@ -1,4 +1,4 @@
-import { v15Audit } from './v15.js';
+import { v15Audit, type V15Audit } from './v15.js';
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
 import { candidateCombat } from './duel-combat.js';
@@ -70,7 +70,8 @@ export function confirm(p: Player, kit: Outfit, defender: boolean) {
 const animations = cues.animations as Record<number, Style>;
 export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Player, map: Terrain, client: MemoryClient, test: Mixed, defending: boolean, base?: Backbone) {
     const actor = defending ? test.actor : test.opponent;
-    const audit = actor === 'v15' ? v15Audit() : undefined;
+    const audit: V15Audit | undefined = actor === 'v15' ? v15Audit() : undefined;
+    if (audit && defending && test.development && test.explore !== undefined) audit.trace = [];
     const candidateWeights = defending ? test.v15 : test.rivalV15;
     const weights = defending ? test.weights : test.rivalWeights;
     if (actor === 'v15' ? !candidateWeights : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');

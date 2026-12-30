@@ -119,3 +119,20 @@ test('trajectory forks preserve the prefix and geography records actual movement
     expect(x[1]![57]).toBe(-0.5);
     expect(x[6]!.slice(51, 59)).toEqual(y[6]!.slice(51, 59));
 });
+
+test('recording Sequence at 0.15 leaves the sampled decisions unchanged', () => {
+    const run = (record: boolean) => {
+        const audit: V15Audit = v15Audit();
+        if (record) audit.trace = [];
+        const fighter = studyArena('inference', { ...config, audit }, 350);
+        const actions = Array.from({ length: 48 }, (_, t) => fighter.step(t, frame()));
+        const { trace, ...summary } = audit;
+        return { trace, actions, summary };
+    };
+    const plain = run(false);
+    const recorded = run(true);
+    expect(plain.trace).toBeUndefined();
+    expect(recorded.trace).toHaveLength(48);
+    expect(recorded.actions).toEqual(plain.actions);
+    expect(recorded.summary).toEqual(plain.summary);
+});

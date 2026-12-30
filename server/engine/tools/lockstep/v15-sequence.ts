@@ -20,7 +20,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
     const temperature = extended ? w[w.length - 1]! : 0;
     if (temperature < 0 || (temperature && seed === undefined)) throw Error('Invalid sampler');
     let random = seed === undefined ? undefined : randomStream(seed);
-    const trace = random && audit && !temperature ? (audit.trace = [] as number[][]) : undefined;
+    const trace = random && audit && (!temperature || audit.trace !== undefined) ? (audit.trace = [] as number[][]) : undefined;
     const history = Array<number>(7).fill(0);
     let previous = -1,
         plan = -1,
