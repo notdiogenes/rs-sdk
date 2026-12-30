@@ -1,11 +1,20 @@
 // In-process updates keep trajectories out of schedule JSON and bound memory.
 import { mix, randomStream } from './clock.js';
-import { backward, initialize, Optimizer, validate, type AdamState, type Checkpoint } from './zero-net.js';
+import {
+    backward,
+    castingRival,
+    initialize,
+    Optimizer,
+    validate,
+    type AdamState,
+    type Checkpoint
+} from './zero-net.js';
 import type { ZeroActor } from './zero.js';
 
 type DemoState = { model: Checkpoint; optimizer: AdamState; init: number };
 type RolloutState = DemoState & { baseline: number[]; hall: Checkpoint[]; draws: number; games: number };
 export type Training = {
+    prayer?: 'measure' | 'drill' | 'practice';
     resumeRL?: RolloutState;
     saveRLState?: boolean;
     saveDemoState?: boolean;
@@ -25,6 +34,34 @@ class Member {
     baseline = [0.5, 0.5];
     orders = [0, 0, 0, 0, 0];
     constructor(public model: Checkpoint) {}
+}
+
+type Attack = { tick: number; style: string; protected: boolean };
+
+// Called after the terminal tick. A roll is dated to the decision that
+// immediately preceded its world cycle. Misses still supply a style label.
+export function prayerTargets(actor: Pick<ZeroActor, 'frames'>, incoming: Attack[]) {
+    const targets = new Int8Array(actor.frames.length);
+    const stats = { magic: 0, melee: 0, guardedMagic: 0, guardedMelee: 0, skipped: 0 };
+    let previous = -1;
+    for (const roll of incoming) {
+        const { tick, style } = roll;
+        if (
+            !Number.isInteger(tick) ||
+            tick <= previous ||
+            tick >= targets.length ||
+            (style !== 'barrage' && style !== 'melee')
+        )
+            throw Error('Unexpected Zero attack');
+        previous = tick;
+        const magic = style === 'barrage';
+        stats[magic ? 'magic' : 'melee']++;
+        if (roll.protected) stats[magic ? 'guardedMagic' : 'guardedMelee']++;
+        // The actor masks both protection actions when points are exhausted.
+        if (actor.frames[tick].input[5] > 0) targets[tick] = magic ? 1 : 2;
+        else stats.skipped++;
+    }
+    return { targets, stats };
 }
 
 export class League {
@@ -66,6 +103,8 @@ export class League {
         const state = spec.resumeRL;
         if (spec.saveRLState && (method !== 'imitation' || generation !== 64))
             throw Error('Expected single imitation learner');
+        if (spec.prayer !== undefined && (!state || !['measure', 'drill', 'practice'].includes(spec.prayer)))
+            throw Error('Prayer study requires a resumed self-play checkpoint');
         if (state) {
             const { games, draws, hall, baseline } = state;
             if (
@@ -111,7 +150,9 @@ export class League {
         }
         if (this.hall.length && Math.floor(game / 8 / this.members.length) % 4 === 2) {
             this.opponent = 'archive';
-            return { own, rival: this.hall[Math.floor(this.rng() * this.hall.length)] };
+            const rival = this.hall[Math.floor(this.rng() * this.hall.length)];
+            const drill = this.spec.prayer === 'drill' || this.spec.prayer === 'practice';
+            return { own, rival: drill ? castingRival(rival) : rival };
         }
         if (this.members.length > 1) {
             // The exploiter repeatedly challenges the incumbent.
@@ -124,13 +165,29 @@ export class League {
         }
         return { own, rival: own };
     }
-    finish(round: number, actor: ZeroActor, deathmatch: boolean, alive: boolean, win: boolean, timeout: boolean) {
-        // Terminal objectives only. Divide Escape by 1.8 so both are in [0,1].
+    finish(
+        round: number,
+        actor: ZeroActor,
+        deathmatch: boolean,
+        alive: boolean,
+        win: boolean,
+        timeout: boolean,
+        incoming?: Attack[]
+    ) {
+        // Normalize terminal scores before computing the policy gradient.
         const score = timeout ? 0 : deathmatch ? +win : (+win + 0.8 * +alive) / 1.8;
         const m = this.members[this.learner],
             mode = +deathmatch;
         const gain = this.teacher ? 1 : score - m.baseline[mode];
-        backward(m.model.weights, actor.frames, gain, m.optimizer.grad);
+        if (!!this.spec.prayer !== !!incoming) throw Error('Missing or unexpected prayer audit');
+        const prayer = incoming && prayerTargets(actor, incoming);
+        backward(
+            m.model.weights,
+            actor.frames,
+            gain,
+            m.optimizer.grad,
+            this.spec.prayer === 'practice' ? prayer?.targets : undefined
+        );
         if (!this.teacher) {
             this.played++;
             m.baseline[mode] += 0.05 * gain;
@@ -156,7 +213,16 @@ export class League {
             m.optimizer = new Optimizer();
         }
         if (after > 0 && after % (this.members.length * this.spec.generation) === 0) this.select(round + 1);
-        return { score, win, alive, timeout, member: this.learner, opponent: this.opponent, orders: actor.counts };
+        return {
+            score,
+            win,
+            alive,
+            timeout,
+            member: this.learner,
+            opponent: this.opponent,
+            orders: actor.counts,
+            prayer: prayer?.stats
+        };
     }
     private select(played: number) {
         const ids = this.members.map((_, i) => i).sort((a, b) => this.members[b].score - this.members[a].score);

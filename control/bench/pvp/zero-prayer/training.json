@@ -1,0 +1,416 @@
+{
+  "start": 5376,
+  "end": 7680,
+  "batch": 768,
+  "extraStarts": 34560,
+  "archiveCastLogitIncrease": 4,
+  "protectionWeight": 0.25,
+  "totals": {
+    "plain": {
+      "self": {
+        "magic": 12062,
+        "melee": 180565,
+        "guardedMagic": 2480,
+        "guardedMelee": 163435,
+        "skipped": 231
+      },
+      "archive": {
+        "magic": 4683,
+        "melee": 58689,
+        "guardedMagic": 895,
+        "guardedMelee": 53139,
+        "skipped": 92
+      },
+      "ticks": 1110100,
+      "timeouts": 0
+    },
+    "drill": {
+      "self": {
+        "magic": 12197,
+        "melee": 180959,
+        "guardedMagic": 2463,
+        "guardedMelee": 162709,
+        "skipped": 247
+      },
+      "archive": {
+        "magic": 44174,
+        "melee": 13809,
+        "guardedMagic": 6137,
+        "guardedMelee": 12381,
+        "skipped": 386
+      },
+      "ticks": 1120501,
+      "timeouts": 0
+    },
+    "prayer": {
+      "self": {
+        "magic": 10661,
+        "melee": 168348,
+        "guardedMagic": 3040,
+        "guardedMelee": 137089,
+        "skipped": 75
+      },
+      "archive": {
+        "magic": 41630,
+        "melee": 13601,
+        "guardedMagic": 9514,
+        "guardedMelee": 11078,
+        "skipped": 237
+      },
+      "ticks": 1038900,
+      "timeouts": 0
+    }
+  },
+  "replicas": [
+    {
+      "init": 45000,
+      "long": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+      "initialState": "307109e8176843255427114557f7235f7287e043df2106ad7d5d257bde09f687",
+      "branches": {
+        "plain": {
+          "self": {
+            "magic": 2397,
+            "melee": 36341,
+            "guardedMagic": 660,
+            "guardedMelee": 33330,
+            "skipped": 85
+          },
+          "archive": {
+            "magic": 941,
+            "melee": 12102,
+            "guardedMagic": 236,
+            "guardedMelee": 11086,
+            "skipped": 43
+          },
+          "state": "4201a4bac1af1e872abf7a50f120414d51a2779ea8737612e2719334886a0f15",
+          "extensions": "c901280014870034d5d3b6d0734626e1c2f3152f6e3e859b419948455442e317",
+          "ticks": 227291,
+          "timeouts": 0
+        },
+        "drill": {
+          "self": {
+            "magic": 2274,
+            "melee": 34696,
+            "guardedMagic": 690,
+            "guardedMelee": 29787,
+            "skipped": 18
+          },
+          "archive": {
+            "magic": 8411,
+            "melee": 2457,
+            "guardedMagic": 1618,
+            "guardedMelee": 2095,
+            "skipped": 38
+          },
+          "state": "156268ba3bf1482573214fdc39ea5a560b9fa2434f45008ecaad60637ec9cac1",
+          "extensions": "56de59cddbb5debb954255e105906d5234976fb83e83a30690bb8d36b2b6ea06",
+          "ticks": 212298,
+          "timeouts": 0
+        },
+        "prayer": {
+          "self": {
+            "magic": 2442,
+            "melee": 33816,
+            "guardedMagic": 785,
+            "guardedMelee": 27426,
+            "skipped": 26
+          },
+          "archive": {
+            "magic": 8524,
+            "melee": 2336,
+            "guardedMagic": 2026,
+            "guardedMelee": 1872,
+            "skipped": 69
+          },
+          "state": "c3fca5dd21603941d6450db3b48df651d56c9c6580e69ebb46604f0556b5ce7e",
+          "extensions": "21e25c82c61f3c5dd78c5ec5c0f7efe2bb9e8f82c3298271a09265189ef816e8",
+          "ticks": 210888,
+          "timeouts": 0
+        }
+      },
+      "plain": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+      "drill": "e8d8284e6b75deeeac7da1b4d69de65ed1abf0fcd7c2f0a21e7a084cc2e556ab",
+      "prayer": "ca5a424b28d8c00b0b6854d6d862d17daa9f6cfb00da40ff43e3d9e0e16f4727"
+    },
+    {
+      "init": 45001,
+      "long": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+      "initialState": "36ca08405d7a8edadd271fa6bb525203f4ae22c8de701b2fd7902b1fd98c0b25",
+      "branches": {
+        "plain": {
+          "self": {
+            "magic": 2957,
+            "melee": 35903,
+            "guardedMagic": 337,
+            "guardedMelee": 33359,
+            "skipped": 35
+          },
+          "archive": {
+            "magic": 1284,
+            "melee": 11652,
+            "guardedMagic": 133,
+            "guardedMelee": 10838,
+            "skipped": 22
+          },
+          "state": "8591324adf3b7943de1368efb6ae8fdc3cd1e70ae7d240cd206c6024fa112907",
+          "extensions": "0980d38cbfef079b36fece579b947f11f8cb32043b84ba1f1be8ac5ee7eb00d3",
+          "ticks": 222875,
+          "timeouts": 0
+        },
+        "drill": {
+          "self": {
+            "magic": 3515,
+            "melee": 34735,
+            "guardedMagic": 372,
+            "guardedMelee": 32253,
+            "skipped": 17
+          },
+          "archive": {
+            "magic": 9533,
+            "melee": 2367,
+            "guardedMagic": 944,
+            "guardedMelee": 2195,
+            "skipped": 94
+          },
+          "state": "3215107cdb398b2d75079f86a67db12b560d93c788802706f20c048aaac6fcf3",
+          "extensions": "ca2f222f9806743e736b42009c0b7cd8085135c3dfd1030106fe36afb8eafc92",
+          "ticks": 223329,
+          "timeouts": 0
+        },
+        "prayer": {
+          "self": {
+            "magic": 2806,
+            "melee": 31974,
+            "guardedMagic": 662,
+            "guardedMelee": 25181,
+            "skipped": 4
+          },
+          "archive": {
+            "magic": 8949,
+            "melee": 2360,
+            "guardedMagic": 2101,
+            "guardedMelee": 1796,
+            "skipped": 60
+          },
+          "state": "293bd6aad8d4079fcbf8ac4a6449c967937efccf8a9736f5381f8d63053f19c1",
+          "extensions": "e7e88270411d7908a2f1addaca2667e55fa7d01a587fca1827aa112dbb8629d1",
+          "ticks": 204421,
+          "timeouts": 0
+        }
+      },
+      "plain": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+      "drill": "0d4af8ce67c913c3d22d7f3638a2c197bba7c977587f3473cc85a68e4e5948e3",
+      "prayer": "1195ed9bcd4ab4b4743ceb9135fd69d05506f55271c6e9214af5edde096cf7ac"
+    },
+    {
+      "init": 45002,
+      "long": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+      "initialState": "f31f0af0e3807a11b74447d2a286dd1d447f016bf332207126410f002d15cc6f",
+      "branches": {
+        "plain": {
+          "self": {
+            "magic": 2686,
+            "melee": 35908,
+            "guardedMagic": 433,
+            "guardedMelee": 33121,
+            "skipped": 27
+          },
+          "archive": {
+            "magic": 964,
+            "melee": 11561,
+            "guardedMagic": 143,
+            "guardedMelee": 10675,
+            "skipped": 0
+          },
+          "state": "16e1eb4b772707f56b7907fdfa8a41ead8af3e02378fb6840576d2793c8d67fd",
+          "extensions": "45ee8c5b73741f24edcbcc2f5b5ebc2006ace37226661ae7265b943f3498c57b",
+          "ticks": 220245,
+          "timeouts": 0
+        },
+        "drill": {
+          "self": {
+            "magic": 2443,
+            "melee": 35895,
+            "guardedMagic": 410,
+            "guardedMelee": 32765,
+            "skipped": 43
+          },
+          "archive": {
+            "magic": 9072,
+            "melee": 2223,
+            "guardedMagic": 1022,
+            "guardedMelee": 2048,
+            "skipped": 54
+          },
+          "state": "6cec3072837ff5c1ef9fa17f9b43c5966c796e5b8c7fbbffc82e2a4ed993b29f",
+          "extensions": "142f7f7397673e7c00501a30e0210d21800d046f8314c258ebac0932a1213409",
+          "ticks": 219963,
+          "timeouts": 0
+        },
+        "prayer": {
+          "self": {
+            "magic": 2245,
+            "melee": 32169,
+            "guardedMagic": 611,
+            "guardedMelee": 25979,
+            "skipped": 0
+          },
+          "archive": {
+            "magic": 8537,
+            "melee": 2067,
+            "guardedMagic": 1860,
+            "guardedMelee": 1710,
+            "skipped": 20
+          },
+          "state": "03779e028c41e1a8f0d64a64e6417e699c0104647a5b4ffbdc58ae5cddccea4a",
+          "extensions": "8a4be5fbdd5d331e8eb69798137ed1aeb18a142a5cf03877c15b868f9320276f",
+          "ticks": 198413,
+          "timeouts": 0
+        }
+      },
+      "plain": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+      "drill": "01edce208609c8f11282f8087886c585e7a84a5dd37530e7624d4c804775c820",
+      "prayer": "ac4fe4998ef86ec1d2dca2d90ce4e813ce02203c4c094b8a7cecbf6c1f42fcfa"
+    },
+    {
+      "init": 45003,
+      "long": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+      "initialState": "6ebe4eeb1c2ad3420f72cd322944912ec429ae612ecc24e73baac7101b4357ef",
+      "branches": {
+        "plain": {
+          "self": {
+            "magic": 2526,
+            "melee": 35132,
+            "guardedMagic": 656,
+            "guardedMelee": 30176,
+            "skipped": 46
+          },
+          "archive": {
+            "magic": 928,
+            "melee": 11181,
+            "guardedMagic": 240,
+            "guardedMelee": 9635,
+            "skipped": 17
+          },
+          "state": "e5bfc8963aa0d662278010fa8e22462362a312df00f62c6534513bd532d57888",
+          "extensions": "28bf055adde7b6160c01871baf3d3ad83eb65be5c0537688c5d5da6fffa09284",
+          "ticks": 216828,
+          "timeouts": 0
+        },
+        "drill": {
+          "self": {
+            "magic": 2552,
+            "melee": 37940,
+            "guardedMagic": 625,
+            "guardedMelee": 33930,
+            "skipped": 123
+          },
+          "archive": {
+            "magic": 9280,
+            "melee": 2384,
+            "guardedMagic": 1481,
+            "guardedMelee": 2103,
+            "skipped": 107
+          },
+          "state": "038ce77edfa71857005576289cbbca31595a5313a669e948d03970e826981081",
+          "extensions": "4cea2c60dc3456dd4b6ddc9ca69de9b1cf1638061b78cad3299bc013735f924a",
+          "ticks": 236038,
+          "timeouts": 0
+        },
+        "prayer": {
+          "self": {
+            "magic": 2180,
+            "melee": 34407,
+            "guardedMagic": 673,
+            "guardedMelee": 27768,
+            "skipped": 4
+          },
+          "archive": {
+            "magic": 8483,
+            "melee": 2212,
+            "guardedMagic": 2224,
+            "guardedMelee": 1705,
+            "skipped": 49
+          },
+          "state": "db4f80e019cceeee831fe6fac598f21ba7a8be49537a130ea5ba3973c42c6673",
+          "extensions": "de934f3701467aef0b9db39de079ff7016f4196028dac4e583d350f3c795bc7e",
+          "ticks": 211338,
+          "timeouts": 0
+        }
+      },
+      "plain": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+      "drill": "1ec65ecab696b4b9bf067fe05182d6bdf66dcc741267c41b1695b439a7bda6fc",
+      "prayer": "75c2c94f16df67cb49d1158ffcbb4c65d0d1e859bde135c7bacbde0fdabca3bc"
+    },
+    {
+      "init": 45004,
+      "long": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+      "initialState": "6fa108359cce188628c63b3f3ef9e0e04126cd52cdde5d86b903f479966af868",
+      "branches": {
+        "plain": {
+          "self": {
+            "magic": 1496,
+            "melee": 37281,
+            "guardedMagic": 394,
+            "guardedMelee": 33449,
+            "skipped": 38
+          },
+          "archive": {
+            "magic": 566,
+            "melee": 12193,
+            "guardedMagic": 143,
+            "guardedMelee": 10905,
+            "skipped": 10
+          },
+          "state": "a2fb7592d16d79e1242108b59e7d4b9d18ee7cdbb3cffeb9e87de96ee3c16893",
+          "extensions": "f3caea294e993adff52400c806b41b3f06187d2adb5417ac43b1cab3b8566002",
+          "ticks": 222861,
+          "timeouts": 0
+        },
+        "drill": {
+          "self": {
+            "magic": 1413,
+            "melee": 37693,
+            "guardedMagic": 366,
+            "guardedMelee": 33974,
+            "skipped": 46
+          },
+          "archive": {
+            "magic": 7878,
+            "melee": 4378,
+            "guardedMagic": 1072,
+            "guardedMelee": 3940,
+            "skipped": 93
+          },
+          "state": "f6be9e00d73865b79782077b1d17e9052397cad0b9c00310895f9d4cab2e0e21",
+          "extensions": "068b2de8c1f193e8db3399632e9f30f07eb0ba67a784b4f6e4b76f0ce9f6d635",
+          "ticks": 228873,
+          "timeouts": 0
+        },
+        "prayer": {
+          "self": {
+            "magic": 988,
+            "melee": 35982,
+            "guardedMagic": 309,
+            "guardedMelee": 30735,
+            "skipped": 41
+          },
+          "archive": {
+            "magic": 7137,
+            "melee": 4626,
+            "guardedMagic": 1303,
+            "guardedMelee": 3995,
+            "skipped": 39
+          },
+          "state": "ce7ab1cefea345d6472b3c6f2abd2f7c53bc560b202c2df24874ff49596d3f2c",
+          "extensions": "75f8514a1c2fe5251e5d272ffb407f761d0a1bb3180f29ded016ca8de16976cb",
+          "ticks": 213840,
+          "timeouts": 0
+        }
+      },
+      "plain": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+      "drill": "4704af62cbe9915f1680d49f98c3c0c652d514ff48064896d8e2c36efcc7f1ff",
+      "prayer": "e8012d986cf82d3f56edb4675bb6c87eea7b5628240405cd2ac6cb2421675d62"
+    }
+  ]
+}

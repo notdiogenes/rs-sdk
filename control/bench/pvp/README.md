@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Project Zero · prayer switching and the next 2,304 fights](ZERO-PRAYER.md)
+
 [Project Zero follow-up · does more self-play improve imitation?](ZERO-FOLLOWUP.md)
 
 [Project Zero · recurrent self-play, imitation and evolution against Timed v12](ZERO.md)

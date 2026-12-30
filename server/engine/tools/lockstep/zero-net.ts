@@ -29,6 +29,14 @@ export function validate(net: Checkpoint) {
         throw Error('Invalid Project Zero weights');
     return net;
 }
+// A training opponent only. Bias the cast logit before sampling. The normal
+// action mask still enforces supplies, line of sight and range.
+export function castingRival(net: Checkpoint): Checkpoint {
+    const weights = net.weights.slice();
+    const cast = 2;
+    weights[OFFSET + cast * (HIDDEN + 1) + HIDDEN] += 4;
+    return { version: net.version, weights };
+}
 export function forward(w: number[], x: number[], prev: number[], allowed: boolean[], draw: () => number): Frame {
     if (x.length !== INPUT || prev.length !== HIDDEN || allowed.length !== OUTPUT)
         throw Error('Invalid Zero observation or action mask');
@@ -70,7 +78,8 @@ export function forward(w: number[], x: number[], prev: number[], allowed: boole
 
 // Accumulate the gradient of log probability through the entire fight.
 // A negative label denotes an unused head (e.g. direction on a cast).
-export function backward(w: number[], frames: Frame[], advantage: number, grad: Float64Array) {
+export function backward(w: number[], frames: Frame[], advantage: number, grad: Float64Array, protection?: Int8Array) {
+    if (protection && protection.length !== frames.length) throw Error('Mismatched protection labels');
     let dh = new Float64Array(HIDDEN);
     for (let t = frames.length - 1; t >= 0; t--) {
         const { input, hidden, p, labels } = frames[t];
@@ -79,7 +88,10 @@ export function backward(w: number[], frames: Frame[], advantage: number, grad: 
             const choice = labels[a];
             for (let k = 0; k < HEADS[a]; k++, row++) {
                 if (choice < 0) continue;
-                const d = advantage * (+(k === choice) - p[row]);
+                let d = advantage * (+(k === choice) - p[row]);
+                // Auxiliary log likelihood on the protection head only. The shared
+                // recurrent state still receives the gradient through time.
+                if (a === 2 && protection && protection[t] > 0) d += 0.25 * (+(k === protection[t]) - p[row]);
                 let j = OFFSET + row * (HIDDEN + 1);
                 for (let h = 0; h < HIDDEN; h++, j++) {
                     grad[j] += d * hidden[h];

@@ -1,0 +1,87 @@
+{
+  "safety": 50,
+  "opponent": "timed",
+  "stages": [
+    "long",
+    "plain",
+    "drill",
+    "prayer"
+  ],
+  "weights": {
+    "timed": "ffb88d0fc0643638b237134523df7351c60f78a756827e79c527b2552d272eb9",
+    "long0": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+    "long1": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+    "long2": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+    "long3": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+    "long4": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+    "plain0": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+    "plain1": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+    "plain2": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+    "plain3": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+    "plain4": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+    "drill0": "e8d8284e6b75deeeac7da1b4d69de65ed1abf0fcd7c2f0a21e7a084cc2e556ab",
+    "drill1": "0d4af8ce67c913c3d22d7f3638a2c197bba7c977587f3473cc85a68e4e5948e3",
+    "drill2": "01edce208609c8f11282f8087886c585e7a84a5dd37530e7624d4c804775c820",
+    "drill3": "1ec65ecab696b4b9bf067fe05182d6bdf66dcc741267c41b1695b439a7bda6fc",
+    "drill4": "4704af62cbe9915f1680d49f98c3c0c652d514ff48064896d8e2c36efcc7f1ff",
+    "prayer0": "ca5a424b28d8c00b0b6854d6d862d17daa9f6cfb00da40ff43e3d9e0e16f4727",
+    "prayer1": "1195ed9bcd4ab4b4743ceb9135fd69d05506f55271c6e9214af5edde096cf7ac",
+    "prayer2": "ac4fe4998ef86ec1d2dca2d90ce4e813ce02203c4c094b8a7cecbf6c1f42fcfa",
+    "prayer3": "75c2c94f16df67cb49d1158ffcbb4c65d0d1e859bde135c7bacbde0fdabca3bc",
+    "prayer4": "e8012d986cf82d3f56edb4675bb6c87eea7b5628240405cd2ac6cb2421675d62"
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3650000000,
+        32
+      ],
+      [
+        "deathmatch30",
+        3650001000,
+        32
+      ],
+      [
+        "escape22",
+        3650002000,
+        32
+      ],
+      [
+        "deathmatch22",
+        3650003000,
+        32
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3650000500,
+        32
+      ],
+      [
+        "deathmatch30",
+        3650001500,
+        32
+      ],
+      [
+        "escape22",
+        3650002500,
+        32
+      ],
+      [
+        "deathmatch22",
+        3650003500,
+        32
+      ]
+    ]
+  ],
+  "starts": 10752,
+  "ticks": 1052760,
+  "seeds": 256,
+  "timeouts": 0,
+  "startsSHA256": "c2541c3a3416accba2258e674e6a9a70ac6aaa5a0bee48b5fe077439e0332ef2",
+  "intervals": "Pointwise 95%, 5000 resamples of seeds within block, level and mode. Each seed keeps both seats and all five fixed replicas.",
+  "normalized": "Equal mode weights, Deathmatch wins and Escape score / 1.8",
+  "protection": "Incoming magic and melee. Each bootstrap draw pools protected and total attempts before computing rates. Changes are candidate minus reference in percentage points."
+}

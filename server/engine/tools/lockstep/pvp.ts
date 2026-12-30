@@ -436,7 +436,7 @@ export async function trainBench(spec: {
             : undefined;
         const lastImpact = [-100, -100],
             hidden = [false, false];
-        const audit = match?.measureCombat ? combatAudit(players, match.side, !!study) : undefined;
+        const audit = match && (match.measureCombat || league?.spec.prayer) ? combatAudit(players, match.side, !!study) : undefined;
         const helper = fixture ? session(fixture,clients[match!.side]) : undefined;
         if (helper) decide[match!.side] = () => null;
         let zero: ZeroActor | undefined;
@@ -616,7 +616,8 @@ export async function trainBench(spec: {
                     if(league) {
                         const alive=!views[match.side].dead;
                         const training=league.finish(round,zero,!!gear![0].deathmatch,alive,
-                            alive && views[1-match.side].dead,outcome==='timeout');
+                            alive && views[1-match.side].dead,outcome==='timeout',
+                            league.spec.prayer ? audit!.finish().rolls.filter(r => r.side !== match.side) : undefined);
                         results.push({seed,ticks:frame,outcome,training});
                         break;
                     }

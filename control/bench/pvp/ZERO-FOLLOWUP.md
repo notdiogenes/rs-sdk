@@ -1,5 +1,7 @@
 # Project Zero · how much does self-play add?
 
+[Project Zero · prayer switching and the next 2,304 fights](ZERO-PRAYER.md)
+
 **Keep Timed v12 in Fleet Desk. Project Zero is still climbing.** After 256 demonstrations and 5,376 self-play fights per model, the five models won **33.98% in Escape** and **35.78% in Deathmatch** against v12. The v12 mirror won 49.61% in each mode. Both equal increases in training delivered double-digit percentage point gains in each mode. [Latest scores](zero-followup/referee/long/scores.csv) · [Pilot](ZERO.md)
 
 ## Gains against the same opponent

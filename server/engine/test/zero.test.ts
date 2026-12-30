@@ -1,8 +1,18 @@
 import { expect, test } from 'bun:test';
 import { randomStream } from '../tools/lockstep/clock.js';
-import { forward, backward, HIDDEN, INPUT, HEADS, OUTPUT, initialize, validate } from '../tools/lockstep/zero-net.js';
+import {
+    castingRival,
+    forward,
+    backward,
+    HIDDEN,
+    INPUT,
+    HEADS,
+    OUTPUT,
+    initialize,
+    validate
+} from '../tools/lockstep/zero-net.js';
 import { ZeroActor } from '../tools/lockstep/zero.js';
-import { League } from '../tools/lockstep/zero-train.js';
+import { League, prayerTargets } from '../tools/lockstep/zero-train.js';
 import type { MobileAction, MobileView } from '../tools/lockstep/tactics.js';
 
 test('whole-fight policy gradient matches finite differences including recurrent weights', () => {
@@ -159,4 +169,62 @@ test('resuming an imitation league preserves optimizer, archive and random choic
     }
     expect(() => new League({ ...next, demonstrations: 8 })).toThrow();
     expect(() => new League(spec).export()).toThrow('Partial generation');
+});
+
+test('casting drills alter only a copy of the rival, retaining action masks', () => {
+    const archive = initialize(17);
+    const boosted = castingRival(archive);
+    expect(archive).toEqual(initialize(17));
+    const mask = Array(OUTPUT).fill(true);
+    const evaluate = (weights: number[]) =>
+        forward(weights, Array(INPUT).fill(0), Array(HIDDEN).fill(0), mask, () => 0.4);
+    const a = evaluate(archive.weights),
+        b = evaluate(boosted.weights);
+    expect(Math.log(b.p[2] / b.p[0] / (a.p[2] / a.p[0]))).toBeCloseTo(4, 10);
+    expect(a.p.slice(5)).toEqual(b.p.slice(5));
+    mask[2] = false;
+    expect(evaluate(archive.weights)).toEqual(evaluate(boosted.weights));
+});
+test('protection labels use incoming rolls on their actual decisions and skip exhausted prayer', () => {
+    const w = initialize(1).weights;
+    const frames = [1, 0.5, 0.5, 0].map(x =>
+        forward(w, Array(INPUT).fill(x), Array(HIDDEN).fill(0), Array(OUTPUT).fill(true), () => 0.3)
+    );
+    const spell = { tick: 0, style: 'barrage', protected: false };
+    const { targets, stats } = prayerTargets({ frames }, [
+        spell,
+        { tick: 2, style: 'melee', protected: true },
+        { ...spell, tick: 3 }
+    ]);
+    expect(Array.from(targets)).toEqual([1, 0, 2, 0]);
+    expect(stats).toEqual({ magic: 2, melee: 1, guardedMagic: 0, guardedMelee: 1, skipped: 1 });
+    for (const bad of [[spell, spell], [{ ...spell, tick: 4 }], [{ ...spell, style: 'ranged' }]])
+        expect(() => prayerTargets({ frames }, bad)).toThrow('Unexpected Zero attack');
+});
+test('the auxiliary gradient matches log protection probability and leaves other output heads alone', () => {
+    const w = initialize(23).weights;
+    const pass = () => {
+        const mask = Array(OUTPUT).fill(true),
+            input = Array(INPUT).fill(0.4);
+        const first = forward(w, input, Array(HIDDEN).fill(0), mask, () => 0.19);
+        const last = forward(w, input, first.hidden.slice(0, HIDDEN), mask, () => 0.7);
+        return { frames: [first, last], loss: 0.25 * Math.log(last.p[11]) };
+    };
+    const grad = new Float64Array(w.length),
+        { frames } = pass();
+    backward(w, frames, 0, grad, Int8Array.of(0, 1));
+    const offset = w.length - OUTPUT * (HIDDEN + 1);
+    expect(grad.slice(offset, offset + 10 * (HIDDEN + 1)).every(x => x === 0)).toBe(true);
+    expect(grad.slice(offset + 13 * (HIDDEN + 1)).every(x => x === 0)).toBe(true);
+    for (const i of [0, INPUT, offset + 11 * (HIDDEN + 1) + HIDDEN]) {
+        const orig = w[i],
+            eps = 1e-5;
+        w[i] = orig + eps;
+        const plus = pass().loss;
+        w[i] = orig - eps;
+        const minus = pass().loss;
+        w[i] = orig;
+        expect(grad[i]).toBeCloseTo((plus - minus) / (2 * eps), 7);
+    }
+    expect(() => backward(w, frames, 0, grad, Int8Array.of(1))).toThrow('Mismatched');
 });

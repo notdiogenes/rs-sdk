@@ -1,0 +1,60 @@
+{
+  "off": {
+    "state": "7cbf31f21ad209e46a0ab13446fd015a59bd9ecf7da123d4ab48b5cac26b4e01",
+    "unlabelledRows": "2b997b5640e88fdd2a0f1d5da93342ae94d371c8e28ca799c4346faa0b94dd96"
+  },
+  "plain": {
+    "state": "7cbf31f21ad209e46a0ab13446fd015a59bd9ecf7da123d4ab48b5cac26b4e01",
+    "unlabelledRows": "2b997b5640e88fdd2a0f1d5da93342ae94d371c8e28ca799c4346faa0b94dd96",
+    "self": {
+      "magic": 69,
+      "melee": 925,
+      "guardedMagic": 20,
+      "guardedMelee": 791,
+      "skipped": 0
+    },
+    "archive": {
+      "magic": 34,
+      "melee": 375,
+      "guardedMagic": 8,
+      "guardedMelee": 332,
+      "skipped": 1
+    }
+  },
+  "drill": {
+    "state": "7a62b9be272d50ae04449f0ad2c564d178799bb42c506bc102c56140875a28b7",
+    "unlabelledRows": "3868d1e5c6ea448b33adc5c2f1779e65c6569d9e861d5502426f65e563fac4a5",
+    "self": {
+      "magic": 69,
+      "melee": 925,
+      "guardedMagic": 20,
+      "guardedMelee": 792,
+      "skipped": 0
+    },
+    "archive": {
+      "magic": 282,
+      "melee": 60,
+      "guardedMagic": 41,
+      "guardedMelee": 48,
+      "skipped": 8
+    }
+  },
+  "prayer": {
+    "state": "fc7fdfa311c73819bc436a63188d8c2d776818369f8fd9d4b7ba035fefc5934e",
+    "unlabelledRows": "73b0a80f0753941570021c0e9ac4d64c6be1109e8a2ed5af6af0057a83e2378c",
+    "self": {
+      "magic": 69,
+      "melee": 927,
+      "guardedMagic": 20,
+      "guardedMelee": 790,
+      "skipped": 1
+    },
+    "archive": {
+      "magic": 273,
+      "melee": 60,
+      "guardedMagic": 40,
+      "guardedMelee": 47,
+      "skipped": 8
+    }
+  }
+}

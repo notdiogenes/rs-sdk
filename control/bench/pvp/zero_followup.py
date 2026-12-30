@@ -137,71 +137,83 @@ def extend(folder, states, jobs=5, total=3072, batch=768):
         init = 45000 + i
         if current["init"] != init or current["games"] != 768:
             raise ValueError("Wrong starting checkpoint")
-        start = 3900000000 + 1000000 * i
-        receipts = []
-        for pos in range(768, total, batch):
-            n = min(total - pos, batch)
-            first = start + (pos - 768) // 2
-            path = folder / f"{i}-{pos}-{n}.json.gz"
-            previous = z.digest(current)
-            if path.exists():
-                saved = z.read(path)
-                current, receipt = saved["state"], saved["receipt"]
-                if (
-                    receipt["previous"] != previous
-                    or receipt["state"] != z.digest(current)
-                    or receipt["first"] != first
-                    or receipt["count"] != n
-                    or receipt["init"] != init
-                ):
-                    raise ValueError("Inconsistent cached continuation")
-            else:
-                with TemporaryDirectory(dir=folder) as tmp:
-                    games, nets = z.fixtures(first, n)
-                    spec = {
-                        "init": init,
-                        "method": "imitation",
-                        "population": 1,
-                        "demonstrations": 0,
-                        "generation": 64,
-                        "resumeRL": current,
-                    }
-                    data, rows = rollout(Path(tmp) / "engine", games, nets, spec)
-                current = data["rollout"]
-                if (
-                    current["games"] != pos + n
-                    or current["optimizer"]["t"] != (pos + n) // 8
-                    or current["model"] != data["checkpoint"]
-                    or len(rows) != n
-                ):
-                    raise ValueError("Incomplete chunk")
-                receipt = {
-                    "init": init,
-                    "first": first,
-                    "count": n,
-                    "ticks": sum(r["ticks"] for r in rows),
-                    "timeouts": sum(r["training"]["timeout"] for r in rows),
-                    "previous": previous,
-                    "state": z.digest(current),
-                    "checkpoint": z.digest(current["model"]),
-                    "rows": rows,
-                    "history": data["history"],
-                }
-                temp = path.with_suffix(".tmp.gz")
-                z.save(temp, {"state": current, "receipt": receipt})
-                temp.replace(path)
-            check_batch(receipt, init, first, n)
-            if receipt["checkpoint"] != z.digest(current["model"]):
-                raise ValueError("Wrong checkpoint digest")
-            receipts.append(receipt)
-            print(
-                f"Replica {i} · {pos + n} self-play fights · {receipt['ticks']} ticks · {receipt['timeouts']} timeouts",
-                flush=True,
-            )
-        return current, receipts
+        return advance(folder, i, current, total, batch)
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         return list(pool.map(one, range(5)))
+
+
+def advance(folder, i, current, total, batch, prayer=None):
+    """Continue the fixed pilot seed stream from a complete generation."""
+    init = 45000 + i
+    start = 3900000000 + 1000000 * i
+    receipts = []
+    for pos in range(current["games"], total, batch):
+        n = min(total - pos, batch)
+        first = start + (pos - 768) // 2
+        path = folder / f"{i}-{pos}-{n}.json.gz"
+        previous = z.digest(current)
+        if path.exists():
+            saved = z.read(path)
+            current, receipt = saved["state"], saved["receipt"]
+            if (
+                receipt["previous"] != previous
+                or receipt["state"] != z.digest(current)
+                or receipt["first"] != first
+                or receipt["count"] != n
+                or receipt["init"] != init
+            ):
+                raise ValueError("Inconsistent cached continuation")
+        else:
+            with TemporaryDirectory(dir=folder) as tmp:
+                games, nets = z.fixtures(first, n)
+                spec = {
+                    "init": init,
+                    "method": "imitation",
+                    "population": 1,
+                    "demonstrations": 0,
+                    "generation": 64,
+                    "resumeRL": current,
+                }
+                if prayer:
+                    spec["prayer"] = prayer
+                data, rows = rollout(Path(tmp) / "engine", games, nets, spec)
+            current = data["rollout"]
+            if (
+                current["games"] != pos + n
+                or current["optimizer"]["t"] != (pos + n) // 8
+                or current["model"] != data["checkpoint"]
+                or len(rows) != n
+            ):
+                raise ValueError("Incomplete chunk")
+            receipt = {
+                "init": init,
+                "first": first,
+                "count": n,
+                "ticks": sum(r["ticks"] for r in rows),
+                "timeouts": sum(r["training"]["timeout"] for r in rows),
+                "previous": previous,
+                "state": z.digest(current),
+                "checkpoint": z.digest(current["model"]),
+                "rows": rows,
+                "history": data["history"],
+            }
+            if prayer:
+                receipt["prayer"] = prayer
+            temp = path.with_suffix(".tmp.gz")
+            z.save(temp, {"state": current, "receipt": receipt})
+            temp.replace(path)
+        if receipt.get("prayer") != prayer:
+            raise ValueError("Wrong prayer experiment")
+        check_batch(receipt, init, first, n)
+        if receipt["checkpoint"] != z.digest(current["model"]):
+            raise ValueError("Wrong checkpoint digest")
+        receipts.append(receipt)
+        print(
+            f"Replica {i} · {pos + n} self-play fights · {receipt['ticks']} ticks · {receipt['timeouts']} timeouts",
+            flush=True,
+        )
+    return current, receipts
 
 
 def publish(results, dest, chunks, batch):
