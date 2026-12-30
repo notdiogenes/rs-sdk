@@ -154,8 +154,12 @@ handoffs are recorded in the audit.
 
 ### Public PvP Arena
 
-The standalone `/pvp` lobby does not require Fleet Desk credentials. Fleet
-Desk, its management APIs and fight history continue to require login.
+The standalone `/pvp` opens the Arena game screen without Fleet Desk credentials
+when **Fleet controls → Monitor → Public PvP** is On. Turn it Off to deny new
+visits and end active guest worlds without deleting fight records. The setting
+persists across web service restarts; upgrading an existing public Arena keeps it
+On until disabled. Private Arena play, Fleet Desk management APIs and fight
+history continue to require login.
 After updating the web service, enable the dedicated Nginx route with
 `bash control/install-public-pvp.sh` from the sync checkout. This only reloads
 Nginx and does not restart the bot runtime. See the

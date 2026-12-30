@@ -2,12 +2,16 @@
 
 ## Public Arena
 
-The standalone `/pvp` route opens an anonymous guest lobby without a Fleet Desk
-login. Click **Play PvP** to launch a private disposable game world for that
-browser session; choose opponents, safety, depth and Escape or Deathmatch as in
-Fleet Desk. **Leave arena** stops only that guest world. Another browser session
-has its own world, score, game channels and recorded fights. The same browser
-resumes its world while its guest cookie is valid.
+The standalone `/pvp` route opens the game screen directly without a Fleet Desk
+login when **Fleet controls → Monitor → Public PvP** is On. The page starts or
+resumes its independent disposable game world automatically; choose opponents,
+safety, depth and Escape or Deathmatch as in Fleet Desk. **Leave arena** stops
+only that guest world and does not automatically start another. The Monitor
+toggle persists on disk. Turning it Off rejects new guest requests and stops
+active guest worlds without removing saved fight records; private play is
+independent. Upgrading an already public Arena keeps it On until disabled.
+Another browser session has its own world, score, game channels and recorded
+fights.
 
 Two concurrent guests are admitted, subject to the existing 240 MiB admission
 and 64 MiB emergency shutdown checks. Starting worlds reserve another 144 MiB
@@ -25,7 +29,8 @@ bash control/install-public-pvp.sh
 ```
 
 The installer validates the nginx configuration and checks the signed-out
-lobby, authenticated history boundary and public history denial. It reloads
+Arena (or its explicit offline response), authenticated history boundary and
+public history denial. It reloads
 Nginx only; it does not restart the bot runtime. Local test:
 
 ```sh
@@ -135,7 +140,7 @@ click the bot. Try several quick casts, then try alternating with melee.
 
 A [running arena](fleet_launch.py) uses the files copied when it started.
 After a sync, finish the current game, close its tab,
-choose **Stop arena**, then **Play PvP** to load the new files.
+choose **Stop private arena**, then **Play PvP** to load the new files.
 
 Choose **Tribrid v03 · Whip Feint** for [whip pressure, dart displays and
 Entangle recovery](STYLE.md). Its safety 50 escape policy matches the selected

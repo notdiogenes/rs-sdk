@@ -202,7 +202,11 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
         if (pathname === '/bots/activity') {
             try {
                 const view = searchParams.get('view');
-                if (view === 'pvp') return await managePvp(request);
+                if (view === 'pvp') {
+                    if (['public-status', 'public-enable', 'public-disable'].includes(searchParams.get('op') ?? ''))
+                        return playPublicPvp ? await playPublicPvp.control(request, authenticate) : jsonError('Public Arena unavailable.', 503);
+                    return await managePvp(request);
+                }
                 if (view === 'castle-wars') return await manageCastle(request);
                 const dataView = !searchParams.has('demo') && !searchParams.get('session');
                 if (dataView && view === 'item-art') {

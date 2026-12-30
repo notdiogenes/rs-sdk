@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { publicPvpEndpoint, pvpHandler, pruneGuestFights } from './dashboard-pvp';
 
@@ -40,6 +40,52 @@ export function publicPvpHandler(archive: string, {
         pvpHandler(async () => 'guest', dir, { guest: true, onExit }),
 } = {}) {
     const guests = new Map<string, Guest>();
+    const accessFile = join(archive, 'public-access.json');
+    let enabled = true; // Preserve the already-published Arena on upgrade.
+    try { enabled = JSON.parse(readFileSync(accessFile, 'utf8')).enabled === true; }
+    catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+            enabled = false;
+            console.error('Unable to read public Arena access setting:', e);
+        }
+    }
+    function setEnabled(next: boolean) {
+        // A durable change is required before accepting new public requests or
+        // reporting success. Keep the archive itself intact.
+        mkdirSync(archive, { recursive: true, mode: 0o700 });
+        const temporary = accessFile + '.' + randomUUID() + '.tmp';
+        try {
+            writeFileSync(temporary, JSON.stringify({enabled: next}) + '\n', {mode: 0o600});
+            renameSync(temporary, accessFile);
+        } finally { rmSync(temporary, {force: true}); }
+        enabled = next;
+        if (!enabled) for (const [id, guest] of guests) close(id, guest);
+    }
+    function unavailable(op: string | null) {
+        if (op === 'state') return json({stopped: true, error: 'Public Arena is offline.'}, 410);
+        if (op === null) return new Response('Public PvP Arena is offline.', {
+            status: 503, headers: {...headers, 'Content-Type': 'text/plain; charset=utf-8'},
+        });
+        return json({error: 'Public Arena is offline.'}, 503);
+    }
+    async function control(req: Request, authenticate: (req: Request) => Promise<string | undefined>) {
+        const session = await authenticate(req).catch(() => undefined);
+        if (!session) return json({error: 'Sign in to Fleet Desk.'}, 401);
+        const op = new URL(req.url).searchParams.get('op');
+        if (op === 'public-status' && req.method === 'GET')
+            return json({enabled});
+        if ((op !== 'public-enable' && op !== 'public-disable') || req.method !== 'POST')
+            return json({error: 'Method not allowed'}, 405);
+        // The authenticated dashboard session checks POST Origin against its
+        // configured HTTPS origin. The private proxy does not forward that Host.
+        if (!req.headers.get('Origin') || req.headers.get('X-Fleet-Action') !== 'pvp')
+            return json({error: 'Invalid action'}, 403);
+        try { setEnabled(op === 'public-enable'); return json({enabled}); }
+        catch (e) {
+            console.error('Unable to update public Arena access:', e);
+            return json({error: 'Unable to save public Arena access.'}, 503);
+        }
+    }
     let sweepTimer: ReturnType<typeof setInterval> | undefined;
     function prune() {
         try { pruneGuestFights(archive, new Set([...guests.values()].map(g => g.dir))); }
@@ -67,12 +113,13 @@ export function publicPvpHandler(archive: string, {
     }
     prune(); // Recover completed files left by a web service restart.
 
-    return async (req: Request) => {
+    const handle = async (req: Request) => {
         const url = new URL(req.url);
         if (url.pathname !== '/pvp') return json({error: 'Not found'}, 404);
         if (req.method !== 'GET' && req.method !== 'POST') return json({error: 'Method not allowed'}, 405);
         const op = url.searchParams.get('op');
-        if (op === null) return req.method === 'GET' ? lobby() : json({error: 'Method not allowed'}, 405);
+        if (op === null) return req.method === 'GET' ? (enabled ? arenaPage() : unavailable(null)) :
+            json({error: 'Method not allowed'}, 405);
         // Deny by default, before touching sessions. There is deliberately no
         // archive or Fleet Desk administration operation on this route.
         if (!readOps.has(op) && !writeOps.has(op) && op !== 'start' && op !== 'leave')
@@ -81,6 +128,7 @@ export function publicPvpHandler(archive: string, {
         if (post !== (writeOps.has(op) || op === 'start' || op === 'leave'))
             return json({error: 'Method not allowed'}, 405);
         if (post && !allowedAction(req)) return json({error: 'Invalid action'}, 403);
+        if (!enabled) return unavailable(op);
         sweep();
         const id = token(req);
         const guest = guests.get(id);
@@ -105,7 +153,10 @@ export function publicPvpHandler(archive: string, {
                 const response = await arena(req);
                 if (!response.ok) { close(key, entry); return response; }
                 // The process may have exited while the initial status request awaited I/O.
-                if (!guests.has(key)) return json({error: 'Arena could not start. Try again.'}, 503);
+                if (!enabled || entry.closing || !guests.has(key)) {
+                    if (arena.active()) arena.stop();
+                    return json({error: 'Arena could not start. Try again.'}, 503);
+                }
                 response.headers.set('Set-Cookie', cookie(key));
                 return response;
             } catch (e) {
@@ -129,47 +180,52 @@ export function publicPvpHandler(archive: string, {
             url.searchParams.set('op', 'status');
             return guest.arena(new Request(url, { headers: req.headers }));
         }
+        if (op === 'play') return arenaPage();
         return guest.arena(req);
     };
+    return Object.assign(handle, {control});
 }
 
-function lobby() {
-    const nonce = randomUUID();
-    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>PvP Arena</title>
-<style>
-:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#11191e;color:#ccd8dd}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box}
-main{max-width:420px;width:100%;box-sizing:border-box;background:#192329;border:1px solid #38464b;padding:32px;border-radius:12px}
-h1{font-size:32px;line-height:1.2;color:#f4eee3;margin:0 0 10px}p{margin:12px 0}
-button{font:inherit;font-weight:700;color:#112820;background:#91e2c2;border:0;border-radius:6px;padding:12px 20px;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}#status{min-height:2.5em;color:#f4eee3}small{color:#b3c2c8}
-</style><main><h1>PvP Arena</h1><p>Practice against reinforcement-learning opponents in your own temporary world. No account required.</p>
-<button id="play">Play PvP</button><p id="status" role="status"></p>
-<small>Guest sessions last up to 30 minutes and close after 90 seconds without requests. Completed fights are recorded for research.</small>
-</main><script nonce="${nonce}">
-const endpoint = ${JSON.stringify(publicPvpEndpoint + '&op=')};
-const button = document.getElementById('play'), status = document.getElementById('status');
-const get = async (op, post = false) => {
-    const response = await fetch(endpoint + op, {method: post ? 'POST' : 'GET', credentials: 'same-origin',
-        cache: 'no-store', headers: post ? {'X-Fleet-Action': 'pvp'} : {}, signal: AbortSignal.timeout(15000)});
-    const body = await response.json();
-    if (!response.ok) throw Error(body.error || 'Arena unavailable.');
-    return body;
-};
-button.onclick = async () => {
-    button.disabled = true; status.textContent = 'Preparing your arena…';
-    try {
-        let state = await get('start', true);
-        const deadline = Date.now() + 120000;
-        while (state.state === 'Starting' && Date.now() < deadline) {
-            await new Promise(resolve => setTimeout(resolve, 1000)); state = await get('status');
-        }
-        if (state.state !== 'Running') throw Error(state.error || 'Arena did not become ready. Please try again.');
-        location.replace(endpoint + 'play');
-    } catch (error) { status.textContent = error.message; button.disabled = false; }
-};
-</script></html>`, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-" + nonce +
-            "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" } });
+// Render the real Arena UI immediately. The module starts (or resumes) the
+// guest using the same protected POST before loading any world/client assets.
+async function arenaPage() {
+    const html = await Bun.file(new URL('./bench/pvp/arena.html', import.meta.url)).text();
+    const route = JSON.stringify(publicPvpEndpoint + '&op=');
+    const boot = `const endpoint = ${route};
+            const retry = document.getElementById('retry-guest');
+            retry.onclick = () => location.replace('/pvp');
+            try {
+                if (new URL(location.href).searchParams.has('left')) throw Error('You left the arena.');
+                const start = async (op, post = false) => {
+                    const response = await window.fetch(endpoint + op, {method: post ? 'POST' : 'GET',
+                        credentials: 'same-origin', cache: 'no-store',
+                        headers: post ? {'X-Fleet-Action': 'pvp'} : {}, signal: AbortSignal.timeout(15000)});
+                    const data = await response.json();
+                    if (!response.ok) throw Error(data.error || 'Arena unavailable.');
+                    return data;
+                };
+                let state = await start('start', true);
+                const deadline = Date.now() + 120000;
+                while (state.state === 'Starting' && Date.now() < deadline) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    state = await start('status');
+                }
+                if (state.state !== 'Running') throw Error(state.error || 'Arena did not become ready.');
+                const {Client} = await import(endpoint + 'client');
+                const {arenaFetch: fetch} = await import(endpoint + 'bridge');`;
+    const end = `            } catch (error) {
+                document.getElementById('phase').textContent = 'Arena unavailable';
+                document.getElementById('veil').textContent = error.message || 'Arena unavailable.';
+                retry.hidden = false;
+            }
+        </script>`;
+    return new Response(html.replace(/<span id="private-history">.*?<\/span>/, '')
+        .replace('Private match', 'Guest match')
+        .replace('<button id="leave-guest" hidden>Leave arena</button>',
+            '<button id="leave-guest" hidden>Leave arena</button><button id="retry-guest" hidden>Try again</button>' +
+            '<p>No account required. Guest sessions last up to 30 minutes; completed fights are recorded for research.</p>')
+        .replace("import { Client } from '/client/client.js';", boot)
+        .replace("location.replace('/pvp');\n                    } catch", "location.replace('/pvp?left=1');\n                    } catch")
+        .replace('</script>', end), {headers: {...headers, 'Content-Type': 'text/html; charset=utf-8',
+            'Content-Security-Policy': "frame-ancestors 'none'; connect-src 'self'; worker-src 'self' blob:"}});
 }

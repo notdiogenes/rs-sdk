@@ -8756,20 +8756,55 @@ function arenaMonitor(dialog) {
     panel.className = 'monitor-panel';
     panel.setAttribute('aria-label', 'PvP arena');
     panel.innerHTML = `<div class="monitor-panel-header" style="align-items:center;flex-wrap:wrap;gap:10px">
-        <h3>PvP arena</h3><strong role="status">Checking…</strong>
+        <h3>Private PvP arena</h3><strong role="status">Checking…</strong>
         <span style="margin-inline-end:auto">BIS guest · Melee or tribrid · Safety 50</span>
         <button type="button" data-play hidden>Play PvP ↗</button>
-        <button type="button" data-stop hidden>Stop arena</button>
+        <button type="button" data-stop hidden>Stop private arena</button>
+    </div><div class="monitor-panel-header" style="align-items:center;flex-wrap:wrap;gap:10px">
+        <h3>Public PvP</h3><strong data-public-status role="status">Checking…</strong>
+        <a href="/pvp" target="_blank" rel="noopener" hidden style="margin-inline-end:auto">Open /pvp ↗</a>
+        <button type="button" data-public-toggle disabled>Checking…</button>
     </div>`;
     dialog.querySelector('.monitor-aws').before(panel);
     const status = panel.querySelector('strong');
     const play = panel.querySelector('[data-play]');
     const stop = panel.querySelector('[data-stop]');
+    const publicStatus = panel.querySelector('[data-public-status]');
+    const publicToggle = panel.querySelector('[data-public-toggle]');
+    const publicLink = panel.querySelector('a[href="/pvp"]');
+    let publicEnabled;
     const endpoint = '/bots/activity?view=pvp';
-    let timer, busy = false;
+    let timer, busy = false, publicBusy = false;
+    async function refreshPublic(action) {
+        if (publicBusy || !dialog.open) return;
+        publicBusy = true;
+        publicToggle.disabled = true;
+        try {
+            const response = await fetch(endpoint + '&op=' + (action || 'public-status'), {
+                cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(10000),
+                ...(action && {method: 'POST', headers: {'X-Fleet-Action': 'pvp'}}),
+            });
+            const data = await response.json();
+            if (!response.ok) throw Error(data.error || 'Public Arena unavailable');
+            publicEnabled = data.enabled;
+            publicStatus.textContent = publicEnabled ? 'On' : 'Off';
+            publicToggle.textContent = publicEnabled ? 'Turn public PvP off' : 'Turn public PvP on';
+            publicLink.hidden = !publicEnabled;
+        } catch (error) {
+            publicStatus.textContent = error.message;
+            publicEnabled = undefined;
+            publicToggle.textContent = 'Checking…';
+            publicLink.hidden = true;
+        } finally {
+            publicBusy = false;
+            publicToggle.disabled = publicEnabled === undefined;
+        }
+    }
+    publicToggle.onclick = () => refreshPublic(publicEnabled ? 'public-disable' : 'public-enable');
     async function refresh(action) {
         if (busy || !dialog.open) return;
         busy = true;
+        void refreshPublic();
         clearTimeout(timer);
         stop.disabled = true;
         let delay = 8000;

@@ -13,8 +13,15 @@ if [[ ! "$hostname" =~ ^[0-9]+-[0-9]+-[0-9]+-[0-9]+\.sslip\.io$ ]]; then
     echo 'Expected the managed RS-SDK HTTPS site.' >&2
     exit 1
 fi
+# A disabled service still has the dedicated route and correct access boundary.
+arena_ready() {
+    local result
+    result=$(curl --silent --show-error --max-time 10 --write-out $'\n%{http_code}' "$@") || return 1
+    [[ "$result" == *'No account required'*$'\n200' ||
+        "$result" == 'Public PvP Arena is offline.'$'\n503' ]]
+}
 # Do not change the proxy until the updated loopback web service is ready.
-curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3721/pvp | grep -F 'No account required' >/dev/null
+arena_ready http://127.0.0.1:3721/pvp
 sudo -v
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -47,12 +54,12 @@ url="https://$hostname"
 # A successful reload can return before the new Nginx workers accept connections.
 # Retry only Arena readiness; the final authorization checks below stay fail-closed.
 for attempt in {1..5}; do
-    if curl --fail --silent --max-time 3 --resolve "$hostname:443:127.0.0.1" "$url/pvp" | grep -F 'No account required' >/dev/null; then
+    if arena_ready --resolve "$hostname:443:127.0.0.1" "$url/pvp"; then
         break
     fi
     sleep 1
 done
-if ! curl --fail --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" "$url/pvp" | grep -F 'No account required' >/dev/null ||
+if ! arena_ready --resolve "$hostname:443:127.0.0.1" "$url/pvp" ||
     [[ $(curl --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" --output /dev/null --write-out '%{http_code}' "$url/bots/activity?view=pvp&op=history") != 401 ]] ||
     [[ $(curl --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" --output /dev/null --write-out '%{http_code}' "$url/pvp?op=history") != 404 ]]; then
     rollback
