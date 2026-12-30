@@ -1,5 +1,7 @@
 # Knights and banking · online RL pilot
 
+[Fifth training run](leg5/README.md) · Recent action history, high-HP bank visits and longer endurance trials.
+
 [Fourth training run](leg4/README.md) · Longer sessions, food costs and pending interface requests.
 
 [Third training run](leg3/README.md) · Randomized inventory timing and pending requests.

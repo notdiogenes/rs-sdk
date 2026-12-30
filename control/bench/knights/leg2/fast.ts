@@ -2,11 +2,22 @@
 import { Agent, rng, type Obs, type Option, type Policy } from './actor';
 import { InterfaceRequests, ModalFeed } from '../leg4/interface';
 import { audited } from '../leg3/audit';
+import { History, Progress } from '../leg5/history';
 import { Feed, Pending } from '../leg3/pending';
 export type Timing = {
+    progress?: boolean;
+    gapStart?: boolean;
     modalLag?: number;
     maxLag: number | null;
-    trace?: (time: number, s: Obs, a: Option, span: number, hidden?: Option, withoutUI?: Option) => void;
+    trace?: (
+        time: number,
+        s: Obs,
+        a: Option,
+        span: number,
+        hidden?: Option,
+        withoutUI?: Option,
+        withoutHistory?: Option,
+    ) => void;
 };
 const walks: Option[] = [];
 for (const x of [2645, 2655, 2665, 2675])
@@ -49,6 +60,15 @@ export function episode(
         s.food = pick(2);
         s.hp = initial = 12 + pick(45);
     }
+    if (band === 5) {
+        s.bank = true;
+        s.x = 2655;
+        s.z = pick(2) ? 3283 : 3286;
+        s.hp = initial = pick(2) ? 99 : 85 + pick(15);
+        s.food = pick(4);
+    }
+    const history = m.history ? new History() : undefined;
+    const progress = timing?.progress ? new Progress(loot) : undefined;
     const npcs: Option[] = [
         [2653, 3300],
         [2672, 3298],
@@ -98,6 +118,7 @@ export function episode(
             view.bank = modal.read(time);
             view.ui = requests!.observe(time, view.bank);
         }
+        if (history) view.history = history.observe(view.food, view.gp);
         const opts: Option[] = [{ kind: 'wait' }];
         if (view.bank) {
             opts.push({ kind: 'close' });
@@ -118,15 +139,21 @@ export function episode(
             ] as const)
                 opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
         }
-        const { a, span, hidden, withoutUI } = timing?.trace
+        const { a, span, hidden, withoutUI, withoutHistory } = timing?.trace
             ? audited(agent, view, opts, draw)
-            : { ...agent.choose(view, opts, draw, 0.1), hidden: undefined, withoutUI: undefined };
+            : {
+                  ...agent.choose(view, opts, draw, 0.1),
+                  hidden: undefined,
+                  withoutUI: undefined,
+                  withoutHistory: undefined,
+              };
         const startGP = s.gp,
             startFood = s.food;
         const wasOpen = s.bank;
+        history?.sent(a);
         requests?.sent(a, time);
         pending?.sent(a, time);
-        timing?.trace?.(time, view, a, span, hidden, withoutUI);
+        timing?.trace?.(time, view, a, span, hidden, withoutUI, withoutHistory);
         if (modal && view.bank !== s.bank) {
             // A stale modality can produce an order the simulator cannot execute.
         } else if (a.kind === 'eat' && s.food > 0) {
@@ -175,6 +202,7 @@ export function episode(
         if (feed && (s.gp !== startGP || s.food !== startFood))
             feed.submit(time, { food: s.food, gp: s.gp, bank, supply });
         time += span;
+        progress?.observe(Math.min(time, horizon), s.gp + bank);
         for (const n of npcs)
             if (draw() < 0.12 * span) {
                 n.x = n.x! + pick(3) - 1;
@@ -198,6 +226,13 @@ export function episode(
         consumed,
         withdrawn,
         hp: s.hp,
+        ...(progress
+            ? {
+                  idle: progress.excess(horizon),
+                  longest: progress.longest,
+                  gapStart: timing?.gapStart ? progress.gapStart : undefined,
+              }
+            : {}),
         ...(modal ? { initial, loot } : {}),
     };
 }
