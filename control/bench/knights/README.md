@@ -1,5 +1,7 @@
 # Knights and banking · online RL pilot
 
+[Third training run](leg3/README.md) · Randomized inventory timing and pending requests.
+
 [Second training run](leg2/README.md) · Independent completed the full routine on three fresh seeds. The results below describe the original pilot.
 
 **Keep the deterministic script.** All three policies earned coins. Across nine fresh evaluation starts they issued 272 bank-booth commands, opened the bank zero times and deposited zero GP. The script opened the bank and deposited on all three starts. It resumed stealing on two. The third ended at the bank after restocking. [Per-start scores](pilot/scores.json) · [Server balances](pilot/balances.jsonl) · [Issue #225](https://github.com/notdiogenes/rs-sdk/issues/225)

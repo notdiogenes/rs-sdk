@@ -1,0 +1,1094 @@
+[
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 97,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 78,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 887,
+      "open": 113
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 887,
+      "open": 113
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 528,
+      "eat": 472
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 530,
+      "eat": 470
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 666,
+      "eat": 334
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 671,
+      "eat": 329
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 824,
+      "eat": 176
+    }
+  },
+  {
+    "name": "before",
+    "hp": 62,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 826,
+      "eat": 174
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 40,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 207,
+      "eat": 793
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 303,
+      "eat": 697
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 469,
+      "eat": 531
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "before",
+    "hp": 20,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 97,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 78,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 62,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 40,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 0,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 0,
+    "gp": 26150,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 0,
+    "gp": 42000,
+    "freq": {
+      "open": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 1,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 1,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 1,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 2,
+    "gp": 1000,
+    "freq": {
+      "pick": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 2,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 2,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 4,
+    "gp": 1000,
+    "freq": {
+      "pick": 998,
+      "eat": 2
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 4,
+    "gp": 26150,
+    "freq": {
+      "eat": 1000
+    }
+  },
+  {
+    "name": "after",
+    "hp": 20,
+    "food": 4,
+    "gp": 42000,
+    "freq": {
+      "eat": 1000
+    }
+  }
+]

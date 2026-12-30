@@ -1,5 +1,11 @@
 // Approximate rollouts for policy search only. No score from here is a Referee score.
 import { Agent, rng, type Obs, type Option, type Policy } from './actor';
+import { audited } from '../leg3/audit';
+import { Feed, Pending } from '../leg3/pending';
+export type Timing = {
+    maxLag: number | null;
+    trace?: (time: number, s: Obs, a: Option, span: number, hidden?: Option) => void;
+};
 const walks: Option[] = [];
 for (const x of [2645, 2655, 2665, 2675])
     for (const z of [3283, 3293, 3303, 3313]) walks.push({ kind: 'walk', x, z });
@@ -11,7 +17,15 @@ const step = (v: number) => Math.max(-1, Math.min(1, v));
 function transfers(list: Option[], kind: 'deposit' | 'withdraw', id: number, n: number) {
     if (n > 0) for (const amount of [1, 5, 10, -1]) if (amount === -1 || amount < n) list.push({ kind, id, amount });
 }
-export function episode(m: Policy, seed: number, horizon: number, band: number, long = false, endurance = false) {
+export function episode(
+    m: Policy,
+    seed: number,
+    horizon: number,
+    band: number,
+    long = false,
+    endurance = false,
+    timing?: Timing,
+) {
     const draw = rng(seed);
     const pick = (n: number) => Math.floor(draw() * n);
     const start = band === 0 ? [2655, 3285] : band === 1 ? [2654, 3300] : [2645 + pick(30), 3282 + pick(29)];
@@ -52,6 +66,11 @@ export function episode(m: Policy, seed: number, horizon: number, band: number, 
         supply = 1000,
         consumed = 0,
         withdrawn = 0;
+    const feed =
+        timing && timing.maxLag !== null
+            ? new Feed({ food: s.food, gp: s.gp, bank, supply }, rng(seed ^ 0x4fa10009), timing.maxLag)
+            : undefined;
+    const pending = timing ? new Pending() : undefined;
     const pace = 1 + pick(2);
     let mid = 0,
         late = 0;
@@ -59,17 +78,28 @@ export function episode(m: Policy, seed: number, horizon: number, band: number, 
         if (time < horizon / 2) mid = bank;
         if (time < 0.75 * horizon) late = bank;
         s.stun = blocked > time;
+        const snapshot = feed?.read(time);
+        const view: Obs = snapshot
+            ? {
+                  ...s,
+                  food: snapshot.food,
+                  gp: snapshot.gp,
+                  pending: pending!.observe(time, snapshot.food, snapshot.gp),
+              }
+            : timing
+              ? { ...s, pending: pending!.observe(time, s.food, s.gp) }
+              : s;
         const opts: Option[] = [{ kind: 'wait' }];
         if (s.bank) {
             opts.push({ kind: 'close' });
-            transfers(opts, 'deposit', 995, s.gp);
-            transfers(opts, 'deposit', 385, s.food);
-            transfers(opts, 'withdraw', 995, bank);
-            transfers(opts, 'withdraw', 385, supply);
+            transfers(opts, 'deposit', 995, view.gp);
+            transfers(opts, 'deposit', 385, view.food);
+            transfers(opts, 'withdraw', 995, snapshot?.bank ?? bank);
+            transfers(opts, 'withdraw', 385, snapshot?.supply ?? supply);
         } else {
             for (const n of npcs) if (dist(n.x! - s.x, n.z! - s.z) <= 15) opts.push(n);
             opts.push(...booths);
-            if (s.food) opts.push({ kind: 'eat', op: 1 });
+            if (view.food) opts.push({ kind: 'eat', op: 1 });
             opts.push(...walks);
             for (const [dx, dz] of [
                 [1, 0],
@@ -79,8 +109,14 @@ export function episode(m: Policy, seed: number, horizon: number, band: number, 
             ] as const)
                 opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
         }
-        const { a, span } = agent.choose(s, opts, draw, 0.1);
-        if (a.kind === 'eat') {
+        const { a, span, hidden } = timing?.trace
+            ? audited(agent, view, opts, draw)
+            : { ...agent.choose(view, opts, draw, 0.1), hidden: undefined };
+        const startGP = s.gp,
+            startFood = s.food;
+        pending?.sent(a, time);
+        timing?.trace?.(time, view, a, span, hidden);
+        if (a.kind === 'eat' && s.food > 0) {
             s.hp = Math.min(99, s.hp + 20);
             s.food--;
             consumed++;
@@ -122,6 +158,8 @@ export function episode(m: Policy, seed: number, horizon: number, band: number, 
                 }
             }
         }
+        if (feed && (s.gp !== startGP || s.food !== startFood))
+            feed.submit(time, { food: s.food, gp: s.gp, bank, supply });
         time += span;
         for (const n of npcs)
             if (draw() < 0.12 * span) {

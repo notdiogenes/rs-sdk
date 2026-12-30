@@ -1,3 +1,5 @@
+import { audited } from './leg3/audit';
+import { Pending } from './leg3/pending';
 import { runScript } from '../../../sdk/runner';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Actor, execute, fresh, count, choices } from './policy';
@@ -29,6 +31,7 @@ const result = await runScript(
         const agent = next ? new next.Agent(model, MODE === 'train') : undefined;
         const draw = next?.rng(Number(SEED));
         const scan = agent ? (await sdk.scanNearbyLocs(40)).filter((t) => /^bank booth$/i.test(t.name)) : [];
+        const pending = model.memory ? new Pending() : undefined;
         const log: string[] = [];
         const actions: Record<string, number> = {};
         let wins = 0,
@@ -97,22 +100,26 @@ const result = await runScript(
                           ],
                       })
                     : [];
-                const order = agent?.choose(
-                    {
-                        x: s.player.worldX,
-                        z: s.player.worldZ,
-                        hp: s.player.hp,
-                        food: count(s.inventory, 385),
-                        gp: before.coins,
-                        bank: s.bank.isOpen,
-                        stun: s.gameMessages.some(
-                            (m) => m.type === 0 && m.tick >= s.tick - 4 && /stunned|fail to pick/i.test(m.text),
-                        ),
-                    },
-                    options,
-                    draw!,
-                    0.1,
-                );
+                const outstanding = pending?.observe(s.tick, count(s.inventory, 385), before.coins);
+                const order = agent
+                    ? audited(
+                          agent,
+                          {
+                              x: s.player.worldX,
+                              z: s.player.worldZ,
+                              hp: s.player.hp,
+                              food: count(s.inventory, 385),
+                              gp: before.coins,
+                              pending: outstanding,
+                              bank: s.bank.isOpen,
+                              stun: s.gameMessages.some(
+                                  (m) => m.type === 0 && m.tick >= s.tick - 4 && /stunned|fail to pick/i.test(m.text),
+                              ),
+                          },
+                          options,
+                          draw!,
+                      )
+                    : undefined;
                 const a = order?.a ?? actor.act({ ...s, player: s.player });
                 if (order)
                     log.push(
@@ -126,11 +133,13 @@ const result = await runScript(
                             s.bank.isOpen,
                             order.span,
                             a,
+                            ...(pending ? [outstanding ?? null, order.hidden ?? null] : []),
                         ]),
                     );
                 actions[a.kind] = (actions[a.kind] ?? 0) + 1;
                 const r = await execute(sdk, a);
                 if (r && !r.success) failures++;
+                else pending?.sent(a, s.tick);
                 const wait =
                     Math.min(order?.span ?? 1, start.tick + Number(BUDGET) - before.tick) -
                     (state().tick - before.tick);

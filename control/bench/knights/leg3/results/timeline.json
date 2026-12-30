@@ -1,0 +1,2935 @@
+[
+  {
+    "key": "initial",
+    "stats": null,
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 1000
+      },
+      "oneOlder": {
+        "withdraw 1 shark": 1000
+      },
+      "oneOldest": {
+        "withdraw 1 shark": 1000
+      },
+      "twoPending": {
+        "withdraw 1 shark": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          2,
+          0,
+          0.125,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen3",
+    "stats": {
+      "score": 1100.97,
+      "secured": 190550,
+      "consumed": 55,
+      "deaths": 0,
+      "withdrawn": 32
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 929,
+        "deposit 10 GP": 59,
+        "deposit 1 GP": 4,
+        "deposit 5 GP": 8
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2649,
+          "z": 3299,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2649,
+          "z": 3299,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2649,
+          "z": 3299,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2649,
+          "z": 3299,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen6",
+    "stats": {
+      "score": 1382.9625,
+      "secured": 179800,
+      "consumed": 62,
+      "deaths": 0,
+      "withdrawn": 68
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 904,
+        "deposit 10 GP": 58,
+        "withdraw 1 shark": 26,
+        "deposit 1 GP": 4,
+        "deposit 5 GP": 8
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2641,
+          "z": 3298,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2641,
+          "z": 3298,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2641,
+          "z": 3298,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2641,
+          "z": 3298,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen9",
+    "stats": {
+      "score": 1447.7525,
+      "secured": 180700,
+      "consumed": 58,
+      "deaths": 0,
+      "withdrawn": 68
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": 10
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.25,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0.375,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen12",
+    "stats": {
+      "score": 1779.31,
+      "secured": 332450,
+      "consumed": 84,
+      "deaths": 0,
+      "withdrawn": 79
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": 10
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.25,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0.375,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen15",
+    "stats": {
+      "score": 1907.3974999999998,
+      "secured": 299800,
+      "consumed": 73,
+      "deaths": 0,
+      "withdrawn": 152
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 894,
+        "deposit all GP": 100,
+        "deposit 10 GP": 6
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": 10
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.25,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0.375,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen18",
+    "stats": {
+      "score": 2140.8725,
+      "secured": 335150,
+      "consumed": 66,
+      "deaths": 0,
+      "withdrawn": 101
+    },
+    "probes": {
+      "holding": {
+        "deposit all GP": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "deposit all shark": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.375,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0.5,
+          0.125,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen21",
+    "stats": {
+      "score": 2398.315,
+      "secured": 350450,
+      "consumed": 77,
+      "deaths": 0,
+      "withdrawn": 79
+    },
+    "probes": {
+      "holding": {
+        "deposit all GP": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "deposit all shark": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.375,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0.5,
+          0.125,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen24",
+    "stats": {
+      "score": 1842.3775,
+      "secured": 314650,
+      "consumed": 80,
+      "deaths": 0,
+      "withdrawn": 117
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 1000
+      },
+      "oneOlder": {
+        "withdraw 1 shark": 1000
+      },
+      "oneOldest": {
+        "withdraw 1 shark": 1000
+      },
+      "twoPending": {
+        "close": 987,
+        "withdraw 1 shark": 13
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0.125,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 5750,
+        "food": 2,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0.25,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 385,
+          "amount": 1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen27",
+    "stats": {
+      "score": 3238.2324999999996,
+      "secured": 445800,
+      "consumed": 91,
+      "deaths": 0,
+      "withdrawn": 68
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "close": 1000
+      },
+      "oneOlder": {
+        "close": 1000
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 1277,
+        "hp": 49,
+        "gp": 25150,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 1278,
+        "hp": 49,
+        "gp": 25150,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 1279,
+        "hp": 49,
+        "gp": 25150,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen30",
+    "stats": {
+      "score": 3332.465,
+      "secured": 453550,
+      "consumed": 92,
+      "deaths": 0,
+      "withdrawn": 85
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 794,
+        "close": 206
+      },
+      "oneOlder": {
+        "close": 924,
+        "withdraw 1 shark": 76
+      },
+      "oneOldest": {
+        "close": 998,
+        "withdraw 1 shark": 2
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "deposit all shark": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3330,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3330,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3330,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3330,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen33",
+    "stats": {
+      "score": 3263.2325,
+      "secured": 461450,
+      "consumed": 92,
+      "deaths": 0,
+      "withdrawn": 85
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 480,
+        "close": 520
+      },
+      "oneOlder": {
+        "close": 987,
+        "withdraw 1 shark": 13
+      },
+      "oneOldest": {
+        "close": 1000
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 998,
+        "deposit all shark": 2
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3303,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3303,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3303,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2646,
+          "z": 3303,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": "gen36",
+    "stats": {
+      "score": 3139,
+      "secured": 468300,
+      "consumed": 86,
+      "deaths": 0,
+      "withdrawn": 103
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "withdraw 1 shark": 327,
+        "deposit all GP": 673
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 953,
+        "close": 47
+      },
+      "oneOlder": {
+        "withdraw 1 shark": 862,
+        "close": 138
+      },
+      "oneOldest": {
+        "withdraw 1 shark": 615,
+        "close": 385
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "close": 998,
+        "deposit all shark": 2
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2665,
+          "z": 3310,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2665,
+          "z": 3310,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2665,
+          "z": 3310,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2665,
+          "z": 3310,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": "winner",
+    "stats": {
+      "score": 2850.450833333334,
+      "secured": 2493950,
+      "consumed": 508,
+      "deaths": 0,
+      "withdrawn": 648
+    },
+    "probes": {
+      "holding": {
+        "withdraw 1 shark": 1000
+      },
+      "holdingPending": {
+        "deposit all GP": 1000
+      },
+      "empty": {
+        "withdraw 1 shark": 1000
+      },
+      "onePending": {
+        "withdraw 1 shark": 908,
+        "close": 92
+      },
+      "oneOlder": {
+        "withdraw 1 shark": 488,
+        "close": 512
+      },
+      "oneOldest": {
+        "close": 910,
+        "withdraw 1 shark": 90
+      },
+      "twoPending": {
+        "close": 1000
+      },
+      "oneVisible": {
+        "deposit all shark": 1000
+      }
+    },
+    "events": [
+      {
+        "j": 0,
+        "tick": 81,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1
+      },
+      {
+        "j": 0,
+        "tick": 82,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "deposit",
+          "id": 995,
+          "amount": -1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 83,
+        "hp": 99,
+        "gp": 5750,
+        "food": 0,
+        "bank": true,
+        "pending": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0.125,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 84,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": true,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.125
+        ],
+        "a": {
+          "kind": "close"
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "withdraw",
+          "id": 385,
+          "amount": 1
+        }
+      },
+      {
+        "j": 0,
+        "tick": 85,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.25
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2655,
+          "z": 3296,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2655,
+          "z": 3296,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "j": 0,
+        "tick": 86,
+        "hp": 99,
+        "gp": 0,
+        "food": 1,
+        "bank": false,
+        "pending": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.375
+        ],
+        "a": {
+          "kind": "pick",
+          "x": 2655,
+          "z": 3296,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "hidden": {
+          "kind": "pick",
+          "x": 2655,
+          "z": 3296,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  }
+]

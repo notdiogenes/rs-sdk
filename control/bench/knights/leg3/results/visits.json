@@ -1,0 +1,232 @@
+[
+  {
+    "trial": "pending-1492673803",
+    "tick": 1515,
+    "x": 2655,
+    "z": 3286,
+    "observedHP": 55,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 39,
+    "visible": {
+      "close": 1000
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 1515,
+    "x": 2655,
+    "z": 3286,
+    "observedHP": 55,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 54,
+    "visible": {
+      "withdraw 1 shark": 909,
+      "close": 91
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 1515,
+    "x": 2655,
+    "z": 3286,
+    "observedHP": 55,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 55,
+    "visible": {
+      "withdraw 1 shark": 982,
+      "close": 18
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 2264,
+    "x": 2655,
+    "z": 3283,
+    "observedHP": 54,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 39,
+    "visible": {
+      "close": 1000
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 2264,
+    "x": 2655,
+    "z": 3283,
+    "observedHP": 54,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 54,
+    "visible": {
+      "withdraw 1 shark": 909,
+      "close": 91
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 2264,
+    "x": 2655,
+    "z": 3283,
+    "observedHP": 54,
+    "actual": {
+      "kind": "withdraw",
+      "id": 385,
+      "slot": 0,
+      "amount": 1
+    },
+    "hp": 55,
+    "visible": {
+      "withdraw 1 shark": 982,
+      "close": 18
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3092,
+    "x": 2615,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 39,
+    "visible": {
+      "close": 1000
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3092,
+    "x": 2615,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 54,
+    "visible": {
+      "withdraw 1 shark": 908,
+      "close": 92
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3092,
+    "x": 2615,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 55,
+    "visible": {
+      "withdraw 1 shark": 982,
+      "close": 18
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3467,
+    "x": 2619,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 39,
+    "visible": {
+      "close": 1000
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3467,
+    "x": 2619,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 54,
+    "visible": {
+      "withdraw 1 shark": 908,
+      "close": 92
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  },
+  {
+    "trial": "pending-1492673803",
+    "tick": 3467,
+    "x": 2619,
+    "z": 3332,
+    "observedHP": 39,
+    "actual": {
+      "kind": "close"
+    },
+    "hp": 55,
+    "visible": {
+      "withdraw 1 shark": 982,
+      "close": 18
+    },
+    "hidden": {
+      "withdraw 1 shark": 1000
+    }
+  }
+]

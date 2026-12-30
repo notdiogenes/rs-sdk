@@ -1,0 +1,551 @@
+{
+  "draws": 1000,
+  "decisions": [
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "original",
+      "lag": 0,
+      "counts": {
+        "1": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "original",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "original",
+      "lag": 2,
+      "counts": {
+        "3": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "original",
+      "lag": 3,
+      "counts": {
+        "4": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "trained",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "trained",
+      "lag": 1,
+      "counts": {
+        "1": 98,
+        "2": 902
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "trained",
+      "lag": 2,
+      "counts": {
+        "1": 98,
+        "2": 902
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "trained",
+      "lag": 3,
+      "counts": {
+        "1": 98,
+        "2": 902
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "masked",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "masked",
+      "lag": 1,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "masked",
+      "lag": 2,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-159552120",
+      "tick": 1906,
+      "entry": "masked",
+      "lag": 3,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "original",
+      "lag": 0,
+      "counts": {
+        "1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "original",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "original",
+      "lag": 2,
+      "counts": {
+        "3": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "original",
+      "lag": 3,
+      "counts": {
+        "4": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "trained",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "trained",
+      "lag": 1,
+      "counts": {
+        "1": 750,
+        "2": 250
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "trained",
+      "lag": 2,
+      "counts": {
+        "1": 750,
+        "2": 250
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "trained",
+      "lag": 3,
+      "counts": {
+        "1": 750,
+        "2": 250
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "masked",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "masked",
+      "lag": 1,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "masked",
+      "lag": 2,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-266054220",
+      "tick": 1686,
+      "entry": "masked",
+      "lag": 3,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "original",
+      "lag": 0,
+      "counts": {
+        "1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "original",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "original",
+      "lag": 2,
+      "counts": {
+        "3": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "original",
+      "lag": 3,
+      "counts": {
+        "4": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "trained",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "trained",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "trained",
+      "lag": 2,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "trained",
+      "lag": 3,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "masked",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "masked",
+      "lag": 1,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "masked",
+      "lag": 2,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 1018,
+      "entry": "masked",
+      "lag": 3,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "original",
+      "lag": 0,
+      "counts": {
+        "1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "original",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "original",
+      "lag": 2,
+      "counts": {
+        "3": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "original",
+      "lag": 3,
+      "counts": {
+        "4": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "trained",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "trained",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "trained",
+      "lag": 2,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "trained",
+      "lag": 3,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "masked",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "masked",
+      "lag": 1,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "masked",
+      "lag": 2,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2195,
+      "entry": "masked",
+      "lag": 3,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "original",
+      "lag": 0,
+      "counts": {
+        "1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "original",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "original",
+      "lag": 2,
+      "counts": {
+        "3": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "original",
+      "lag": 3,
+      "counts": {
+        "4": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "trained",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "trained",
+      "lag": 1,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "trained",
+      "lag": 2,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "trained",
+      "lag": 3,
+      "counts": {
+        "2": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "masked",
+      "lag": 0,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "masked",
+      "lag": 1,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "masked",
+      "lag": 2,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    },
+    {
+      "key": "independent-872913337",
+      "tick": 2838,
+      "entry": "masked",
+      "lag": 3,
+      "counts": {
+        "deposit/385/-1": 1000
+      }
+    }
+  ]
+}

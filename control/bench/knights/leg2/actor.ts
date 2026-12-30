@@ -1,7 +1,16 @@
 import { kinds, type Model, choices } from '../policy';
 export type Option = ReturnType<typeof choices>[number];
-export type Obs = { x: number; z: number; hp: number; food: number; gp: number; bank: boolean; stun: boolean };
-export type Policy = Model & { extra: number[] };
+export type Obs = {
+    x: number;
+    z: number;
+    hp: number;
+    food: number;
+    gp: number;
+    bank: boolean;
+    stun: boolean;
+    pending?: number[];
+};
+export type Policy = Model & { extra: number[]; memory?: number[] };
 export const stride = 12;
 export const dimension = stride * kinds.length + 20;
 export function rng(seed: number) {
@@ -71,6 +80,9 @@ export class Agent {
                 let v = 0;
                 for (let j = 0; j < context.length; j++) v += p[b + j]! * context[j]!;
                 for (let j = 0; j < stock.length; j++) v += e[d + j]! * stock[j]!;
+                if (s.pending && this.m.memory)
+                    for (let j = 0; j < s.pending.length; j++)
+                        v += this.m.memory[k * s.pending.length + j]! * s.pending[j]!;
                 bases[k] = v;
             }
             const dx = (a.x ?? x) - x,
