@@ -1,8 +1,10 @@
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
+import { routedWalk } from './assistant-fixture.js';
 import { Assistant, type Model } from './assistant.js';
 import cues from './combat-data.js';
 import { attackCue, type Style } from './combat-read.js';
+import { combatSession, type SessionConfig } from './combat-session.js';
 import { fullCombat, type CombatMode, type Terrain } from './full-combat.js';
 import type { Option, Table } from './combat-loadout.js';
 import { bufferAction, type MemoryClient } from './duel-client.js';
@@ -18,6 +20,8 @@ export type Mixed = {
     allowArea?: boolean;
     forceTranslation?: boolean;
     pairedHit?: boolean;
+    verifyEscape?: boolean;
+    session?: Pick<SessionConfig, 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
 };
 export function outfit(p: Player, kit: Outfit) {
     p.invClear(93);
@@ -54,14 +58,16 @@ export function mixedFighter(
     test: Mixed,
     defending: boolean
 ) {
-    const fighter = fullCombat({
+    const config = {
         mode,
         seat,
         map,
         opponent: other.slot,
         forceTranslation: test.forceTranslation,
         policy: defending ? test.policy : test.rival
-    });
+    };
+    const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
+    const fighter = fullCombat(config);
     const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;
     helper?.arm();
     let lastFacing = -10;
@@ -124,7 +130,8 @@ export function mixedFighter(
             const ancient = p.getVarBit(357) === 1;
             const send = (a: MobileAction) => {
                 used(t, a);
-                bufferAction(client, a);
+                if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk);
+                else bufferAction(client, a);
             };
             if (helper) {
                 helper.step(
@@ -159,8 +166,8 @@ export function mixedFighter(
                 );
                 return null;
             }
-            if (defending && counts.contact < 0) return null;
-            const orders = fighter.step(t, {
+            if (!session && defending && counts.contact < 0) return null;
+            const frame = {
                 ...v,
                 authorized: true,
                 magic: p.levels[6],
@@ -171,7 +178,25 @@ export function mixedFighter(
                 rules: {},
                 incomingStyle: attackCue(foe)?.style,
                 usedWeapon
-            });
+            };
+            const orders = session
+                ? session.step(t, frame, {
+                      npc: false,
+                      blocked: false,
+                      native: p.getVar(172) === 0,
+                      surface: true,
+                      autoSpell: '',
+                      attack: p.levels[0],
+                      ranged: p.levels[4],
+                      nearby: foe.distance <= 15 ? [foe] : [],
+                      threats: facing && foe.distance <= 15 ? [foe] : []
+                  })
+                : fighter.step(t, frame);
+            if (session) {
+                counts.contact = session.contact;
+                Object.assign(counts, { delayed: +session.delayed, rescue: +session.rescue, stopped: +session.stopped });
+                if ((orders.primary || orders.extras.length) && counts.contact < 0) throw Error('Command before contact');
+            }
             orders.extras.forEach(send);
             used(t, orders.primary);
             return orders.primary;

@@ -28,6 +28,8 @@ export type Reading = {
     surface: boolean;
     duel?: { slot: number; opponent: string; started: boolean; noFood: boolean; noPrayer: boolean };
     hit: boolean;
+    // A full-combat session can confirm a delayed ice hit for the same retreat policy.
+    confirmedBlitz?: string;
     threats: Threat[];
     nearby?: Threat[];
     iceCaught?: number;
@@ -85,7 +87,7 @@ export type Model = {
 };
 
 // Stay on the mapped surface corridor. Never route an unrelated player across the map.
-function escapeStep(v: Reading): [number, number] | undefined {
+export function escapeStep(v: Reading): [number, number] | undefined {
     if (!v.surface || !Number.isInteger(v.x) || !Number.isInteger(v.z)) return;
     if (v.z < EDGE_Z || v.z > DEEP.z + 6 || v.x < 3089 || v.x > 3110) return;
     return southStep(v.x, v.z);
@@ -196,7 +198,8 @@ export class Assistant {
         const [current] = v.threats;
         const age = this.seen ? v.tick - this.seen.tick : Infinity;
         // Allow a projectile to land just after the facing mask clears.
-        const recent = age <= 2 ? this.seen?.foe : undefined;
+        const delayed = age === 3 && v.hit && !!v.confirmedBlitz && v.confirmedBlitz === this.seen?.foe.key;
+        const recent = age <= 2 || delayed ? this.seen?.foe : undefined;
         const visibleFoe = current ?? (this.key ? tracked : undefined) ??
             (recent && v.nearby?.find(p => p.key === recent.key));
         const foe = visibleFoe ?? recent;
@@ -247,7 +250,7 @@ export class Assistant {
             }
             route = this.route ? detourStep(this.route, v.x, v.z) : direct;
         }
-        if (v.hit && (current || age <= 2)) this.hitAt = v.tick;
+        if (v.hit && (current || recent)) this.hitAt = v.tick;
         this.phase = 'defending';
         this.key = foe.key;
         const kit = capabilities(v);

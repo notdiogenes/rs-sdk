@@ -96,7 +96,7 @@ export async function trainBench(spec: {
     let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
-    const west = !!schedule?.some(m => m.assistant?.verifyEscape && m.assistant.wideMap);
+    const west = !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
     World.benchClock = {
         arena: { ...arenaMap(!!spec.mobile, deep), west },
         begin() {},
@@ -145,7 +145,7 @@ export async function trainBench(spec: {
             )
                 throw Error('Deep cover geometry changed');
         }
-        if (schedule?.some(m => m.assistant?.verifyEscape)) {
+        if (schedule?.some(m => m.assistant?.verifyEscape || m.mixed?.verifyEscape)) {
             for (const [name, path] of Object.entries(ESCAPE_ROUTES)) {
                 if (name === 'wideWest' && !west) continue;
                 for (let i = 1; i < path.length; i++) {
@@ -202,6 +202,7 @@ export async function trainBench(spec: {
         }
         const fixture = match?.assistant;
         const mixed = match?.mixed;
+        const verifyEscape = fixture?.verifyEscape || mixed?.verifyEscape;
         const outfitted = (i: number) => i===match?.side ? mixed?.defender : mixed?.attacker;
         facing = fixture || mixed ? [-1,-1] : undefined;
         const ancient = match?.encounter?.successor?.pressure?.ice;
@@ -493,14 +494,17 @@ export async function trainBench(spec: {
             let normal = result(views);
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
-            if (fixture?.verifyEscape && match) {
+            if (verifyEscape && match) {
                 const locked = players[match.side].preventLogoutUntil > World.currentTick;
                 combatLocked ||= locked;
                 clearTicks = combatLocked && !locked && normal === 'draw' ? clearTicks + 1 : 0;
                 // The reaction-time replay attempts once at the original
                 // confirmation tick + 8. A KO or an actual exit takes priority.
                 if (normal === 'draw') normal = null;
-                if (!normal && (fixture.probeAt === undefined ? clearTicks === 3 : frame === fixture.probeAt))
+                // Mixed sessions must retain separation for three clear ticks
+                // plus the full eight-tick manual reaction interval.
+                const delay = mixed?.verifyEscape ? 11 : 3;
+                if (!normal && (fixture?.probeAt === undefined ? clearTicks === delay : frame === fixture.probeAt))
                     normal = 'draw';
             }
             const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
@@ -612,7 +616,7 @@ export async function trainBench(spec: {
                 };
                 // An isolated Referee check after the final observation. Never
                 // pass server clocks or logout actions to the helper.
-                if (fixture?.verifyEscape && helper && match && outcome === 'draw') {
+                if (verifyEscape && match && outcome === 'draw') {
                     const defender = players[match.side];
                     clients[match.side].buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, 2458 >> 8, 2458 & 255]));
                     frame = -1; // Close the combat log before the Referee's extra cycle.
@@ -621,9 +625,9 @@ export async function trainBench(spec: {
                         if (!defender.loggingOut || World.getTotalPlayers() !== 1 ||
                             defender.preventLogoutUntil > World.currentTick - 1)
                             throw Error(`Unexpected disconnect for seed ${seed}`);
-                        helper.data.logoutAccepted = true;
+                        if (helper) helper.data.logoutAccepted = true;
                         record.outcome = 'logout';
-                    } else if (fixture.probeAt === undefined || World.getTotalPlayers() !== 2) {
+                    } else if (fixture?.probeAt === undefined || World.getTotalPlayers() !== 2) {
                         throw Error(`Unconfirmed assistant logout for seed ${seed}`);
                     }
                 }
@@ -638,7 +642,7 @@ export async function trainBench(spec: {
             }
             for (const [i, c] of clients.entries()) {
                 const action = decisions[i];
-                if (fixture?.verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
+                if (verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
                 else bufferAction(c, action, !!studyLevel && views[i].weapon === 1249);
             }
             if (audit) audit.cycle();

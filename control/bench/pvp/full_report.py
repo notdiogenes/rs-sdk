@@ -69,12 +69,12 @@ def differences(rows,actor='learned',baseline='reversal',reference='support'):
                        low95=round(low[k],5),high95=round(high[k],5))
 
 
-def verify():
+def verify(extra=()):
     import breakout_referee as last
     study = f.prior
     last.previous.audit([*last.PILOTS, *(spec for _,spec,*_ in last.panels()),
                          f.bt.blocks(2130000000,2), study.FIT,study.VALID,study.TURN,
-                         study.DIRECT,study.FIELD,study.RUN,f.PARITY,f.PILOT,f.FIT,f.VALID,*f.PANELS.values(),f.REACTIVE,f.BLITZ,f.DELAY])
+                         study.DIRECT,study.FIELD,study.RUN,f.PARITY,f.PILOT,f.FIT,f.VALID,*f.PANELS.values(),f.REACTIVE,f.BLITZ,f.DELAY,*extra])
     if (combat_model.TARGET.read_text()!=combat_model.build() or
             combat_model.TARGET.with_name('combat-items.ts').read_text()!=combat_model.catalog()):
         raise ValueError('Stale Arena or combat definition export')

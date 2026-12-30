@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { fullCombat, emptyOrders, type CombatConfig, type CombatFrame } from '../tools/lockstep/full-combat.js';
 import { supplies } from '../tools/lockstep/combat-loadout.js';
 import { spells } from '../tools/lockstep/combat-items.js';
+import { combatSession, type Context } from '../tools/lockstep/combat-session.js';
+import type { Threat } from '../tools/lockstep/assistant.js';
 
 const inside = (x: number, z: number) => x >= 3333 && x <= 3357 && z >= 3244 && z <= 3258;
 const config: CombatConfig = {
@@ -156,4 +158,145 @@ test('no area permission limits the Ancient book to single-target ice', () => {
     expect(supplies(v, v).magic[0].spell.component).toBe(12871);
     expect(supplies(v, { ...v, allowArea: true }).magic[0].spell.component).toBe(12891);
     expect(supplies(v, { ...v, magic: 1 }).magic).toHaveLength(0);
+});
+
+const foe: Threat = { key: '23/A', distance: 3, weapon: 4675, overhead: 0 };
+const sight = (p: Threat = foe, facing = false): Context => ({
+    npc: false,
+    blocked: false,
+    native: true,
+    surface: true,
+    attack: 99,
+    ranged: 99,
+    autoSpell: '',
+    nearby: [p],
+    threats: facing ? [p] : []
+});
+const start = {
+    ...config,
+    duel: undefined,
+    opponentKey: foe.key,
+    escapeModel: {
+        byKit: {},
+        fallback: { eat: 60, overhead: 'close' as const, boost: false, swap: false },
+        rescue: { depleted: { eat: 60, overhead: 'close' as const, boost: false, swap: false, withdraw: 3 } }
+    }
+};
+const contact: CombatFrame['hits'] = [{ type: 'damage_taken', damage: 0 }];
+const wild = (v: Partial<CombatFrame> = {}) => frame({ x: 3107, z: 3753, foeX: 3110, foeZ: 3753, ...v });
+test('late Blitz needs the confirmed cast, matching freeze, same isolated player and a hit', () => {
+    for (const scenario of ['confirmed', 'noHit', 'wrongSpell', 'noFreeze', 'swap', 'crowded', 'unmarked', 'late']) {
+        const actor = combatSession(start);
+        const caster = { ...foe, castEffect: scenario === 'wrongSpell' ? undefined : 366 };
+        const v = wild({ iceCaught: scenario === 'noFreeze' ? undefined : 24 });
+        expect(actor.step(0, v, sight(caster, scenario !== 'unmarked'))).toEqual(emptyOrders());
+        const next = sight();
+        if (scenario === 'swap') next.nearby = [{ ...foe, weapon: 4151 }];
+        if (scenario === 'crowded') next.nearby = [foe, { ...foe, key: '24/B' }];
+        actor.step(1, wild(), next);
+        actor.step(2, wild(), sight());
+        actor.step(3, wild({ hits: ['noHit', 'late'].includes(scenario) ? [] : contact }), sight());
+        if (scenario === 'late') actor.step(4, wild({ hits: contact }), sight());
+        expect(actor.delayed).toBe(scenario === 'confirmed');
+        expect(actor.contact).toBe(scenario === 'confirmed' ? 3 : -1);
+    }
+});
+
+test('a gap, ambiguous attacker, lost authorization, NPC or slot reuse ends a session', () => {
+    for (const failure of ['gap', 'other', 'npc', 'changed', 'permission', 'blocked', 'stop']) {
+        const actor = combatSession(start);
+        actor.step(0, wild({ hits: contact }), sight(foe, true));
+        const next = sight(foe, true);
+        if (failure === 'changed') next.nearby = [{ ...foe, key: '23/B' }];
+        if (failure === 'other') next.threats.push({ ...foe, key: '24/B' });
+        if (failure === 'npc') next.npc = true;
+        if (failure === 'blocked') next.blocked = true;
+        if (failure === 'stop') actor.stop();
+        expect(
+            actor.step(failure === 'gap' ? 2 : 1, wild({ hits: contact, authorized: failure !== 'permission' }), next)
+        ).toEqual(emptyOrders());
+        expect(actor.stopped).toBeTrue();
+        expect(actor.step(3, wild({ hits: contact }), sight(foe, true))).toEqual(emptyOrders());
+    }
+});
+
+test('only depleted Escape openings take the mapped fallback and never issue offense', () => {
+    const poor = wild({ points: 4, hits: contact });
+    const actor = combatSession(start);
+    const orders = actor.step(0, poor, sight(foe, true));
+    expect(actor.rescue).toBeTrue();
+    expect(orders.primary).toBeNull();
+    expect(orders.extras.some(a => a && 'walk' in a)).toBeTrue();
+    const fed = combatSession(start);
+    fed.step(0, wild({ hits: contact }), sight(foe, true));
+    fed.step(1, poor, sight(foe, true));
+    expect(fed.rescue).toBeFalse();
+    const dm = combatSession({ ...start, mode: 'deathmatch' });
+    dm.step(0, poor, sight(foe, true));
+    expect(dm.rescue).toBeFalse();
+});
+
+test('a started ring can confirm its own delayed hit but cannot bypass opponent or food rules', () => {
+    const ring = { opponent: foe.key, slot: 23, started: true, noFood: true, noPrayer: true };
+    const options = { ...start, duel: config.duel };
+    const actor = combatSession(options);
+    expect(actor.step(0, frame(), { ...sight(), duel: ring })).toEqual(emptyOrders());
+    const response = actor.step(1, frame({ hp: 9, hits: contact }), { ...sight(), duel: ring });
+    expect(response.primary).toEqual({ cast: 23, component: bolt });
+    expect(response.extras.some(a => a && 'pray' in a)).toBeFalse();
+    for (const change of [{ started: false }, { slot: 24 }, { opponent: '23/B' }]) {
+        const fresh = combatSession(options);
+        expect(fresh.step(0, frame({ hits: contact }), { ...sight(foe, true), duel: { ...ring, ...change } })).toEqual(
+            emptyOrders()
+        );
+        expect(fresh.stopped).toBeTrue();
+    }
+});
+test('approach a distant target only in a permitted mobile magic duel', () => {
+    const v = frame({ foeX: 3357, foe: { ...frame().foe, distance: 12 }, rules: { noMelee: true } });
+    expect(fullCombat(config).step(0, v).primary).toEqual({ walk: [3349, 3250] });
+    expect(fullCombat(config).step(0, { ...v, rules: { noMelee: true, noMovement: true } }).primary).toBeNull();
+});
+
+test('only repeated adjacent swings justify a melee guard through a staff switch and a cast overrides it', () => {
+    const actor = combatSession({ ...start, mode: 'deathmatch' });
+    function step(t: number, cue: Partial<Threat>, active: number) {
+        const visible = { ...foe, weapon: 2415, distance: 1, ...cue };
+        return actor.step(
+            t,
+            wild({
+                foeX: 3108,
+                foe: { ...wild().foe, distance: 1, weapon: visible.weapon },
+                active: [active],
+                hits: t === 0 ? contact : []
+            }),
+            sight(visible, true)
+        ).extras;
+    }
+    const swing = { animation: 1658, weapon: 4151 };
+    expect(step(0, swing, 12)).toContainEqual({ pray: 14 });
+    expect(step(1, {}, 14)).toContainEqual({ pray: 12 });
+    step(2, {}, 12);
+    step(3, {}, 12);
+    expect(step(4, swing, 12)).toContainEqual({ pray: 14 });
+    expect(step(5, {}, 12)).toContainEqual({ pray: 14 });
+    expect(step(6, { castEffect: 366 }, 14)).toContainEqual({ pray: 12 });
+});
+
+test('confirmed delayed Blitz contact also reaches the depleted Escape policy', () => {
+    const actor = combatSession(start);
+    const poor = wild({ points: 4, iceCaught: 24 });
+    actor.step(0, poor, sight({ ...foe, castEffect: 366 }, true));
+    actor.step(1, poor, sight());
+    actor.step(2, poor, sight());
+    const response = actor.step(3, { ...poor, hits: contact }, sight());
+    expect(actor.delayed).toBeTrue();
+    expect(actor.rescue).toBeTrue();
+    expect(response.primary).toBeNull();
+    for (let t = 4; t < 23; t++) {
+        const frozen = actor.step(t, { ...poor, iceCaught: 0 }, sight());
+        expect(frozen.extras.some(a => a && 'walk' in a)).toBeFalse();
+    }
+    const thaw = actor.step(23, { ...poor, iceCaught: 0 }, sight());
+    expect(thaw.extras.some(a => a && 'walk' in a)).toBeTrue();
 });

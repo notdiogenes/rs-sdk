@@ -234,6 +234,13 @@ export function fullCombat(config: CombatConfig) {
         if (gap < 1 || t < ready) return orders;
 
         const spells = kit.magic;
+        // In a magic-only duel, a distant opponent cannot be approached via
+        // a melee attack. Stop walking once a cast is in range.
+        if (duel && gap > 9 && spells.length && !ranged && rules.noMelee) {
+            const approach = (from:number,to:number) => from+Math.max(-4,Math.min(4,to-from));
+            walk(approach(v.x,v.foeX!),approach(v.z,v.foeZ!));
+            return orders;
+        }
         const ice = spells.find(m => m.spell.freeze > 0);
         const attack = spells.find(m => m.spell.hit > 0 && (m.spell.ancient || !m.spell.freeze));
         const bind = ice && nextBind <= t && (gap > 1 || selected === 'control' || !!(primary && 'cast' in primary));

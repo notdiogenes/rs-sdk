@@ -2,6 +2,8 @@
 
 **Reversal parity passed for Goondelf's loadout. Mixed-gear Escape still has a survival regression.** Fleet Desk continues to use its existing Assistant. The model and the local Referee are the scope of this change. [Parity records](full-combat/parity.csv) · [Scorecards](full-combat/metrics.csv) · [Fleet Desk controller](../../fleet-pvp-assistant.ts)
 
+The [follow-up study](COMBAT-SESSION.md) covers vulnerable Escape starts, delayed Ice Blitz contact, prayer timing and two local Duel Arena simulations.
+
 ## Goondelf parity
 
 The Referee first ran 288 local fights against Reversal, Adaptive and an opponent that turns back after retreating. Both seats used Goondelf's kit at safety 50 in Escape and Deathmatch, levels 22 and 30. The exported controller issued the actions. The original Arena controller evaluated each observation independently. Any difference in ordered extra commands, primary action or idle decision aborts the run. All 30,500 decisions matched, including 32,100 extra commands and 12,510 non-idle primary actions. This check uses a simultaneous start and permits Ice Barrage. [Fixture](../../../server/engine/tools/lockstep/combat-fixture.ts) · [Schedule](full_referee.py) · [Results](full-combat/parity.csv)

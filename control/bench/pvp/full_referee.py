@@ -134,7 +134,8 @@ def records(path,games,stage):
             if (g['safety']!=50 or (r['seed'],r['side'],r['arm'],r['rival'])!=
                     (g['seed'],seat,g['candidate'],g['rival']) or len(frames)!=n+1 or
                     b[16:20:2]!=r['hp'][::1-2*seat] or a[16]!=99 or a[18]!=99 or
-                    r['outcome'] not in ('ko','draw','exit','timeout') or
+                    (r['outcome'] not in ('ko','draw','exit','timeout') and
+                     not (r['outcome']=='logout' and g['mixed'].get('verifyEscape'))) or
                     any(r['dead'])!=(r['outcome']=='ko')):
                 raise ValueError('Mismatched start or incomplete ledger')
             own,foe = r['dead'][::1-2*seat]
