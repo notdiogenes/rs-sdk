@@ -87,7 +87,7 @@ export function pressure(
     const observeTurn = rule.reversal && reversalWindow(rule.reversal.duration);
     const observeBreak = rule.lateIntercept && lateRetreat();
     const reader = rule.ice?.counter && counterplay(rule.ice.counter);
-    const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait) : undefined;
+    const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait, rule.ice.duel.staffTicks) : undefined;
     const separate = rule.ice && iceSeparation();
     const clock = rule.ice && iceClock();
     const controller = rule.blue && blueTactics(rule.blue);
@@ -113,7 +113,10 @@ export function pressure(
             (log.counters ??= []).push([t, +reaction.replying, +reaction.cycling, +reaction.protect,
                 +reaction.suspended, +(reaction.guard !== undefined), choice?.lead ?? 0]);
         }
-        const expectSpell = reaction?.protect || bait?.(v);
+        // Keep observing staff changes even when counterplay already requests magic.
+        // Legacy bait counters still pause during those overrides.
+        const timed = rule.ice?.duel?.staffTicks && bait ? bait(v) : undefined;
+        const expectSpell = reaction?.protect || (timed ?? bait?.(v));
         const exit = separate?.(v, rule.intercept?.walkable);
         if (choice) (log.estimates ??= []).push(choice.lead);
         if (choice?.meals !== undefined) {

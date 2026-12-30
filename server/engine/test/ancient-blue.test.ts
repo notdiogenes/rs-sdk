@@ -96,3 +96,15 @@ test('adjacent cooldown display yields to attacks and never replaces pursuit or 
     }
     expect(decide(0, true, -5, 3).order).toEqual({ cast: 2, component: ICE.barrage.component });
 });
+
+test('staff timing needs consecutive contact and visible melee protection', () => {
+    const expectCast = iceBait(5, 3);
+    const read = (weapon = 2417, distance = 1, active = [14]) =>
+        expectCast({ ...v, active, foe: { ...v.foe, weapon, distance } });
+    expect([read(), read(), read()]).toEqual([false, false, false]);
+    expect(read(4151)).toBe(false);
+    expect([read(), read(), read(2417, 2)]).toEqual([false, false, false]);
+    expect([read(), read(), read(), read()]).toEqual([false, false, true, false]);
+    expect(read(4151, 1, [12])).toBe(false);
+    expect([read(), read(), read()]).toEqual([false, false, false]);
+});

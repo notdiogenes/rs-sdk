@@ -19,6 +19,7 @@ export type IcePlan = {
     duel?: {
         prayer: 'distance' | 'magic' | 'weapon';
         bait?: number;
+        staffTicks?: number;
         close?: boolean;
         hide?: boolean;
         tank?: boolean;
@@ -47,11 +48,14 @@ export function iceSeparation() {
 
 // Offer melee protection at contact. After a visible streak, anticipate
 // a spell and change prayers on the decision tick, before the next hit.
-export function iceBait(threshold: number) {
-    let streak = 0;
+export function iceBait(threshold: number, staffTicks = 0) {
+    let streak = 0, staff = 0;
     return (v: MobileView) => {
         streak = v.active.includes(14) ? streak + 1 : 0;
-        return streak >= threshold;
+        // A brief staff display is common during melee cooldowns. Predict
+        // a cast only when both visible streaks line up at contact.
+        staff = staffTicks && v.foe.distance === 1 && v.foe.weapon === 2417 ? staff + 1 : 0;
+        return streak >= threshold && (!staffTicks || staff === staffTicks);
     };
 }
 
