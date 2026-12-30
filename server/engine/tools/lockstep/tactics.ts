@@ -97,7 +97,7 @@ export type MobileAction =
     | { cast: number; component: number }
     | { attack: number }
     | { eat: number; id?: number }
-    | { walk: [number, number] }
+    | { walk: [number, number]; via?: [number, number] }
     | { special: true }
     | { pray: number }
     | { equip: number; slot: number }

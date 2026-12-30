@@ -7,7 +7,9 @@ import json
 import os
 import subprocess
 from collections import defaultdict
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
@@ -47,25 +49,34 @@ SWEEP = {s for _, first, _ in DESIGN[ESCAPE] for s in range(first, first + PAIR_
 HOLDOUT = set(starts(DESIGN))
 
 
-def audit(used):
+def audit(
+    used,
+    *,
+    start=START,
+    design=DESIGN,
+    development=range(4_000_000_000, 4_100_000_000),
+    extra=(),
+):
+    holdout = set(starts(design))
     import ice_pursuit_v13_parity as paired
     import zero_escape_history as history
     import zero_escape_referee as qualified
 
-    envelope = qualified.check_split([bt.blocks(START, 256)])
+    envelope = qualified.check_split([bt.blocks(start, 256)])
     old = qualified.seeds(qualified.DESIGN + [paired.DESIGN, *history.PANELS.values()])
     if (
-        len(HOLDOUT) != 768
-        or not HOLDOUT < envelope
-        or HOLDOUT & old
-        or HOLDOUT & set(starts(base.DESIGN))
-        or HOLDOUT & set(starts(prior.DESIGN))
-        or HOLDOUT & set(starts(prior.previous.DESIGN))
-        or HOLDOUT & prior.development()
-        or HOLDOUT & prior.previous.development()
-        or HOLDOUT & set(used)
+        len(holdout) != 768
+        or not holdout < envelope
+        or holdout & old
+        or holdout & set(starts(base.DESIGN))
+        or holdout & set(starts(prior.DESIGN))
+        or holdout & set(starts(prior.previous.DESIGN))
+        or holdout & prior.development()
+        or holdout & prior.previous.development()
+        or holdout & set(used)
         or not used
-        or any(not 4_000_000_000 <= s < 4_100_000_000 for s in used)
+        or holdout.intersection(extra)
+        or any(s not in development for s in used)
     ):
         raise ValueError("Held-out seeds overlap development or prior evaluation")
     history.legacy.audit(
@@ -74,7 +85,7 @@ def audit(used):
             history.close.VALID,
             *history.close.PANELS.values(),
             *history.PANELS.values(),
-            *DESIGN.values(),
+            *design.values(),
         ]
     )
 
@@ -116,9 +127,9 @@ def frozen():
     return {"v14": candidate, "reversal": None}, dict(reference, v14=sha)
 
 
-def panels():
+def panels(design=DESIGN):
     for panel in (ESCAPE, WILD):
-        for cell, first, n in DESIGN[panel]:
+        for cell, first, n in design[panel]:
             # Preserve identical worker partitioning on the 50 and non-50
             # runs, including the first seed and the in-worker trial index.
             step = PAIR_N if panel == ESCAPE else n
@@ -126,7 +137,7 @@ def panels():
                 yield panel, cell, start, step, 50
     for value in SAFETY:
         if value != 50:
-            for cell, first, _ in DESIGN[ESCAPE]:
+            for cell, first, _ in design[ESCAPE]:
                 yield ESCAPE, cell, first, PAIR_N, value
 
 
@@ -141,17 +152,43 @@ def duel_inputs(start):
     return [dict(f, adaptive=True, safety=50) for f in base.duel_starts(start, 32)]
 
 
-def duel_batches():
-    for _, first, n in DESIGN[DUEL]:
+@dataclass(frozen=True)
+class Study:
+    """A fixed schedule, checkpoint loader, Duel fixture and receipt folder."""
+
+    design: dict
+    freeze: Callable
+    fixtures: Callable
+    out: Path
+    diagnostics: Callable | None = None
+
+    @property
+    def holdout(self):
+        return set(starts(self.design))
+
+    @property
+    def sweep(self):
+        return {
+            s
+            for _, first, _ in self.design[ESCAPE]
+            for s in range(first, first + PAIR_N)
+        }
+
+
+ARCHIVE = Study(DESIGN, frozen, duel_inputs, OUT)
+
+
+def duel_batches(design=DESIGN):
+    for _, first, n in design[DUEL]:
         yield from range(first, first + n, 32)
 
 
-def duel(scratch, start):
+def duel(scratch, start, study=ARCHIVE):
     files = scratch / str(start)
     inp = files.with_suffix(".json")
     dest = files.with_suffix(".jsonl")
     tmp = files.with_suffix(".tmp")
-    fixtures = duel_inputs(start)
+    fixtures = study.fixtures(start)
     if inp.exists() and read(inp) != fixtures:
         raise ValueError("Stale Duel input")
     inp.write_text(json.dumps(fixtures))
@@ -170,17 +207,20 @@ def duel(scratch, start):
     print("duel", start, len(fixtures), flush=True)
 
 
-def simulate(scratch):
-    models, hashes = frozen()
+def simulate(scratch, study=ARCHIVE):
+    models, hashes = study.freeze()
     scratch.mkdir(parents=True, exist_ok=True)
     token = scratch / "freeze.json"
     if token.exists() and read(token) != hashes:
         raise ValueError("Wrong weights in scratch")
     token.write_text(json.dumps(hashes))
-    print("Frozen", hashes, "seeds", len(HOLDOUT), flush=True)
+    print("Frozen", hashes, "seeds", len(study.holdout), flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        tasks = [pool.submit(duel, scratch, start) for start in duel_batches()]
-        for panel, cell, first, n, value in panels():
+        tasks = [
+            pool.submit(duel, scratch, start, study)
+            for start in duel_batches(study.design)
+        ]
+        for panel, cell, first, n, value in panels(study.design):
             bt.batch(
                 scratch / panel / str(value),
                 panel,
@@ -192,13 +232,13 @@ def simulate(scratch):
             task.result()
 
 
-def collect(scratch):
-    models, hashes = frozen()
+def collect(scratch, study=ARCHIVE):
+    models, hashes = study.freeze()
     if read(scratch / "freeze.json") != hashes:
         raise ValueError("Checkpoint changed")
     rows, kits = [], {}
-    for start in duel_batches():
-        fixtures = duel_inputs(start)
+    for start in duel_batches(study.design):
+        fixtures = study.fixtures(start)
         if read(scratch / f"{start}.json") != fixtures:
             raise ValueError("Wrong Duel fixtures")
         with (scratch / f"{start}.jsonl").open() as src:
@@ -206,7 +246,7 @@ def collect(scratch):
                 if any(r[k] != expected[k] for k in ("seed", "side", "arm")):
                     raise ValueError("Wrong Duel opponent or seat")
                 rows.append(base.normalized(dict(r, safety=50), DUEL, DUEL, kits))
-    for panel, cell, first, n, value in panels():
+    for panel, cell, first, n, value in panels(study.design):
         root = scratch / panel / str(value)
         games, nets = schedule(models, value, cell, first, n)
         with gzip.open(root / f"{first}.json.gz") as src:
@@ -226,6 +266,8 @@ def collect(scratch):
                 if r["cell"] != cell or r["rival"] != "reversal":
                     raise ValueError("Wrong Wilderness context")
                 frames = obs["sample"]["frames"]
+                if study.diagnostics is not None:
+                    r.update(study.diagnostics(frames))
                 r.update(
                     opening=frames[0][:4],
                     endX=frames[-1][0],
@@ -237,13 +279,14 @@ def collect(scratch):
     return rows, kits
 
 
-def validate(rows, kits):
+def validate(rows, kits, study=ARCHIVE):
+    sweep = study.sweep
     expected = {
         (panel, cell, seed, side, arm, value)
-        for panel, blocks in DESIGN.items()
+        for panel, blocks in study.design.items()
         for cell, first, n in blocks
         for seed, side, arm in product(range(first, first + n), (0, 1), ARMS)
-        for value in (SAFETY if seed in SWEEP else (50,))
+        for value in (SAFETY if seed in sweep else (50,))
     }
     openings, lookup = {}, {}
     for r in rows:
@@ -312,10 +355,10 @@ def validate(rows, kits):
     return main
 
 
-def bootstrap(main):
+def bootstrap(main, study=ARCHIVE):
     results = {(r["seed"], r["side"], r["arm"]): r["utility"] / 10 for r in main}
     rng = np.random.default_rng(41001)
-    for panel, blocks in DESIGN.items():
+    for panel, blocks in study.design.items():
         strata = defaultdict(list)
         for cell, first, n in blocks:
             for s in range(first, first + n):
@@ -341,14 +384,15 @@ def bootstrap(main):
         }
 
 
-def sensitivity(rows):
+def sensitivity(rows, study=ARCHIVE):
+    sweep = study.sweep
     paired = {
         (r["seed"], r["side"], r["arm"], r["safety"]): r
         for r in rows
-        if r["seed"] in SWEEP
+        if r["seed"] in sweep
     }
     for arm, value in product(ARMS, SAFETY):
-        sample = [paired[s, i, arm, value] for s, i in product(sorted(SWEEP), (0, 1))]
+        sample = [paired[s, i, arm, value] for s, i in product(sorted(sweep), (0, 1))]
 
         def changed(other, arm=arm, sample=sample):
             return sum(
@@ -416,22 +460,22 @@ def gates(rows, paired, sweep, packets):
     }
 
 
-def artifacts(rows, kits, packets):
-    main = validate(rows, kits)
-    paired = list(bootstrap(main))
-    sweep = list(sensitivity(rows))
+def artifacts(rows, kits, packets, study=ARCHIVE):
+    main = validate(rows, kits, study)
+    paired = list(bootstrap(main, study))
+    sweep = list(sensitivity(rows, study))
     verdict = gates(rows, paired, sweep, packets)
     receipt = {
-        "blocks": DESIGN,
-        "scheduleSHA256": digest(DESIGN),
-        "sha256": frozen()[1],
-        "seeds": len(HOLDOUT),
+        "blocks": study.design,
+        "scheduleSHA256": digest(study.design),
+        "sha256": study.freeze()[1],
+        "seeds": len(study.holdout),
         "starts": len(rows),
         "mainStarts": len(main),
         "ticks": sum(r["ticks"] for r in rows),
         "safety": {
             "values": SAFETY,
-            "pairedSeeds": len(SWEEP),
+            "pairedSeeds": len(study.sweep),
             "firstPerLevel": PAIR_N,
             "additionalStarts": len(rows) - len(main),
         },
@@ -464,14 +508,14 @@ def artifacts(rows, kits, packets):
     }
 
 
-def verify():
-    with gzip.open(OUT / "starts.jsonl.gz") as src:
+def verify(study=ARCHIVE):
+    with gzip.open(study.out / "starts.jsonl.gz") as src:
         rows = list(map(json.loads, src))
-    with gzip.open(OUT / "kits.json.gz") as src:
+    with gzip.open(study.out / "kits.json.gz") as src:
         kits = json.load(src)
-    receipt = read(OUT / "study.json")
-    for name, data in artifacts(rows, kits, receipt["packets"]).items():
-        if not name.endswith(".gz") and data != (OUT / name).read_bytes():
+    receipt = read(study.out / "study.json")
+    for name, data in artifacts(rows, kits, receipt["packets"], study).items():
+        if not name.endswith(".gz") and data != (study.out / name).read_bytes():
             raise ValueError("Saved score drift " + name)
     return receipt
 

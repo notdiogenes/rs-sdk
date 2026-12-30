@@ -9,7 +9,7 @@ import {
     type Model,
     type Reading
 } from '../server/engine/tools/lockstep/assistant';
-import { helper } from './fleet-pvp-assistant';
+import { helper, installAssistant } from './fleet-pvp-assistant';
 import models from './bench/pvp/assistant/policies.json';
 import selected from './bench/pvp/breakout/policies.json';
 
@@ -686,4 +686,49 @@ describe('reading a marked opponent', () => {
         tick();
         expect(clicks).toEqual([5621]);
     });
+});
+
+test('Full Combat locks the Escape preference when armed and resets it for Deathmatch', () => {
+    const { game } = setup();
+    const ok = () => ({ success: true });
+    Object.assign(game, { pvpLine: () => true, interactPlayer: ok, spellOnPlayer: ok, setSpecialAttack: ok });
+    const nodes = new Map<string, ReturnType<typeof node>>();
+    function node() {
+        return { value: '', disabled: false, hidden: false, setAttribute() {}, replaceChildren() {}, onclick() {}, onchange() {} };
+    }
+    function get(id: string) {
+        if (!nodes.has(id)) nodes.set(id, node());
+        return nodes.get(id)!;
+    }
+    const globals = { window: globalThis.window, document: globalThis.document };
+    const seen: unknown[] = [];
+    try {
+        Object.assign(globalThis, {
+            document: { getElementById: get, querySelector: () => null },
+            window: { addEventListener() {}, setInterval() {} }
+        });
+        const mode = get('pvp-mode'), settings = get('pvp-settings'), button = get('pvp-arm'), safety = get('pvp-safety');
+        settings.value = 'escape';
+        safety.value = '75';
+        installAssistant(game, (_game, _model, _frame, policy, value) => {
+            seen.push([policy, value]);
+            return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ off: '' }), stop() {} };
+        });
+        expect(get('pvp-preference').hidden).toBe(true);
+        mode.value = 'full';
+        mode.onchange();
+        expect(get('pvp-preference').hidden).toBe(false);
+        button.onclick();
+        expect(safety.disabled).toBe(true);
+        button.onclick();
+        expect(safety.disabled).toBe(false);
+        settings.value = 'deathmatch';
+        settings.onchange();
+        expect(get('pvp-preference').hidden).toBe(true);
+        button.onclick();
+        expect(seen).toEqual([['escape', 75], ['deathmatch', 50]]);
+        button.onclick();
+    } finally {
+        Object.assign(globalThis, globals);
+    }
 });

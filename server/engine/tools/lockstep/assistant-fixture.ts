@@ -28,13 +28,19 @@ export type Scenario = {
 
 // Fleet Desk routes game clicks around terrain. Supply the engine's normal
 // path turns for both fighters, with the same packet format and 25-point cap.
-export function routedWalk(client: MemoryClient, p: Player, [x, z]: [number, number]) {
-    const path = findPath(p.level, p.x, p.z, x, z);
+export function routedWalk(client: MemoryClient, p: Player, [x, z]: [number, number], via?: [number, number]) {
+    const [tx,tz] = via ?? [x,z];
+    const path = [...findPath(p.level, p.x, p.z, tx, tz)];
+    if (via && path.length) {
+        const last = CoordGrid.unpackCoord(path[path.length-1]);
+        if (last.x === tx && last.z === tz) path.push(...findPath(p.level, tx, tz, x, z));
+    }
+    path.length = Math.min(path.length, 25);
     if (!path.length) throw Error(`Empty walk from ${p.x},${p.z} to ${x},${z}`);
     const start = CoordGrid.unpackCoord(path[0]);
     const bytes = [ClientGameProt.MOVE_GAMECLICK.id, 3 + 2 * path.length, 1,
         start.x >> 8, start.x & 255, start.z >> 8, start.z & 255];
-    for (const coord of path.subarray(1)) {
+    for (const coord of path.slice(1)) {
         const turn = CoordGrid.unpackCoord(coord);
         bytes.push(turn.x - start.x, turn.z - start.z);
     }

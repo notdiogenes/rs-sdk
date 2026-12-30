@@ -7,7 +7,7 @@ import { items } from './combat-items.js';
 export const FEATURES = 14;
 export const PARAMETERS = FEATURES * 4 + 3;
 
-export function crossKit(config: CombatConfig, v: CombatFrame, orders: Orders, weights: number[]): Orders {
+export function crossKit(config: CombatConfig, v: CombatFrame, orders: Orders, weights: number[], allowSwitch = true): Orders {
     const action = orders.primary;
     if (!action || !('attack' in action || 'cast' in action)) return orders;
     const gap = v.foe.distance;
@@ -38,6 +38,7 @@ export function crossKit(config: CombatConfig, v: CombatFrame, orders: Orders, w
         result = orders;
     const consider = (value: number, weapon: number, component?: number) => {
         value += weights[PARAMETERS - 1]! * +(weapon === v.weapon);
+        if (!allowSwitch && (weapon !== v.weapon || orders.extras.some(a => a && 'equip' in a && items[a.equip]?.[0] === 3))) return;
         if (value <= best) return;
         // Historical 59-weight checkpoints keep their recorded semantics.
         const compatible = weights.length > PARAMETERS && 'attack' in action && component === undefined && weapon === v.weapon && !orders.extras.some(a => a && 'equip' in a && items[a.equip]?.[0] === 3 && a.equip !== weapon);

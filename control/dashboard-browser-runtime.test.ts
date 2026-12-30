@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { browserHandoffs } from './dashboard-browser-runtime';
 import { handleBrowser } from './dashboard-browser-api';
+import backbone from './bench/pvp/ice-pursuit-v13-model.json';
+import checkpoint from './bench/pvp/unified/model.json';
 import { browserBundle } from './dashboard-browser-bundle';
 
 type Dependencies = Parameters<typeof browserHandoffs>[0];
@@ -107,6 +109,9 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
+    expect(shell).toContain('v14 · Break Contact · Frontier');
+    expect(shell).toContain('id="pvp-safety"');
+    expect(shell).toContain('value="50" selected');
     expect(shell).not.toContain('Duel Arena only');
     const game = await service.module('game');
     expect(game).toContain('rs-sdk.maxbittker.com');
@@ -116,6 +121,11 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(game).toContain('browserRevision:"local"');
     expect(game).toContain('barrows:{layout:');
     expect(game).toContain('waiting for Wilderness or a duel');
+    expect(game).toContain(backbone.schema);
+    expect(game).toContain(checkpoint.schema);
+    expect(game).toContain(checkpoint.baseSHA256);
+    const weights = game.match(/unified-v1[^}]*?weights:\[([^\]]+)\]/);
+    expect(weights?.[1]?.split(',').map(Number)).toEqual(checkpoint.weights);
     expect(game).toContain('wideWest');
     expect(game).toContain('barrageGuard');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);

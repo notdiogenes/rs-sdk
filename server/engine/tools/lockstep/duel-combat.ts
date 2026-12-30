@@ -321,7 +321,8 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                     wild && (actor?.rescue || learnedRoutes)
                         ? a.walk[1] >= EDGE_Z - 1 && Math.max(Math.abs(a.walk[0] - c.x), Math.abs(a.walk[1] - c.z)) <= 24
                         : map.walk(0, c.x, c.z, ...a.walk);
-                return !rules.noMovement && allowed && game.walkTo(...a.walk, true).moved;
+                if (a.via && (!wild || !learnedRoutes || a.via[1] < EDGE_Z || Math.max(Math.abs(a.via[0]-c.x), Math.abs(a.via[1]-c.z)) > 24)) return false;
+                return !rules.noMovement && allowed && game.walkTo(...a.walk, true, a.via).moved;
             }
             if ('eat' in a) {
                 const id = a.id ?? 385;

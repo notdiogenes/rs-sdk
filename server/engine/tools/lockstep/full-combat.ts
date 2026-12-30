@@ -9,7 +9,7 @@ import { EDGE_Z } from './arena-map.js';
 
 import { arenaOpponent } from './adaptive-opponent.js';
 import { crossKit, PARAMETERS } from './cross-kit.js';
-import { tide, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS } from './tide.js';
+import { tide, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, UNIFIED_PARAMETERS } from './tide.js';
 import trained from './reversal-model.js';
 import type { MobileAction, MobileView, Tactic } from './tactics.js';
 import type { Successor } from './successor.js';
@@ -89,7 +89,7 @@ function matches(v: CombatFrame, staff: number) {
 // controller to one encounter and discard it on a stop or visibility gap.
 export function fullCombat(config: CombatConfig) {
     const { map, duel, opponent, weights } = config;
-    if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
+    if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, UNIFIED_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
         throw Error('Invalid cross-kit policy');
     let model: Decision,
         area = false;

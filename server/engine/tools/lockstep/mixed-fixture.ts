@@ -155,7 +155,7 @@ export function mixedFighter(
             const ancient = p.getVarBit(357) === 1;
             const send = (a: MobileAction) => {
                 used(t, a);
-                if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk);
+                if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk, a.via);
                 else bufferAction(client, a);
             };
             if (fleet) {

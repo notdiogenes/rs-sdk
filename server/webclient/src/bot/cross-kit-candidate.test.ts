@@ -147,3 +147,28 @@ test('Adaptive preference is a model input and the archived checkpoint is invari
         }
     }
 });
+
+test('Unified v14 shares one policy across Arena modes, browser preferences and spellbooks', async () => {
+    const { unifiedArena, unifiedPolicy } = await import('./unified-candidate');
+    const { UNIFIED_PARAMETERS } = await import('../../../engine/tools/lockstep/tide');
+    const { weights } = unifiedPolicy('escape');
+    expect(weights).toHaveLength(UNIFIED_PARAMETERS);
+    expect(() => unifiedPolicy('escape', 50, weights.slice(0, -7))).toThrow('Wrong checkpoint');
+    for (const mode of ['escape', 'deathmatch'] as const) {
+        for (const safety of [0, 25, 50, 75, 100]) {
+            const config = { ...settings, mode, safety };
+            const policy = unifiedPolicy(mode, safety);
+            expect(policy.weights).toBe(weights);
+            expect(policy.safety).toBe(safety);
+            for (const ancient of [false, true]) {
+                const frame = view(ancient, false);
+                const step = (v: CombatFrame) => unifiedArena(config).step(0, v);
+                expect(step(frame)).toEqual(fullCombat({ ...config, ...policy }).step(0, frame));
+                expect(step({ ...frame, authorized: false })).toEqual({ primary: null, extras: [] });
+                const masked = step({ ...frame, rules: { noPrayer: true, noMovement: true, noMagic: true } });
+                expect(masked.primary && ('walk' in masked.primary || 'cast' in masked.primary)).toBeFalsy();
+                expect(masked.extras.some(a => a && 'pray' in a)).toBe(false);
+            }
+        }
+    }
+});

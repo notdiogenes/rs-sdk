@@ -42,8 +42,8 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
             emit({ cast: slot, component });
             return { success: true };
         },
-        walkTo(x, z) {
-            emit({ walk: [x, z] });
+        walkTo(x, z, _running, via) {
+            emit({ walk: [x, z], via });
             return { moved: true };
         },
         setSpecialAttack(on) {

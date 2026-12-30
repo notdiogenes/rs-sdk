@@ -2440,7 +2440,7 @@ export class Client extends GameShell {
      * An out-of-scene destination is clamped to the edge and walked as a leg;
      * the result says so instead of pretending the whole route was found.
      */
-    walkTo(worldX: number, worldZ: number, running: boolean = false): WalkResult {
+    walkTo(worldX: number, worldZ: number, running: boolean = false, via?: [number, number]): WalkResult {
         if (!this.ingame || !this.out || !this.localPlayer) {
             return { moved: false, outOfRange: false };
         }
@@ -2459,19 +2459,35 @@ export class Client extends GameShell {
             console.log(`[Walk] Destination clamped to scene bounds: (${destSceneX + this.mapBuildBaseX}, ${destSceneZ + this.mapBuildBaseZ})`);
         }
 
+        // Optional two-leg movement uses ordinary collision search twice and
+        // emits exactly one MOVE_GAMECLICK. Never cut across a missed turn.
+        let prefix: [number, number][] | undefined;
+        let srcX = this.localPlayer.routeX[0], srcZ = this.localPlayer.routeZ[0];
+        if (via) {
+            const x = via[0] - this.mapBuildBaseX, z = via[1] - this.mapBuildBaseZ;
+            if (!Number.isInteger(x) || !Number.isInteger(z) || x < minBound || z < minBound || x > maxBound || z > maxBound)
+                return { moved: false, outOfRange: true };
+            if (x !== srcX || z !== srcZ) {
+                prefix = [];
+                if (!this.tryMove(srcX, srcZ, x, z, false, 0, 0, 0, 0, 0, 0, prefix))
+                    return { moved: false, outOfRange: wasClamped };
+                srcX = x;
+                srcZ = z;
+            }
+        }
         const prevKeyHeld = this.keyHeld[5];
         this.keyHeld[5] = running ? 1 : 0;
 
         const success = this.tryMove(
-            this.localPlayer.routeX[0],
-            this.localPlayer.routeZ[0],
+            srcX,
+            srcZ,
             destSceneX,
             destSceneZ,
             true,   // tryNearest
             0, 0,   // locWidth, locLength
             0, 0,   // locAngle, locShape
             0,      // forceapproach
-            0       // type = MOVE_GAMECLICK
+            0, undefined, prefix // type = MOVE_GAMECLICK
         );
 
         this.keyHeld[5] = prevKeyHeld;
@@ -8432,7 +8448,7 @@ export class Client extends GameShell {
         return true;
     }
 
-    private tryMove(srcX: number, srcZ: number, dx: number, dz: number, tryNearest: boolean, locWidth: number, locLength: number, locAngle: number, locShape: number, forceapproach: number, type: number): boolean {
+    private tryMove(srcX: number, srcZ: number, dx: number, dz: number, tryNearest: boolean, locWidth: number, locLength: number, locAngle: number, locShape: number, forceapproach: number, type: number, collect?: [number, number][], prefix?: [number, number][]): boolean {
         const collisionMap: CollisionMap | null = this.collision[this.minusedlevel];
         if (!collisionMap) {
             return false;
@@ -8651,6 +8667,19 @@ export class Client extends GameShell {
             }
 
             next = this.dirMap[CollisionMap.index(x, z)];
+        }
+
+        // The existing encoder traverses its arrays in reverse order.
+        if (collect) {
+            for (let i = length - 1; i >= 0; i--) collect.push([this.routeX[i], this.routeZ[i]]);
+            return length > 0;
+        }
+        if (prefix) {
+            if (length + prefix.length > this.routeX.length) return false;
+            for (let i = prefix.length - 1; i >= 0; i--) {
+                this.routeX[length] = prefix[i][0];
+                this.routeZ[length++] = prefix[i][1];
+            }
         }
 
         if (length > 0) {

@@ -20,6 +20,7 @@ import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
+import { UNIFIED_PARAMETERS } from './tide.js';
 import { arenaMap, DEEP, ESCAPE_ROUTES, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
@@ -107,8 +108,9 @@ export async function trainBench(spec: {
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
     const west = !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
+    const east = !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
     World.benchClock = {
-        arena: { ...arenaMap(!!spec.mobile, deep), west },
+        arena: { ...arenaMap(!!spec.mobile, deep), west, east },
         begin() {},
         directFrame() {
             if (frame >= 0) {
@@ -509,7 +511,7 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < (mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) || p.x > (mixed?.verifyEscape ? 3135 : 3134) || p.z > DEEP.z + 6
+                            ? p.x < (mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) || p.x > (mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) || p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )

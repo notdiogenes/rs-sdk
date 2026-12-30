@@ -1,6 +1,7 @@
 // A single head shared by the Arena and the authorized Wilderness session.
 // The default action retains the inherited order. Food has a neutral band.
 import { DEEP, EDGE_Z, detourStep, southStep, type EscapeRoute } from './arena-map.js';
+import { routeProgress } from './route-progress.js';
 import { supplies } from './combat-loadout.js';
 import { crossKit, PARAMETERS } from './cross-kit.js';
 import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
@@ -12,8 +13,14 @@ export const TIDE_PARAMETERS = PARAMETERS + 6 * WIDTH;
 const CONTEXT = 8;
 export const ADAPTIVE_PARAMETERS = TIDE_PARAMETERS + 7 * CONTEXT;
 
+// Seven globally shared, outcome-trained residual switches. A disabled
+// adjustment leaves the inherited legal order in place for every objective.
+export const UNIFIED_PARAMETERS = ADAPTIVE_PARAMETERS + 7;
 export function tide(config: CombatConfig, weights: number[]) {
-    const adaptive = weights.length === ADAPTIVE_PARAMETERS;
+    const unified = weights.length === UNIFIED_PARAMETERS;
+    const adaptive = weights.length === ADAPTIVE_PARAMETERS || unified;
+    const enabled = (index: number) => !unified || weights[ADAPTIVE_PARAMETERS + index]! > 0;
+    const navigation = routeProgress();
     const safety = config.safety ?? 50;
     if (!Number.isFinite(safety) || safety < 0 || safety > 100) throw Error('Invalid safety');
     const preference = (safety - 50) / 50;
@@ -55,23 +62,23 @@ export function tide(config: CombatConfig, weights: number[]) {
             for (let i = 0; i < WIDTH; i++) sum += weights[PARAMETERS + head * WIDTH + i]! * features[i]!;
             return sum + residual(head);
         };
-        const out = score(5) > 0 ? crossKit(config, v, original, weights) : original;
-        if (score(4) > 0) out.extras = out.extras.filter(a => a && !('pray' in a));
+        const out = enabled(0) && score(5) > 0 ? crossKit(config, v, original, weights, enabled(1)) : original;
+        if (enabled(3) && score(4) > 0) out.extras = out.extras.filter(a => a && !('pray' in a));
         const meal = kit.meals[0];
         const inheritedMeal = out.primary && 'eat' in out.primary;
-        const foodScore = score(3);
-        if (inheritedMeal && (foodScore < -1 || t < nextMeal)) out.primary = null;
+        const foodScore = enabled(2) ? score(3) : 0;
+        if (enabled(2) && inheritedMeal && (foodScore < -1 || t < nextMeal)) out.primary = null;
         if (meal && t >= nextMeal && v.hp < v.maxHp && foodScore > 1) out.primary = { eat: meal[0], id: meal[1] };
-        if (out.primary && 'eat' in out.primary) {
+        if (enabled(2) && out.primary && 'eat' in out.primary) {
             nextMeal = t + 3;
             return { primary: out.primary, extras: out.extras.filter(a => a && 'pray' in a) };
         }
         if (v.rules.noMovement || v.caught || gap < 0) return out;
         // Legal map destinations, selected each tick. No gear or health trigger.
-        const corridor = escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
+        const corridor = enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
         const direct = corridor ? score(0) : -Infinity;
         const alternate = corridor ? score(1) : -Infinity;
-        const local = score(2);
+        const local = enabled(4) ? score(2) : -Infinity;
         const best = Math.max(direct, alternate, local);
         if (best <= 0) return out;
         let dest: [number, number] | undefined;
@@ -84,10 +91,11 @@ export function tide(config: CombatConfig, weights: number[]) {
                 if (!route) route = v.z === DEEP.z ? 'wideWest' : v.z === 3689 ? 'east' : undefined;
                 if (route) dest = detourStep(route, v.x, v.z);
             }
+            if (unified) dest = navigation.advance(best === alternate ? route : undefined, v.x, v.z, enabled(5) && residual(6) > 0, weights[ADAPTIVE_PARAMETERS + 5]! * 12);
             dest ??= southStep(v.x, v.z);
             // The same learned horizon is available for either route. Preserve
             // the client's 24-tile bound and the original checkpoint's endpoints.
-            if (adaptive && residual(6) > 0 && dest[1] >= EDGE_Z) {
+            if (!unified && adaptive && residual(6) > 0 && dest[1] >= EDGE_Z) {
                 const next = (best === alternate && route && detourStep(route, ...dest)) || southStep(...dest);
                 if (Math.max(Math.abs(next[0] - v.x), Math.abs(next[1] - v.z)) <= 24) dest = next;
             }
@@ -95,6 +103,6 @@ export function tide(config: CombatConfig, weights: number[]) {
         }
         if (!dest || (dest[0] === v.x && dest[1] === v.z)) return out;
         lastWalk = t;
-        return { primary: { walk: dest }, extras: out.extras.filter(a => a && 'pray' in a) };
+        return { primary: { walk: dest, via: unified && best !== local ? navigation.via : undefined }, extras: out.extras.filter(a => a && 'pray' in a) };
     };
 }

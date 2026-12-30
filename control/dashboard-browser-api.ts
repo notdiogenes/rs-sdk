@@ -28,12 +28,15 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <div class="pvp-controls"><b>PvP Assistant</b><small id="pvp-build" title="Loaded browser client">Loading client…</small>
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option><option value="full">Full Combat</option></select>
-<small id="pvp-full-hint" hidden>Wilderness needs Auto Retaliate · Turn off autocast</small>
+<small id="pvp-full-hint" hidden>v14 · Break Contact · Frontier · Wilderness needs Auto Retaliate · Turn off autocast</small>
 <select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>
+<label id="pvp-preference" hidden>Escape safety <select id="pvp-safety" aria-label="Escape safety">
+<option value="0">0 · Disengage</option><option value="25">25</option><option value="50" selected>50 · Balanced</option><option value="75">75</option><option value="100">100 · Survive</option></select></label>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
 <output id="pvp-status" aria-live="polite">Off</output></div>
 <div id="pvp-decision" aria-live="polite" aria-atomic="true"></div>
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
+<p>Escape safety weights survival against disengagement. In qualification, changing it from 0 to 100 changed commands in 2 of 256 starts and left survival and disengagement counts unchanged.</p>
 <p>Full Combat uses your carried gear. It can move, switch gear, eat, pray, use Rapid and dragon dagger specials, cast single-target spells and attack. Arm before contact with autocast off.</p>
 <p>In the Wilderness, turn on Auto Retaliate. Full Combat waits for a hit and a matching retaliation target before attacking. Escape can withdraw on mapped surface routes. Deathmatch keeps fighting. Losing the target or changing areas ends the encounter. Check logout manually.</p>
 <p>In the Duel Arena, Full Combat uses Deathmatch. Native Auto Retaliate is optional there. One player must open manually after FIGHT! Arm again for each match. The three support modes check the marked player's recent facing direction, respect No food and No prayer, and leave movement to you in duels.</p>

@@ -181,12 +181,17 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
     const button = get<HTMLButtonElement>('arm');
     const readout = get('decision');
     const fullHint = get('full-hint');
+    const preference = get('preference');
+    const safety = get<HTMLSelectElement>('safety');
     const syncMode = () => {
         const full = mode.value === 'full';
         settings.disabled = mode.disabled;
         if (fullHint) fullHint.hidden = !full;
+        const showSafety = full && settings.value === 'escape';
+        if (preference) preference.hidden = !showSafety;
+        if (safety) safety.disabled = mode.disabled || !showSafety;
     };
-    mode.onchange = syncMode;
+    mode.onchange = settings.onchange = syncMode;
     syncMode();
     const controller = helper(game, (text, active, record, decision) => {
         if (readout && readout.textContent !== (decision || '')) readout.textContent = decision || '';
@@ -207,7 +212,8 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
         else {
             history.replaceChildren();
             const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
-            controller.arm(mode.value as AssistantMode, models[config] as Model, config);
+            const value = safety && !safety.disabled ? Number(safety.value) : 50;
+            controller.arm(mode.value as AssistantMode, models[config] as Model, config, value);
         }
         document.querySelector('canvas')?.focus();
     };

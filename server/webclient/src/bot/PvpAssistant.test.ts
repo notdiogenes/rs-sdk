@@ -653,7 +653,8 @@ test('Corrected v14 waits for browser authorization, leaves logout manual and ho
 // Run identical byte-level checks on the archived and current checkpoints.
 for (const [prefix, browserCandidate] of [
     ['Archived Break Contact', (await import('./tide-candidate')).browserCandidate],
-    ['Browser qualification', (await import('./adaptive-candidate')).adaptiveBrowser]
+    ['Archived adaptive', (await import('./adaptive-candidate')).adaptiveBrowser],
+    ['Browser qualification', (await import('./unified-candidate')).unifiedBrowser]
 ] as const) {
     // Capture bytes from Client's packet writer, without a socket or a live account.
     test(prefix + ' · Duel Arena gates Fight on countdown and incoming contact and honors stop', async () => {
@@ -751,12 +752,12 @@ for (const [prefix, browserCandidate] of [
 
 test('Browser qualification · safety reaches the shared policy at all five settings', async () => {
     const { candidateCombat } = await import('../../../engine/tools/lockstep/duel-combat');
-    const { adaptivePolicy } = await import('./adaptive-candidate');
+    const { unifiedPolicy } = await import('./unified-candidate');
     const seen: number[] = [];
     const observe = candidateCombat((mode, safety) => {
-        const policy = adaptivePolicy(mode, safety);
+        const policy = unifiedPolicy(mode, safety);
         expect(mode).toBe('escape');
-        expect(policy.weights).toBe(adaptivePolicy('deathmatch').weights);
+        expect(policy.weights).toBe(unifiedPolicy('deathmatch').weights);
         seen.push(policy.safety);
         return policy;
     });
@@ -771,5 +772,41 @@ test('Browser qualification · safety reaches the shared policy at all five sett
         candidate.stop();
     }
     expect(seen).toEqual([0, 25, 50, 75, 100]);
-    for (const invalid of [-1, 101, Infinity, NaN]) expect(() => adaptivePolicy('escape', invalid)).toThrow('Invalid safety');
+    for (const invalid of [-1, 101, Infinity, NaN]) expect(() => unifiedPolicy('escape', invalid)).toThrow('Invalid safety');
+});
+
+test('Browser qualification · a single movement packet preserves the turn and stops before an unreachable corner', async () => {
+    const { c, control } = await wild('escape', -1);
+    control.stop();
+    const bytes = new Uint8Array(128);
+    const out = c.out = new Packet(bytes);
+    delete c.walkTo;
+    delete c.tryMove;
+    c.mapBuildBaseX = 3050;
+    c.mapBuildBaseZ = 3640;
+    c.localPlayer.routeX = [52];
+    c.localPlayer.routeZ = [49];
+    c.dirMap = new Int32Array(104 * 104);
+    c.distMap = new Int32Array(104 * 104);
+    c.routeX = new Int32Array(4096);
+    c.routeZ = new Int32Array(4096);
+    c.keyHeld = new Int32Array(128);
+    c.projectTileToScreen = () => null;
+    expect(c.walkTo(3109, 3699, true, [3109, 3689]).moved).toBe(true);
+    expect([...bytes.slice(0, out.pos)]).toEqual([234, 7, 1, 3109 >> 8, 3109 & 255, 3689 >> 8, 3689 & 255, 0, 10]);
+    out.pos = 0;
+    c.collision[0].flags[CollisionMap.index(55, 49)] = 0xffffff;
+    expect(c.walkTo(3109, 3699, true, [3109, 3689]).moved).toBe(true);
+    const x = (bytes[3] << 8) + bytes[4];
+    const z = (bytes[5] << 8) + bytes[6];
+    const turns = [[x, z]];
+    const signed = new Int8Array(bytes.buffer);
+    for (let i = 7; i < out.pos; i += 2) turns.push([x + signed[i], z + signed[i + 1]]);
+    expect(turns.some(([, tz]) => tz !== 3689 && tz !== 3699)).toBe(true);
+    expect(turns.slice(-2)).toEqual([[3109, 3689], [3109, 3699]]);
+    const sent = out.pos;
+    c.collision[0].flags.fill(0xffffff);
+    expect(c.walkTo(3109, 3699, true, [3109, 3689]).moved).toBe(false);
+    expect(c.walkTo(3109, 3699, true, [3000, 3689]).moved).toBe(false);
+    expect(out.pos).toBe(sent);
 });

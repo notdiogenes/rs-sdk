@@ -42,7 +42,7 @@ export type Game = {
     pvpFrame(watchSlot?: number): Snapshot | null;
     clickComponent(id: number): boolean;
     useInventoryItem(slot: number, option: number): boolean;
-    walkTo(x: number, z: number, running: boolean): { moved: boolean };
+    walkTo(x: number, z: number, running: boolean, via?: [number, number]): { moved: boolean };
 };
 
 export type DuelResult = { off: string } | { off?: never; status: string; decision?: string; record?: string };
