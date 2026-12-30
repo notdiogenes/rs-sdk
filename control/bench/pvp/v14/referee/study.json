@@ -1,0 +1,197 @@
+{
+  "blocks": {
+    "anchor": [
+      [
+        "escape30",
+        3870000000,
+        32
+      ],
+      [
+        "deathmatch30",
+        3870001000,
+        32
+      ],
+      [
+        "escape22",
+        3870002000,
+        32
+      ],
+      [
+        "deathmatch22",
+        3870003000,
+        32
+      ]
+    ],
+    "arena": [
+      [
+        "escape30",
+        3870000064,
+        32
+      ],
+      [
+        "deathmatch30",
+        3870001064,
+        32
+      ],
+      [
+        "escape22",
+        3870002064,
+        32
+      ],
+      [
+        "deathmatch22",
+        3870003064,
+        32
+      ]
+    ],
+    "browser": [
+      [
+        "escape30",
+        3870000128,
+        32
+      ],
+      [
+        "deathmatch30",
+        3870001128,
+        32
+      ],
+      [
+        "escape22",
+        3870002128,
+        32
+      ],
+      [
+        "deathmatch22",
+        3870003128,
+        32
+      ]
+    ]
+  },
+  "sha256": {
+    "v14": "93b941ec2bea9add9c95a55378bb2cff476adddf6f49cf9fe751f8c01faeb528",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958"
+  },
+  "health": {
+    "v14": {
+      "n": 1536,
+      "seeds": 384,
+      "kits": 248,
+      "ticks": 220615,
+      "wins": 752,
+      "survived": 752,
+      "mutualKO": 9,
+      "exits": 0,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.679688,
+      "DPS": 1.9965,
+      "incomingDPS": 2.0048,
+      "attacks": 48703,
+      "melee": 22860,
+      "ranged": 6830,
+      "magic": 19013,
+      "entangle": 2173,
+      "blitz": 2075,
+      "barrage": 7592,
+      "meals": 2627,
+      "walk": 12032,
+      "equip": 55612,
+      "pray": 23294,
+      "cast": 23493,
+      "specialRolls": 168,
+      "noContact": 2,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 512,
+      "violations": 0
+    },
+    "v13": {
+      "n": 1536,
+      "seeds": 384,
+      "kits": 248,
+      "ticks": 217341,
+      "wins": 799,
+      "survived": 799,
+      "mutualKO": 9,
+      "exits": 0,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.73112,
+      "DPS": 2.0692,
+      "incomingDPS": 1.9979,
+      "attacks": 48250,
+      "melee": 19392,
+      "ranged": 8743,
+      "magic": 20115,
+      "entangle": 3098,
+      "blitz": 2244,
+      "barrage": 9543,
+      "meals": 2593,
+      "walk": 12190,
+      "equip": 52170,
+      "pray": 23269,
+      "cast": 26155,
+      "specialRolls": 696,
+      "noContact": 2,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 512,
+      "violations": 0
+    },
+    "reversal": {
+      "n": 1536,
+      "seeds": 384,
+      "kits": 248,
+      "ticks": 218959,
+      "wins": 691,
+      "survived": 691,
+      "mutualKO": 7,
+      "exits": 0,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.629557,
+      "DPS": 1.9938,
+      "incomingDPS": 2.0605,
+      "attacks": 48445,
+      "melee": 19592,
+      "ranged": 8702,
+      "magic": 20151,
+      "entangle": 3123,
+      "blitz": 2347,
+      "barrage": 9442,
+      "meals": 2694,
+      "walk": 4423,
+      "equip": 63249,
+      "pray": 22605,
+      "cast": 26463,
+      "specialRolls": 698,
+      "noContact": 2,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 512,
+      "violations": 0
+    }
+  },
+  "seeds": 384,
+  "starts": 4608,
+  "ticks": 656915,
+  "pairedTests": 12,
+  "bootstrap": {
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level",
+    "tail": 0.0020833333333333333
+  },
+  "startsSHA256": "a9660f5e982619a9f9cef48a512c305020f3d30b09f24c5e31946b8a616f5079",
+  "kitsSHA256": "b61a53195b882e0831da84740f63860c728016c1937ec689fe9facd16d3ce97f",
+  "gates": {
+    "anchor": false,
+    "transfer": false,
+    "clean": true
+  },
+  "passed": false
+}

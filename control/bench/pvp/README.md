@@ -2,6 +2,8 @@
 
 [Fleet Desk · Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
 
+[v14 · Cross-Kit research candidate](V14.md) · [Independent Referee benchmark](V14-REFEREE.md)
+
 [Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
 
 [Project Zero · prayer switching and the next 2,304 fights](ZERO-PRAYER.md)

@@ -1,0 +1,13 @@
+panel,mode,baseline,scoreDelta,low,high,winPP,survivalPP
+anchor,escape,v13,-0.098438,-0.260156,0.05625,-5.4688,-5.4688
+anchor,escape,reversal,0.330469,0.098438,0.548438,18.3594,18.3594
+anchor,deathmatch,v13,-0.023438,-0.097656,0.050781,-2.3438,-2.3438
+anchor,deathmatch,reversal,0.179688,0.070312,0.285156,17.9688,17.9688
+arena,escape,v13,0.0,-0.154688,0.154688,0.0,0.0
+arena,escape,reversal,0.0,-0.154688,0.154688,0.0,0.0
+arena,deathmatch,v13,-0.015625,-0.109375,0.070312,-1.5625,-1.5625
+arena,deathmatch,reversal,-0.007812,-0.101562,0.078125,-0.7812,-0.7812
+browser,escape,v13,-0.182813,-0.407813,0.033999,-10.1562,-10.1562
+browser,escape,reversal,-0.189844,-0.414844,0.021094,-10.5469,-10.5469
+browser,deathmatch,v13,0.011719,-0.09375,0.113281,1.1719,1.1719
+browser,deathmatch,reversal,-0.011719,-0.125,0.09375,-1.1719,-1.1719

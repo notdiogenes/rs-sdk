@@ -6,7 +6,7 @@ import { Assistant, type Model } from './assistant.js';
 import cues from './combat-data.js';
 import { attackCue, type Style } from './combat-read.js';
 import { combatSession, type SessionConfig } from './combat-session.js';
-import { fullCombat, type CombatMode, type Terrain } from './full-combat.js';
+import { fullCombat, type Backbone, type CombatMode, type Terrain } from './full-combat.js';
 import type { Option, Table } from './combat-loadout.js';
 import { bufferAction, type MemoryClient } from './duel-client.js';
 import type { MobileAction, MobileView } from './tactics.js';
@@ -16,12 +16,17 @@ export type Mixed = {
     defender: Outfit;
     attacker?: Outfit;
     policy: Option | Table;
-    rival: Option;
+    rival: Option | Table;
     support?: Model;
     fleet?: Model;
     allowArea?: boolean;
     forceTranslation?: boolean;
     pairedHit?: boolean;
+    simultaneous?: boolean;
+    actor?: 'v13' | 'v14' | 'reversal';
+    opponent?: 'v13' | 'reversal';
+    backbone?: string;
+    weights?: number[];
     verifyEscape?: boolean;
     session?: Pick<SessionConfig, 'efficiency' | 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
 };
@@ -58,9 +63,14 @@ export function mixedFighter(
     map: Terrain,
     client: MemoryClient,
     test: Mixed,
-    defending: boolean
+    defending: boolean,
+    base?: Backbone
 ) {
+    const actor = defending ? test.actor : test.opponent;
+    if (actor && actor !== 'reversal' && (!base || (actor === 'v14' && !test.weights))) throw Error('Missing candidate');
     const config = {
+        backbone: actor && actor !== 'reversal' ? base : undefined,
+        weights: actor === 'v14' ? test.weights : undefined,
         mode,
         seat,
         map,
@@ -177,7 +187,7 @@ export function mixedFighter(
                 );
                 return null;
             }
-            if (!session && defending && counts.contact < 0) return null;
+            if (!session && !test.simultaneous && defending && counts.contact < 0) return null;
             const rapid = p.getVar(43) === 1;
             if (rapid && session) counts.rapidTicks++;
             const frame = {

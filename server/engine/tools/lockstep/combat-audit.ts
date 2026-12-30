@@ -10,7 +10,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'blitz' | 'barrage';
+    style: 'melee' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'rush' | 'burst' | 'blitz' | 'barrage';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -67,7 +67,8 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const ancient = magic && spell.script.info.scriptName === '[proc,pvp_ancient_strike]';
             // Resolve against this pack. Repacking can renumber Ancient spell rows.
             const iceName = ancient ? DbRowType.get(spell.intLocals[0])?.debugname : undefined;
-            const ice = iceName === 'magic_spell_ice_blitz' ? 'blitz' : iceName === 'magic_spell_ice_barrage' ? 'barrage' : undefined;
+            const ice = iceName === 'magic_spell_ice_rush' ? 'rush' : iceName === 'magic_spell_ice_burst' ? 'burst' :
+                iceName === 'magic_spell_ice_blitz' ? 'blitz' : iceName === 'magic_spell_ice_barrage' ? 'barrage' : undefined;
             if (ancient && !ice) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             // pvp_default_spell receives a spell ID, then resolves its DB row into $spell_data.
@@ -83,7 +84,7 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
                 source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);
             const normal = Number(source.getVar(57));
-            const max = ice ? (ice === 'blitz' ? 26 : 30) : magic ? (ordinary ? power : charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
+            const max = ice ? ({ rush: 16, burst: 22, blitz: 26, barrage: 30 }[ice]) : magic ? (ordinary ? power : charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
@@ -168,7 +169,9 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             if (error || first) throw Error(error || 'Unpaired accuracy roll');
         },
         finish() {
-            if ((!compact && !rolls.length) || rolls.some(r => r.accurate !== (r.damage !== undefined))) throw Error('Missing combat rolls');
+            // Bind has no maxhit. pvp_spell_success returns before the damage RNG.
+            const invalid = rolls.find(r => (r.accurate && !(r.style === 'bind' && r.max === 0)) !== (r.damage !== undefined));
+            if ((!compact && !rolls.length) || invalid) throw Error('Missing combat rolls ' + JSON.stringify(invalid));
             return { rolls, frames, commands, prefix, rejected, meals, window };
         }
     };

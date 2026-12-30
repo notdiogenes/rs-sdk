@@ -8,6 +8,7 @@ import { food } from './assistant.js';
 import { EDGE_Z } from './arena-map.js';
 
 import { arenaOpponent } from './adaptive-opponent.js';
+import { crossKit, PARAMETERS } from './cross-kit.js';
 import trained from './reversal-model.js';
 import type { MobileAction, MobileView, Tactic } from './tactics.js';
 import type { Successor } from './successor.js';
@@ -20,8 +21,9 @@ export type Orders = { extras: MobileAction[]; primary: MobileAction };
 export type Decision = (tick: number, view: MobileView) => Orders;
 export const emptyOrders = (): Orders => ({ extras: [], primary: null });
 
-function reversal(mode: CombatMode, seat: number, map: Terrain, spell: 'barrage' | 'blitz' = 'barrage'): Decision {
-    const source = trained[mode] as unknown as Tactic & { adaptive: Successor };
+export type Backbone = Tactic & { adaptive: Successor };
+function controller(mode: CombatMode, seat: number, map: Terrain, spell: 'barrage' | 'blitz' = 'barrage', base?: Backbone): Decision {
+    const source = base ?? (trained[mode] as unknown as Backbone);
     const p = source.adaptive.pressure!;
     // Do not mutate the shared network or attach a previous map to a new fight.
     const pressure = { ...p, ice: { ...p.ice!, spell }, sight: map.sight, intercept: { ...p.intercept!, walkable: map.walk } };
@@ -29,7 +31,7 @@ function reversal(mode: CombatMode, seat: number, map: Terrain, spell: 'barrage'
     const kit: Kit = {
         goondelf: true,
         deathmatch: mode === 'deathmatch',
-        spare: 2415,
+        spare: base ? 4675 : 2415,
         worn: { 0: 4089, 1: 2412, 2: 1708, 3: 4151, 4: 2503, 5: 3842, 7: 2497, 9: 778, 10: 3105 }
     };
     const extras: MobileAction[] = [];
@@ -52,6 +54,8 @@ export type CombatConfig = {
     efficiency?: EfficiencyTable;
     // Benchmark control for isolating translation loss on the trained equipment.
     forceTranslation?: boolean;
+    backbone?: Backbone;
+    weights?: number[];
 };
 export type CombatFrame = MobileView &
     Capabilities & {
@@ -62,7 +66,7 @@ export type CombatFrame = MobileView &
         castObserved?: boolean;
     };
 
-function matches(v: CombatFrame) {
+function matches(v: CombatFrame, staff: number) {
     const inventory = (id: number, n = 1) => v.pack!.some(s => s[1] === id && s[2] >= n);
     return (
         v.ancient &&
@@ -72,7 +76,7 @@ function matches(v: CombatFrame) {
         v.food.length === 2 &&
         v.food.every(slot => v.pack!.some(s => s[0] === slot && s[1] === 385)) &&
         [4089, 2412, 1708, 4151, 2503, 3842, -1, 2497, -1, 778, 3105].every((id, i) => id === -1 || v.worn![i] === id) &&
-        [2415, 3387, 4093].every(id => inventory(id) && v.canWear(id)) &&
+        [staff, 3387, 4093].every(id => inventory(id) && v.canWear(id)) &&
         inventory(560, v.allowArea ? 4 : 2) &&
         inventory(555, v.allowArea ? 6 : 3) &&
         inventory(565, 2)
@@ -82,7 +86,9 @@ function matches(v: CombatFrame) {
 // The caller owns opponent attribution, permission and dispatch. Bind a fresh
 // controller to one encounter and discard it on a stop or visibility gap.
 export function fullCombat(config: CombatConfig) {
-    const { map, duel, opponent } = config;
+    const { map, duel, opponent, weights } = config;
+    if (weights && (!config.backbone || weights.length !== PARAMETERS || !weights.every(Number.isFinite)))
+        throw Error('Invalid cross-kit policy');
     let model: Decision,
         area = false;
     let ready = 0,
@@ -121,9 +127,9 @@ export function fullCombat(config: CombatConfig) {
         }
         const rules = v.rules;
         if (last < 0) {
-            calibrated = !config.forceTranslation && !Object.values(rules).some(Boolean) && matches(v);
+            calibrated = !config.forceTranslation && !Object.values(rules).some(Boolean) && matches(v, config.backbone ? 4675 : 2415);
             area = v.allowArea;
-            model = reversal(duel ? 'deathmatch' : config.mode, config.seat, map, calibrated && !area ? 'blitz' : 'barrage');
+            model = controller(duel ? 'deathmatch' : config.mode, config.seat, map, calibrated && !area ? 'blitz' : 'barrage', config.backbone);
         }
         last = t;
         if (calibrated) {
@@ -142,7 +148,7 @@ export function fullCombat(config: CombatConfig) {
                     return emptyOrders();
                 }
             }
-            return orders;
+            return weights ? crossKit(config, v, orders, weights) : orders;
         }
         // Available stock and legal styles are recalculated after each frame.
         const kit = supplies(v, v);
@@ -337,7 +343,7 @@ export function fullCombat(config: CombatConfig) {
             }
         }
         orders.primary = style === 'magic' ? { cast: opponent, component: magic!.spell.component } : { attack: opponent };
-        return orders;
+        return weights ? crossKit(config, v, orders, weights) : orders;
     }
     return {
         step,

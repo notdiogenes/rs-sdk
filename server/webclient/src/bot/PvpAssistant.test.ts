@@ -610,3 +610,21 @@ test('Wilderness disarms when both damage and new hostile cues go quiet', async 
     tick();
     expect(packets).toHaveLength(sent);
 });
+
+test('Cross-Kit research candidate waits for contact and dispatches a single-target standard spell', async () => {
+    const { browserCandidate } = await import('./cross-kit-candidate');
+    for (const mode of ['escape', 'deathmatch'] as const) {
+        const { c, control, plan, tick, packets } = await wild(mode, 1205);
+        control.stop();
+        c.players[1].x = 896;
+        IfType.list[3214] = { linkObjType: [1382, 563, 386], linkObjNumber: [1, 40, 2] } as any;
+        const local = helper(c, () => {}, undefined, browserCandidate);
+        local.arm('full', plan, mode);
+        tick(false);
+        expect(packets).toEqual([]);
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        expect(packets).toEqual([[138, 1, 1160]]);
+        local.stop();
+    }
+});

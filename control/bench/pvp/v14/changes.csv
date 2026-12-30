@@ -1,0 +1,13 @@
+panel,mode,baseline,gained,lost,spellCountChanged
+anchor,escape,v13,34,48,239
+anchor,escape,reversal,78,31,246
+anchor,deathmatch,v13,16,22,97
+anchor,deathmatch,reversal,93,47,230
+arena,escape,v13,14,14,96
+arena,escape,reversal,14,14,96
+arena,deathmatch,v13,20,24,84
+arena,deathmatch,reversal,22,24,84
+browser,escape,v13,22,48,120
+browser,escape,reversal,21,48,119
+browser,deathmatch,v13,25,22,75
+browser,deathmatch,reversal,25,28,92

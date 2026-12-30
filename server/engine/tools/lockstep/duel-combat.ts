@@ -7,7 +7,7 @@ import { dagger, supplies } from './combat-loadout.js';
 import { rapidButton } from './combat-efficiency.js';
 import { iceEffect } from './ice-effects.js';
 import { food } from './assistant.js';
-import type { CombatFrame, Terrain } from './full-combat.js';
+import type { Backbone, CombatFrame, CombatMode, Terrain } from './full-combat.js';
 import type { MobileAction } from './tactics.js';
 import type { DuelFactory, DuelResult, Snapshot } from './duel-port.js';
 
@@ -53,7 +53,15 @@ function describe(a: Order) {
     return 'charge';
 }
 
-export const duelCombat: DuelFactory = (game, model, start, policy = 'escape') => {
+type Candidate = (mode: CombatMode) => { backbone: Backbone; weights: number[] };
+
+// A separate local entry point lets a frozen candidate exercise the same contact,
+// rules and packet checks. Fleet Desk keeps the released controller by default.
+export const duelCombat: DuelFactory = (...args) => createCombat(undefined, ...args);
+export function candidateCombat(resolve: Candidate): DuelFactory {
+    return (...args) => createCombat(resolve, ...args);
+}
+function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape']: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
     let bound: Snapshot['duel'] = start.duel;
@@ -183,6 +191,7 @@ export const duelCombat: DuelFactory = (game, model, start, policy = 'escape') =
             return !limits.noArmour && (item[0] === 4 || item[0] === 7) && (c.base[1] ?? 0) >= item[4];
         };
         actor ??= combatSession({
+            ...resolve?.(wild ? policy : 'deathmatch'),
             mode: wild ? policy : 'deathmatch',
             efficiency: efficiency[wild ? policy : 'deathmatch'],
             escapeModel: model,
@@ -388,4 +397,4 @@ export const duelCombat: DuelFactory = (game, model, start, policy = 'escape') =
             return !!actor?.delayed;
         }
     };
-};
+}

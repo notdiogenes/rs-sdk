@@ -245,7 +245,7 @@ export async function trainBench(spec: {
                 p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540)
             ) throw Error('Bad spawn');
             if (outfitted(i)) {
-                confirm(p,outfitted(i)!,i===match!.side);
+                confirm(p,outfitted(i)!,i===match!.side && !mixed?.simultaneous);
                 continue;
             }
             if (fixture && i === match!.side) {
@@ -381,7 +381,8 @@ export async function trainBench(spec: {
             for (const i of [0,1] as const) {
                 if (!outfitted(i)) continue;
                 const f = mixedFighter(mode,i,players[i],players[1-i],
-                    { walk:isLineOfWalk, sight:isLineOfSight },clients[i],mixed,i===match.side);
+                    { walk:isLineOfWalk, sight:isLineOfSight },clients[i],mixed,i===match.side,
+                    mixed.backbone ? networks[mixed.backbone] as unknown as import('./full-combat.js').Backbone : undefined);
                 decide[i] = (t,v) => f.act(t,v as MobileView,facing![1-i]===32768+players[i].slot,facing![i]);
                 Object.assign(sample,i===match.side ? { full:f.counts } : { rivalFull:f.counts });
             }
