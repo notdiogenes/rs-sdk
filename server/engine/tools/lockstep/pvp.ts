@@ -22,7 +22,7 @@ import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
 import { UNIFIED_PARAMETERS } from './tide.js';
-import { arenaMap, DEEP, ESCAPE_ROUTES, SOUTH_ROUTE } from './arena-map.js';
+import { arenaMap, EDGE_Z, DEEP, ESCAPE_ROUTES, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
 import type { Network, Trial } from './forecast.js';
@@ -219,6 +219,23 @@ export async function trainBench(spec: {
         const fixture = match?.assistant;
         const mixed = match?.mixed;
         const verifyEscape = fixture?.verifyEscape || mixed?.verifyEscape;
+        // Development-only starting distribution. Check both directions before
+        // admitting a lane. No coordinates or route are passed as action targets.
+        let lane: { x: number; z: number } | undefined;
+        if (mixed?.curriculumDepth !== undefined) {
+            const depth = mixed.curriculumDepth;
+            if (!mixed.development || !mixed.verifyEscape || !mixed.v15 || !Number.isInteger(depth) || depth < 0 || depth > DEEP.z - EDGE_Z)
+                throw Error('Invalid curriculum start');
+            const z = EDGE_Z + depth;
+            for (let k = 0; k < 48; k++) {
+                const x = 3080 + ((seed + k) % 48);
+                if (isLineOfWalk(0, x, z, x + 3, z) && isLineOfWalk(0, x + 3, z, x, z) && isLineOfSight(0, x, z, x + 3, z)) {
+                    lane = { x, z };
+                    break;
+                }
+            }
+            if (!lane) throw Error('No clear curriculum lane');
+        }
         const outfitted = (i: number) => i===match?.side ? mixed?.defender : mixed?.attacker;
         facing = fixture || mixed ? [-1,-1] : undefined;
         const ancient = match?.encounter?.successor?.pressure?.ice;
@@ -227,6 +244,10 @@ export async function trainBench(spec: {
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
+            if (lane) {
+                p.x = lane.x + i * 3;
+                p.z = lane.z;
+            }
             p.members = true;
             if (usesIce(i)) {
                 if (!gear?.[i].goondelf || !studyLevel) throw Error('Ancient study requires Goondelf kit');
@@ -247,8 +268,8 @@ export async function trainBench(spec: {
         for (const [i, p] of players.entries()) {
             if (
                 p.slot !== i + 1 ||
-                p.x !== (spec.mobile ? spawn(gear?.[i], i).x : 3100 + i) ||
-                p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540)
+                p.x !== (lane ? lane.x + 3 * i : spec.mobile ? spawn(gear?.[i], i).x : 3100 + i) ||
+                p.z !== (lane ? lane.z : spec.mobile ? spawn(gear?.[i], i).z : 3540)
             ) throw Error('Bad spawn');
             if (outfitted(i)) {
                 confirm(p,outfitted(i)!,i===match!.side && !mixed?.simultaneous);

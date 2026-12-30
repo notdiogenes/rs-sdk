@@ -2,33 +2,42 @@
 // prayer and special-attack preferences. No scripted macro or fallback policy.
 import type { MobileAction } from './tactics.js';
 import type { CombatFrame } from './full-combat.js';
+import { EDGE_Z } from './arena-map.js';
 import { randomStream } from './clock.js';
 
 const WIDTH = 48,
     OFFSET = 290,
     SPAN = 6;
 export const V15_SEQUENCE_SIZE = OFFSET + 15 * WIDTH;
+const FOUR_WIDTH = 56;
+export const V15_FOUR_SIZE = OFFSET + 15 * FOUR_WIDTH + 1;
+export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
 export type SequenceTrace = { trace?: number[][] };
-export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace) {
-    const random = seed === undefined ? undefined : randomStream(seed);
-    const trace = random && audit ? (audit.trace = [] as number[][]) : undefined;
+export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork) {
+    const extended = w.length === V15_FOUR_SIZE;
+    const width = extended ? FOUR_WIDTH : WIDTH;
+    const temperature = extended ? w[w.length - 1]! : 0;
+    if (temperature < 0 || (temperature && seed === undefined)) throw Error('Invalid sampler');
+    let random = seed === undefined ? undefined : randomStream(seed);
+    const trace = random && audit && !temperature ? (audit.trace = [] as number[][]) : undefined;
     const history = Array<number>(7).fill(0);
     let previous = -1,
         plan = -1,
         age = 0;
     function value(x: number[], head: number) {
         let sum = 0;
-        for (let i = 0; i < WIDTH; i++) sum += x[i]! * w[OFFSET + head * WIDTH + i]!;
+        for (let i = 0; i < width; i++) sum += x[i]! * w[OFFSET + head * width + i]!;
         return sum;
     }
-    // Categorical sampling only for training. Greedy evaluation never reads RNG.
+    let origin: [number, number] | undefined, previousXY: [number, number] | undefined;
+    // Exploration and fixed-temperature inference use a stream independent of combat RNG.
     function pick(scores: number[]) {
         let index = 0,
             best = -Infinity;
         for (const [i, s] of scores.entries()) {
             const u = random?.();
-            const sampled = u === undefined ? s : s - Math.log(-Math.log(Math.max(1e-12, u)));
+            const sampled = u === undefined ? s : s - (temperature || 1) * Math.log(-Math.log(Math.max(1e-12, u)));
             if (sampled > best) {
                 best = sampled;
                 index = i;
@@ -37,6 +46,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
         return index;
     }
     return (v: CombatFrame, ctx: number[], duel: boolean) => {
+        if (fork && age === fork.at) random = randomStream(fork.seed);
         const phase = age++ % SPAN;
         const x = [
             ...ctx,
@@ -57,6 +67,17 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
             0,
             0
         ];
+        if (extended) {
+            origin ??= [v.x, v.z];
+            previousXY ??= origin;
+            const depth = duel ? 0 : v.z - EDGE_Z;
+            x.push(duel ? 0 : (v.x - 3136) / 64, depth / 240,
+                Math.exp(-Math.abs(depth) / 8) * +!duel,
+                (v.x - origin[0]) / 64, (v.z - origin[1]) / 240,
+                (v.x - previousXY[0]) / 2, (v.z - previousXY[1]) / 2,
+                Math.min(1, age / 300));
+            previousXY = [v.x, v.z];
+        }
         if (!phase) plan = pick([7, 8, 9, 10].map(i => value(x, i)));
         x[44 + plan] = 1;
         const choices: (Choice | undefined)[] = Array(7);

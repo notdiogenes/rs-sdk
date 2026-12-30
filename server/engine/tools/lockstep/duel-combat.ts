@@ -53,7 +53,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; allowRescue?: boolean } | { v15: number[]; explore?: number; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; allowRescue?: boolean } | { v15: number[]; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.

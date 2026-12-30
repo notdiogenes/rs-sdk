@@ -60,6 +60,7 @@ export type CombatConfig = {
     weights?: number[];
     v15?: number[];
     explore?: number;
+    fork?: import('./v15-sequence.js').Fork;
     audit?: V15Audit;
     safety?: number;
 };

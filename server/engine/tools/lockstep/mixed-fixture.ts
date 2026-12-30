@@ -30,8 +30,10 @@ export type Mixed = {
     rivalWeights?: number[];
     rivalV15?: number[];
     explore?: number;
+    fork?: import('./v15-sequence.js').Fork;
     hunter?: boolean;
     development?: boolean;
+    curriculumDepth?: number;
     opponent?: 'v15' | 'v14' | 'v13' | 'reversal';
     backbone?: string;
     arenaRelease?: boolean;
@@ -77,6 +79,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
         backbone: actor === 'v14' || actor === 'v13' ? base : undefined,
         v15: actor === 'v15' ? candidateWeights : undefined,
         explore: defending ? test.explore : undefined,
+        fork: defending ? test.fork : undefined,
         audit,
         safety: test.safety,
         weights: actor === 'v14' ? weights : undefined,
@@ -89,7 +92,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     };
     const candidate =
         actor === 'v15' && test.fleet
-            ? candidateCombat(() => ({ v15: test.v15!, audit, explore: test.explore, allowRescue: false }))
+            ? candidateCombat(() => ({ v15: test.v15!, audit, explore: test.explore, fork: test.fork, allowRescue: false }))
             : defending && actor === 'v14' && test.fleet
               ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
               : undefined;

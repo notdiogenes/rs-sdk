@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Four local experiments](V15-FOUR.md) · [Independent comparison and water-staff test](V15-FOUR-REFEREE.md)
+
 [v15 · Sequence Combat candidate](V15-SEQUENCE.md) · [Paired Referee results and water-staff test](V15-SEQUENCE-REFEREE.md)
 
 [v15 · Independent Combat candidate](V15.md) · [Independent decision audit and benchmarks](V15-REFEREE.md)

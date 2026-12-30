@@ -10,11 +10,13 @@ from browser_qualifier import ENGINE, ROOT, pair, read
 from v15_duel import STAFF
 
 ORIGINAL = read(ROOT / "v15/model.json")["weights"]
+SEQUENCE = read(ROOT / "v15-sequence/model.json")["weights"]
+OPPONENTS = {"v14": None, "v15": ORIGINAL, "sequence": SEQUENCE}
 
 
-def fixtures(first, n, arms, staff=False, rival="v14", explore=False):
+def fixtures(first, n, arms, staff=False, rival="v14", explore=False, settle=False):
     if (
-        rival not in ("v14", "v15")
+        rival not in OPPONENTS
         or not arms
         or any((k == "v14") != (w is None) for k, w in arms.items())
     ):
@@ -30,11 +32,13 @@ def fixtures(first, n, arms, staff=False, rival="v14", explore=False):
             "safety": 50,
             "unified": name == "v14",
             "v15": weights,
-            **({"rivalV15": ORIGINAL} if rival == "v15" else {}),
+            **({"rivalV15": OPPONENTS[rival]} if rival != "v14" else {}),
+            **({"settle": True} if settle else {}),
             **({"staffProbe": True} if staff else {}),
             **(
                 {"explore": ((seed << 1) | side) & 0xFFFFFFFF}
-                if explore and weights is not None
+                if weights is not None
+                and (explore or (len(weights) == 1131 and weights[-1] > 0))
                 else {}
             ),
         }
@@ -52,11 +56,12 @@ def run(
     staff=False,
     rival="v14",
     explore=False,
+    settle=False,
 ):
     folder = folder.resolve()
     folder.mkdir(parents=True, exist_ok=True)
     src, dst = folder / f"{first}.json", folder / f"{first}.jsonl"
-    games = fixtures(first, n, arms, staff, rival, explore)
+    games = fixtures(first, n, arms, staff, rival, explore, settle)
     with src.open("x") as f:
         json.dump(games, f, allow_nan=False)
     with (folder / f"{first}.log").open("x") as f:

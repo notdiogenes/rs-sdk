@@ -48,10 +48,11 @@ type Fixture = {
     arm: string;
     defender: Outfit;
     attacker: Outfit;
-    rival?: 'v14' | 'v15';
+    rival?: 'v14' | 'v15' | 'sequence';
     rivalV15?: number[];
     explore?: number;
     staffProbe?: boolean;
+    settle?: boolean;
     v15?: number[];
 };
 const games: Fixture[] = JSON.parse(readFileSync(file, 'utf8'));
@@ -87,7 +88,11 @@ for (const [i, game] of games.entries()) {
     const { seed, side, arm, defender, attacker } = game;
     assert.ok(side === 0 || side === 1);
     if (game.rival) {
-        assert.ok(game.rival === 'v14' ? !game.rivalV15 : game.rival === 'v15' && game.rivalV15?.length === 290);
+        if (game.rival === 'v14') assert.ok(!game.rivalV15);
+        else {
+            assert.ok(game.rival === 'v15' || game.rival === 'sequence');
+            assert.equal(game.rivalV15?.length, game.rival === 'v15' ? 290 : 1010);
+        }
         assert.ok(game.explore === undefined || (game.v15 && Number.isSafeInteger(game.explore)));
         assert.equal(game.safety, 50);
         assert.ok(!game.weights && !game.adaptive);
@@ -136,7 +141,7 @@ for (const [i, game] of games.entries()) {
         opponent: b.slot,
         map,
         duel: arena,
-        ...(game.rival === 'v14' ? unifiedPolicy('deathmatch', 50) : game.rival === 'v15' ? { v15: game.rivalV15, safety: 50 } : {})
+        ...(game.rival === 'v14' ? unifiedPolicy('deathmatch', 50) : game.rivalV15 ? { v15: game.rivalV15, safety: 50 } : {})
     });
     const weights = game.v15;
     const audit = v15Audit();
@@ -217,9 +222,20 @@ for (const [i, game] of games.entries()) {
     // player_death_duel sets ^duelstatus_lost before healing. HP alone can
     // already have regenerated to 1. end() verifies the server's win screen.
     const knockedOut = (p: SimPlayer) => +(p.levels[3] === 0 || p.varp('duelstatus') === 7);
-    const dead = knockedOut(b),
+    let dead = knockedOut(b),
         down = knockedOut(a);
     const timeout = +(!dead && !down && t >= 3000);
+    // Watch delayed hits during the same settlement window as end(). Stop
+    // issuing commands at the first knockout. The sole-survivor objective
+    // requires both losses to count even if one seat gets a victory screen.
+    const immediateMutual = dead && down;
+    if (game.settle && !timeout && (dead || down)) {
+        assert.ok(a.waitFor(() => {
+            dead ||= knockedOut(b);
+            down ||= knockedOut(a);
+            return a.varp('duelstatus') === 0 && b.varp('duelstatus') === 0;
+        }, 40));
+    }
     const win = +(down && !dead);
     assert.ok(timeout || dead || down);
     if (dead && down) {
@@ -232,6 +248,7 @@ for (const [i, game] of games.entries()) {
         }
         sim.tick(3);
     } else if (!timeout) end(win ? b : a, win ? a : b);
+    if (game.settle) Object.assign(counts, { delayedMutual: +(dead && down && !immediateMutual) });
     const receipt = game.rival ? { rival: game.rival, v15: weights ? audit : null, actionDigest, mutual: +(dead && down) } : {};
     appendFileSync(output, JSON.stringify({ seed, side, arm, opening, win, dead, ticks: t, first, timeout, ...stats, ...counts, targetErrors: 0, ...receipt, ...probe }) + '\n');
     for (const p of pair) {

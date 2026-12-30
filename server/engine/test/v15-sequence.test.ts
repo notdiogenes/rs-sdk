@@ -3,6 +3,7 @@ import { fullCombat, type CombatConfig, type CombatFrame } from '../tools/lockst
 import { v15Audit, type V15Audit } from '../tools/lockstep/v15.js';
 import { V15_SEQUENCE_SIZE } from '../tools/lockstep/v15-sequence.js';
 import { sequenceWeights, sequenceArena } from '../../webclient/src/bot/sequence-candidate.js';
+import { studyWeights, studyArena } from '../../webclient/src/bot/four-candidate.js';
 
 const config: CombatConfig = { opponent: 3, mode: 'deathmatch', seat: 0, map: { walk: () => true, sight: () => true }, duel: { minZ: 3244, inside: () => true } };
 function frame(): CombatFrame {
@@ -76,4 +77,45 @@ test('control and restriction masks', () => {
         expect(order.primary && 'cast' in order.primary).toBeFalsy();
         expect(order.primary && 'walk' in order.primary).toBeFalsy();
     }
+});
+
+test('four-study entry points keep inference seed separate from learned weights', () => {
+    expect(() => studyWeights('inference')).toThrow('seed');
+    for (const arm of ['contrast', 'curriculum', 'diversity'] as const) {
+        expect(studyWeights(arm, 77).explore).toBeUndefined();
+    }
+    const play = (seed: number) => {
+        const audit: V15Audit = v15Audit();
+        const fighter = studyArena('inference', { ...config, audit }, seed);
+        const actions = Array.from({ length: 48 }, (_, t) => fighter.step(t, frame()));
+        expect(audit.trace).toBeUndefined();
+        expect(audit.adjacentSnare).toBe(48);
+        return actions;
+    };
+    expect(play(55)).toEqual(play(55));
+    const original = [...studyWeights('inference', 0).v15];
+    original[original.length - 1] = 0;
+    const greedy = fullCombat({ ...config, v15: original });
+    expect(Array.from({ length: 24 }, (_, t) => greedy.step(t, frame()))).toEqual(episode().actions);
+});
+
+test('trajectory forks preserve the prefix and geography records actual movement', () => {
+    const play = (seed: number) => {
+        const audit: V15Audit = v15Audit();
+        const fighter = fullCombat({
+            ...config, mode: 'escape', duel: undefined, ...studyWeights('contrast'),
+            audit, explore: 701, fork: { at: 6, seed }
+        });
+        for (let t = 0; t < 30; t++) {
+            fighter.step(t, { ...frame(), x: 3100, z: 3550 - t, foeX: 3101, foeZ: 3550 - t });
+        }
+        return audit.trace!;
+    };
+    const x = play(15), y = play(36);
+    expect(x).toHaveLength(30);
+    expect(x.slice(0, 6)).toEqual(y.slice(0, 6));
+    expect(x.slice(6)).not.toEqual(y.slice(6));
+    expect(x[0]![52]).toBeCloseTo(30 / 240);
+    expect(x[1]![57]).toBe(-0.5);
+    expect(x[6]!.slice(51, 59)).toEqual(y[6]!.slice(51, 59));
 });

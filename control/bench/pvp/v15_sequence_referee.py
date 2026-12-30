@@ -37,10 +37,7 @@ ARMS = (*MEASURED, "zero")
 ORIGINAL_SHA = "cc73d3256368e9582917a152133e31c725d1a41d5821a34d463ddc727706bfef"
 
 
-def audit(used):
-    """Audit a superset of the held-out seeds against previous development and evaluation."""
-    envelope = {"audit": bt.blocks(START, 192)}
-    held = starts(DESIGN)
+def historical_seeds():
     previous = read(old.MODEL.with_name("training.json"))["seeds"]
     avoid = set(
         previous + starts(old.DESIGN) + list(range(old.STAFF[0], sum(old.STAFF)))
@@ -53,6 +50,15 @@ def audit(used):
     avoid.update(read(shared.MODEL.with_name("training.json"))["seeds"])
     avoid.update(range(4_291_000_000, 4_291_000_048))
     avoid.update(range(4_291_600_000, 4_291_600_032))
+    return avoid
+
+
+def audit(used):
+    """Audit a superset of the held-out seeds against previous development and evaluation."""
+    envelope = {"audit": bt.blocks(START, 192)}
+    held = starts(DESIGN)
+    avoid = historical_seeds()
+    shared = baseline.shared
     if (
         digest(DESIGN) != PLAN
         or len(set(held)) != 9 * N + 16
@@ -143,9 +149,9 @@ def frozen():
     }, {"sequence": sha, "training": digest(training), **{r: ids[r] for r in RIVALS}}
 
 
-def schedule(models, venue, rival, cell, first, n):
+def schedule(models, venue, rival, cell, first, n, *, arms=None):
     """The reference always fights in Deathmatch mode, including when pursuing."""
-    if rival not in RIVALS:
+    if rival not in (RIVALS if arms is None else duel.OPPONENTS):
         raise ValueError("Wrong opponent")
     escape = cell.startswith("escape")
     reference = {"v14": {"weights": models["v14"]}}
@@ -166,7 +172,7 @@ def schedule(models, venue, rival, cell, first, n):
             continue
         m = dict(
             g["mixed"],
-            opponent=rival,
+            opponent="v15" if rival == "sequence" else rival,
             rivalBackbone=cell + ("-hunter" if escape else "-v13-base"),
             verifyEscape=escape,
         )
@@ -175,8 +181,8 @@ def schedule(models, venue, rival, cell, first, n):
         if rival == "v14":
             m.update(rivalWeights=models["v14"])
         else:
-            m.update(rivalV15=models["v15"])
-        for arm in ARMS if g["seed"] < first + ZERO else MEASURED:
+            m.update(rivalV15=models[rival])
+        for arm in arms or (ARMS if g["seed"] < first + ZERO else MEASURED):
             mixed = dict(m)
             if arm != "v14":
                 del mixed["weights"]
@@ -205,7 +211,16 @@ def duel_blocks(models):
                 yield rival, cell, (first, count, arms, cell == "staff", rival)
 
 
-def simulate(folder, models, ids, jobs):
+def simulate(
+    folder,
+    models,
+    ids,
+    jobs,
+    *,
+    blocks=blocks,
+    schedule=schedule,
+    duel_blocks=duel_blocks,
+):
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "models.json").open("x") as dst:
         json.dump(ids, dst)
@@ -230,7 +245,7 @@ def simulate(folder, models, ids, jobs):
             task.result()
 
 
-def wild_rows(folder, models, venue, rival, cells):
+def wild_rows(folder, models, venue, rival, cells, *, schedule=schedule):
     root = folder / venue / rival
     first = cells[0][1]
     games, networks = [], {}
@@ -270,12 +285,14 @@ def wild_rows(folder, models, venue, rival, cells):
             yield r
 
 
-def collect(folder, models, ids):
+def collect(
+    folder, models, ids, *, blocks=blocks, schedule=schedule, duel_blocks=duel_blocks
+):
     if ids != read(folder / "models.json"):
         raise ValueError("Checkpoint changed")
     rows = []
     for args in blocks():
-        rows.extend(wild_rows(folder, models, *args))
+        rows.extend(wild_rows(folder, models, *args, schedule=schedule))
     for rival, cell, args in duel_blocks(models):
         base = folder / cell / rival / str(args[0])
         fixtures = duel.fixtures(*args)
@@ -298,13 +315,15 @@ def collect(folder, models, ids):
     return rows
 
 
-def validate(rows):
+def validate(rows, *, design=DESIGN, rivals=RIVALS, arms=None):
     expected = {
         (panel, cell, rival, start + k, side, arm)
-        for panel, design in DESIGN.items()
-        for cell, start, n in design
+        for panel, cells in design.items()
+        for cell, start, n in cells
         for k in range(n)
-        for side, rival, arm in product((0, 1), RIVALS, ARMS if k < ZERO else MEASURED)
+        for side, rival, arm in product(
+            (0, 1), rivals, arms or (ARMS if k < ZERO else MEASURED)
+        )
     }
     openings = {}
     for r in rows:
@@ -429,7 +448,7 @@ def totals(rows):
     return summary
 
 
-def paired(group):
+def paired(group, *, measured="sequence", references=RIVALS):
     """Pair both seats and all opponents per seed. Resample within each level."""
     observed = {(r["seed"], r["side"], r["rival"], r["arm"]): r for r in group}
     strata = defaultdict(set)
@@ -437,7 +456,7 @@ def paired(group):
         strata[r["cell"]].add(r["seed"])
     rivals = sorted({r["rival"] for r in group})
     results = {}
-    for other in RIVALS:
+    for other in references:
         rng = np.random.default_rng(235)
         value = []
         bootstrap = []
@@ -446,7 +465,7 @@ def paired(group):
             per_seed = np.array(
                 [
                     sum(
-                        observed[seed, s, r, "sequence"]["utility"]
+                        observed[seed, s, r, measured]["utility"]
                         - observed[seed, s, r, other]["utility"]
                         for s, r in product((0, 1), rivals)
                     )
