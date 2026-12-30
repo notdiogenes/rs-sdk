@@ -601,7 +601,10 @@ export async function trainBench(spec: {
             if (records) records.forEach((r, i) => {
                 // Assistant sessions audit their own variable inventory and multi-input frames above.
                 if (outfitted(i) || helper && i === match!.side) return;
-                r.check(frame, views[i], studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i));
+                // Recorder only. The player_death script sets %death (219) before
+                // the animation. The opposing KO may end the duel during that delay.
+                const dyingAtKO = done && views[1 - i].dead && players[i].delayed && players[i].getVar(219) === 1;
+                r.check(frame, views[i], studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i), dyingAtKO);
             });
             else {
                 const rooted = field ? players.map((_, i) => frozen(i)) : undefined;

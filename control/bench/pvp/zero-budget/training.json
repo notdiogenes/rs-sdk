@@ -1,0 +1,71 @@
+{
+  "start": 7680,
+  "double": 15360,
+  "quadruple": 30720,
+  "batch": 768,
+  "extraStarts": 115200,
+  "ticks": 10950709,
+  "timeouts": 0,
+  "replicas": [
+    {
+      "init": 45000,
+      "plain": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+      "initialState": "4201a4bac1af1e872abf7a50f120414d51a2779ea8737612e2719334886a0f15",
+      "extensions": "f75e5fc0f2291a58486dbb25aa12633ff0bcb9e066200047f661357cbcbc6a92",
+      "double": "03ca6133efcd42e29a0e6700af32f876b084f58acefc8d5f04f7a658d2034b92",
+      "doubleState": "779217015c8b8557e674a4205489f6f5c618da06d06921a9d69aadc45303adb2",
+      "quadruple": "358deaf7c2d86202d174c7c1b4e8c28a4e75d015ff985c33760f71cd37e3d00b",
+      "quadrupleState": "c58a4ec4987f604cec893bd4566504d78732167ef668f4f3da16149fc5530e37",
+      "ticks": 2236453,
+      "timeouts": 0
+    },
+    {
+      "init": 45001,
+      "plain": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+      "initialState": "8591324adf3b7943de1368efb6ae8fdc3cd1e70ae7d240cd206c6024fa112907",
+      "extensions": "822ae0aa7cde7acf613bde0dce26a97aaa3bd1dae88efe165e1842c9594668ae",
+      "double": "bf5768073e142ae9ca124ba317a34f8ded5854f5229168e265cbc7e1905278c1",
+      "doubleState": "8d00e1cccbf2832ad37bd931760ee944fc2f69e4349b5b3a28a2c8a5e41c5c13",
+      "quadruple": "7440c9dfdf60ac61c3ec19349cdbcf9b6c7fa4553ec73758eae445b32af23522",
+      "quadrupleState": "685a7f20fa65db59dc6d278aab4d9b7c582591b8e8d7d0aba67c890416fba2b6",
+      "ticks": 2155667,
+      "timeouts": 0
+    },
+    {
+      "init": 45002,
+      "plain": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+      "initialState": "16e1eb4b772707f56b7907fdfa8a41ead8af3e02378fb6840576d2793c8d67fd",
+      "extensions": "20670872ee65747df29ad0040723369cb460a9657faad01192b64bfef8f2b6a4",
+      "double": "3011b569d5aebb51062343acf66d46162cc1207bd27f38aef041136b994f04a4",
+      "doubleState": "5cd7674d28957acb633aea35d893041c3fa9888edb16de99b25b39ad112cd837",
+      "quadruple": "1969885fbe5d8b4e2223348118addcc4a725c55df18894553f9865f820c8b684",
+      "quadrupleState": "86050623c6b7d289153b04a07674c23398649afb44683a338be86fa808a8f825",
+      "ticks": 2182882,
+      "timeouts": 0
+    },
+    {
+      "init": 45003,
+      "plain": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+      "initialState": "e5bfc8963aa0d662278010fa8e22462362a312df00f62c6534513bd532d57888",
+      "extensions": "d5e1e7d051fd216704519135b4eabed263c16ca42cafde817d8c51fa9a1a3498",
+      "double": "0c65ce807fb91aba1d61f4f6bc1621ceb99b3215da42bcf1f93f0284e962c5ff",
+      "doubleState": "7615b5f6145778db90d9f949a190974a60d0540dc5e5bbb700900e07ae65baf7",
+      "quadruple": "a8d6341090ac200aa6e0f7a16759ee937fafe122aa53e6c0e06b305c2a749564",
+      "quadrupleState": "320f86181ded91edcbaebed577192c1b9abe2fb410de4662c194ad8a58f35cd5",
+      "ticks": 2189218,
+      "timeouts": 0
+    },
+    {
+      "init": 45004,
+      "plain": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+      "initialState": "a2fb7592d16d79e1242108b59e7d4b9d18ee7cdbb3cffeb9e87de96ee3c16893",
+      "extensions": "8486157eb87b093fabb36a52ea87c73d845cceb7c6e8e74d96e187d92ffe3047",
+      "double": "d164965604de8436ec7589ff27cbe41d6ea8da178dc3dc6bbdb05b7bb5c2c931",
+      "doubleState": "8bdd31d627cd8abe0b8269502c3b36ded2b2a5c253d2a0596fce8e03abbd382b",
+      "quadruple": "a5aedd3e81cadcf039f4cb0813444fb113b31f5aacee29090dc63410f6cc7bf3",
+      "quadrupleState": "4e57e1a3b342641f314a3302b757aaf0ae363e8760ce2392bfc73a2bf61f5eac",
+      "ticks": 2186489,
+      "timeouts": 0
+    }
+  ]
+}

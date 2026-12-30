@@ -1,0 +1,90 @@
+{
+  "safety": 50,
+  "opponent": "timed",
+  "stages": [
+    "plain",
+    "double",
+    "quadruple"
+  ],
+  "weights": {
+    "timed": "ffb88d0fc0643638b237134523df7351c60f78a756827e79c527b2552d272eb9",
+    "plain0": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+    "plain1": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+    "plain2": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+    "plain3": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+    "plain4": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+    "double0": "03ca6133efcd42e29a0e6700af32f876b084f58acefc8d5f04f7a658d2034b92",
+    "double1": "bf5768073e142ae9ca124ba317a34f8ded5854f5229168e265cbc7e1905278c1",
+    "double2": "3011b569d5aebb51062343acf66d46162cc1207bd27f38aef041136b994f04a4",
+    "double3": "0c65ce807fb91aba1d61f4f6bc1621ceb99b3215da42bcf1f93f0284e962c5ff",
+    "double4": "d164965604de8436ec7589ff27cbe41d6ea8da178dc3dc6bbdb05b7bb5c2c931",
+    "quadruple0": "358deaf7c2d86202d174c7c1b4e8c28a4e75d015ff985c33760f71cd37e3d00b",
+    "quadruple1": "7440c9dfdf60ac61c3ec19349cdbcf9b6c7fa4553ec73758eae445b32af23522",
+    "quadruple2": "1969885fbe5d8b4e2223348118addcc4a725c55df18894553f9865f820c8b684",
+    "quadruple3": "a8d6341090ac200aa6e0f7a16759ee937fafe122aa53e6c0e06b305c2a749564",
+    "quadruple4": "a5aedd3e81cadcf039f4cb0813444fb113b31f5aacee29090dc63410f6cc7bf3"
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3670000000,
+        32
+      ],
+      [
+        "deathmatch30",
+        3670001000,
+        32
+      ],
+      [
+        "escape22",
+        3670002000,
+        32
+      ],
+      [
+        "deathmatch22",
+        3670003000,
+        32
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3670000500,
+        32
+      ],
+      [
+        "deathmatch30",
+        3670001500,
+        32
+      ],
+      [
+        "escape22",
+        3670002500,
+        32
+      ],
+      [
+        "deathmatch22",
+        3670003500,
+        32
+      ]
+    ]
+  ],
+  "starts": 8192,
+  "ticks": 808235,
+  "seeds": 256,
+  "timeouts": 0,
+  "startsSHA256": "73ad021c5bbbcb7f36f28e552ae0c2fca39843e2cf812d16352556e095bf9060",
+  "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Both seats and all five fixed replicas stay together.",
+  "normalized": "Equal mode weights. Deathmatch wins and Escape score / 1.8. Combined winPP uses raw wins in both modes.",
+  "family": {
+    "quantity": "Two mode scores and combined win rate in percentage points, all budget pairs.",
+    "draws": 50000,
+    "comparisons": 9,
+    "quantiles": [
+      0.002777777777777778,
+      0.9972222222222222
+    ],
+    "method": "95% familywise Bonferroni percentile intervals from paired seed resamples within block, level and mode."
+  }
+}

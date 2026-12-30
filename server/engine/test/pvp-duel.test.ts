@@ -771,6 +771,20 @@ test('seed 86801945 only accepts blocked movement after lethal damage with confi
     expect(() => record.check(90, one, null, false)).toThrow('No movement');
 });
 
+test('seed 3903004712 requires both the lethal hit and the death delay at an opposing KO', () => {
+    const one = { ...fieldView, hp: 1, food: [0, 1] };
+    function check(damage: number, dying: boolean, hp = 1) {
+        const record = recorder();
+        record.check(87, { ...one, hp: 15 }, null, false);
+        record.check(88, { ...one, hits: [{ type: 'damage_taken', damage }] }, { walk: [3108, 3753] }, false);
+        record.check(89, { ...one, hp, foe: { ...one.foe, hp: 0 } }, null, true, false, dying);
+    }
+    expect(() => check(15, true)).not.toThrow();
+    expect(() => check(15, false)).toThrow('No movement');
+    expect(() => check(14, true)).toThrow('No movement');
+    expect(() => check(15, true, 2)).toThrow('No movement');
+});
+
 test('release weights only choose positive predicted gains', () => {
     expect(shouldPress({ weights: [0, 0] }, [1, 1])).toBeFalse();
     expect(shouldPress({ weights: [-1, 2] }, [1, 1])).toBeTrue();

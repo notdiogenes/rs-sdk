@@ -66,7 +66,7 @@ export function recorder(walkable?: (level: number, x: number, z: number, toX: n
         get exposed() {
             return exposed;
         },
-        check(tick: number, view: View, action: MobileAction, done: boolean, frozen = false) {
+        check(tick: number, view: View, action: MobileAction, done: boolean, frozen = false, dyingAtKO = false) {
             if ('z' in view) {
                 const now = view as MobileView;
                 if (blockedWalk >= 0 && !now.dead && (done || tick >= blockedWalk || now.hp !== 1))
@@ -130,8 +130,11 @@ export function recorder(walkable?: (level: number, x: number, z: number, toX: n
                             // Seed 86801945. Lethal damage two frames ago can also
                             // block a walk. Require death on the very next observation.
                             const delayed = tick === lethalAt + 2;
-                            if (done || (!lethal && !delayed) || prior.view.hp !== 1 || now.hp !== 1) throw Error('No movement');
-                            blockedWalk = tick + (delayed ? 1 : 2);
+                            // Seed 3903004712. If the opponent has already died, no
+                            // next frame exists. Require the server's death delay.
+                            if ((done && !dyingAtKO) || (!lethal && !delayed) || prior.view.hp !== 1 || now.hp !== 1)
+                                throw Error('No movement');
+                            if (!done) blockedWalk = tick + (delayed ? 1 : 2);
                         }
                     }
                 }

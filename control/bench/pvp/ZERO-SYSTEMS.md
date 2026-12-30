@@ -1,5 +1,7 @@
 # Project Zero · four changes to self-play
 
+[Next study · doubling and quadrupling the self-play budget](ZERO-BUDGET.md)
+
 **None of the four changes improved both modes enough to replace ordinary self-play.** Keep Timed v12 in Fleet Desk. Extra capacity produced the largest tradeoff. The wider network won 56 more Deathmatches but 139 fewer Escape fights than the matched control. Credit assignment led on combined wins by five fights out of 2,560. Its paired win-rate difference was +0.20 percentage points, with a pointwise 95% interval from −2.11 to +2.54. [Decision rule](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8222993843) · [Paired outcomes](zero-systems/referee/paired.csv)
 
 ## Fresh results against v12
