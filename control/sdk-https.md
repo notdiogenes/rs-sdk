@@ -90,9 +90,13 @@ ID and count before dispatch. A bare withdrawal slot selects its current
 occupant. Use exact quantities or -1 for all and verify the new state.
 No native bank drag method is exposed.
 
-Connect checks hosted gateway status before attaching and waits for a
-new tick. It never launches a client or auto-reconnects. Use an idle
-standalone browser, with Fleet Desk plans paused. This service serializes
+Connect resolves the existing Fleet Desk gateway from the same runtime route
+manifest as the dashboard, falling back to the hosted gateway when there is
+no live private route. It checks the selected gateway's status before
+attaching and waits for a new tick. Private gateway status requires the
+per-session bearer key; older fleet pools without this endpoint fail closed.
+It never launches a client or auto-reconnects. Release the bot's active
+activity/controller while retaining its live game client before attaching. This service serializes
 its own leases. The external gateway has last-controller-wins semantics,
 so a separate controller could race the status check or preempt a lease.
 A missing or busy client returns 409, an attach failure returns 503.

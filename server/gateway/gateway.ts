@@ -1323,12 +1323,22 @@ export function registerFleetSession(username: string, key: string) {
         const listener = Bun.serve({
             hostname: '127.0.0.1', port: 0,
             websocket: gatewayHandlers.websocket,
-            fetch(req, server) {
+            async fetch(req, server) {
                 const url = new URL(req.url);
                 const socket = req.headers.get('upgrade') === 'websocket';
+                const status = !socket && /^\/status\/([^/]+)$/.exec(url.pathname);
                 if (req.headers.has('origin') || url.hostname !== '127.0.0.1' || req.method !== 'GET' ||
-                    (socket ? url.pathname !== '/gateway' : !url.pathname.startsWith('/state/'))) {
+                    (socket ? url.pathname !== '/gateway' : !url.pathname.startsWith('/state/') && !status)) {
                     return new Response(null, { status: 403 });
+                }
+                if (status) {
+                    let username: string;
+                    try { username = decodeURIComponent(status[1]!); }
+                    catch { return new Response(null, { status: 400 }); }
+                    const key = fleetKeys.get(username);
+                    if (!key || req.headers.get('authorization') !== 'Bearer ' + key) {
+                        return new Response(null, { status: 401 });
+                    }
                 }
                 return gatewayHandlers.fetch(req, server);
             },

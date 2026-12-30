@@ -26,7 +26,15 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
         expect(local.password).not.toBe(password);
         expect((await read(b.gatewayPassword)).status).toBe(401);
         expect((await read(password)).status).toBe(401);
+        const status = (token?: string, name = username) => fetch(new URL('/status/' + encodeURIComponent(name), base),
+            { headers: token ? { Authorization: 'Bearer ' + token } : {} });
         expect((await fetch(new URL('/status', base))).status).toBe(403);
+        expect((await status()).status).toBe(401);
+        expect((await status(password)).status).toBe(401);
+        expect((await status(b.gatewayPassword)).status).toBe(401);
+        expect((await status(a.gatewayPassword, 'Atlas')).status).toBe(401);
+        expect((await status(a.gatewayPassword)).status).toBe(200);
+        expect(await (await status(a.gatewayPassword)).json()).toMatchObject({ status: 'dead', controllers: [] });
         expect((await fetch(url, { headers: { origin: 'https://example.org' } })).status).toBe(403);
         expect(await hostedBotState(username, dir, false, dir)).toBeNull();
         const ready = Promise.withResolvers<void>();
@@ -50,6 +58,8 @@ test('private sessions authenticate each account, reconstruct state, rotate on r
         expect(await gatewayCredentials(username, dir, dir)).toEqual(hosted);
         a = openFleetGateway(dir, username, password, registerFleetSession);
         expect((await read(local.password)).status).toBe(401);
+        expect((await status(local.password)).status).toBe(401);
+        expect((await status(a.gatewayPassword)).status).toBe(200);
         expect((await read(a.gatewayPassword)).status).toBe(404);
         expect(readFleetGateway(dir, 'Atlas', password)?.password).toBe(b.gatewayPassword);
     } finally {

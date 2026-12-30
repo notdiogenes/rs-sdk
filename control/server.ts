@@ -112,7 +112,7 @@ function status(profile: Profile | null) {
 const sdkFile = Bun.file(join(configDir, 'sdk-access.json'));
 const remote = await sdkFile.exists() ? await (async () => {
     const { sdkService, hostedClient } = await import('./sdk-service');
-    return sdkService(await sdkFile.json(), hostedClient(root),
+    return sdkService(await sdkFile.json(), hostedClient(root, fleetRuntime),
         name => mutating || client?.profile.bot.toLowerCase() === name.toLowerCase());
 })() : undefined;
 

@@ -1,8 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
 import { createHash, randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openFleetGateway, readFleetGateway } from './fleet-gateway';
 import { BotSDK } from '../sdk/index';
 import { BotActions } from '../sdk/actions';
-import { sdkService, type Client } from './sdk-service';
+import { sdkService, hostedClient, type Client } from './sdk-service';
 import { catalog, describeMethod } from './sdk-methods';
 import { runSnippet } from './sdk-sandbox';
 import { Client as McpClient } from '@modelcontextprotocol/sdk/client/index.js';
@@ -207,4 +211,40 @@ test('a rejected script cannot use an ungranted method, and another bot owner bl
     await f.request('disconnect', { session });
     f.reserve();
     expect((await f.request('connect', { bot: 'Test' })).status).toBe(409);
+});
+
+
+test('hostedClient resolves a private fleet route, authenticates status, and rejects an occupied client', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'sdk-fleet-route-'));
+    const runtime = join(root, 'runtime');
+    const directory = join(root, 'bots', 'Test');
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, 'bot.env'), 'BOT_USERNAME=Test\nPASSWORD=game-only\nSERVER=rs-sdk.maxbittker.com\n');
+    let key = '', received = 0;
+    const gateway = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch(req) {
+        if (new URL(req.url).pathname !== '/status/Test' || req.headers.get('authorization') !== `Bearer ${key}`) return new Response(null, { status: 401 });
+        received++;
+        return Response.json({ status: 'active', inGame: true, stateAge: 5, controllers: ['active-controller'], observers: [], player: null });
+    } });
+    const route = openFleetGateway(runtime, 'Test', 'game-only', (_bot, secret) => {
+        key = secret;
+        return { port: gateway.port!, release() {} };
+    });
+    const create = hostedClient(root, runtime);
+    const service = sdkService(access, create, () => false);
+    try {
+        expect(readFleetGateway(runtime, 'Test', 'game-only')?.password).not.toBe('game-only');
+        const status = await (await create('Test')).sdk.checkBotStatus();
+        expect(status.controllers).toEqual(['active-controller']);
+        const reply = await service.handle(new Request('https://example.org/v1/sdk/bots', { headers: { authorization: token } }));
+        expect(await reply.json()).toEqual([{ bot: 'Test', availability: 'busy', stateAgeMs: 5 }]);
+        const attach = await service.handle(new Request('https://example.org/v1/sdk/connect', { method: 'POST', headers: { authorization: token }, body: JSON.stringify({ bot: 'Test' }) }));
+        expect(attach.status).toBe(409);
+        expect(received).toBe(3);
+    } finally {
+        await service.shutdown();
+        route.release();
+        await gateway.stop(true);
+        rmSync(root, { recursive: true, force: true });
+    }
 });

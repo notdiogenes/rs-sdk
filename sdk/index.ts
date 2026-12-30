@@ -592,7 +592,9 @@ export class BotSDK {
         const statusUrl = this.getStatusUrl();
         try {
             console.log(`[BotSDK] Checking bot status via URL: ${statusUrl}`);
-            const response = await fetch(statusUrl);
+            const localFleet = this.config.gatewayUrl?.startsWith('ws://127.0.0.1:') && new URL(statusUrl).hostname === '127.0.0.1';
+            const response = await fetch(statusUrl, { redirect: 'error',
+                ...(localFleet && { headers: { Authorization: `Bearer ${this.config.password}` } }) });
             if (!response.ok) {
                 console.log(`[BotSDK] Status check HTTP error: ${response.status} ${response.statusText} (URL: ${statusUrl})`);
                 throw new Error(`Status check failed: ${response.status}`);

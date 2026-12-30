@@ -23,14 +23,14 @@ export function validateAccess(access: Access) {
     return access;
 }
 
-export function hostedClient(root: string) {
+export function hostedClient(root: string, fleetRuntime?: string) {
     return async (name: string): Promise<Client> => {
         const { BotSDK } = await import('../sdk/index');
         const { BotActions } = await import('../sdk/actions');
-        const { botCredentials } = await import('./hosted-bot');
-        const { username, password } = await botCredentials(name, join(root, 'bots', name));
+        const { gatewayCredentials } = await import('./hosted-bot');
+        const { username, password, gatewayUrl } = await gatewayCredentials(name, join(root, 'bots', name), fleetRuntime);
         const sdk = new BotSDK({ botUsername: username, password, connectionMode: 'control',
-            gatewayUrl: 'wss://rs-sdk.maxbittker.com/gateway', autoLaunchBrowser: false,
+            gatewayUrl, autoLaunchBrowser: false,
             autoReconnect: false, connectTimeout: 8000, readyTimeout: 4000, showChat: false });
         return { sdk, bot: new BotActions(sdk) };
     };
