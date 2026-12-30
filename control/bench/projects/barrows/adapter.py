@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
 import dt_campaign as dt
-from effects import effects
+from effects import effects, standalone_effects
 import faults as bench_faults
 import stock as stock_cases
 
@@ -99,13 +99,18 @@ def exercise(game, case, initial):
     stop, repeat = steps[-1], steps == ['bank', 'prepare']
     env = dict(RS_ACTIVITY='barrows', RS_PLANNED='1', RS_BENCH_STOP=stop,
                RS_BENCH_REPEAT_PREPARE='1' if repeat else '0')
-    if case['fixture'].get('probe', {}).get('mode') == 'journal':
+    if case['fixture'].get('probe', {}).get('mode') in ('journal', 'standalone'):
         env['RS_BARROWS_PRIEST_COMPLETED'] = '1'
     probes, planned = bench_faults.launch(game, case, env, SCRIPT)
     rows = dt.events(game)
-    observed = effects(rows, case['fixture']['entry'], stop, repeat)
+    if case['id'] == 'standalone':
+        observed = standalone_effects(rows, probes)
+    else:
+        observed = effects(rows, case['fixture']['entry'], stop, repeat)
     handoffs = []
     checks = {'observed': observed}
+    if case['id'] == 'standalone':
+        checks['unmasked-progress'] = observed['standalone']
     for i, step in enumerate(steps, 1):
         event = observed['bank' if step == 'completion' else step]
         handoffs.append(dict(step=step, tick=event['tick'], evidence=event))
@@ -140,6 +145,11 @@ def verify_reload(game, case, live, reloaded):
         require(dt.counts(live[key]) == saved == dt.counts(reloaded[key]), f'Changed {key}')
     require(bank[946] == 1 and bank[952] + inventory[952] == 1, 'Lost knife or spade')
     receipt = dict(tile=dt.tile(reloaded), progress=progress, knife=bank[946], spade=1)
+    if case['id'] == 'standalone':
+        probes = bench_faults.records(game, 'task.log', 'BARROWS_PROBE ')
+        last = [p['bank'] for p in probes if p['tag'] == 'raw' and p.get('bank')][-1]
+        require(dict(bank) == {int(k): n for k, n in last.items()}, 'Raw post-chest bank changed on reload')
+        receipt['standaloneBank'] = last
     if 'loss' in case['fixture'] and stop == 'prepare':
         from loss_checks import counts
         probes = bench_faults.records(game, 'task.log', 'BARROWS_PROBE ')

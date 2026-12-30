@@ -1,0 +1,331 @@
+{
+  "note": "Filtered local end-to-end simulations. The third run used a development fixture with 99 Prayer and Magic. The first two use the published fixture. File and suite IDs use SHA-256 of the sorted receipt checksum maps via Python json.dumps with sort_keys=True.",
+  "runs": [
+    {
+      "case": "standalone",
+      "gate": "simulation",
+      "unchanged": true,
+      "freshGatePasses": 0,
+      "outcome": "pass",
+      "base": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "engine": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "files": "5e16ad8b0ee167320403bea53374f21213bc978c4ab43685cec1f3b3ff5e1e51",
+      "suite": "a691289f7ba00f53d9644094f9df701b8d361d9a494795539bc5002ad89ca95a",
+      "seed": 6169801126671,
+      "campaignSeed": 1752395689,
+      "skills": {
+        "Attack": 99,
+        "Defence": 99,
+        "Strength": 99,
+        "Hitpoints": 99,
+        "Prayer": 43,
+        "Magic": 25
+      },
+      "gameVersion": {
+        "revision": 289
+      },
+      "simulationTickMs": 400,
+      "progressAtDispatch": {
+        "frames": 82,
+        "credits": [
+          {
+            "tick": 858,
+            "brother": 1,
+            "mask": 2
+          },
+          {
+            "tick": 928,
+            "brother": 2,
+            "mask": 6
+          },
+          {
+            "tick": 1056,
+            "brother": 3,
+            "mask": 14
+          },
+          {
+            "tick": 1293,
+            "brother": 5,
+            "mask": 46
+          },
+          {
+            "tick": 1437,
+            "brother": 0,
+            "mask": 47
+          },
+          {
+            "tick": 1742,
+            "brother": 4,
+            "mask": 63
+          }
+        ],
+        "choices": 1,
+        "unlock": 1977,
+        "passage": 8,
+        "confirm": 1995,
+        "firstInteraction": 1995,
+        "search": 2003,
+        "kills": 63,
+        "levels": 1000,
+        "potential": 1012,
+        "loot": {
+          "558": 286,
+          "560": 77,
+          "995": 1020,
+          "4740": 75
+        },
+        "deposits": {
+          "560": 77,
+          "558": 286,
+          "4740": 75,
+          "995": 3520
+        }
+      },
+      "drain": [
+        17,
+        3
+      ],
+      "chest": {
+        "tick": 2006,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "558": 286,
+          "560": 77,
+          "995": 1020,
+          "4740": 75
+        }
+      },
+      "banked": 2288,
+      "saved": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2390088,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "standaloneBank": {
+          "385": 17,
+          "554": 7,
+          "556": 21,
+          "558": 286,
+          "560": 77,
+          "563": 7,
+          "946": 1,
+          "995": 3520,
+          "2434": 18,
+          "4740": 75
+        },
+        "rewards": {
+          "560": 77,
+          "558": 286,
+          "4740": 75,
+          "995": 3520
+        }
+      },
+      "checkpointSha256": "fd87f1c3246b777509ceaf441f5f52211b824d976b205101454b01b7fc679cd6",
+      "exits": {
+        "task.log": 0,
+        "logout.log": 0,
+        "verify.log": 0
+      }
+    },
+    {
+      "case": "clean",
+      "gate": "simulation",
+      "unchanged": true,
+      "freshGatePasses": 0,
+      "outcome": "pass",
+      "base": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "engine": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "files": "5e16ad8b0ee167320403bea53374f21213bc978c4ab43685cec1f3b3ff5e1e51",
+      "suite": "a691289f7ba00f53d9644094f9df701b8d361d9a494795539bc5002ad89ca95a",
+      "seed": 6169801126671,
+      "campaignSeed": 1752395689,
+      "skills": {
+        "Attack": 99,
+        "Defence": 99,
+        "Strength": 99,
+        "Hitpoints": 99,
+        "Prayer": 43,
+        "Magic": 25
+      },
+      "gameVersion": {
+        "revision": 289
+      },
+      "simulationTickMs": 400,
+      "chest": {
+        "tick": 1827,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "558": 547,
+          "565": 39,
+          "995": 554,
+          "4740": 75
+        }
+      },
+      "banked": 2103,
+      "saved": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 56902145,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "rewards": {
+          "4740": 75,
+          "565": 39,
+          "558": 547,
+          "995": 3054
+        }
+      },
+      "checkpointSha256": "92e32906b536bbcbc56954ce4ef53cf7d6667500bc4d8eb51dee6956819ba05a",
+      "exits": {
+        "task.log": 0,
+        "logout.log": 0,
+        "verify.log": 0
+      }
+    },
+    {
+      "case": "standalone",
+      "gate": "simulation",
+      "unchanged": true,
+      "freshGatePasses": 0,
+      "outcome": "pass",
+      "base": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "engine": "fdedc4ec1ae68c1c328492384970714582ac9ed0",
+      "files": "5e16ad8b0ee167320403bea53374f21213bc978c4ab43685cec1f3b3ff5e1e51",
+      "suite": "f904b46903c21c382a273bc7a10d145008220dd7be029d4f0b9ac5e92b36e0a3",
+      "seed": 6169801126671,
+      "campaignSeed": 1752395689,
+      "skills": {
+        "Attack": 99,
+        "Defence": 99,
+        "Strength": 99,
+        "Hitpoints": 99,
+        "Prayer": 99,
+        "Magic": 99
+      },
+      "gameVersion": {
+        "revision": 289
+      },
+      "simulationTickMs": 400,
+      "progressAtDispatch": {
+        "frames": 70,
+        "credits": [
+          {
+            "tick": 718,
+            "brother": 2,
+            "mask": 4
+          },
+          {
+            "tick": 810,
+            "brother": 3,
+            "mask": 12
+          },
+          {
+            "tick": 960,
+            "brother": 4,
+            "mask": 28
+          },
+          {
+            "tick": 1188,
+            "brother": 5,
+            "mask": 60
+          },
+          {
+            "tick": 1313,
+            "brother": 0,
+            "mask": 61
+          },
+          {
+            "tick": 1762,
+            "brother": 1,
+            "mask": 63
+          }
+        ],
+        "choices": 1,
+        "unlock": 1770,
+        "passage": 8,
+        "confirm": 1781,
+        "firstInteraction": 1781,
+        "search": 1789,
+        "kills": 63,
+        "levels": 1000,
+        "potential": 1012,
+        "loot": {
+          "560": 70,
+          "565": 82,
+          "4740": 148
+        },
+        "deposits": {
+          "565": 82,
+          "4740": 148,
+          "560": 70
+        }
+      },
+      "drain": [
+        32,
+        18
+      ],
+      "chest": {
+        "tick": 1792,
+        "kills": 63,
+        "potential": 1012,
+        "loot": {
+          "560": 70,
+          "565": 82,
+          "4740": 148
+        }
+      },
+      "banked": 2112,
+      "saved": {
+        "tile": [
+          3252,
+          3420,
+          0
+        ],
+        "progress": {
+          "layout": 2802818,
+          "kills": 0
+        },
+        "knife": 1,
+        "spade": 1,
+        "standaloneBank": {
+          "385": 17,
+          "554": 7,
+          "556": 21,
+          "560": 70,
+          "563": 7,
+          "565": 82,
+          "946": 1,
+          "995": 2500,
+          "2434": 18,
+          "4740": 148
+        },
+        "rewards": {
+          "565": 82,
+          "4740": 148,
+          "560": 70
+        }
+      },
+      "checkpointSha256": "f69001b28e92823bcd4749f577c06172c23e4a481966f457f3568e5f4702fe64",
+      "exits": {
+        "task.log": 0,
+        "logout.log": 0,
+        "verify.log": 0
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { BotSDK } from '../../../../sdk/index.ts';
-import { progress } from '../../../tasks/barrows/context.ts';
+import { progress, supportsObservation } from '../../../tasks/barrows/context.ts';
 import '../../../../server/webclient/src/lite/dom-shim.ts';
 
 const { BotStateCollector } = await import('../../../../server/webclient/src/bot/StateCollector.ts');
@@ -51,6 +51,22 @@ test('the browser publishes Barrows progress, changes and reset through a local 
         collector.setReachabilityEnabled(false);
         const gateway = Object.assign(Object.create(GatewayConnection.prototype), { ws, connected: true });
         const overlay = Object.assign(Object.create(BotOverlay.prototype), { client, collector, gateway, serverTick: 0 });
+        // Reproduce the standalone collector before it began sending 452/453.
+        // Include a real initial snapshot and patch through the same browser path.
+        const collect = collector.collectState.bind(collector);
+        collector.collectState = (...args) => {
+            const { barrows, questJournal, questPoints, ...older } = collect(...args);
+            return older;
+        };
+        for (let i = 0; i < 2; i++) {
+            overlay.serverTick++;
+            overlay.sendState();
+            await sdk.waitForCondition(s => s.tick === overlay.serverTick, 2000);
+            expect(sdk.getState().barrows).toBeUndefined();
+            expect(sdk.getState().questJournal).toBeUndefined();
+            expect(supportsObservation(sdk.getState())).toBe(true);
+        }
+        collector.collectState = collect;
         const emit = async (layout, kills) => {
             client.var[452] = layout;
             client.var[453] = kills;

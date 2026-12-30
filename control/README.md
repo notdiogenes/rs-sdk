@@ -596,6 +596,13 @@ in Peril, 43 Prayer and 25 Magic, then prepares melee gear, a spade, food,
 Prayer potions and the runes for a standard Varrock Teleport. The task
 reserves seven reward slots and one for a replacement Wolfbane. It checks [individual kills](tasks/barrows/context.ts)
 and 1,012 [reward potential](../wiki/quests/barrows.md#the-chest) before searching.
+An existing standalone browser can stay connected. If it omits the two Barrows
+values, the [controller](tasks/barrows/standalone.ts) tracks witnessed kills from a
+fresh expedition and verifies a 14-point Prayer drain with prayers off before
+opening the chest. Start a fresh run on the surface. Keep the same script running
+through the deposit. An interrupted standalone run cannot reconstruct earlier
+kills from an empty crypt. A saved Priest in Peril completion on the same
+account can supply a missing journal entry. A visible entry takes precedence.
 The [Managed receipt](dashboard-supply-finish.ts) requires confirmed loot at
 Varrock East Bank. See the [local replay](bench/barrows.md) for test conditions.
 
@@ -789,8 +796,11 @@ and returns the bot's currently worn items and snapshot availability.
 `GET /bots/activity?view=diagnostics&bot=NAME` accepts the dashboard session
 or control Bearer credential and reads the selected bot's diagnostics.
 Add `&check=barrows` to check just the current game connection without
-starting an activity. A live reading with `ready: true` has integer layout
-and kill values, including zero. This checks progress data only. The
+starting an activity. With `ready: true`, `source: "native"` means both
+progress values are integers, including zero. With `source: "observed"`,
+the browser omits Barrows and supplies life, combat and Prayer observations.
+Partial progress data fails the check. Readiness describes the data source
+only. The
 `browserRevision` field identifies a reporting Fleet Desk browser. A null
 revision leaves the build unknown. The ordinary report does no extra read.
 The **Temporary command logs** panel in **Diagnostics** shows recent command

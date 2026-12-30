@@ -217,3 +217,90 @@ def effects(rows, entry, stop, repeat=False):
     else:
         require(marked[-1] == rows[banked], 'Continued beyond reward banking')
     return result
+
+
+def standalone_effects(rows, probes):
+    """Use original client frames at action dispatch and after effects, before any masking."""
+    raw = [p for p in probes if p['tag'] == 'raw']
+    require(raw and all(p['masked'] and p['life'] == raw[0]['life'] and not p['dead'] for p in raw)
+            and any(p.get('priest') == 'complete' for p in raw), 'Missing masked same-account journal proof')
+    prepared_kit = prepared(matches(rows, 'ready')[0])
+    require(prepared_kit['priestSource'] == 'saved', 'Expected saved Priest in Peril completion')
+    search, = [p for p in probes if p['tag'] == 'search']
+    i = probes.index(search)
+    before = probes[:i]
+    confirmation = one(rows, 'six-confirmed')
+    interactions = [p for p in probes if p['tag'] in ('open', 'search')]
+    require(confirmation['before'] - confirmation['after'] == 14 and confirmation['after'] > 0 and
+            confirmation['tick'] <= interactions[0]['tick'] and interactions[-1] == search and
+            all((p['progress']['kills'] & 63) == 63 and (p['progress']['kills'] >> 6 & 2047) == 1000 and
+                (p['progress']['layout'] >> 29 & 7) == 3 and not p['progress']['layout'] & (1 << 26)
+                for p in interactions), 'Premature chest interaction or missing drain proof')
+    value = search['progress']
+    layout, kills = value['layout'], value['kills']
+    mask, levels = kills & 63, (kills >> 6) & 2047
+    require(mask == 63 and levels == 1000 and kills >> 17 >= 6 and
+            (layout >> 29) & 7 == 3 and not layout & (1 << 26), 'Search before six kills, cap or unlock')
+    require((search['x'], search['z'], search['locId'], search['optionIndex']) == (3551, 9695, 6775, 1)
+            and search['tile'][2] == 0 and 3546 <= search['tile'][0] <= 3557 and
+            9689 <= search['tile'][1] <= 9700, 'Expected the open chest in the central room')
+    credits, prior = [], 0
+    for p in before:
+        current = p['progress']['kills'] & 63
+        if current == prior:
+            continue
+        added = current ^ prior
+        require(added.bit_count() == 1 and current & added, 'Missing or reversed personal credit')
+        credits.append(dict(tick=p['tick'], brother=added.bit_length() - 1, mask=current))
+        prior = current
+    require(raw[0]['progress']['kills'] == 0 and len(credits) == 6 and prior == 63 and
+            layout & 63 == 1 << credits[-1]['brother'], 'Expected five crypt credits and the tunnel brother')
+    tunnel = credits[-1]['brother']
+    visits = matches(rows, 'crypt')
+    require(visits and {v['brother'] for v in visits} == set(BROTHERS) and
+            all(v['tunnel'] in (-1, tunnel) for v in visits) and
+            all(t['tunnel'] == tunnel for t in matches(rows, 'tunnels')),
+            'Standalone crypt route disagrees with the eventual tunnel assignment')
+    require(any(p['progress']['kills'] & 63 == credits[4]['mask'] and p['tile'][2] == 0 and
+                3520 <= p['tile'][0] < 3584 and 9664 <= p['tile'][1] < 9728 for p in before),
+            'Missing five-credit tunnel entry on the ground plane')
+    # The older client can discover the tunnel late and can fail a puzzle before it unlocks.
+    choices = [p for p in before if p['tag'] == 'choice']
+    require(choices and all(p['modal'] == 30820 and p['component'] in p['buttons'] and
+            p.get('models', 0) > 0 and not (p['progress']['layout'] >> 29 & 7 == 3)
+            for p in choices), 'Missing model-free button choice or duplicate click after unlock')
+    after_choice = before[before.index(choices[-1]) + 1:]
+    unlocked = next((p for p in after_choice if p['tag'] == 'raw' and
+                     p['progress']['layout'] >> 29 & 7 == 3), None)
+    doors = [p for p in after_choice if p['tag'] == 'door']
+    require(unlocked and doors and after_choice.index(unlocked) < after_choice.index(doors[-1]),
+            'No confirmed puzzle unlock before the final door')
+    door = doors[-1]
+    passage = door['locId'] - (6735 if door['locId'] >= 6735 else 6716)
+    require(door.get('open') and passage in (4, 8, 9, 11) and
+            not door['progress']['layout'] & (1 << (10 + passage)), 'Final door was not visibly open and unlocked')
+    tele = next((p for p in probes[i + 1:] if p['tag'] == 'teleport'), None)
+    require(tele and tele['progress']['kills'] == 63 and tele['progress']['layout'] & (1 << 26),
+            'Chest did not collapse with all six flags before escape')
+    original, awarded = Counter(search['bag']), Counter(tele['bag'])
+    loot = dict(awarded - original)
+    require(loot and not original - awarded, 'Missing chest gain or unrelated item loss before teleport')
+    chest = one(rows, 'chest')
+    solved = [p for p in matches(rows, 'puzzle') if p['solved']]
+    require(chest['loot'] == loot and len(solved) == 1 and solved[0]['component'] == choices[-1]['component']
+            and solved[0].get('model') is None, 'Puzzle or chest audit disagrees with the original frames')
+    bank = bank_effect(rows[rows.index(chest) + 1:], loot)
+    returned = probes[probes.index(tele) + 1:]
+    deposits = [p for p in returned if p['tag'] == 'bankDeposit']
+    require(len(deposits) == len(loot) and deposits[0].get('bank') and
+            deposits[0]['progress']['kills'] == 0 and not deposits[0]['progress']['layout'] & (1 << 26),
+            'Expected reset and one bank transfer per reward')
+    saved = [p for p in returned if p['tag'] == 'raw' and p.get('bank')][-1]
+    require(Counter(deposits[0]['bank']) + Counter(loot) == Counter(saved['bank']) and
+            Counter(saved['bag']) + Counter(loot) == Counter(deposits[0]['bag']) and
+            all(bank['totals'][k] == saved['bank'][k] for k in loot), 'Raw bank and inventory deltas disagree')
+    proof = dict(frames=len(raw), credits=credits, choices=len(choices), unlock=unlocked['tick'],
+                 passage=passage, confirm=confirmation['tick'], firstInteraction=interactions[0]['tick'],
+                 search=search['tick'], kills=mask, levels=levels,
+                 potential=levels + 2 * mask.bit_count(), loot=loot, deposits=bank['totals'])
+    return dict(prepare=prepared_kit, bank=bank, standalone=proof)

@@ -1,7 +1,8 @@
 import { throwIfExecutionAborted } from '../../../sdk/execution-context';
 import { recoverQuestLife } from '../quests/recover-life';
 import { StaleSupplyState } from '../supply-freshness';
-import { progress, type BarrowsContext } from './context';
+import { StandaloneProgress } from './standalone';
+import { progress, supportsObservation, type BarrowsContext } from './context';
 import { prepare } from './preparation';
 
 /** Keep the chest receipt local to the interrupted attempt. The shared recovery
@@ -13,6 +14,9 @@ export async function recoverExpedition(ctx: BarrowsContext, work: (life: number
         const s = sdk.getState();
         if (!s?.inGame || !s.player || s.player.isDead || s.player.hp <= 0 || sdk.getStateAge() > 10_000)
             throw new Error('Barrows requires a fresh living player.');
+        // Select one source once. A native stream losing fields mid-run must stop.
+        if (previousLife === undefined && !nextTrip && supportsObservation(s)) ctx.standalone = new StandaloneProgress();
+        if (ctx.standalone) ctx.standalone.sixConfirmed = false;
         if (previousLife !== undefined || !nextTrip) {
             ctx.log(previousLife === undefined ? 'start' : 'resume', {
                 ...progress(ctx), previousLife, priestInPeril: s.questJournal?.[8115],

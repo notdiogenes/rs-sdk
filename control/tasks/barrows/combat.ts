@@ -77,9 +77,103 @@ function engaged(state: BotWorldState, npc: NearbyNpc) {
     return target?.targetType === 'npc' && target.targetIndex === npc.index;
 }
 
-/** A vanished NPC may have given up. The personal bit or kill counter must
- * advance before this fight is credited, including at the 1,000 level cap. */
+// barrows.npc and seq.pack, indexed by NPC type from Ahrim through the armed skeleton.
+const hitpoints = [100, 100, 100, 100, 100, 100, 45, 35, 70, 60, 80, 51, 51];
+const deaths = [836, 836, 836, 836, 836, 836, 2073, 243, 141, 282, 146, 836, 836];
+
+function contested(state: BotWorldState, npc: NearbyNpc) {
+    return facingOther(state, npc) || state.nearbyPlayers.some(p =>
+        p.combatTargetType === 'npc' && p.combatTargetIndex === npc.index ||
+        Math.max(Math.abs(p.x - npc.x), Math.abs(p.z - npc.z)) <= 10);
+}
+
+/** Older browsers infer splat ownership from facing. Pair an own XP increase
+ * with one observed HP loss, even when care() spans several publications.
+ * The melee script awards XP before queuing damage for the following tick. */
+function observeFight(ctx: BarrowsContext, target: NearbyNpc) {
+    const start = current(ctx);
+    const level = start.player.level, life = start.player.lifeId, first = start.tick;
+    // m55_151 also has permanent monsters. Their unseen damage history
+    // cannot be bounded by the lifetime of a newly witnessed door spawn.
+    if (monster(target)) {
+        if (!ctx.standalone!.freshSpawn(target.index, target.id, first)) return;
+        // Consume on entry so a lost target or a replay can't reuse the slot.
+        ctx.standalone!.forgetSpawn(target.index);
+    }
+    const max = hitpoints[target.id - firstBrother]!;
+    const death = deaths[target.id - firstBrother]!;
+    const experience = (s: BotWorldState) => s.skills.reduce((n, skill) =>
+        ['Hitpoints', 'Attack', 'Strength', 'Defence'].includes(skill.name) ? n + skill.experience : n, 0);
+    let xp = experience(start), hp = target.hp, damage = 0;
+    let lastTick = first, earned = -Infinity, opponent = -1;
+    let zero = false, animated = false, invalid = false, claimed = false;
+    function observe(s: BotWorldState) {
+        if (invalid || claimed) return;
+        const actor = s.player;
+        if (!s.inGame || !actor || actor.isDead || actor.hp <= 0 || actor.lifeId !== life ||
+            actor.level !== level || s.tick < lastTick) {
+            invalid = true;
+            return;
+        }
+        const npc = s.nearbyNpcs.find(n => n.index === target.index);
+        if (!npc) {
+            if (!animated) invalid = true;
+            return;
+        }
+        if (npc.targetIndex >= 32768 && opponent < 0) opponent = npc.targetIndex;
+        if (npc.id !== target.id || contested(s, npc) || npc.targetIndex >= 32768 && npc.targetIndex !== opponent ||
+            npc.hp !== null && (npc.maxHp !== max || npc.hp < 0 || npc.hp > max) ||
+            zero && npc.hp !== 0) {
+            invalid = true;
+            return;
+        }
+        lastTick = s.tick;
+        const next = experience(s);
+        const focused = engaged(s, npc) && actor.combat.inCombat && npc.distance <= 2;
+        if (next > xp && xp > 0 && focused && npc.targetIndex >= 32768) earned = s.tick;
+        if (!focused && actor.combat.targetType !== 'none') earned = -Infinity;
+        xp = next;
+        if (npc.hp === null) return;
+        if (npc.hp < (hp ?? max) && s.tick > first && s.tick - earned <= 2 && npc.distance <= 2) {
+            const splats = s.combatEvents.filter(e => e.targetType === 'npc' && e.targetIndex === npc.index &&
+                e.damage > 0 && e.tick === s.tick);
+            // The client can omit a splat. Without one we need reciprocal
+            // targeting and a measured HP drop, never an assumed starting HP.
+            const hit = splats[0];
+            if (!hit && hp !== null && focused && npc.targetIndex >= 32768) damage += hp - npc.hp;
+            if (splats.length === 1 && hit?.type === 'damage_dealt' && hit.sourceType === 'player')
+                damage += Math.min(hit.damage, (hp ?? max) - npc.hp);
+            earned = -Infinity;
+        }
+        hp = npc.hp;
+        if (!hp) {
+            zero = true;
+            if (npc.animId === death) animated = true;
+        }
+    }
+    observe(start);
+    const close = ctx.sdk.onStateUpdate(observe);
+    return { close, claim() {
+        // Only the owner can hit a brother. Ordinary monsters credit npc_findhero
+        // (highest damage). Allow five regen points for a 500-tick door spawn.
+        if (claimed || invalid || !zero || !animated || damage <= 0 || target.id >= 2031 && damage * 2 <= max + 5) return;
+        claimed = true;
+        return { observedDamage: damage, deathAnimation: death };
+    } };
+}
+
+/** A vanished NPC may have given up. Native clients use the personal kill
+ * bit or counter. Older browsers require a fresh death during this fight. */
 export async function fight(ctx: BarrowsContext, npc: NearbyNpc, brother?: number): Promise<void> {
+    const proof = ctx.standalone ? observeFight(ctx, npc) : undefined;
+    try {
+        await fightTarget(ctx, npc, brother, proof);
+    } finally {
+        proof?.close();
+    }
+}
+
+async function fightTarget(ctx: BarrowsContext, npc: NearbyNpc, brother?: number, proof?: ReturnType<typeof observeFight>) {
     const { tick: started, player: { lifeId, hp } } = current(ctx);
     const before = progress(ctx);
     if (brother === undefined ? !monster(npc) : !BROTHERS[brother] || npc.id !== firstBrother + brother) {
@@ -96,15 +190,21 @@ export async function fight(ctx: BarrowsContext, npc: NearbyNpc, brother?: numbe
     ctx.log('barrows-fight', { npc: npc.name, index: npc.index, brother, hp });
     for (let i = 0; i < 900; i++) {
         const state = read();
+        const confirmed = proof?.claim();
+        if (confirmed) ctx.standalone!.credit(npc.id);
         const now = progress(ctx);
         if (now.looted) throw new Error('Barrows chest changed during combat.');
         if (brother === undefined ? now.count > before.count : !!(now.kills & (1 << brother))) {
             ctx.log('barrows-kill', { npc: npc.name, index: npc.index, brother, kills: now.kills,
-                count: now.count, potential: now.potential, ticks: state.tick - started });
+                count: now.count, potential: now.potential, ticks: state.tick - started, ...confirmed });
             await care(ctx);
             return;
         }
         const live = state.nearbyNpcs.find(n => n.index === npc.index && n.id === npc.id);
+        if (ctx.standalone && live && contested(state, live)) {
+            if (brother !== undefined) requireRestock('Cannot verify ownership of ' + npc.name + '.');
+            return;
+        }
         if (!live || live.hp === 0) {
             if (++absent >= 8) {
                 ctx.log('barrows-unconfirmed', { index: npc.index, npc: npc.name, count: now.count });
@@ -120,9 +220,9 @@ export async function fight(ctx: BarrowsContext, npc: NearbyNpc, brother?: numbe
         // A dose, meal or prayer change can advance several ticks. Recheck
         // slot, ID and HP before dispatching a fresh Attack option.
         const target = ready.nearbyNpcs.find(n => n.index === npc.index && n.id === npc.id && n.hp !== 0);
-        if (!target) continue;
+        if (!target || ctx.standalone && contested(ready, target)) continue;
         // The hitbar's timestamp may lag a new HP or skill update. Any
-        // damage postpones the stall check, but only a personal flag gives credit.
+        // damage postpones the stall check, without awarding a kill.
         const nowXp = xp();
         if (nowXp > lastXp || target.hp !== null && (lastHp === null || target.hp < lastHp)) lastHit = ready.tick;
         lastXp = nowXp;
@@ -162,13 +262,17 @@ async function hunt(ctx: BarrowsContext, forPotential: boolean) {
         if (player.level !== 0 || here === null || before.looted ||
             forPotential && (before.potential >= TARGET || before.levels >= 1000)) return;
         const available = state.nearbyNpcs.filter(n => !deferred.has(n.index) && n.hp !== 0 &&
-            n.reachable !== false && !facingOther(state, n) && n.optionsWithIndex.some(o => /^attack$/i.test(o.text)));
+            n.reachable !== false && !facingOther(state, n) && (!ctx.standalone || !contested(state, n)) &&
+            n.optionsWithIndex.some(o => /^attack$/i.test(o.text)));
         const rising = available.find(n => n.id >= firstBrother && n.id < firstBrother + BROTHERS.length &&
             !(before.kills & (1 << (n.id - firstBrother))) && (n.distance <= 3 || engaged(state, n) || n.targetIndex >= 32768));
         if (rising) {
             await fight(ctx, rising, rising.id - firstBrother);
             continue;
         }
+        // Once capped, move directly to the puzzle even after a reshuffle.
+        // Clear the centre before waiting there for the prayer drain.
+        if (ctx.standalone && before.potential === TARGET && here !== 'C') return;
         // Only doors can draw the missing brother. At the level cap, keep
         // moving unless the room is approaching the eleven-NPC spawn limit.
         if (before.levels >= 1000 && before.brothers < BROTHERS.length &&
@@ -177,7 +281,9 @@ async function hunt(ctx: BarrowsContext, forPotential: boolean) {
         const active = (n: NearbyNpc) => engaged(state, n) || n.targetIndex >= 32768;
         const candidates = available.filter(n => monster(n) &&
             section(n.tileX ?? n.x, n.tileZ ?? n.z) === here &&
-            (active(n) || forPotential && !n.inCombat));
+            (ctx.standalone && here !== 'C'
+                ? ctx.standalone.freshSpawn(n.index, n.id, state.tick) && (active(n) || !n.inCombat)
+                : active(n) || forPotential && !n.inCombat));
         const target = candidates.sort((a, b) => Number(engaged(state, b)) - Number(engaged(state, a)) ||
             Number(active(b)) - Number(active(a)) || a.distance - b.distance || b.combatLevel - a.combatLevel)[0];
         if (!target) return;

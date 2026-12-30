@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { PRAYER_INDICES, type InterfaceState, type NearbyNpc, type PrayerName } from '../../../sdk/types';
+import { PRAYER_INDICES, type GameMessage, type InterfaceState, type NearbyLoc, type NearbyNpc, type PrayerName } from '../../../sdk/types';
 import { Restock, type BarrowsContext } from './context';
-import { exits, PASSAGES, room, route, section, X, Z, type Room, type Section } from './rooms';
+import { exits, leaf, PASSAGES, room, route, section, visibleLocks, X, Z, type Room, type Section } from './rooms';
+import { StandaloneProgress } from './standalone';
 import { puzzleAnswer, runTunnels, stagingRoom } from './tunnels';
 
 const corners = ['NW', 'NE', 'SW', 'SE'] as const;
@@ -45,12 +46,26 @@ describe('Barrows navigation', () => {
             const [dx, dz] = faces[Number(m[4] ?? 0)]!;
             const end = PASSAGES[passage]!.find(([, ax, az]) => Math.abs(x - ax) + Math.abs(z - az) <= 1);
             expect(end).toBeDefined();
+            expect(leaf({ id, level: 0, x: X + x, z: Z + z } as NearbyLoc, passage, end!)).toBe(true);
             expect(section(X + x, Z + z)).toBe(passage);
             expect(room(X + x + dx, Z + z + dz)).toBe(end![0]);
             leaves++;
         }
         expect(leaves).toBe(64);
         expect(section(3200, 3200)).toBeNull();
+    });
+
+    test('only a mapped, active leaf can reveal an open passage', () => {
+        const live = { id: 6739, x: X + 31, z: Z + 41, level: 0,
+            optionsWithIndex: [{ opIndex: 1, text: 'Open' }] } as NearbyLoc;
+        const right = { ...live, id: 6720, x: X + 32 };
+        const locked = { ...live, optionsWithIndex: [] };
+        expect(visibleLocks([live])).toBe(65535 ^ 16);
+        expect(visibleLocks([right])).toBe(65535 ^ 16);
+        for (const scan of [[], [locked], [right, locked], [{ ...live, level: 3 }], [{ ...live, id: 6732 }],
+            [{ ...right, id: 6713 }], [{ ...live, x: X + 32 }], [{ ...live, id: 6735 }]]) {
+            expect(visibleLocks(scan)).toBe(65535);
+        }
     });
 });
 
@@ -179,4 +194,98 @@ test('a collapse without a reward is not credited or searched twice', async () =
     await expect(runTunnels(ctx)).rejects.toThrow('without a confirmed reward');
     expect(clicks.filter(id => id === 6775)).toHaveLength(1);
     expect(events).not.toContain('chest');
+});
+
+// No Barrows varps, sequence models or answer models. The first failed
+// attempt changes the central entrance from north to west.
+function standaloneFixture(fault = '') {
+    const { state: initial, events, ctx: native } = fixture();
+    const { barrows: _, ...base } = initial;
+    const state = { ...base, gameMessages: [] as GameMessage[], combatTargetTelemetryVersion: 2,
+        prayers: { ...base.prayers, prayerLevel: 99 } };
+    const player = state.player;
+    const progress = new StandaloneProgress();
+    Object.assign(progress, { kills: 63, levels: 1000, count: 12, tunnel: 0 });
+    let unlocked = false, central = 4, answers = 0, searches = 0, scans = 0;
+    const crossed: number[] = [];
+    const success = { success: true };
+    const loc = (id: number, x: number, z: number, text: string) =>
+        ({ id, x: X + x, z: Z + z, level: 0, optionsWithIndex: [{ text, opIndex: 1 }] });
+    const announce = (text: string) => state.gameMessages.push({ type: 0, sender: '', fromSelf: false, text, tick: state.tick });
+    const correct = "You hear the doors' locking mechanism grind open.";
+    announce(correct); // an old success must not override this opening's result
+    const sdk = {
+        getState: () => state, getStateAge: () => 0,
+        waitForTicks: async (n: number) => {
+            state.tick += n;
+            if (section(player.worldX, player.worldZ) === 'C' && state.tick % 5 === 0)
+                state.prayers.prayerPoints -= fault === 'five' ? 13 : 14;
+            return state;
+        },
+        scanNearbyLocs: async () => {
+            // Both doors are still inactive while the region is loading.
+            if (++scans <= 2 || fault === 'unavailable') return [loc(6732, 31, 41, 'Open')];
+            return [2, 3, central].flatMap(i => PASSAGES[i]!.map(([, x, z]) => loc(6735 + i, x, z, 'Open')))
+                .concat(loc(6775, 31, 31, 'Search'));
+        },
+        clickInterfaceOption: async (option: { componentId: number }) => {
+            expect([30827, 30828, 30829]).toContain(option.componentId);
+            state.tick++;
+            state.interface.isOpen = false;
+            if (++answers === 1) {
+                if (fault !== 'no-shuffle') central = 8;
+                announce('You got the puzzle wrong! You can hear the catacombs moving around you.');
+            } else {
+                unlocked = true;
+                if (fault !== 'stale') announce(correct);
+            }
+            return success;
+        },
+        sendInteractLoc: async (x: number, z: number, id: number) => {
+            if (id === 6775) {
+                expect(progress.puzzleSolved && progress.sixConfirmed).toBe(true);
+                searches++;
+                player.worldX = X + 31;
+                player.worldZ = Z + 30;
+                if (fault !== 'unpaid') state.inventory[0]!.count += 500;
+                if (fault === 'other') state.inventory.push({ id: 952, count: 1 });
+                return { success: fault !== 'rejected' };
+            }
+            const passage = id - 6735;
+            if (passage === central && !unlocked) {
+                const options = [30827, 30828, 30829].map((componentId, i) => ({ componentId, index: i + 1, text: 'Ok' }));
+                state.interface = { isOpen: true, interfaceId: 30820, options };
+                return success;
+            }
+            crossed.push(passage);
+            if (section(player.worldX, player.worldZ) === passage) {
+                const [dx, dz] = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([a, b]) => room(x + a!, z + b!))!;
+                player.worldX = x + dx!;
+                player.worldZ = z + dz!;
+            } else Object.assign(player, { worldX: x, worldZ: z });
+            return success;
+        },
+    };
+    const ctx = { ...native, sdk, standalone: progress } as unknown as BarrowsContext;
+    return { ctx, progress, events, crossed, attempts: () => ({ answers, searches }) };
+}
+
+test('standalone reroutes on a fresh failure and credits only the new unlock, crossing and stacked reward', async () => {
+    const f = standaloneFixture();
+    expect(await runTunnels(f.ctx)).toEqual(new Map([[995, 500]]));
+    expect(f.crossed).toEqual([3, 3, 2, 2, 8, 8]);
+    expect(f.attempts()).toEqual({ answers: 2, searches: 1 });
+    expect(f.progress.looted).toBe(true);
+    expect(await runTunnels(f.ctx)).toEqual(new Map());
+    expect(f.attempts().searches).toBe(1);
+});
+
+test('standalone refuses missing doors, stale messages, unconfirmed shuffles and ambiguous chest results', async () => {
+    for (const fault of ['unavailable', 'no-shuffle', 'stale', 'five', 'unpaid', 'other', 'rejected']) {
+        const f = standaloneFixture(fault);
+        await expect(runTunnels(f.ctx)).rejects.toThrow();
+        expect(f.attempts().searches).toBe(['unpaid', 'other', 'rejected'].includes(fault) ? 1 : 0);
+        expect(f.progress.looted).toBe(false);
+        expect(f.events).not.toContain('chest');
+    }
 });

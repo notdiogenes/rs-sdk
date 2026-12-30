@@ -16,8 +16,14 @@ test('a live player can lack Barrows progress, and zero is valid only if both fi
     expect(await read({})).toMatchObject({ availability: 'live', ready: false, layout: false, kills: false, browserRevision: null });
     expect(await read({ barrows: { layout: 0, kills: '0' }, browserRevision: 'invalid!' }))
         .toMatchObject({ ready: false, layout: true, kills: false, browserRevision: null });
+    const observed = { combatTargetTelemetryVersion: 2, prayers: {
+        prayerPoints: 28, prayerLevel: 43, activePrayers: Array(15).fill(false),
+    } };
+    expect(await read(observed)).toMatchObject({ ready: true, source: 'observed', layout: false, kills: false, journalPresent: false });
+    expect(await read({ ...observed, barrows: { layout: 0 } })).toMatchObject({ ready: false, source: null });
+    expect(await read({ ...observed, prayers: null })).toMatchObject({ ready: false });
     const full = { browserRevision: 'abcd0123', barrows: { layout: 0, kills: 0 }, questJournal: { 8115: 'complete' } };
-    expect(await read(full)).toMatchObject({ ready: true, browserRevision: 'abcd0123', priestEntryPresent: true });
+    expect(await read(full)).toMatchObject({ ready: true, source: 'native', browserRevision: 'abcd0123', priestEntryPresent: true });
     expect(await read(full, 10001)).toEqual({ availability: 'stale', ready: false });
     expect(await barrowsDiagnostic(undefined, async () => null)(profile)).toEqual({ availability: 'offline', ready: false });
     expect(await barrowsDiagnostic(undefined, async () => { throw Error('gateway offline'); })(profile))

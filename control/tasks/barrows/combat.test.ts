@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { PRAYER_INDICES, type InventoryItem, type NearbyNpc, type PrayerName } from '../../../sdk/types';
+import { PRAYER_INDICES, type BotWorldState, type InventoryItem, type NearbyNpc, type PrayerName } from '../../../sdk/types';
 import { care, clearAttackers, fight, killForPotential } from './combat';
 import { progress, Restock, type BarrowsContext } from './context';
+import { StandaloneProgress } from './standalone';
 
 function npc(id: number, index = id): NearbyNpc {
     return { id, index, kind: 'npc', name: 'NPC ' + id, combatLevel: 77, distance: 1, x: 3535, z: 9711,
@@ -56,6 +57,43 @@ function fixture(...targets: NearbyNpc[]) {
 
 function supply(id: number): InventoryItem {
     return { id, count: 1, slot: 0, name: 'Supply', optionsWithIndex: [{ text: id === 385 ? 'Eat' : 'Drink', opIndex: 1 }] };
+}
+
+function browserFight(id = 2032, fresh = true) {
+    const target = npc(id, 9183);
+    const f = fixture(target);
+    const { ctx, hooks } = f;
+    const state = ctx.sdk.getState()!;
+    state.barrows = undefined;
+    state.combatTargetTelemetryVersion = 2;
+    state.nearbyPlayers = [];
+    state.combatEvents = [];
+    const attack = { name: 'Attack', level: 99, baseLevel: 99, experience: 1_000_000 };
+    state.skills = [attack];
+    const observed = ctx.standalone = new StandaloneProgress();
+    if (fresh && id >= 2031) observed.spawn(target.index, id, state.tick);
+    const listeners = new Set<(s: BotWorldState) => void>();
+    Object.assign(ctx.sdk, { onStateUpdate(listener: (s: BotWorldState) => void) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+    } });
+    const publish = () => listeners.forEach(listener => listener(state));
+    const player = state.player!;
+    hooks.attack = () => {
+        Object.assign(player.combat, { inCombat: true, targetType: 'npc', targetIndex: target.index });
+        target.targetIndex = 32769;
+    };
+    function hit(hp: number, maxHp: number, damage?: number) {
+        Object.assign(target, { hp, maxHp });
+        state.combatEvents = damage === undefined ? [] : [{ type: 'damage_dealt', tick: state.tick, damage,
+            sourceType: 'player', sourceIndex: -1, targetType: 'npc', targetIndex: target.index }];
+        publish();
+    }
+    function die(animId: number) {
+        Object.assign(target, { animId, targetIndex: -1 });
+        publish();
+    }
+    return { ...f, observed, state, target, player, attack, listeners, publish, hit, die };
 }
 
 test('each brother gets the matching overhead and protection is removed between fights', async () => {
@@ -216,3 +254,112 @@ test('separates a fresh dose from activation and rechecks protection without tog
     expect(state.tick).toBe(1);
     expect(actions).toEqual(['consume 2434', 'consume 139']);
 });
+
+test('standalone rat requires an observed death even when later hits have no splat', async () => {
+    const { ctx, hooks, actions, target, state, attack, publish, hit, die, listeners } = browserFight();
+    // XP leads HP by one tick. The client publishes the death animation
+    // separately at the same tick, sometimes after clearing the NPC target.
+    const hits = [16, 3, 5, 4, 7];
+    let hp = 35;
+    hooks.tick = () => {
+        const i = Math.floor((state.tick - 1) / 4);
+        if (state.tick % 4 === 1) {
+            attack.experience += 100 * hits[i]!;
+            publish();
+        } else if (state.tick % 4 === 2) {
+            hp -= hits[i]!;
+            hit(hp, 35, i < 3 ? hits[i] : undefined);
+            if (!hp) { die(243); publish(); }
+        }
+    };
+    await fight(ctx, target);
+    expect(progress(ctx)).toMatchObject({ count: 1, levels: 43 });
+    expect(actions).toEqual(['attack 9183/2', 'credit']);
+    expect(listeners.size).toBe(0);
+    hooks.tick = publish;
+    await fight(ctx, target);
+    expect(progress(ctx).count).toBe(1);
+});
+
+test('standalone brother uses measured damage and its own death sequence', async () => {
+    const { ctx, hooks, actions, target, state, attack, publish, hit, die } = browserFight(2027);
+    hooks.tick = () => {
+        if (state.tick === 1) hit(5, 100);
+        if (state.tick === 2) { attack.experience += 500; publish(); }
+        if (state.tick === 4) { hit(0, 100); die(836); }
+    };
+    await fight(ctx, target, 2);
+    expect(progress(ctx)).toMatchObject({ count: 1, kills: 4, levels: 115 });
+    expect(actions).toEqual(['protect_from_melee', 'attack 9183/2', 'credit', 'off']);
+});
+
+test.each([20, 21])('ordinary kill needs more than half of max HP plus all possible regen, own damage %i', async damage => {
+    const { ctx, hooks, target, state, attack, publish, hit, die } = browserFight();
+    hooks.tick = () => {
+        if (state.tick === 1) hit(damage, 35);
+        if (state.tick === 2) { attack.experience += 100 * damage; publish(); }
+        if (state.tick === 3) { hit(0, 35); die(243); }
+    };
+    await fight(ctx, target);
+    expect(progress(ctx).count).toBe(damage > 20 ? 1 : 0);
+});
+
+test('the same XP update cannot support a second HP loss or a replayed death', async () => {
+    const { ctx, hooks, target, state, attack, publish, hit, die } = browserFight();
+    hooks.tick = () => {
+        if (state.tick === 1) { attack.experience += 1800; publish(); }
+        if (state.tick === 2) { hit(17, 35, 18); publish(); }
+        if (state.tick === 3) { hit(0, 35, 17); die(243); publish(); }
+    };
+    await fight(ctx, target);
+    expect(progress(ctx).count).toBe(0);
+});
+
+test('losing the player releases the standalone combat observer without credit', async () => {
+    const { ctx, hooks, target, player, listeners, publish } = browserFight(2027);
+    hooks.tick = () => { player.lifeId++; publish(); };
+    await expect(fight(ctx, target, 2)).rejects.toThrow(/living player/);
+    expect(listeners.size).toBe(0);
+    expect(progress(ctx).count).toBe(0);
+});
+
+test.each(['static', 'stale XP', 'all XP capped', 'different target', 'different opponent', 'competitor',
+    'other splat', 'despawn', 'slot reused', 'wrong animation', 'false zero', 'unknown starting HP'])(
+    'standalone refuses unverified tunnel credit on %s', async cause => {
+        const { ctx, hooks, target, player, state, attack, publish, hit, die, observed, listeners } =
+            browserFight(2032, cause !== 'static');
+        if (cause === 'all XP capped') attack.experience = 200_000_000;
+        hooks.tick = () => {
+            if (state.tick === 1 && cause !== 'unknown starting HP') hit(22, 35);
+            if (state.tick === 2) {
+                if (cause === 'different target') player.combat.targetIndex++;
+                if (cause === 'competitor') state.nearbyPlayers.push({
+                    kind: 'player', index: 7, name: 'Other', combatLevel: 90, x: target.x, z: target.z, distance: 1,
+                });
+                if (cause !== 'all XP capped') attack.experience += 2200;
+                publish();
+            }
+            if (state.tick === 3 && cause === 'slot reused') {
+                state.nearbyNpcs = [npc(2031, target.index)];
+                publish();
+                state.nearbyNpcs = [target];
+            }
+            if (state.tick === (cause === 'stale XP' ? 5 : 4)) {
+                if (cause === 'different opponent') target.targetIndex++;
+                if (cause === 'despawn') { state.nearbyNpcs = []; publish(); return; }
+                if (cause === 'other splat') {
+                    state.combatEvents = [{ type: 'damage_taken', sourceType: 'other_player', sourceIndex: 7,
+                        targetType: 'npc', targetIndex: target.index, damage: 22, tick: state.tick }];
+                    target.hp = 0;
+                    publish();
+                } else if (cause !== 'false zero') hit(0, 35);
+                die(cause === 'wrong animation' ? 836 : 243);
+                if (cause === 'false zero') { state.nearbyNpcs = []; publish(); }
+            }
+        };
+        await fight(ctx, target);
+        expect(observed.count).toBe(0);
+        expect(observed.freshSpawn(target.index, target.id, state.tick)).toBe(false);
+        expect(listeners.size).toBe(0);
+    },
+);

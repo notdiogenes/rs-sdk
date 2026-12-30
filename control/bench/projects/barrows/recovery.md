@@ -9,14 +9,17 @@ Use a [prepared checkout](../../../../docs/agents/lockstep.md) and an unused out
 ```sh
 python3 -B control/bench/script-project/main.py run control/bench/projects/barrows/suite.json prepare ../barrows-journal --engine . --lockstep --case missing-journal --seed 1752395689
 python3 -B control/bench/script-project/main.py run control/bench/projects/barrows/suite.json tunnels ../barrows-return --engine . --lockstep --case death-tunnels --seed 1752395689
-bun test control/bench/projects/barrows/browser.test.mjs
+python3 -B control/bench/script-project/main.py run control/bench/projects/barrows/suite.json end-to-end ../barrows-standalone --engine . --lockstep --case standalone --seed 1752395689
+bun test control/bench/projects/barrows/browser.test.mjs control/dashboard-barrows.test.ts control/tasks/barrows/*.test.ts
 ```
 
 ## Browser and managed prerequisites
 
 A managed plan can use the same account's recorded Priest in Peril completion if component 8115 is missing. A live entry takes precedence. The [plan tests](../../../dashboard-plan-runtime.test.ts) cover the decision and the [task tests](../../../tasks/barrows/preparation.test.ts) cover preparation, a changing journal and the end of the travel scope. The [missing-entry replay](test-reports/clean.md) suppresses a known completion only in local SDK observations.
 
-The [browser test](browser.test.mjs) feeds synthetic frames to the browser overlay and sends them through a loopback gateway to an SDK observer. It checks five flags, the full chest with a solved puzzle, collapse and reset in the [controller decoder](../../../tasks/barrows/context.ts). The client must send both varps 452 and 453. The controller rejects absent fields. Before resuming a blocked plan, [check the active connection](../../../README.md) with `GET /bots/activity?view=diagnostics&bot=NAME&check=barrows`. Look for a live frame with both fields and compare any reported browser revision with the [game window](../../../fleet-browser-game.js). Repeating the task cannot supply omitted fields. The loaded revision in the reported incident is [information not in sources].
+The [browser test](browser.test.mjs) sends frames with and without Barrows through the browser overlay, loopback gateway and SDK. The [diagnostic](../../../dashboard-barrows.ts) reports which input is available. A native session uses [both values](../../../tasks/barrows/context.ts), including a valid zero. Partial values or a change of source during a run stop the controller.
+
+The [standalone replay](suite.json) uses a fresh expedition. The [probe](faults.mjs) removes Barrows, journal, quest points and puzzle models from full and incremental updates before delivery to the SDK. It separately preserves the original stream. The [verifier](effects.py) checks each personal credit, the real tunnel, puzzle unlock and final door. It checks all six flags and 1,000 accumulated levels at every chest interaction. It then compares inventory gains, collapse, reset, deposits and [saved bank](adapter.py).
 
 ## Failed attempts and replays
 

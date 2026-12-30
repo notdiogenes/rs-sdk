@@ -1,6 +1,6 @@
 import { fleetAvailability } from './dashboard-live-state';
 import { hostedBotState } from './hosted-bot';
-import { barrowsFields } from './tasks/barrows/context';
+import { barrowsFields, supportsObservation } from './tasks/barrows/context';
 
 /** Query only on request. The dashboard's compact player feed omits the activity fields. */
 export function barrowsDiagnostic(runtimeDir?: string, read = hostedBotState) {
@@ -10,9 +10,10 @@ export function barrowsDiagnostic(runtimeDir?: string, read = hostedBotState) {
         if (availability !== 'live' || !sample?.state) return { availability, ready: false };
         const state = sample.state;
         const fields = barrowsFields(state.barrows);
+        const source = fields.layout && fields.kills ? 'native' : supportsObservation(state) ? 'observed' : null;
         return {
             availability, tick: state.tick, ageMs: sample.stateAge,
-            ready: fields.layout && fields.kills, ...fields,
+            ready: source !== null, source, ...fields,
             browserRevision: typeof state.browserRevision === 'string' && /^[0-9a-f]{8}$/.test(state.browserRevision)
                 ? state.browserRevision : null,
             journalPresent: state.questJournal !== undefined,

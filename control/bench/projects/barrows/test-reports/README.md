@@ -1,5 +1,7 @@
 # Barrows local test reports
 
+See [standalone browser and native replays](standalone.md) for the end-to-end comparison, including independent checks of the server values at the chest.
+
 Each report includes the recorded attempts for its scenario. A case can appear in more than one report. The [result data](../recovery-results.json) and [input checksums](../recovery-checksums.json) identify recorded inputs. See [open scenarios](../applicability.md) and [clock rules](../../../../../docs/agents/lockstep.md#choose-the-clock).
 
 | Scenario | Subject | Recorded attempts |

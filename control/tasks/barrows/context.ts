@@ -1,6 +1,9 @@
+import type { BotWorldState } from '../../../sdk/types';
+import type { StandaloneProgress } from './standalone';
 import type { ScriptContext } from '../../../sdk/runner';
 
 export type BarrowsContext = Pick<ScriptContext, 'sdk' | 'bot'> & {
+    standalone?: StandaloneProgress;
     log(event: string, details?: Record<string, unknown>): void;
 };
 
@@ -30,15 +33,27 @@ export function barrowsFields(values?: { layout: number; kills: number }) {
     return { layout: Number.isInteger(values?.layout), kills: Number.isInteger(values?.kills) };
 }
 
-export function progress({ sdk }: BarrowsContext) {
+export function supportsObservation(state: BotWorldState) {
+    const prayers = state.prayers;
+    return state.barrows === undefined && Number.isInteger(state.player?.lifeId) &&
+        state.combatTargetTelemetryVersion === 2 && Number.isInteger(prayers?.prayerPoints) &&
+        Number.isInteger(prayers?.prayerLevel) && Array.isArray(prayers?.activePrayers) &&
+        prayers.activePrayers.length > 0 && prayers.activePrayers.every(v => typeof v === 'boolean');
+}
+
+export function progress({ sdk, standalone }: BarrowsContext) {
     const state = sdk.getState();
     const values = state?.barrows;
+    if (standalone) {
+        if (!state || !supportsObservation(state)) throw Error('Barrows observation source changed during the run.');
+        return standalone.read();
+    }
     const fields = barrowsFields(values);
     if (!values || !fields.layout || !fields.kills) {
         const missing = [!fields.layout && 'layout', !fields.kills && 'kills'].filter(Boolean).join(' and ');
         const build = state?.browserRevision;
         const label = build && /^[0-9a-f]{8}$/.test(build) ? 'Browser ' + build : 'The active game session';
-        throw Error(label + ' is missing Barrows progress (' + missing + '). Check the client in Fleet Desk before resuming.');
+        throw Error(label + ' is missing Barrows progress (' + missing + '). Cannot verify this run.');
     }
     return decodeProgress(values);
 }

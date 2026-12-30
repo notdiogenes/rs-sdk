@@ -69,13 +69,33 @@ export async function enterTunnels(ctx: BarrowsContext) {
         requireRestock('Could not enter the crypt of ' + BROTHERS[i]);
     }
     async function search(i: number) {
-        const tunnel = progress(ctx).tunnel === i;
+        let tunnel = progress(ctx).tunnel === i;
+        let searched = false;
         await care(ctx, tunnel ? undefined : i);
         for (let t = 0; t < 60; t++) {
             if (player().level === 0 && underground(ctx)) return;
             if (progress(ctx).kills & (1 << i) && !tunnel) return;
             const state = sdk.getState()!;
-            if (tunnel && state.dialog.isOpen) {
+            if (ctx.standalone && searched && state.dialog.isOpen) {
+                const { options, text, allComponents, isWaiting } = state.dialog;
+                const yes = options.find(o => /fearless/i.test(o.text));
+                const no = options.find(o => /that looks scary/i.test(o.text));
+                if (yes && no) {
+                    const before = progress(ctx);
+                    if ((before.tunnel >= 0 && before.tunnel !== i) || before.kills & (1 << i))
+                        throw Error('Conflicting Barrows tunnel entrance.');
+                    ctx.standalone.tunnel = i;
+                    tunnel = true;
+                    const ready = (before.kills | (1 << i)) === 63;
+                    await sdk.sendClickDialog(ready ? yes.index : no.index);
+                    if (!ready && await until(() => !sdk.getState()?.dialog.isOpen, 8)) return;
+                } else if (!isWaiting && /hidden tunnel/i.test([text, ...allComponents?.map(c => c.text) ?? []].join(' '))) {
+                    await sdk.sendClickDialog(0);
+                }
+                await sdk.waitForTicks(1);
+                continue;
+            }
+            if (!ctx.standalone && tunnel && state.dialog.isOpen) {
                 const yes = state.dialog.options.find(o => /fearless/i.test(o.text));
                 if (yes) await sdk.sendClickDialog(yes.index);
                 else if (!state.dialog.isWaiting && state.dialog.options.length <= 1) await sdk.sendClickDialog(0);
@@ -88,7 +108,7 @@ export async function enterTunnels(ctx: BarrowsContext) {
                     (n.distance <= 3 || n.targetIndex >= 32768));
                 if (npc) return fight(ctx, npc, i);
             }
-            if (t % 20 === 0) await use(crypts[i]![4], 'search');
+            if (t % 20 === 0) searched = await use(crypts[i]![4], 'search') || searched;
             await sdk.waitForTicks(1);
         }
         requireRestock('Sarcophagus did not confirm ' + BROTHERS[i] + (tunnel ? ' tunnel entry.' : ' spawn.'));
@@ -102,6 +122,7 @@ export async function enterTunnels(ctx: BarrowsContext) {
         if (!stairs) requireRestock('Unable to identify current Barrows crypt.');
         const i = stairs.id - 6702;
         if (i !== progress(ctx).tunnel && !(progress(ctx).kills & (1 << i))) await search(i);
+        if (player().level === 0 && underground(ctx)) return;
         await leave(i);
     }
     for (let step = 0; step < 7; step++) {
@@ -111,7 +132,7 @@ export async function enterTunnels(ctx: BarrowsContext) {
         if (i < 0) requireRestock('Barrows has no current tunnel.');
         await dig(i);
         const [, , x, z] = crypts[i]!;
-        if (player().worldX !== x || player().worldZ !== z || progress(ctx).tunnel < 0)
+        if (player().worldX !== x || player().worldZ !== z || (!ctx.standalone && progress(ctx).tunnel < 0))
             requireRestock('Unexpected landing in the crypt of ' + BROTHERS[i]);
         const p = progress(ctx);
         // The first dig initializes the layout, so it may reveal the tunnel.

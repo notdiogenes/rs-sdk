@@ -1,3 +1,5 @@
+import type { NearbyLoc } from '../../../sdk/types';
+
 // Plane 0 of m55_151. Each passage has a double door at BOTH ends.
 // Coordinates are the left leaves in map-square units, in door bit order.
 export const X = 3520;
@@ -21,6 +23,30 @@ export function room(x: number, z: number): Room | null {
     const dx = x - X - 9, dz = z - Z - 8;
     if (dx < 0 || dz < 0 || dx % 17 >= 12 || dz % 17 >= 12) return null;
     return GRID[Math.floor(dz / 17)]?.[Math.floor(dx / 17)] ?? null;
+}
+
+/** A double door retains its map IDs while changing the options visible
+ * to this player. Inactive replacements (6713/6732) are different locs. */
+export function leaf(loc: NearbyLoc, passage: number, [side, x, z]: Door) {
+    if (loc.level !== 0) return false;
+    const dx = loc.x - X - x, dz = loc.z - Z - z;
+    if (loc.id === 6735 + passage) return !dx && !dz;
+    // Rotating the offset of the right leaf points into the adjoining room.
+    return loc.id === 6716 + passage && Math.abs(dx) + Math.abs(dz) === 1 &&
+        room(X + x - dz, Z + z + dx) === side;
+}
+
+/** Both ends share one lock. Plan only through passages with positive
+ * evidence in this scan. The selected end still needs a live Open action. */
+export function visibleLocks(locs: NearbyLoc[]): number {
+    let open = 0, blocked = 0;
+    for (const loc of locs) {
+        const i = loc.id >= 6735 ? loc.id - 6735 : loc.id - 6716;
+        if (!PASSAGES[i]?.some(end => leaf(loc, i, end))) continue;
+        if (loc.optionsWithIndex.some(o => /^open$/i.test(o.text) && o.opIndex === 1)) open |= 1 << i;
+        else blocked |= 1 << i;
+    }
+    return (~open | blocked) & 0xffff;
 }
 
 // A passage index is a distinct location from either adjoining room. This

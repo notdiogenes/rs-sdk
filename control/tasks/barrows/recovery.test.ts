@@ -174,3 +174,29 @@ test('a death during deposit discards the previous reward and only credits the n
         for (const spy of [bank, escape, loot, enter, travel, prepare, proof]) spy.mockRestore();
     }
 });
+
+test('a standalone recovery keeps witnessed kills but must recheck the drain on the new life', async () => {
+    const { ctx, publish, events, listeners } = fixture();
+    const s = ctx.sdk.getState()!;
+    delete s.barrows;
+    delete s.questJournal;
+    Object.assign(s, { combatTargetTelemetryVersion: 2, prayers: {
+        prayerPoints: 43, prayerLevel: 43, activePrayers: Array(15).fill(false),
+    } });
+    const run = recoverExpedition(ctx, async life => {
+        const evidence = ctx.standalone!;
+        expect(evidence.sixConfirmed).toBe(false);
+        if (life === 1) {
+            for (let id = 2025; id <= 2030; id++) evidence.credit(id);
+            evidence.sixConfirmed = true;
+            await executionWait<void>(() => () => {});
+        } else expect(evidence.read()).toMatchObject({ kills: 63, brothers: 6, looted: false });
+    });
+    await Bun.sleep(0);
+    await publish(11, 1, true);
+    await publish(12, 2);
+    await publish(13, 2);
+    await run;
+    expect(events).toEqual(['start', 'resume']);
+    expect(listeners.size).toBe(0);
+});

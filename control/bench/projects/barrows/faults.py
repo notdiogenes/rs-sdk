@@ -93,6 +93,9 @@ def check(game, case, config, initial, state, rows, probes, observed):
     if 'probe' not in fixture:
         return {}
     probe = fixture['probe']
+    if probe['mode'] == 'standalone':
+        require(case['id'] == 'standalone' and observed.get('standalone'), 'Missing standalone probe')
+        return {}
     if probe['mode'] == 'missing-manor':
         require(len(probes) == 1 and probes[0]['tag'] == 'manor-spade-hidden' and
                 probes[0]['tile'] == [3120, 3359, 0] and probes[0]['itemId'] == 952 and

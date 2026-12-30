@@ -76,6 +76,11 @@ async function expedition(ctx: BarrowsContext, life: number, stop?: string, chec
         }
         reportTaskActivity('Barrows — returning to Varrock East Bank');
         await escape(ctx);
+        if (ctx.standalone) {
+            if (!ctx.standalone.sixConfirmed || !ctx.standalone.looted || underground(ctx) || sdk.getState()?.player?.lifeId !== life)
+                throw Error('Unverified Barrows exit after looting.');
+            ctx.standalone.reset();
+        }
         const after = progress(ctx);
         if (sdk.getState()?.player?.lifeId !== life || after.looted || after.kills || after.count || after.levels)
             throw Error('Barrows did not reset after leaving with the chest rewards.');

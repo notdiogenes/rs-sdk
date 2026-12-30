@@ -27,7 +27,8 @@
     "control/tasks/quests/recover-life.ts",
     "control/tasks/supply-freshness.ts",
     "control/tasks/melee-kit.ts",
-    "control/tasks/resolve-activity.ts"
+    "control/tasks/resolve-activity.ts",
+    "control/tasks/barrows/standalone.ts"
   ],
   "checkpoints": [
     {
@@ -2421,6 +2422,24 @@
           "scenarios": [],
           "checks": [
             "handoff-1"
+          ],
+          "reloadChecks": [
+            "saved-checkpoint"
+          ]
+        },
+        {
+          "id": "standalone",
+          "outcome": "pass",
+          "fixture": {
+            "entry": "prepare",
+            "probe": {
+              "mode": "standalone"
+            }
+          },
+          "scenarios": [],
+          "checks": [
+            "handoff-1",
+            "unmasked-progress"
           ],
           "reloadChecks": [
             "saved-checkpoint"
