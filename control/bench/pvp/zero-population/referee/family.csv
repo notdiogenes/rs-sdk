@@ -1,0 +1,16 @@
+cell,metric,candidate,reference,seeds,startsPerStage,change,low,high
+escape,score,double,historicalDouble,128,1280,-0.0101563,-0.09,0.0692188
+escape,score,quadruple,historicalQuadruple,128,1280,-0.00125,-0.0660938,0.0639063
+escape,score,double,plain,128,1280,-0.0570312,-0.1528125,0.0391669
+escape,score,quadruple,plain,128,1280,-0.3209375,-0.4121875,-0.2290625
+escape,score,quadruple,double,128,1280,-0.2639063,-0.3668232,-0.1631768
+deathmatch,score,double,historicalDouble,128,1280,0.0007813,-0.04375,0.0445313
+deathmatch,score,quadruple,historicalQuadruple,128,1280,0.0210938,-0.0273438,0.06875
+deathmatch,score,double,plain,128,1280,0.0546875,0.0054687,0.1046875
+deathmatch,score,quadruple,plain,128,1280,0.096875,0.0359375,0.1585938
+deathmatch,score,quadruple,double,128,1280,0.0421875,-0.0148437,0.0976562
+normalized,winPP,double,historicalDouble,256,2560,-0.3125,-3.4245443,2.8125
+normalized,winPP,quadruple,historicalQuadruple,256,2560,1.0546875,-1.9921875,4.0625
+normalized,winPP,double,plain,256,2560,1.1328125,-2.5,4.8046875
+normalized,winPP,quadruple,plain,256,2560,-3.984375,-7.9557943,0.0
+normalized,winPP,quadruple,double,256,2560,-5.1171875,-9.0625,-1.2109375

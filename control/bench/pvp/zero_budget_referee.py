@@ -4,6 +4,8 @@ import argparse
 import gzip
 import json
 from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 
@@ -21,6 +23,39 @@ DRAWS = 50_000
 # Mode scores and combined win rate for each of three budget contrasts.
 COMPARISONS = (len(MODES) + 1) * len(PAIRS)
 TAIL = 0.05 / (2 * COMPARISONS)
+
+
+@dataclass(frozen=True)
+class Study:
+    """A prespecified panel. Pairs are ordered (reference, candidate)."""
+
+    design: list
+    stages: tuple[str, ...]
+    pairs: tuple[tuple[str, str], ...]
+    quantity: str
+    check_split: Callable
+    freeze_stage: Callable
+    freeze: Callable
+
+    @property
+    def comparisons(self):
+        return (len(MODES) + 1) * len(self.pairs)
+
+    @property
+    def tail(self):
+        return 0.05 / (2 * self.comparisons)
+
+
+def plan():
+    return Study(
+        DESIGN,
+        STAGES,
+        PAIRS,
+        "Two mode scores and combined win rate in percentage points, all budget pairs.",
+        check_split,
+        freeze_stage,
+        freeze,
+    )
 
 
 def check_split(design):
@@ -80,7 +115,7 @@ def freeze(base):
     return models, hashes
 
 
-def ordered(pieces, models):
+def ordered(pieces, models, design=DESIGN):
     # Simulate the v12 mirror exactly once per seed and seat, alongside Plain.
     # Other budgets may finish later. Join by the complete fixture identity.
     indexed = {}
@@ -91,12 +126,12 @@ def ordered(pieces, models):
                 raise ValueError("Repeated start")
             indexed[k] = r
     try:
-        rows = [indexed.pop(k) for k in stage.fixtures(DESIGN, models)]
+        rows = [indexed.pop(k) for k in stage.fixtures(design, models)]
     except KeyError as error:
         raise ValueError("Missing start") from error
     if indexed:
         raise ValueError("Unexpected start")
-    stage.check(rows, DESIGN, models)
+    stage.check(rows, design, models)
     return rows
 
 
@@ -116,9 +151,10 @@ def seal(path, data):
         tmp.replace(path)
 
 
-def simulate(folder, jobs, base, name):
-    check_split(DESIGN)
-    models, hashes = freeze_stage(name, base)
+def simulate(folder, jobs, base, name, study=None):
+    study = study or plan()
+    study.check_split(study.design)
+    models, hashes = study.freeze_stage(name, base)
     path = folder / name
     path.mkdir(parents=True, exist_ok=True)
     mirrors = [] if name == "plain" else [r for r in common.read(folder / "plain") if r["arm"] == "mirror"]
@@ -128,23 +164,25 @@ def simulate(folder, jobs, base, name):
         # bt.batch checks an existing schedule and reuses completed pieces.
         # Seal only after both blocks, the actors and the schedule verify.
         rows = []
-        for b, spec in enumerate(DESIGN):
+        for b, spec in enumerate(study.design):
             args = bt.batch(path / str(b), name, spec, lambda *args: schedule(name, models, *args), jobs)
             rows.extend(ref.collect(*args, b))
-        if freeze_stage(name, base)[1] != hashes:
+        if study.freeze_stage(name, base)[1] != hashes:
             raise ValueError("Actor changed during evaluation")
-        ordered([mirrors, rows], models)
+        ordered([mirrors, rows], models, study.design)
         data = common.csv_bytes(rows)
         seal(archive, gzip.compress(data, mtime=0))
         seal(receipt, ref.digest(data).encode())
     rows = common.read(path)
-    ordered([mirrors, rows], models)
+    ordered([mirrors, rows], models, study.design)
     seal(receipt, ref.digest(common.csv_bytes(rows)).encode())
     print(name, len(rows), "starts", sum(r["ticks"] for r in rows), "ticks", flush=True)
 
 
-def family(rows):
+def family(rows, study=None):
     """Bonferroni intervals for both mode scores and combined win percentage."""
+    study = study or plan()
+    stages = study.stages
     groups = defaultdict(dict)
     for r in rows:
         if r["arm"] == "mirror":
@@ -152,27 +190,28 @@ def family(rows):
         name = r["arm"][:-1]
         key = (r["cell"], r["block"])
         # Preserve every replica and seat for both utility and wins.
-        item = groups[key].setdefault(r["seed"], np.full((len(STAGES), N, 2, 2), -1, dtype=np.int64))
-        pos = (STAGES.index(name), int(r["arm"][-1]), r["side"])
+        item = groups[key].setdefault(r["seed"], np.full((len(stages), N, 2, 2), -1, dtype=np.int64))
+        pos = (stages.index(name), int(r["arm"][-1]), r["side"])
         if item[pos][0] != -1:
             raise ValueError("Duplicate member of a seed cluster")
         item[pos] = (r["utility"], r["win"])
     rng = np.random.default_rng(235)
     # The first row is the observed total. Subsequent rows use paired draws
     # from each block and level. The pooled win rate uses those same draws.
-    wins = np.zeros((DRAWS + 1, len(STAGES)), dtype=np.int64)
+    wins = np.zeros((DRAWS + 1, len(stages)), dtype=np.int64)
     total = 0
 
     def estimates(cell, metric, counts, n, scale):
         starts = n * N * 2
-        for a, b in combinations(range(len(STAGES)), 2):
+        for reference, candidate in study.pairs:
+            a, b = stages.index(reference), stages.index(candidate)
             delta = (counts[:, b] - counts[:, a]) * scale / starts
-            low, high = np.quantile(delta[1:], [TAIL, 1 - TAIL])
+            low, high = np.quantile(delta[1:], [study.tail, 1 - study.tail])
             yield {
                 "cell": cell,
                 "metric": metric,
-                "candidate": STAGES[b],
-                "reference": STAGES[a],
+                "candidate": candidate,
+                "reference": reference,
                 "seeds": n,
                 "startsPerStage": starts,
                 "change": round(float(delta[0]), 7),
@@ -181,7 +220,7 @@ def family(rows):
             }
 
     for mode in MODES:
-        sums = np.zeros((DRAWS + 1, len(STAGES), 2), dtype=np.int64)
+        sums = np.zeros((DRAWS + 1, len(stages), 2), dtype=np.int64)
         seeds = 0
         for (cell, _), group in sorted(groups.items()):
             if not cell.startswith(mode):
@@ -205,9 +244,10 @@ def family(rows):
     yield from estimates("normalized", "winPP", wins, total, 100)
 
 
-def tables(rows):
+def tables(rows, study=None):
+    study = study or plan()
     scores, paired = {}, []
-    for pair in PAIRS:
+    for pair in study.pairs:
         metrics, deltas = stage.tables(rows, pair)
         paired.extend(deltas)
         for row in metrics:
@@ -219,7 +259,7 @@ def tables(rows):
         for r in paired
         if r["block"] == "both" and r["replica"] == "all"
     }
-    adjusted = list(family(rows))
+    adjusted = list(family(rows, study))
     for r in adjusted:
         pointwise = estimates[r["cell"], r["candidate"], r["reference"]]
         if r["metric"] == "score":
@@ -231,12 +271,13 @@ def tables(rows):
     return {"scores": list(scores.values()), "paired": paired, "family": adjusted}
 
 
-def report(base=BASE, folder=None):
-    models, hashes = freeze(base)
+def report(base=BASE, folder=None, study=None):
+    study = study or plan()
+    models, hashes = study.freeze(base)
     dest = base / "referee"
     if folder:
         pieces = []
-        for name in STAGES:
+        for name in study.stages:
             path = folder / name
             expected = {"timed": hashes["timed"], **{f"{name}{i}": hashes[f"{name}{i}"] for i in range(N)}}
             if read(path / "frozen.json") != expected:
@@ -244,18 +285,18 @@ def report(base=BASE, folder=None):
             piece = common.read(path)
             ix.write_or_check(path / "starts.sha256", ref.digest(common.csv_bytes(piece)).encode(), False)
             pieces.append(piece)
-        rows = ordered(pieces, models)
+        rows = ordered(pieces, models, study.design)
     else:
         rows = common.read(dest)
-        stage.check(rows, DESIGN, models)
-    results = tables(rows)
+        stage.check(rows, study.design, models)
+    results = tables(rows, study)
     data = common.csv_bytes(rows)
     summary = {
         "safety": 50,
         "opponent": "timed",
-        "stages": STAGES,
+        "stages": study.stages,
         "weights": hashes,
-        "blocks": DESIGN,
+        "blocks": study.design,
         "starts": len(rows),
         "ticks": sum(r["ticks"] for r in rows),
         "seeds": len({r["seed"] for r in rows}),
@@ -264,10 +305,10 @@ def report(base=BASE, folder=None):
         "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Both seats and all five fixed replicas stay together.",
         "normalized": "Equal mode weights. Deathmatch wins and Escape score / 1.8. Combined winPP uses raw wins in both modes.",
         "family": {
-            "quantity": "Two mode scores and combined win rate in percentage points, all budget pairs.",
+            "quantity": study.quantity,
             "draws": DRAWS,
-            "comparisons": COMPARISONS,
-            "quantiles": [TAIL, 1 - TAIL],
+            "comparisons": study.comparisons,
+            "quantiles": [study.tail, 1 - study.tail],
             "method": "95% familywise Bonferroni percentile intervals from paired seed resamples within block, level and mode.",
         },
     }
@@ -285,20 +326,26 @@ def report(base=BASE, folder=None):
     return summary
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", type=Path, default=BASE)
+def main(study, base, description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--models", type=Path, default=base)
     parser.add_argument(
         "--run", type=Path, help="Scratch directory for fresh or staged evaluation. Omit to verify."
     )
-    parser.add_argument("--stage", choices=STAGES, help="Play one frozen stage and defer joint scoring.")
+    parser.add_argument(
+        "--stage", choices=study.stages, help="Play one frozen stage and defer joint scoring."
+    )
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=1)
     args = parser.parse_args()
     if args.stage and not args.run:
         parser.error("--stage requires --run")
     folder = args.run.resolve() if args.run else None
     if folder:
-        for name in (args.stage,) if args.stage else STAGES:
-            simulate(folder, args.jobs, args.models.resolve(), name)
+        for name in (args.stage,) if args.stage else study.stages:
+            simulate(folder, args.jobs, args.models.resolve(), name, study)
     if not args.stage:
-        report(args.models.resolve(), folder)
+        report(args.models.resolve(), folder, study)
+
+
+if __name__ == "__main__":
+    main(plan(), BASE, __doc__)

@@ -82,6 +82,8 @@ export async function trainBench(spec: {
     const networks: Record<string, Network> = spec.networks ? JSON.parse(readFileSync(spec.networks, 'utf8')) : {};
     const zeroConfig = networks.__zeroTraining as unknown as Training | undefined;
     const league = zeroConfig ? new League(zeroConfig) : undefined;
+    if (zeroConfig?.populationPlan && zeroConfig.populationPlan.pairs.length * 2 !== rounds)
+        throw Error('Population plan length mismatch');
     if (league && (!schedule || !schedule.every(m=>m.zero?.train))) throw Error('Invalid Zero schedule');
     const saves = new Map<string, Buffer>();
     function loadSave(side: number, kit?: Kit) {

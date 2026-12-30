@@ -125,6 +125,28 @@ def publish(folder, dest):
     return data
 
 
+def extend(folder, initial, end, jobs):
+    def one(i):
+        f.advance(folder, i, initial[i], end, BATCH, prayer=MEASURE)
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        list(pool.map(one, range(5)))
+
+
+def recover_parents(root, jobs):
+    old = root / "prior"
+    old.mkdir(exist_ok=True, parents=True)
+    if f.run(old, jobs, prior.START, BATCH) != f.verify():
+        raise ValueError("Could not reproduce the 5,376-fight models")
+    states = old / "plain"
+    states.mkdir(exist_ok=True)
+    initial = [
+        z.read(old / "chunks" / f"{i}-{prior.START - BATCH}-{BATCH}.json.gz")["state"] for i in range(5)
+    ]
+    extend(states, initial, START, jobs)
+    return states
+
+
 def run(root, states, jobs):
     dest = root / "zero-budget"
     if (dest / "referee").exists():
@@ -132,25 +154,9 @@ def run(root, states, jobs):
     chunks = root / "chunks"
     chunks.mkdir(parents=True, exist_ok=True)
 
-    def extend(folder, initial, end):
-        def one(i):
-            f.advance(folder, i, initial[i], end, BATCH, prayer=MEASURE)
-
-        with ThreadPoolExecutor(max_workers=jobs) as pool:
-            list(pool.map(one, range(5)))
-
     if states is None:
-        old = root / "prior"
-        old.mkdir(exist_ok=True)
-        if f.run(old, jobs, prior.START, BATCH) != f.verify():
-            raise ValueError("Could not reproduce the 5,376-fight models")
-        states = old / "plain"
-        states.mkdir(exist_ok=True)
-        initial = [
-            z.read(old / "chunks" / f"{i}-{prior.START - BATCH}-{BATCH}.json.gz")["state"] for i in range(5)
-        ]
-        extend(states, initial, START)
-    extend(chunks, parents(states), END)
+        states = recover_parents(root, jobs)
+    extend(chunks, parents(states), END, jobs)
     return publish(chunks, dest)
 
 

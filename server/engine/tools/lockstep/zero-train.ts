@@ -4,6 +4,7 @@ import {
     backward,
     castingRival,
     initialize,
+    INPUT,
     Optimizer,
     units,
     validate,
@@ -23,6 +24,8 @@ type RolloutState = DemoState & {
     games: number;
 };
 export type Training = {
+    recordInputs?: boolean;
+    populationPlan?: { pool: Checkpoint[]; pairs: number[] };
     system?: System;
     rivals?: Checkpoint[];
     prayer?: 'measure' | 'drill' | 'practice';
@@ -76,6 +79,7 @@ export function prayerTargets(actor: Pick<ZeroActor, 'frames'>, incoming: Attack
 }
 
 export class League {
+    private observations?: { x: number[]; allowed: boolean[] }[][];
     members: Member[];
     hall: Checkpoint[] = [];
     history: object[] = [];
@@ -122,6 +126,15 @@ export class League {
         if (spec.prayer !== undefined && (!state || !['measure', 'drill', 'practice'].includes(spec.prayer)))
             throw Error('Prayer study requires a resumed self-play checkpoint');
         const arm = spec.system;
+        if (spec.recordInputs) this.observations = [];
+        const plan = spec.populationPlan;
+        if (plan) {
+            if (!state || arm || spec.prayer !== 'measure' || spec.recordInputs ||
+                !plan.pool.length || !plan.pool.every(r => validate(r).version === 'zero-1') ||
+                !plan.pairs.length || plan.pairs.length % 32 ||
+                plan.pairs.some(i => !Number.isInteger(i) || i < -1 || i >= plan.pool.length))
+                throw Error('Invalid persistent population');
+        }
         if (
             arm !== undefined &&
             (!state || !!spec.prayer || !['capacity', 'diversity', 'exploration', 'credit'].includes(arm))
@@ -184,6 +197,18 @@ export class League {
             this.opponent = 'v12';
             return { own };
         }
+        if (this.spec.populationPlan) {
+            // Preserve the existing RNG position even though the external plan
+            // supplies opponents. A pair shares one opponent across both seats.
+            if (Math.floor(game / 8) % 4 === 2) this.rng();
+            const { pairs, pool } = this.spec.populationPlan;
+            const index = pairs[Math.floor(game / 2)];
+            if (index === undefined) throw Error('Missing population pair');
+            if (index === -1) return { own, rival: own };
+            this.opponent = 'population';
+            this.rivalIndex = index;
+            return { own, rival: pool[index] };
+        }
         if (this.hall.length && Math.floor(game / 8 / this.members.length) % 4 === 2) {
             this.opponent = 'archive';
             const pool = this.spec.rivals ?? this.hall;
@@ -220,6 +245,9 @@ export class League {
         const gain = this.teacher ? 1 : score - m.baseline[mode];
         if (!!this.spec.prayer !== !!incoming) throw Error('Missing or unexpected prayer audit');
         const prayer = incoming && prayerTargets(actor, incoming);
+        this.observations?.push(actor.frames.map(f => ({
+            x: f.input.slice(0, INPUT), allowed: f.p.map(p => p > 0)
+        })));
         backward(
             m.model.weights,
             actor.frames,
@@ -324,6 +352,7 @@ export class League {
               }
             : undefined;
         return {
+            observations: this.observations,
             checkpoint: clone(this.members[this.champion].model),
             beforeRL: this.beforeRL,
             demoState: this.demoState,

@@ -153,3 +153,27 @@ test('diversity changes only archive draws and excludes incompatible branches', 
     expect(new League({ ...spec, system: 'exploration' }).temperature).toBe(1.25);
     expect(group.temperature).toBe(1);
 });
+
+test('persistent opponents follow the paired schedule without changing the old RNG position', () => {
+    const pool = [initialize(71), initialize(72)];
+    const pairs = Array.from({ length: 32 }, (_, i) => i % 3 - 1);
+    const spec: Training = {
+        init: 713, demonstrations: 0, method: 'imitation', generation: 64, population: 1,
+        resumeRL: parent(), prayer: 'measure', saveRLState: true, populationPlan: { pool, pairs }
+    };
+    const group = new League(spec);
+    const before = JSON.stringify(pool);
+    for (let i = 0; i < 64; i++) {
+        const { own, rival } = group.start(i);
+        const index = pairs[Math.floor(i / 2)];
+        expect(rival).toBe(index < 0 ? own : pool[index]);
+    }
+    expect(JSON.stringify(pool)).toBe(before);
+    expect(group.export().rollout?.draws).toBe(1344 + 16);
+    expect(() => group.start(64)).toThrow();
+    expect(() => new League({ ...spec, prayer: 'practice' })).toThrow();
+    expect(() => new League({ ...spec, recordInputs: true })).toThrow();
+    for (const invalid of [[], pairs.slice(1), pairs.map(() => -2), pairs.map(() => 2), pairs.map(() => 0.5)]) {
+        expect(() => new League({ ...spec, populationPlan: { pool, pairs: invalid } })).toThrow();
+    }
+});

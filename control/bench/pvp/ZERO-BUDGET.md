@@ -1,5 +1,7 @@
 # Project Zero · Does more self-play help against Timed v12?
 
+See the [persistent opponent study](ZERO-POPULATION.md) for a fresh comparison with both original budgets.
+
 **Keep the 7,680-fight Plain control for budget comparisons.** At 15,360 fights the change in combined win rate was inconclusive. At 30,720 the five models lost 287 wins against v12 on the same 2,560 starts. Escape accounted for 262 of those lost wins. No budget increase cleared the [registered requirement](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8223708031) for gains in both modes. [Adjusted comparisons](zero-budget/referee/family.csv) · [Scores](zero-budget/referee/scores.csv)
 
 ## Fresh results against v12
