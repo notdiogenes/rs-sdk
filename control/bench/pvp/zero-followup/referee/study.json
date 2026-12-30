@@ -1,0 +1,74 @@
+{
+  "safety": 50,
+  "opponent": "timed",
+  "stages": [
+    "before",
+    "after"
+  ],
+  "weights": {
+    "timed": "ffb88d0fc0643638b237134523df7351c60f78a756827e79c527b2552d272eb9",
+    "before0": "080e82be4f9743b4d32fa069265b1ee8c6edd116a19b5aa6f6e38178b27fc39a",
+    "before1": "a236b4cb4c316ad6a9f86c310c841b427b4e8d78efc32582e3bd7afaa3bce252",
+    "before2": "255179d862a3ce65b82987c3cb0cf61b9d43e07dfdb88a52c72222272b4c642f",
+    "before3": "d9249cf628112fc07ac53696b697eba0dd752df63d1896dc38bf5efe8ce3f429",
+    "before4": "b0cdcef8fb6d3b60eafa1dbc4b7a698e56f8ce89039977f1ae1f3486f2ebcb55",
+    "after0": "5b2d5da54acf9885f66bd2f8645fe2fc710fc9f38faf126a84e6c2be20f596e8",
+    "after1": "09021d4ef72fbe30f62ba4baab6af5c995d46c05a7d3842a84f2f208f8e91e05",
+    "after2": "00d73d45892407ad12fb2423840e333ecd6f6bf9cbef1c5c4736ce078efc014b",
+    "after3": "3c71868da3b58b545b0208007beed3d0f88948bbf51c24c0bda08040ed6ad341",
+    "after4": "0cb61f244ab772f10b8faec3e7992c16e88ef564296cca0e6847f642fc499425"
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3700000000,
+        32
+      ],
+      [
+        "deathmatch30",
+        3700001000,
+        32
+      ],
+      [
+        "escape22",
+        3700002000,
+        32
+      ],
+      [
+        "deathmatch22",
+        3700003000,
+        32
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3700000500,
+        32
+      ],
+      [
+        "deathmatch30",
+        3700001500,
+        32
+      ],
+      [
+        "escape22",
+        3700002500,
+        32
+      ],
+      [
+        "deathmatch22",
+        3700003500,
+        32
+      ]
+    ]
+  ],
+  "starts": 5632,
+  "ticks": 542261,
+  "seeds": 256,
+  "timeouts": 0,
+  "startsSHA256": "97072fcd7439de517050eb6188878479d5e7226a09e426b486e43549c5d9c6c7",
+  "intervals": "Pointwise 95%, 5000 resamples of seeds within block, level and mode. Each seed keeps both seats and all five fixed replicas.",
+  "normalized": "Equal mode weights, Deathmatch wins and Escape score / 1.8"
+}

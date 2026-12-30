@@ -111,3 +111,52 @@ test('teacher labels include auxiliary equipment and prayer, stop before RL', ()
     expect(league.start(8).rival).toBeDefined();
     expect(league.teacher).toBe(false);
 });
+
+test('resuming an imitation league preserves optimizer, archive and random choices', () => {
+    const spec = {
+        method: 'imitation' as const,
+        init: 419,
+        population: 1,
+        demonstrations: 8,
+        generation: 64,
+        saveRLState: true,
+        saveDemoState: true
+    };
+    function play(league: League, first: number, count: number) {
+        for (let round = first; round < first + count; round++) {
+            const { own } = league.start(round);
+            const actor = new ZeroActor(
+                own,
+                true,
+                30,
+                randomStream(111),
+                () => false,
+                () => false,
+                true
+            );
+            actor.step(0, observation(), () => {});
+            league.finish(round, actor, round % 2 === 0, true, round % 4 === 0, false);
+        }
+    }
+    const original = new League(spec);
+    play(original, 0, 72);
+    const saved = JSON.parse(JSON.stringify(original.export().rollout));
+    const next = { ...spec, demonstrations: 0, saveDemoState: false, resumeRL: saved };
+    const resumed = new League(next);
+    play(original, 72, 64);
+    play(resumed, 0, 64);
+    expect(resumed.export().rollout).toEqual(original.export().rollout);
+    expect(resumed.start(80).rival).toEqual(original.start(152).rival);
+    for (const change of [
+        { init: 4 },
+        { games: 63 },
+        { draws: 0 },
+        { hall: [] },
+        { baseline: [-1, 0] },
+        { optimizer: { ...saved.optimizer, v: [-1] } }
+    ]) {
+        expect(() => new League({ ...next, resumeRL: { ...saved, ...change } })).toThrow();
+    }
+    expect(() => new League({ ...next, demonstrations: 8 })).toThrow();
+    expect(() => new League(spec).export()).toThrow('Partial generation');
+});

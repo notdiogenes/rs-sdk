@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Project Zero follow-up · does more self-play improve imitation?](ZERO-FOLLOWUP.md)
+
 [Project Zero · recurrent self-play, imitation and evolution against Timed v12](ZERO.md)
 
 [Tribrid v12 · Timed in Fleet Desk and close-range requalification](TIMED-CLOSE.md)

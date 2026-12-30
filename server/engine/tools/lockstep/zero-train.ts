@@ -1,9 +1,15 @@
 // In-process updates keep trajectories out of schedule JSON and bound memory.
 import { mix, randomStream } from './clock.js';
-import { backward, initialize, Optimizer, type Checkpoint } from './zero-net.js';
+import { backward, initialize, Optimizer, validate, type AdamState, type Checkpoint } from './zero-net.js';
 import type { ZeroActor } from './zero.js';
 
+type DemoState = { model: Checkpoint; optimizer: AdamState; init: number };
+type RolloutState = DemoState & { baseline: number[]; hall: Checkpoint[]; draws: number; games: number };
 export type Training = {
+    resumeRL?: RolloutState;
+    saveRLState?: boolean;
+    saveDemoState?: boolean;
+    resumeDemo?: DemoState;
     method: 'pure' | 'imitation' | 'evolution';
     init: number;
     demonstrations: number;
@@ -29,8 +35,12 @@ export class League {
     learner = 0;
     opponent = 'self';
     teacher = false;
+    private beforeRL?: Checkpoint;
+    private demoState?: DemoState;
     private champion = 0;
     private rng: () => number;
+    private draws = 0;
+    private played = 0;
     constructor(public spec: Training) {
         const { method, population, init, demonstrations, generation } = spec;
         if (
@@ -44,11 +54,50 @@ export class League {
             !Number.isInteger(demonstrations) ||
             demonstrations < 0 ||
             demonstrations % 8 ||
-            demonstrations > 0 !== (method === 'imitation')
+            (demonstrations > 0 || !!spec.resumeRL) !== (method === 'imitation')
         )
             throw Error('Invalid Zero training configuration');
-        this.rng = randomStream(mix(init, 717));
+        const rng = randomStream(mix(init, 717));
+        this.rng = () => {
+            this.draws++;
+            return rng();
+        };
         this.members = Array.from({ length: population }, (_, i) => new Member(initialize(mix(init, i))));
+        const state = spec.resumeRL;
+        if (spec.saveRLState && (method !== 'imitation' || generation !== 64))
+            throw Error('Expected single imitation learner');
+        if (state) {
+            const { games, draws, hall, baseline } = state;
+            if (
+                spec.resumeDemo ||
+                demonstrations ||
+                generation !== 64 ||
+                state.init !== init ||
+                !Number.isSafeInteger(games) ||
+                games < 64 ||
+                games > 1000000 ||
+                games % 64 ||
+                draws !== games / 4 ||
+                state.optimizer.t !== games / 8 ||
+                hall.length !== Math.min(32, games / 64 + 1) ||
+                baseline.length !== 2 ||
+                !baseline.every(x => Number.isFinite(x) && x >= 0 && x <= 1)
+            )
+                throw Error('Invalid self-play checkpoint');
+            this.hall = hall.map(net => clone(validate(net)));
+            this.members[0].model = clone(validate(state.model));
+            this.members[0].optimizer.restore(state.optimizer);
+            this.members[0].baseline = baseline.slice();
+            this.played = games;
+            while (this.draws < draws) this.rng();
+        }
+        const resume = spec.resumeDemo;
+        if ((resume || spec.saveDemoState) && method !== 'imitation') throw Error('Expected imitation training');
+        if (resume) {
+            if (resume.init !== init) throw Error('Wrong demonstration initialization');
+            this.members[0].model = clone(validate(resume.model));
+            this.members[0].optimizer.restore(resume.optimizer);
+        }
     }
     start(round: number) {
         this.teacher = round < this.spec.demonstrations;
@@ -83,6 +132,7 @@ export class League {
         const gain = this.teacher ? 1 : score - m.baseline[mode];
         backward(m.model.weights, actor.frames, gain, m.optimizer.grad);
         if (!this.teacher) {
+            this.played++;
             m.baseline[mode] += 0.05 * gain;
             m.score += score;
             m.wins += +win;
@@ -98,6 +148,10 @@ export class League {
         }
         const after = round + 1 - this.spec.demonstrations;
         if (after === 0) {
+            this.beforeRL = clone(m.model);
+            if (this.spec.saveDemoState) {
+                this.demoState = { init: this.spec.init, model: this.beforeRL, optimizer: m.optimizer.snapshot() };
+            }
             this.hall.push(clone(m.model));
             m.optimizer = new Optimizer();
         }
@@ -147,6 +201,26 @@ export class League {
         }
     }
     export() {
-        return { checkpoint: clone(this.members[this.champion].model), history: this.history, updates: this.updates };
+        const learner = this.members[0];
+        if (this.spec.saveRLState && (!this.played || this.played % 64)) throw Error('Partial generation');
+        const rollout = this.spec.saveRLState
+            ? {
+                  model: clone(learner.model),
+                  init: this.spec.init,
+                  optimizer: learner.optimizer.snapshot(),
+                  games: this.played,
+                  draws: this.draws,
+                  baseline: learner.baseline.slice(),
+                  hall: this.hall.map(clone)
+              }
+            : undefined;
+        return {
+            checkpoint: clone(this.members[this.champion].model),
+            beforeRL: this.beforeRL,
+            demoState: this.demoState,
+            rollout,
+            history: this.history,
+            updates: this.updates
+        };
     }
 }

@@ -1,5 +1,7 @@
 # Project Zero · first recurrent self-play comparison
 
+[Project Zero follow-up · does more self-play improve imitation?](ZERO-FOLLOWUP.md)
+
 **Keep Timed v12 in Fleet Desk.** Imitation won the most fights among the three challengers in both independent blocks. It won 65 of 512 in Escape and 72 of 512 in Deathmatch. Every challenger finished below the v12 mirror in every setting. This pilot measures early learning on one loadout. It leaves the performance ceiling and transfer to other opponents open. [Study record](zero/referee/study.json) · [Scores](zero/referee/scores.csv) · [Paired comparisons](zero/referee/paired.csv)
 
 ## Independent Referee

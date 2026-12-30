@@ -99,11 +99,33 @@ export function backward(w: number[], frames: Frame[], advantage: number, grad: 
     }
 }
 
+export type AdamState = { t: number; m: number[]; v: number[] };
 export class Optimizer {
     private m = new Float64Array(SIZE);
     private v = new Float64Array(SIZE);
     private t = 0;
     readonly grad = new Float64Array(SIZE);
+    snapshot(): AdamState {
+        if (this.grad.some(x => x !== 0)) throw Error('Cannot save a partial batch');
+        return { t: this.t, m: Array.from(this.m), v: Array.from(this.v) };
+    }
+    restore(state: AdamState) {
+        if (
+            !Number.isSafeInteger(state.t) ||
+            state.t <= 0 ||
+            !Array.isArray(state.m) ||
+            !Array.isArray(state.v) ||
+            state.m.length !== SIZE ||
+            state.v.length !== SIZE ||
+            !state.m.every(Number.isFinite) ||
+            !state.v.every(x => Number.isFinite(x) && x >= 0)
+        )
+            throw Error('Invalid Zero optimizer state');
+        this.t = state.t;
+        this.m.set(state.m);
+        this.v.set(state.v);
+        this.grad.fill(0);
+    }
     apply(w: number[], rate: number) {
         this.t++;
         const scale = (rate * Math.sqrt(1 - 0.999 ** this.t)) / (1 - 0.9 ** this.t);
