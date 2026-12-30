@@ -3,6 +3,8 @@ set -euo pipefail
 
 while read -r local_ref local_sha remote_ref remote_sha; do
     [[ "$remote_ref" == refs/heads/main ]] || continue
+    # Validate the exact outgoing commit before a publication can silently fall back to Bun.
+    bun control/planner-inputs.ts "$local_sha" --verify
     # Check the whole outgoing range, including multi-commit pushes.
     bun control/release/runtime-check.ts "$remote_sha" "$local_sha"
     if [[ -n "${FLEET_RUNTIME_REVISION:-}" || -n "${FLEET_PLANNER_REVISION:-}" ]]; then
