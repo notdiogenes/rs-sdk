@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Four approaches to learning Escape](V15-HORIZON.md) · [Every update against v14](V15-HORIZON-REFEREE.md)
+
 [v15 · Steady Combat training](V15-RETENTION.md) · [Combat retention at each update against v14](V15-RETENTION-REFEREE.md)
 
 [v15 · Unified training from Expanding Starts](V15-JOINT.md) · [Referee comparisons and matched controls](V15-JOINT-REFEREE.md)

@@ -1,0 +1,74 @@
+{
+  "bands": {
+    "3": {
+      "away": {
+        "step0": 5,
+        "adaptive4": 29
+      },
+      "both": 5,
+      "openings": 192,
+      "byVenueAndRival": {
+        "arena/v14": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "arena/v15": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "arena/sequence": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "browser/v14": {
+          "step0": 0,
+          "adaptive4": 3
+        },
+        "browser/v15": {
+          "step0": 2,
+          "adaptive4": 10
+        },
+        "browser/sequence": {
+          "step0": 3,
+          "adaptive4": 16
+        }
+      }
+    },
+    "7": {
+      "away": {
+        "step0": 4,
+        "adaptive4": 20
+      },
+      "both": 4,
+      "openings": 192,
+      "byVenueAndRival": {
+        "arena/v14": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "arena/v15": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "arena/sequence": {
+          "step0": 0,
+          "adaptive4": 0
+        },
+        "browser/v14": {
+          "step0": 0,
+          "adaptive4": 2
+        },
+        "browser/v15": {
+          "step0": 2,
+          "adaptive4": 7
+        },
+        "browser/sequence": {
+          "step0": 2,
+          "adaptive4": 11
+        }
+      }
+    }
+  },
+  "modelSha256": "4955052fc5c284169895dc3221852c2ce093480763ad82be6b56e9b5ad5e5531",
+  "sha256": "2e00edb0d8765236e19e06043fef2856bb342f2100294954fd8761f1f9b94a16"
+}

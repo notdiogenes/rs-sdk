@@ -136,3 +136,26 @@ test('recording Sequence at 0.15 leaves the sampled decisions unchanged', () => 
     expect(recorded.actions).toEqual(plain.actions);
     expect(recorded.summary).toEqual(plain.summary);
 });
+
+test('the learned continuation head can retain or renew a code across multiple periods', () => {
+    const run = (bias: number) => {
+        const audit: V15Audit = { ...v15Audit(), trace: [] };
+        const { v15 } = studyWeights('inference', 52);
+        const w = [...v15.slice(0, -1), bias, ...Array<number>(55).fill(0), 0.15];
+        const fighter = fullCombat({ ...config, v15: w, explore: 52, audit });
+        for (let t = 0; t < 24; t++) fighter.step(t, frame());
+        return audit.trace!;
+    };
+    const keep = run(100);
+    const renew = run(-100);
+    expect(keep).toHaveLength(24);
+    expect(renew.slice(0, 6)).toEqual(keep.slice(0, 6));
+    const plan = keep[0]![1]!;
+    for (let t = 1; t < keep.length; t++) {
+        expect(keep[t]![47 + plan]).toBe(1);
+        expect(keep[t]![1]).toBe(t % 6 ? -1 : -2);
+        if (t % 6 === 0) expect(renew[t]![1]).toBeGreaterThanOrEqual(0);
+        else expect(renew[t]![1]).toBe(-1);
+    }
+    expect(run(0)).toEqual(run(0));
+});

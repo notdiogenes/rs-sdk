@@ -11,11 +11,14 @@ const WIDTH = 48,
 export const V15_SEQUENCE_SIZE = OFFSET + 15 * WIDTH;
 const FOUR_WIDTH = 56;
 export const V15_FOUR_SIZE = OFFSET + 15 * FOUR_WIDTH + 1;
+// Optional sixteenth head scores keeping the current latent plan.
+export const V15_INTENT_SIZE = V15_FOUR_SIZE + FOUR_WIDTH;
 export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
 export type SequenceTrace = { trace?: number[][] };
 export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork) {
-    const extended = w.length === V15_FOUR_SIZE;
+    const intent = w.length === V15_INTENT_SIZE;
+    const extended = intent || w.length === V15_FOUR_SIZE;
     const width = extended ? FOUR_WIDTH : WIDTH;
     const temperature = extended ? w[w.length - 1]! : 0;
     if (temperature < 0 || (temperature && seed === undefined)) throw Error('Invalid sampler');
@@ -78,7 +81,15 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
                 Math.min(1, age / 300));
             previousXY = [v.x, v.z];
         }
-        if (!phase) plan = pick([7, 8, 9, 10].map(i => value(x, i)));
+        // At a decision boundary, compare renewal with retaining the
+        // previous code. The first decision always samples a new code.
+        let renewed = !phase;
+        if (intent && !phase && plan >= 0) {
+            x[44 + plan] = 1;
+            renewed = pick([0, value(x, 15)]) === 0;
+            x[44 + plan] = 0;
+        }
+        if (renewed) plan = pick([7, 8, 9, 10].map(i => value(x, i)));
         x[44 + plan] = 1;
         const choices: (Choice | undefined)[] = Array(7);
         const moves: Choice[] = [];
@@ -101,7 +112,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
                     selected = moves[move]!;
                 }
                 if (trace) {
-                    const record = [row, phase === 0 ? plan : -1, move, ...x, ...logits.map(s => (Number.isFinite(s) ? s : -1000))];
+                    const record = [row, renewed ? plan : phase ? -1 : -2, move, ...x, ...logits.map(s => (Number.isFinite(s) ? s : -1000))];
                     if (move >= 0) for (const [i, m] of moves.entries()) record.push(scores[i]!, ...m.direction!);
                     trace.push(record.map(n => Math.round(1e5 * n) / 1e5));
                 }

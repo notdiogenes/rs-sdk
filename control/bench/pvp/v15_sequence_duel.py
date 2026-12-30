@@ -38,7 +38,7 @@ def fixtures(first, n, arms, staff=False, rival="v14", explore=False, settle=Fal
             **(
                 {"explore": ((seed << 1) | side) & 0xFFFFFFFF}
                 if weights is not None
-                and (explore or (len(weights) == 1131 and weights[-1] > 0))
+                and (explore or (len(weights) in (1131, 1187) and weights[-1] > 0))
                 else {}
             ),
         }
