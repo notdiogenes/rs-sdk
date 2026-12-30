@@ -152,6 +152,16 @@ Use a dashboard session or a control Bearer credential. Per-bot diagnostics
 and the plan API also report `controlMode`. Agent-run activity starts and
 handoffs are recorded in the audit.
 
+### Public PvP Arena
+
+The standalone `/pvp` lobby does not require Fleet Desk credentials. Fleet
+Desk, its management APIs and fight history continue to require login.
+After updating the web service, enable the dedicated Nginx route with
+`bash control/install-public-pvp.sh` from the sync checkout. This only reloads
+Nginx and does not restart the bot runtime. See the
+[public guest Arena guide](bench/pvp/ARENA.md#public-arena) for session limits
+and persistent guest fight records.
+
 ### Command history
 
 Open **Activity → History** or **History** on a bot. Select a recorded

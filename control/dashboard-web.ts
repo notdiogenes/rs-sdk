@@ -1,4 +1,5 @@
 import { pvpHandler } from './dashboard-pvp';
+import { publicPvpHandler } from './dashboard-public-pvp';
 import { castleHandler } from '../castle-wars/management';
 import { dirname, join } from 'node:path';
 import { Database } from 'bun:sqlite';
@@ -157,6 +158,7 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
     restartWorker?: ReturnType<typeof dashboardWorkerRestart>, plannerDirectory = '/run/rs-sdk-fleet-runtime',
     bookmarks = mapBookmarks(':memory:'), fightArchive?: string) {
     const managePvp = pvpHandler(authenticate, fightArchive);
+    const playPublicPvp = fightArchive && publicPvpHandler(fightArchive);
     const manageCastle = castleHandler(authenticate);
     const call = async (path: string, request?: Request) => worker(await supervisorRequest(path, request));
 
@@ -193,6 +195,10 @@ export function dashboardWebHandler(worker: CallSupervisor, presentation: LoadPr
 
     return async function handle(request: Request) {
         const { pathname, search, searchParams } = new URL(request.url);
+        if (pathname === '/pvp') {
+            try { return playPublicPvp ? await playPublicPvp(request) : jsonError('Arena unavailable.', 503); }
+            catch { return jsonError('Arena is temporarily unavailable.', 503); }
+        }
         if (pathname === '/bots/activity') {
             try {
                 const view = searchParams.get('view');

@@ -1,0 +1,116 @@
+"""Playwright browser check for public guests against the real packaged Arena."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+SERVER = r"""
+import {publicPvpHandler} from './control/dashboard-public-pvp.ts';
+import {pvpHandler} from './control/dashboard-pvp.ts';
+const archive = process.env.TEST_ARENA_HISTORY;
+const guests = publicPvpHandler(archive);
+const admin = pvpHandler(async req => req.headers.get('Cookie')==='local-admin=1' ? 'local' : undefined, archive);
+const server = Bun.serve({hostname:'127.0.0.1',port:0,idleTimeout:30,maxRequestBodySize:16384,fetch(req){
+    if (new URL(req.url).pathname === '/pvp') return guests(req);
+    if (new URL(req.url).pathname === '/bots/activity') return admin(req);
+    return new Response(null,{status:404});
+}});
+console.log(server.url.origin);
+"""
+
+def check(browser, origin, capture):
+    contexts = [browser.new_context(viewport={"width":1360,"height":990}) for _ in range(3)]
+    pages = [context.new_page() for context in contexts]
+    errors = []
+    endpoint = origin + '/pvp?arena=guest&op='
+    private = origin + '/bots/activity?view=pvp&op='
+
+    def browser_request(page, op, method='GET'):
+        # Real document fetch preserves the Secure guest cookie on loopback;
+        # Playwright's separate API client does not treat HTTP as secure.
+        return page.evaluate("""async ([url, method]) => {
+            const response = await fetch(url, {method, headers: method === 'POST' ?
+                {'X-Fleet-Action': 'pvp'} : {}, cache: 'no-store'});
+            return {status: response.status, body: await response.json()};
+        }""", [endpoint + op, method])
+
+    def state(page):
+        response = browser_request(page, 'state')
+        assert response['status'] == 200, response
+        return response['body']
+
+    def action(page, op):
+        return browser_request(page, op, 'POST')
+
+    try:
+        for page in pages:
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(origin + '/pvp')
+        a, b, third = pages
+        for page in (a,b):
+            page.locator('#play').click()
+            page.wait_for_url('**op=play', timeout=150000)
+            page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
+            assert not page.locator('#private-history').count()
+            assert page.locator('#leave-guest').is_visible()
+        first, second = state(a), state(b)
+        assert first['world'] != second['world'], (first['world'], second['world'])
+        assert action(third, 'start')['status'] == 429
+        assert browser_request(a, 'history')['status'] == 404
+        assert a.request.get(private+'history').status == 401
+        assert a.request.get(private+'export').status == 401
+        assert a.request.get(private+'matches').status == 401
+        print('Two rendered worlds; third guest refused; history remains private', flush=True)
+        a.locator('#fight').click()
+        a.wait_for_function("document.querySelector('#capture').textContent==='Recording for training'", timeout=30000)
+        assert state(b)['phase'] == 'ready' and state(b)['round'] == second['round']
+        print('First guest fought without changing the second guest', flush=True)
+        if capture:
+            a.wait_for_function("document.querySelector('#capture').textContent==='Fight saved'", timeout=210000)
+            completed = state(a)
+            assert completed['phase'] == 'done' and completed['recording'] == 'saved'
+            print('Recorded guest result:', completed['outcome'], completed['ticks'], flush=True)
+        a.locator('#leave-guest').click()
+        a.wait_for_url(origin+'/pvp', timeout=15000)
+        assert browser_request(a, 'state')['status'] == 410
+        assert state(b)['world'] == second['world']
+        assert state(b)['phase'] == 'ready'
+        print('Leaving guest did not stop the other guest', flush=True)
+        if capture:
+            entries = a.request.get(private+'matches', headers={'Cookie':'local-admin=1'}).json()['matches']
+            assert len(entries) == 1 and entries[0]['guest']
+            export = a.request.get(private+'export&id='+entries[0]['id'], headers={'Cookie':'local-admin=1'})
+            assert export.ok and export.json()['summary']['id'] == entries[0]['id']
+            assert a.request.get(private+'export&id='+entries[0]['id']).status == 401
+            print('Authenticated history and on-disk export verified after guest leave', flush=True)
+        assert not errors, errors
+    finally:
+        for page in pages:
+            try: action(page,'leave')
+            except Exception: pass
+        for context in contexts: context.close()
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--chromium')
+    parser.add_argument('--capture', action='store_true')
+    args = parser.parse_args()
+    with TemporaryDirectory() as folder, subprocess.Popen(
+        ['bun','-e',SERVER], cwd=ROOT, stdout=subprocess.PIPE, text=True,
+        env=dict(os.environ,TEST_ARENA_HISTORY=folder)) as server:
+        try:
+            origin = server.stdout.readline().strip()
+            assert origin.startswith('http://127.0.0.1:'), origin
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=args.chromium)
+                try: check(browser, origin, args.capture)
+                finally: browser.close()
+        finally:
+            server.terminate()
+            server.wait(timeout=20)
+
+if __name__ == '__main__':
+    main()

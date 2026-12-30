@@ -1,5 +1,52 @@
 # Play against the PvP bot
 
+## Public Arena
+
+The standalone `/pvp` route opens an anonymous guest lobby without a Fleet Desk
+login. Click **Play PvP** to launch a private disposable game world for that
+browser session; choose opponents, safety, depth and Escape or Deathmatch as in
+Fleet Desk. **Leave arena** stops only that guest world. Another browser session
+has its own world, score, game channels and recorded fights. The same browser
+resumes its world while its guest cookie is valid.
+
+Two concurrent guests are admitted, subject to the existing 240 MiB admission
+and 64 MiB emergency shutdown checks. Starting worlds reserve another 144 MiB
+of admission headroom while staging. Guests expire after 90 seconds without
+requests or 30 minutes from creation. Guest recordings remain on disk for
+authenticated Fleet Desk review; the public route does not expose history,
+exports, Fleet Desk controls or private Arena start/stop. Guest fight directories
+are separate from private matches and from the temporary game directory.
+
+After the updated web service is running, expose the exact `/pvp` location
+once from the sync checkout (works with the split bot runtime):
+
+```sh
+bash control/install-public-pvp.sh
+```
+
+The installer validates the nginx configuration and checks the signed-out
+lobby, authenticated history boundary and public history denial. It reloads
+Nginx only; it does not restart the bot runtime. Local test:
+
+```sh
+bun test control/dashboard-pvp.test.ts control/dashboard-public-pvp.test.ts
+python3 -B control/bench/pvp/fleet_public_smoke.py --capture
+```
+
+Local access-boundary qualification (2026-12-30, Bun 1.3.14):
+17 focused Bun tests passed, including the real dashboard router and web-only
+revision checks; the two Arena handler modules passed strict TypeScript
+checking. The packaged Chromium smoke rendered two independent guest worlds,
+rejected a third guest, kept the second world Ready during the first guest's
+combat and departure, and saved a 166-tick Bot escaped result. The completed
+guest fight was listed and downloaded through authenticated history after
+leaving; unauthenticated history and export returned 401. The archive test
+also verified guest retention and recovery across a handler restart. The
+existing Monitor-popup smoke reached Ready but timed out waiting for capture;
+a direct signed-in browser diagnostic then confirmed Fight HTTP 200, combat
+recording, a 166-tick Bot escaped result, and saved authenticated history.
+The live VPS Nginx route was not changed during this local qualification.
+
 ## Fleet Desk on the VPS
 
 Open [Fleet Desk](https://35-174-14-23.sslip.io/bots) and select **Fleet controls → Monitor → PvP arena → Play PvP**.
@@ -24,7 +71,7 @@ restarts the engine and reloads the tab. **Stop arena** shuts down the service.
 
 In a newly opened Arena, look for **Training capture ready** below Session score. The label changes to **Recording for training** when combat starts. After a KO, escape or draw, check for **Fight saved**. Quick restarts and disconnects are discarded. **Fight history** opens a private [results page](https://35-174-14-23.sslip.io/bots/activity?view=pvp&op=history) with damage, DPS, accuracy, protection counts, finishing HP and Prayer. Each attack breakdown counts protection by the defender. Download one fight or all retained fights in JSON Lines format. The history stays available after stopping the Arena. [Recorder](../../../server/engine/tools/lockstep/arena-record.ts) · [Dashboard](../../dashboard-pvp.ts)
 
-The signed-in archive is in the dashboard runtime directory under `pvp-fights`. It keeps up to 64 fights within 32 MiB. Capture stops after 750 ticks or 3 MiB per fight. No chat, login data, names or raw network packets are included. Frame zero is the start of combat. Frame t contains observations for the human (0) and bot (1), hitmarks received, and decoded combat inputs processed before frame t+1. A handled input does not guarantee a resolved attack. The roll log records attempts and protection, while DPS uses delivered type-1 hitmarks and 400 ms ticks. An incomplete roll audit leaves a review-only record. [Roll instrumentation](../../../server/engine/tools/lockstep/combat-audit.ts) · [Hitmarks](../../../server/engine/tools/lockstep/pvp.ts)
+The signed-in archive is in the dashboard runtime directory under `pvp-fights`. It keeps up to 64 private fights within 32 MiB. Guest sessions write to separate directories under `pvp-fights/guests`; each active writer retains up to 64 fights within 32 MiB, and the completed guest archive is pruned to the same limit when a guest ends or the web service starts. The authenticated history shows the latest 64 private and 64 guest fights and labels guest entries. Capture stops after 750 ticks or 3 MiB per fight. No chat, login data, names or raw network packets are included. Frame zero is the start of combat. Frame t contains observations for the human (0) and bot (1), hitmarks received, and decoded combat inputs processed before frame t+1. A handled input does not guarantee a resolved attack. The roll log records attempts and protection, while DPS uses delivered type-1 hitmarks and 400 ms ticks. An incomplete roll audit leaves a review-only record. [Roll instrumentation](../../../server/engine/tools/lockstep/combat-audit.ts) · [Hitmarks](../../../server/engine/tools/lockstep/pvp.ts)
 
 Keep exports in private scratch storage. From this directory, build a training archive and optionally run the [opponent forecast trainer](opponent.py) in a fresh output directory.
 
@@ -116,11 +163,11 @@ rules for choosing combat styles. **Melee v02 · Tick Timing** restores the
 original BIS gear on both seats. This choice is specific to the manual arena and leaves the
 existing default selection for local and SSH matches intact.
 
-The [web handler](../../dashboard-pvp.ts) requires the dashboard session.
+The private [web handler](../../dashboard-pvp.ts) requires the dashboard session. The [public guest handler](../../dashboard-public-pvp.ts) instead admits only guest gameplay operations within that guest session.
 It starts a [private local process](fleet_launch.py) only on demand.
 A web service restart stops this temporary game. The dashboard sends
-game and map data over authenticated HTTP using the existing activity route.
-No new public port or separate systemd unit is needed. After changing engine,
+game and map data over authenticated HTTP using the existing activity route or the dedicated guest cookie on `/pvp`.
+No new public port or separate systemd unit is needed; public access uses the exact Nginx location. After changing engine,
 opponent or seeding code, rebuild the engine and standard client below and run
 `bash control/bench/pvp/pack-fleet.sh` with Bun 1.3.14 and GNU tar on Linux.
 For a controller-only change, use `bash control/bench/pvp/pack-fleet.sh --engine-only` to preserve the published game data and client. Check the package with `python3 control/bench/pvp/fleet_smoke.py --break-contact-only` and repeat with `--capture`. Commit the resulting fleet-pack parts and checksum together. Runtime files

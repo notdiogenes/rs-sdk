@@ -1,10 +1,11 @@
-import { readdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import roster from './bench/pvp/arena-roster.json';
 
 const endpoint = '/bots/activity?view=pvp';
+export const publicPvpEndpoint = '/pvp?arena=guest';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const reply = (data: object, status = 200) => Response.json(data, { status, headers });
 const error = (message: string, status: number) => reply({ error: message }, status);
@@ -72,15 +73,17 @@ export function requireArenaMemory(read = availableMiB) {
         throw Error('Arena needs ' + launchMiB + ' MiB available. Currently ' + Math.floor(memory) + ' MiB.');
 }
 
+let staging = 0;
 function launch(archive?: string) {
-    requireArenaMemory();
+    requireArenaMemory(() => availableMiB() - staging * 144);
     const dir = mkdtempSync(join(tmpdir(), 'fleet-pvp-'));
     try {
         const child = Bun.spawn(['python3', '-B', join(import.meta.dir, 'bench/pvp/fleet_launch.py'), dir], {
             env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: dir, HOME: dir, RS_PVP_RECORDS: archive },
             stdout: 'inherit', stderr: 'inherit',
         });
-        return { child, dir, port: '', stopping: false, collectAfter: 0 };
+        staging++;
+        return { child, dir, port: '', stopping: false, collectAfter: 0, staging: true };
     } catch (e) {
         rmSync(dir, { recursive: true, force: true });
         throw e;
@@ -95,13 +98,25 @@ function collectBuffers(current: ReturnType<typeof launch>) {
     Bun.gc(true);
 }
 
-export function pvpHandler(authenticate: (req: Request) => Promise<string | undefined>, archive?: string) {
+export function pvpHandler(authenticate: (req: Request) => Promise<string | undefined>, archive?: string,
+    { guest = false, onExit = () => {} }: { guest?: boolean; onExit?: () => void } = {}) {
+    const route = guest ? publicPvpEndpoint : endpoint;
     let game: ReturnType<typeof launch> | undefined;
     let failure = '';
     const channels = new Map<string, GameChannel>();
     function clear() {
         for (const channel of channels.values()) channel.close();
         channels.clear();
+    }
+    function stop() {
+        if (game && !game.stopping) {
+            game.stopping = true;
+            clear();
+            game.child.kill('SIGTERM');
+        }
+    }
+    function ready(current: ReturnType<typeof launch>) {
+        if (current.staging) { current.staging = false; staging--; }
     }
     function start() {
         if (game) return;
@@ -127,14 +142,15 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         }, 2000);
         void next.child.exited.then(() => {
             clearInterval(timer);
+            ready(next);
             clear();
             game = undefined;
             if (!next.stopping) failure = 'Arena exited. Check the Fleet Desk web log and restart.';
-            rmSync(next.dir, { recursive: true, force: true });
-            Bun.gc(true);
+            try { rmSync(next.dir, { recursive: true, force: true }); }
+            finally { Bun.gc(true); onExit(); }
         });
     }
-    return async (req: Request) => {
+    const handle = async (req: Request) => {
         const params = new URL(req.url).searchParams;
         const op = params.get('op') ?? 'status';
         if (req.method !== 'GET' && req.method !== 'POST') return error('Method not allowed', 405);
@@ -148,16 +164,13 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
                 return error(e instanceof Error && e.message.startsWith('Arena needs') ? e.message : 'Unable to launch arena.', 503);
             }
         } else if (post && op === 'stop') {
-            if (game && !game.stopping) {
-                game.stopping = true;
-                clear();
-                game.child.kill('SIGTERM');
-            }
+            stop();
             failure = '';
         } else if (post !== ['start', 'stop', 'open', 'send', 'assets', 'close', 'read', 'fight', 'reset', 'restart'].includes(op)) {
             return error('Method not allowed', 405);
         }
         if (op === 'matches' || op === 'history' || op === 'export') {
+            if (guest) return error('Not found', 404);
             if (!archive) return error('Recording unavailable', 503);
             try { return await review(archive, op, params.get('id')); }
             catch { return error('Unable to read Arena fights.', 503); }
@@ -179,6 +192,7 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
             if (!response?.ok) return status ? reply({ state: 'Starting' }) : error('Waiting for round', 503);
             // Drain every poll, including Monitor probes. The engine already encoded the JSON.
             const data = await response.arrayBuffer();
+            ready(current);
             return status ? reply({ state: 'Running' }) :
                 new Response(data, { headers: { ...headers, 'Content-Type': 'application/json' } });
         }
@@ -228,10 +242,11 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         const js = { ...headers, 'Content-Type': 'text/javascript' };
         if (op === 'bridge') return new Response(Bun.file(join(import.meta.dir, 'dashboard-pvp-bridge.js')), { headers: js });
         if (op === 'play') {
-            const html = await Bun.file(join(current.dir, 'control/bench/pvp/arena.html')).text();
+            let html = await Bun.file(join(current.dir, 'control/bench/pvp/arena.html')).text();
+            if (guest) html = html.replace(/<span id="private-history">.*?<\/span>/, '');
             return new Response(html
                 .replace("import { Client } from '/client/client.js';",
-                    "import { Client } from '" + endpoint + "&op=client';\nimport { arenaFetch as fetch } from '" + endpoint + "&op=bridge';"),
+                    "import { Client } from '" + route + "&op=client';\nimport { arenaFetch as fetch } from '" + route + "&op=bridge';"),
                 { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8',
                     'Content-Security-Policy': "frame-ancestors 'none'; connect-src 'self'; worker-src 'self' blob:" } });
         }
@@ -241,8 +256,8 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         });
         if (op === 'client' || op === 'worker') {
             const code = await Bun.file(join(files, op === 'client' ? 'client.js' : 'ondemandworker.js')).text();
-            return new Response("import { ArenaSocket as WebSocket, arenaFetch as fetch } from '" + endpoint + "&op=bridge';\n" +
-                code.replace('new URL("./ondemandworker.js", import.meta.url)', JSON.stringify(endpoint + '&op=worker')),
+            return new Response("import { ArenaSocket as WebSocket, arenaFetch as fetch } from '" + route + "&op=bridge';\n" +
+                code.replace('new URL("./ondemandworker.js", import.meta.url)', JSON.stringify(route + '&op=worker')),
                 { headers: js });
         }
         const asset = params.get('asset') || '';
@@ -254,43 +269,74 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         }
         return error('Unknown arena request', 400);
     };
+    return Object.assign(handle, { stop, active: () => Boolean(game) });
 }
 
-// History lives outside the disposable game directory. Only generated file
-// names can be selected, even if a caller supplies an arbitrary query string.
-async function review(dir: string, op: string, id: string | null) {
-    let names: string[] = [];
-    try {
-        names = readdirSync(dir, { withFileTypes: true })
-            .filter(f => f.isFile() && /^\d{13}-[a-f0-9-]{36}\.json$/.test(f.name))
-            .map(f => f.name).sort().reverse().slice(0, 64);
-    } catch (e) {
+// Guest engines write into distinct durable directories. Never prune a directory
+// with an active writer: the recorder itself bounds that directory's size.
+const fightName = /^\d{13}-[a-f0-9-]{36}\.json$/;
+const guestDirectory = /^session-[a-f0-9-]{36}$/;
+function files(dir: string) {
+    try { return readdirSync(dir, { withFileTypes: true }); }
+    catch (e) {
         if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+        return [];
     }
-    if (id !== null) {
-        names = names.filter(n => n === id + '.json');
-        if (!names.length) return error('Unknown fight', 404);
+}
+function records(dir: string) {
+    return files(dir).filter(f => f.isFile() && fightName.test(f.name))
+        .map(f => ({ name: f.name, path: join(dir, f.name) }));
+}
+function guestDirectories(archive: string) {
+    const base = join(archive, 'guests');
+    return files(base).filter(f => f.isDirectory() && guestDirectory.test(f.name))
+        .map(f => join(base, f.name));
+}
+const newest = (a: {name: string}, b: {name: string}) => b.name.localeCompare(a.name);
+export function pruneGuestFights(archive: string, active: ReadonlySet<string>) {
+    const closed = guestDirectories(archive).filter(dir => !active.has(dir));
+    let bytes = 0;
+    closed.flatMap(records).sort(newest).forEach((file, i) => {
+        bytes += statSync(file.path).size;
+        if (i >= 64 || bytes > 32 * 1024 * 1024) rmSync(file.path, { force: true });
+    });
+    // A crashed writer can leave an unfinished temporary file. Preserve only
+    // completed records; empty directories never accumulate.
+    for (const dir of closed) {
+        for (const file of files(dir)) {
+            if (file.isFile() && fightName.test(file.name.replace(/\.tmp$/, '')) && file.name.endsWith('.tmp'))
+                rmSync(join(dir, file.name), { force: true });
+        }
+        if (!files(dir).length) rmSync(dir, { recursive: true, force: true });
     }
+}
+async function review(dir: string, op: string, id: string | null) {
+    const privateFights = records(dir).sort(newest);
+    const guestFights = guestDirectories(dir).flatMap(records).sort(newest);
+    const all = [...privateFights, ...guestFights];
+    const entries = id === null
+        ? [...privateFights.slice(0, 64), ...guestFights.slice(0, 64)].sort(newest)
+        : all.filter(f => f.name === id + '.json');
+    if (id !== null && !entries.length) return error('Unknown fight', 404);
     if (op === 'export') {
-        if (!names.length) return error('No completed fights', 404);
-        // Stream one fight at a time, as JSON Lines.
+        if (!entries.length) return error('No completed fights', 404);
         return new Response(new ReadableStream({
             async pull(controller) {
-                const name = names.shift();
-                if (!name) return controller.close();
-                const text = await Bun.file(join(dir, name)).text();
+                const entry = entries.shift();
+                if (!entry) return controller.close();
+                const text = await Bun.file(entry.path).text();
                 controller.enqueue(new TextEncoder().encode(text.replace(',\n', ',')));
             }
         }), { headers: { ...headers, 'Content-Type': 'application/x-ndjson',
             'Content-Disposition': 'attachment; filename="arena-fights.jsonl"' } });
     }
     const matches = [];
-    for (const name of names) {
-        const prefix = await Bun.file(join(dir, name)).slice(0, 4096).text();
+    for (const entry of entries) {
+        const prefix = await Bun.file(entry.path).slice(0, 4096).text();
         const header = prefix.split(',\n', 1)[0];
         const { summary } = JSON.parse(header + '}');
-        if (summary.id + '.json' !== name) throw Error('Mismatched Arena record');
-        matches.push(summary);
+        if (summary.id + '.json' !== entry.name) throw Error('Mismatched Arena record');
+        matches.push(entry.path === join(dir, entry.name) ? summary : { ...summary, guest: true });
     }
     if (op === 'matches') return reply({ matches });
     return historyPage(matches);
@@ -301,6 +347,7 @@ type RoundStats = {
     styles: Record<string, { attacks: number; accurate: number; protected: number }>;
 };
 type MatchSummary = {
+    guest?: boolean;
     escapeScore?: { human: number; bot: number };
     id: string; start: number; opponent: string; outcome: string; mode: string; level: number;
     ticks: number; human: RoundStats; bot: RoundStats; valid: boolean; safety: number;
@@ -318,7 +365,7 @@ function historyPage(matches: MatchSummary[]) {
         });
         const fighter = (p: RoundStats) => '<td><strong>' + p.dps + ' DPS</strong> · ' + p.damage + ' damage<br>' +
             p.hp + ' HP · ' + p.prayer + ' Prayer left<br>' + attacks(p) + '</td>';
-        return '<tr><td><strong>' + safe(m.outcome) + '</strong><br>' + date + ' ET<br>' + safe(opponent) + ' · ' +
+        return '<tr><td><strong>' + safe(m.outcome) + '</strong>' + (m.guest ? ' · Guest' : '') + '<br>' + date + ' ET<br>' + safe(opponent) + ' · ' +
             safe(m.mode) + ' · Level ' + m.level + '<br>Safety ' + m.safety + ' · ' + m.ticks + ' ticks' +
             (m.escapeScore ? '<br>Escape score · You ' + m.escapeScore.human.toFixed(2) + ' · Bot ' + m.escapeScore.bot.toFixed(2) : '') +
             (!m.valid ? '<br>Review only' : '') + '</td>' + fighter(m.human) + fighter(m.bot) +
@@ -332,7 +379,7 @@ td,th{border-bottom:1px solid #38434a;vertical-align:top;padding:14px 12px 14px 
 div{overflow:auto}small{color:#91e2c2;font-weight:bold;letter-spacing:.12em}</style>
 <small>FLEET DESK · PVP ARENA</small><h1>Fight history</h1>
 <p>Completed rounds only. Each column shows damage dealt and how often the defender protected against those attacks.
-The archive keeps the latest 64 fights within 32 MiB.</p>
+Private and completed guest archives each retain up to 64 fights within 32 MiB; active guest recordings are also available.</p>
 ${rows ? '<a href="' + endpoint + '&amp;op=export">Download all fights · JSONL</a><div><table><thead><tr><th>Result</th><th>You</th><th>Opponent</th><th>Replay data</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>No completed fights yet.</p>'}</html>`,
         { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
 }

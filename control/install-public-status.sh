@@ -232,3 +232,4 @@ curl --fail --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0
     --output /dev/null --write-out '%{http_code}' "$url/activity") == 401 ]]
 sudo systemctl enable --now "$refresh.path" "$worker_refresh.path" "$maintenance.socket"
 printf '\nPublic bot status page: %s\n' "$url"
+bash "$source_dir/install-public-pvp.sh"

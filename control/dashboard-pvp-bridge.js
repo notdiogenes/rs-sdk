@@ -1,5 +1,5 @@
-// This module only runs in the private PvP page and its map worker.
-const endpoint = '/bots/activity?view=pvp&op=';
+// This module runs in the Arena page and its map worker.
+const endpoint = new URL(import.meta.url).pathname === '/pvp' ? '/pvp?arena=guest&op=' : '/bots/activity?view=pvp&op=';
 const options = { cache: 'no-store', credentials: 'same-origin', redirect: 'error' };
 const action = { 'X-Fleet-Action': 'pvp' };
 export function arenaFetch(input, init) {

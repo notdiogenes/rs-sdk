@@ -234,7 +234,7 @@
                         <div><strong id="escapes">0</strong>Escapes</div>
                         <div><strong id="draws">0</strong>Draws</div>
                     </div>
-                    <p id="recording" hidden><strong id="capture"></strong> · <a style="color:#91e2c2" target="_blank" rel="noopener" href="/bots/activity?view=pvp&amp;op=history">Fight history</a></p>
+                    <p id="recording" hidden><strong id="capture"></strong> <span id="private-history">· <a style="color:#91e2c2" target="_blank" rel="noopener" href="/bots/activity?view=pvp&amp;op=history">Fight history</a></span></p>
                     <p id="escape-score" hidden></p>
                     <p>Only knockouts count as wins or losses. An escape by either or both fighters counts once. Quick restarts are unscored.</p>
                     <p>
@@ -301,6 +301,7 @@
                         Cast Charge, then select Flames of Zamorak and click the bot.</p>
                     <p><span id="gear"></span>Start fresh with 99 HP, 70 Prayer and two sharks.</p>
                     <button id="restart" disabled>Restart world</button>
+                    <button id="leave-guest" hidden>Leave arena</button>
                 </aside>
             </section>
         </main>
@@ -314,6 +315,20 @@
                 veil = byId('veil');
             let client, round, world, latest, busy = false, restarting = false, autoAt = 0, owner = false;
             const auto = byId('auto'), restart = byId('restart');
+            const guest = location.pathname === '/pvp';
+            if (guest) {
+                byId('private-history')?.remove();
+                const leave = byId('leave-guest');
+                leave.hidden = false;
+                leave.onclick = async () => {
+                    leave.disabled = true;
+                    try {
+                        await window.fetch('/pvp?arena=guest&op=leave', { method: 'POST',
+                            headers: { 'X-Fleet-Action': 'pvp' }, credentials: 'same-origin' });
+                        location.replace('/pvp');
+                    } catch { leave.disabled = false; }
+                };
+            }
             const controls = [group, safety, byId('deep'), byId('deathmatch'), byId('drill')];
             function changed() {
                 return latest && (latest.group !== group.value || latest.safety !== Number(safety.value) ||
@@ -529,7 +544,7 @@
                             byId('phase').textContent = 'Arena stopped';
                             veil.hidden = false;
                             veil.classList.remove('counting');
-                            veil.textContent = status.error + ' Close this tab and choose Play PvP in Monitor.';
+                            veil.textContent = status.error + (guest ? ' Return to /pvp to start a new session.' : ' Close this tab and choose Play PvP in Monitor.');
                             return;
                         }
                     }
