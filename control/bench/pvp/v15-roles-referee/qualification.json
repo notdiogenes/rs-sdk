@@ -1,0 +1,1985 @@
+{
+  "starts": 4288,
+  "ticks": 998738,
+  "seeds": 192,
+  "model": "35ceb87c3ee3c63df969dcacb2fc0e776c97443d145d1b755c1b2fb92408976f",
+  "sha256": "c7f6a4be1342a83dafb4a95a2895cb06992d83d6a70fe8304f6bab6b3373fc4d",
+  "panels": {
+    "arena/escape": {
+      "v14": {
+        "win": 0,
+        "utility": 360,
+        "timeout": 0,
+        "runnerExit": 17,
+        "ownExit": 17,
+        "logout": 19,
+        "away": 36,
+        "west": 32,
+        "noOrders": 0,
+        "attack": 28,
+        "cast": 195,
+        "walk": 6095,
+        "retained": 0,
+        "score": 0.5625
+      },
+      "step0": {
+        "win": 21,
+        "utility": 105,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3793,
+        "cast": 11,
+        "walk": 1924,
+        "retained": 21,
+        "score": 0.1640625,
+        "paired": {
+          "v14": {
+            "delta": -0.3984375,
+            "interval95": [
+              -0.484375,
+              -0.3125
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 28,
+        "utility": 140,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3749,
+        "cast": 5,
+        "walk": 2144,
+        "retained": 12,
+        "score": 0.21875,
+        "paired": {
+          "step0": {
+            "delta": 0.0546875,
+            "interval95": [
+              -0.0234375,
+              0.1328125
+            ]
+          },
+          "v14": {
+            "delta": -0.34375,
+            "interval95": [
+              -0.4296875,
+              -0.2578125
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 28,
+        "utility": 140,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3670,
+        "cast": 6,
+        "walk": 2230,
+        "retained": 13,
+        "score": 0.21875,
+        "paired": {
+          "step0": {
+            "delta": 0.0546875,
+            "interval95": [
+              -0.015625,
+              0.125
+            ]
+          },
+          "v14": {
+            "delta": -0.34375,
+            "interval95": [
+              -0.4375,
+              -0.2578125
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 27,
+        "utility": 135,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3645,
+        "cast": 16,
+        "walk": 2391,
+        "retained": 9,
+        "score": 0.2109375,
+        "paired": {
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.03925781249999982,
+              0.140625
+            ]
+          },
+          "v14": {
+            "delta": -0.3515625,
+            "interval95": [
+              -0.453125,
+              -0.2578125
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 31,
+        "utility": 155,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3799,
+        "cast": 6,
+        "walk": 2251,
+        "retained": 12,
+        "score": 0.2421875,
+        "paired": {
+          "step0": {
+            "delta": 0.078125,
+            "interval95": [
+              0.0,
+              0.1640625
+            ]
+          },
+          "v14": {
+            "delta": -0.3203125,
+            "interval95": [
+              -0.4140625,
+              -0.2265625
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 29,
+        "utility": 145,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3840,
+        "cast": 8,
+        "walk": 2286,
+        "retained": 8,
+        "score": 0.2265625,
+        "paired": {
+          "step0": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.03125,
+              0.15625
+            ]
+          },
+          "v14": {
+            "delta": -0.3359375,
+            "interval95": [
+              -0.421875,
+              -0.25
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 34,
+        "utility": 170,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3777,
+        "cast": 11,
+        "walk": 2183,
+        "retained": 10,
+        "score": 0.265625,
+        "paired": {
+          "step0": {
+            "delta": 0.1015625,
+            "interval95": [
+              0.0078125,
+              0.1953125
+            ]
+          },
+          "v14": {
+            "delta": -0.296875,
+            "interval95": [
+              -0.390625,
+              -0.2109375
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 32,
+        "utility": 160,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 1,
+        "noOrders": 0,
+        "attack": 3755,
+        "cast": 11,
+        "walk": 2288,
+        "retained": 8,
+        "score": 0.25,
+        "paired": {
+          "step0": {
+            "delta": 0.0859375,
+            "interval95": [
+              -0.0078125,
+              0.1796875
+            ]
+          },
+          "v14": {
+            "delta": -0.3125,
+            "interval95": [
+              -0.3984375,
+              -0.2265625
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 33,
+        "utility": 165,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3681,
+        "cast": 7,
+        "walk": 2262,
+        "retained": 11,
+        "score": 0.2578125,
+        "paired": {
+          "step0": {
+            "delta": 0.09375,
+            "interval95": [
+              0.015625,
+              0.171875
+            ]
+          },
+          "v14": {
+            "delta": -0.3046875,
+            "interval95": [
+              -0.3828125,
+              -0.2265625
+            ]
+          }
+        }
+      }
+    },
+    "arena/pursuit": {
+      "v14": {
+        "win": 28,
+        "utility": 280,
+        "timeout": 0,
+        "runnerExit": 17,
+        "ownExit": 0,
+        "logout": 19,
+        "away": 36,
+        "west": 32,
+        "noOrders": 0,
+        "attack": 3569,
+        "cast": 490,
+        "walk": 1935,
+        "retained": 0,
+        "score": 0.4375
+      },
+      "step0": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 20,
+        "ownExit": 0,
+        "logout": 44,
+        "away": 64,
+        "west": 15,
+        "noOrders": 0,
+        "attack": 3490,
+        "cast": 0,
+        "walk": 2442,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 14,
+        "ownExit": 0,
+        "logout": 50,
+        "away": 64,
+        "west": 5,
+        "noOrders": 0,
+        "attack": 2690,
+        "cast": 1,
+        "walk": 2702,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 17,
+        "ownExit": 0,
+        "logout": 47,
+        "away": 64,
+        "west": 5,
+        "noOrders": 0,
+        "attack": 2749,
+        "cast": 1,
+        "walk": 2807,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 26,
+        "ownExit": 0,
+        "logout": 38,
+        "away": 64,
+        "west": 1,
+        "noOrders": 0,
+        "attack": 2561,
+        "cast": 0,
+        "walk": 3353,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 18,
+        "ownExit": 0,
+        "logout": 46,
+        "away": 64,
+        "west": 6,
+        "noOrders": 0,
+        "attack": 2560,
+        "cast": 1,
+        "walk": 2735,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 17,
+        "ownExit": 0,
+        "logout": 47,
+        "away": 64,
+        "west": 4,
+        "noOrders": 0,
+        "attack": 2623,
+        "cast": 1,
+        "walk": 2804,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 18,
+        "ownExit": 0,
+        "logout": 46,
+        "away": 64,
+        "west": 12,
+        "noOrders": 0,
+        "attack": 2873,
+        "cast": 0,
+        "walk": 2657,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 14,
+        "ownExit": 0,
+        "logout": 50,
+        "away": 64,
+        "west": 10,
+        "noOrders": 0,
+        "attack": 2753,
+        "cast": 1,
+        "walk": 2744,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 19,
+        "ownExit": 0,
+        "logout": 45,
+        "away": 64,
+        "west": 14,
+        "noOrders": 0,
+        "attack": 3052,
+        "cast": 0,
+        "walk": 2570,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.4375,
+            "interval95": [
+              -0.484375,
+              -0.375
+            ]
+          }
+        }
+      }
+    },
+    "arena/deathmatch": {
+      "v14": {
+        "win": 32,
+        "utility": 320,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 810,
+        "cast": 884,
+        "walk": 2258,
+        "retained": 14,
+        "score": 0.5
+      },
+      "step0": {
+        "win": 29,
+        "utility": 290,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 4313,
+        "cast": 2,
+        "walk": 1993,
+        "retained": 29,
+        "score": 0.453125,
+        "paired": {
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.171875,
+              0.078125
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 30,
+        "utility": 300,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3949,
+        "cast": 3,
+        "walk": 2137,
+        "retained": 19,
+        "score": 0.46875,
+        "paired": {
+          "step0": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.125,
+              0.15664062499999432
+            ]
+          },
+          "v14": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.140625,
+              0.078125
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 29,
+        "utility": 290,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3995,
+        "cast": 2,
+        "walk": 2232,
+        "retained": 16,
+        "score": 0.453125,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              -0.171875,
+              0.15625
+            ]
+          },
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.14101562499999964,
+              0.046875
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 21,
+        "utility": 210,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3652,
+        "cast": 8,
+        "walk": 2381,
+        "retained": 12,
+        "score": 0.328125,
+        "paired": {
+          "step0": {
+            "delta": -0.125,
+            "interval95": [
+              -0.28125,
+              0.046875
+            ]
+          },
+          "v14": {
+            "delta": -0.171875,
+            "interval95": [
+              -0.28125,
+              -0.0625
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 28,
+        "utility": 280,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3952,
+        "cast": 8,
+        "walk": 2212,
+        "retained": 14,
+        "score": 0.4375,
+        "paired": {
+          "step0": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.1875,
+              0.171875
+            ]
+          },
+          "v14": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.171875,
+              0.0625
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 19,
+        "utility": 190,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3868,
+        "cast": 11,
+        "walk": 2282,
+        "retained": 10,
+        "score": 0.296875,
+        "paired": {
+          "step0": {
+            "delta": -0.15625,
+            "interval95": [
+              -0.3125,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.203125,
+            "interval95": [
+              -0.296875,
+              -0.09375
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 26,
+        "utility": 260,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 4193,
+        "cast": 4,
+        "walk": 2096,
+        "retained": 15,
+        "score": 0.40625,
+        "paired": {
+          "step0": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.1875,
+              0.09375
+            ]
+          },
+          "v14": {
+            "delta": -0.09375,
+            "interval95": [
+              -0.1875,
+              0.0
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 27,
+        "utility": 270,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3942,
+        "cast": 9,
+        "walk": 2320,
+        "retained": 12,
+        "score": 0.421875,
+        "paired": {
+          "step0": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.21875,
+              0.15625
+            ]
+          },
+          "v14": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.1875,
+              0.03125
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 29,
+        "utility": 290,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 4128,
+        "cast": 5,
+        "walk": 2108,
+        "retained": 15,
+        "score": 0.453125,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              -0.171875,
+              0.171875
+            ]
+          },
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.140625,
+              0.046875
+            ]
+          }
+        }
+      }
+    },
+    "browser/escape": {
+      "v14": {
+        "win": 5,
+        "utility": 505,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 48,
+        "away": 48,
+        "west": 3,
+        "noOrders": 0,
+        "attack": 0,
+        "cast": 30,
+        "walk": 1839,
+        "retained": 2,
+        "score": 0.7890625
+      },
+      "step0": {
+        "win": 15,
+        "utility": 95,
+        "timeout": 6,
+        "runnerExit": 1,
+        "ownExit": 1,
+        "logout": 1,
+        "away": 2,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 4184,
+        "cast": 177,
+        "walk": 2260,
+        "retained": 15,
+        "score": 0.1484375,
+        "paired": {
+          "v14": {
+            "delta": -0.640625,
+            "interval95": [
+              -0.7578125,
+              -0.515625
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 19,
+        "utility": 145,
+        "timeout": 8,
+        "runnerExit": 4,
+        "ownExit": 4,
+        "logout": 1,
+        "away": 5,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3446,
+        "cast": 194,
+        "walk": 2707,
+        "retained": 14,
+        "score": 0.2265625,
+        "paired": {
+          "step0": {
+            "delta": 0.078125,
+            "interval95": [
+              0.0078125,
+              0.1640625
+            ]
+          },
+          "v14": {
+            "delta": -0.5625,
+            "interval95": [
+              -0.671875,
+              -0.453125
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 19,
+        "utility": 115,
+        "timeout": 2,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 2,
+        "away": 2,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3749,
+        "cast": 197,
+        "walk": 2926,
+        "retained": 14,
+        "score": 0.1796875,
+        "paired": {
+          "step0": {
+            "delta": 0.03125,
+            "interval95": [
+              -0.0078125,
+              0.09375
+            ]
+          },
+          "v14": {
+            "delta": -0.609375,
+            "interval95": [
+              -0.734375,
+              -0.4765625
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 13,
+        "utility": 125,
+        "timeout": 6,
+        "runnerExit": 3,
+        "ownExit": 3,
+        "logout": 3,
+        "away": 6,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3173,
+        "cast": 233,
+        "walk": 3313,
+        "retained": 9,
+        "score": 0.1953125,
+        "paired": {
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.015625,
+              0.125
+            ]
+          },
+          "v14": {
+            "delta": -0.59375,
+            "interval95": [
+              -0.71875,
+              -0.46875
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 9,
+        "utility": 125,
+        "timeout": 13,
+        "runnerExit": 6,
+        "ownExit": 6,
+        "logout": 2,
+        "away": 8,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3558,
+        "cast": 205,
+        "walk": 3156,
+        "retained": 8,
+        "score": 0.1953125,
+        "paired": {
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.0078125,
+              0.1171875
+            ]
+          },
+          "v14": {
+            "delta": -0.59375,
+            "interval95": [
+              -0.734375,
+              -0.4375
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 15,
+        "utility": 95,
+        "timeout": 7,
+        "runnerExit": 1,
+        "ownExit": 1,
+        "logout": 1,
+        "away": 2,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3487,
+        "cast": 213,
+        "walk": 3041,
+        "retained": 12,
+        "score": 0.1484375,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              -0.046875,
+              0.0390625
+            ]
+          },
+          "v14": {
+            "delta": -0.640625,
+            "interval95": [
+              -0.7578125,
+              -0.515625
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 11,
+        "utility": 125,
+        "timeout": 7,
+        "runnerExit": 6,
+        "ownExit": 6,
+        "logout": 1,
+        "away": 7,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3745,
+        "cast": 200,
+        "walk": 3209,
+        "retained": 10,
+        "score": 0.1953125,
+        "paired": {
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              0.0,
+              0.1015625
+            ]
+          },
+          "v14": {
+            "delta": -0.59375,
+            "interval95": [
+              -0.7109375,
+              -0.46875
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 10,
+        "utility": 120,
+        "timeout": 11,
+        "runnerExit": 5,
+        "ownExit": 5,
+        "logout": 2,
+        "away": 7,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3420,
+        "cast": 216,
+        "walk": 3158,
+        "retained": 9,
+        "score": 0.1875,
+        "paired": {
+          "step0": {
+            "delta": 0.0390625,
+            "interval95": [
+              -0.0234375,
+              0.109375
+            ]
+          },
+          "v14": {
+            "delta": -0.6015625,
+            "interval95": [
+              -0.7109375,
+              -0.484375
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 13,
+        "utility": 135,
+        "timeout": 10,
+        "runnerExit": 3,
+        "ownExit": 3,
+        "logout": 4,
+        "away": 7,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3402,
+        "cast": 161,
+        "walk": 2787,
+        "retained": 10,
+        "score": 0.2109375,
+        "paired": {
+          "step0": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.015625,
+              0.15625
+            ]
+          },
+          "v14": {
+            "delta": -0.578125,
+            "interval95": [
+              -0.6953125,
+              -0.453125
+            ]
+          }
+        }
+      }
+    },
+    "browser/pursuit": {
+      "v14": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0
+      },
+      "step0": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 0,
+        "noOrders": 64,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "browser/deathmatch": {
+      "v14": {
+        "win": 19,
+        "utility": 190,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 1602,
+        "cast": 1063,
+        "walk": 271,
+        "retained": 10,
+        "score": 0.296875
+      },
+      "step0": {
+        "win": 18,
+        "utility": 180,
+        "timeout": 10,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 4031,
+        "cast": 42,
+        "walk": 1666,
+        "retained": 18,
+        "score": 0.28125,
+        "paired": {
+          "v14": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.15625,
+              0.125
+            ]
+          }
+        }
+      },
+      "step1": {
+        "win": 11,
+        "utility": 110,
+        "timeout": 12,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3707,
+        "cast": 52,
+        "walk": 1872,
+        "retained": 9,
+        "score": 0.171875,
+        "paired": {
+          "step0": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.21875,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.125,
+            "interval95": [
+              -0.25,
+              -0.015625
+            ]
+          }
+        }
+      },
+      "step2": {
+        "win": 17,
+        "utility": 170,
+        "timeout": 12,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3737,
+        "cast": 51,
+        "walk": 1918,
+        "retained": 14,
+        "score": 0.265625,
+        "paired": {
+          "step0": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.109375,
+              0.078125
+            ]
+          },
+          "v14": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.140625,
+              0.078125
+            ]
+          }
+        }
+      },
+      "step3": {
+        "win": 13,
+        "utility": 130,
+        "timeout": 17,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3052,
+        "cast": 47,
+        "walk": 2138,
+        "retained": 12,
+        "score": 0.203125,
+        "paired": {
+          "step0": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.15625,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.09375,
+            "interval95": [
+              -0.21875,
+              0.03125
+            ]
+          }
+        }
+      },
+      "step4": {
+        "win": 13,
+        "utility": 130,
+        "timeout": 12,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3680,
+        "cast": 58,
+        "walk": 2039,
+        "retained": 11,
+        "score": 0.203125,
+        "paired": {
+          "step0": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.15625,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -0.09375,
+            "interval95": [
+              -0.21875,
+              0.03125
+            ]
+          }
+        }
+      },
+      "step5": {
+        "win": 15,
+        "utility": 150,
+        "timeout": 10,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3518,
+        "cast": 57,
+        "walk": 2142,
+        "retained": 11,
+        "score": 0.234375,
+        "paired": {
+          "step0": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.140625,
+              0.046875
+            ]
+          },
+          "v14": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.1875,
+              0.046875
+            ]
+          }
+        }
+      },
+      "step6": {
+        "win": 17,
+        "utility": 170,
+        "timeout": 13,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3946,
+        "cast": 52,
+        "walk": 2003,
+        "retained": 14,
+        "score": 0.265625,
+        "paired": {
+          "step0": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.109375,
+              0.0625
+            ]
+          },
+          "v14": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.171875,
+              0.109375
+            ]
+          }
+        }
+      },
+      "step7": {
+        "win": 16,
+        "utility": 160,
+        "timeout": 12,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3776,
+        "cast": 67,
+        "walk": 1954,
+        "retained": 13,
+        "score": 0.25,
+        "paired": {
+          "step0": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.125,
+              0.046875
+            ]
+          },
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.15625,
+              0.0625
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 16,
+        "utility": 160,
+        "timeout": 13,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 3950,
+        "cast": 50,
+        "walk": 2013,
+        "retained": 12,
+        "score": 0.25,
+        "paired": {
+          "step0": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.125,
+              0.0625
+            ]
+          },
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.171875,
+              0.078125
+            ]
+          }
+        }
+      }
+    },
+    "south/pursuit": {
+      "v14": {
+        "win": 64,
+        "utility": 640,
+        "timeout": 0,
+        "runnerExit": 0,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 0,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 1025,
+        "cast": 413,
+        "walk": 3325,
+        "retained": 0,
+        "score": 1.0
+      },
+      "step0": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 17,
+        "ownExit": 0,
+        "logout": 47,
+        "away": 64,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 2158,
+        "cast": 0,
+        "walk": 1627,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "v14": {
+            "delta": -1.0,
+            "interval95": [
+              -1.0,
+              -1.0
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 23,
+        "ownExit": 0,
+        "logout": 41,
+        "away": 64,
+        "west": 1,
+        "noOrders": 0,
+        "attack": 2128,
+        "cast": 0,
+        "walk": 1927,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -1.0,
+            "interval95": [
+              -1.0,
+              -1.0
+            ]
+          }
+        }
+      },
+      "liveEscape": {
+        "win": 0,
+        "utility": 0,
+        "timeout": 0,
+        "runnerExit": 64,
+        "ownExit": 0,
+        "logout": 0,
+        "away": 64,
+        "west": 32,
+        "noOrders": 0,
+        "attack": 0,
+        "cast": 0,
+        "walk": 7456,
+        "retained": 0,
+        "score": 0.0,
+        "paired": {
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "v14": {
+            "delta": -1.0,
+            "interval95": [
+              -1.0,
+              -1.0
+            ]
+          }
+        }
+      }
+    },
+    "contact/pursuit": {
+      "v14": {
+        "win": 4,
+        "utility": 40,
+        "timeout": 0,
+        "runnerExit": 7,
+        "ownExit": 0,
+        "logout": 53,
+        "away": 60,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 255,
+        "cast": 170,
+        "walk": 377,
+        "retained": 0,
+        "score": 0.0625
+      },
+      "step0": {
+        "win": 2,
+        "utility": 20,
+        "timeout": 0,
+        "runnerExit": 36,
+        "ownExit": 0,
+        "logout": 26,
+        "away": 62,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 509,
+        "cast": 51,
+        "walk": 552,
+        "retained": 2,
+        "score": 0.03125,
+        "paired": {
+          "v14": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.125,
+              0.046875
+            ]
+          }
+        }
+      },
+      "step8": {
+        "win": 3,
+        "utility": 30,
+        "timeout": 0,
+        "runnerExit": 36,
+        "ownExit": 0,
+        "logout": 25,
+        "away": 61,
+        "west": 0,
+        "noOrders": 0,
+        "attack": 493,
+        "cast": 53,
+        "walk": 558,
+        "retained": 1,
+        "score": 0.046875,
+        "paired": {
+          "step0": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.046875,
+              0.09375
+            ]
+          },
+          "v14": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.0625,
+              0.03125
+            ]
+          }
+        }
+      }
+    }
+  }
+}

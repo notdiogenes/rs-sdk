@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Role Conditioning](V15-ROLES.md) · [Escape, Pursuit and Deathmatch scorecard](v15-roles-referee/qualification.json)
+
 [v15 · Parallel Starts by venue](V15-PARALLEL.md) · [Independent retention and comparison against v14 and pooled training](V15-PARALLEL-REFEREE.md)
 
 [v15 · Sustained Intent curriculum](V15-SUSTAIN.md) · [Independent combat retention and full-distance Escape](V15-SUSTAIN-REFEREE.md)

@@ -219,6 +219,9 @@ export async function trainBench(spec: {
         const fixture = match?.assistant;
         const mixed = match?.mixed;
         const verifyEscape = fixture?.verifyEscape || mixed?.verifyEscape;
+        if (mixed?.pursuing && (!mixed.verifyEscape || mixed.hunter || !match || match.gear?.[0].deathmatch))
+            throw Error('Pursuit requires one runner in Escape');
+        const runnerSeat = match && (mixed?.pursuing || mixed?.southProbe) ? 1 - match.side : match?.side ?? 0;
         // Development-only starting distribution. Check both directions before
         // admitting a lane. No coordinates or route are passed as action targets.
         let lane: { x: number; z: number } | undefined;
@@ -416,6 +419,10 @@ export async function trainBench(spec: {
                 Object.assign(sample,i===match.side ? { full:f.counts } : { rivalFull:f.counts });
             }
         }
+        if (mixed?.southProbe) {
+            if (!verifyEscape || mixed.development || !match) throw Error('South probe is evaluation only');
+            decide[runnerSeat] = runner(mixed.southProbe);
+        }
         if (!match && spec.replayRunner) decide[0] = runner(spec.replayRunner);
         if (study?.panel === 'retreat' && match) {
             const i = 1 - match.side;
@@ -571,7 +578,7 @@ export async function trainBench(spec: {
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
             if (verifyEscape && match) {
-                const locked = players[match.side].preventLogoutUntil > World.currentTick;
+                const locked = players[runnerSeat].preventLogoutUntil > World.currentTick;
                 escapeWindow.observe(locked, normal === 'draw');
                 // The reaction-time replay attempts once at the original
                 // confirmation tick + 8. A KO or an actual exit takes priority.
@@ -707,8 +714,8 @@ export async function trainBench(spec: {
                 // An isolated Referee check after the final observation. Never
                 // pass server clocks or logout actions to the helper.
                 if (verifyEscape && match && outcome === 'draw') {
-                    const defender = players[match.side];
-                    clients[match.side].buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, 2458 >> 8, 2458 & 255]));
+                    const defender = players[runnerSeat];
+                    clients[runnerSeat].buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, 2458 >> 8, 2458 & 255]));
                     frame = -1; // Close the combat log before the Referee's extra cycle.
                     World.cycle();
                     if (defender.slot === -1) {
@@ -718,7 +725,7 @@ export async function trainBench(spec: {
                         if (helper) helper.data.logoutAccepted = true;
                         record.outcome = 'logout';
                         if (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalV15 || mixed?.rivalWeights) {
-                            const logoutProof = { seat: match.side, ...escapeWindow, accepted: true };
+                            const logoutProof = { seat: runnerSeat, ...escapeWindow, accepted: true };
                             Object.assign(record, { logoutProof });
                             Object.assign(sample!, { logoutProof });
                         }

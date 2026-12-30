@@ -110,18 +110,19 @@ def normalize(g):
 def gradient(rows, w, credit, source=None):
     """Joint policy score for decisions, sampled plans, directions and renewals."""
     g = np.zeros_like(w)
+    end = 3 + w.shape[1]
     for row, adv in zip(rows, credit, strict=True):
         trace = row["audit"].get("trace", [])
         if np.ndim(adv) and np.shape(adv) != (len(trace),):
             raise ValueError("Credit and trace lengths differ")
         if not trace or not np.any(adv):
             continue
-        raw = np.array([z[:66] for z in trace])
-        x = raw[:, 3:59]
+        raw = np.array([z[: end + 7] for z in trace])
+        x = raw[:, 3:end]
         scale = np.broadcast_to(adv, len(trace)) / len(trace)
         idx = np.arange(len(trace))
         y = raw[:, 0].astype(int)
-        scores = raw[:, 59:66].copy()
+        scores = raw[:, end : end + 7].copy()
         legal = scores > -999
         if not legal[idx, y].all():
             raise ValueError("Illegal trace")
@@ -147,7 +148,7 @@ def gradient(rows, w, credit, source=None):
             p = 1 / (1 + np.exp(-(xp @ w[15]) / TEMP))
             g[15] += (scale[k] * (keep - p)) @ xp
         for k in np.flatnonzero(raw[:, 2] >= 0):
-            options = np.array(trace[k][66:]).reshape(-1, 5)[:, 1:]
+            options = np.array(trace[k][end + 7 :]).reshape(-1, 5)[:, 1:]
             probs = base.probs((options @ w[11:15] @ x[k])[None, :] / TEMP)[0]
             g[11:15] += scale[k] * np.outer(
                 options[int(raw[k, 2])] - probs @ options, x[k]

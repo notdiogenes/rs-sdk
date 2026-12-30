@@ -59,6 +59,7 @@ export type CombatConfig = {
     backbone?: Backbone;
     weights?: number[];
     v15?: number[];
+    pursuit?: boolean;
     explore?: number;
     fork?: import('./v15-sequence.js').Fork;
     audit?: V15Audit;

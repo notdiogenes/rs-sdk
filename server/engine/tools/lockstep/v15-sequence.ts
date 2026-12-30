@@ -13,13 +13,17 @@ const FOUR_WIDTH = 56;
 export const V15_FOUR_SIZE = OFFSET + 15 * FOUR_WIDTH + 1;
 // Optional sixteenth head scores keeping the current latent plan.
 export const V15_INTENT_SIZE = V15_FOUR_SIZE + FOUR_WIDTH;
+// Three role indicators crossed with eight observable features, shared across venues.
+const ROLE_WIDTH = FOUR_WIDTH + 3 * 8;
+export const V15_ROLE_SIZE = OFFSET + 16 * ROLE_WIDTH + 1;
 export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
 export type SequenceTrace = { trace?: number[][] };
-export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork) {
-    const intent = w.length === V15_INTENT_SIZE;
+export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork, pursuit = false) {
+    const roles = w.length === V15_ROLE_SIZE;
+    const intent = roles || w.length === V15_INTENT_SIZE;
     const extended = intent || w.length === V15_FOUR_SIZE;
-    const width = extended ? FOUR_WIDTH : WIDTH;
+    const width = roles ? ROLE_WIDTH : extended ? FOUR_WIDTH : WIDTH;
     const temperature = extended ? w[w.length - 1]! : 0;
     if (temperature < 0 || (temperature && seed === undefined)) throw Error('Invalid sampler');
     let random = seed === undefined ? undefined : randomStream(seed);
@@ -33,6 +37,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
         for (let i = 0; i < width; i++) sum += x[i]! * w[OFFSET + head * width + i]!;
         return sum;
     }
+    let previousFoe: [number, number] | undefined;
     let origin: [number, number] | undefined, previousXY: [number, number] | undefined;
     // Exploration and fixed-temperature inference use a stream independent of combat RNG.
     function pick(scores: number[]) {
@@ -80,6 +85,16 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
                 (v.x - previousXY[0]) / 2, (v.z - previousXY[1]) / 2,
                 Math.min(1, age / 300));
             previousXY = [v.x, v.z];
+        }
+        if (roles) {
+            const fx = v.foeX!, fz = v.foeZ!;
+            previousFoe ??= [fx, fz];
+            const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+            const state = [1, clamp(v.foe.distance / 12), clamp((fx - v.x) / 8), clamp((fz - v.z) / 8),
+                clamp((fx - previousFoe[0]) / 2), clamp((fz - previousFoe[1]) / 2), +!!v.caught, v.hp / v.maxHp];
+            previousFoe = [fx, fz];
+            const role = pursuit ? 1 : ctx[1]! > 0 ? 0 : 2;
+            for (let i = 0; i < 3; i++) for (const n of state) x.push(i === role ? n : 0);
         }
         // At a decision boundary, compare renewal with retaining the
         // previous code. The first decision always samples a new code.

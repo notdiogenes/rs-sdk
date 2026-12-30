@@ -32,6 +32,9 @@ export type Mixed = {
     explore?: number;
     fork?: import('./v15-sequence.js').Fork;
     hunter?: boolean;
+    pursuing?: boolean;
+    southProbe?: 'immediate' | 'short';
+    rivalExplore?: number;
     development?: boolean;
     curriculumDepth?: number;
     opponent?: 'v15' | 'v14' | 'v13' | 'reversal';
@@ -75,11 +78,14 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     const candidateWeights = defending ? test.v15 : test.rivalV15;
     const weights = defending ? test.weights : test.rivalWeights;
     if (actor === 'v15' ? !candidateWeights : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');
-    if (!defending && test.hunter) mode = 'deathmatch';
+    const chasing = !!(defending ? test.pursuing : test.hunter);
+    if (chasing) mode = 'deathmatch';
+    const pursuit = chasing && actor === 'v15' && (defending || test.rivalExplore !== undefined);
     const config = {
         backbone: actor === 'v14' || actor === 'v13' ? base : undefined,
         v15: actor === 'v15' ? candidateWeights : undefined,
-        explore: defending ? test.explore : undefined,
+        pursuit,
+        explore: defending ? test.explore : test.rivalExplore,
         fork: defending ? test.fork : undefined,
         audit,
         safety: test.safety,
@@ -93,7 +99,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     };
     const candidate =
         actor === 'v15' && test.fleet
-            ? candidateCombat(() => ({ v15: test.v15!, audit, explore: test.explore, fork: test.fork, allowRescue: false }))
+            ? candidateCombat(() => ({ v15: test.v15!, pursuit, audit, explore: test.explore, fork: test.fork, allowRescue: false }))
             : defending && actor === 'v14' && test.fleet
               ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
               : undefined;
