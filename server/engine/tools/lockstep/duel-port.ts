@@ -24,6 +24,9 @@ export type DuelInfo = {
 
 export type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
     combat?: DuelInfo;
+    selfFace?: number;
+    underground?: boolean;
+    wilderness?: { slot: number; opponent: string; presence: object };
     cycles: number[];
     types: number[];
     visible: Set<string>;
@@ -36,7 +39,7 @@ export type Game = {
     setSpecialAttack?(on: boolean): { success: boolean };
     ingame: boolean;
     pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
-    pvpFrame(): Snapshot | null;
+    pvpFrame(watchSlot?: number): Snapshot | null;
     clickComponent(id: number): boolean;
     useInventoryItem(slot: number, option: number): boolean;
     walkTo(x: number, z: number, running: boolean): { moved: boolean };
@@ -46,8 +49,14 @@ export type DuelResult = { off: string } | { off?: never; status: string; decisi
 export type DuelFactory = (
     game: Game,
     model: Model,
-    start: Snapshot
+    start: Snapshot,
+    policy?: 'deathmatch' | 'escape'
 ) => {
+    readonly watchSlot?: number;
+    readonly contact: number;
+    readonly delayed: boolean;
+    readonly rescue: boolean;
+    readonly confirmed: boolean;
     step(frame: Snapshot): DuelResult;
     stop(): void;
 };

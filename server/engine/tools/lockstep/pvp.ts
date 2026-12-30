@@ -380,7 +380,7 @@ export async function trainBench(spec: {
                 if (!outfitted(i)) continue;
                 const f = mixedFighter(mode,i,players[i],players[1-i],
                     { walk:isLineOfWalk, sight:isLineOfSight },clients[i],mixed,i===match.side);
-                decide[i] = (t,v) => f.act(t,v as MobileView,facing![1-i]===32768+players[i].slot);
+                decide[i] = (t,v) => f.act(t,v as MobileView,facing![1-i]===32768+players[i].slot,facing![i]);
                 Object.assign(sample,i===match.side ? { full:f.counts } : { rivalFull:f.counts });
             }
         }

@@ -52,7 +52,7 @@ export function helper(
     function check() {
         if ((policy || full) && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
     }
-    function arm(mode: AssistantMode, model: Model) {
+    function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' = 'escape') {
         if (policy || full) stop();
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
@@ -60,8 +60,8 @@ export function helper(
             if (!createDuel || !game.pvpLine || !game.interactPlayer || !game.spellOnPlayer || !game.setSpecialAttack)
                 return stop('Off · reopen Browser to load Full Combat');
             last = clock();
-            full = createDuel(game, model, start);
-            render('Full Combat · waiting for a duel', true);
+            full = createDuel(game, model, start, policyMode);
+            render('Full Combat · watching for Wilderness or a duel', true);
             return;
         }
         if (mode === 'retaliate' && !start.native) return stop('Enable Auto Retaliate in game or choose Defend');
@@ -89,7 +89,7 @@ export function helper(
             if (full) {
                 last = clock();
                 const session = full;
-                const frame = game.pvpFrame();
+                const frame = game.pvpFrame(session.watchSlot);
                 if (!frame) return stop('Off · player unavailable');
                 const result = session.step(frame);
                 if (full !== session) return;
@@ -182,8 +182,7 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
     const fullHint = get('full-hint');
     const syncMode = () => {
         const full = mode.value === 'full';
-        settings.hidden = full;
-        settings.disabled = full || mode.disabled;
+        settings.disabled = mode.disabled;
         if (fullHint) fullHint.hidden = !full;
     };
     mode.onchange = syncMode;
@@ -206,8 +205,8 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
         if (mode.disabled) controller.stop();
         else {
             history.replaceChildren();
-            const config = mode.value === 'full' ? 'deathmatch' : settings.value;
-            controller.arm(mode.value as AssistantMode, models[config as keyof typeof models] as Model);
+            const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
+            controller.arm(mode.value as AssistantMode, models[config] as Model, config);
         }
         document.querySelector('canvas')?.focus();
     };

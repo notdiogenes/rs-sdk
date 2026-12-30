@@ -4,7 +4,7 @@
 
 The previous and updated sessions both recorded 48 separation draws in Escape. The entire survival increase came from 55 additional wins. Mean prayer use increased by 6.91 points in Escape and 2.42 points in Deathmatch. In Deathmatch, offense alone increased wins from 6 to 42. Prayer alone gave 10 wins. Together they gave 60. [Scorecards](efficiency/metrics.csv) · [Paired results](efficiency/paired.csv)
 
-The separate Goondelf regression check matched all 128 paired fight records. Both versions won 30/64 Escape fights and 37/64 Deathmatches. The local two-player audit found no recorded defender skulls, opening rolls, wrong-target attacks or offensive commands before contact. These results cover the local model and engine. Live Fleet Desk dispatch remains separate. [Goondelf check](efficiency/goondelf.csv.gz) · [Audit](efficiency_referee.py) · [Fleet Desk](../../fleet-pvp-assistant.ts)
+The separate Goondelf regression check matched all 128 paired fight records. Both versions won 30/64 Escape fights and 37/64 Deathmatches. The local two-player audit found no recorded defender skulls, opening rolls, wrong-target attacks or offensive commands before contact. These results cover the local model and engine. The [Fleet Desk integration and separate mixed-loadout comparison](WILDERNESS.md) followed. [Goondelf check](efficiency/goondelf.csv.gz) · [Audit](efficiency_referee.py) · [Fleet Desk](../../fleet-pvp-assistant.ts)
 
 ## Results by mode and starting level
 

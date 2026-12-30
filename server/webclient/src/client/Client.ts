@@ -843,7 +843,7 @@ export class Client extends GameShell {
     }
 
     // One snapshot per decoded PLAYER_INFO. No draft text or guessed damage source.
-    pvpFrame() {
+    pvpFrame(watchSlot?: number) {
         const self = this.localPlayer;
         if (!this.ingame || !self || this.selfSlot < 0) return null;
         const threats = [];
@@ -851,6 +851,7 @@ export class Client extends GameShell {
         const visible = new Set<string>();
         const face = 32768 + this.selfSlot;
         let opponent = '';
+        let facingSlot: number | undefined;
         for (let i = 0; i < this.playerCount; i++) {
             const index = this.playerIds[i];
             const p = this.players[index];
@@ -862,7 +863,10 @@ export class Client extends GameShell {
             const player = { key, ...this.pvpSignals?.get(p), weapon: weapon >= 512 ? weapon - 512 : -1,
                 distance: Math.max(Math.abs(p.x - self.x), Math.abs(p.z - self.z)) >> 7, overhead: p.headicons & 56 };
             nearby.push(player);
-            if (p.faceEntity === face) threats.push(player);
+            if (p.faceEntity === face) {
+                facingSlot = index;
+                threats.push(player);
+            }
         }
         let npc = false;
         for (let i = 0; i < this.npcCount; i++) {
@@ -886,7 +890,16 @@ export class Client extends GameShell {
             slot: this.hintPlayer, opponent, started: this.duelStarted,
             noFood: (rules & (1 << 8)) !== 0, noPrayer: (rules & (1 << 9)) !== 0
         } : undefined;
-        const rival = duel && opponent ? this.players[duel.slot] : undefined;
+        // Only inspect a visible slot. Keep tracking the same player through a
+        // brief face clear, never substitute another player at the same index.
+        const watched = watchSlot ?? (threats.length === 1 ? facingSlot : undefined);
+        const underground = this.mainOverlayId === 197 && this.minusedlevel === 0;
+        const candidate = (surface || underground) && this.playerOp?.[1] === 'Attack' && watched !== undefined ? this.players[watched] : undefined;
+        const key = watched + '/' + candidate?.name;
+        const wilderness = candidate && watched !== undefined && visible.has(key) ? {
+            slot: watched, opponent: key, presence: candidate
+        } : undefined;
+        const rival = duel && opponent ? this.players[duel.slot] : wilderness ? candidate : undefined;
         const signal = this.pvpSignals?.get(self);
         // Route heads are the latest decoded tiles, independent of render interpolation.
         const combat = rival ? {
@@ -904,7 +917,7 @@ export class Client extends GameShell {
         } : undefined;
         const eligible = duel ? duel.started && !!opponent && threats.every(p => p.key === opponent)
                               : surface || this.mainOverlayId === 197;
-        return { threats, visible, nearby, combat, effect: self.spotanimId, npc, pack, active, surface, duel,
+        return { threats, visible, nearby, combat, wilderness, underground, selfFace: self.faceEntity ?? -1, effect: self.spotanimId, npc, pack, active, surface, duel,
             x: this.mapBuildBaseX + (self.x >> 7), z: this.mapBuildBaseZ + (self.z >> 7),
             blocked: !eligible || this.mainModalId !== -1 ||
                 this.sideModalId !== -1 || this.chatModalId !== -1,

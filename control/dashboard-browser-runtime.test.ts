@@ -106,6 +106,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('Return to VPS');
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
+    expect(shell).toContain('Wilderness needs Auto Retaliate');
+    expect(shell).not.toContain('Duel Arena only');
     const game = await service.module('game');
     expect(game).toContain('rs-sdk.maxbittker.com');
     expect(game).toContain('file=worker');

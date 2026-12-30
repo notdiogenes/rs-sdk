@@ -1,5 +1,6 @@
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
+import { fleetFighter } from './fleet-fixture.js';
 import { routedWalk } from './assistant-fixture.js';
 import { Assistant, type Model } from './assistant.js';
 import cues from './combat-data.js';
@@ -17,6 +18,7 @@ export type Mixed = {
     policy: Option | Table;
     rival: Option;
     support?: Model;
+    fleet?: Model;
     allowArea?: boolean;
     forceTranslation?: boolean;
     pairedHit?: boolean;
@@ -66,6 +68,7 @@ export function mixedFighter(
         forceTranslation: test.forceTranslation,
         policy: defending ? test.policy : test.rival
     };
+    const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
     const fighter = fullCombat(config);
     const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;
@@ -106,7 +109,7 @@ export function mixedFighter(
     };
     return {
         counts,
-        act(t: number, v: MobileView, facing: boolean): MobileAction {
+        act(t: number, v: MobileView, facing: boolean, selfFace: number): MobileAction {
             const weapon = v.weapon ?? -1;
             const signals = v.signals!;
             const foe = {
@@ -135,6 +138,12 @@ export function mixedFighter(
                 if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk);
                 else bufferAction(client, a);
             };
+            if (fleet) {
+                if (p.getVar(43) === 1) counts.rapidTicks++;
+                Object.assign(counts, fleet(t, v, foe, facing, selfFace, send));
+                if (counts.orders && counts.contact < 0) throw Error('Fleet command before contact');
+                return null;
+            }
             if (helper) {
                 helper.step(
                     {

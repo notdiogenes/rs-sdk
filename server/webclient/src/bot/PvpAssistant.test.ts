@@ -457,14 +457,14 @@ test('Full Combat disarms on changed identity, lost hints, ambiguity, invalid ar
     }
 });
 
-test('Full Combat stays idle on Wilderness hits, including when native retaliation is disabled', () => {
+test('Full Combat disarms in the Wilderness when native retaliation is disabled', () => {
     const { c, control, plan, states, actions } = fixture();
     c.var[172] = 1;
     control.arm('full', plan);
     c.localPlayer.damageCycles[0]++;
     c.pvpAssistant.tick();
     expect(actions).toEqual([]);
-    expect(states.at(-1)?.[0]).toContain('waiting for a duel');
+    expect(states.at(-1)?.[0]).toContain('Enable Auto Retaliate');
 });
 
 test('Full Combat blocks casting through a wall or with the wrong magic tab', async () => {
@@ -476,4 +476,137 @@ test('Full Combat blocks casting through a wall or with the wrong magic tab', as
         tick();
         expect(packets).toEqual([]);
     }
+});
+
+async function wild(mode: 'deathmatch' | 'escape' = 'deathmatch', weapon = 1333, underground = false) {
+    const f = await fullRing(0, weapon);
+    const { c, control, plan } = f;
+    control.stop();
+    c.mainOverlayId = underground ? 197 : 193;
+    c.playerOp[1] = 'Attack';
+    c.hintType = 0;
+    c.mapBuildBaseX = 3105;
+    c.mapBuildBaseZ = underground ? 9900 : 3751;
+    c.var[172] = 0;
+    c.localPlayer.faceEntity = -1;
+    c.walkTo = (x: number, z: number) => {
+        f.actions.push(['walk', x, z]);
+        return { moved: true };
+    };
+    IfType.list[3214] = { linkObjType: [386], linkObjNumber: [1] } as any;
+    control.arm('full', plan, mode);
+    return f;
+}
+
+for (const underground of [false, true]) {
+    test('Full Combat waits for a hit and matching native response, then attacks only the bound slot, underground=' + underground, async () => {
+        const { c, tick, actions, packets, states, type } = await wild('deathmatch', 1333, underground);
+        tick(false);
+        tick();
+        expect(states.at(-1)?.[0]).toContain('waiting for native retaliation');
+        expect([actions, packets]).toEqual([[], []]);
+        c.localPlayer.faceEntity = 32769;
+        tick(false);
+        expect(packets).toEqual([[51, 1]]);
+        expect(states.at(-1)?.[0]).toContain('Rival');
+        await type('stop');
+        expect(c.chatInput).toBe('');
+        tick();
+        expect(states.at(-1)?.[1]).toBe(false);
+        expect(packets).toHaveLength(1);
+    });
+}
+
+test('A stale target, a poison splat or a native turn alone cannot start Wilderness offense', async () => {
+    const { c, tick, control, plan, packets } = await wild();
+    c.localPlayer.faceEntity = 32769;
+    tick(false);
+    c.localPlayer.damageTypes[0] = 2;
+    tick();
+    expect(packets).toEqual([]);
+    c.localPlayer.damageTypes[0] = 1;
+    control.arm('full', plan, 'deathmatch');
+    tick();
+    expect(packets).toEqual([]);
+});
+
+test('A fresh native lock through a delayed hit is valid, a stale cleared one is not', async () => {
+    for (const clear of [false, true]) {
+        const { c, tick, packets } = await wild();
+        c.localPlayer.faceEntity = 32769;
+        tick(false);
+        if (clear) c.localPlayer.faceEntity = -1;
+        for (let i = 0; i < 5; i++) tick(false);
+        expect(packets).toEqual([]);
+        tick();
+        expect(packets).toEqual(clear ? [] : [[51, 1]]);
+    }
+});
+
+test('Full Combat disarms on ambiguous threats, target replacement, loss of PvP permission, or a map transition', async () => {
+    for (const change of [
+        (c: any) => c.players[0].faceEntity = 32777,
+        (c: any) => c.players[1] = { ...c.players[1] },
+        (c: any) => c.players[1].name = 'Other',
+        (c: any) => c.playerCount = 1,
+        (c: any) => c.localPlayer.faceEntity = 32768,
+        (c: any) => c.playerOp[1] = null,
+        (c: any) => c.mainOverlayId = 197,
+        (c: any) => c.mainOverlayId = -1,
+        (c: any) => c.var[172] = 1,
+        (c: any) => c.var[108] = 3,
+        (c: any) => c.mainModalId = 6412,
+        (c: any) => Object.assign(c, { npcCount: 1, npcIds: [0], npc: [{ faceEntity: 32777 }] })
+    ]) {
+        const { c, tick, packets, states } = await wild();
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        expect(packets).toHaveLength(1);
+        change(c);
+        tick();
+        expect(states.at(-1)?.[1]).toBe(false);
+        expect(packets).toHaveLength(1);
+    }
+});
+
+test('Wilderness Full Combat rechecks the target between a staff switch and the cast', async () => {
+    const { c, tick, packets } = await wild('deathmatch', 1205);
+    c.players[1].x = 896;
+    c.localPlayer.faceEntity = 32769;
+    IfType.list[3214] = { linkObjType: [1382, 563, 386], linkObjNumber: [1, 40, 2] } as any;
+    const changes: number[] = [];
+    c.useInventoryItem = (slot: number) => {
+        changes.push(slot);
+        c.players[1].name = 'Other';
+        return true;
+    };
+    tick();
+    expect(changes).toEqual([0]);
+    expect(packets).toEqual([]);
+});
+
+test('Full Combat honors Escape for an unarmed surface opening and leaves logout manual', async () => {
+    for (const mode of ['escape', 'deathmatch'] as const) {
+        const { c, control, tick, actions, states } = await wild(mode, -1);
+        const { default: plans } = await import('../../../../control/bench/pvp/breakout/policies.json');
+        IfType.list[3214] = { linkObjType: [], linkObjNumber: [] } as any;
+        c.statEffectiveLevel[5] = 0;
+        control.arm('full', plans[mode] as Parameters<typeof control.arm>[1], mode);
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        expect(actions.some(a => Array.isArray(a) && a[0] === 'walk')).toBe(mode === 'escape');
+        expect(actions).not.toContain(2458);
+        expect(states.at(-1)?.[0].includes('Disengaging')).toBe(mode === 'escape');
+    }
+});
+
+test('Wilderness disarms when both damage and new hostile cues go quiet', async () => {
+    const { c, tick, states, packets } = await wild();
+    c.localPlayer.faceEntity = 32769;
+    tick();
+    for (let i = 0; i < 11; i++) tick(false);
+    expect(states.at(-1)?.[0]).toContain('Contact expired');
+    const sent = packets.length;
+    tick();
+    expect(packets).toHaveLength(sent);
 });

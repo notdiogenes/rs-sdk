@@ -1,3 +1,4 @@
+import { EDGE_Z } from './arena-map.js';
 import { combatSession } from './combat-session.js';
 import efficiency from './efficiency-options.js';
 import { items, spells } from './combat-items.js';
@@ -52,10 +53,17 @@ function describe(a: Order) {
     return 'charge';
 }
 
-export const duelCombat: DuelFactory = (game, model, start) => {
+export const duelCombat: DuelFactory = (game, model, start, policy = 'escape') => {
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
     let bound: Snapshot['duel'] = start.duel;
+    let wild: Snapshot['wilderness'];
+    let lastFace = start.selfFace ?? -1,
+        surface = false;
+    let turned = -Infinity,
+        lastHit = -Infinity,
+        lastAttack = -Infinity,
+        confirmed = false;
     let bits: number | undefined;
     let selfSlot: number | undefined;
     let cycles = start.cycles.slice(),
@@ -63,8 +71,8 @@ export const duelCombat: DuelFactory = (game, model, start) => {
     let stopped = false,
         tick = 0;
     const map: Terrain = {
-        walk: (_, x, z, X, Z) => !!arena?.inside(X, Z) && !!game.pvpLine?.(false, x, z, X, Z),
-        sight: (_, x, z, X, Z) => !!arena?.inside(X, Z) && !!game.pvpLine?.(true, x, z, X, Z)
+        walk: (_, x, z, X, Z) => (wild ? Z >= EDGE_Z - 1 : !!arena?.inside(X, Z)) && !!game.pvpLine?.(false, x, z, X, Z),
+        sight: (_, x, z, X, Z) => (wild ? Z >= EDGE_Z - 1 : !!arena?.inside(X, Z)) && !!game.pvpLine?.(true, x, z, X, Z)
     };
     function stop() {
         stopped = true;
@@ -72,13 +80,31 @@ export const duelCombat: DuelFactory = (game, model, start) => {
     }
     function authorized(v: Snapshot | null) {
         const c = v?.combat,
-            ring = v?.duel;
+            ring = v?.duel,
+            target = bound ?? wild;
+        if (!v || !c || !target) return false;
+        const w = v.wilderness;
+        const valid = wild
+            ? !ring &&
+              v.surface === surface &&
+              (v.surface || !!v.underground) &&
+              v.native &&
+              w?.presence === wild.presence &&
+              w.slot === wild.slot &&
+              w.opponent === wild.opponent &&
+              (v.selfFace === -1 || v.selfFace === 32768 + w.slot) &&
+              c.z >= EDGE_Z &&
+              c.foeZ >= EDGE_Z &&
+              Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) <= 15
+            : ring?.started &&
+              ring.slot === bound?.slot &&
+              ring.opponent === bound.opponent &&
+              arena?.inside(c.x, c.z) &&
+              arena.inside(c.foeX, c.foeZ);
         return (
             !stopped &&
             game.ingame &&
-            !!v &&
-            !!c &&
-            !!ring?.started &&
+            valid &&
             !v.blocked &&
             !v.npc &&
             c.level === 0 &&
@@ -87,55 +113,66 @@ export const duelCombat: DuelFactory = (game, model, start) => {
             v.hp > 0 &&
             c.animation !== 836 &&
             c.foeHp !== 0 &&
-            ring.slot === bound?.slot &&
-            ring.opponent === bound.opponent &&
-            v.visible.has(ring.opponent) &&
-            !!v.nearby?.some(p => p.key === ring.opponent) &&
+            v.visible.has(target.opponent) &&
+            !!v.nearby?.some(p => p.key === target.opponent) &&
             v.threats.length <= 1 &&
-            v.threats.every(p => p.key === ring.opponent) &&
-            arena?.inside(c.x, c.z) &&
-            arena.inside(c.foeX, c.foeZ)
+            v.threats.every(p => p.key === target.opponent)
         );
     }
 
     function step(v: Snapshot): DuelResult {
         const c = v.combat,
             ring = v.duel;
-        const before = cycles;
+        const before = cycles,
+            priorFace = lastFace;
+        lastFace = v.selfFace ?? -1;
         cycles = v.cycles.slice();
         const prior = other;
         other = c?.foeCycles.slice() ?? [];
         if (stopped || !game.ingame || v.hp <= 0) return { off: 'Stopped' };
         if (bound && (!ring || ring.slot !== bound.slot || (bound.started && !ring.started))) return { off: 'Duel ended' };
-        if (!ring) return { status: 'Full Combat · waiting for a duel' };
-        if (bound?.opponent && bound.opponent !== ring.opponent) return { off: 'Duel opponent lost or changed' };
-        bound = ring;
-        if (!ring.started) return { status: 'Full Combat · waiting for FIGHT!' };
-        if (!ring.opponent && !actor) return { status: 'Full Combat · waiting for marked opponent' };
-        const foe = v.nearby?.find(p => p.key === ring.opponent);
+        if (wild && !v.wilderness) return { off: 'Wilderness contact lost · check logout manually' };
+        if (ring) {
+            if (wild || (bound?.opponent && bound.opponent !== ring.opponent)) return { off: 'Duel opponent lost or changed' };
+            bound = ring;
+            if (!ring.started) return { status: 'Full Combat · waiting for FIGHT!' };
+            if (!ring.opponent && !actor) return { status: 'Full Combat · waiting for marked opponent' };
+        } else {
+            if (!v.surface && !v.underground) return { status: 'Full Combat · waiting for Wilderness or a duel' };
+            if (!v.native) return { off: 'Enable Auto Retaliate for Wilderness Full Combat' };
+            if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
+            if (!wild) {
+                if (v.blocked || v.npc || v.threats.length !== 1 || !v.wilderness || v.wilderness.opponent !== v.threats[0].key)
+                    return { status: 'Full Combat · watching for a single attacker' };
+                wild = v.wilderness;
+                surface = v.surface;
+            }
+        }
+        const target = ring ?? wild!;
+        const foe = v.nearby?.find(p => p.key === target.opponent);
         if (
             !c ||
             !foe ||
-            !ring.opponent.startsWith(ring.slot + '/') ||
-            ring.slot === c.selfSlot ||
-            !Number.isInteger(ring.slot) ||
-            ring.slot < 0 ||
-            ring.slot >= 2047 ||
+            !target.opponent.startsWith(target.slot + '/') ||
+            target.slot === c.selfSlot ||
+            !Number.isInteger(target.slot) ||
+            target.slot < 0 ||
+            target.slot >= 2047 ||
             !Number.isInteger(c.rules) ||
             c.rules < 0 ||
             c.rules >= 1 << 14 ||
             c.worn.length < 14 ||
             c.worn[3] !== v.weapon
         )
-            return { off: 'Incomplete duel information' };
-        arena ??= ringAt(c.x, c.z);
+            return { off: 'Incomplete combat information' };
+        if (ring) arena ??= ringAt(c.x, c.z);
         bits ??= c.rules;
         selfSlot ??= c.selfSlot;
-        if (!arena || !authorized(v)) return { off: 'Duel interrupted or target uncertain' };
+        if (!authorized(v)) return { off: 'Combat interrupted or target uncertain' };
         if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
-        const rules = { ...limits, noPrayer: limits.noPrayer || ring.noPrayer, noFood: limits.noFood || ring.noFood };
+        const rules = { ...limits, noPrayer: limits.noPrayer || !!ring?.noPrayer, noFood: limits.noFood || !!ring?.noFood };
         const canWear = (id: number) => {
             const item = items[id];
             if (!item) return false;
@@ -146,12 +183,12 @@ export const duelCombat: DuelFactory = (game, model, start) => {
             return !limits.noArmour && (item[0] === 4 || item[0] === 7) && (c.base[1] ?? 0) >= item[4];
         };
         actor ??= combatSession({
-            mode: 'deathmatch',
-            efficiency: efficiency.deathmatch,
+            mode: wild ? policy : 'deathmatch',
+            efficiency: efficiency[wild ? policy : 'deathmatch'],
             escapeModel: model,
-            seat: c.selfSlot < ring.slot ? 0 : 1,
-            opponent: ring.slot,
-            opponentKey: ring.opponent,
+            seat: c.selfSlot < target.slot ? 0 : 1,
+            opponent: target.slot,
+            opponentKey: target.opponent,
             duel: arena,
             map
         });
@@ -200,7 +237,7 @@ export const duelCombat: DuelFactory = (game, model, start) => {
             slot: spare?.[0] ?? -1,
             shield: c.worn[5],
             shieldSlot: -1,
-            foe: { index: ring.slot, weapon: foe.weapon, distance, hp: c.foeHp, maxHp: c.foeMax },
+            foe: { index: target.slot, weapon: foe.weapon, distance, hp: c.foeHp, maxHp: c.foeMax },
             hits,
             targetDamage,
             overhead: foe.overhead,
@@ -214,12 +251,27 @@ export const duelCombat: DuelFactory = (game, model, start) => {
             incoming: foe.animation === 710 || foe.animation === 1161,
             elementalCast: [711, 727, 1162, 1167].includes(foe.animation ?? -1)
         };
+        // A player's face target alone is not proof of aggression. Require a
+        // fresh native turn toward that same player near the incoming hit.
+        if (wild && v.wilderness) {
+            // A splash can trigger retaliation before the first visible splat.
+            // A continuous lock counts only if we observed its start after Arm.
+            if (lastFace === 32768 + wild.slot && (priorFace !== lastFace || turned === tick - 1)) turned = tick;
+            if (hits.some(h => h.type === 'damage_taken')) lastHit = tick;
+            if (confirmed && v.threats.length === 1 && attackCue(foe)) lastAttack = tick;
+            if (actor.contact >= 0 && (actor.rescue ? tick - lastHit > 180 : tick - Math.max(lastAttack, lastHit) > 10))
+                return { off: 'Contact expired · check logout manually' };
+        }
         const orders = actor.step(tick++, frame, { ...v, nearby: v.nearby! });
-        if (actor.stopped) return { off: 'Duel interrupted' };
+        if (actor.stopped) return { off: 'Combat interrupted' };
+        if (wild && actor.contact >= 0 && !confirmed && Math.abs(turned - lastHit) <= 3 && tick - 1 - lastHit <= 3)
+            confirmed = true;
         const evidence = attackCue(foe) ?? equippedCue(foe);
         const style = evidence ? evidence.style + ' (' + evidence.source + ')' : 'unknown';
         if (actor.contact < 0) return { status: 'Full Combat · waiting for incoming hit', decision: 'Opponent · ' + style };
 
+        if (wild && !confirmed && !actor.rescue)
+            return { status: 'Full Combat · waiting for native retaliation', decision: 'Opponent · ' + style };
         // Equipment requests and the hit share one client tick. The server
         // confirms equipment on a later frame. Abort a failed prerequisite.
         let weapon = v.weapon;
@@ -232,7 +284,8 @@ export const duelCombat: DuelFactory = (game, model, start) => {
                     .map(name)
                     .join(', ') || 'No protection';
         const send = (a: Order) => {
-            const now = game.pvpFrame();
+            const now = game.pvpFrame(wild?.slot);
+            if (wild && (!confirmed || actor?.rescue) && !('walk' in a || 'eat' in a || 'pray' in a)) return false;
             if (
                 !now ||
                 !authorized(now) ||
@@ -249,7 +302,14 @@ export const duelCombat: DuelFactory = (game, model, start) => {
                 if (a.pray >= 12) prayer = (ok ? 'Requested ' : 'Blocked ') + name(a.pray);
                 return ok;
             }
-            if ('walk' in a) return !rules.noMovement && map.walk(0, c.x, c.z, ...a.walk) && game.walkTo(...a.walk, true).moved;
+            if ('walk' in a) {
+                // Escape waypoints use the client's routefinder around scenery.
+                const allowed =
+                    wild && actor?.rescue
+                        ? a.walk[1] >= EDGE_Z - 1 && Math.max(Math.abs(a.walk[0] - c.x), Math.abs(a.walk[1] - c.z)) <= 24
+                        : map.walk(0, c.x, c.z, ...a.walk);
+                return !rules.noMovement && allowed && game.walkTo(...a.walk, true).moved;
+            }
             if ('eat' in a) {
                 const id = a.id ?? 385;
                 return !rules.noFood && food.has(id) && has(a.eat, id) && game.useInventoryItem(a.eat, 1);
@@ -273,7 +333,7 @@ export const duelCombat: DuelFactory = (game, model, start) => {
                     now.combat?.magicTab !== (now.ancient ? 12855 : 1151) ||
                     now.ancient !== v.ancient ||
                     rules.noMagic ||
-                    a.cast !== ring.slot ||
+                    a.cast !== target.slot ||
                     distance > 9 ||
                     !map.sight(0, c.x, c.z, c.foeX, c.foeZ)
                 )
@@ -281,17 +341,17 @@ export const duelCombat: DuelFactory = (game, model, start) => {
                 const kit = supplies({ ...frame, pack: now.pack }, { ...frame, magic: now.magic });
                 return (
                     kit.magic.some(m => m.spell.component === a.component) &&
-                    !!game.spellOnPlayer?.(ring.slot, a.component, false).success
+                    !!game.spellOnPlayer?.(target.slot, a.component, false).success
                 );
             }
             if ('attack' in a) {
                 const ranged = weaponStyle(weapon) === 'ranged';
-                if (a.attack !== ring.slot || (ranged ? rules.noRanged : rules.noMelee) || (rules.noSpecial && now.special))
+                if (a.attack !== target.slot || (ranged ? rules.noRanged : rules.noMelee) || (rules.noSpecial && now.special))
                     return false;
                 const reach = ranged ? (items[weapon]?.[3] ?? 1) : 1;
                 const approach = distance > reach || !map.sight(0, c.x, c.z, c.foeX, c.foeZ);
                 if (rules.noMovement && approach) return false;
-                return !!game.interactPlayer?.(ring.slot, 2, approach).success;
+                return !!game.interactPlayer?.(target.slot, 2, approach).success;
             }
             return false;
         };
@@ -303,10 +363,29 @@ export const duelCombat: DuelFactory = (game, model, start) => {
             if (!ok) break;
         }
         return {
-            status: 'Full Combat · ' + ring.opponent.slice(ring.opponent.indexOf('/') + 1),
+            status:
+                (actor.rescue ? 'Disengaging · ' : 'Full Combat · ') + target.opponent.slice(target.opponent.indexOf('/') + 1),
             decision: 'Opponent · ' + style + ' · ' + prayer,
             record: log.length ? tick + ' · Requested ' + log.join(', ') : undefined
         };
     }
-    return { step, stop };
+    return {
+        step,
+        stop,
+        get watchSlot() {
+            return wild?.slot;
+        },
+        get contact() {
+            return actor?.contact ?? -1;
+        },
+        get confirmed() {
+            return confirmed;
+        },
+        get rescue() {
+            return !!actor?.rescue;
+        },
+        get delayed() {
+            return !!actor?.delayed;
+        }
+    };
 };
