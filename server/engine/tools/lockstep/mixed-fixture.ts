@@ -21,7 +21,7 @@ export type Mixed = {
     forceTranslation?: boolean;
     pairedHit?: boolean;
     verifyEscape?: boolean;
-    session?: Pick<SessionConfig, 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
+    session?: Pick<SessionConfig, 'efficiency' | 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
 };
 export function outfit(p: Player, kit: Outfit) {
     p.invClear(93);
@@ -85,6 +85,8 @@ export function mixedFighter(
         walk: 0,
         equip: 0,
         special: 0,
+        rapid: 0,
+        rapidTicks: 0,
         charge: 0,
         weapons: 0,
         armour: 0,
@@ -167,7 +169,10 @@ export function mixedFighter(
                 return null;
             }
             if (!session && defending && counts.contact < 0) return null;
+            const rapid = p.getVar(43) === 1;
+            if (rapid && session) counts.rapidTicks++;
             const frame = {
+                rapid: session ? rapid : undefined,
                 ...v,
                 authorized: true,
                 magic: p.levels[6],

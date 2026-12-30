@@ -1,5 +1,6 @@
-import guards from './combat-guards.js';
 // One authorized encounter. No packet dispatch, browser globals or private combat clocks.
+import guards from './combat-guards.js';
+import efficiency from './efficiency-options.js';
 import { Assistant, classify, escapeStep, type Model, type Reading, type Threat } from './assistant.js';
 import { attackCue, weaponStyle, type Style } from './combat-read.js';
 import { emptyOrders, fullCombat, type CombatConfig, type CombatFrame, type Orders } from './full-combat.js';
@@ -26,7 +27,12 @@ const animations: Record<number, string> = cues.animations;
 
 export function combatSession(config: SessionConfig) {
     const { opponentKey: key, duel, escapeModel } = config;
-    const fighter = fullCombat(config);
+    // Only the Wilderness session has qualified the mixed-loadout table.
+    // Exact Goondelf equipment stays on the original Arena decision path.
+    const fighter = fullCombat({
+        ...config,
+        efficiency: config.efficiency ?? (duel ? undefined : efficiency[config.mode])
+    });
     const fallback = new Assistant('retaliate', escapeModel);
     fallback.arm();
     let last = -1,

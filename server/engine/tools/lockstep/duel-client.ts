@@ -130,6 +130,8 @@ export function bufferAction(c: ClientSocket, a: MobileAction, spear = false) {
         const [x, z] = a.walk;
         c.buffer(Buffer.from([ClientGameProt.MOVE_GAMECLICK.id, 5, 1, x >> 8, x & 255, z >> 8, z & 255]));
     }
+    if (a && 'rapid' in a)
+        c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, a.rapid >> 8, a.rapid & 255]));
     if (a && ('pray' in a || 'special' in a)) {
         const button = 'special' in a ? (spear ? 7662 : 7562) : 5609 + a.pray;
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, button >> 8, button & 255]));

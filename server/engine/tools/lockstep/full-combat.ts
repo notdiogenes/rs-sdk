@@ -1,3 +1,5 @@
+import { rapidButton, type Efficiency, type EfficiencyTable } from './combat-efficiency.js';
+import { spacingTile } from './reversal.js';
 import choices from './combat-options.js';
 import { dagger, supplies, type Capabilities, type Option, type Table } from './combat-loadout.js';
 import { items } from './combat-items.js';
@@ -47,6 +49,7 @@ export type CombatConfig = {
     duel?: { minZ: number; inside: (x: number, z: number) => boolean };
     // Optional override for Referee ablations. Fleet Desk can use the frozen default.
     policy?: Table | Option;
+    efficiency?: EfficiencyTable;
     // Benchmark control for isolating translation loss on the trained equipment.
     forceTranslation?: boolean;
 };
@@ -92,6 +95,9 @@ export function fullCombat(config: CombatConfig) {
         stopped = false;
     let remaining: number | undefined,
         retreat = false;
+    let plan: Efficiency | undefined;
+    let lastMelee = -Infinity;
+    let opening: [number, number] | undefined;
     const lastRunes = new Map<number, number>();
     function step(t: number, v: CombatFrame): Orders {
         if (
@@ -142,6 +148,8 @@ export function fullCombat(config: CombatConfig) {
         const kit = supplies(v, v);
         const policy = config.policy ?? choices[duel ? 'deathmatch' : config.mode];
         selected ??= typeof policy === 'string' ? policy : policy[kit.family];
+        opening ??= [v.x, v.z];
+        plan ??= config.efficiency?.[kit.family] ?? {};
         const gap = v.foe.distance,
             current = v.weapon ?? -1;
         const melee = kit.melee[0];
@@ -188,25 +196,32 @@ export function fullCombat(config: CombatConfig) {
         if (!rules.noPrayer && v.points > 0) {
             const defense = intent.extras.find(a => a && 'pray' in a && a.pray >= 12);
             const style = v.incomingStyle ?? weaponStyle(target.weapon ?? -1);
-            const pray = v.incomingStyle
-                ? protection[v.incomingStyle]
-                : style === 'ranged'
-                  ? 13
-                  : defense && 'pray' in defense
-                    ? defense.pray
-                    : style
-                      ? protection[style]
-                      : gap > 1
-                        ? 12
-                        : 14;
+            if (gap !== 1 || v.incomingStyle === 'magic' || v.incomingStyle === 'ranged') lastMelee = -Infinity;
+            else if (v.incomingStyle === 'melee') lastMelee = t;
+            const cover = plan.guard && gap === 1 && t - lastMelee <= 3 && style === 'magic';
+            const pray = cover
+                ? 14
+                : v.incomingStyle
+                  ? protection[v.incomingStyle]
+                  : style === 'ranged'
+                    ? 13
+                    : defense && 'pray' in defense
+                      ? defense.pray
+                      : style
+                        ? protection[style]
+                        : gap > 1
+                          ? 12
+                          : 14;
             if (v.prayerLevel >= 37 + 3 * (pray - 12) && !v.active.includes(pray)) add({ pray });
             if (melee && v.prayerLevel >= 34 && v.points >= 8)
                 for (const n of [10, 11]) if (!v.active.includes(n)) add({ pray: n });
         }
         const meal = kit.meals[0];
+        const strikeFirst = plan.finish && t >= ready && v.hp > 34 && gap === 1;
         const need = Math.ceil(v.maxHp * (selected === 'burst' ? 0.38 : 0.52));
         if (
             meal &&
+            !strikeFirst &&
             t >= nextEat &&
             v.hp < v.maxHp &&
             ((primary && 'eat' in primary) || (v.hp <= need && (v.maxHp - v.hp >= food.get(meal[1])! || v.hp <= need / 2)))
@@ -230,6 +245,33 @@ export function fullCombat(config: CombatConfig) {
             retreat ||= v.hp + kit.healing <= 65 && reserve > v.hp + kit.healing;
             if (retreat && walk(v.x, Math.max(EDGE_Z - 1, v.z - 6))) return orders;
         }
+        const equip = (item: number) => {
+            const s = v.pack!.find(x => x[1] === item);
+            return !rules.noEquipment && !!s && v.canWear(item) && add({ equip: item, slot: s[0] });
+        };
+        if (plan.restore && t < ready && !rules.noEquipment && kit.magic.length) {
+            for (const slot of [4, 7]) {
+                const score = (id: number) => items[id]?.[8] ?? 0;
+                const best = v.pack
+                    .filter(x => items[x[1]]?.[0] === slot && v.canWear(x[1]))
+                    .sort((a, b) => score(b[1]) - score(a[1]))[0];
+                if (best && score(best[1]) > score(v.worn[slot])) equip(best[1]);
+            }
+        }
+        const kite = plan.kite && t < ready && ((ranged && items[ranged][3] >= 2) || kit.magic.some(m => m.spell.hit > 0));
+        const step = plan.step && !rules.noMelee && t === ready - 2 && v.overhead === 8;
+        if (gap === 1 && (step || kite)) {
+            const tile = spacingTile(input, map.walk, map.sight);
+            // Do not kite indefinitely across the map or advance deeper
+            // into the Wilderness. The opening tile is a visible local anchor.
+            if (
+                tile &&
+                Math.max(Math.abs(tile[0] - opening[0]), Math.abs(tile[1] - opening[1])) <= 6 &&
+                (duel || tile[1] <= opening[1]) &&
+                walk(...tile)
+            )
+                return orders;
+        }
         if (primary && 'walk' in primary && walk(...primary.walk)) return orders;
         if (gap < 1 || t < ready) return orders;
 
@@ -237,8 +279,8 @@ export function fullCombat(config: CombatConfig) {
         // In a magic-only duel, a distant opponent cannot be approached via
         // a melee attack. Stop walking once a cast is in range.
         if (duel && gap > 9 && spells.length && !ranged && rules.noMelee) {
-            const approach = (from:number,to:number) => from+Math.max(-4,Math.min(4,to-from));
-            walk(approach(v.x,v.foeX!),approach(v.z,v.foeZ!));
+            const approach = (from: number, to: number) => from + Math.max(-4, Math.min(4, to - from));
+            walk(approach(v.x, v.foeX!), approach(v.z, v.foeZ!));
             return orders;
         }
         const ice = spells.find(m => m.spell.freeze > 0);
@@ -252,6 +294,7 @@ export function fullCombat(config: CombatConfig) {
         const wantsSpec = spec && (selected === 'burst' || (target.hp ?? Infinity) <= 38);
         let style: Style;
         if (wantsSpec) style = 'melee';
+        else if (plan.press && atHand && (!ice || nextBind > t || v.overhead === 32)) style = 'melee';
         else if (atHand && selected === 'contact' && overhead !== 8) style = 'melee';
         else if (magic && (bind || (selected === 'distance' && overhead !== 32))) style = 'magic';
         else if (shot && overhead !== 16 && (selected === 'distance' || !atHand || overhead === 8)) style = 'ranged';
@@ -274,10 +317,10 @@ export function fullCombat(config: CombatConfig) {
                     ? spec
                     : (melee ?? kit.staff[0] ?? current);
         if (style === 'melee' && weaponStyle(id) === 'ranged') return orders;
-        const equip = (item: number) => {
-            const s = v.pack!.find(x => x[1] === item);
-            return !rules.noEquipment && !!s && v.canWear(item) && add({ equip: item, slot: s[0] });
-        };
+        if (plan.rapid && id === current && style === 'ranged' && shot && v.rapid === false) {
+            const button = rapidButton(current);
+            if (button) add({ rapid: button });
+        }
         if (id !== current && !equip(id)) return orders;
         if (wantsSpec && !v.armed && current === id) add({ special: true });
         if (!rules.noEquipment) {

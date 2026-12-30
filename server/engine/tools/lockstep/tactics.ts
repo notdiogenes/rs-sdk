@@ -92,6 +92,7 @@ export type Position = {
     active: number[];
 };
 export type MobileAction =
+    | { rapid: 1771 | 1756 | 4453 }
     | { charge: true }
     | { cast: number; component: number }
     | { attack: number }

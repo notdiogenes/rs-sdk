@@ -1,0 +1,49 @@
+{
+  "deathmatch": {
+    "ancient": {
+      "finish": true,
+      "guard": true,
+      "press": true,
+      "restore": true,
+      "step": true
+    },
+    "bare": {},
+    "hybrid": {
+      "guard": true,
+      "kite": true,
+      "rapid": true
+    },
+    "melee": {},
+    "ranged": {
+      "guard": true,
+      "kite": true,
+      "rapid": true
+    },
+    "standard": {}
+  },
+  "escape": {
+    "ancient": {
+      "finish": true,
+      "guard": true,
+      "press": true,
+      "restore": true,
+      "step": true
+    },
+    "bare": {},
+    "hybrid": {
+      "guard": true,
+      "kite": true,
+      "rapid": true
+    },
+    "melee": {
+      "guard": true,
+      "step": true
+    },
+    "ranged": {
+      "guard": true,
+      "kite": true,
+      "rapid": true
+    },
+    "standard": {}
+  }
+}

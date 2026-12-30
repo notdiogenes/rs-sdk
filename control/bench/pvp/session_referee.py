@@ -47,7 +47,8 @@ def schedule(c,s,n,arms,panel):
             opts['allowArea'] = True
         if arms[a] is not None:
             guard = arms[a]
-            opts['session'] = dict(escapeModel=f.SUPPORT['escape'])
+            # Pin the comparison published before offensive loadout training.
+            opts['session'] = dict(escapeModel=f.SUPPORT['escape'],efficiency={})
             if guard!='repeat':
                 opts['session']['guardTicks'] = guard[c[:-2]] if isinstance(guard,dict) else guard
     return games,nets

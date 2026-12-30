@@ -300,3 +300,68 @@ test('confirmed delayed Blitz contact also reaches the depleted Escape policy', 
     const thaw = actor.step(23, { ...poor, iceCaught: 0 }, sight());
     expect(thaw.extras.some(a => a && 'walk' in a)).toBeTrue();
 });
+
+test('Rapid requires the observed tab and legal ammunition, followed by a fresh attack', () => {
+    const opts = { ...config, efficiency: { ranged: { rapid: true } } };
+    for (const [weapon, ammo, button] of [
+        [841, 882, 1771],
+        [811, -1, 4453]
+    ]) {
+        const v = frame({ weapon, rapid: false, pack: [], food: [] });
+        v.worn![3] = weapon;
+        v.worn![13] = ammo;
+        const first = fullCombat(opts).step(0, v);
+        expect(first.extras).toContainEqual({ rapid: button });
+        expect(first.primary).toEqual({ attack: 23 });
+        for (const change of [{ rapid: undefined }, { rapid: true }, { rules: { noRanged: true } }, { authorized: false }]) {
+            expect(fullCombat(opts).step(0, { ...v, ...change }).extras).not.toContainEqual({ rapid: button });
+        }
+        if (weapon === 841) {
+            v.worn![13] = -1;
+            expect(fullCombat(opts).step(0, v).extras).not.toContainEqual({ rapid: button });
+        }
+    }
+});
+
+test('cooldown steps stay near first contact, honor freezes and respect movement restrictions', () => {
+    const opts = { ...start, mode: 'deathmatch' as const, efficiency: { melee: { step: true } } };
+    for (const scenario of ['open', 'frozen', 'restricted', 'outside']) {
+        const actor = fullCombat(opts);
+        const v = wild({
+            weapon: 1333,
+            pack: [],
+            food: [],
+            foeX: 3108,
+            foe: { ...frame().foe, distance: 1 },
+            rules: { noMovement: scenario === 'restricted' },
+            overhead: 8,
+            iceCaught: scenario === 'frozen' ? 24 : undefined
+        });
+        v.worn![3] = 1333;
+        actor.step(0, { ...v, usedWeapon: 1333 });
+        const pos = scenario === 'outside' ? { x: 3101, foeX: 3102 } : {};
+        const next = actor.step(1, { ...v, ...pos });
+        expect(!!next.primary && 'walk' in next.primary).toBe(scenario === 'open');
+    }
+});
+
+test('the first melee cue can cover a later staff display, but a cast cancels the read', () => {
+    const actor = fullCombat({ ...start, efficiency: { standard: { guard: true } } });
+    const v = wild({ foeX: 3108, foe: { ...frame().foe, distance: 1, weapon: 2415 }, active: [12] });
+    actor.step(0, { ...v, incomingStyle: 'melee' });
+    expect(actor.step(1, v).extras).toContainEqual({ pray: 14 });
+    expect(actor.step(2, { ...v, incomingStyle: 'magic', active: [14] }).extras).toContainEqual({ pray: 12 });
+    // No new cast on tick 3. Resume the original controller's prayer choice.
+    const baseline = fullCombat(start);
+    baseline.step(0, { ...v, incomingStyle: 'melee' });
+    baseline.step(1, v);
+    baseline.step(2, { ...v, incomingStyle: 'magic', active: [14] });
+    expect(actor.step(3, v)).toEqual(baseline.step(3, v));
+});
+
+test('finishing a ready hit cannot defer a critical heal or overrule a food restriction', () => {
+    const opts = { ...start, efficiency: { standard: { finish: true } } };
+    const v = wild({ foeX: 3108, foe: { ...frame().foe, distance: 1 }, hp: 34 });
+    expect(fullCombat(opts).step(0, v).primary).toEqual({ eat: 2, id: 379 });
+    expect(fullCombat(opts).step(0, { ...v, rules: { noFood: true } }).primary).not.toEqual({ eat: 2, id: 379 });
+});

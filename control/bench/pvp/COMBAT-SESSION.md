@@ -2,6 +2,8 @@
 
 **Keep the retreat policy for vulnerable Escape starts and the narrower prayer rule for Deathmatch.** The first trades KOs for confirmed exits. The second reduced damage taken from Reversal, with one win in 336 unequal-loadout fights. This is a local model and Referee change. Fleet Desk still uses its existing Assistant. [Results](combat-session/metrics.csv) · [Session](../../../server/engine/tools/lockstep/combat-session.ts) · [Live controller](../../fleet-pvp-assistant.ts)
 
+The [offensive efficiency study](EFFICIENCY.md) compares the next Wilderness session with this version on the same seven equipment sets.
+
 ## Reversal and Goondelf's equipment
 
 The exported Arena policy matched Reversal on 9,958 decisions over 96 simultaneous-start fights with Barrage permitted. The check compares ordered extra commands, primary actions and idle ticks. It tests the underlying policy independently of the Assistant's contact requirement. [Parity ledger](combat-session/parity.csv) · [Comparator](../../../server/engine/tools/lockstep/combat-fixture.ts)
