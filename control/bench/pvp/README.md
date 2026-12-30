@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Unified training from Expanding Starts](V15-JOINT.md) · [Referee comparisons and matched controls](V15-JOINT-REFEREE.md)
+
 [v15 · Four local experiments](V15-FOUR.md) · [Independent comparison and water-staff test](V15-FOUR-REFEREE.md)
 
 [v15 · Sequence Combat candidate](V15-SEQUENCE.md) · [Paired Referee results and water-staff test](V15-SEQUENCE-REFEREE.md)

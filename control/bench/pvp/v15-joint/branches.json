@@ -1,0 +1,1399 @@
+{
+  "pairs": 51,
+  "standard": 24,
+  "counts": {
+    "away": {
+      "walk": 134,
+      "melee": 35,
+      "wait": 33,
+      "hold": 86,
+      "directMagic": 2,
+      "ranged": 1,
+      "eat": 13
+    },
+    "other": {
+      "walk": 153,
+      "melee": 29,
+      "wait": 27,
+      "hold": 74,
+      "directMagic": 6,
+      "ranged": 4,
+      "eat": 11
+    }
+  },
+  "examples": [
+    {
+      "stage": 1,
+      "seed": 4243010000,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "melee",
+        "melee",
+        "walk",
+        "wait"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "melee",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243010011,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": 42,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "wait",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "wait",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "melee"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243010007,
+      "venue": "browser",
+      "side": 0,
+      "rival": "v14",
+      "depth": 35,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "walk",
+        "melee",
+        "walk",
+        "hold",
+        "walk",
+        "directMagic"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "melee",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 1,
+      "seed": 4243010007,
+      "venue": "browser",
+      "side": 1,
+      "rival": "v14",
+      "depth": 35,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "ranged",
+        "wait",
+        "hold",
+        "wait",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "hold",
+        "directMagic",
+        "ranged",
+        "hold",
+        "walk",
+        "directMagic"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 1,
+      "seed": 4243012004,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "hold",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "hold",
+        "walk",
+        "wait",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243012004,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "melee",
+        "walk",
+        "walk",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "other": [
+        "melee",
+        "walk",
+        "hold",
+        "hold",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243012005,
+      "venue": "arena",
+      "side": 0,
+      "rival": "v14",
+      "depth": 19,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "melee",
+        "hold",
+        "wait",
+        "hold"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "eat",
+        "walk",
+        "walk",
+        "melee"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243012010,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": 52,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "walk",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "melee",
+        "hold",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243012006,
+      "venue": "browser",
+      "side": 1,
+      "rival": "sequence",
+      "depth": 21,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "hold",
+        "walk",
+        "hold",
+        "walk",
+        "wait"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "walk",
+        "walk",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 1,
+      "seed": 4243012010,
+      "venue": "browser",
+      "side": 0,
+      "rival": "v14",
+      "depth": 52,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "melee",
+        "walk",
+        "melee",
+        "hold",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "walk",
+        "directMagic",
+        "melee",
+        "walk",
+        "hold",
+        "melee"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 2,
+      "seed": 4243020004,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": 24,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "hold",
+        "hold",
+        "walk",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "eat",
+        "hold",
+        "walk",
+        "wait",
+        "wait",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020005,
+      "venue": "arena",
+      "side": 0,
+      "rival": "v15",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "walk",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "melee",
+        "hold",
+        "walk",
+        "melee",
+        "walk",
+        "melee"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020009,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "walk",
+        "walk",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020010,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": 20,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "eat",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020000,
+      "venue": "browser",
+      "side": 0,
+      "rival": "v14",
+      "depth": 66,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "wait",
+        "wait",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "wait",
+        "melee",
+        "wait",
+        "hold",
+        "ranged",
+        "ranged"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020002,
+      "venue": "browser",
+      "side": 0,
+      "rival": "sequence",
+      "depth": 62,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "eat",
+        "walk",
+        "hold",
+        "hold",
+        "hold",
+        "directMagic"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "hold",
+        "directMagic",
+        "hold",
+        "directMagic"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020004,
+      "venue": "browser",
+      "side": 1,
+      "rival": "v15",
+      "depth": 24,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "melee",
+        "walk",
+        "walk",
+        "melee",
+        "melee",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020005,
+      "venue": "browser",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 12,
+      "steps": 4,
+      "away": [
+        "walk",
+        "wait",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243020008,
+      "venue": "browser",
+      "side": 1,
+      "rival": "sequence",
+      "depth": 31,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "hold",
+        "wait",
+        "hold",
+        "walk",
+        "hold",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "hold",
+        "directMagic",
+        "walk",
+        "hold",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022001,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "wait",
+        "walk",
+        "melee",
+        "wait",
+        "hold",
+        "wait"
+      ],
+      "other": [
+        "wait",
+        "melee",
+        "wait",
+        "hold",
+        "melee",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022002,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": 81,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "hold",
+        "melee",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "wait"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022005,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "melee",
+        "walk",
+        "melee",
+        "wait"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "melee"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022006,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": 77,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "hold",
+        "wait",
+        "walk",
+        "hold",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022007,
+      "venue": "arena",
+      "side": 0,
+      "rival": "v14",
+      "depth": 32,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "hold",
+        "eat",
+        "melee",
+        "melee",
+        "walk",
+        "wait"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022009,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "hold",
+        "walk",
+        "eat",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "wait",
+        "hold",
+        "hold",
+        "melee",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 2,
+      "seed": 4243022000,
+      "venue": "browser",
+      "side": 0,
+      "rival": "v14",
+      "depth": 41,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "melee",
+        "hold",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "melee",
+        "walk",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243030001,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": 144,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "hold",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "eat",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243030002,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "wait",
+        "walk",
+        "eat",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "walk",
+        "eat",
+        "melee",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243030005,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": 179,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "eat",
+        "walk",
+        "melee",
+        "wait"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243030010,
+      "venue": "arena",
+      "side": 0,
+      "rival": "v15",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "hold",
+        "melee",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "hold",
+        "wait",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243030010,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "hold",
+        "hold",
+        "hold",
+        "walk",
+        "wait",
+        "melee"
+      ],
+      "other": [
+        "melee",
+        "walk",
+        "hold",
+        "walk",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243030004,
+      "venue": "browser",
+      "side": 0,
+      "rival": "sequence",
+      "depth": 184,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "melee",
+        "walk",
+        "melee",
+        "wait",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "melee",
+        "walk",
+        "walk",
+        "walk",
+        "melee"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032002,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "wait",
+        "walk",
+        "melee",
+        "wait",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "melee",
+        "walk",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243032002,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "hold",
+        "eat",
+        "wait",
+        "walk",
+        "wait"
+      ],
+      "other": [
+        "hold",
+        "melee",
+        "hold",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032004,
+      "venue": "arena",
+      "side": 0,
+      "rival": "v15",
+      "depth": 84,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "melee",
+        "melee",
+        "walk",
+        "melee",
+        "walk"
+      ],
+      "other": [
+        "hold",
+        "walk",
+        "walk",
+        "walk",
+        "wait",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032004,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": 84,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "walk",
+        "eat",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032008,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": 105,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "hold",
+        "eat",
+        "walk",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "hold",
+        "hold",
+        "walk",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243032010,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "hold",
+        "hold",
+        "walk",
+        "hold",
+        "eat",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "eat"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243032011,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": 106,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "wait",
+        "melee",
+        "walk",
+        "hold",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "walk",
+        "wait",
+        "melee",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032003,
+      "venue": "browser",
+      "side": 1,
+      "rival": "v15",
+      "depth": 40,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "eat",
+        "walk",
+        "walk",
+        "eat",
+        "wait",
+        "melee"
+      ],
+      "other": [
+        "ranged",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "eat"
+      ],
+      "otherReward": 0.5
+    },
+    {
+      "stage": 3,
+      "seed": 4243032005,
+      "venue": "browser",
+      "side": 0,
+      "rival": "v14",
+      "depth": 58,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "melee",
+        "walk",
+        "walk",
+        "walk",
+        "melee",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 3,
+      "seed": 4243032005,
+      "venue": "browser",
+      "side": 1,
+      "rival": "v14",
+      "depth": 58,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "walk",
+        "walk",
+        "wait",
+        "wait"
+      ],
+      "other": [
+        "melee",
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243040002,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "wait",
+        "walk",
+        "wait",
+        "hold",
+        "melee",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "walk",
+        "wait",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243040005,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "walk",
+        "hold",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "walk",
+        "eat",
+        "wait",
+        "walk",
+        "hold",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243040009,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 12,
+      "steps": 6,
+      "away": [
+        "eat",
+        "walk",
+        "hold",
+        "hold",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "walk",
+        "hold",
+        "walk",
+        "wait",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243040010,
+      "venue": "arena",
+      "side": 1,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "hold",
+        "walk",
+        "walk",
+        "wait"
+      ],
+      "other": [
+        "hold",
+        "hold",
+        "walk",
+        "hold",
+        "walk",
+        "wait"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243040011,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v14",
+      "depth": null,
+      "fork": 24,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "wait",
+        "hold",
+        "hold",
+        "walk"
+      ],
+      "other": [
+        "hold",
+        "hold",
+        "hold",
+        "wait",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243042000,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "hold",
+        "hold",
+        "walk",
+        "walk",
+        "hold",
+        "melee"
+      ],
+      "other": [
+        "wait",
+        "walk",
+        "hold",
+        "walk",
+        "hold",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243042004,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 6,
+      "steps": 6,
+      "away": [
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "walk",
+        "hold"
+      ],
+      "other": [
+        "walk",
+        "hold",
+        "walk",
+        "hold",
+        "walk",
+        "hold"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243042006,
+      "venue": "arena",
+      "side": 1,
+      "rival": "v15",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "hold",
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "walk"
+      ],
+      "other": [
+        "hold",
+        "eat",
+        "walk",
+        "melee",
+        "eat",
+        "walk"
+      ],
+      "otherReward": 0.0
+    },
+    {
+      "stage": 4,
+      "seed": 4243042010,
+      "venue": "arena",
+      "side": 0,
+      "rival": "sequence",
+      "depth": null,
+      "fork": 18,
+      "steps": 6,
+      "away": [
+        "walk",
+        "wait",
+        "walk",
+        "eat",
+        "walk",
+        "melee"
+      ],
+      "other": [
+        "eat",
+        "walk",
+        "walk",
+        "wait",
+        "walk",
+        "wait"
+      ],
+      "otherReward": 0.5
+    }
+  ]
+}
