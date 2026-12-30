@@ -19,6 +19,7 @@ ENGINE = ROOT / 'server/engine'
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 OBSERVED = {
+    'timed': (12, 'timed-close/policies.json'),
     'frozen-range': (11, 'frozen-range/policies.json'),
     'interceptor': (10, 'interceptor-model.json'),
     'adaptive': (9, 'adaptive-sara-model.json'),
@@ -82,9 +83,11 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
         version, filename = OBSERVED[group]
         trained = json.loads((HERE/filename).read_text())
-        if group == 'frozen-range':
+        if group == 'timed':
+            trained = trained['deathmatch' if deathmatch else 'escape']
+        elif group == 'frozen-range':
             trained = trained['deathmatch' if deathmatch else 'escape']['range']
-        kit = ANCIENT_GOONDELF if group == 'frozen-range' else GOONDELF
+        kit = ANCIENT_GOONDELF if group in ('frozen-range','timed') else GOONDELF
         return [dict(kit, midReplay=mid)] * 2, dict(selection=group, generation=version,
                   policy=dict(parent['policy'], adaptive=trained))
     if mid:

@@ -16,6 +16,7 @@ let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, host } = spec;
 let { out, group, safety, round } = spec;
 let gear: Pair = spec.gear;
+const usesAncients = (name: string) => name === 'frozen-range' || name === 'timed';
 if (
     !/^sp[0-9a-f]{16}$/.test(profile) ||
     profile !== Environment.node.profile ||
@@ -125,7 +126,7 @@ function replaceFighters() {
         const message = player.messageGame;
         player.messageGame = () => {};
         // Login chooses the spell tab. Install the new book before replaying it.
-        if (next.group === 'frozen-range') equipAncients(player);
+        if (usesAncients(next.group)) equipAncients(player);
         player.onLogin();
         player.messageGame = message;
     }
@@ -167,7 +168,7 @@ function referee() {
             continue;
         }
         if (joined[i]) continue;
-        const ancient = group === 'frozen-range';
+        const ancient = usesAncients(group);
         if (ancient) {
             if (gear[i].spare !== ANCIENT_STAFF) return finish('Wrong Ancient staff loadout');
             verifyAncients(p);
@@ -203,10 +204,12 @@ function referee() {
     if (!human || !bot) return;
     if (opponent && !botTurn) {
         // Allocate observation history and tactical state once per round.
-        if (group === 'frozen-range') {
+        if (usesAncients(group)) {
             const pressure = spec.policy.adaptive?.pressure;
-            if (!gear[1].goondelf || !pressure?.ice || !pressure.frozenRange || !pressure.intercept)
-                return finish('Wrong Frozen Range policy');
+            const timed = group === 'timed' && spec.deathmatch;
+            if (!gear[1].goondelf || pressure?.ice?.spell !== 'barrage' || !pressure.intercept ||
+                (timed ? pressure.ice.duel?.switchTicks !== 1 || pressure.ice.duel.staffTicks !== 3 || !pressure.ice.under : !pressure.frozenRange))
+                return finish('Wrong Ancient combat policy');
             // Match the Referee's collision queries on this round's fresh policy.
             pressure.intercept.walkable = isLineOfWalk;
             pressure.sight = isLineOfSight;
@@ -310,7 +313,7 @@ World.benchClock = {
         // The packaged login handler adds the player synchronously before
         // the scheduled world callback runs.
         let save: Uint8Array = seed(0, gear);
-        if (group === 'frozen-range') {
+        if (usesAncients(group)) {
             // The guest logs in through the ordinary player loader. Supply the
             // Ancient book and runes before login initializes its spell tab.
             const player = PlayerLoading.load(name, new Packet(save), null);
@@ -359,7 +362,7 @@ if (opponent) {
     guests.delete(names[1]);
     const bot = PlayerLoading.load(names[1], new Packet(seed(1, gear)), opponent);
     bot.members = true;
-    if (group === 'frozen-range') equipAncients(bot);
+    if (usesAncients(group)) equipAncients(bot);
     opponent.state = 1;
     World.newPlayers.add(bot);
 }
@@ -428,7 +431,7 @@ Bun.serve({
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
                     (deathmatch === '0' || deathmatch === '1') &&
-                    (next === 'adaptive' || next === 'interceptor' || next === 'frozen-range' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
+                    (next === 'adaptive' || next === 'interceptor' || usesAncients(next) ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
                     (spec.fleet
                         ? Object.hasOwn(spec.ladder.names, next)
                         : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(next)) &&

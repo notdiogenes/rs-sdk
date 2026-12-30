@@ -20,6 +20,7 @@ export type IcePlan = {
         prayer: 'distance' | 'magic' | 'weapon';
         bait?: number;
         staffTicks?: number;
+        switchTicks?: number;
         close?: boolean;
         hide?: boolean;
         tank?: boolean;
@@ -56,6 +57,19 @@ export function iceBait(threshold: number, staffTicks = 0) {
         // a cast only when both visible streaks line up at contact.
         staff = staffTicks && v.foe.distance === 1 && v.foe.weapon === 2417 ? staff + 1 : 0;
         return streak >= threshold && (!staffTicks || staff === staffTicks);
+    };
+}
+
+// React to a visible Magic -> Melee prayer switch at contact. Do not
+// extend the window across missing observations or an intervening gap.
+export function castWindow(ticks: number) {
+    let magic = -Infinity, last = -Infinity;
+    return (tick: number, v: MobileView) => {
+        if (tick !== last + 1) magic = -Infinity;
+        last = tick;
+        if (v.foe.distance !== 1 || (v.overhead !== 8 && v.overhead !== 32)) magic = -Infinity;
+        else if (v.overhead === 32) magic = tick;
+        return v.overhead === 8 && tick - magic <= ticks;
     };
 }
 

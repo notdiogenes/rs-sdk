@@ -1,7 +1,7 @@
 import { frozenRange, type RangePolicy, type RangeLog } from './frozen-range.js';
 import { reversalWindow, spacingTile, type ReversalPlan } from './reversal.js';
 import { counterplay } from './ice-counter.js';
-import { iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
+import { castWindow, iceAction, iceClock, iceBait, iceSeparation, type IcePlan } from './ice.js';
 // Keep existing decisions in their trained equipment roles. Translate at
 // the input boundary only. There are no phantom darts, spears or daggers.
 import { castRecovery, type Line } from './cast-recovery.js';
@@ -90,6 +90,7 @@ export function pressure(
     const observeBreak = rule.lateIntercept && lateRetreat();
     const reader = rule.ice?.counter && counterplay(rule.ice.counter);
     const bait = rule.ice?.duel?.bait ? iceBait(rule.ice.duel.bait, rule.ice.duel.staffTicks) : undefined;
+    const opening = rule.ice?.duel?.switchTicks ? castWindow(rule.ice.duel.switchTicks) : undefined;
     const separate = rule.ice && iceSeparation();
     const clock = rule.ice && iceClock();
     const controller = rule.blue && blueTactics(rule.blue);
@@ -110,6 +111,7 @@ export function pressure(
         if (fleeing) (log.breaks ??= []).push(t);
         const left = clock?.(t, v);
         const choice = controller?.(t, v);
+        const switched = opening?.(t, v);
         const reaction = reader?.(t, v, choice?.lead);
         if (reaction && (reaction.cycling || reaction.replying || reaction.suspended)) {
             (log.counters ??= []).push([t, +reaction.replying, +reaction.cycling, +reaction.protect,
@@ -252,7 +254,9 @@ export function pressure(
                         return { walk: [x,target] };
                 }
             }
-            const ice = fleeing ? { ...rule.ice, reserve: true } : reaction?.guard !== undefined && !chase ? { ...rule.ice, guard: reaction.guard } : rule.ice;
+            const threshold = switched ? 1 : reaction?.guard;
+            const ice = fleeing ? { ...rule.ice, reserve: true }
+                : threshold !== undefined && !chase ? { ...rule.ice, guard: threshold } : rule.ice;
             return resolve(iceAction(ice, v, left!, ready - t, guarded, chase || !!fleeing, swap,
                 rule.intercept?.walkable, t < rooted));
         }

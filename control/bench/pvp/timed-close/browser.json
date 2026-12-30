@@ -1,0 +1,113 @@
+{
+  "source": "Synthetic local Chromium check, excluded from Referee qualification and training",
+  "pack": "e8337fc19d30dd0babd5a1c95cf8ecfcbb97a5424543298f643a8ddeee0cc7d7",
+  "capture": {
+    "opponent": "timed",
+    "generation": 12,
+    "safety": 50,
+    "level": 22,
+    "mode": "deathmatch",
+    "kit": "goondelf",
+    "ticks": 70,
+    "outcome": "Bot wins by KO",
+    "valid": true,
+    "human": {
+      "damage": 38,
+      "dps": 1.3571,
+      "styles": {
+        "melee": {
+          "attacks": 6,
+          "accurate": 4,
+          "protected": 6
+        }
+      },
+      "inputs": 3,
+      "hp": 0,
+      "prayer": 60
+    },
+    "bot": {
+      "damage": 99,
+      "dps": 3.5357,
+      "styles": {
+        "melee": {
+          "attacks": 9,
+          "accurate": 6,
+          "protected": 7
+        },
+        "barrage": {
+          "attacks": 7,
+          "accurate": 4,
+          "protected": 0
+        }
+      },
+      "inputs": 86,
+      "hp": 61,
+      "prayer": 37
+    }
+  },
+  "protectionChanges": [
+    [
+      0,
+      0
+    ],
+    [
+      6,
+      32
+    ],
+    [
+      10,
+      8
+    ]
+  ],
+  "staffVerified": [
+    4675,
+    4675
+  ],
+  "framesImported": 71,
+  "rematches": [
+    {
+      "group": "timed",
+      "level": 30,
+      "mode": "escape"
+    },
+    {
+      "group": "timed",
+      "level": 22,
+      "mode": "escape"
+    },
+    {
+      "group": "timed",
+      "level": 22,
+      "mode": "deathmatch"
+    },
+    {
+      "group": "timed",
+      "level": 30,
+      "mode": "deathmatch"
+    },
+    {
+      "group": "frozen-range",
+      "level": 22,
+      "mode": "deathmatch"
+    },
+    {
+      "group": "interceptor",
+      "level": 30,
+      "mode": "deathmatch"
+    },
+    {
+      "group": "pursuit",
+      "level": 30,
+      "mode": "escape"
+    },
+    {
+      "group": "timed",
+      "level": 22,
+      "mode": "deathmatch"
+    }
+  ],
+  "shutdownResponses": [
+    410,
+    503
+  ]
+}

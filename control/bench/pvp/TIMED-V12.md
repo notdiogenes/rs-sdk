@@ -1,5 +1,7 @@
 # Timed v12 qualification
 
+This is the initial decision. See [Timed close-range requalification](TIMED-CLOSE.md) for the later release.
+
 **Hold v12.** Timed beat Interceptor and Frozen Range overall and in Deathmatch. It missed the level 22 Deathmatch field score by four wins. Frozen Range remains the newest selectable Arena opponent. [Decision](timed-v12/qualification.json) · [Announced gates](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8208649678) · [Roster](arena.py)
 
 The local Referee verified 16,000 starts on 1,696 fresh seeds and 1,491,594 ticks with zero timeouts. Every setting used safety 50, two sharks and both starting positions. Timed used the [frozen finalist](dm-pressure/confirm/policies.json) with no refit. The staff pilot and equipment replays are outside the qualification sample. [Schedule and verifier](timed_v12.py) · [Decision](timed-v12/qualification.json)

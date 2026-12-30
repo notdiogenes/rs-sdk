@@ -50,7 +50,7 @@ class ArenaRatingsTest(unittest.TestCase):
         from loadouts import BIS
 
         for group in FLEET_OPPONENTS:
-            settings = ((50, True, dm, mid) for dm in (False, True) for mid in (False, True)) if group in ('adaptive', 'interceptor', 'frozen-range') else (
+            settings = ((50, True, dm, mid) for dm in (False, True) for mid in (False, True)) if group in ('adaptive', 'interceptor', 'frozen-range', 'timed') else (
                 (safety, deep, mode == 'deathmatch', False) for safety, mode in SETTINGS for deep in (False, True))
             for safety, deep, dm, mid in settings:
                 with self.subTest(group=group, safety=safety, deep=deep, dm=dm, mid=mid):
@@ -62,7 +62,7 @@ class ArenaRatingsTest(unittest.TestCase):
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
         for group in FLEET_OPPONENTS:
-            if group in ('adaptive', 'interceptor', 'frozen-range'):
+            if group in ('adaptive', 'interceptor', 'frozen-range', 'timed'):
                 for mid in (False, True):
                     gear, _ = fleet_match(group, 50, True, mid=mid)
                     self.assertIn(dict(gear=[dict(k, deep=True) for k in gear]), seeds)
@@ -80,7 +80,7 @@ class ArenaRatingsTest(unittest.TestCase):
 
     def test_schedule_uses_both_seats_and_real_policies(self):
         seen = set()
-        self.assertEqual(tuple(FLEET_OPPONENTS), ('frozen-range', 'interceptor', 'adaptive', *GROUPS))
+        self.assertEqual(tuple(FLEET_OPPONENTS), ('timed', 'frozen-range', 'interceptor', 'adaptive', *GROUPS))
         for s, mode in SETTINGS:
             games, nets = schedule(s, mode)
             self.assertEqual(len(games), len(PAIRS)*COUNT*4)

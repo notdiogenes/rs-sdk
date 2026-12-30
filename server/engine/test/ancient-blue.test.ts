@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ICE, iceAction, iceClock, iceEffect, iceBait, iceSeparation, type IcePlan } from '../tools/lockstep/ice.js';
+import { ICE, castWindow, iceAction, iceClock, iceEffect, iceBait, iceSeparation, type IcePlan } from '../tools/lockstep/ice.js';
 import { kitAction } from '../tools/lockstep/saradomin.js';
 import type { MobileView } from '../tools/lockstep/tactics.js';
 
@@ -107,4 +107,26 @@ test('staff timing needs consecutive contact and visible melee protection', () =
     expect([read(), read(), read(), read()]).toEqual([false, false, true, false]);
     expect(read(4151, 1, [12])).toBe(false);
     expect([read(), read(), read()]).toEqual([false, false, false]);
+});
+
+test('Timed reacts once to a visible magic-to-melee prayer switch at contact', () => {
+    const opening = castWindow(1);
+    const melee = { ...v, overhead: 8 };
+    expect(opening(1, melee)).toBeFalse();
+    expect(opening(2, v)).toBeFalse();
+    expect(opening(3, melee)).toBeTrue();
+    expect(opening(4, melee)).toBeFalse();
+    opening(5, v);
+    expect(opening(7, melee)).toBeFalse();
+    const longer = castWindow(2);
+    for (const gap of [{ ...v, overhead: 0 }, { ...v, overhead: 16 },
+                       { ...v, foe: { ...v.foe, distance: 2 } }]) {
+        longer(1, v);
+        expect(longer(2, gap)).toBeFalse();
+        expect(longer(3, melee)).toBeFalse();
+    }
+    longer(4, v);
+    expect(longer(5, melee)).toBeTrue();
+    expect(longer(6, melee)).toBeTrue();
+    expect(longer(7, melee)).toBeFalse();
 });

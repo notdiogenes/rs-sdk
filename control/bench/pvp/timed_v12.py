@@ -19,20 +19,23 @@ PANELS = {
 }
 
 
-def audit():
+def audit(extra=()):
     import wilderness_referee as previous
     previous.audit([bt.blocks(2145800000,128), *released.PANELS.values(),
                     *(s for _,s,_ in trial.SCREENS),trial.VALID,trial.TEST,trial.TUNE,trial.RETEST,
-                    PILOT,*PANELS.values()])
+                    PILOT,*PANELS.values(),*extra])
     if TIMED['escape']!=MODELS['escape'] or TIMED['deathmatch']!=trial.contact(4,bait=5,staffTicks=3,under=True):
         raise ValueError('Timed differs from the frozen finalist')
 
 
-def schedule(panel,cell,seed,n):
+def schedule(panel,cell,seed,n,*,candidate=TIMED,compare=False):
+    # Frozen Timed is a diagnostic control on matching Deathmatch starts only.
+    extra = dict(prior=TIMED) if compare and cell.startswith('deathmatch') else {}
     if panel=='arena':
-        games,nets = trial.match(dict(timed=TIMED),cell,seed,n)
+        games,nets = trial.match(dict(**extra,timed=candidate),cell,seed,n)
     else:
-        games,nets = ix.schedule(panel,cell,seed,n,dict(v9=ix.V9,timed=TIMED[cell[:-2]]))
+        arms = dict(v9=ix.V9,**{k:p[cell[:-2]] for k,p in extra.items()},timed=candidate[cell[:-2]])
+        games,nets = ix.schedule(panel,cell,seed,n,arms)
     for g in games:
         enc = g['encounter']
         enc['recordResources'] = True
@@ -46,9 +49,9 @@ def schedule(panel,cell,seed,n):
     return games,nets
 
 
-def run(folder,jobs):
-    for panel,design in PANELS.items():
-        path,games = bt.batch(folder/panel,panel,design,lambda *a:schedule(panel,*a),jobs)
+def run(folder,jobs,*,panels=PANELS,**options):
+    for panel,design in panels.items():
+        path,games = bt.batch(folder/panel,panel,design,lambda *a:schedule(panel,*a,**options),jobs)
         print('Completed',panel,len(games),path,flush=True)
 
 
@@ -62,12 +65,12 @@ def expected_gear(game,kit):
     return kits
 
 
-def extract(folder,panel):
-    design = PANELS[panel]
+def extract(folder,panel,*,panels=PANELS,candidate=TIMED,compare=False,record=None):
+    design = panels[panel]
     cells = {s+j:c for c,s,n in design for j in range(n)}
     rivals = {g['rival'] for g in schedule(panel,design[0][0],1,1)[0]}
     roster = {m:dict(dict.fromkeys(rivals,ix.V9),**trial.RIVALS[m],
-                     v9=ix.V9,control=MODELS[m],timed=TIMED[m]) for m in MODELS}
+                     v9=ix.V9,control=MODELS[m],prior=TIMED[m],timed=candidate[m]) for m in MODELS}
 
     def annotate(raw):
         mode = cells[raw['seed']][:-2]
@@ -77,20 +80,21 @@ def extract(folder,panel):
         armed = sum(frames[h['tick']+1][6]==STAFF for h in casts)
         if armed!=len(casts) or (raw['arm']=='v9' and armed):
             raise ValueError(('Unexpected casting staff',raw['seed'],armed,len(casts)))
-        return dict(released.referee.annotate(raw,plan),covered=trial.coverage(raw),ancientRolls=armed)
+        return dict(released.referee.annotate(raw,plan),covered=trial.coverage(raw),ancientRolls=armed,
+                    **(record(frames,casts) if record else {}))
 
     path = folder/panel/f'{design[0][1]}.gz'
-    rows = released.historical.ref.extract(path,roster,design=design,arms=('control','v9','timed'),
+    rows = released.historical.ref.extract(path,roster,design=design,arms=('control','v9','prior','timed'),
                                          control=None,challengers=(),annotate=annotate)
     for r in rows:
         r['panel'] = panel
     return rows
 
 
-def check(rows,panel):
-    design = PANELS[panel]
-    standard.check(rows,panel,design,None,schedule=lambda _,*a:schedule(*a),
-                   tracked=('control','timed'),expected_gear=expected_gear)
+def check(rows,panel,*,panels=PANELS,**options):
+    design = panels[panel]
+    standard.check(rows,panel,design,None,schedule=lambda _,*a:schedule(*a,**options),
+                   tracked=('control','prior','timed'),expected_gear=expected_gear)
     cells = {s+j:c for c,s,n in design for j in range(n)}
     pending = {}
     for r in rows:
@@ -120,7 +124,8 @@ def groups(rows,_):
         rivals = sorted({r['rival'] for r in section})
         for foe in ('all',*(rivals if len(rivals)>1 else [])):
             subset = [r for r in section if foe=='all' or r['rival']==foe]
-            yield panel,cell,foe,subset,(baseline,'timed')
+            arms = (baseline,'prior','timed') if any(r['arm']=='prior' for r in subset) else (baseline,'timed')
+            yield panel,cell,foe,subset,arms
 
 
 def qualify(scores,rows):

@@ -1,6 +1,8 @@
 # Local PvP melee benchmark
 
-[Timed v12 qualification and Ancient staff compatibility](TIMED-V12.md)
+[Tribrid v12 · Timed in Fleet Desk and close-range requalification](TIMED-CLOSE.md)
+
+[Initial Timed v12 qualification and Ancient staff compatibility](TIMED-V12.md)
 
 [Deathmatch efficiency against Interceptor and Frozen Range](DM-PRESSURE.md)
 

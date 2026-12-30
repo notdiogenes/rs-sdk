@@ -29,6 +29,9 @@ def stage(dest):
             shutil.copyfile(path, bench/path.name)
     (bench/'frozen-range').mkdir()
     shutil.copyfile(HERE/'frozen-range/policies.json', bench/'frozen-range/policies.json')
+    timed = Path('timed-close/policies.json')
+    (bench/timed).parent.mkdir(parents=True)
+    shutil.copyfile(HERE/timed, bench/timed)
     helpers = bench.parent/'script-project'
     helpers.mkdir()
     for name in ('local_game.py', 'suite.py'):
