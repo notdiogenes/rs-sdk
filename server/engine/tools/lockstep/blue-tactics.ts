@@ -50,7 +50,8 @@ export function blueTactics(rule: Blue) {
         // meal transfers reserve into HP without changing the total.
         const target = rule.selective ? observe(v) : undefined;
         recent += target?.damage ?? 0;
-        const lead = v.hp + 20 * v.food.length - (target?.reserve ?? Math.max(0, 139 - dealt));
+        const lead = v.supplies ? v.hp + v.supplies.healing - v.supplies.target
+            : v.hp + 20 * v.food.length - (target?.reserve ?? Math.max(0, 139 - dealt));
         if (v.overhead === 32 && guarded) switched = t;
         guarded = v.overhead === 8 ? guarded + 1 : 0;
         const risk = lead + 0.5 * recent;

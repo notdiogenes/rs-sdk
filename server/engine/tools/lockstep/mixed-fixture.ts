@@ -1,0 +1,180 @@
+// Isolated local Referee. No server timers, seed or opposing inventory in model input.
+import type Player from '#/engine/entity/Player.js';
+import { Assistant, type Model } from './assistant.js';
+import cues from './combat-data.js';
+import { attackCue, type Style } from './combat-read.js';
+import { fullCombat, type CombatMode, type Terrain } from './full-combat.js';
+import type { Option, Table } from './combat-loadout.js';
+import { bufferAction, type MemoryClient } from './duel-client.js';
+import type { MobileAction, MobileView } from './tactics.js';
+
+export type Outfit = { worn: Record<string, number>; pack: [number, number][]; ancient: boolean; prayer: number };
+export type Mixed = {
+    defender: Outfit;
+    attacker?: Outfit;
+    policy: Option | Table;
+    rival: Option;
+    support?: Model;
+    allowArea?: boolean;
+    forceTranslation?: boolean;
+    pairedHit?: boolean;
+};
+export function outfit(p: Player, kit: Outfit) {
+    p.invClear(93);
+    p.invClear(94);
+    for (const [slot, id] of Object.entries(kit.worn)) p.invSet(94, id, id === 811 || +slot === 13 ? 150 : 1, +slot);
+    for (const [id, n] of kit.pack) p.invAdd(93, id, n);
+    p.setVarBit(357, +kit.ancient);
+    if (kit.ancient) p.setVarBit(358, 15);
+}
+export function confirm(p: Player, kit: Outfit, defender: boolean) {
+    p.levels[5] = kit.prayer;
+    p.setVar(300, 1000);
+    p.setVar(147, 6); // Same Lost City completion as the dagger save in seed.mjs.
+    p.setVar(172, defender ? 0 : 1);
+    if (
+        p.getVar(78) ||
+        p.levels[3] !== 99 ||
+        !p.baseLevels.slice(0, 4).every(n => n === 99) ||
+        p.getVarBit(357) !== +kit.ancient ||
+        Object.entries(kit.worn).some(([s, id]) => p.invGetSlot(94, +s)?.id !== id) ||
+        kit.pack.some(([id, n]) => p.invTotal(93, id) !== n)
+    )
+        throw Error('Invalid mixed fighter reset');
+}
+
+const animations = cues.animations as Record<number, Style>;
+export function mixedFighter(
+    mode: CombatMode,
+    seat: 0 | 1,
+    p: Player,
+    other: Player,
+    map: Terrain,
+    client: MemoryClient,
+    test: Mixed,
+    defending: boolean
+) {
+    const fighter = fullCombat({
+        mode,
+        seat,
+        map,
+        opponent: other.slot,
+        forceTranslation: test.forceTranslation,
+        policy: defending ? test.policy : test.rival
+    });
+    const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;
+    helper?.arm();
+    let lastFacing = -10;
+    let lastWeapon = p.invGetSlot(94, 3)?.id,
+        lastBody = p.invGetSlot(94, 4)?.id,
+        lastLegs = p.invGetSlot(94, 7)?.id;
+    const counts = {
+        contact: -1,
+        first: -1,
+        firstOffense: -1,
+        attack: 0,
+        cast: 0,
+        eat: 0,
+        pray: 0,
+        walk: 0,
+        equip: 0,
+        special: 0,
+        charge: 0,
+        weapons: 0,
+        armour: 0,
+        skull: 0,
+        orders: 0,
+        targetErrors: 0
+    };
+    const used = (t: number, a: MobileAction) => {
+        if (!a) return;
+        if (counts.first < 0) counts.first = t;
+        counts.orders++;
+        if ('attack' in a || 'cast' in a) {
+            if (counts.firstOffense < 0) counts.firstOffense = t;
+            if (('attack' in a ? a.attack : a.cast) !== other.slot) throw Error('Wrong interaction target');
+        }
+        counts[Object.keys(a)[0] as keyof typeof counts]++;
+    };
+    return {
+        counts,
+        act(t: number, v: MobileView, facing: boolean): MobileAction {
+            const weapon = v.weapon ?? -1;
+            const signals = v.signals!;
+            const foe = {
+                key: 'rival',
+                distance: v.foe.distance,
+                weapon: v.foe.weapon ?? -1,
+                overhead: v.overhead!,
+                animation: signals.foeAnimation,
+                castEffect: signals.castEffect
+            };
+            const hit = v.hits.some(h => h.type === 'damage_taken');
+            const usedWeapon = signals.animation !== undefined && animations[signals.animation] ? weapon : undefined;
+            if (facing) lastFacing = t;
+            if (weapon !== (lastWeapon ?? -1)) counts.weapons++;
+            if (v.worn![4] !== (lastBody ?? -1) || v.worn![7] !== (lastLegs ?? -1)) counts.armour++;
+            lastWeapon = weapon;
+            lastBody = v.worn![4];
+            lastLegs = v.worn![7];
+            if (p.getVar(78)) counts.skull = 1;
+            // Diagnostic only. A local two-player fixture can pin the only possible source.
+            // This is never a way to authorize an opponent from a live damage mask.
+            if (counts.contact < 0 && hit && (t - lastFacing <= 2 || (defending && test.pairedHit))) counts.contact = t;
+            const ancient = p.getVarBit(357) === 1;
+            const send = (a: MobileAction) => {
+                used(t, a);
+                bufferAction(client, a);
+            };
+            if (helper) {
+                helper.step(
+                    {
+                        tick: t,
+                        x: v.x,
+                        z: v.z,
+                        surface: true,
+                        hit,
+                        blocked: false,
+                        npc: false,
+                        hp: v.hp,
+                        maxHp: v.maxHp,
+                        prayer: v.points,
+                        basePrayer: p.baseLevels[5],
+                        active: v.active,
+                        weapon,
+                        pack: v.pack!.map(([s, id, n]) => [s, id, n]),
+                        native: p.getVar(172) === 0,
+                        magic: p.levels[6],
+                        ranged: p.levels[4],
+                        attack: p.levels[0],
+                        ancient,
+                        autoSpell: '',
+                        special: !!v.armed,
+                        iceCaught: v.iceCaught,
+                        bound: !!v.caught && !v.iceCaught,
+                        nearby: foe.distance <= 15 ? [foe] : [],
+                        threats: facing && foe.distance <= 15 ? [foe] : []
+                    },
+                    send
+                );
+                return null;
+            }
+            if (defending && counts.contact < 0) return null;
+            const orders = fighter.step(t, {
+                ...v,
+                authorized: true,
+                magic: p.levels[6],
+                prayerLevel: p.baseLevels[5],
+                ancient,
+                allowArea: !!test.allowArea,
+                canWear: () => true,
+                rules: {},
+                incomingStyle: attackCue(foe)?.style,
+                usedWeapon
+            });
+            orders.extras.forEach(send);
+            used(t, orders.primary);
+            return orders.primary;
+        }
+    };
+}

@@ -1,0 +1,298 @@
+import choices from './combat-options.js';
+import { dagger, supplies, type Capabilities, type Option, type Table } from './combat-loadout.js';
+import { items } from './combat-items.js';
+import { weaponStyle, protection, type Style } from './combat-read.js';
+import { food } from './assistant.js';
+import { EDGE_Z } from './arena-map.js';
+
+import { arenaOpponent } from './adaptive-opponent.js';
+import trained from './reversal-model.js';
+import type { MobileAction, MobileView, Tactic } from './tactics.js';
+import type { Successor } from './successor.js';
+import type { Line } from './cast-recovery.js';
+import type { Kit } from './gear.js';
+
+export type CombatMode = 'escape' | 'deathmatch';
+export type Terrain = { walk: Line; sight: Line };
+export type Orders = { extras: MobileAction[]; primary: MobileAction };
+export type Decision = (tick: number, view: MobileView) => Orders;
+export const emptyOrders = (): Orders => ({ extras: [], primary: null });
+
+function reversal(mode: CombatMode, seat: number, map: Terrain, spell: 'barrage' | 'blitz' = 'barrage'): Decision {
+    const source = trained[mode] as unknown as Tactic & { adaptive: Successor };
+    const p = source.adaptive.pressure!;
+    // Do not mutate the shared network or attach a previous map to a new fight.
+    const pressure = { ...p, ice: { ...p.ice!, spell }, sight: map.sight, intercept: { ...p.intercept!, walkable: map.walk } };
+    const plan = { ...source, adaptive: { ...source.adaptive, pressure } };
+    const kit: Kit = {
+        goondelf: true,
+        deathmatch: mode === 'deathmatch',
+        spare: 2415,
+        worn: { 0: 4089, 1: 2412, 2: 1708, 3: 4151, 4: 2503, 5: 3842, 7: 2497, 9: 778, 10: 3105 }
+    };
+    const extras: MobileAction[] = [];
+    const decide = arenaOpponent(plan, seat, kit, action => extras.push(action));
+    return (t, v) => {
+        extras.length = 0;
+        const primary = decide(t, v);
+        return { extras: extras.slice(), primary };
+    };
+}
+
+export type CombatConfig = {
+    mode: CombatMode;
+    seat: 0 | 1;
+    map: Terrain;
+    opponent: number;
+    duel?: { minZ: number; inside: (x: number, z: number) => boolean };
+    // Optional override for Referee ablations. Fleet Desk can use the frozen default.
+    policy?: Table | Option;
+    // Benchmark control for isolating translation loss on the trained equipment.
+    forceTranslation?: boolean;
+};
+export type CombatFrame = MobileView &
+    Capabilities & {
+        authorized: boolean;
+        incomingStyle?: Style;
+        // An observed swing or spell since the preceding decision, never a server timer.
+        usedWeapon?: number;
+        castObserved?: boolean;
+    };
+
+function matches(v: CombatFrame) {
+    const inventory = (id: number, n = 1) => v.pack!.some(s => s[1] === id && s[2] >= n);
+    return (
+        v.ancient &&
+        v.magic >= (v.allowArea ? 94 : 82) &&
+        v.maxHp === 99 &&
+        v.prayerLevel >= 70 &&
+        v.food.length === 2 &&
+        v.food.every(slot => v.pack!.some(s => s[0] === slot && s[1] === 385)) &&
+        [4089, 2412, 1708, 4151, 2503, 3842, -1, 2497, -1, 778, 3105].every((id, i) => id === -1 || v.worn![i] === id) &&
+        [2415, 3387, 4093].every(id => inventory(id) && v.canWear(id)) &&
+        inventory(560, v.allowArea ? 4 : 2) &&
+        inventory(555, v.allowArea ? 6 : 3) &&
+        inventory(565, 2)
+    );
+}
+
+// The caller owns opponent attribution, permission and dispatch. Bind a fresh
+// controller to one encounter and discard it on a stop or visibility gap.
+export function fullCombat(config: CombatConfig) {
+    const { map, duel, opponent } = config;
+    let model: Decision,
+        area = false;
+    let ready = 0,
+        frozen = 0,
+        nextEat = 0,
+        nextBind = 0,
+        last = -1;
+    let selected: Option | undefined,
+        calibrated = false,
+        stopped = false;
+    let remaining: number | undefined,
+        retreat = false;
+    const lastRunes = new Map<number, number>();
+    function step(t: number, v: CombatFrame): Orders {
+        if (
+            stopped ||
+            !v.authorized ||
+            v.dead ||
+            v.hp <= 0 ||
+            !Number.isInteger(opponent) ||
+            opponent < 0 ||
+            v.foe.index !== opponent ||
+            !v.worn ||
+            !v.pack ||
+            t <= last ||
+            (last >= 0 && t !== last + 1) ||
+            !Number.isInteger(v.foeX) ||
+            !Number.isInteger(v.foeZ) ||
+            (duel && (!duel.inside(v.x, v.z) || !duel.inside(v.foeX!, v.foeZ!)))
+        ) {
+            stopped = true;
+            return emptyOrders();
+        }
+        const rules = v.rules;
+        if (last < 0) {
+            calibrated = !config.forceTranslation && !Object.values(rules).some(Boolean) && matches(v);
+            area = v.allowArea;
+            model = reversal(duel ? 'deathmatch' : config.mode, config.seat, map, calibrated && !area ? 'blitz' : 'barrage');
+        }
+        last = t;
+        if (calibrated) {
+            if (Object.values(rules).some(Boolean) || (area && !v.allowArea) || !v.ancient) {
+                stopped = true;
+                return emptyOrders();
+            }
+            const orders = model(t, duel ? { ...v, duelFloor: duel.minZ, breakContact: false } : v);
+            for (const a of [...orders.extras, orders.primary]) {
+                if (!a) continue;
+                if (
+                    ('cast' in a && (a.cast !== opponent || a.component !== (area ? 12891 : 12871))) ||
+                    ('attack' in a && a.attack !== opponent) ||
+                    ('walk' in a && duel && !duel.inside(...a.walk))
+                ) {
+                    return emptyOrders();
+                }
+            }
+            return orders;
+        }
+        // Available stock and legal styles are recalculated after each frame.
+        const kit = supplies(v, v);
+        const policy = config.policy ?? choices[duel ? 'deathmatch' : config.mode];
+        selected ??= typeof policy === 'string' ? policy : policy[kit.family];
+        const gap = v.foe.distance,
+            current = v.weapon ?? -1;
+        const melee = kit.melee[0];
+        const ranged = kit.ranged[0];
+        const target = v.foe;
+        if (v.iceCaught) frozen = t + v.iceCaught - 1;
+        else if (v.caught) frozen = t + (v.active.includes(12) ? 11 : 23);
+
+        const weapon = v.usedWeapon ?? v.swing;
+        if (weapon !== undefined) {
+            const rapid = v.rapid && weaponStyle(weapon) === 'ranged';
+            ready = t + Math.max(0, (items[weapon]?.[2] ?? 4) - (rapid ? 2 : 1));
+        }
+        let cast = !!v.castObserved;
+        for (const id of [558, 562, 560, 565, 561]) {
+            const n = v.pack.find(s => s[1] === id)?.[2] ?? 0;
+            if (n < (lastRunes.get(id) ?? 0)) cast = true;
+            lastRunes.set(id, n);
+        }
+        if (cast) ready = t + 4;
+        if (v.iceImpact || v.impact) nextBind = t + (v.iceImpact ?? 24) + 5;
+        // A visible health update supersedes the previous estimate. Do not
+        // invent two sharks for an opponent whose backpack is unobserved.
+        if (target.hp !== null && (v.targetDamage !== undefined || remaining === undefined)) remaining = target.hp;
+        else remaining = Math.max(0, (remaining ?? target.maxHp ?? v.maxHp) - (v.targetDamage ?? 0));
+        const reserve = remaining + (v.opponentHealing ?? 0);
+        const input: MobileView = {
+            ...v,
+            food: kit.meals.map(m => m[0]),
+            weaponDelay: Math.max(0, ready - t),
+            supplies: { healing: kit.healing, target: reserve },
+            duelFloor: duel?.minZ,
+            breakContact: !duel && config.mode === 'escape'
+        };
+        const intent = model(t, input);
+        const primary = intent.primary;
+        const orders: Orders = emptyOrders();
+        const add = (a: MobileAction) => {
+            if (orders.extras.length >= 4) return false;
+            orders.extras.push(a);
+            return true;
+        };
+
+        if (!rules.noPrayer && v.points > 0) {
+            const defense = intent.extras.find(a => a && 'pray' in a && a.pray >= 12);
+            const style = v.incomingStyle ?? weaponStyle(target.weapon ?? -1);
+            const pray = v.incomingStyle
+                ? protection[v.incomingStyle]
+                : style === 'ranged'
+                  ? 13
+                  : defense && 'pray' in defense
+                    ? defense.pray
+                    : style
+                      ? protection[style]
+                      : gap > 1
+                        ? 12
+                        : 14;
+            if (v.prayerLevel >= 37 + 3 * (pray - 12) && !v.active.includes(pray)) add({ pray });
+            if (melee && v.prayerLevel >= 34 && v.points >= 8)
+                for (const n of [10, 11]) if (!v.active.includes(n)) add({ pray: n });
+        }
+        const meal = kit.meals[0];
+        const need = Math.ceil(v.maxHp * (selected === 'burst' ? 0.38 : 0.52));
+        if (
+            meal &&
+            t >= nextEat &&
+            v.hp < v.maxHp &&
+            ((primary && 'eat' in primary) || (v.hp <= need && (v.maxHp - v.hp >= food.get(meal[1])! || v.hp <= need / 2)))
+        ) {
+            orders.primary = { eat: meal[0], id: meal[1] };
+            nextEat = t + 3;
+            return orders;
+        }
+        const walk = (x: number, z: number) => {
+            if (
+                rules.noMovement ||
+                t < frozen ||
+                (duel ? !duel.inside(x, z) : z < EDGE_Z && config.mode === 'deathmatch') ||
+                !map.walk(0, v.x, v.z, x, z)
+            )
+                return false;
+            orders.primary = { walk: [x, z] };
+            return true;
+        };
+        if (!duel && config.mode === 'escape' && selected === 'control' && !rules.noMovement) {
+            retreat ||= v.hp + kit.healing <= 65 && reserve > v.hp + kit.healing;
+            if (retreat && walk(v.x, Math.max(EDGE_Z - 1, v.z - 6))) return orders;
+        }
+        if (primary && 'walk' in primary && walk(...primary.walk)) return orders;
+        if (gap < 1 || t < ready) return orders;
+
+        const spells = kit.magic;
+        const ice = spells.find(m => m.spell.freeze > 0);
+        const attack = spells.find(m => m.spell.hit > 0 && (m.spell.ancient || !m.spell.freeze));
+        const bind = ice && nextBind <= t && (gap > 1 || selected === 'control' || !!(primary && 'cast' in primary));
+        const magic = gap <= 9 && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!) ? (bind ? ice : attack) : undefined;
+        const shot = ranged && gap <= Math.max(1, items[ranged][3]) && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!);
+        const atHand = gap === 1 && melee !== undefined;
+        const overhead = v.overhead ?? 0;
+        const spec = !rules.noSpecial && atHand && (v.energy ?? 0) >= 25 && kit.melee.find(dagger);
+        const wantsSpec = spec && (selected === 'burst' || (target.hp ?? Infinity) <= 38);
+        let style: Style;
+        if (wantsSpec) style = 'melee';
+        else if (atHand && selected === 'contact' && overhead !== 8) style = 'melee';
+        else if (magic && (bind || (selected === 'distance' && overhead !== 32))) style = 'magic';
+        else if (shot && overhead !== 16 && (selected === 'distance' || !atHand || overhead === 8)) style = 'ranged';
+        else if (magic && (!atHand || overhead === 8 || (primary && 'cast' in primary && overhead !== 32))) style = 'magic';
+        else if (shot && !atHand) style = 'ranged';
+        else if (!rules.noMelee && (melee || !ranged)) style = 'melee';
+        else if (magic) style = 'magic';
+        else if (ranged) style = 'ranged';
+        else return orders;
+
+        if (style === 'ranged' && !shot && rules.noMovement) return orders;
+        if (v.armed && rules.noSpecial && style !== 'magic') return orders;
+        if (style === 'melee' && gap > 1 && (rules.noMovement || t < frozen)) return orders;
+        const id =
+            style === 'magic'
+                ? magic!.weapon
+                : style === 'ranged'
+                  ? ranged
+                  : wantsSpec
+                    ? spec
+                    : (melee ?? kit.staff[0] ?? current);
+        if (style === 'melee' && weaponStyle(id) === 'ranged') return orders;
+        const equip = (item: number) => {
+            const s = v.pack!.find(x => x[1] === item);
+            return !rules.noEquipment && !!s && v.canWear(item) && add({ equip: item, slot: s[0] });
+        };
+        if (id !== current && !equip(id)) return orders;
+        if (wantsSpec && !v.armed && current === id) add({ special: true });
+        if (!rules.noEquipment) {
+            const rank = (item: number) => {
+                const stats = items[item];
+                if (!stats) return 0;
+                return style === 'magic' ? stats[6] : style === 'ranged' ? stats[7] : stats[5] + stats[8];
+            };
+            for (const slot of [4, 7]) {
+                const best = v.pack
+                    .filter(s => items[s[1]]?.[0] === slot && v.canWear(s[1]))
+                    .sort((a, b) => rank(b[1]) - rank(a[1]))[0]?.[1];
+                if (best && rank(best) > rank(v.worn[slot])) equip(best);
+            }
+        }
+        orders.primary = style === 'magic' ? { cast: opponent, component: magic!.spell.component } : { attack: opponent };
+        return orders;
+    }
+    return {
+        step,
+        stop() {
+            stopped = true;
+        }
+    };
+}

@@ -1,3 +1,5 @@
+import { outfit, confirm, mixedFighter } from './mixed-fixture.js';
+import { parity } from './combat-fixture.js';
 import ClientGameProt from '#/network/game/client/ClientGameProt.js';
 import { prepare, initial, routedWalk, session } from './assistant-fixture.js';
 import { redFeint } from './red-feint.js';
@@ -199,10 +201,12 @@ export async function trainBench(spec: {
                 throw Error('Bad study spawn');
         }
         const fixture = match?.assistant;
-        facing = fixture ? [-1,-1] : undefined;
+        const mixed = match?.mixed;
+        const outfitted = (i: number) => i===match?.side ? mixed?.defender : mixed?.attacker;
+        facing = fixture || mixed ? [-1,-1] : undefined;
         const ancient = match?.encounter?.successor?.pressure?.ice;
         const rivalIce = match?.encounter?.rivalPolicy?.pressure?.ice;
-        const usesIce = (i: number) => i === match?.side ? ancient : rivalIce;
+        const usesIce = (i: number) => !outfitted(i) && (i === match?.side ? ancient : rivalIce);
         const clients = names.map(() => new MemoryClient());
         const players = names.map((name, i) => {
             const p = PlayerLoading.load(name, loadSave(i, gear?.[i]), clients[i]);
@@ -220,6 +224,7 @@ export async function trainBench(spec: {
                 p.invAdd(93,555,1200);
             }
             if (fixture && i === match!.side) prepare(p,fixture);
+            if (outfitted(i)) outfit(p,outfitted(i)!);
             clients[i].state = 1;
             World.newPlayers.add(p);
             if (i === 0) World.cycle();
@@ -236,6 +241,10 @@ export async function trainBench(spec: {
                 p.x !== (spec.mobile ? spawn(gear?.[i], i).x : 3100 + i) ||
                 p.z !== (spec.mobile ? spawn(gear?.[i], i).z : 3540)
             ) throw Error('Bad spawn');
+            if (outfitted(i)) {
+                confirm(p,outfitted(i)!,i===match!.side);
+                continue;
+            }
             if (fixture && i === match!.side) {
                 initial(p,fixture);
                 continue;
@@ -258,9 +267,9 @@ export async function trainBench(spec: {
                 p.invTotal(93,560)!==800 || p.invTotal(93,555)!==1200 || p.invTotal(93,565)!==400)
                 throw Error('Ancient fixture failed after login');
         }
-        observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i]));
+        observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i], !!outfitted(i)));
         views = observers.map(read => read(0));
-        if (views.some((v,i) => v.food.length !== (fixture && i === match!.side ? fixture.food : spec.food))) throw Error('Wrong food');
+        if (!mixed && views.some((v,i) => v.food.length !== (fixture && i === match!.side ? fixture.food : spec.food))) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
         subjects = players;
         combatMark.fill(false);
@@ -310,11 +319,16 @@ export async function trainBench(spec: {
         }
         const study = match?.encounter;
         const decisionsV9 = study?.successor ? decisionLog() : undefined;
+        const oracle: MobileAction[] = [];
         const sample = study ? { changes: 0, frames: [] as number[][] } : undefined;
         if (study && match && sample) {
             const i = match.side;
             const mode = study.technique;
-            const send = (a: MobileAction) => bufferAction(clients[i], gear?.[i].goondelf ? kitAction(a) : a);
+            const send = (a: MobileAction) => {
+                const action = gear?.[i].goondelf ? kitAction(a) : a;
+                if (match.compareReversal) oracle.push(action);
+                else bufferAction(clients[i],action);
+            };
             if (study.successor && decisionsV9) {
                 const chase = study.successor.pressure?.intercept;
                 if (chase && (chase.localStep || study.successor.pressure?.recover)) chase.walkable = isLineOfWalk;
@@ -350,6 +364,24 @@ export async function trainBench(spec: {
         if (gear) for (const i of [0,1]) {
             if (gear[i].goondelf) decide[i] = match ? onKit(decide[i]) :
                 arenaOpponent(mobile![i],i,gear[i],a=>{ extras[i].push(a);bufferAction(clients[i],a); });
+        }
+        if (match?.compareReversal) {
+            if (!study?.successor || !gear?.[match.side].goondelf || !sample) throw Error('Invalid parity start');
+            const i = match.side;
+            const pair = parity(gear[i].deathmatch ? 'deathmatch' : 'escape',i,
+                { walk: isLineOfWalk, sight: isLineOfSight },decide[i],oracle,a=>bufferAction(clients[i],a));
+            Object.assign(sample,{ parity: pair.counts });
+            decide[i] = pair.step;
+        }
+        if (mixed && match && sample) {
+            const mode = gear![0].deathmatch ? 'deathmatch' : 'escape';
+            for (const i of [0,1] as const) {
+                if (!outfitted(i)) continue;
+                const f = mixedFighter(mode,i,players[i],players[1-i],
+                    { walk:isLineOfWalk, sight:isLineOfSight },clients[i],mixed,i===match.side);
+                decide[i] = (t,v) => f.act(t,v as MobileView,facing![1-i]===32768+players[i].slot);
+                Object.assign(sample,i===match.side ? { full:f.counts } : { rivalFull:f.counts });
+            }
         }
         if (!match && spec.replayRunner) decide[0] = runner(spec.replayRunner);
         if (study?.panel === 'retreat' && match) {
@@ -544,7 +576,7 @@ export async function trainBench(spec: {
             // The server drops actions while delayed by a spear. Still send the policies’ actual inputs.
             if (records) records.forEach((r, i) => {
                 // Assistant sessions audit their own variable inventory and multi-input frames above.
-                if (helper && i === match!.side) return;
+                if (outfitted(i) || helper && i === match!.side) return;
                 r.check(frame, views[i], studyLevel && players[i].delayed ? null : decisions[i], done, frozen(i));
             });
             else {

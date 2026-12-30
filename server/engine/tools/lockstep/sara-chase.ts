@@ -55,7 +55,7 @@ export function intercept(rule: Intercept, record?: (tick: number) => void) {
             return { cast: v.foe.index, component };
         };
         const run = (tiles: number): MobileAction => {
-            const tile = leadTile(v, tiles) ?? [X, Math.max(Z, EDGE_Z)];
+            const tile = leadTile(v, tiles) ?? [X, Math.max(Z, v.duelFloor ?? EDGE_Z)];
             if (v.x === tile[0] && v.z === tile[1]) return null;
             return { walk: tile };
         };
@@ -77,7 +77,7 @@ export function intercept(rule: Intercept, record?: (tick: number) => void) {
         // step out and keep the final four ticks available for the chase.
         if (rule.localStep && rule.walkable && left > (choice?.under ?? 4) && gap <= 1) {
             const exit = [[0,-1],[-1,0],[1,0],[0,1]].find(([dx,dz]) =>
-                Z + dz >= EDGE_Z && rule.walkable!(0, X, Z, X + dx, Z + dz));
+                Z + dz >= (v.duelFloor ?? EDGE_Z) && rule.walkable!(0, X, Z, X + dx, Z + dz));
             if (exit) {
                 if (!gap) return t < ready - 1 ? null : { walk: [X + exit[0], Z + exit[1]] };
                 if (t < ready - 1 && rule.walkable(0, v.x, v.z, X, Z)) return { walk: [X, Z] };

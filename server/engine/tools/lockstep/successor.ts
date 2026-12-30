@@ -126,7 +126,7 @@ export function successor(
             count(557) >= 5 &&
             !(
                 a &&
-                ('eat' in a || 'special' in a || 'charge' in a || 'pray' in a || ('walk' in a && a.walk[1] < EDGE_Z))
+                ('eat' in a || 'special' in a || 'charge' in a || 'pray' in a || ('walk' in a && a.walk[1] < (v.duelFloor ?? EDGE_Z)))
             )
         ) {
             log.changes++;
@@ -148,7 +148,7 @@ export function successor(
                     'charge' in a ||
                     'pray' in a ||
                     'cast' in a ||
-                    ('walk' in a && a.walk[1] < EDGE_Z)))
+                    ('walk' in a && a.walk[1] < (v.duelFloor ?? EDGE_Z))))
         )
             return a;
         const change = (next: MobileAction) => {

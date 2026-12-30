@@ -21,7 +21,7 @@ export function castRecovery(walk: Line, sight: Line) {
             for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]) {
                 const a = x+dx, b = z+dz;
                 const id = a + ',' + b;
-                if (seen.has(id) || b < EDGE_Z || (a === X && b === Z) || !walk(0,x,z,a,b)) continue;
+                if (seen.has(id) || b < (v.duelFloor ?? EDGE_Z) || (a === X && b === Z) || !walk(0,x,z,a,b)) continue;
                 seen.add(id);
                 if (Math.max(Math.abs(a-X),Math.abs(b-Z)) <= 9 && sight(0,a,b,X,Z)) {
                     attempts = 0;

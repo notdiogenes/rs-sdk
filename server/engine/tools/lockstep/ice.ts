@@ -40,7 +40,7 @@ export function iceSeparation() {
         const sign = dx || dz || (v.hp % 2 ? 1 : -1);
         for (const [a,b] of [[sign,0],[-sign,0],[0,sign],[0,-sign]]) {
             const x = v.x + a, z = v.z + b;
-            if (z >= EDGE_Z && walk(0,v.x,v.z,x,z)) return [x,z];
+            if (z >= (v.duelFloor ?? EDGE_Z) && walk(0,v.x,v.z,x,z)) return [x,z];
         }
     };
 }
@@ -78,8 +78,8 @@ export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: n
     const soon = chasing && left > -5 && left <= 0 && supplied;
     // A four-tick whip swing or five-tick spell must finish by the next legal cast.
     const wait = plan.reserve && soon && left < 0;
-    const south: [number, number] = [X, Math.max(EDGE_Z, Z - 1)];
-    if (plan.under && left > 3 && walk && d <= 1 && Z > EDGE_Z && walk(0, X, Z, ...south)) {
+    const south: [number, number] = [X, Math.max(v.duelFloor ?? EDGE_Z, Z - 1)];
+    if (plan.under && left > 3 && walk && d <= 1 && Z > (v.duelFloor ?? EDGE_Z) && walk(0, X, Z, ...south)) {
         if (!d) return readyIn > 1 ? null : { walk: south };
         if (readyIn > 1 && walk(0, v.x, v.z, X, Z)) return { walk: [X, Z] };
     }

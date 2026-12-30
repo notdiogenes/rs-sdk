@@ -39,7 +39,7 @@ export function spacingTile(v: MobileView, walk?: Line, sight?: Line): [number, 
     const X = v.foeX!, Z = v.foeZ!;
     for (const [dx,dz] of [[0,-1],[-1,-1],[1,-1],[-1,0],[1,0],[0,1],[-1,1],[1,1]]) {
         const x = v.x+dx, z = v.z+dz;
-        if (z >= EDGE_Z && Math.max(Math.abs(x-X),Math.abs(z-Z)) === 2 &&
+        if (z >= (v.duelFloor ?? EDGE_Z) && Math.max(Math.abs(x-X),Math.abs(z-Z)) === 2 &&
             walk(0,v.x,v.z,x,z) && sight(0,x,z,X,Z)) return [x,z];
     }
 }

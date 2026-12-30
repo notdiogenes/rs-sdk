@@ -9,7 +9,7 @@ import type { MobileAction, MobileView } from './tactics.js';
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'strike' | 'flames' | 'bind' | 'wave' | 'blitz' | 'barrage';
+    style: 'melee' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'blitz' | 'barrage';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -68,16 +68,21 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             if (ancient && ![1541, 1545].includes(spell.intLocals[0])) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             const wave = ordinary && spell.intLocals[0] === 15; // Fire Wave, even with a whip
-            const bind = ordinary && !wave;
+            const row = ordinary ? spell.intLocals[0] : -1;
+            const elemental = row >= 0 && row < 15;
+            const bind = ordinary && row >= 16 && row <= 18;
+            // dbrow.pack 0..15 are Wind Strike through Fire Wave, then the three binds.
+            const power = [2,4,6,8,9,10,11,12,13,14,15,16,17,18,19,20,0,2,5][row];
+            if (ordinary && power === undefined) error = 'Unexpected ordinary spell row ' + row;
             const strike = magic && spell.script.info.scriptName === '[proc,pvp_saradomin_strike]';
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
                 source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);
             const normal = Number(source.getVar(57));
-            const max = ice ? (ice === 'blitz' ? 26 : 30) : magic ? (bind ? 5 : !wave && charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
+            const max = ice ? (ice === 'blitz' ? 26 : 30) : magic ? (ordinary ? power : charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
-                style: ice ? ice : dagger ? 'dagger' : bind ? 'bind' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: ice ? ice : dagger ? 'dagger' : bind ? 'bind' : elemental ? 'elemental' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,

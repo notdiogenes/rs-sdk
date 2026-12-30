@@ -1,0 +1,18 @@
+{
+  "escape": {
+    "ancient": "reversal",
+    "bare": "reversal",
+    "hybrid": "reversal",
+    "melee": "burst",
+    "ranged": "reversal",
+    "standard": "reversal"
+  },
+  "deathmatch": {
+    "ancient": "reversal",
+    "bare": "reversal",
+    "hybrid": "reversal",
+    "melee": "burst",
+    "ranged": "reversal",
+    "standard": "burst"
+  }
+}

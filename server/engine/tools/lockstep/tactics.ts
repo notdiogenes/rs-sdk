@@ -58,6 +58,11 @@ export type Tactic = Plan & {
 };
 export type Mobile = [Tactic, Tactic];
 export type Position = {
+    // Optional model observations. Legacy matches use their original defaults.
+    duelFloor?: number;
+    supplies?: { healing: number; target: number };
+    weaponDelay?: number;
+    signals?: { animation?: number; foeAnimation?: number; castEffect?: number };
     breakContact?: boolean;
     foeX?: number;
     foeZ?: number;
@@ -90,7 +95,7 @@ export type MobileAction =
     | { charge: true }
     | { cast: number; component: number }
     | { attack: number }
-    | { eat: number }
+    | { eat: number; id?: number }
     | { walk: [number, number] }
     | { special: true }
     | { pray: number }
@@ -105,6 +110,7 @@ export function result(views: (View | MobileView)[]) {
 }
 // Match Lite's walk packets even on the long route around the lava.
 function exitStep(v: MobileView): MobileAction {
+    if (v.duelFloor !== undefined) return null;
     if (v.breakContact) return { walk: southStep(v.x, v.z) };
     return { walk: [v.x, EDGE - 1] };
 }
@@ -190,7 +196,7 @@ function tickController(rows: TickRow[]) {
     let resume = true;
     return (tick: number, input: View): MobileAction => {
         const v = input as MobileView;
-        if (v.dead || v.z < EDGE) return null;
+        if (v.dead || v.z < (v.duelFloor ?? EDGE)) return null;
         if (v.energy === undefined || v.armed === undefined) throw Error('Missing dagger state');
         // The second dagger hit resolves after p_delay(0). Wait out that
         // busy frame before trying to eat, move or change equipment.
@@ -260,7 +266,7 @@ function controller(plan: Plan, side: number) {
     return (tick: number, input: View): MobileAction => {
         const v = input as MobileView;
         primary ??= v.weapon;
-        if (v.dead || v.z < EDGE) return null;
+        if (v.dead || v.z < (v.duelFloor ?? EDGE)) return null;
         const near = v.foe.hp !== null && v.foe.hp <= 25;
         if (!v.food.length && ahead === undefined) ahead = hasLead(v);
         const flee = ahead && plan.ahead ? plan.ahead[near ? 1 : 0] : near ? (plan.close ?? plan.flee) : plan.flee;
@@ -385,7 +391,7 @@ function tribrid(
         waitForDeath = -1;
     return (tick: number, input: View): MobileAction => {
         const v = input as MobileView;
-        if (v.dead || v.z < EDGE) return null;
+        if (v.dead || v.z < (v.duelFloor ?? EDGE)) return null;
         if (!v.pack || !v.worn || v.overhead === undefined || v.energy === undefined || v.armed === undefined)
             throw Error('Missing tribrid observation');
         // Both policies share food, prayer, escape, casts and the Q predictor.

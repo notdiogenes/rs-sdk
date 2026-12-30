@@ -145,6 +145,7 @@ export function pressure(
             ready = t + 3;
             swings++;
         }
+        if (v.weaponDelay !== undefined) ready = t + v.weaponDelay;
         if (v.caught && (!v.iceCaught || t >= rooted + 5)) rooted = t + (v.iceCaught ?? (v.active.includes(12) ? 12 : 24));
         lastAir = air;
         lastNature = nature;
@@ -171,8 +172,8 @@ export function pressure(
             (chase && !pursue) ||
             v.dead ||
             v.hp <= 1 ||
-            v.z < EDGE_Z ||
-            (planned && ('eat' in planned || ('walk' in planned && planned.walk[1] < EDGE_Z)))
+            v.z < (v.duelFloor ?? EDGE_Z) ||
+            (planned && ('eat' in planned || ('walk' in planned && planned.walk[1] < (v.duelFloor ?? EDGE_Z))))
         ) {
             queued.forEach(send);
             return planned;
@@ -242,7 +243,7 @@ export function pressure(
                 for (const lead of [2, 1, 0]) {
                     const target = z - lead;
                     if (x === v.x && target === v.z) return null;
-                    if (target >= EDGE_Z && rule.intercept?.walkable?.(0, v.x, v.z, x, target))
+                    if (target >= (v.duelFloor ?? EDGE_Z) && rule.intercept?.walkable?.(0, v.x, v.z, x, target))
                         return { walk: [x,target] };
                 }
             }

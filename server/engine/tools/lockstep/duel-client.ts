@@ -20,7 +20,7 @@ export class MemoryClient extends ClientSocket {
 
 // Snapshot the same damage masks used by PLAYER_INFO, before entity cleanup.
 // Never refresh an opponent's health from its private stat update after a meal.
-export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit) {
+export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit, detailed = false) {
     const inv = self.getInventory(93)!;
     const weapons = kit ? [kit.worn[3], kit.spare] : [SCIMITAR, TWO_HAND];
     let visibleUntil = -1;
@@ -51,7 +51,7 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit)
                 ? {
                       ...(kit
                           ? {
-                                ...(daggerKit(kit)
+                                ...(detailed || daggerKit(kit)
                                     ? {
                                           energy: Math.floor(Number(self.getVar(300)) / 10),
                                           armed: self.getVar(301) === 1
@@ -62,6 +62,11 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit)
                                 shieldSlot: inv.items.findIndex(item => item?.id === kit.worn[5] && !!item)
                             }
                           : {}),
+                      ...(detailed ? { signals: {
+                          animation: self.masks & PlayerInfoProt.ANIM ? self.animId : undefined,
+                          foeAnimation: other.masks & PlayerInfoProt.ANIM ? other.animId : undefined,
+                          castEffect: other.masks & PlayerInfoProt.SPOT_ANIM ? other.spotanimId : undefined
+                      } } : {}),
                       x: self.x,
                       z: self.z,
                       slot,
@@ -145,8 +150,8 @@ export function bufferAction(c: ClientSocket, a: MobileAction, spear = false) {
         c.buffer(
             Buffer.from([
                 ClientGameProt.OPHELD1.id,
-                SHARK >> 8,
-                SHARK & 255,
+                (a.id ?? SHARK) >> 8,
+                (a.id ?? SHARK) & 255,
                 0,
                 a.eat,
                 3214 >> 8,

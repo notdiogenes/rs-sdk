@@ -39,6 +39,7 @@ export function runner(name: Race['runner'], prayerMode?: Race['prayer']): Decid
 // Stay inside the Wilderness. Use the verified southbound lane and stop at bends.
 export function leadTile(v: MobileView, tiles: number): [number, number] | undefined {
     const x = v.foeX!, z = v.foeZ!;
+    if (v.duelFloor !== undefined) return [x, Math.max(v.duelFloor, z - tiles)];
     if (z <= EDGE_Z) return;
     if (!v.breakContact) return [x, Math.max(EDGE_Z, z - tiles)];
     const leg = SOUTH_ROUTE.find(([, turn]) => z > turn);
