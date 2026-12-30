@@ -102,7 +102,7 @@ export type MobileAction =
     | { pray: number }
     | { equip: number; slot: number }
     | null;
-export type MobileView = View & Position;
+export type MobileView = View & Position & { lastSelectedMeal?: number };
 export function result(views: (View | MobileView)[]) {
     if (views.some(v => v.dead)) return 'ko';
     if (views.some(v => 'z' in v && Number(v.z) < EDGE)) return 'exit';
@@ -445,7 +445,8 @@ function tribrid(
         // The experimental forecast network is opt-in. Keep the normal
         // action order and only advance an existing meal under burst risk.
         const extra = risk && use('eat') && risk.special >= 0.4 && risk.hit >= 0.3 ? 8 : 0;
-        if (v.hp <= meal + extra && v.food.length && tick >= eat) {
+        const nextMeal = v.lastSelectedMeal === undefined ? eat : v.lastSelectedMeal + EAT_INTERVAL;
+        if (v.hp <= meal + extra && v.food.length && tick >= nextMeal) {
             if (step && v.hp > meal) step.earlyMeals = (step.earlyMeals ?? 0) + 1;
             eat = tick + EAT_INTERVAL;
             resume = true;

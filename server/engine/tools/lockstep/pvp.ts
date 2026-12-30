@@ -1,4 +1,5 @@
 import { ZeroActor } from './zero.js';
+import { Exchange } from './zero-transfer.js';
 import { League, type Training } from './zero-train.js';
 import type { Checkpoint } from './zero-net.js';
 import { equipAncients, verifyAncients } from './ice-kit.js';
@@ -328,7 +329,7 @@ export async function trainBench(spec: {
             const send = (a: MobileAction) => {
                 const action = gear?.[i].goondelf ? kitAction(a, gear[i].spare) : a;
                 if (league?.teacher) demoOrders.push(action);
-                if (match.compareReversal) oracle.push(action);
+                if (match.compareReversal || match.zero?.contrast) oracle.push(action);
                 else bufferAction(clients[i],action);
             };
             if (study.successor && decisionsV9) {
@@ -443,16 +444,34 @@ export async function trainBench(spec: {
         if (helper) decide[match!.side] = () => null;
         let zero: ZeroActor | undefined;
         if (match?.zero) {
-            if (!gear || !studyLevel || !ancient || !rivalIce || !sample || !mobile || !gear.every(k=>k.spare===4675) ||
+            const standardRival = !league && !rivalIce && match.rival === 'interceptor' &&
+                gear?.[1-match.side].spare === 2415 && !!study?.rivalPolicy;
+            if (!gear || !studyLevel || !ancient || !sample || !mobile || gear[match.side].spare !== 4675 ||
+                (!standardRival && (!rivalIce || gear[1-match.side].spare !== 4675)) ||
                 !!match.zero.train!==!!league || helper || mixed || stairs || race || match.compareReversal)
-                throw Error('Expected symmetric Zero Ancient fixture');
+                throw Error('Invalid Zero matchup');
             const i=match.side;
             const entry=league?.start(round);
             const actor=(side:number, net:Checkpoint, train=false)=>new ZeroActor(net,!!gear[side].deathmatch,
                 studyLevel,randomStream(mix(seed,0x5a45524f+side)),isLineOfWalk,isLineOfSight,train,train ? league!.temperature : 1);
             const candidate=zero=actor(i,entry?.own??networks[match.zero.actor] as unknown as Checkpoint,!!league);
             const teacher=decide[i];
+            const exchange = match.zero.contrast && new Exchange(match.zero.contrast);
+            if (exchange && league) throw Error('Cannot exchange packets during training');
+            let lastSelectedMeal = -100;
             decide[i]=(t,v)=>{
+                if (exchange) {
+                    oracle.length = 0;
+                    const view = { ...v, lastSelectedMeal } as MobileView;
+                    const before = { main: teacher(t,view), extras: oracle.slice() };
+                    const extras: MobileAction[] = [];
+                    const after = { main: candidate.step(t,view,a=>extras.push(a)), extras };
+                    const chosen = exchange.decide(t,candidate.observation,before,after);
+                    if (chosen.main && 'eat' in chosen.main) lastSelectedMeal = t;
+                    Object.assign(sample,{contrast:exchange.log});
+                    for (const extra of chosen.extras) bufferAction(clients[i],extra);
+                    return chosen.main;
+                }
                 demoOrders.length=0;
                 const label=league?.teacher ? {action:teacher(t,v),extra:demoOrders}:undefined;
                 return candidate.step(t,v as MobileView,a=>bufferAction(clients[i],a),label);

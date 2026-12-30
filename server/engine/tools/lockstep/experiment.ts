@@ -5,6 +5,7 @@ import type { Intervention, Mobile, MobileAction, MobileView } from './tactics.j
 import { fighter, type View, type MealPolicy } from './duel.js';
 
 export type Match = {
+    rival?: string;
     zero?: import("./zero.js").ZeroSpec;
     compareReversal?: boolean;
     mixed?: import("./mixed-fixture.js").Mixed;

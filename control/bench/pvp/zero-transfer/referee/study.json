@@ -1,0 +1,143 @@
+{
+  "safety": 50,
+  "opponents": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "frozen": "2fa65ef1ae0d4ae409c494b07e0bb87f420004462bfe3df38cf0c72a596a1b15",
+    "interceptor": "00c658ce8e0f91a1d016307b16edd221c772a1eda9cc91b1c48ac2e8e5f4a4c2"
+  },
+  "actors": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "plain0": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+    "plain1": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+    "plain2": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+    "plain3": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+    "plain4": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+    "contrast": "25edcc03562389bd89efcd106770efa0bfef01b632dfb4f7029624d2b6023da5",
+    "red": "5c790c74b63adc5c963d2d6db3146a7cc9c03a00a5709cb4ed4fe354c7a7506f",
+    "blue": "9fbc324492d04eec8d6993c5baf825d24506011f96be04d5c4bfb1fabbc56bda",
+    "control0": "9c62ee105db0a5e3ed935ab429a7e26f5ec9e176afda1570da8fd5af925c36a4",
+    "control1": "ff603f7586fe60c90b9135d6cd783d8365289fa526a40fe2055c72b895c64918",
+    "control2": "f5e20392038383babcc0cb60cc415c390ec7fdafe0092a11b406e3914e6da943",
+    "control3": "d44bd361dea9a872a67fb1781af08297abdc32f1740cc85a53803fe4cda0f515",
+    "control4": "85924e1a4ea9046e88f5858e886cded57c6f12aa1c0d5c5d13e24654b0b38fa1",
+    "subgoal0": "173178fd7cf93ae97761aa5ef25dc5c25db13f918b4788de8b7d2a6ecb6ee32c",
+    "subgoal1": "f9e2b85070d835832ea4c7058dd05f319a7b61b72d7a3a58486254b7d6830dce",
+    "subgoal2": "b758a1244058f6533774f7256018942bdf8aee517fc13bb62ecb4511f4c8efee",
+    "subgoal3": "620af2e74b34dae32f5d0198c87284bd9816a3d16446f46915a713b4e89de95b",
+    "subgoal4": "0ba784210c7ae23e0aab224d9dcd7f6808be24626c5acd751ff8b9b3057f512b",
+    "credit0": "f8b82eaea64e282b39729ae0e3fe0b3de40e08dec870dbcb8cc5152cf1fafefa",
+    "credit1": "c15c65013926386ba619d4c35e6a6c5127d6c9895646a02eb83ff03d75870664",
+    "credit2": "f3ce05a7db9eea4ff59563d335f31af766c27985a4385cee3ca29e6e48b4431b",
+    "credit3": "fbc477101a1e12aca6689f6a699064db643ed18f9a7869f2f32c7c2990facc74",
+    "credit4": "18ead641af3e898284ed9ab1fdc71df8b51b77d4adbdb92e661a41a51a5fee85"
+  },
+  "groups": {
+    "timed": [
+      "timed"
+    ],
+    "plain": [
+      "plain0",
+      "plain1",
+      "plain2",
+      "plain3",
+      "plain4"
+    ],
+    "contrast": [
+      "contrast"
+    ],
+    "red": [
+      "red"
+    ],
+    "blue": [
+      "blue"
+    ],
+    "control": [
+      "control0",
+      "control1",
+      "control2",
+      "control3",
+      "control4"
+    ],
+    "subgoal": [
+      "subgoal0",
+      "subgoal1",
+      "subgoal2",
+      "subgoal3",
+      "subgoal4"
+    ],
+    "credit": [
+      "credit0",
+      "credit1",
+      "credit2",
+      "credit3",
+      "credit4"
+    ]
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3710000000,
+        16
+      ],
+      [
+        "deathmatch30",
+        3710001000,
+        16
+      ],
+      [
+        "escape22",
+        3710002000,
+        16
+      ],
+      [
+        "deathmatch22",
+        3710003000,
+        16
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3710000500,
+        16
+      ],
+      [
+        "deathmatch30",
+        3710001500,
+        16
+      ],
+      [
+        "escape22",
+        3710002500,
+        16
+      ],
+      [
+        "deathmatch22",
+        3710003500,
+        16
+      ]
+    ]
+  ],
+  "seeds": 128,
+  "starts": 18432,
+  "ticks": 1894210,
+  "timeouts": 0,
+  "startsSHA256": "46c1581a0f035bc74fe4553830e6ff607c72b0039340f7d16641851403e88cd6",
+  "equipment": "Ancient staff 4675 except Interceptor v10, Standard spellbook with staff 2415.",
+  "missing": "Interceptor oppHolds and oppHeld are unavailable (-1). swapped is -1 without an exchange.",
+  "panel": "Equal release weights. Escape v11 and v12 are identical. Distinct is a descriptive Escape sensitivity using Timed and Interceptor equally.",
+  "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Keep all rivals, both seats and all fixed replicas of each seed together.",
+  "normalized": "Equal mode weights. Escape score divided by 1.8. Combined winPP uses raw wins in both modes.",
+  "family": {
+    "quantity": "Escape score, Deathmatch wins and combined win percentage points for six contrasts.",
+    "method": "95% familywise Bonferroni percentile intervals, paired seeds resampled within block, level and mode.",
+    "draws": 50000,
+    "comparisons": 18,
+    "quantiles": [
+      0.001388888888888889,
+      0.9986111111111111
+    ],
+    "bothModeLowerBoundsPositive": []
+  }
+}

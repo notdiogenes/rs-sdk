@@ -13,6 +13,7 @@ import {
 } from './zero-net.js';
 import { Critic, widen, type System } from './zero-systems.js';
 import type { ZeroActor } from './zero.js';
+import { advantages, validateDiscovery, type Discovery } from './zero-transfer.js';
 
 type DemoState = { model: Checkpoint; optimizer: AdamState; init: number };
 type RolloutState = DemoState & {
@@ -24,6 +25,7 @@ type RolloutState = DemoState & {
     games: number;
 };
 export type Training = {
+    discovery?: Discovery;
     recordInputs?: boolean;
     populationPlan?: { pool: Checkpoint[]; pairs: number[] };
     system?: System;
@@ -126,6 +128,11 @@ export class League {
         if (spec.prayer !== undefined && (!state || !['measure', 'drill', 'practice'].includes(spec.prayer)))
             throw Error('Prayer study requires a resumed self-play checkpoint');
         const arm = spec.system;
+        if (spec.discovery) {
+            if (!state || arm || spec.prayer !== 'measure' || spec.populationPlan || spec.recordInputs)
+                throw Error('Expected a resumed Plain learner for discovery');
+            validateDiscovery(spec.discovery);
+        }
         if (spec.recordInputs) this.observations = [];
         const plan = spec.populationPlan;
         if (plan) {
@@ -251,7 +258,9 @@ export class League {
         backward(
             m.model.weights,
             actor.frames,
-            this.critic?.finish(actor.frames, mode, score) ?? gain,
+            this.spec.discovery
+                ? advantages(this.spec.discovery, actor.frames, mode, score, m.baseline[mode])
+                : this.critic?.finish(actor.frames, mode, score) ?? gain,
             m.optimizer.grad,
             this.spec.prayer === 'practice' ? prayer?.targets : undefined,
             this.temperature

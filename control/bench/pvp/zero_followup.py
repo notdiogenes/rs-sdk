@@ -143,13 +143,16 @@ def extend(folder, states, jobs=5, total=3072, batch=768):
         return list(pool.map(one, range(5)))
 
 
-def advance(folder, i, current, total, batch, prayer=None, experiment=None):
+def advance(folder, i, current, total, batch, prayer=None, experiment=None, *, transfer=False):
     """Continue the fixed pilot seed stream from a complete generation."""
     init = 45000 + i
     experiment = experiment or {}
-    if set(experiment) - {"system", "rivals"} or (experiment and prayer):
+    if transfer:
+        if set(experiment) - {"discovery"} or prayer != "measure":
+            raise ValueError("Unexpected transfer override")
+    elif set(experiment) - {"system", "rivals"} or (experiment and prayer):
         raise ValueError("Unexpected training override")
-    start = 3900000000 + 1000000 * i
+    start = (3740000000 if transfer else 3900000000) + 1000000 * i
     receipts = []
     for pos in range(current["games"], total, batch):
         n = min(total - pos, batch)
@@ -205,7 +208,8 @@ def advance(folder, i, current, total, batch, prayer=None, experiment=None):
             if prayer:
                 receipt["prayer"] = prayer
             if experiment:
-                receipt["system"] = experiment["system"]
+                if not transfer:
+                    receipt["system"] = experiment["system"]
                 receipt["configuration"] = z.digest(experiment)
             temp = path.with_suffix(".tmp.gz")
             z.save(temp, {"state": current, "receipt": receipt})

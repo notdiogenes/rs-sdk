@@ -83,3 +83,5 @@ out=$(mktemp -d)
 python3 zero_specialist.py --run "$out" --jobs 5
 python3 zero_specialist_referee.py --models "$out/zero-specialist" --run "$out/holdout" --jobs 5
 ```
+
+Next study · [Contrastive replay, Red/Blue and learned credit against v12, v11 and v10](ZERO-TRANSFER.md)

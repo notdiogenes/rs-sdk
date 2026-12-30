@@ -7,13 +7,14 @@ import { DEEP, EDGE_Z } from './arena-map.js';
 import { ICE } from './ice-effects.js';
 import { EAT_INTERVAL } from './duel.js';
 
-export type ZeroSpec = { actor: string; train?: boolean };
+export type ZeroSpec = { actor: string; train?: boolean; contrast?: import('./zero-transfer.js').Contrast };
 type Tile = [number, number];
 type Teacher = { action: MobileAction; extra: MobileAction[] };
 const WHIP = 4151,
     STAFF = 4675;
 const clip = (x: number) => Math.max(-1, Math.min(1, x));
 export class ZeroActor {
+    observation: number[] = [];
     frames: Frame[] = [];
     steps = 0;
     counts = [0, 0, 0, 0, 0];
@@ -43,6 +44,7 @@ export class ZeroActor {
             d = v.foe.distance;
         const count = (id: number) => v.pack!.find(item => item[1] === id)?.[2] ?? 0;
         const see = this.sight(0, v.x, v.z, X, Z);
+        if (v.lastSelectedMeal !== undefined) this.lastEat = v.lastSelectedMeal;
         const food = !!v.food.length && v.hp < v.maxHp && t - this.lastEat >= EAT_INTERVAL;
         const cast = d > 0 && d <= 9 && see && count(560) >= 4 && count(565) >= 2 && count(555) >= 6;
         const moves: Tile[] = [
@@ -121,6 +123,7 @@ export class ZeroActor {
             true,
             true
         ];
+        this.observation = input;
         const frame = forward(this.net.weights, input, this.memory, mask, this.draw, this.temperature);
         this.memory = frame.hidden.slice(0, this.memory.length);
         if (this.training) this.frames.push(frame);
