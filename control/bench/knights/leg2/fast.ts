@@ -1,10 +1,12 @@
 // Approximate rollouts for policy search only. No score from here is a Referee score.
 import { Agent, rng, type Obs, type Option, type Policy } from './actor';
+import { InterfaceRequests, ModalFeed } from '../leg4/interface';
 import { audited } from '../leg3/audit';
 import { Feed, Pending } from '../leg3/pending';
 export type Timing = {
+    modalLag?: number;
     maxLag: number | null;
-    trace?: (time: number, s: Obs, a: Option, span: number, hidden?: Option) => void;
+    trace?: (time: number, s: Obs, a: Option, span: number, hidden?: Option, withoutUI?: Option) => void;
 };
 const walks: Option[] = [];
 for (const x of [2645, 2655, 2665, 2675])
@@ -71,6 +73,9 @@ export function episode(
             ? new Feed({ food: s.food, gp: s.gp, bank, supply }, rng(seed ^ 0x4fa10009), timing.maxLag)
             : undefined;
     const pending = timing ? new Pending() : undefined;
+    const modal =
+        timing?.modalLag === undefined ? undefined : new ModalFeed(s.bank, rng(seed ^ 0x1e5f0312), timing.modalLag);
+    const requests = modal ? new InterfaceRequests() : undefined;
     const pace = 1 + pick(2);
     let mid = 0,
         late = 0;
@@ -89,8 +94,12 @@ export function episode(
             : timing
               ? { ...s, pending: pending!.observe(time, s.food, s.gp) }
               : s;
+        if (modal) {
+            view.bank = modal.read(time);
+            view.ui = requests!.observe(time, view.bank);
+        }
         const opts: Option[] = [{ kind: 'wait' }];
-        if (s.bank) {
+        if (view.bank) {
             opts.push({ kind: 'close' });
             transfers(opts, 'deposit', 995, view.gp);
             transfers(opts, 'deposit', 385, view.food);
@@ -109,14 +118,18 @@ export function episode(
             ] as const)
                 opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
         }
-        const { a, span, hidden } = timing?.trace
+        const { a, span, hidden, withoutUI } = timing?.trace
             ? audited(agent, view, opts, draw)
-            : { ...agent.choose(view, opts, draw, 0.1), hidden: undefined };
+            : { ...agent.choose(view, opts, draw, 0.1), hidden: undefined, withoutUI: undefined };
         const startGP = s.gp,
             startFood = s.food;
+        const wasOpen = s.bank;
+        requests?.sent(a, time);
         pending?.sent(a, time);
-        timing?.trace?.(time, view, a, span, hidden);
-        if (a.kind === 'eat' && s.food > 0) {
+        timing?.trace?.(time, view, a, span, hidden, withoutUI);
+        if (modal && view.bank !== s.bank) {
+            // A stale modality can produce an order the simulator cannot execute.
+        } else if (a.kind === 'eat' && s.food > 0) {
             s.hp = Math.min(99, s.hp + 20);
             s.food--;
             consumed++;
@@ -158,6 +171,7 @@ export function episode(
                 }
             }
         }
+        if (modal && wasOpen !== s.bank) modal.submit(time, s.bank);
         if (feed && (s.gp !== startGP || s.food !== startFood))
             feed.submit(time, { food: s.food, gp: s.gp, bank, supply });
         time += span;
@@ -177,5 +191,13 @@ export function episode(
     // Relative value of late production. Do not credit the initial purse twice.
     const sustained =
         score + Math.max(0, bank - Math.max(mid, loot)) / 50 + Math.max(0, bank - Math.max(late, loot)) / 25;
-    return { score: endurance ? sustained : score, bank, earned, consumed, withdrawn, hp: s.hp };
+    return {
+        score: endurance ? sustained : score,
+        bank,
+        earned,
+        consumed,
+        withdrawn,
+        hp: s.hp,
+        ...(modal ? { initial, loot } : {}),
+    };
 }

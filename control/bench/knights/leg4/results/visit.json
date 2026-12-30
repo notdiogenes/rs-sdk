@@ -1,0 +1,290 @@
+[
+  {
+    "key": "interface-1935206043",
+    "start": 3785,
+    "end": 5004,
+    "length": 1220,
+    "commands": {
+      "deposit/995/-1": 1,
+      "withdraw/385/1": 610,
+      "deposit/385/-1": 609
+    },
+    "withInventory": 915,
+    "changed": 1,
+    "withUI": 0,
+    "probes": [
+      {
+        "tick": 3786,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 0,
+        "choices": {
+          "deposit/995/-1": 1000
+        }
+      },
+      {
+        "tick": 3786,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 0,
+        "choices": {
+          "deposit/995/-1": 1000
+        }
+      },
+      {
+        "tick": 3786,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 0,
+        "choices": {
+          "deposit/995/-1": 865,
+          "withdraw/385/1": 135
+        }
+      },
+      {
+        "tick": 3786,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3786,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3787,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 0,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3787,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 0,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3787,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3787,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3787,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3788,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 1,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3788,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 1,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3788,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 1,
+        "choices": {
+          "close//": 999,
+          "deposit/385/-1": 1
+        }
+      },
+      {
+        "tick": 3788,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 1,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3788,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 1,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3789,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 2,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3789,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 2,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3789,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 2,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3789,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 2,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3789,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 2,
+        "choices": {
+          "deposit/385/-1": 1000
+        }
+      },
+      {
+        "tick": 3790,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3790,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3790,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3790,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3790,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3791,
+        "actualHP": 99,
+        "hp": 39,
+        "food": 0,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3791,
+        "actualHP": 99,
+        "hp": 55,
+        "food": 0,
+        "choices": {
+          "close//": 1000
+        }
+      },
+      {
+        "tick": 3791,
+        "actualHP": 99,
+        "hp": 75,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3791,
+        "actualHP": 99,
+        "hp": 90,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      },
+      {
+        "tick": 3791,
+        "actualHP": 99,
+        "hp": 99,
+        "food": 0,
+        "choices": {
+          "withdraw/385/1": 1000
+        }
+      }
+    ]
+  }
+]

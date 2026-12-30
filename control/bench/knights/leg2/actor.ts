@@ -9,8 +9,9 @@ export type Obs = {
     bank: boolean;
     stun: boolean;
     pending?: number[];
+    ui?: number[];
 };
-export type Policy = Model & { extra: number[]; memory?: number[] };
+export type Policy = Model & { extra: number[]; memory?: number[]; ui?: number[] };
 export const stride = 12;
 export const dimension = stride * kinds.length + 20;
 export function rng(seed: number) {
@@ -83,6 +84,7 @@ export class Agent {
                 if (s.pending && this.m.memory)
                     for (let j = 0; j < s.pending.length; j++)
                         v += this.m.memory[k * s.pending.length + j]! * s.pending[j]!;
+                if (s.ui && this.m.ui) for (let j = 0; j < 4; j++) v += this.m.ui[4 * k + j]! * s.ui[j]!;
                 bases[k] = v;
             }
             const dx = (a.x ?? x) - x,

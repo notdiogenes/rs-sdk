@@ -1,3 +1,4 @@
+import { InterfaceRequests } from './leg4/interface';
 import { audited } from './leg3/audit';
 import { Pending } from './leg3/pending';
 import { runScript } from '../../../sdk/runner';
@@ -32,6 +33,7 @@ const result = await runScript(
         const draw = next?.rng(Number(SEED));
         const scan = agent ? (await sdk.scanNearbyLocs(40)).filter((t) => /^bank booth$/i.test(t.name)) : [];
         const pending = model.memory ? new Pending() : undefined;
+        const interfaces = model.ui ? new InterfaceRequests() : undefined;
         const log: string[] = [];
         const actions: Record<string, number> = {};
         let wins = 0,
@@ -101,6 +103,7 @@ const result = await runScript(
                       })
                     : [];
                 const outstanding = pending?.observe(s.tick, count(s.inventory, 385), before.coins);
+                const ui = interfaces?.observe(s.tick, s.bank.isOpen);
                 const order = agent
                     ? audited(
                           agent,
@@ -111,6 +114,7 @@ const result = await runScript(
                               food: count(s.inventory, 385),
                               gp: before.coins,
                               pending: outstanding,
+                              ui,
                               bank: s.bank.isOpen,
                               stun: s.gameMessages.some(
                                   (m) => m.type === 0 && m.tick >= s.tick - 4 && /stunned|fail to pick/i.test(m.text),
@@ -134,12 +138,16 @@ const result = await runScript(
                             order.span,
                             a,
                             ...(pending ? [outstanding ?? null, order.hidden ?? null] : []),
+                            ...(interfaces ? [ui ?? null, order.withoutUI ?? null] : []),
                         ]),
                     );
                 actions[a.kind] = (actions[a.kind] ?? 0) + 1;
                 const r = await execute(sdk, a);
                 if (r && !r.success) failures++;
-                else pending?.sent(a, s.tick);
+                else {
+                    pending?.sent(a, s.tick);
+                    interfaces?.sent(a, s.tick);
+                }
                 const wait =
                     Math.min(order?.span ?? 1, start.tick + Number(BUDGET) - before.tick) -
                     (state().tick - before.tick);

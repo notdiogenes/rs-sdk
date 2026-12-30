@@ -1,5 +1,7 @@
 # Knights and banking · online RL pilot
 
+[Fourth training run](leg4/README.md) · Longer sessions, food costs and pending interface requests.
+
 [Third training run](leg3/README.md) · Randomized inventory timing and pending requests.
 
 [Second training run](leg2/README.md) · Independent completed the full routine on three fresh seeds. The results below describe the original pilot.

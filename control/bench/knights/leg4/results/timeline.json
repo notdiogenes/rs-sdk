@@ -1,0 +1,4153 @@
+{
+  "initial": {
+    "metrics": null,
+    "trace": {
+      "result": {
+        "score": 3084.96,
+        "bank": 89950,
+        "earned": 106100,
+        "consumed": 19,
+        "withdrawn": 16,
+        "hp": 45,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 237,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 3086,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3087,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3088,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3089,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3090,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3091,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          }
+        },
+        {
+          "tick": 3095,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.625,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "pick",
+            "x": 2660,
+            "z": 3326,
+            "id": 102,
+            "op": 3
+          }
+        },
+        {
+          "tick": 3212,
+          "hp": 35,
+          "food": 1,
+          "gp": 2400,
+          "open": false,
+          "a": {
+            "kind": "eat",
+            "op": 1
+          },
+          "span": 8
+        },
+        {
+          "tick": 3356,
+          "hp": 46,
+          "food": 0,
+          "gp": 4850,
+          "open": false,
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g3": {
+    "metrics": {
+      "value": 114574.85604606527,
+      "bank": 359400,
+      "gross": 451800,
+      "units": 86.1,
+      "deaths": 0,
+      "ticks": 28134
+    },
+    "trace": {
+      "result": {
+        "score": 3084.96,
+        "bank": 89950,
+        "earned": 106100,
+        "consumed": 19,
+        "withdrawn": 16,
+        "hp": 45,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 237,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 3086,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3087,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3088,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3089,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3090,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3091,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          }
+        },
+        {
+          "tick": 3095,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.625,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "pick",
+            "x": 2660,
+            "z": 3326,
+            "id": 102,
+            "op": 3
+          }
+        },
+        {
+          "tick": 3212,
+          "hp": 35,
+          "food": 1,
+          "gp": 2400,
+          "open": false,
+          "a": {
+            "kind": "eat",
+            "op": 1
+          },
+          "span": 8
+        },
+        {
+          "tick": 3356,
+          "hp": 46,
+          "food": 0,
+          "gp": 4850,
+          "open": false,
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g6": {
+    "metrics": {
+      "value": 131986.15676359038,
+      "bank": 734350,
+      "gross": 793000,
+      "units": 150.95,
+      "deaths": 0,
+      "ticks": 47460
+    },
+    "trace": {
+      "result": {
+        "score": 2079.5,
+        "bank": 80900,
+        "earned": 80900,
+        "consumed": 12,
+        "withdrawn": 6,
+        "hp": 34,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 128,
+      "changed": 1,
+      "firstBank": [
+        {
+          "tick": 3086,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3087,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3088,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3089,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3090,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3209,
+          "hp": 35,
+          "food": 1,
+          "gp": 2400,
+          "open": false,
+          "a": {
+            "kind": "eat",
+            "op": 1
+          },
+          "span": 8
+        },
+        {
+          "tick": 3396,
+          "hp": 46,
+          "food": 0,
+          "gp": 5950,
+          "open": false,
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1
+        },
+        {
+          "tick": 3397,
+          "hp": 46,
+          "food": 0,
+          "gp": 6000,
+          "open": false,
+          "ui": [
+            1,
+            0,
+            0.125,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          }
+        },
+        {
+          "tick": 3398,
+          "hp": 46,
+          "food": 0,
+          "gp": 6000,
+          "open": false,
+          "ui": [
+            2,
+            0,
+            0.25,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 4696,
+          "hp": 34,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375,
+            0,
+            0,
+            0
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        }
+      ]
+    }
+  },
+  "g9": {
+    "metrics": {
+      "value": 141242.83536585365,
+      "bank": 662750,
+      "gross": 677450,
+      "units": 128.70000000000002,
+      "deaths": 0,
+      "ticks": 39360
+    },
+    "trace": {
+      "result": {
+        "score": 3356.16,
+        "bank": 96050,
+        "earned": 108700,
+        "consumed": 18,
+        "withdrawn": 16,
+        "hp": 43,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 159,
+      "changed": 3,
+      "firstBank": [
+        {
+          "tick": 3086,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3087,
+          "hp": 38,
+          "food": 1,
+          "gp": 52550,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3088,
+          "hp": 38,
+          "food": 1,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3089,
+          "hp": 38,
+          "food": 1,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3090,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3091,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.125,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3092,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0.25,
+            0.5,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3093,
+          "hp": 38,
+          "food": 0,
+          "gp": 52550,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            2,
+            0,
+            1,
+            0,
+            0.375,
+            0.625,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3094,
+          "hp": 38,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            2,
+            0,
+            0.25,
+            0.75,
+            0,
+            0.375
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 3101,
+          "hp": 38,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            2,
+            0,
+            2,
+            0,
+            0,
+            0.625,
+            0,
+            0.375
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3473,
+          "hp": 54,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 5040,
+          "hp": 44,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "close"
+          }
+        }
+      ]
+    }
+  },
+  "g12": {
+    "metrics": {
+      "value": 130990.04861378514,
+      "bank": 641550,
+      "gross": 689000,
+      "units": 136.90000000000003,
+      "deaths": 0,
+      "ticks": 41552
+    },
+    "trace": {
+      "result": {
+        "score": 4358.5199999999995,
+        "bank": 105250,
+        "earned": 110550,
+        "consumed": 19,
+        "withdrawn": 29,
+        "hp": 53,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 271,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 2747,
+          "hp": 43,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 2748,
+          "hp": 43,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2749,
+          "hp": 43,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2750,
+          "hp": 43,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0.375,
+            0,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2751,
+          "hp": 43,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2752,
+          "hp": 43,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0.375,
+            0.125,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2753,
+          "hp": 43,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0.5,
+            0.25,
+            0,
+            0.375
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2754,
+          "hp": 43,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            3,
+            0,
+            0,
+            0,
+            0.625,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2755,
+          "hp": 43,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            3,
+            0,
+            0,
+            0,
+            0.75,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g15": {
+    "metrics": {
+      "value": 130433.70535714286,
+      "bank": 553900,
+      "gross": 585300,
+      "units": 116.6,
+      "deaths": 0,
+      "ticks": 35840
+    },
+    "trace": {
+      "result": {
+        "score": 1260.7,
+        "bank": 58200,
+        "earned": 58200,
+        "consumed": 10,
+        "withdrawn": 4,
+        "hp": 50,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 75,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 2887,
+          "hp": 40,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 2888,
+          "hp": 40,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2889,
+          "hp": 40,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2890,
+          "hp": 40,
+          "food": 0,
+          "gp": 49150,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0.375,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2891,
+          "hp": 40,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0.375,
+            0,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2892,
+          "hp": 40,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2893,
+          "hp": 40,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0.625,
+            0.125,
+            0,
+            0.375
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2894,
+          "hp": 40,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.75,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2633,
+            "z": 3281,
+            "id": 102,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2633,
+            "z": 3281,
+            "id": 102,
+            "op": 3
+          }
+        },
+        {
+          "tick": 2895,
+          "hp": 40,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.875,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2633,
+            "z": 3281,
+            "id": 102,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2633,
+            "z": 3281,
+            "id": 102,
+            "op": 3
+          }
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g18": {
+    "metrics": {
+      "value": 130324.9685138539,
+      "bank": 730450,
+      "gross": 766950,
+      "units": 136.85000000000002,
+      "deaths": 0,
+      "ticks": 47640
+    },
+    "trace": {
+      "result": {
+        "score": 2156.5,
+        "bank": 77900,
+        "earned": 77900,
+        "consumed": 14,
+        "withdrawn": 13,
+        "hp": 34,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 202,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 2877,
+          "hp": 40,
+          "food": 0,
+          "gp": 48400,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 2878,
+          "hp": 40,
+          "food": 0,
+          "gp": 48400,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2879,
+          "hp": 40,
+          "food": 0,
+          "gp": 48400,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2880,
+          "hp": 40,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2881,
+          "hp": 40,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0.375,
+            0,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2882,
+          "hp": 40,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2883,
+          "hp": 40,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.625,
+            0.125,
+            0,
+            0
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2884,
+          "hp": 40,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.75,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          }
+        },
+        {
+          "tick": 2888,
+          "hp": 40,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.75,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "span": 4,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          }
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g21": {
+    "metrics": {
+      "value": 126820.03741479166,
+      "bank": 571600,
+      "gross": 653350,
+      "units": 129.1,
+      "deaths": 0,
+      "ticks": 39022
+    },
+    "trace": {
+      "result": {
+        "score": 3959.7000000000003,
+        "bank": 102600,
+        "earned": 103350,
+        "consumed": 22,
+        "withdrawn": 37,
+        "hp": 36,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 361,
+      "changed": 1,
+      "firstBank": [
+        {
+          "tick": 2297,
+          "hp": 35,
+          "food": 0,
+          "gp": 39700,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 2298,
+          "hp": 35,
+          "food": 0,
+          "gp": 39700,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2299,
+          "hp": 35,
+          "food": 0,
+          "gp": 39700,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2300,
+          "hp": 35,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2301,
+          "hp": 35,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.375,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2302,
+          "hp": 35,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.5,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 2303,
+          "hp": 35,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.625,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2304,
+          "hp": 35,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0.75,
+            0.25,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 2305,
+          "hp": 35,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0.875,
+            0.375,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 3774,
+          "hp": 36,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.75,
+            0,
+            0
+          ],
+          "ui": [
+            1,
+            0,
+            0.125,
+            0
+          ],
+          "a": {
+            "kind": "eat",
+            "op": 1
+          },
+          "span": 8,
+          "hidden": {
+            "kind": "eat",
+            "op": 1
+          },
+          "withoutUI": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          }
+        }
+      ]
+    }
+  },
+  "g24": {
+    "metrics": {
+      "value": 135174.7376311844,
+      "bank": 634700,
+      "gross": 682600,
+      "units": 129.20000000000002,
+      "deaths": 0,
+      "ticks": 40020
+    },
+    "trace": {
+      "result": {
+        "score": 3710.7599999999998,
+        "bank": 101700,
+        "earned": 111350,
+        "consumed": 17,
+        "withdrawn": 11,
+        "hp": 37,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 204,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 3086,
+          "hp": 37,
+          "food": 0,
+          "gp": 52900,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3087,
+          "hp": 37,
+          "food": 0,
+          "gp": 52900,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3088,
+          "hp": 37,
+          "food": 0,
+          "gp": 52900,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3089,
+          "hp": 37,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3090,
+          "hp": 37,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            2,
+            0,
+            0.375,
+            0,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3091,
+          "hp": 37,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0,
+            0
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3092,
+          "hp": 37,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.625,
+            0.125,
+            0,
+            0
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3093,
+          "hp": 37,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.75,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2664,
+            "z": 3320,
+            "id": 101,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2664,
+            "z": 3320,
+            "id": 101,
+            "op": 3
+          }
+        },
+        {
+          "tick": 3094,
+          "hp": 37,
+          "food": 2,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.875,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2664,
+            "z": 3320,
+            "id": 101,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2664,
+            "z": 3320,
+            "id": 101,
+            "op": 3
+          }
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g27": {
+    "metrics": {
+      "value": 127237.502882472,
+      "bank": 567700,
+      "gross": 670950,
+      "units": 133.5,
+      "deaths": 0,
+      "ticks": 39029
+    },
+    "trace": {
+      "result": {
+        "score": 5154.139999999999,
+        "bank": 107450,
+        "earned": 113800,
+        "consumed": 18,
+        "withdrawn": 15,
+        "hp": 66,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 196,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 3399,
+          "hp": 43,
+          "food": 0,
+          "gp": 61000,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 3400,
+          "hp": 43,
+          "food": 0,
+          "gp": 61000,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3401,
+          "hp": 43,
+          "food": 0,
+          "gp": 61000,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3402,
+          "hp": 43,
+          "food": 0,
+          "gp": 61000,
+          "open": true,
+          "pending": [
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            0.375,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3403,
+          "hp": 43,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3404,
+          "hp": 43,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3405,
+          "hp": 43,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.625,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 3406,
+          "hp": 43,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.75,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 3407,
+          "hp": 43,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.875,
+            0,
+            0,
+            0.375
+          ],
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        }
+      ],
+      "examples": []
+    }
+  },
+  "g30": {
+    "metrics": {
+      "value": 129949.70111016225,
+      "bank": 554800,
+      "gross": 574850,
+      "units": 139.95000000000002,
+      "deaths": 0,
+      "ticks": 35130
+    },
+    "trace": {
+      "result": {
+        "score": 2076.1,
+        "bank": 78900,
+        "earned": 78900,
+        "consumed": 17,
+        "withdrawn": 11,
+        "hp": 42,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 198,
+      "changed": 1,
+      "firstBank": [
+        {
+          "tick": 843,
+          "hp": 66,
+          "food": 0,
+          "gp": 14200,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 844,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 845,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 846,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 847,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 848,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 849,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 850,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 851,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2619,
+            "z": 3256,
+            "id": 100,
+            "op": 3
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 4326,
+          "hp": 54,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        }
+      ]
+    }
+  },
+  "g33": {
+    "metrics": {
+      "value": 130608.71329672953,
+      "bank": 660600,
+      "gross": 682050,
+      "units": 154.35000000000002,
+      "deaths": 0,
+      "ticks": 41890
+    },
+    "trace": {
+      "result": {
+        "score": 3709.1,
+        "bank": 97750,
+        "earned": 102750,
+        "consumed": 27,
+        "withdrawn": 23,
+        "hp": 62,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 426,
+      "changed": 5,
+      "firstBank": [
+        {
+          "tick": 843,
+          "hp": 66,
+          "food": 0,
+          "gp": 14200,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 844,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 845,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 846,
+          "hp": 66,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 847,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 848,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 849,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 850,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          }
+        },
+        {
+          "tick": 851,
+          "hp": 66,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "pick",
+            "x": 2659,
+            "z": 3295,
+            "id": 100,
+            "op": 3
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 2554,
+          "hp": 60,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3083,
+          "hp": 64,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 3679,
+          "hp": 56,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.875,
+            0,
+            0,
+            0
+          ],
+          "ui": [
+            1,
+            0,
+            0.125,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3283
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "withoutUI": {
+            "kind": "wait"
+          }
+        },
+        {
+          "tick": 3680,
+          "hp": 56,
+          "food": 1,
+          "gp": 0,
+          "open": false,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "ui": [
+            2,
+            0,
+            0.25,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3283
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "walk",
+            "x": 2665,
+            "z": 3303
+          },
+          "withoutUI": {
+            "kind": "wait"
+          }
+        }
+      ]
+    }
+  },
+  "g36": {
+    "metrics": {
+      "value": 135252.0313924452,
+      "bank": 823750,
+      "gross": 852650,
+      "units": 193.79999999999998,
+      "deaths": 0,
+      "ticks": 50458
+    },
+    "trace": {
+      "result": {
+        "score": 4088.5200000000004,
+        "bank": 102050,
+        "earned": 105100,
+        "consumed": 27,
+        "withdrawn": 21,
+        "hp": 95,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 325,
+      "changed": 1,
+      "firstBank": [
+        {
+          "tick": 876,
+          "hp": 63,
+          "food": 0,
+          "gp": 14750,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 877,
+          "hp": 63,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1
+        },
+        {
+          "tick": 878,
+          "hp": 63,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 879,
+          "hp": 63,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 880,
+          "hp": 63,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375
+          ],
+          "ui": [
+            0,
+            2,
+            0,
+            0.25
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "close"
+          },
+          "withoutUI": {
+            "kind": "close"
+          }
+        },
+        {
+          "tick": 1026,
+          "hp": 51,
+          "food": 1,
+          "gp": 2200,
+          "open": false,
+          "a": {
+            "kind": "eat",
+            "op": 1
+          },
+          "span": 4
+        },
+        {
+          "tick": 1133,
+          "hp": 65,
+          "food": 0,
+          "gp": 4450,
+          "open": false,
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1
+        },
+        {
+          "tick": 1134,
+          "hp": 65,
+          "food": 0,
+          "gp": 4450,
+          "open": false,
+          "ui": [
+            1,
+            0,
+            0.125,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          }
+        },
+        {
+          "tick": 1135,
+          "hp": 65,
+          "food": 0,
+          "gp": 4450,
+          "open": false,
+          "ui": [
+            2,
+            0,
+            0.25,
+            0
+          ],
+          "a": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          },
+          "span": 1,
+          "withoutUI": {
+            "kind": "open",
+            "id": 2213,
+            "op": 2,
+            "x": 2656,
+            "z": 3286
+          }
+        }
+      ],
+      "examples": [
+        {
+          "tick": 3545,
+          "hp": 48,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.25
+          ],
+          "ui": [
+            0,
+            1,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "close"
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "withoutUI": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        }
+      ]
+    }
+  },
+  "winner": {
+    "metrics": {
+      "value": 125834.18184264825,
+      "bank": 3387200,
+      "gross": 3582550,
+      "units": 867.9999999999998,
+      "deaths": 0,
+      "ticks": 222940
+    },
+    "trace": {
+      "result": {
+        "score": 2623.3,
+        "bank": 83300,
+        "earned": 83300,
+        "consumed": 20,
+        "withdrawn": 27,
+        "hp": 48,
+        "initial": 99,
+        "loot": 0
+      },
+      "count": 283,
+      "changed": 0,
+      "firstBank": [
+        {
+          "tick": 1252,
+          "hp": 45,
+          "food": 0,
+          "gp": 21650,
+          "open": true,
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1
+        },
+        {
+          "tick": 1253,
+          "hp": 45,
+          "food": 0,
+          "gp": 21650,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 995,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 1254,
+          "hp": 45,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.125,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 1255,
+          "hp": 45,
+          "food": 1,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.25,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 1256,
+          "hp": 45,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.375,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 1257,
+          "hp": 45,
+          "food": 0,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0.5,
+            0,
+            0,
+            0.125
+          ],
+          "a": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "withdraw",
+            "id": 385,
+            "amount": 1
+          }
+        },
+        {
+          "tick": 1258,
+          "hp": 45,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0.625,
+            0,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 1259,
+          "hp": 45,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0.75,
+            0.125,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        },
+        {
+          "tick": 1260,
+          "hp": 45,
+          "food": 2,
+          "gp": 0,
+          "open": true,
+          "pending": [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0.875,
+            0.25,
+            0,
+            0
+          ],
+          "a": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          },
+          "span": 1,
+          "hidden": {
+            "kind": "deposit",
+            "id": 385,
+            "amount": -1
+          }
+        }
+      ],
+      "examples": []
+    }
+  }
+}
