@@ -80,3 +80,41 @@ test('Reject invalid weights at encounter start', () => {
         expect(() => fullCombat({ ...settings, ...params, weights })).toThrow('Invalid cross-kit policy');
     }
 });
+
+import { crossKit, PARAMETERS } from '../../../engine/tools/lockstep/cross-kit';
+import { tide, TIDE_PARAMETERS } from '../../../engine/tools/lockstep/tide';
+
+test('Replacement retains compatible special and rapid commands only', () => {
+    for (const weapon of [1215, 811]) {
+        const v = view(false, false);
+        v.worn![3] = v.weapon = weapon;
+        v.foe.distance = 1;
+        v.foeX = v.x + 1;
+        const weights = Array(TIDE_PARAMETERS).fill(0);
+        weights[weapon === 811 ? 14 : 0] = 2;
+        const command = weapon === 811 ? { rapid: 1771 as const } : { special: true as const };
+        const orders = { primary: { attack: 23 }, extras: [command] };
+        expect(crossKit(settings, v, orders, weights).extras).toEqual([command]);
+        expect(crossKit(settings, v, orders, weights.slice(0, PARAMETERS)).extras).toEqual([]);
+        if (weapon === 1215) expect(crossKit(settings, { ...v, rules: { noSpecial: true } }, orders, weights).extras).toEqual([]);
+        v.pack!.push([6, weapon, 1]);
+        v.weapon = v.worn![3] = 1205;
+        expect(crossKit(settings, v, orders, weights).extras).toEqual([{ equip: weapon, slot: 6 }]);
+    }
+});
+
+test('Learned movement, eating and prayer obey action masks and resource limits', () => {
+    const v = view(false, false);
+    v.pack!.push([7, 385, 1]);
+    v.hp = 70;
+    const weights = Array(TIDE_PARAMETERS).fill(0);
+    const step = tide(settings, weights);
+    const order = () => ({ primary: { attack: 23 }, extras: [{ pray: 12 }] });
+    weights[PARAMETERS] = 2;
+    expect(step(0, v, order()).primary).toHaveProperty('walk');
+    weights[PARAMETERS + 18 * 3] = 2;
+    expect(step(1, v, order()).primary).toEqual({ eat: 7, id: 385 });
+    expect(step(2, v, order()).primary).toHaveProperty('walk');
+    weights[PARAMETERS + 18 * 4] = 2;
+    expect(step(5, { ...v, rules: { noMovement: true, noFood: true } }, order())).toEqual({ primary: { attack: 23 }, extras: [] });
+});

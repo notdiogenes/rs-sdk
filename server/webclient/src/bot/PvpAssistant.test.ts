@@ -628,3 +628,24 @@ test('Cross-Kit research candidate waits for contact and dispatches a single-tar
         local.stop();
     }
 });
+
+test('Corrected v14 waits for browser authorization, leaves logout manual and honors stop', async () => {
+    const { browserCandidate } = await import('./tide-candidate');
+    for (const mode of ['escape', 'deathmatch'] as const) {
+        const { c, control, plan, tick, packets, actions } = await wild(mode, 1215);
+        control.stop();
+        const local = helper(c, () => {}, undefined, browserCandidate);
+        local.arm('full', plan, mode);
+        tick(false);
+        tick();
+        expect([actions, packets]).toEqual([[], []]);
+        c.localPlayer.faceEntity = 32769;
+        tick(false);
+        expect(packets.length + actions.length).toBeGreaterThan(0);
+        expect(actions).not.toContain(2458);
+        local.stop();
+        const sent = [packets.length, actions.length];
+        tick();
+        expect([packets.length, actions.length]).toEqual(sent);
+    }
+});

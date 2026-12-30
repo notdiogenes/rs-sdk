@@ -39,7 +39,9 @@ export function crossKit(config: CombatConfig, v: CombatFrame, orders: Orders, w
     const consider = (value: number, weapon: number, component?: number) => {
         value += weights[PARAMETERS - 1]! * +(weapon === v.weapon);
         if (value <= best) return;
-        const extras = orders.extras.filter(a => a && !('special' in a || 'rapid' in a || ('equip' in a && items[a.equip]?.[0] === 3)));
+        // Historical 59-weight checkpoints keep their recorded semantics.
+        const compatible = weights.length > PARAMETERS && 'attack' in action && component === undefined && weapon === v.weapon && !orders.extras.some(a => a && 'equip' in a && items[a.equip]?.[0] === 3 && a.equip !== weapon);
+        const extras = orders.extras.filter(a => a && !((!compatible && ('special' in a || 'rapid' in a)) || ('special' in a && v.rules.noSpecial) || ('equip' in a && items[a.equip]?.[0] === 3)));
         if (weapon !== (v.weapon ?? -1)) {
             const item = v.pack!.find(s => s[1] === weapon);
             if (!item || v.rules.noEquipment || !v.canWear(weapon) || extras.length >= 4) return;

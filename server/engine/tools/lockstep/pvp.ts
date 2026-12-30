@@ -509,7 +509,7 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < (west && p.z >= 3713 ? 3059 : 3073) || p.x > 3134 || p.z > DEEP.z + 6
+                            ? p.x < (mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) || p.x > (mixed?.verifyEscape ? 3135 : 3134) || p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )

@@ -9,6 +9,7 @@ import { EDGE_Z } from './arena-map.js';
 
 import { arenaOpponent } from './adaptive-opponent.js';
 import { crossKit, PARAMETERS } from './cross-kit.js';
+import { tide, TIDE_PARAMETERS } from './tide.js';
 import trained from './reversal-model.js';
 import type { MobileAction, MobileView, Tactic } from './tactics.js';
 import type { Successor } from './successor.js';
@@ -87,7 +88,7 @@ function matches(v: CombatFrame, staff: number) {
 // controller to one encounter and discard it on a stop or visibility gap.
 export function fullCombat(config: CombatConfig) {
     const { map, duel, opponent, weights } = config;
-    if (weights && (!config.backbone || weights.length !== PARAMETERS || !weights.every(Number.isFinite)))
+    if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
         throw Error('Invalid cross-kit policy');
     let model: Decision,
         area = false;
@@ -148,7 +149,7 @@ export function fullCombat(config: CombatConfig) {
                     return emptyOrders();
                 }
             }
-            return weights ? crossKit(config, v, orders, weights) : orders;
+            return weights?.length === PARAMETERS ? crossKit(config, v, orders, weights) : orders;
         }
         // Available stock and legal styles are recalculated after each frame.
         const kit = supplies(v, v);
@@ -343,10 +344,14 @@ export function fullCombat(config: CombatConfig) {
             }
         }
         orders.primary = style === 'magic' ? { cast: opponent, component: magic!.spell.component } : { attack: opponent };
-        return weights ? crossKit(config, v, orders, weights) : orders;
+        return weights?.length === PARAMETERS ? crossKit(config, v, orders, weights) : orders;
     }
+    const adjust = weights?.length === TIDE_PARAMETERS ? tide(config, weights) : undefined;
     return {
-        step,
+        step(t: number, v: CombatFrame) {
+            const base = step(t, v);
+            return !stopped && adjust ? adjust(t, v, base) : base;
+        },
         stop() {
             stopped = true;
         }

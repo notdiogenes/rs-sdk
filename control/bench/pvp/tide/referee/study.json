@@ -1,0 +1,237 @@
+{
+  "blocks": {
+    "anchor": [
+      [
+        "escape30",
+        3880000000,
+        16
+      ],
+      [
+        "deathmatch30",
+        3880001000,
+        16
+      ],
+      [
+        "escape22",
+        3880002000,
+        16
+      ],
+      [
+        "deathmatch22",
+        3880003000,
+        16
+      ]
+    ],
+    "arena": [
+      [
+        "escape30",
+        3880000064,
+        16
+      ],
+      [
+        "deathmatch30",
+        3880001064,
+        16
+      ],
+      [
+        "escape22",
+        3880002064,
+        16
+      ],
+      [
+        "deathmatch22",
+        3880003064,
+        16
+      ]
+    ],
+    "browser": [
+      [
+        "escape30",
+        3880000128,
+        16
+      ],
+      [
+        "deathmatch30",
+        3880001128,
+        16
+      ],
+      [
+        "escape22",
+        3880002128,
+        16
+      ],
+      [
+        "deathmatch22",
+        3880003128,
+        16
+      ]
+    ]
+  },
+  "sha256": {
+    "v14": "f7fffc6bc8779267db078030d559489dd3aa504c8bd69faa6e7e3e2308dd18c2",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958"
+  },
+  "health": {
+    "v14": {
+      "n": 768,
+      "seeds": 192,
+      "kits": 123,
+      "ticks": 78053,
+      "wins": 148,
+      "survived": 430,
+      "mutualKO": 1,
+      "exits": 16,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.559245,
+      "DPS": 1.3419,
+      "incomingDPS": 1.8719,
+      "attacks": 11669,
+      "melee": 3651,
+      "ranged": 2801,
+      "magic": 5217,
+      "entangle": 932,
+      "blitz": 526,
+      "barrage": 2689,
+      "meals": 807,
+      "walk": 29312,
+      "equip": 11056,
+      "pray": 8095,
+      "cast": 6839,
+      "specialRolls": 36,
+      "noContact": 0,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 118,
+      "violations": 0,
+      "disengaged": 282,
+      "logout": 266,
+      "ownExit": 16,
+      "rivalExit": 0,
+      "earlyExit": 0,
+      "unconfirmedContact": 0,
+      "rapid": 42,
+      "special": 22,
+      "rapidTicks": 4682
+    },
+    "v13": {
+      "n": 768,
+      "seeds": 192,
+      "kits": 123,
+      "ticks": 99832,
+      "wins": 367,
+      "survived": 391,
+      "mutualKO": 1,
+      "exits": 0,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.393229,
+      "DPS": 1.9442,
+      "incomingDPS": 2.0402,
+      "attacks": 22016,
+      "melee": 8649,
+      "ranged": 5137,
+      "magic": 8230,
+      "entangle": 1234,
+      "blitz": 1068,
+      "barrage": 4201,
+      "meals": 1077,
+      "walk": 6071,
+      "equip": 23202,
+      "pray": 10440,
+      "cast": 10726,
+      "specialRolls": 130,
+      "noContact": 0,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 234,
+      "violations": 0,
+      "disengaged": 24,
+      "logout": 24,
+      "ownExit": 0,
+      "rivalExit": 0,
+      "earlyExit": 0,
+      "unconfirmedContact": 0,
+      "rapid": 73,
+      "special": 85,
+      "rapidTicks": 6519
+    },
+    "reversal": {
+      "n": 768,
+      "seeds": 192,
+      "kits": 123,
+      "ticks": 100154,
+      "wins": 315,
+      "survived": 339,
+      "mutualKO": 1,
+      "exits": 0,
+      "draws": 0,
+      "noRolls": 0,
+      "timeouts": 0,
+      "score": 0.341797,
+      "DPS": 1.8597,
+      "incomingDPS": 2.1256,
+      "attacks": 22003,
+      "melee": 8613,
+      "ranged": 5147,
+      "magic": 8243,
+      "entangle": 1237,
+      "blitz": 1130,
+      "barrage": 4150,
+      "meals": 1132,
+      "walk": 2324,
+      "equip": 28303,
+      "pray": 10077,
+      "cast": 10925,
+      "specialRolls": 136,
+      "noContact": 0,
+      "premature": 0,
+      "targetErrors": 0,
+      "skull": 234,
+      "violations": 0,
+      "disengaged": 24,
+      "logout": 24,
+      "ownExit": 0,
+      "rivalExit": 0,
+      "earlyExit": 0,
+      "unconfirmedContact": 0,
+      "rapid": 73,
+      "special": 86,
+      "rapidTicks": 6543
+    }
+  },
+  "equipmentOverlap": {
+    "arena": {
+      "seeds": 64,
+      "distinctDefenders": 63,
+      "seedsWithKnownDefender": 23
+    },
+    "browser": {
+      "seeds": 64,
+      "distinctDefenders": 61,
+      "seedsWithKnownDefender": 29
+    }
+  },
+  "seeds": 192,
+  "starts": 2304,
+  "ticks": 278039,
+  "pairedTests": 12,
+  "bootstrap": {
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level",
+    "tail": 0.0020833333333333333
+  },
+  "startsSHA256": "fad737d1d3ad19a9158bd1b473c6a022145312a89960e8e076695bcdcef3ba76",
+  "kitsSHA256": "ba5696d65d209ea900cc011dbdcabd4c16c4b929c5e68098ccc40b54c2a40bec",
+  "gates": {
+    "anchor": false,
+    "transfer": false,
+    "clean": true,
+    "escape": true
+  },
+  "passed": false
+}
