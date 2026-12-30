@@ -1,5 +1,6 @@
 // Referee for the level-30 tribrid fixture. Never called by an actor.
 import { createHash } from 'node:crypto';
+import DbRowType from '#/cache/config/DbRowType.js';
 import type Player from '#/engine/entity/Player.js';
 import { ScriptOpcode } from '#/engine/script/ScriptOpcode.js';
 import ScriptRunner from '#/engine/script/ScriptRunner.js';
@@ -64,8 +65,10 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const magic = kind === 4;
             const spell = s.frames[s.fp - 1];
             const ancient = magic && spell.script.info.scriptName === '[proc,pvp_ancient_strike]';
-            const ice = ancient ? (spell.intLocals[0] === 1541 ? 'blitz' : 'barrage') : undefined;
-            if (ancient && ![1541, 1545].includes(spell.intLocals[0])) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
+            // Resolve against this pack. Repacking can renumber Ancient spell rows.
+            const iceName = ancient ? DbRowType.get(spell.intLocals[0])?.debugname : undefined;
+            const ice = iceName === 'magic_spell_ice_blitz' ? 'blitz' : iceName === 'magic_spell_ice_barrage' ? 'barrage' : undefined;
+            if (ancient && !ice) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             // pvp_default_spell receives a spell ID, then resolves its DB row into $spell_data.
             // Entangle, for example, has ID 48 and row 18.

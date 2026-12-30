@@ -1,0 +1,63 @@
+{
+  "safety": 50,
+  "opponent": "timed",
+  "weights": {
+    "timed": "ffb88d0fc0643638b237134523df7351c60f78a756827e79c527b2552d272eb9",
+    "pure": "432fac5188d1e016f1ea58464542e9bd39cb67993b71f357066106277d1e8be4",
+    "imitation": "4662f5ba88e62bb05a8750f030c0dbe7b3198364a59a2b38537b6ac62109a9f2",
+    "evolution": "47e602ec8acb3efb64d643e3e12692472866324ee9655eb1f955d6b9dde845b0"
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        2147470000,
+        64
+      ],
+      [
+        "deathmatch30",
+        2147471000,
+        64
+      ],
+      [
+        "escape22",
+        2147472000,
+        64
+      ],
+      [
+        "deathmatch22",
+        2147473000,
+        64
+      ]
+    ],
+    [
+      [
+        "escape30",
+        2147470500,
+        64
+      ],
+      [
+        "deathmatch30",
+        2147471500,
+        64
+      ],
+      [
+        "escape22",
+        2147472500,
+        64
+      ],
+      [
+        "deathmatch22",
+        2147473500,
+        64
+      ]
+    ]
+  ],
+  "sampling": "Categorical, separate action RNG common to challengers per seed and seat",
+  "intervals": "Pointwise 95%, 5000 resamples of paired seeds within each block and level",
+  "starts": 4096,
+  "seeds": 512,
+  "ticks": 376652,
+  "timeouts": 0,
+  "startsSHA256": "538f44a81fd10ed54487cadbeb5f8bf3e4078fb1d7139b7fee5312d5c3203a23"
+}

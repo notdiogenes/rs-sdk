@@ -1,3 +1,6 @@
+import { ZeroActor } from './zero.js';
+import { League, type Training } from './zero-train.js';
+import type { Checkpoint } from './zero-net.js';
 import { equipAncients, verifyAncients } from './ice-kit.js';
 import { outfit, confirm, mixedFighter } from './mixed-fixture.js';
 import { parity } from './combat-fixture.js';
@@ -77,6 +80,9 @@ export async function trainBench(spec: {
     const schedule: Match[] | undefined = spec.schedule ? JSON.parse(readFileSync(spec.schedule, 'utf8')) : undefined;
     if (schedule && (schedule.length !== rounds || spec.food !== 2)) throw Error('Bad experiment schedule');
     const networks: Record<string, Network> = spec.networks ? JSON.parse(readFileSync(spec.networks, 'utf8')) : {};
+    const zeroConfig = networks.__zeroTraining as unknown as Training | undefined;
+    const league = zeroConfig ? new League(zeroConfig) : undefined;
+    if (league && (!schedule || !schedule.every(m=>m.zero?.train))) throw Error('Invalid Zero schedule');
     const saves = new Map<string, Buffer>();
     function loadSave(side: number, kit?: Kit) {
         const path = schedule && kit ? out + '/' + saveName(side, kit) : `data/players/${profile}/${names[side]}.sav`;
@@ -310,6 +316,7 @@ export async function trainBench(spec: {
             decide[1 - i] = runner(race.runner, race.prayer);
         }
         const study = match?.encounter;
+        const demoOrders: MobileAction[] = [];
         const decisionsV9 = study?.successor ? decisionLog() : undefined;
         const oracle: MobileAction[] = [];
         const sample = study ? { changes: 0, frames: [] as number[][] } : undefined;
@@ -318,6 +325,7 @@ export async function trainBench(spec: {
             const mode = study.technique;
             const send = (a: MobileAction) => {
                 const action = gear?.[i].goondelf ? kitAction(a, gear[i].spare) : a;
+                if (league?.teacher) demoOrders.push(action);
                 if (match.compareReversal) oracle.push(action);
                 else bufferAction(clients[i],action);
             };
@@ -431,6 +439,27 @@ export async function trainBench(spec: {
         const audit = match?.measureCombat ? combatAudit(players, match.side, !!study) : undefined;
         const helper = fixture ? session(fixture,clients[match!.side]) : undefined;
         if (helper) decide[match!.side] = () => null;
+        let zero: ZeroActor | undefined;
+        if (match?.zero) {
+            if (!gear || !studyLevel || !ancient || !rivalIce || !sample || !mobile || !gear.every(k=>k.spare===4675) ||
+                !!match.zero.train!==!!league || helper || mixed || stairs || race || match.compareReversal)
+                throw Error('Expected symmetric Zero Ancient fixture');
+            const i=match.side;
+            const entry=league?.start(round);
+            const actor=(side:number, net:Checkpoint, train=false)=>new ZeroActor(net,!!gear[side].deathmatch,
+                studyLevel,randomStream(mix(seed,0x5a45524f+side)),isLineOfWalk,isLineOfSight,train);
+            const candidate=zero=actor(i,entry?.own??networks[match.zero.actor] as unknown as Checkpoint,!!league);
+            const teacher=decide[i];
+            decide[i]=(t,v)=>{
+                demoOrders.length=0;
+                const label=league?.teacher ? {action:teacher(t,v),extra:demoOrders}:undefined;
+                return candidate.step(t,v as MobileView,a=>bufferAction(clients[i],a),label);
+            };
+            if(entry?.rival) {
+                const rival=actor(1-i,entry.rival);
+                decide[1-i]=(t,v)=>rival.step(t,v as MobileView,a=>bufferAction(clients[1-i],a));
+            }
+        }
         let clearTicks = 0;
         let combatLocked = false;
         const first = performance.now();
@@ -500,7 +529,7 @@ export async function trainBench(spec: {
             }
             const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
             const outcome = (logged ? 'logout' : stairs && normal === 'draw' ? null : normal)
-                ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= 3000 ? 'timeout' : null);
+                ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= (league ? 256 : 3000) ? 'timeout' : null);
             const done = outcome !== null;
             extras[0].length=extras[1].length=0;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
@@ -509,7 +538,7 @@ export async function trainBench(spec: {
                 helper.record(frame, views[i] as MobileView, facing![1-i] === 32768 + players[i].slot,
                     done, players[i], players[1-i]);
             }
-            if (sample && match) {
+            if (sample && match && !league) {
                 const i = match.side;
                 const v = views[i] as MobileView;
                 const foe = players[1-i];
@@ -581,6 +610,17 @@ export async function trainBench(spec: {
             if (done) {
                 if (fd !== null) writeSync(fd, trace);
                 ticks += frame;
+                if (zero && match) {
+                    if(zero.steps!==frame) throw Error('Zero missed a decision');
+                    Object.assign(sample!,{zeroActor:match.zero!.actor,zeroSteps:zero.steps});
+                    if(league) {
+                        const alive=!views[match.side].dead;
+                        const training=league.finish(round,zero,!!gear![0].deathmatch,alive,
+                            alive && views[1-match.side].dead,outcome==='timeout');
+                        results.push({seed,ticks:frame,outcome,training});
+                        break;
+                    }
+                }
                 const record = {
                     seed,
                     hp,
@@ -659,6 +699,7 @@ export async function trainBench(spec: {
             tps: (ticks * 1000) / ms,
             cpu: process.cpuUsage(cpu),
             rss: process.memoryUsage.rss(),
+            ...(league ? {zero:league.export()} : {}),
             results
         }),
         { flag: 'wx' }

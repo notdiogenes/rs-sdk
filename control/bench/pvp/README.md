@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Project Zero · recurrent self-play, imitation and evolution against Timed v12](ZERO.md)
+
 [Tribrid v12 · Timed in Fleet Desk and close-range requalification](TIMED-CLOSE.md)
 
 [Initial Timed v12 qualification and Ancient staff compatibility](TIMED-V12.md)
