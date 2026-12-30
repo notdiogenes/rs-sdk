@@ -53,7 +53,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode) => { backbone: Backbone; weights: number[]; allowRescue?: boolean };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; allowRescue?: boolean };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -61,7 +61,7 @@ export const duelCombat: DuelFactory = (...args) => createCombat(undefined, ...a
 export function candidateCombat(resolve: Candidate): DuelFactory {
     return (...args) => createCombat(resolve, ...args);
 }
-function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape']: Parameters<DuelFactory>): ReturnType<DuelFactory> {
+function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     let learnedRoutes = false;
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
@@ -191,10 +191,11 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             }
             return !limits.noArmour && (item[0] === 4 || item[0] === 7) && (c.base[1] ?? 0) >= item[4];
         };
-        const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch');
+        const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
         if (!actor) learnedRoutes = !!wild && policy === 'escape' && candidate?.allowRescue === false && surface;
         actor ??= combatSession({
             ...candidate,
+            safety,
             mode: wild ? policy : 'deathmatch',
             efficiency: efficiency[wild ? policy : 'deathmatch'],
             escapeModel: model,
@@ -384,6 +385,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
     return {
         step,
         stop,
+        policySafety: resolve ? safety : undefined,
         get watchSlot() {
             return wild?.slot;
         },

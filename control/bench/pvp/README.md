@@ -2,6 +2,8 @@
 
 [Fleet Desk · Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
 
+[Adaptive v14 · Break Contact](ADAPTIVE-BROWSER.md) · [Independent browser requalification](ADAPTIVE-REFEREE.md)
+
 [v14 · Break Contact research candidate](TIDE.md) · [Verified Escape benchmark](TIDE-REFEREE.md)
 
 [Adaptive browser Frontier qualification](BROWSER-QUALIFICATION.md) · [Local browser and duel checks](BROWSER-EXECUTION.md)

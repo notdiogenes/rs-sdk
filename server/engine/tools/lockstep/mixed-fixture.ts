@@ -28,6 +28,7 @@ export type Mixed = {
     opponent?: 'v13' | 'reversal';
     backbone?: string;
     weights?: number[];
+    safety?: number;
     verifyEscape?: boolean;
     session?: Pick<SessionConfig, 'efficiency' | 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
 };
@@ -71,6 +72,7 @@ export function mixedFighter(
     if (actor && actor !== 'reversal' && (!base || (actor === 'v14' && !test.weights))) throw Error('Missing candidate');
     const config = {
         backbone: actor && actor !== 'reversal' ? base : undefined,
+        safety: test.safety,
         weights: actor === 'v14' ? test.weights : undefined,
         mode,
         seat,
@@ -82,7 +84,7 @@ export function mixedFighter(
     const candidate = actor === 'v14' && test.fleet
         ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
         : undefined;
-    const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate) : undefined;
+    const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate, false, test.safety) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
     const fighter = fullCombat(config);
     const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;
@@ -92,6 +94,7 @@ export function mixedFighter(
         lastBody = p.invGetSlot(94, 4)?.id,
         lastLegs = p.invGetSlot(94, 7)?.id;
     const counts = {
+        actionDigest: 0,
         contact: -1,
         first: -1,
         firstOffense: -1,
@@ -115,6 +118,9 @@ export function mixedFighter(
         if (!a) return;
         if (counts.first < 0) counts.first = t;
         counts.orders++;
+        if (test.safety !== undefined) {
+            for (const ch of JSON.stringify([t, a])) counts.actionDigest = (Math.imul(31, counts.actionDigest) + ch.charCodeAt(0)) >>> 0;
+        }
         if ('attack' in a || 'cast' in a) {
             if (counts.firstOffense < 0) counts.firstOffense = t;
             if (('attack' in a ? a.attack : a.cast) !== other.slot) throw Error('Wrong interaction target');

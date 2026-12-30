@@ -467,13 +467,16 @@ def safety_audit():
         ENGINE.parent / "webclient/src/bot/tide-candidate.ts",
         REPO / "control/fleet-pvp-assistant.ts",
     ]
-    found = [
-        str(p.relative_to(REPO))
-        for p in paths
-        if re.search("safety", p.read_text(), re.IGNORECASE)
-    ]
-    if found:
-        raise ValueError("Inspect changed safety API before rerunning: " + str(found))
+    # The dispatcher also hosts the newer adaptive checkpoint. Only audit
+    # the archived tide-v1 entry point and its fixed-width inference branch.
+    old = paths[-2].read_text()
+    core = paths[4].read_text()
+    if (
+        re.search("safety", old, re.IGNORECASE)
+        or "weights.length === ADAPTIVE_PARAMETERS" not in core
+        or "if (adaptive)" not in core
+    ):
+        raise ValueError("Inspect the archived tide-v1 preference path")
     return {
         "input": False,
         "files": [str(p.relative_to(REPO)) for p in paths],
@@ -491,6 +494,8 @@ def packet_evidence(text):
     if not re.search(r"\b0 fail\b", text) or "(fail)" in text:
         raise ValueError("Packet suite did not finish cleanly")
     source = (ENGINE.parent / "webclient/src/bot/PvpAssistant.test.ts").read_text()
+    # Shared test cases interpolate the checkpoint prefix at runtime.
+    source = source.replace("prefix + ' · ", "'Browser qualification · ")
     if any(name not in source for name in names):
         raise ValueError("Unexpected packet test")
     return sorted(names)

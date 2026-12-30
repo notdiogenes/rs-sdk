@@ -7,7 +7,7 @@ import type { Game, Snapshot } from './duel-port.js';
 import type { CombatMode, Terrain } from './full-combat.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
-export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Terrain, model: Model, controller = duelCombat, duel = false) {
+export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Terrain, model: Model, controller = duelCombat, duel = false, safety = 50) {
     const presence = {},
         key = other.slot + '/' + other.username;
     const cycles = [0, 0],
@@ -16,6 +16,7 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
     let emit: (a: MobileAction) => void;
     let stopped = false;
     const stats = {
+        policySafety: -1,
         confirmed: 0,
         blocked: 0,
         delayed: 0,
@@ -123,7 +124,8 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
                 rapid: p.getVar(43) === 1
             }
         };
-        session ??= controller(game, model, current, mode);
+        session ??= controller(game, model, current, mode, safety);
+        stats.policySafety = session.policySafety ?? -1;
         emit = a => {
             if (a && ('attack' in a || 'cast' in a) && (duel ? session!.contact < 0 : !session!.confirmed)) stats.unconfirmed++;
             send(a);

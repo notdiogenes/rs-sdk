@@ -50,8 +50,10 @@ export type DuelFactory = (
     game: Game,
     model: Model,
     start: Snapshot,
-    policy?: 'deathmatch' | 'escape'
+    policy?: 'deathmatch' | 'escape',
+    safety?: number
 ) => {
+    readonly policySafety?: number;
     readonly watchSlot?: number;
     readonly contact: number;
     readonly delayed: boolean;

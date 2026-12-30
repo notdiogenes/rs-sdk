@@ -1,0 +1,86 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        4201100000,
+        128
+      ],
+      [
+        "escape22",
+        4201102000,
+        128
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        4201101000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4201103000,
+        128
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        4201100128,
+        128
+      ],
+      [
+        "duel",
+        4201102128,
+        128
+      ]
+    ]
+  },
+  "scheduleSHA256": "749ef70b402c460fd361603e5b6dc9d960671e9e0a360f057df68b15c8fbb584",
+  "sha256": {
+    "v14": "70fa0877b4cf56400e1ad0f1cbd6716520502a68fb4c42997a05bae03752501f",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958"
+  },
+  "seeds": 768,
+  "starts": 5120,
+  "mainStarts": 3072,
+  "ticks": 707709,
+  "safety": {
+    "values": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "pairedSeeds": 128,
+    "firstPerLevel": 64,
+    "additionalStarts": 2048
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop",
+    "Browser qualification \u00b7 safety reaches the shared policy at all five settings"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level, equipment group"
+  },
+  "gates": {
+    "safety": true,
+    "venues": true,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": false
+  },
+  "passed": false,
+  "startsSHA256": "819bec1e7d0fb229c80135438f95a93aea18c4b6f37209e50160396c2b68d9d7",
+  "kitsSHA256": "78acd6007d0890e1bf9074a348d0d99a16299a2ac8fc3484e7f43d5f7a8e0980"
+}

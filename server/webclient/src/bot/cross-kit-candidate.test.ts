@@ -118,3 +118,32 @@ test('Learned movement, eating and prayer obey action masks and resource limits'
     weights[PARAMETERS + 18 * 4] = 2;
     expect(step(5, { ...v, rules: { noMovement: true, noFood: true } }, order())).toEqual({ primary: { attack: 23 }, extras: [] });
 });
+
+test('Adaptive preference is a model input and the archived checkpoint is invariant', async () => {
+    const { adaptivePolicy, adaptiveArena } = await import('./adaptive-candidate');
+    const { tidePolicy } = await import('./tide-candidate');
+    const { ADAPTIVE_PARAMETERS } = await import('../../../engine/tools/lockstep/tide');
+    const v = view(false, false);
+    const weights = Array(ADAPTIVE_PARAMETERS).fill(0);
+    // A synthetic probe isolates the signed preference input from the trained coefficients.
+    weights[TIDE_PARAMETERS + 3] = 1;
+    const step = (safety: number, w: number[]) =>
+        tide({ ...settings, safety }, w)(0, v, { primary: null, extras: [] });
+    expect(step(0, weights).primary).toBeNull();
+    expect(step(100, weights).primary).toHaveProperty('walk');
+    const old = tidePolicy('escape').weights;
+    expect(step(0, old)).toEqual(step(100, old));
+    expect(() => adaptivePolicy('escape', 50, old)).toThrow('Wrong checkpoint');
+    for (const mode of ['escape', 'deathmatch'] as const) {
+        const policy = adaptivePolicy(mode);
+        expect(policy.safety).toBe(50);
+        expect(policy.weights.length).toBe(ADAPTIVE_PARAMETERS);
+        expect(policy.weights).toBe(adaptivePolicy('escape', 0).weights);
+        for (const safety of [0, 25, 50, 75, 100]) {
+            const config = { ...settings, mode, safety };
+            const frame = view(true, false);
+            expect(adaptiveArena(config).step(0, frame)).toEqual(fullCombat({ ...config, ...adaptivePolicy(mode, safety) }).step(0, frame));
+            expect(adaptiveArena(config).step(0, { ...frame, authorized: false })).toEqual({ primary: null, extras: [] });
+        }
+    }
+});

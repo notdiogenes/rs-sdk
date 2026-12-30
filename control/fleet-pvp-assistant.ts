@@ -52,7 +52,7 @@ export function helper(
     function check() {
         if ((policy || full) && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
     }
-    function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' = 'escape') {
+    function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' = 'escape', safety = 50) {
         if (policy || full) stop();
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
@@ -60,7 +60,8 @@ export function helper(
             if (!createDuel || !game.pvpLine || !game.interactPlayer || !game.spellOnPlayer || !game.setSpecialAttack)
                 return stop('Off · reopen Browser to load Full Combat');
             last = clock();
-            full = createDuel(game, model, start, policyMode);
+            if (!Number.isFinite(safety) || safety < 0 || safety > 100) throw Error('Invalid safety');
+            full = createDuel(game, model, start, policyMode, safety);
             render('Full Combat · watching for Wilderness or a duel', true);
             return;
         }

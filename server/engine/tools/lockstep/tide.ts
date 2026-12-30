@@ -8,7 +8,15 @@ import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
 const WIDTH = 18;
 export const TIDE_PARAMETERS = PARAMETERS + 6 * WIDTH;
 
+// Break Contact uses a joint linear residual over observable context and preference.
+const CONTEXT = 8;
+export const ADAPTIVE_PARAMETERS = TIDE_PARAMETERS + 7 * CONTEXT;
+
 export function tide(config: CombatConfig, weights: number[]) {
+    const adaptive = weights.length === ADAPTIVE_PARAMETERS;
+    const safety = config.safety ?? 50;
+    if (!Number.isFinite(safety) || safety < 0 || safety > 100) throw Error('Invalid safety');
+    const preference = (safety - 50) / 50;
     let nextMeal = 0;
     let lastWalk = -Infinity;
     let route: EscapeRoute | undefined;
@@ -36,10 +44,16 @@ export function tide(config: CombatConfig, weights: number[]) {
             +(v.overhead === 8),
             +(v.overhead === 16)
         ];
+        const context = [1, +escape, +!!config.duel, preference, preference * features[3]!, preference * features[7]!, Math.min(1, gap / 12), +v.ancient];
+        const residual = (head: number) => {
+            let value = 0;
+            if (adaptive) for (let i = 0; i < CONTEXT; i++) value += weights[TIDE_PARAMETERS + head * CONTEXT + i]! * context[i]!;
+            return value;
+        };
         const score = (head: number) => {
             let sum = 0;
             for (let i = 0; i < WIDTH; i++) sum += weights[PARAMETERS + head * WIDTH + i]! * features[i]!;
-            return sum;
+            return sum + residual(head);
         };
         const out = score(5) > 0 ? crossKit(config, v, original, weights) : original;
         if (score(4) > 0) out.extras = out.extras.filter(a => a && !('pray' in a));
@@ -71,6 +85,12 @@ export function tide(config: CombatConfig, weights: number[]) {
                 if (route) dest = detourStep(route, v.x, v.z);
             }
             dest ??= southStep(v.x, v.z);
+            // The same learned horizon is available for either route. Preserve
+            // the client's 24-tile bound and the original checkpoint's endpoints.
+            if (adaptive && residual(6) > 0 && dest[1] >= EDGE_Z) {
+                const next = (best === alternate && route && detourStep(route, ...dest)) || southStep(...dest);
+                if (Math.max(Math.abs(next[0] - v.x), Math.abs(next[1] - v.z)) <= 24) dest = next;
+            }
             dest = [v.x + Math.max(-24, Math.min(24, dest[0] - v.x)), dest[1]];
         }
         if (!dest || (dest[0] === v.x && dest[1] === v.z)) return out;

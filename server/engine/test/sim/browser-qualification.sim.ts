@@ -23,9 +23,10 @@ import { mix, randomStream } from '../../tools/lockstep/clock.js';
 import IfButton from '../../src/network/game/client/model/IfButton.js';
 import IfButtonHandler from '../../src/network/game/client/handler/IfButtonHandler.js';
 import { fleetFighter } from '../../tools/lockstep/fleet-fixture.js';
-import { duelCombat, ringAt } from '../../tools/lockstep/duel-combat.js';
+import { candidateCombat, duelCombat, ringAt } from '../../tools/lockstep/duel-combat.js';
 import { fullCombat } from '../../tools/lockstep/full-combat.js';
 import { browserCandidate } from '../../../webclient/src/bot/tide-candidate.js';
+import { adaptiveBrowser, adaptivePolicy } from '../../../webclient/src/bot/adaptive-candidate.js';
 import type { MobileAction } from '../../tools/lockstep/tactics.js';
 import type { SimPlayer } from './Sim.js';
 import type { Outfit } from '../../tools/lockstep/mixed-fixture.js';
@@ -35,7 +36,7 @@ World.benchClock = { arena: { x: 3366, z: 3278, south: true, east: true }, begin
 const { duelist, end, fight, sim, STARTED } = await import('./duelists.js');
 const { confirm, outfit } = await import('../../tools/lockstep/mixed-fixture.js');
 const [file, output] = process.argv.slice(2);
-type Fixture = { seed: number; side: 0 | 1; arm: 'v14' | 'reversal'; defender: Outfit; attacker: Outfit };
+type Fixture = { adaptive?: boolean; weights?: number[]; safety?: number; seed: number; side: 0 | 1; arm: 'v14' | 'reversal'; defender: Outfit; attacker: Outfit };
 const games: Fixture[] = JSON.parse(readFileSync(file, 'utf8'));
 writeFileSync(output, '', { flag: 'wx' });
 const map = { walk: isLineOfWalk, sight: isLineOfSight };
@@ -106,7 +107,8 @@ for (const [i, game] of games.entries()) {
     const readA = read(a, b),
         readB = read(b, a);
     const rival = fullCombat({ mode: 'deathmatch', seat: side === 0 ? 1 : 0, opponent: b.slot, map, duel: arena });
-    const player = fleetFighter('deathmatch', b, a, map, { byKit: {}, fallback: { eat: 60, overhead: 'close', boost: false, swap: false } }, arm === 'v14' ? browserCandidate : duelCombat, true);
+    const controller = game.weights ? candidateCombat((mode, safety) => adaptivePolicy(mode, safety, game.weights)) : game.adaptive ? adaptiveBrowser : browserCandidate;
+    const player = fleetFighter('deathmatch', b, a, map, { byKit: {}, fallback: { eat: 60, overhead: 'close', boost: false, swap: false } }, arm === 'v14' ? controller : duelCombat, true, game.safety);
     let t = 0,
         face = -1,
         selfFace = -1,

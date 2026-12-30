@@ -131,7 +131,7 @@ def records(path,games,stage):
             frames = sample['frames']
             n = r['ticks']
             a,b = frames[0],frames[-1]
-            if (g['safety']!=50 or (r['seed'],r['side'],r['arm'],r['rival'])!=
+            if (g['safety'] != g.get('mixed', {}).get('safety', 50) or not 0 <= g['safety'] <= 100 or (r['seed'],r['side'],r['arm'],r['rival'])!=
                     (g['seed'],seat,g['candidate'],g['rival']) or len(frames)!=n+1 or
                     b[16:20:2]!=r['hp'][::1-2*seat] or a[16]!=99 or a[18]!=99 or
                     (r['outcome'] not in ('ko','draw','exit','timeout') and
