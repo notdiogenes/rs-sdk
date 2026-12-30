@@ -41,7 +41,8 @@ export function castingRival(net: Checkpoint): Checkpoint {
     const weights = net.weights.slice();
     const cast = 2,
         n = units(net);
-    weights[(INPUT + n + 1) * n + cast * (n + 1) + n] += 4;
+    // The cast bias is the last element of output row 2 in a validated checkpoint.
+    weights[(INPUT + n + 1) * n + cast * (n + 1) + n]! += 4;
     return { version: net.version, weights };
 }
 export function forward(
@@ -67,10 +68,11 @@ export function forward(
         hidden = [],
         p: number[] = [],
         labels: number[] = [];
+    // The shape checks above cover n rows of width inputs, then OUTPUT rows of n + 1 hidden values.
     let j = 0;
     for (let h = 0; h < n; h++) {
         let sum = 0;
-        for (let i = 0; i < width; i++) sum += w[j++] * input[i];
+        for (let i = 0; i < width; i++) sum += w[j++]! * input[i]!;
         hidden.push(Math.tanh(sum));
     }
     hidden.push(1);
@@ -79,18 +81,18 @@ export function forward(
         let max = -Infinity;
         for (let k = 0; k < length; k++) {
             let sum = 0;
-            for (let i = 0; i <= n; i++) sum += w[j++] * hidden[i];
+            for (let i = 0; i <= n; i++) sum += w[j++]! * hidden[i]!;
             p.push(allowed[p.length] ? sum / temperature : -Infinity);
-            max = Math.max(max, p[p.length - 1]);
+            max = Math.max(max, p[p.length - 1]!);
         }
         if (!Number.isFinite(max)) throw Error('Empty Zero head or nonfinite logit');
         let total = 0;
-        for (let k = start; k < p.length; k++) total += p[k] = Math.exp(p[k] - max);
+        for (let k = start; k < p.length; k++) total += p[k] = Math.exp(p[k]! - max);
         const u = draw();
         let cdf = 0,
             choice = -1;
         for (let k = start; k < p.length; k++) {
-            cdf += p[k] /= total;
+            cdf += p[k]! /= total;
             if (u < cdf && choice === -1) choice = k - start;
         }
         if (choice < 0) throw Error('Invalid categorical sample');
@@ -120,33 +122,34 @@ export function backward(
         throw Error('Mismatched Zero gradient');
     if (protection && protection.length !== frames.length) throw Error('Mismatched protection labels');
     let dh = new Float64Array(n);
+    // Each forward frame has one label per head, OUTPUT probabilities and bias-extended input and hidden rows.
     for (let t = frames.length - 1; t >= 0; t--) {
-        const { input, hidden, p, labels } = frames[t];
+        const { input, hidden, p, labels } = frames[t]!;
         let row = 0;
         for (let a = 0; a < HEADS.length; a++) {
-            const choice = labels[a];
-            for (let k = 0; k < HEADS[a]; k++, row++) {
+            const choice = labels[a]!;
+            for (let k = 0; k < HEADS[a]!; k++, row++) {
                 if (choice < 0) continue;
                 let d =
-                    ((typeof advantage === 'number' ? advantage : advantage[t]) / temperature) *
-                    (+(k === choice) - p[row]);
+                    ((typeof advantage === 'number' ? advantage : advantage[t]!) / temperature) *
+                    (+(k === choice) - p[row]!);
                 // Auxiliary log likelihood on the protection head only. The shared
                 // recurrent state still receives the gradient through time.
-                if (a === 2 && protection && protection[t] > 0) d += 0.25 * (+(k === protection[t]) - p[row]);
+                if (a === 2 && protection && protection[t]! > 0) d += 0.25 * (+(k === protection[t]) - p[row]!);
                 let j = offset + row * (n + 1);
                 for (let h = 0; h < n; h++, j++) {
-                    grad[j] += d * hidden[h];
-                    dh[h] += d * w[j];
+                    grad[j]! += d * hidden[h]!;
+                    dh[h]! += d * w[j]!;
                 }
-                grad[j] += d;
+                grad[j]! += d;
             }
         }
         const back = new Float64Array(n);
         for (let h = 0; h < n; h++) {
-            const d = dh[h] * (1 - hidden[h] ** 2),
+            const d = dh[h]! * (1 - hidden[h]! ** 2),
                 start = h * width;
-            for (let i = 0; i < width; i++) grad[start + i] += d * input[i];
-            for (let i = 0; i < n; i++) back[i] += d * w[start + INPUT + i];
+            for (let i = 0; i < width; i++) grad[start + i]! += d * input[i]!;
+            for (let i = 0; i < n; i++) back[i]! += d * w[start + INPUT + i]!;
         }
         dh = back;
     }
@@ -188,11 +191,12 @@ export class Optimizer {
         this.t++;
         const scale = (rate * Math.sqrt(1 - 0.999 ** this.t)) / (1 - 0.9 ** this.t);
         if (w.length !== this.grad.length) throw Error('Mismatched Adam weights');
+        // The constructor sizes both moments to grad, whose length matches w here.
         for (let j = 0; j < w.length; j++) {
-            const d = this.grad[j];
-            this.m[j] = 0.9 * this.m[j] + 0.1 * d;
-            this.v[j] = 0.999 * this.v[j] + 0.001 * d * d;
-            w[j] += (scale * this.m[j]) / (Math.sqrt(this.v[j]) + 1e-8);
+            const d = this.grad[j]!;
+            this.m[j] = 0.9 * this.m[j]! + 0.1 * d;
+            this.v[j] = 0.999 * this.v[j]! + 0.001 * d * d;
+            w[j]! += (scale * this.m[j]!) / (Math.sqrt(this.v[j]!) + 1e-8);
         }
         this.grad.fill(0);
     }
