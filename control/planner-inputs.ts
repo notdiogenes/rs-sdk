@@ -18,4 +18,18 @@ export async function plannerInputs(repo: string, revision: string) {
     return createHash('sha256').update(inputs.join('\n')).digest('hex');
 }
 
-if (import.meta.main) console.log(await plannerInputs(process.cwd(), process.argv[2] ?? 'HEAD'));
+export async function verifyPlannerInputs(repo: string, revision: string) {
+    const proc = Bun.spawn(['git', 'show', `${revision}:sdk/native-pathfinder/data/inputs.sha256`],
+        { cwd: repo, stdout: 'pipe', stderr: 'ignore' });
+    const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+    if (code !== 0) throw Error('Cannot read the bundled planner input fingerprint');
+    const expected = text.trim();
+    const actual = await plannerInputs(repo, revision);
+    if (expected !== actual) throw Error(`Stale native planner inputs: bundled ${expected}, actual ${actual}. Stage solver inputs, run control/rebuild-planner-data.sh, then rebuild both native releases.`);
+    return actual;
+}
+
+if (import.meta.main) {
+    const revision = process.argv[2] ?? 'HEAD';
+    console.log(await (process.argv[3] === '--verify' ? verifyPlannerInputs : plannerInputs)(process.cwd(), revision));
+}
