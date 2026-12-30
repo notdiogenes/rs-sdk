@@ -44,6 +44,14 @@ if ! sudo nginx -t || ! sudo systemctl reload nginx; then
     exit 1
 fi
 url="https://$hostname"
+# A successful reload can return before the new Nginx workers accept connections.
+# Retry only Arena readiness; the final authorization checks below stay fail-closed.
+for attempt in {1..5}; do
+    if curl --fail --silent --max-time 3 --resolve "$hostname:443:127.0.0.1" "$url/pvp" | grep -F 'No account required' >/dev/null; then
+        break
+    fi
+    sleep 1
+done
 if ! curl --fail --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" "$url/pvp" | grep -F 'No account required' >/dev/null ||
     [[ $(curl --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" --output /dev/null --write-out '%{http_code}' "$url/bots/activity?view=pvp&op=history") != 401 ]] ||
     [[ $(curl --silent --show-error --max-time 15 --resolve "$hostname:443:127.0.0.1" --output /dev/null --write-out '%{http_code}' "$url/pvp?op=history") != 404 ]]; then
