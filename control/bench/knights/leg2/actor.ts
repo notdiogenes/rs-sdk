@@ -1,3 +1,4 @@
+import { spatialScore, quantityScore, type Step } from '../leg6/features';
 import { kinds, type Model, choices } from '../policy';
 export type Option = ReturnType<typeof choices>[number];
 export type Obs = {
@@ -12,13 +13,21 @@ export type Obs = {
     ui?: number[];
     history?: number[];
 };
-export type Policy = Model & { extra: number[]; memory?: number[]; ui?: number[]; history?: number[] };
+export type Policy = Model & {
+    spatial?: number[];
+    quantity?: number[];
+    extra: number[];
+    memory?: number[];
+    ui?: number[];
+    history?: number[];
+};
 export const stride = 12;
 export const dimension = stride * kinds.length + 20;
 export function rng(seed: number) {
     return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
 export class Agent {
+    past: Step[] = [];
     prev?: Option;
     last?: Obs;
     trace = new Float64Array(dimension);
@@ -109,7 +118,11 @@ export class Agent {
                 (p[b + 22]! * (a.amount ?? 0)) / 10 +
                 p[b + 23]! * +(repeat && this.prev?.id === a.id) +
                 (p[b + 24]! * (a.op ?? 0)) / 2;
-            if (a.kind === 'walk') v += e[8 * stride + walk++]!;
+            if (a.kind === 'walk') {
+                v += e[8 * stride + walk++]!;
+                if (this.m.spatial) v += spatialScore(this.m.spatial, this.past, x, z, a.x!, a.z!);
+            }
+            if (a.kind === 'withdraw' && this.m.quantity) v += quantityScore(this.m.quantity, s, a);
             if (a.amount !== undefined)
                 v += e[d + 9]! * (a.id === 995 ? 1 : -1) + e[d + 10]! * (a.amount === -1 ? 1 : a.amount / 20);
             else v += e[d + 9]! * ((a.op ?? 0) - 1.5) + e[d + 10]! * +repeat;
@@ -130,6 +143,10 @@ export class Agent {
                 const delta = (+(a === selected) - Math.exp((v - max) / noise) / total) / noise;
                 for (let j = 0; j < stock.length; j++) this.trace[d + j] = this.trace[d + j]! + stock[j]! * delta;
             }
+        }
+        if (this.m.spatial) {
+            this.past.push({ x, z, tx: selected.x, tz: selected.z });
+            if (this.past.length > 8) this.past.shift();
         }
         this.prev = selected;
         this.last = s;

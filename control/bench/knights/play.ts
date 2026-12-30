@@ -144,6 +144,7 @@ const result = await runScript(
                             ...(pending ? [outstanding ?? null, order.hidden ?? null] : []),
                             ...(interfaces ? [ui ?? null, order.withoutUI ?? null] : []),
                             ...(recent ? [history ?? null, order.withoutHistory ?? null] : []),
+                            ...(model.spatial ? [order.withoutSpatial ?? null, order.withoutQuantity ?? null] : []),
                         ]),
                     );
                 actions[a.kind] = (actions[a.kind] ?? 0) + 1;

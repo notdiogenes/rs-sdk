@@ -5,6 +5,9 @@ import { audited } from '../leg3/audit';
 import { History, Progress } from '../leg5/history';
 import { Feed, Pending } from '../leg3/pending';
 export type Timing = {
+    initialFood?: number;
+    // Ground truth for post-training analysis only. Never sent to the actor.
+    ledger?: (tick: number, open: boolean, food: number, held: number, bank: number, order: Option) => void;
     progress?: boolean;
     gapStart?: boolean;
     modalLag?: number;
@@ -17,6 +20,8 @@ export type Timing = {
         hidden?: Option,
         withoutUI?: Option,
         withoutHistory?: Option,
+        withoutSpatial?: Option,
+        withoutQuantity?: Option,
     ) => void;
 };
 const walks: Option[] = [];
@@ -67,6 +72,7 @@ export function episode(
         s.hp = initial = pick(2) ? 99 : 85 + pick(15);
         s.food = pick(4);
     }
+    if (timing?.initialFood !== undefined) s.food = timing.initialFood;
     const history = m.history ? new History() : undefined;
     const progress = timing?.progress ? new Progress(loot) : undefined;
     const npcs: Option[] = [
@@ -139,13 +145,15 @@ export function episode(
             ] as const)
                 opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
         }
-        const { a, span, hidden, withoutUI, withoutHistory } = timing?.trace
+        const { a, span, hidden, withoutUI, withoutHistory, withoutSpatial, withoutQuantity } = timing?.trace
             ? audited(agent, view, opts, draw)
             : {
                   ...agent.choose(view, opts, draw, 0.1),
                   hidden: undefined,
                   withoutUI: undefined,
                   withoutHistory: undefined,
+                  withoutSpatial: undefined,
+                  withoutQuantity: undefined,
               };
         const startGP = s.gp,
             startFood = s.food;
@@ -153,7 +161,7 @@ export function episode(
         history?.sent(a);
         requests?.sent(a, time);
         pending?.sent(a, time);
-        timing?.trace?.(time, view, a, span, hidden, withoutUI, withoutHistory);
+        timing?.trace?.(time, view, a, span, hidden, withoutUI, withoutHistory, withoutSpatial, withoutQuantity);
         if (modal && view.bank !== s.bank) {
             // A stale modality can produce an order the simulator cannot execute.
         } else if (a.kind === 'eat' && s.food > 0) {
@@ -202,6 +210,7 @@ export function episode(
         if (feed && (s.gp !== startGP || s.food !== startFood))
             feed.submit(time, { food: s.food, gp: s.gp, bank, supply });
         time += span;
+        timing?.ledger?.(time, s.bank, s.food, s.gp, bank, a);
         progress?.observe(Math.min(time, horizon), s.gp + bank);
         for (const n of npcs)
             if (draw() < 0.12 * span) {

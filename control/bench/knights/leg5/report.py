@@ -9,7 +9,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-from benchmark import CASES, MODELS
 from evidence import cutoff
 from leg2.report import (
     NEW,
@@ -20,6 +19,7 @@ from leg2.report import (
     simulation_seeds,
     totals,
 )
+from leg5.benchmark import CASES, MODELS
 from referee import CASES as PILOT
 from referee import score
 
@@ -27,17 +27,17 @@ OUT = HERE / "results"
 PRICE = 390
 
 
-def store(name, data):
+def store(name, data, out=OUT):
     if name.endswith(".gz"):
-        (OUT / name).write_bytes(
+        (out / name).write_bytes(
             gzip.compress(json.dumps(data, separators=(",", ":")).encode(), mtime=0)
         )
     else:
-        (OUT / name).write_text(json.dumps(data, indent=2) + "\n")
+        (out / name).write_text(json.dumps(data, indent=2) + "\n")
 
 
-def unpack(name):
-    return json.loads(gzip.decompress((OUT / name).read_bytes()))
+def unpack(name, out=OUT):
+    return json.loads(gzip.decompress((out / name).read_bytes()))
 
 
 def metrics(rows):
@@ -189,16 +189,7 @@ def package(work):
     store("orders.json.gz", orders)
 
 
-def verify():
-    data = read(OUT / "scores.json")
-    logs = unpack("balances.json.gz")
-    orders = unpack("orders.json.gz")
-    leaders = unpack("leaders.json.gz")
-    prior = read(MODELS["interface"])
-    assert leaders["initial"] == dict(**prior, history=[0] * 96)
-    assert leaders["winner"] == read(OUT / "history.json")
-    assert len(leaders) == len(read(OUT / "timeline.json")) == 14
-    assert len(data["rows"]) == len(logs) == 12 and len(orders) == 9
+def used_seeds():
     used = {
         101041910 + g * 100093 + j * 883
         for g in [*range(36), 100]
@@ -235,6 +226,20 @@ def verify():
         used.update(r["seed"] for r in stages["native"]["blocks"])
         used.add(stages["next"]["development"]["seed"])
     used.update(r["seed"] for r in read(HERE.parent / "pilot/scores.json")["training"])
+    return used
+
+
+def verify():
+    data = read(OUT / "scores.json")
+    logs = unpack("balances.json.gz")
+    orders = unpack("orders.json.gz")
+    leaders = unpack("leaders.json.gz")
+    prior = read(MODELS["interface"])
+    assert leaders["initial"] == dict(**prior, history=[0] * 96)
+    assert leaders["winner"] == read(OUT / "history.json")
+    assert len(leaders) == len(read(OUT / "timeline.json")) == 14
+    assert len(data["rows"]) == len(logs) == 12 and len(orders) == 9
+    used = used_seeds()
     assert used.isdisjoint(s for s, _, _ in CASES)
     assert len({s for s, _, _ in CASES}) == 3
     for entry, path in MODELS.items():
