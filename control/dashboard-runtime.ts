@@ -4,6 +4,7 @@ import { browserBundle } from './dashboard-browser-bundle';
 import { browserHandoffs } from './dashboard-browser-runtime';
 import { dirname, join } from 'node:path';
 import { hostedBotName, hostedBotState, isFreshBotState } from './hosted-bot';
+import { barrowsDiagnostic } from './dashboard-barrows';
 import { controllerRequest, dashboardActivity, handleActivity, type ControllerStatus } from './dashboard-activity';
 import { dashboardSessions } from './dashboard-session';
 import { dashboardDiagnostics } from './dashboard-diagnostics';
@@ -807,6 +808,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
         runNow: commands.runNow, submit: submitCommand, submitSteps: submitCommandSteps, editStep: commands.editStep,
         stop: commands.stopCommand };
     const apiRuntime = {
+        barrowsDiagnostic: barrowsDiagnostic(runtimeDir),
         browsers: { ...browsers, module: browserBundle() },
         runtimeGroups: {
             store: groupStore,

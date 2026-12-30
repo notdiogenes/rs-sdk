@@ -109,6 +109,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(game).toContain('rs-sdk.maxbittker.com');
     expect(game).toContain('file=worker');
     expect(game).toContain('pvp-build');
+    expect(game).toContain('browserRevision:"local"');
+    expect(game).toContain('barrows:{layout:');
     expect(game).toContain('waiting for Wilderness or a duel');
     expect(game).toContain('wideWest');
     expect(game).toContain('barrageGuard');

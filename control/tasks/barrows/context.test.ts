@@ -26,7 +26,9 @@ test('The counter can include ordinary monsters. Only individual flags give brot
 test('Missing progress stops a run without guessing the client version', () => {
     const ctx = { sdk: { getState: () => ({}) } } as unknown as BarrowsContext;
     expect(() => progress(ctx)).toThrow('missing Barrows progress');
-    expect(() => progress(ctx)).toThrow('Refresh the Fleet Desk game window');
+    expect(() => progress(ctx)).toThrow('layout and kills');
     const partial = { sdk: { getState: () => ({ barrows: { kills: 0 } }) } } as unknown as BarrowsContext;
-    expect(() => progress(partial)).toThrow('missing Barrows progress');
+    expect(() => progress(partial)).toThrow('missing Barrows progress (layout)');
+    const invalid = { sdk: { getState: () => ({ browserRevision: '1234abcd', barrows: { layout: 0, kills: 1.5 } }) } } as unknown as BarrowsContext;
+    expect(() => progress(invalid)).toThrow('Browser 1234abcd is missing Barrows progress (kills)');
 });

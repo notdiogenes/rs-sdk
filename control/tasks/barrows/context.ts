@@ -26,9 +26,19 @@ export function decodeProgress({ layout, kills: raw }: { layout: number; kills: 
     };
 }
 
+export function barrowsFields(values?: { layout: number; kills: number }) {
+    return { layout: Number.isInteger(values?.layout), kills: Number.isInteger(values?.kills) };
+}
+
 export function progress({ sdk }: BarrowsContext) {
-    const values = sdk.getState()?.barrows;
-    if (!values || !Number.isInteger(values.layout) || !Number.isInteger(values.kills))
-        throw Error('The active game session is missing Barrows progress. Refresh the Fleet Desk game window or reconnect the Lite client, then retry.');
+    const state = sdk.getState();
+    const values = state?.barrows;
+    const fields = barrowsFields(values);
+    if (!values || !fields.layout || !fields.kills) {
+        const missing = [!fields.layout && 'layout', !fields.kills && 'kills'].filter(Boolean).join(' and ');
+        const build = state?.browserRevision;
+        const label = build && /^[0-9a-f]{8}$/.test(build) ? 'Browser ' + build : 'The active game session';
+        throw Error(label + ' is missing Barrows progress (' + missing + '). Check the client in Fleet Desk before resuming.');
+    }
     return decodeProgress(values);
 }

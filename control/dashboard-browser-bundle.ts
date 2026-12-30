@@ -48,6 +48,7 @@ export function browserBundle(host = 'rs-sdk.maxbittker.com', secure = true,
             plugins: sha ? [committed] : [],
             target: 'browser', minify: true, drop: ['console'],
             define: {
+                '__FLEET_BROWSER_REVISION__': JSON.stringify(sha?.slice(0, 8) ?? 'local'),
                 'process.env.FLEET_BROWSER_REVISION': JSON.stringify(sha?.slice(0, 8) ?? 'local'),
                 'process.env.ENABLE_BOT_SDK': '"true"', 'process.env.SECURE_ORIGIN': '"false"',
                 'process.env.LOGIN_RSAE': JSON.stringify(DEFAULT_RSA_EXPONENT),

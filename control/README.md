@@ -788,6 +788,11 @@ session, or use `/bots/activity?bot=NAME` for bot-specific task controls.
 and returns the bot's currently worn items and snapshot availability.
 `GET /bots/activity?view=diagnostics&bot=NAME` accepts the dashboard session
 or control Bearer credential and reads the selected bot's diagnostics.
+Add `&check=barrows` to check just the current game connection without
+starting an activity. A live reading with `ready: true` has integer layout
+and kill values, including zero. This checks progress data only. The
+`browserRevision` field identifies a reporting Fleet Desk browser. A null
+revision leaves the build unknown. The ordinary report does no extra read.
 The **Temporary command logs** panel in **Diagnostics** shows recent command
 events with timestamps, the acting bot, and the outcome. Trade participants
 can view the same timeline. The JSON response includes the newest 100 events

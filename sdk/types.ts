@@ -639,6 +639,8 @@ export interface BotWorldState {
     combatStyle?: CombatStyleState;
     combatEvents: CombatEvent[];
     prayers: PrayerState;
+    /** Fleet Desk game build, when published by the attached browser. */
+    browserRevision?: string;
     /** Transmitted Barrows layout and kill flags (varps 452, 453). Absent on older clients. */
     barrows?: { layout: number; kills: number };
     /** Absent when the connected client predates authoritative PK-skull telemetry. */

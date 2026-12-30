@@ -461,6 +461,8 @@ export interface BotState {
     modalInterface: number;
     /** Prayer state (active prayers, prayer points) */
     prayers: PrayerState;
+    /** Fleet Desk game build, when published by the attached browser. */
+    browserRevision?: string;
     /** Transmitted Barrows layout and kill flags (varps 452, 453). Absent on older clients. */
     barrows?: { layout: number; kills: number };
     /** Authoritative client varp 78: a PK skull is currently active. */

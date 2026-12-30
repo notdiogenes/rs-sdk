@@ -39,6 +39,7 @@ type RuntimeMethod<F> = F extends (...args: infer P) => infer R ? (...args: P) =
 export type RuntimeMethods<T> = { [K in keyof T]: RuntimeMethod<T[K]> };
 
 export type DashboardWorkerApiRuntime = {
+    barrowsDiagnostic?(profile: ManagedProfile): Promise<object>;
     browsers?: BrowserService;
     botProfile(name: string): Promise<ManagedProfile | null>;
     botRoster: Pick<ReturnType<typeof dashboardRoster>, 'create'> & Partial<Pick<ReturnType<typeof dashboardRoster>, 'register'>>;
@@ -885,6 +886,11 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
             }
             if (session) headers['Set-Cookie'] = session;
             try {
+                if (searchParams.get('check') === 'barrows' && runtime.barrowsDiagnostic) {
+                    const profile = await botProfile(bot);
+                    if (!profile) return Response.json({ error: 'Bot profile not found.' }, { status: 404, headers });
+                    return Response.json({ bot: profile.name, barrows: await runtime.barrowsDiagnostic(profile) }, { headers });
+                }
                 const report = await botDiagnostics(bot);
                 return report ? Response.json(report, { headers })
                     : Response.json({ error: 'Bot profile not found.' }, { status: 404, headers });

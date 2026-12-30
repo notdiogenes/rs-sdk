@@ -12,6 +12,9 @@ import { BotActionQueue, type QueuedBotAction } from './ActionQueue.js';
 import type { ActionResult } from './ActionExecutor.js';
 import { dispatchWoodcuttingSwing } from './woodcutting-swing.js';
 
+// Set only by the pinned Fleet Desk browser build.
+declare const __FLEET_BROWSER_REVISION__: string;
+
 // Global instance reference (set when overlay is created)
 let globalBotOverlay: BotOverlay | null = null;
 
@@ -287,6 +290,7 @@ export class BotOverlay implements GatewayMessageHandler {
 
         return {
             ...baseState,
+            browserRevision: typeof __FLEET_BROWSER_REVISION__ === 'string' ? __FLEET_BROWSER_REVISION__ : undefined,
             dialog: {
                 ...baseState.dialog,
                 isOpen: this.client.isDialogOpen(),

@@ -1,6 +1,7 @@
 import { parseInventoryCommand } from '../sdk/inventory-command';
 import { dirname } from 'node:path';
 import { browserBundle } from './dashboard-browser-bundle';
+import { barrowsDiagnostic } from './dashboard-barrows';
 import { dashboardQuestPoints } from './dashboard-quests';
 import { handleWorkerRequest, type DashboardWorkerApiRuntime } from './dashboard-worker-api';
 import { deferredDeposits } from './dashboard-deferred-deposits';
@@ -27,6 +28,7 @@ export function createSupervisorHandler(call: RuntimeCall, updateSource: NonNull
     });
     const storage = stateDir ? storageReport(async () => measureStorage(await storageRoots(stateDir))) : undefined;
     const runtime = {
+        barrowsDiagnostic: barrowsDiagnostic(stateDir),
         browsers: {
             request: (bot, session, body) => call('browserControl', bot, session, body),
             module: browserModule,
