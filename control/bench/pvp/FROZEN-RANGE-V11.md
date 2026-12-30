@@ -4,11 +4,11 @@ Frozen Range won **1,041 of 2,048** starts against [v10 Interceptor](INTERCEPTOR
 
 ## Play in Fleet Desk
 
-Under [PvP Arena](ARENA.md), choose **Tribrid v11 · Frozen Range**. Both sides wear Goondelf's gear and have two sharks. You keep the standard spellbook with Entangle and Saradomin Strike. Frozen Range uses Ice Barrage and can move outside melee range during a freeze. Try changing your protection prayer while frozen. The learned rule also considers staff or ice cues and the estimated HP and food difference. [Positioning policy](FROZEN-RANGE.md) · [Game setup](../../../server/engine/tools/lockstep/manual.ts)
+Under [PvP Arena](ARENA.md), choose **Tribrid v11 · Frozen Range**. Both sides wear Goondelf's gear, have two sharks and use Ancient Magicks with identical Ice Barrage rune supplies. Frozen Range can move outside melee range during a freeze. Try changing your protection prayer while frozen. The learned rule also considers staff or ice cues and the estimated HP and food difference. [Positioning policy](FROZEN-RANGE.md) · [Game setup](../../../server/engine/tools/lockstep/manual.ts)
 
 ## Frozen Range against Interceptor
 
-Each row uses 256 fresh seeds with both starting positions, safety 50 and simultaneous starts. Each side used its own spellbook. Outright wins use all starts as the denominator. Draws here are separations. Interceptor won 994 fights outright. [Starts](frozen-range-v11/starts.csv.gz) · [Seed intervals](ice_duel_referee.py#L132-L142)
+Each row uses 256 fresh seeds with both starting positions, safety 50 and simultaneous starts. Each side used its own spellbook (the historical model benchmarks retain this asymmetry; the manual Arena now gives both seats Ancient Magicks). Outright wins use all starts as the denominator. Draws here are separations. Interceptor won 994 fights outright. [Starts](frozen-range-v11/starts.csv.gz) · [Seed intervals](ice_duel_referee.py#L132-L142)
 
 | Rules | v11 wins | v10 wins | Double KOs | Draws | v11 win rate | DPS given / taken | Sharks used by v11 |
 |---|---:|---:|---:|---:|---:|---:|---:|

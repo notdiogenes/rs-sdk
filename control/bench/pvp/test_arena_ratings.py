@@ -46,6 +46,19 @@ class ArenaRatingsTest(unittest.TestCase):
                     if dm:
                         self.assertFalse(any(row[2] for row in actor['tickRows']))
 
+    def test_all_fleet_opponents_have_matching_starting_gear(self):
+        from loadouts import BIS
+
+        for group in FLEET_OPPONENTS:
+            settings = ((50, True, dm, mid) for dm in (False, True) for mid in (False, True)) if group in ('adaptive', 'interceptor', 'frozen-range') else (
+                (safety, deep, mode == 'deathmatch', False) for safety, mode in SETTINGS for deep in (False, True))
+            for safety, deep, dm, mid in settings:
+                with self.subTest(group=group, safety=safety, deep=deep, dm=dm, mid=mid):
+                    gear, _ = fleet_match(group, safety, deep, dm, mid)
+                    self.assertEqual(gear[0], gear[1])
+                    if group == 'bis':
+                        self.assertEqual(gear, [BIS, BIS])
+
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
         for group in FLEET_OPPONENTS:

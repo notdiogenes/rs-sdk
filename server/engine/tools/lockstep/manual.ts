@@ -124,7 +124,7 @@ function replaceFighters() {
         const message = player.messageGame;
         player.messageGame = () => {};
         // Login chooses the spell tab. Install the new book before replaying it.
-        if (old.username === names[1] && next.group === 'frozen-range') equipAncients(player);
+        if (next.group === 'frozen-range') equipAncients(player);
         player.onLogin();
         player.messageGame = message;
     }
@@ -166,8 +166,9 @@ function referee() {
             continue;
         }
         if (joined[i]) continue;
-        const ancient = i === 1 && group === 'frozen-range';
+        const ancient = group === 'frozen-range';
         if (ancient) verifyAncients(p);
+        else if (spec.fleet && p.getVarBit(357) !== 0) return finish('Wrong starting spellbook');
         if (
             p.x !== spawn(gear[i], i).x ||
             p.z !== spawn(gear[i], i).z ||
@@ -305,8 +306,17 @@ World.benchClock = {
         if (!spec.fleet || !guests.delete(name)) return undefined;
         // The packaged login handler adds the player synchronously before
         // the scheduled world callback runs.
+        let save: Uint8Array = seed(0, gear);
+        if (group === 'frozen-range') {
+            // The guest logs in through the ordinary player loader. Supply the
+            // Ancient book and runes before login initializes its spell tab.
+            const player = PlayerLoading.load(name, new Packet(save), null);
+            player.members = true;
+            equipAncients(player);
+            save = player.save(false);
+        }
         clock.wake();
-        return seed(0, gear);
+        return save;
     },
     arena: arenaMap(true, true),
     begin() {

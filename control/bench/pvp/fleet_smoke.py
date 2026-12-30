@@ -133,8 +133,12 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
                 group, True, depth == 22, bool(dm), 50), r
             assert names[group] in page.locator("#current").inner_text()
-            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor", "frozen-range"))
-            assert ("Ancient Magicks" in page.locator("#gear").inner_text()) == (group == "frozen-range")
+            ancient = group == "frozen-range"
+            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
+            assert ("Ice Barrage" in page.locator("#kit").inner_text()) == ancient
+            assert ("Ancient Magicks" in page.locator("#gear").inner_text()) == ancient
+            assert ("Ice Barrage" in page.locator("#rules").inner_text()) == ancient
+            assert ("Entangle" in page.locator("#rules").inner_text()) == (not ancient)
             if i == 0:
                 page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
             page.wait_for_timeout(2500)
@@ -274,6 +278,8 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             for mode in ("escape", "deathmatch"):
                 expected = current["ladder"]["ratings"][mode][str(safety)][group]
                 assert page.locator("#"+mode+"Power").inner_text() == str(expected)
+            if group == "bis":
+                assert "Both fighters use the original BIS melee kit" in page.locator("#gear").inner_text()
             if group in ("rush", "depth", "reaper", "pursuit"):
                 assert page.locator("#specialty").is_visible()
                 assert "Entangle" in page.locator("#rules").inner_text()

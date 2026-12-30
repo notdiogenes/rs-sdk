@@ -437,22 +437,25 @@
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor', 'frozen-range'].includes(state.group);
-                const tribrid = state.group === 'tri' || entangle;
+                const ancient = state.group === 'frozen-range';
+                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor'].includes(state.group);
+                const tribrid = state.group === 'tri' || ancient || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'
                     : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
-                    (entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
+                    (ancient ? ' Select Ice Barrage and click your opponent to freeze them.' : entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
                 byId('kit').hidden = !tribrid;
-                byId('kit').textContent = observedKit(state.group)
+                byId('kit').textContent = ancient
+                    ? 'Switch from whip and black dragonhide to staff, splitbark body and mystic bottoms for Ice Barrage.'
+                    : observedKit(state.group)
                     ? 'Cast Charge. Switch from whip and black dragonhide to Saradomin staff, splitbark body and mystic bottoms for Saradomin Strike.'
                     : standardKit;
-                if (ladder) byId('gear').textContent = state.group === 'frozen-range'
-                    ? 'Both fighters use Goondelf’s gear and two sharks. You have standard spells. The bot has Ancient Magicks. ' : observedKit(state.group)
+                if (ladder) byId('gear').textContent = ancient
+                    ? 'Both fighters use Goondelf’s gear, two sharks and Ancient Magicks with identical Ice Barrage rune supplies. ' : observedKit(state.group)
                     ? 'Both fighters use Goondelf’s observed kit with two sharks each. ' : tribrid
                     ? 'Both fighters use the tribrid BIS kit. '
                     : state.group === 'bis'
-                      ? 'Your mixed melee kit faces the original BIS kit. '
+                      ? 'Both fighters use the original BIS melee kit. '
                       : 'Both fighters use the mixed melee BIS kit. ';
                 document.querySelector('h1').textContent = tribrid ? 'Tribrid arena' : 'PvP arena';
                 const current = byId('current');

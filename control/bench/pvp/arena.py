@@ -136,7 +136,7 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         return [guest, guest], dict(selection='tick', generation=saved['generation'],
                                     policy=saved['champions']['mixed'][str(safety)])
     if group == 'bis':
-        return [guest, BIS], selections()['bis'][safety]
+        return [BIS, BIS], selections()['bis'][safety]
     raise ValueError('Unknown Fleet Desk opponent')
 
 
