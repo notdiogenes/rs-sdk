@@ -16,7 +16,7 @@ let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, host } = spec;
 let { out, group, safety, round } = spec;
 let gear: Pair = spec.gear;
-const usesAncients = (name: string) => name === 'frozen-range' || name === 'timed';
+const usesAncients = (name: string) => name === 'frozen-range' || name === 'timed' || name === 'blue';
 if (
     !/^sp[0-9a-f]{16}$/.test(profile) ||
     profile !== Environment.node.profile ||
@@ -206,7 +206,7 @@ function referee() {
         // Allocate observation history and tactical state once per round.
         if (usesAncients(group)) {
             const pressure = spec.policy.adaptive?.pressure;
-            const timed = group === 'timed' && spec.deathmatch;
+            const timed = (group === 'timed' || group === 'blue') && spec.deathmatch;
             if (!gear[1].goondelf || pressure?.ice?.spell !== 'barrage' || !pressure.intercept ||
                 (timed ? pressure.ice.duel?.switchTicks !== 1 || pressure.ice.duel.staffTicks !== 3 || !pressure.ice.under : !pressure.frozenRange))
                 return finish('Wrong Ancient combat policy');

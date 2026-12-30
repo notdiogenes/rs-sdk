@@ -47,16 +47,18 @@ rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-**[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+**[Tribrid v13 · Blue](BLUE-V13.md)**, **[Tribrid v12 · Timed](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
 Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
-Against Frozen Range both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
+Against Blue, Timed and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
 Switch back to Pursuit to use its original equipment and settings.
 
 Rush, Depth, Reaper and Pursuit use the same tribrid kit and Entangle runes as Frontier.
 
 | Next opponent | What to try |
 |---|---|
+| **[Tribrid v13 · Blue](BLUE-V13.md)** | Play Escape against the qualified Blue fighter. Switch to Deathmatch to face the same behavior as Timed v12. |
+| **[Tribrid v12 · Timed](TIMED-CLOSE.md)** | Compare Escape against Blue and Timed at the same level. |
 | **Tribrid v11 · Frozen Range** | Try protecting against melee during a freeze. Watch when the bot steps out of whip range and when it closes again. |
 | **Tribrid v10 · Interceptor** | In Escape, try one two-tile step south, then two southward moves totaling at least three tiles within four ticks. Watch when Interceptor commits to Entangle and closes the gap. |
 | **Tribrid v9 · Adaptive** | Use Charge and Saradomin Strike at range. Watch for a staff display before a whip attack. Test a southward retreat in Escape. |

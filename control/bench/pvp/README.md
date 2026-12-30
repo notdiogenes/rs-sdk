@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Fleet Desk · Tribrid v13 Blue and the unified v14 policy](BLUE-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
+
 [Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
 
 [Project Zero · prayer switching and the next 2,304 fights](ZERO-PRAYER.md)

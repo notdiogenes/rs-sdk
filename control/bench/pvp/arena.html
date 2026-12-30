@@ -323,7 +323,8 @@
             const drill = byId('drill');
             let ladder;
             const standardKit = byId('kit').textContent;
-            const observedKit = name => name === 'adaptive' || name === 'interceptor' || name === 'frozen-range' || name === 'timed';
+            const ancientKit = name => ['frozen-range', 'timed', 'blue'].includes(name);
+            const observedKit = name => name === 'adaptive' || name === 'interceptor' || ancientKit(name);
             function syncSelection() {
                 const observed = observedKit(group.value);
                 const depth = byId('deep');
@@ -342,6 +343,7 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
+                    blue: 'Goondelf kit · Safety 50 · Levels 22 and 30. Blue plays Escape. Deathmatch keeps Timed v12. Both use Ice Barrage.',
                     'timed': 'Goondelf kit · Safety 50 · Levels 22 and 30. Timed looks for an Ice Barrage opening when an adjacent opponent switches from magic to melee protection in Deathmatch. Escape uses Frozen Range.',
                     'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
                     interceptor: 'Goondelf kit · Safety 50 · Levels 22 and 30. Interceptor counters sustained melee protection and waits for two southward moves in Escape.',
@@ -438,7 +440,7 @@
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const ancient = state.group === 'frozen-range' || state.group === 'timed';
+                const ancient = ancientKit(state.group);
                 const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor'].includes(state.group);
                 const tribrid = state.group === 'tri' || ancient || entangle;
                 byId('rules').textContent = (state.deathmatch

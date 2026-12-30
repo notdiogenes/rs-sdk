@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from arena import FLEET_OPPONENTS, fleet_ladder, fleet_match, fleet_seeds, round_policy
+from arena import FLEET_OPPONENTS, OBSERVED, fleet_ladder, fleet_match, fleet_seeds, round_policy
 from arena_ratings import COUNT, GROUPS, PAIRS, SETTINGS, elo, schedule, summarize
 from style_rl import HERE, NETWORKS, load, matches, schedule as style
 
@@ -50,7 +50,7 @@ class ArenaRatingsTest(unittest.TestCase):
         from loadouts import BIS
 
         for group in FLEET_OPPONENTS:
-            settings = ((50, True, dm, mid) for dm in (False, True) for mid in (False, True)) if group in ('adaptive', 'interceptor', 'frozen-range', 'timed') else (
+            settings = ((50, True, dm, mid) for dm in (False, True) for mid in (False, True)) if group in OBSERVED else (
                 (safety, deep, mode == 'deathmatch', False) for safety, mode in SETTINGS for deep in (False, True))
             for safety, deep, dm, mid in settings:
                 with self.subTest(group=group, safety=safety, deep=deep, dm=dm, mid=mid):
@@ -62,7 +62,7 @@ class ArenaRatingsTest(unittest.TestCase):
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
         for group in FLEET_OPPONENTS:
-            if group in ('adaptive', 'interceptor', 'frozen-range', 'timed'):
+            if group in OBSERVED:
                 for mid in (False, True):
                     gear, _ = fleet_match(group, 50, True, mid=mid)
                     self.assertIn(dict(gear=[dict(k, deep=True) for k in gear]), seeds)
@@ -80,7 +80,7 @@ class ArenaRatingsTest(unittest.TestCase):
 
     def test_schedule_uses_both_seats_and_real_policies(self):
         seen = set()
-        self.assertEqual(tuple(FLEET_OPPONENTS), ('timed', 'frozen-range', 'interceptor', 'adaptive', *GROUPS))
+        self.assertEqual(tuple(FLEET_OPPONENTS), ('blue', 'timed', 'frozen-range', 'interceptor', 'adaptive', *GROUPS))
         for s, mode in SETTINGS:
             games, nets = schedule(s, mode)
             self.assertEqual(len(games), len(PAIRS)*COUNT*4)

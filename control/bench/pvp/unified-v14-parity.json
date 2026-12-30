@@ -1,0 +1,45 @@
+{
+  "modelSHA256": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+  "rivals": [
+    "timed",
+    "frozen",
+    "interceptor"
+  ],
+  "cells": {
+    "escape30": {
+      "firstSeed": 3785000000,
+      "seeds": 16,
+      "pairs": 96,
+      "ticks": 10593,
+      "frames": 10689,
+      "rolls": 4443
+    },
+    "deathmatch30": {
+      "firstSeed": 3785001000,
+      "seeds": 16,
+      "pairs": 96,
+      "ticks": 9427,
+      "frames": 9523,
+      "rolls": 3825
+    },
+    "escape22": {
+      "firstSeed": 3785002000,
+      "seeds": 16,
+      "pairs": 96,
+      "ticks": 9990,
+      "frames": 10086,
+      "rolls": 4158
+    },
+    "deathmatch22": {
+      "firstSeed": 3785003000,
+      "seeds": 16,
+      "pairs": 96,
+      "ticks": 10335,
+      "frames": 10431,
+      "rolls": 4206
+    }
+  },
+  "fights": 768,
+  "identicalPairs": 384,
+  "trajectoriesSHA256": "3da9c516afff642a3b2377bd49b3bf934114cc784e8cd8f70a08362dca4eb9c2"
+}
