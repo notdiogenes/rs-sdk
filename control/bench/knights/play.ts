@@ -1,3 +1,4 @@
+import { VisibleProgress, sinceEarning } from './leg7/observations';
 import { History } from './leg5/history';
 import { InterfaceRequests } from './leg4/interface';
 import { audited } from './leg3/audit';
@@ -35,6 +36,7 @@ const result = await runScript(
         const scan = agent ? (await sdk.scanNearbyLocs(40)).filter((t) => /^bank booth$/i.test(t.name)) : [];
         const pending = model.memory ? new Pending() : undefined;
         const interfaces = model.ui ? new InterfaceRequests() : undefined;
+        const clock = model.clock ? new VisibleProgress() : undefined;
         const recent = model.history ? new History() : undefined;
         const log: string[] = [];
         const actions: Record<string, number> = {};
@@ -107,6 +109,10 @@ const result = await runScript(
                 const outstanding = pending?.observe(s.tick, count(s.inventory, 385), before.coins);
                 const ui = interfaces?.observe(s.tick, s.bank.isOpen);
                 const history = recent?.observe(count(s.inventory, 385), before.coins);
+                const elapsed =
+                    clock && process.env.RS_KNIGHTS_CLOCK !== 'snapshot'
+                        ? sinceEarning(s.tick, start.tick, lastWin)
+                        : clock?.observe(s.tick, before.coins, s.bank.isOpen ? count(s.bank.items, 995) : undefined);
                 const order = agent
                     ? audited(
                           agent,
@@ -119,6 +125,7 @@ const result = await runScript(
                               pending: outstanding,
                               ui,
                               history,
+                              elapsed,
                               bank: s.bank.isOpen,
                               stun: s.gameMessages.some(
                                   (m) => m.type === 0 && m.tick >= s.tick - 4 && /stunned|fail to pick/i.test(m.text),
@@ -145,6 +152,9 @@ const result = await runScript(
                             ...(interfaces ? [ui ?? null, order.withoutUI ?? null] : []),
                             ...(recent ? [history ?? null, order.withoutHistory ?? null] : []),
                             ...(model.spatial ? [order.withoutSpatial ?? null, order.withoutQuantity ?? null] : []),
+                            ...(clock
+                                ? [elapsed, order.withoutDestinations ?? null, order.withoutClock ?? null]
+                                : []),
                         ]),
                     );
                 actions[a.kind] = (actions[a.kind] ?? 0) + 1;

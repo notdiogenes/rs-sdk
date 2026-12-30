@@ -1,0 +1,3728 @@
+[
+  {
+    "group": "stress",
+    "seed": 1095600061,
+    "band": 6,
+    "food": 11,
+    "cutoff": 25902,
+    "startingHP": 71,
+    "endingHP": 99,
+    "consumed": 57,
+    "earned": 233700,
+    "start": 13780,
+    "duration": 12122,
+    "counts": {
+      "pick": 11,
+      "open": 18,
+      "deposit": 4,
+      "withdraw": 3,
+      "close": 1,
+      "walk": 6027,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 25895,
+        "x": 2665,
+        "z": 3300,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 12112,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25897,
+        "x": 2669,
+        "z": 3304,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3305
+        },
+        "span": 2,
+        "elapsed": 12114,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3305
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25899,
+        "x": 2669,
+        "z": 3304,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 12116,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25901,
+        "x": 2673,
+        "z": 3308,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "span": 2,
+        "elapsed": 12118,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098341527,
+    "band": 7,
+    "food": 7,
+    "cutoff": 25952,
+    "startingHP": 12,
+    "endingHP": 72,
+    "consumed": 51,
+    "earned": 254700,
+    "start": 14983,
+    "duration": 10969,
+    "counts": {
+      "pick": 11,
+      "eat": 1,
+      "open": 37,
+      "deposit": 11,
+      "withdraw": 9,
+      "close": 4,
+      "walk": 5445
+    },
+    "tail": [
+      {
+        "t": 25945,
+        "x": 2665,
+        "z": 3294,
+        "hp": 72,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 10959,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25947,
+        "x": 2665,
+        "z": 3296,
+        "hp": 72,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 10961,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25949,
+        "x": 2665,
+        "z": 3298,
+        "hp": 72,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 10963,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25951,
+        "x": 2665,
+        "z": 3300,
+        "hp": 72,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 10965,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098340644,
+    "band": 1,
+    "food": 7,
+    "cutoff": 22405,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 39,
+    "earned": 206000,
+    "start": 11833,
+    "duration": 10572,
+    "counts": {
+      "pick": 10,
+      "open": 31,
+      "deposit": 6,
+      "withdraw": 6,
+      "close": 3,
+      "walk": 5250,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 22397,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "span": 2,
+        "elapsed": 10564,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 22399,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "span": 2,
+        "elapsed": 10566,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 22401,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10568,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 22403,
+        "x": 2673,
+        "z": 3309,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10570,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600048,
+    "band": 1,
+    "food": 11,
+    "cutoff": 20775,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 40,
+    "earned": 178650,
+    "start": 10648,
+    "duration": 10127,
+    "counts": {
+      "open": 14,
+      "withdraw": 6,
+      "deposit": 6,
+      "close": 1,
+      "walk": 5034,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 20767,
+        "x": 2675,
+        "z": 3288,
+        "hp": 99,
+        "food": 16,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10118,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20769,
+        "x": 2675,
+        "z": 3286,
+        "hp": 99,
+        "food": 16,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10120,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20771,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 16,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10122,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20773,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 16,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 10124,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600001,
+    "band": 6,
+    "food": 7,
+    "cutoff": 19933,
+    "startingHP": 19,
+    "endingHP": 99,
+    "consumed": 43,
+    "earned": 173800,
+    "start": 10132,
+    "duration": 9801,
+    "counts": {
+      "pick": 4,
+      "open": 29,
+      "deposit": 1,
+      "withdraw": 3,
+      "close": 1,
+      "walk": 4862,
+      "eat": 5
+    },
+    "tail": [
+      {
+        "t": 19926,
+        "x": 2675,
+        "z": 3285,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 9794,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19928,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 9796,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19930,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 9798,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19932,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 9800,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098337112,
+    "band": 1,
+    "food": 3,
+    "cutoff": 26621,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 64,
+    "earned": 340200,
+    "start": 19263,
+    "duration": 7358,
+    "counts": {
+      "pick": 1,
+      "open": 10,
+      "deposit": 3,
+      "withdraw": 3,
+      "close": 1,
+      "walk": 3650,
+      "eat": 5
+    },
+    "tail": [
+      {
+        "t": 26613,
+        "x": 2673,
+        "z": 3309,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 7348,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26615,
+        "x": 2675,
+        "z": 3305,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 7350,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26617,
+        "x": 2675,
+        "z": 3301,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 7352,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26619,
+        "x": 2675,
+        "z": 3297,
+        "hp": 99,
+        "food": 10,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 7354,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600014,
+    "band": 7,
+    "food": 7,
+    "cutoff": 25060,
+    "startingHP": 19,
+    "endingHP": 99,
+    "consumed": 70,
+    "earned": 302500,
+    "start": 18064,
+    "duration": 6996,
+    "counts": {
+      "pick": 8,
+      "open": 24,
+      "deposit": 4,
+      "withdraw": 4,
+      "close": 1,
+      "walk": 3458,
+      "eat": 5
+    },
+    "tail": [
+      {
+        "t": 25053,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 7,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "span": 2,
+        "elapsed": 6988,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25055,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 7,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "span": 2,
+        "elapsed": 6990,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25057,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 7,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 6992,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 25059,
+        "x": 2665,
+        "z": 3309,
+        "hp": 99,
+        "food": 7,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 6994,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098312388,
+    "band": 1,
+    "food": 6,
+    "cutoff": 27430,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 69,
+    "earned": 354400,
+    "start": 20442,
+    "duration": 6988,
+    "counts": {
+      "pick": 13,
+      "open": 20,
+      "deposit": 9,
+      "withdraw": 6,
+      "close": 1,
+      "walk": 3454,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 27423,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 6981,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27425,
+        "x": 2671,
+        "z": 3288,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 6983,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27427,
+        "x": 2667,
+        "z": 3292,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 6985,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27429,
+        "x": 2665,
+        "z": 3296,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 6987,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098321218,
+    "band": 5,
+    "food": 7,
+    "cutoff": 26109,
+    "startingHP": 99,
+    "endingHP": 39,
+    "consumed": 65,
+    "earned": 328600,
+    "start": 11798,
+    "duration": 6526,
+    "counts": {
+      "pick": 15,
+      "open": 96,
+      "deposit": 6,
+      "withdraw": 4,
+      "close": 1,
+      "walk": 3202
+    },
+    "tail": [
+      {
+        "t": 18320,
+        "x": 2676,
+        "z": 3283,
+        "hp": 72,
+        "food": 12,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 6520,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 18321,
+        "x": 2677,
+        "z": 3282,
+        "hp": 72,
+        "food": 12,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 6521,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 18322,
+        "x": 2678,
+        "z": 3281,
+        "hp": 72,
+        "food": 12,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 6522,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 18323,
+        "x": 2679,
+        "z": 3280,
+        "hp": 72,
+        "food": 12,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 6523,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2686,
+          "z": 3288,
+          "id": 102,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098342410,
+    "band": 5,
+    "food": 6,
+    "cutoff": 27750,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 74,
+    "earned": 377250,
+    "start": 22095,
+    "duration": 5655,
+    "counts": {
+      "pick": 1,
+      "open": 39,
+      "deposit": 5,
+      "withdraw": 6,
+      "close": 3,
+      "walk": 2793,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 27743,
+        "x": 2665,
+        "z": 3302,
+        "hp": 99,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 5645,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27745,
+        "x": 2665,
+        "z": 3302,
+        "hp": 99,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 5647,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27747,
+        "x": 2667,
+        "z": 3304,
+        "hp": 99,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3305
+        },
+        "span": 2,
+        "elapsed": 5649,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3305
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27749,
+        "x": 2667,
+        "z": 3304,
+        "hp": 99,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3305
+        },
+        "span": 2,
+        "elapsed": 5651,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3305
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098353006,
+    "band": 1,
+    "food": 0,
+    "cutoff": 19056,
+    "startingHP": 99,
+    "endingHP": 87,
+    "consumed": 42,
+    "earned": 233100,
+    "start": 13632,
+    "duration": 5424,
+    "counts": {
+      "pick": 12,
+      "open": 84,
+      "deposit": 6,
+      "withdraw": 6,
+      "close": 1,
+      "walk": 2658
+    },
+    "tail": [
+      {
+        "t": 19049,
+        "x": 2667,
+        "z": 3308,
+        "hp": 87,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3309
+        },
+        "span": 2,
+        "elapsed": 5414,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3309
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19051,
+        "x": 2667,
+        "z": 3308,
+        "hp": 87,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 5416,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19053,
+        "x": 2669,
+        "z": 3306,
+        "hp": 87,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 5418,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19055,
+        "x": 2667,
+        "z": 3304,
+        "hp": 87,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 5420,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600007,
+    "band": 5,
+    "food": 10,
+    "cutoff": 21530,
+    "startingHP": 99,
+    "endingHP": 87,
+    "consumed": 58,
+    "earned": 281700,
+    "start": 9074,
+    "duration": 4834,
+    "counts": {
+      "pick": 22,
+      "open": 41,
+      "deposit": 6,
+      "withdraw": 6,
+      "close": 1,
+      "walk": 2371,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 13904,
+        "x": 2669,
+        "z": 3288,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 4827,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 13905,
+        "x": 2667,
+        "z": 3288,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 4828,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 13906,
+        "x": 2665,
+        "z": 3288,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 4829,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 13907,
+        "x": 2663,
+        "z": 3288,
+        "hp": 99,
+        "food": 3,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 4830,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2657,
+          "z": 3283,
+          "id": 103,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098336229,
+    "band": 0,
+    "food": 3,
+    "cutoff": 23075,
+    "startingHP": 71,
+    "endingHP": 99,
+    "consumed": 68,
+    "earned": 325750,
+    "start": 19012,
+    "duration": 4063,
+    "counts": {
+      "pick": 1,
+      "open": 8,
+      "deposit": 12,
+      "withdraw": 7,
+      "close": 2,
+      "walk": 2001,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 23068,
+        "x": 2673,
+        "z": 3308,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "span": 2,
+        "elapsed": 4053,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 23070,
+        "x": 2673,
+        "z": 3308,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "span": 2,
+        "elapsed": 4055,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3309
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 23072,
+        "x": 2673,
+        "z": 3308,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 4057,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 23074,
+        "x": 2669,
+        "z": 3312,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 4059,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098330931,
+    "band": 3,
+    "food": 11,
+    "cutoff": 24166,
+    "startingHP": 16,
+    "endingHP": 99,
+    "consumed": 70,
+    "earned": 374950,
+    "start": 21687,
+    "duration": 2479,
+    "counts": {
+      "open": 29,
+      "deposit": 5,
+      "withdraw": 5,
+      "close": 4,
+      "walk": 1210,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 24158,
+        "x": 2675,
+        "z": 3293,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 2469,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24160,
+        "x": 2675,
+        "z": 3291,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 2471,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24162,
+        "x": 2675,
+        "z": 3289,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 2473,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24164,
+        "x": 2675,
+        "z": 3287,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 2475,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098345059,
+    "band": 3,
+    "food": 1,
+    "cutoff": 23799,
+    "startingHP": 34,
+    "endingHP": 72,
+    "consumed": 68,
+    "earned": 337800,
+    "start": 13769,
+    "duration": 2014,
+    "counts": {
+      "pick": 38,
+      "open": 39,
+      "deposit": 6,
+      "withdraw": 6,
+      "close": 3,
+      "walk": 953,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 15779,
+        "x": 2674,
+        "z": 3320,
+        "hp": 96,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 2010,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 15780,
+        "x": 2674,
+        "z": 3320,
+        "hp": 96,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 2011,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 15781,
+        "x": 2674,
+        "z": 3320,
+        "hp": 96,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 2012,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        }
+      },
+      {
+        "t": 15782,
+        "x": 2674,
+        "z": 3320,
+        "hp": 96,
+        "food": 8,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 2013,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2664,
+          "z": 3346,
+          "id": 103,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600020,
+    "band": 1,
+    "food": 10,
+    "cutoff": 26657,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 85,
+    "earned": 423300,
+    "start": 24681,
+    "duration": 1976,
+    "counts": {
+      "pick": 5,
+      "open": 23,
+      "deposit": 6,
+      "withdraw": 4,
+      "close": 1,
+      "walk": 953,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 26650,
+        "x": 2665,
+        "z": 3302,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 1969,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26652,
+        "x": 2669,
+        "z": 3306,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3307
+        },
+        "span": 2,
+        "elapsed": 1971,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3307
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26654,
+        "x": 2669,
+        "z": 3306,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 1973,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 26656,
+        "x": 2673,
+        "z": 3310,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "span": 2,
+        "elapsed": 1975,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098351240,
+    "band": 1,
+    "food": 10,
+    "cutoff": 18491,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 54,
+    "earned": 290250,
+    "start": 16790,
+    "duration": 1701,
+    "counts": {
+      "pick": 1,
+      "open": 26,
+      "deposit": 9,
+      "withdraw": 7,
+      "close": 2,
+      "walk": 820,
+      "eat": 2
+    },
+    "tail": [
+      {
+        "t": 18483,
+        "x": 2675,
+        "z": 3294,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1691,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 18485,
+        "x": 2673,
+        "z": 3292,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1693,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 18487,
+        "x": 2675,
+        "z": 3290,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1695,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 18489,
+        "x": 2675,
+        "z": 3288,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1697,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600055,
+    "band": 5,
+    "food": 8,
+    "cutoff": 24305,
+    "startingHP": 99,
+    "endingHP": 76,
+    "consumed": 70,
+    "earned": 392800,
+    "start": 22658,
+    "duration": 1647,
+    "counts": {
+      "pick": 1,
+      "open": 81,
+      "deposit": 11,
+      "withdraw": 5,
+      "close": 1,
+      "walk": 774
+    },
+    "tail": [
+      {
+        "t": 24297,
+        "x": 2665,
+        "z": 3294,
+        "hp": 76,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 1636,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24299,
+        "x": 2665,
+        "z": 3296,
+        "hp": 76,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 1638,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24301,
+        "x": 2667,
+        "z": 3298,
+        "hp": 76,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 1640,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24303,
+        "x": 2665,
+        "z": 3300,
+        "hp": 76,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3301
+        },
+        "span": 2,
+        "elapsed": 1642,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3301
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098327399,
+    "band": 7,
+    "food": 4,
+    "cutoff": 26319,
+    "startingHP": 18,
+    "endingHP": 77,
+    "consumed": 83,
+    "earned": 422800,
+    "start": 15674,
+    "duration": 1629,
+    "counts": {
+      "eat": 3,
+      "open": 42,
+      "deposit": 15,
+      "withdraw": 15,
+      "close": 2,
+      "walk": 757,
+      "pick": 17
+    },
+    "tail": [
+      {
+        "t": 17299,
+        "x": 2683,
+        "z": 3309,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1617,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 17300,
+        "x": 2684,
+        "z": 3309,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1618,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 17301,
+        "x": 2685,
+        "z": 3309,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1619,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 17302,
+        "x": 2686,
+        "z": 3309,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1620,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2670,
+          "z": 3312,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600010,
+    "band": 7,
+    "food": 5,
+    "cutoff": 27329,
+    "startingHP": 5,
+    "endingHP": 65,
+    "consumed": 86,
+    "earned": 443300,
+    "start": 25833,
+    "duration": 1496,
+    "counts": {
+      "pick": 5,
+      "eat": 1,
+      "open": 60,
+      "deposit": 11,
+      "withdraw": 8,
+      "close": 1,
+      "walk": 702
+    },
+    "tail": [
+      {
+        "t": 27322,
+        "x": 2669,
+        "z": 3304,
+        "hp": 65,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3305
+        },
+        "span": 2,
+        "elapsed": 1486,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3305
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27324,
+        "x": 2669,
+        "z": 3304,
+        "hp": 65,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 1488,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27326,
+        "x": 2667,
+        "z": 3306,
+        "hp": 65,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3307
+        },
+        "span": 2,
+        "elapsed": 1490,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3307
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27328,
+        "x": 2667,
+        "z": 3306,
+        "hp": 65,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3307
+        },
+        "span": 2,
+        "elapsed": 1492,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2667,
+          "z": 3307
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098339761,
+    "band": 6,
+    "food": 7,
+    "cutoff": 18859,
+    "startingHP": 56,
+    "endingHP": 56,
+    "consumed": 55,
+    "earned": 312800,
+    "start": 15724,
+    "duration": 1228,
+    "counts": {
+      "pick": 18,
+      "open": 11,
+      "deposit": 7,
+      "withdraw": 4,
+      "close": 2,
+      "walk": 577,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 16948,
+        "x": 2659,
+        "z": 3285,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1222,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 16949,
+        "x": 2657,
+        "z": 3285,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1223,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 16950,
+        "x": 2655,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1224,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 16951,
+        "x": 2654,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 1225,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2662,
+          "z": 3305,
+          "id": 100,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098337995,
+    "band": 3,
+    "food": 3,
+    "cutoff": 20166,
+    "startingHP": 48,
+    "endingHP": 99,
+    "consumed": 62,
+    "earned": 329750,
+    "start": 18957,
+    "duration": 1209,
+    "counts": {
+      "pick": 7,
+      "eat": 3,
+      "open": 35,
+      "deposit": 6,
+      "withdraw": 5,
+      "close": 2,
+      "walk": 565
+    },
+    "tail": [
+      {
+        "t": 20158,
+        "x": 2675,
+        "z": 3292,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1201,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20160,
+        "x": 2675,
+        "z": 3290,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1203,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20162,
+        "x": 2675,
+        "z": 3288,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1205,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 20164,
+        "x": 2675,
+        "z": 3286,
+        "hp": 99,
+        "food": 13,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1207,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600024,
+    "band": 1,
+    "food": 12,
+    "cutoff": 24388,
+    "startingHP": 99,
+    "endingHP": 99,
+    "consumed": 76,
+    "earned": 405750,
+    "start": 23233,
+    "duration": 1155,
+    "counts": {
+      "pick": 6,
+      "open": 19,
+      "deposit": 6,
+      "withdraw": 6,
+      "close": 1,
+      "walk": 543,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 24381,
+        "x": 2675,
+        "z": 3285,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1147,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24383,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1149,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24385,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1151,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 24387,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1153,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600006,
+    "band": 7,
+    "food": 3,
+    "cutoff": 19597,
+    "startingHP": 10,
+    "endingHP": 99,
+    "consumed": 65,
+    "earned": 319300,
+    "start": 18481,
+    "duration": 1116,
+    "counts": {
+      "open": 16,
+      "deposit": 3,
+      "withdraw": 4,
+      "close": 2,
+      "walk": 530,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 19590,
+        "x": 2673,
+        "z": 3310,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "span": 2,
+        "elapsed": 1108,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19592,
+        "x": 2673,
+        "z": 3310,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "span": 2,
+        "elapsed": 1110,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2673,
+          "z": 3311
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19594,
+        "x": 2673,
+        "z": 3310,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "span": 2,
+        "elapsed": 1112,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2655,
+          "z": 3313
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 19596,
+        "x": 2669,
+        "z": 3313,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "span": 2,
+        "elapsed": 1114,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2669,
+          "z": 3314
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600005,
+    "band": 6,
+    "food": 9,
+    "cutoff": 27665,
+    "startingHP": 22,
+    "endingHP": 99,
+    "consumed": 89,
+    "earned": 463150,
+    "start": 26584,
+    "duration": 1081,
+    "counts": {
+      "pick": 10,
+      "open": 6,
+      "deposit": 14,
+      "withdraw": 7,
+      "close": 2,
+      "walk": 505,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 27657,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1071,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27659,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1073,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27661,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "span": 2,
+        "elapsed": 1075,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2675,
+          "z": 3283
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      },
+      {
+        "t": 27663,
+        "x": 2675,
+        "z": 3284,
+        "hp": 99,
+        "food": 11,
+        "bank": false,
+        "a": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "span": 2,
+        "elapsed": 1077,
+        "withoutDestinations": {
+          "kind": "walk",
+          "x": 2665,
+          "z": 3303
+        },
+        "withoutClock": {
+          "kind": "eat",
+          "op": 1
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600046,
+    "band": 7,
+    "food": 10,
+    "cutoff": 26910,
+    "startingHP": 15,
+    "endingHP": 58,
+    "consumed": 91,
+    "earned": 439750,
+    "start": 10693,
+    "duration": 1000,
+    "counts": {
+      "pick": 32,
+      "open": 3,
+      "deposit": 11,
+      "withdraw": 4,
+      "close": 2,
+      "walk": 458,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 11689,
+        "x": 2681,
+        "z": 3318,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 995,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 11690,
+        "x": 2683,
+        "z": 3319,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 996,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 11691,
+        "x": 2685,
+        "z": 3319,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 997,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 11692,
+        "x": 2687,
+        "z": 3319,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 998,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2680,
+          "z": 3301,
+          "id": 102,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600038,
+    "band": 7,
+    "food": 6,
+    "cutoff": 21447,
+    "startingHP": 6,
+    "endingHP": 46,
+    "consumed": 69,
+    "earned": 362800,
+    "start": 5394,
+    "duration": 813,
+    "counts": {
+      "pick": 10,
+      "open": 14,
+      "deposit": 5,
+      "withdraw": 5,
+      "close": 1,
+      "walk": 373,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 6203,
+        "x": 2673,
+        "z": 3274,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 809,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 6204,
+        "x": 2673,
+        "z": 3272,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 810,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 6205,
+        "x": 2673,
+        "z": 3270,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 811,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        }
+      },
+      {
+        "t": 6206,
+        "x": 2673,
+        "z": 3269,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 812,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2693,
+          "z": 3279,
+          "id": 101,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "selection",
+    "seed": 1098347708,
+    "band": 1,
+    "food": 4,
+    "cutoff": 26162,
+    "startingHP": 99,
+    "endingHP": 93,
+    "consumed": 81,
+    "earned": 438350,
+    "start": 6016,
+    "duration": 701,
+    "counts": {
+      "pick": 19,
+      "open": 19,
+      "deposit": 9,
+      "withdraw": 5,
+      "close": 1,
+      "walk": 308,
+      "eat": 4
+    },
+    "tail": [
+      {
+        "t": 6713,
+        "x": 2654,
+        "z": 3308,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 697,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 6714,
+        "x": 2653,
+        "z": 3308,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 698,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 6715,
+        "x": 2652,
+        "z": 3308,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 699,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        }
+      },
+      {
+        "t": 6716,
+        "x": 2651,
+        "z": 3308,
+        "hp": 99,
+        "food": 6,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 700,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2637,
+          "z": 3323,
+          "id": 102,
+          "op": 3
+        }
+      }
+    ]
+  },
+  {
+    "group": "stress",
+    "seed": 1095600056,
+    "band": 1,
+    "food": 2,
+    "cutoff": 26238,
+    "startingHP": 99,
+    "endingHP": 85,
+    "consumed": 83,
+    "earned": 436700,
+    "start": 25206,
+    "duration": 613,
+    "counts": {
+      "pick": 20,
+      "eat": 1,
+      "open": 77,
+      "deposit": 9,
+      "withdraw": 5,
+      "close": 2,
+      "walk": 246
+    },
+    "tail": [
+      {
+        "t": 25815,
+        "x": 2679,
+        "z": 3316,
+        "hp": 75,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 608,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 25816,
+        "x": 2680,
+        "z": 3317,
+        "hp": 75,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 609,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 25817,
+        "x": 2681,
+        "z": 3317,
+        "hp": 75,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 610,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        }
+      },
+      {
+        "t": 25818,
+        "x": 2682,
+        "z": 3317,
+        "hp": 75,
+        "food": 15,
+        "bank": false,
+        "a": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "span": 1,
+        "elapsed": 611,
+        "withoutDestinations": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        },
+        "withoutClock": {
+          "kind": "pick",
+          "x": 2676,
+          "z": 3317,
+          "id": 100,
+          "op": 3
+        }
+      }
+    ]
+  }
+]

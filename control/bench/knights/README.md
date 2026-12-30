@@ -1,5 +1,7 @@
 # Knights and banking · online RL pilot
 
+[Seventh training run](leg7/README.md) · Destination memory, expanded booth layouts, progress timing and low-health decisions.
+
 [Sixth training run](leg6/README.md) · Movement memory, variable withdrawal sizes and long-run earnings.
 
 [Fifth training run](leg5/README.md) · Recent action history, high-HP bank visits and longer endurance trials.

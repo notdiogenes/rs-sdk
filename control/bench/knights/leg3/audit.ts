@@ -3,7 +3,16 @@ import { Agent, type Obs, type Option } from '../leg2/actor';
 // Same prior observation, previous order, legal choices, weights and noise.
 // Only the actual decision advances the live policy and its RNG.
 export function audited(actor: Agent, s: Obs, options: Option[], draw: () => number) {
-    if (!s.pending && !s.ui && !s.history && !actor.m.spatial && !actor.m.quantity)
+    if (
+        !s.pending &&
+        !s.ui &&
+        !s.history &&
+        !actor.m.spatial &&
+        !actor.m.quantity &&
+        !actor.m.clock &&
+        !actor.m.booth &&
+        !actor.m.target
+    )
         return {
             ...actor.choose(s, options, draw, 0.1),
             hidden: undefined,
@@ -11,6 +20,8 @@ export function audited(actor: Agent, s: Obs, options: Option[], draw: () => num
             withoutHistory: undefined,
             withoutSpatial: undefined,
             withoutQuantity: undefined,
+            withoutDestinations: undefined,
+            withoutClock: undefined,
         };
     const copy = { past: actor.past.slice(), prev: actor.prev, last: actor.last };
     const noise: number[] = [];
@@ -37,6 +48,11 @@ export function audited(actor: Agent, s: Obs, options: Option[], draw: () => num
         hidden: s.pending ? alternative({ ...s, pending: undefined }) : undefined,
         withoutUI: s.ui ? alternative({ ...s, ui: undefined }) : undefined,
         withoutSpatial: actor.m.spatial && !s.bank ? alternative(s, { ...actor.m, spatial: undefined }) : undefined,
+        withoutDestinations:
+            !s.bank && (actor.m.booth || actor.m.target)
+                ? alternative(s, { ...actor.m, booth: undefined, target: undefined })
+                : undefined,
+        withoutClock: actor.m.clock ? alternative({ ...s, elapsed: undefined }) : undefined,
         withoutQuantity: actor.m.quantity && s.bank ? alternative(s, { ...actor.m, quantity: undefined }) : undefined,
         withoutHistory: s.history ? alternative({ ...s, history: undefined }) : undefined,
     };

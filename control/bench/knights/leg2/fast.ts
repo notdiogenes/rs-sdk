@@ -1,11 +1,16 @@
 // Approximate rollouts for policy search only. No score from here is a Referee score.
 import { Agent, rng, type Obs, type Option, type Policy } from './actor';
+import { VisibleProgress, district } from '../leg7/observations';
 import { InterfaceRequests, ModalFeed } from '../leg4/interface';
 import { audited } from '../leg3/audit';
 import { History, Progress } from '../leg5/history';
 import { Feed, Pending } from '../leg3/pending';
 export type Timing = {
+    inspect?: (tick: number, agent: Agent, view: Obs, options: Option[]) => void;
     initialFood?: number;
+    district?: boolean;
+    // Optional sensitivity test. Archived training uses one-tile reach for all destinations.
+    exactWalk?: boolean;
     // Ground truth for post-training analysis only. Never sent to the actor.
     ledger?: (tick: number, open: boolean, food: number, held: number, bank: number, order: Option) => void;
     progress?: boolean;
@@ -22,6 +27,8 @@ export type Timing = {
         withoutHistory?: Option,
         withoutSpatial?: Option,
         withoutQuantity?: Option,
+        withoutDestinations?: Option,
+        withoutClock?: Option,
     ) => void;
 };
 const walks: Option[] = [];
@@ -72,6 +79,19 @@ export function episode(
         s.hp = initial = pick(2) ? 99 : 85 + pick(15);
         s.food = pick(4);
     }
+    if (band === 6) {
+        s.x = 2614 + pick(10);
+        s.z = 3332 + pick(6);
+        s.hp = initial = 1 + pick(99);
+    }
+    if (band === 7) {
+        s.x = 2655;
+        s.z = 3285;
+        s.hp = initial = 1 + pick(20);
+        s.bank = !!pick(2);
+    }
+    const locations = timing?.district ? district(rng(seed ^ 0x58c1692)) : booths;
+    const clock = m.clock ? new VisibleProgress() : undefined;
     if (timing?.initialFood !== undefined) s.food = timing.initialFood;
     const history = m.history ? new History() : undefined;
     const progress = timing?.progress ? new Progress(loot) : undefined;
@@ -124,6 +144,7 @@ export function episode(
             view.bank = modal.read(time);
             view.ui = requests!.observe(time, view.bank);
         }
+        if (clock) view.elapsed = clock.observe(time, view.gp, view.bank ? (snapshot?.bank ?? bank) : undefined);
         if (history) view.history = history.observe(view.food, view.gp);
         const opts: Option[] = [{ kind: 'wait' }];
         if (view.bank) {
@@ -134,7 +155,7 @@ export function episode(
             transfers(opts, 'withdraw', 385, snapshot?.supply ?? supply);
         } else {
             for (const n of npcs) if (dist(n.x! - s.x, n.z! - s.z) <= 15) opts.push(n);
-            opts.push(...booths);
+            opts.push(...locations);
             if (view.food) opts.push({ kind: 'eat', op: 1 });
             opts.push(...walks);
             for (const [dx, dz] of [
@@ -145,7 +166,18 @@ export function episode(
             ] as const)
                 opts.push({ kind: 'walk', x: s.x + dx, z: s.z + dz });
         }
-        const { a, span, hidden, withoutUI, withoutHistory, withoutSpatial, withoutQuantity } = timing?.trace
+        timing?.inspect?.(time, agent, view, opts);
+        const {
+            a,
+            span,
+            hidden,
+            withoutUI,
+            withoutHistory,
+            withoutSpatial,
+            withoutQuantity,
+            withoutDestinations,
+            withoutClock,
+        } = timing?.trace
             ? audited(agent, view, opts, draw)
             : {
                   ...agent.choose(view, opts, draw, 0.1),
@@ -154,6 +186,8 @@ export function episode(
                   withoutHistory: undefined,
                   withoutSpatial: undefined,
                   withoutQuantity: undefined,
+                  withoutDestinations: undefined,
+                  withoutClock: undefined,
               };
         const startGP = s.gp,
             startFood = s.food;
@@ -161,7 +195,19 @@ export function episode(
         history?.sent(a);
         requests?.sent(a, time);
         pending?.sent(a, time);
-        timing?.trace?.(time, view, a, span, hidden, withoutUI, withoutHistory, withoutSpatial, withoutQuantity);
+        timing?.trace?.(
+            time,
+            view,
+            a,
+            span,
+            hidden,
+            withoutUI,
+            withoutHistory,
+            withoutSpatial,
+            withoutQuantity,
+            withoutDestinations,
+            withoutClock,
+        );
         if (modal && view.bank !== s.bank) {
             // A stale modality can produce an order the simulator cannot execute.
         } else if (a.kind === 'eat' && s.food > 0) {
@@ -192,7 +238,8 @@ export function episode(
                 dz = a.z! - s.z,
                 d = dist(dx, dz);
             const delay = Math.ceil(Math.max(0, d - 1) / pace);
-            for (let i = 0; i < Math.min(span * pace, d - 1); i++) {
+            const travel = timing?.exactWalk && a.kind === 'walk' ? d : d - 1;
+            for (let i = 0; i < Math.min(span * pace, travel); i++) {
                 s.x += step(a.x - s.x);
                 s.z += step(a.z! - s.z);
             }
