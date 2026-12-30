@@ -85,3 +85,5 @@ For a new local run, use a fresh scratch directory. The driver restores the Plai
 python3 zero_transfer.py --run "$scratch" --jobs 2
 python3 zero_transfer_referee.py --models "$scratch/zero-transfer" --run "$scratch/evaluation" --jobs 4
 ```
+
+Next study · [Age-based replay pruning and Red/Blue continuation](ZERO-REPLAY.md)

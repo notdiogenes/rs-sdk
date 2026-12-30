@@ -1,0 +1,101 @@
+{
+  "actors": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "contrast": "25edcc03562389bd89efcd106770efa0bfef01b632dfb4f7029624d2b6023da5",
+    "oldred": "5c790c74b63adc5c963d2d6db3146a7cc9c03a00a5709cb4ed4fe354c7a7506f",
+    "oldblue": "9fbc324492d04eec8d6993c5baf825d24506011f96be04d5c4bfb1fabbc56bda",
+    "keep": "b1c8d8bcbf0a5cce47348f911c85b87c727454cab31a32ff6be4add1fe2c5892",
+    "prune": "cf23ba0d09114a48390ab3ab17f9af8674286b7e58af72fb3bb31269a9d7111c",
+    "random": "61281550653a2448a52d7751d70dee2a154b16ad88b06f588c80da239b8198a6",
+    "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+    "blue": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827"
+  },
+  "replays": {
+    "starts": 10240,
+    "ticks": 1047535,
+    "timeouts": 0,
+    "records": "491674c71c499a7a21e01f153a31f0cf359360902c81878a37eaa32b17f7ea8f",
+    "archived": "4008372321f528a39eb2f4073faec042300f040fc168ea732b4b9dc49d161a26"
+  },
+  "league": [
+    {
+      "role": "red",
+      "round": 0,
+      "winners": {
+        "escape": "parent",
+        "deathmatch": "child2"
+      },
+      "candidates": "014eeaa061352da260b87713bcf03d4cf8b1af738bf6175ea4ff70a9ed4d3a3f",
+      "rivals": {
+        "blue": "9fbc324492d04eec8d6993c5baf825d24506011f96be04d5c4bfb1fabbc56bda",
+        "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f"
+      },
+      "selected": "8f35cfd82ad659aa24fb2cc42ffdde9c4f75770e9cfa30cd4cf4550ce87bcc93",
+      "records": "583003238da0e5c2ad6e034438c20c35aa345f7b0125822e215a11201110b80d",
+      "starts": 2048,
+      "ticks": 206343,
+      "timeouts": 0
+    },
+    {
+      "role": "blue",
+      "round": 1,
+      "winners": {
+        "escape": "child2",
+        "deathmatch": "parent"
+      },
+      "candidates": "106f6e6caf81db07200bf009f8683ba250103d603bc73da905c7a25a9d37fbf2",
+      "rivals": {
+        "red": "8f35cfd82ad659aa24fb2cc42ffdde9c4f75770e9cfa30cd4cf4550ce87bcc93",
+        "prior": "5c790c74b63adc5c963d2d6db3146a7cc9c03a00a5709cb4ed4fe354c7a7506f",
+        "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+        "frozen": "2fa65ef1ae0d4ae409c494b07e0bb87f420004462bfe3df38cf0c72a596a1b15"
+      },
+      "selected": "fe2a47e6c8bf9bef1017f00bf32c70e434d6906e4382d286c0fc61bd9418927a",
+      "records": "a7d48c448982fee1db61b3f633b349b7c324eba38064da0e8384da0a042dcd0d",
+      "starts": 4096,
+      "ticks": 416427,
+      "timeouts": 0
+    },
+    {
+      "role": "red",
+      "round": 2,
+      "winners": {
+        "escape": "child0",
+        "deathmatch": "timed"
+      },
+      "candidates": "629cac5e9043e43a13cf4fb837060e811520ea7b14184ad5347113b0ed07a004",
+      "rivals": {
+        "blue": "fe2a47e6c8bf9bef1017f00bf32c70e434d6906e4382d286c0fc61bd9418927a",
+        "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f"
+      },
+      "selected": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+      "records": "82458d2547a282a42d65f6346cc2da380cf45e32ef7e5dbd78d62ecc155b0545",
+      "starts": 2048,
+      "ticks": 204149,
+      "timeouts": 0
+    },
+    {
+      "role": "blue",
+      "round": 3,
+      "winners": {
+        "escape": "child0",
+        "deathmatch": "timed"
+      },
+      "candidates": "132357ac3016e5b4dcb69882c51538922f6b287b50f93e005c2574aa756dd7c1",
+      "rivals": {
+        "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+        "prior": "8f35cfd82ad659aa24fb2cc42ffdde9c4f75770e9cfa30cd4cf4550ce87bcc93",
+        "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+        "frozen": "2fa65ef1ae0d4ae409c494b07e0bb87f420004462bfe3df38cf0c72a596a1b15"
+      },
+      "selected": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827",
+      "records": "cdf6371654f344d5ab3ff9dcc5cf1ce7d6c6870c25c76c9ca7c842c3936f516a",
+      "starts": 4096,
+      "ticks": 417159,
+      "timeouts": 0
+    }
+  ],
+  "starts": 22528,
+  "ticks": 2291613,
+  "timeouts": 0
+}

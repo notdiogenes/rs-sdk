@@ -5,6 +5,8 @@ import gzip
 import json
 import math
 from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 
@@ -49,6 +51,55 @@ PAIRS = (
 DRAWS = 50_000
 COMPARISONS = 3 * len(PAIRS)
 TAIL = 0.05 / (2 * COMPARISONS)
+
+
+@dataclass(frozen=True)
+class Study:
+    design: list
+    stages: dict
+    groups: dict
+    pairs: tuple
+    policies: tuple
+    gates: tuple
+    check_split: Callable
+    check_development: Callable
+    freeze_stage: Callable
+    verify: Callable
+    quantity: str
+
+    @property
+    def arms(self):
+        return tuple(a for group in self.stages.values() for a in group)
+
+    @property
+    def comparisons(self):
+        return 3 * len(self.pairs)
+
+    @property
+    def tail(self):
+        return 0.05 / (2 * self.comparisons)
+
+
+def verify(base):
+    import zero_transfer
+
+    return zero_transfer.verify(base)
+
+
+def plan():
+    return Study(
+        DESIGN,
+        STAGES,
+        GROUPS,
+        PAIRS,
+        ("timed", "red", "blue"),
+        ("contrast",),
+        check_split,
+        check_development,
+        freeze_stage,
+        verify,
+        "Escape score, Deathmatch wins and combined win percentage points for six contrasts.",
+    )
 
 
 def check_split(design):
@@ -99,11 +150,15 @@ def freeze_stage(name, base):
         models = {name: read(base / "contrast" / "gate.json")}
     else:
         models = {name: read(base / "league" / (name + ".json"))}
+    return validate(models, plan())
+
+
+def validate(models, study):
     for arm, net in models.items():
-        if arm == "contrast":
+        if arm in study.gates:
             if len(net.get("weights", ())) != 53 or not all(map(math.isfinite, net["weights"])):
                 raise ValueError("Invalid gate weights")
-        elif arm in ("timed", "red", "blue"):
+        elif arm in study.policies:
             if set(net) != set(MODES) or any(not p["pressure"].get("ice") for p in net.values()):
                 raise ValueError("Expected both Ancient modes")
         elif (
@@ -116,17 +171,18 @@ def freeze_stage(name, base):
     return models, {k: z.digest(v) for k, v in models.items()}
 
 
-def schedule(models, plain0, cell, first, count):
+def schedule(models, plain0, cell, first, count, study=None):
+    study = study or plan()
     mode = cell[:-2]
-    plans = {a: (net if a in ("timed", "red", "blue") else z.TIMED)[mode] for a, net in models.items()}
+    plans = {a: (net if a in study.policies else z.TIMED)[mode] for a, net in models.items()}
     rivals = {"timed": z.TIMED[mode], "frozen": release.MODELS[mode], "interceptor": teams.V10}
     games, nets = teams.games_for(
         cell, first, count, plans, {k: {"rivalPolicy": v} for k, v in rivals.items()}
     )
     for arm, net in models.items():
-        if arm == "contrast":
+        if arm in study.gates:
             nets["zero-plain0"] = plain0
-        elif arm not in ("timed", "red", "blue"):
+        elif arm not in study.policies:
             nets["zero-" + arm] = net
     kit = dict(ix.GOONDELF, deep=True, deathmatch=mode == "deathmatch", studyLevel=int(cell[-2:]))
     for g in games:
@@ -148,9 +204,9 @@ def schedule(models, plain0, cell, first, count):
             dict(k, spare=4675) if side == i or rival != "interceptor" else k
             for side, k in enumerate(g["gear"])
         ]
-        if arm == "contrast":
+        if arm in study.gates:
             g["zero"] = {"actor": cell + "-zero-plain0", "contrast": {"weights": models[arm]["weights"]}}
-        elif arm not in ("timed", "red", "blue"):
+        elif arm not in study.policies:
             g["zero"] = {"actor": cell + "-zero-" + arm}
     return games, nets
 
@@ -176,21 +232,23 @@ def standard_ledger(raw):
     }
 
 
-def collect(path, games, block):
+def collect(path, games, block, study=None):
+    study = study or plan()
     rows = ref.collect(path, games, block)
     with gzip.open(path) as src:
         for r, raw in zip(rows, map(json.loads, src), strict=True):
             if r["rival"] == "interceptor":
                 r.update(standard_ledger(raw))
             swap = raw["sample"].get("contrast")
-            if (swap is not None) != (r["arm"] == "contrast"):
+            if (swap is not None) != (r["arm"] in study.gates):
                 raise ValueError("Missing or unexpected gate record")
             r["swapped"] = -1 if swap is None else swap["swapped"]
     return rows
 
 
-def fixtures(arms):
-    for b, group in enumerate(DESIGN):
+def fixtures(arms, study=None):
+    study = study or plan()
+    for b, group in enumerate(study.design):
         for cell, first, n in group:
             for seed, arm, side, rival in product(range(first, first + n), arms, (0, 1), RIVALS):
                 yield b, cell, seed, arm, side, rival
@@ -200,19 +258,20 @@ def key(r):
     return tuple(r[k] for k in ("block", "cell", "seed", "arm", "side", "rival"))
 
 
-def check(rows, arms):
+def check(rows, arms, study=None, timed_aliases=()):
+    study = study or plan()
     previous_row = None
     mirror = {}
     timed = {}
-    for r, identity in zip(rows, fixtures(arms), strict=True):
+    for r, identity in zip(rows, fixtures(arms, study), strict=True):
         _, cell, seed, arm, side, rival = identity
         standard = rival == "interceptor"
         if (
             key(r) != identity
             or not 0 < r["ticks"] <= 3000
-            or r["steps"] != (0 if arm in ("timed", "red", "blue") else r["ticks"])
+            or r["steps"] != (0 if arm in study.policies else r["ticks"])
             or not -1 <= r["swapped"] < r["ticks"]
-            or (arm != "contrast" and r["swapped"] != -1)
+            or (arm not in study.gates and r["swapped"] != -1)
             or r["result"] not in ("ko", "exit", "draw", "timeout")
             or any(r[k] not in (0, 1) for k in ("win", "dead", "mutual"))
             or r["win"] + r["dead"] != int(r["result"] == "ko")
@@ -235,8 +294,10 @@ def check(rows, arms):
             raise ValueError("Escape v11 and v12 should be identical")
         if arm == "timed":
             timed[seed, side, rival] = r
+        if (arm, cell[:-2]) in timed_aliases and dict(r, arm="timed") != timed[seed, side, rival]:
+            raise ValueError("An identical controller diverged from Timed")
         if (
-            arm == "contrast"
+            arm in study.gates
             and "timed" in arms
             and r["swapped"] == -1
             and dict(r, arm="timed", steps=0) != timed[seed, side, rival]
@@ -263,36 +324,40 @@ def check(rows, arms):
         raise ValueError("Incomplete mirror")
 
 
-def simulate(folder, jobs, base, name):
-    check_split(DESIGN)
-    models, hashes = freeze_stage(name, base)
-    plain0 = freeze_stage("controls", base)[0]["plain0"] if name == "contrast" else None
+def simulate(folder, jobs, base, name, study=None):
+    study = study or plan()
+    study.check_split(study.design)
+    models, hashes = study.freeze_stage(name, base)
+    plain0 = freeze_stage("controls", BASE)[0]["plain0"] if any(a in study.gates for a in models) else None
     path = folder / name
     path.mkdir(parents=True, exist_ok=True)
     budget.seal(path / "frozen.json", (json.dumps(hashes, indent=2) + "\n").encode())
     receipt, archive = path / "starts.sha256", path / "starts.csv.gz"
     if not (archive.exists() and receipt.exists()):
         rows = []
-        for b, spec in enumerate(DESIGN):
-            args = bt.batch(path / str(b), name, spec, lambda *a: schedule(models, plain0, *a), jobs)
-            rows.extend(collect(*args, b))
+        for b, spec in enumerate(study.design):
+            args = bt.batch(
+                path / str(b), name, spec, lambda *a: schedule(models, plain0, *a, study=study), jobs
+            )
+            rows.extend(collect(*args, b, study))
             print(name, "completed block", b, flush=True)
-        if freeze_stage(name, base)[1] != hashes:
+        if study.freeze_stage(name, base)[1] != hashes:
             raise ValueError("Actor changed during evaluation")
-        check(rows, STAGES[name])
+        check(rows, study.stages[name], study)
         data = common.csv_bytes(rows)
         budget.seal(archive, gzip.compress(data, mtime=0))
         budget.seal(receipt, ref.digest(data).encode())
     rows = common.read(path)
-    check(rows, STAGES[name])
+    check(rows, study.stages[name], study)
     budget.seal(receipt, ref.digest(common.csv_bytes(rows)).encode())
     print(name, len(rows), "starts", sum(r["ticks"] for r in rows), "ticks", flush=True)
 
 
-def family(rows):
+def family(rows, study=None):
     """Draw each seed once for both seats, all three releases and all paired learners."""
-    groups = tuple(GROUPS)
-    idx = {arm: j for j, arms in enumerate(GROUPS.values()) for arm in arms}
+    study = study or plan()
+    groups = tuple(study.groups)
+    idx = {arm: j for j, arms in enumerate(study.groups.values()) for arm in arms}
     clusters = defaultdict(dict)
     seen = set()
     for r in rows:
@@ -303,16 +368,16 @@ def family(rows):
         group = clusters[r["cell"], r["block"]]
         item = group.setdefault(r["seed"], np.zeros((len(groups), 2), dtype=np.int64))
         item[idx[r["arm"]]] += (r["utility"], r["win"])
-    if seen != set(fixtures(ARMS)):
+    if seen != set(fixtures(study.arms, study)):
         raise ValueError("Incomplete paired release panel")
 
     def contrasts(cell, metric, totals, n, scale):
-        for a, b in PAIRS:
-            if len(GROUPS[a]) != len(GROUPS[b]):
+        for a, b in study.pairs:
+            if len(study.groups[a]) != len(study.groups[b]):
                 raise ValueError("Unmatched replicas")
-            starts = n * len(RIVALS) * 2 * len(GROUPS[a])
+            starts = n * len(RIVALS) * 2 * len(study.groups[a])
             delta = (totals[:, groups.index(b)] - totals[:, groups.index(a)]) * scale / starts
-            lo, hi = np.quantile(delta[1:], [TAIL, 1 - TAIL])
+            lo, hi = np.quantile(delta[1:], [study.tail, 1 - study.tail])
             yield {
                 "cell": cell,
                 "metric": metric,
@@ -342,7 +407,7 @@ def family(rows):
             count += len(group)
         yield from contrasts(mode, "score", draws[:, :, 0], count, 0.2)
         wins += draws[:, :, 1]
-    yield from contrasts("normalized", "winPP", wins, len(seeds(DESIGN)), 100)
+    yield from contrasts("normalized", "winPP", wins, len(seeds(study.design)), 100)
 
 
 def paired(group, baseline, normalized):
@@ -392,12 +457,13 @@ def panels(rows):
                 yield {"block": block, "cell": cell, "rival": rival}, by_actor
 
 
-def tables(rows):
+def tables(rows, study=None):
+    study = study or plan()
     scores, changes = [], []
     for label, actors in panels(rows):
         normalized = label["cell"] == "normalized"
         groups = {}
-        for name, arms in GROUPS.items():
+        for name, arms in study.groups.items():
             groups[name, "all"] = [r for arm in arms for r in actors[arm]]
             if len(arms) > 1:
                 for i, arm in enumerate(arms):
@@ -413,8 +479,8 @@ def tables(rows):
                         **stage.score(part),
                     )
                 )
-        for a, b in PAIRS:
-            for i in ("all", *range(N)) if len(GROUPS[a]) > 1 else ("all",):
+        for a, b in study.pairs:
+            for i in ("all", *range(N)) if len(study.groups[a]) > 1 else ("all",):
                 stats = paired(groups[b, i], groups[a, i], normalized)
                 changes.append(dict(**label, candidate=b, reference=a, replica=i, **stats))
     estimates = {
@@ -422,7 +488,7 @@ def tables(rows):
         for r in changes
         if r["block"] == "both" and r["rival"] == "all" and r["replica"] == "all"
     }
-    adjusted = list(family(rows))
+    adjusted = list(family(rows, study))
     for r in adjusted:
         other = estimates[r["cell"], r["candidate"], r["reference"]]
         metric = "scoreChange" if r["metric"] == "score" else "winPP"
@@ -431,39 +497,53 @@ def tables(rows):
     return {"scores": scores, "paired": changes, "family": adjusted}
 
 
-def report(base=BASE, folder=None):
-    import zero_transfer
+def report(base=BASE, folder=None, study=None):
+    study = study or plan()
 
-    check_development(check_split(DESIGN), base)
+    study.check_development(study.check_split(study.design), base)
     hashes = {}
     index = {}
-    for name, arms in STAGES.items():
-        _, frozen = freeze_stage(name, base)
+    aliases = set()
+    for name, arms in study.stages.items():
+        models, frozen = study.freeze_stage(name, base)
+        aliases.update(
+            (arm, mode)
+            for arm in arms
+            if arm in study.policies and arm != "timed"
+            for mode in MODES
+            if models[arm][mode] == z.TIMED[mode]
+        )
         hashes.update(frozen)
         if folder:
             path = folder / name
             if read(path / "frozen.json") != frozen:
                 raise ValueError("Actor changed after play")
             part = common.read(path)
-            check(part, arms)
+            check(part, arms, study)
             ix.write_or_check(path / "starts.sha256", ref.digest(common.csv_bytes(part)).encode(), False)
             for r in part:
                 index[key(r)] = r
-    if hashes != zero_transfer.verify(base)["actors"]:
+    if hashes != study.verify(base)["actors"]:
         raise ValueError("Training manifest disagrees with evaluated actors")
     dest = base / "referee"
-    rows = [index[k] for k in fixtures(ARMS)] if folder else common.read(dest)
-    check(rows, ARMS)
-    results = tables(rows)
+    rows = [index[k] for k in fixtures(study.arms, study)] if folder else common.read(dest)
+    check(rows, study.arms, study, aliases)
+    results = tables(rows, study)
     data = common.csv_bytes(rows)
-    modes = {(r["candidate"], r["cell"]): r["low"] for r in results["family"]}
+    lower = {(r["reference"], r["candidate"], r["cell"]): r["low"] for r in results["family"]}
+    multiple = len({b for _, b in study.pairs}) != len(study.pairs)
+    passed = [
+        {"candidate": b, "reference": a} if multiple else b
+        for a, b in study.pairs
+        if all(lower[a, b, m] > 0 for m in MODES)
+    ]
     summary = {
         "safety": 50,
         "opponents": RIVAL_HASHES,
         "actors": hashes,
-        "groups": GROUPS,
-        "blocks": DESIGN,
-        "seeds": len(seeds(DESIGN)),
+        "groups": study.groups,
+        "blocks": study.design,
+        "seeds": len(seeds(study.design)),
         "starts": len(rows),
         "ticks": sum(r["ticks"] for r in rows),
         "timeouts": sum(r["result"] == "timeout" for r in rows),
@@ -474,12 +554,12 @@ def report(base=BASE, folder=None):
         "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Keep all rivals, both seats and all fixed replicas of each seed together.",
         "normalized": "Equal mode weights. Escape score divided by 1.8. Combined winPP uses raw wins in both modes.",
         "family": {
-            "quantity": "Escape score, Deathmatch wins and combined win percentage points for six contrasts.",
+            "quantity": study.quantity,
             "method": "95% familywise Bonferroni percentile intervals, paired seeds resampled within block, level and mode.",
             "draws": DRAWS,
-            "comparisons": COMPARISONS,
-            "quantiles": [TAIL, 1 - TAIL],
-            "bothModeLowerBoundsPositive": [b for _, b in PAIRS if all(modes[b, m] > 0 for m in MODES)],
+            "comparisons": study.comparisons,
+            "quantiles": [study.tail, 1 - study.tail],
+            "bothModeLowerBoundsPositive": passed,
         },
     }
     write = bool(folder and not dest.exists())
@@ -496,13 +576,14 @@ def report(base=BASE, folder=None):
     return summary
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", type=Path, default=BASE)
+def main(study=None, base=BASE, description=__doc__):
+    study = study or plan()
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--models", type=Path, default=base)
     parser.add_argument(
         "--run", type=Path, help="Scratch folder for staged or complete simulation. Omit to verify."
     )
-    parser.add_argument("--stage", choices=STAGES, help="Play one group and defer joint scoring.")
+    parser.add_argument("--stage", choices=study.stages, help="Play one group and defer joint scoring.")
     parser.add_argument("--jobs", type=int, choices=range(1, 6), default=1)
     args = parser.parse_args()
     if args.stage and not args.run:
@@ -510,10 +591,10 @@ def main():
     base = args.models.resolve()
     folder = args.run.resolve() if args.run else None
     if folder:
-        for name in (args.stage,) if args.stage else STAGES:
-            simulate(folder, args.jobs, base, name)
+        for name in (args.stage,) if args.stage else study.stages:
+            simulate(folder, args.jobs, base, name, study)
     if not args.stage:
-        report(base, folder)
+        report(base, folder, study)
 
 
 if __name__ == "__main__":

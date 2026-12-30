@@ -1,0 +1,115 @@
+{
+  "safety": 50,
+  "opponents": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "frozen": "2fa65ef1ae0d4ae409c494b07e0bb87f420004462bfe3df38cf0c72a596a1b15",
+    "interceptor": "00c658ce8e0f91a1d016307b16edd221c772a1eda9cc91b1c48ac2e8e5f4a4c2"
+  },
+  "actors": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "contrast": "25edcc03562389bd89efcd106770efa0bfef01b632dfb4f7029624d2b6023da5",
+    "oldred": "5c790c74b63adc5c963d2d6db3146a7cc9c03a00a5709cb4ed4fe354c7a7506f",
+    "oldblue": "9fbc324492d04eec8d6993c5baf825d24506011f96be04d5c4bfb1fabbc56bda",
+    "keep": "b1c8d8bcbf0a5cce47348f911c85b87c727454cab31a32ff6be4add1fe2c5892",
+    "prune": "cf23ba0d09114a48390ab3ab17f9af8674286b7e58af72fb3bb31269a9d7111c",
+    "random": "61281550653a2448a52d7751d70dee2a154b16ad88b06f588c80da239b8198a6",
+    "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+    "blue": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827"
+  },
+  "groups": {
+    "timed": [
+      "timed"
+    ],
+    "contrast": [
+      "contrast"
+    ],
+    "oldred": [
+      "oldred"
+    ],
+    "oldblue": [
+      "oldblue"
+    ],
+    "keep": [
+      "keep"
+    ],
+    "prune": [
+      "prune"
+    ],
+    "random": [
+      "random"
+    ],
+    "red": [
+      "red"
+    ],
+    "blue": [
+      "blue"
+    ]
+  },
+  "blocks": [
+    [
+      [
+        "escape30",
+        3750000000,
+        64
+      ],
+      [
+        "deathmatch30",
+        3750001000,
+        64
+      ],
+      [
+        "escape22",
+        3750002000,
+        64
+      ],
+      [
+        "deathmatch22",
+        3750003000,
+        64
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3750000500,
+        64
+      ],
+      [
+        "deathmatch30",
+        3750001500,
+        64
+      ],
+      [
+        "escape22",
+        3750002500,
+        64
+      ],
+      [
+        "deathmatch22",
+        3750003500,
+        64
+      ]
+    ]
+  ],
+  "seeds": 512,
+  "starts": 27648,
+  "ticks": 2847149,
+  "timeouts": 0,
+  "startsSHA256": "f5c487e150cf6260dd6604803894dd8f2ddcc805f83df0fcc45accc687b57f1a",
+  "equipment": "Ancient staff 4675 except Interceptor v10, Standard spellbook with staff 2415.",
+  "missing": "Interceptor oppHolds and oppHeld are unavailable (-1). swapped is -1 without an exchange.",
+  "panel": "Equal release weights. Escape v11 and v12 are identical. Distinct is a descriptive Escape sensitivity using Timed and Interceptor equally.",
+  "intervals": "Pointwise 95%, 5000 seed draws within block, level and mode. Keep all rivals, both seats and all fixed replicas of each seed together.",
+  "normalized": "Equal mode weights. Escape score divided by 1.8. Combined winPP uses raw wins in both modes.",
+  "family": {
+    "quantity": "Escape score, Deathmatch wins and combined win percentage points for ten contrasts.",
+    "method": "95% familywise Bonferroni percentile intervals, paired seeds resampled within block, level and mode.",
+    "draws": 50000,
+    "comparisons": 30,
+    "quantiles": [
+      0.0008333333333333334,
+      0.9991666666666666
+    ],
+    "bothModeLowerBoundsPositive": []
+  }
+}

@@ -45,11 +45,11 @@ def score(row):
     return row["utility"] / (5 if row["cell"].startswith("deathmatch") else 9)
 
 
-def fit(data):
+def examples(data, design, rival):
     # Collapse each replay back to its exact no-op parent. Only changed
     # decisions supply a training target, including ties.
-    expected = {(c, s + j, side) for c, s, n in DESIGN for j in range(n) for side in (0, 1)}
-    x, y = [], []
+    expected = {(c, s + j, side) for c, s, n in design for j in range(n) for side in (0, 1)}
+    x, y, seeds = [], [], []
     total = {"starts": len(data), "ticks": 0, "timeouts": 0}
     for j in range(0, len(data), 5):
         base, *cases = data[j : j + 5]
@@ -78,22 +78,26 @@ def fit(data):
                 raise ValueError("Invalid exchange")
             x.append(a["x"])
             y.append(score(row) - score(r))
-    if expected or len(data) != 5 * sum(2 * n for _, _, n in DESIGN):
+            seeds.append(k[1])
+    if expected or len(data) != 5 * sum(2 * n for _, _, n in design):
         raise ValueError("Incomplete contrast design")
 
     for record in data:
         row = record["row"]
         if (
             row["steps"] != row["ticks"]
-            or row["rival"] != "timed"
+            or row["rival"] != rival
             or row["arm"] != "timed"
             or row["utility"] != 5 * row["win"] + 4 * (not row["dead"] and row["cell"].startswith("escape"))
         ):
             raise ValueError("Wrong contrast fixture")
         total["ticks"] += row["ticks"]
         total["timeouts"] += int(row["result"] == "timeout")
-    X = np.asarray(x)
-    delta = np.asarray(y)
+    return np.asarray(x), np.asarray(y), np.asarray(seeds), total
+
+
+def fit(data):
+    X, delta, _, total = examples(data, DESIGN, "timed")
     # Shrink a noisy paired effect estimate, then require a positive score
     # in the upper 5% of development predictions. No test data enter this fit.
     w = np.linalg.solve(X.T @ X + 32 * np.eye(X.shape[1]), X.T @ delta)
@@ -104,7 +108,7 @@ def fit(data):
         "threshold": round(threshold, 10),
         "proposal": z.digest(z.read(prior.BASE / "plain.json.gz")[0]),
         "probeHash": z.digest(data),
-        "changed": len(x),
+        "changed": len(X),
         "better": int((delta > 0).sum()),
         "worse": int((delta < 0).sum()),
         "equal": int((delta == 0).sum()),
