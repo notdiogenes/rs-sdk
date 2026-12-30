@@ -1,0 +1,9 @@
+cell,candidate,reference,seeds,startsPerStage,scoreChange,scoreLow,scoreHigh
+escape,capacity,plain,128,1280,-0.2017188,-0.2864062,-0.1164063
+escape,diversity,plain,128,1280,-0.0228125,-0.1065625,0.0596489
+escape,exploration,plain,128,1280,-0.0321875,-0.1280864,0.0654688
+escape,credit,plain,128,1280,-0.0198438,-0.103125,0.0646489
+deathmatch,capacity,plain,128,1280,0.04375,-0.0085938,0.0960938
+deathmatch,diversity,plain,128,1280,-0.0039062,-0.0492187,0.0429688
+deathmatch,exploration,plain,128,1280,0.015625,-0.03125,0.0632812
+deathmatch,credit,plain,128,1280,0.0125,-0.0320312,0.0570312

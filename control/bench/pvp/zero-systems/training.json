@@ -1,0 +1,483 @@
+{
+  "start": 5376,
+  "end": 7680,
+  "additionalStarts": 46080,
+  "chunk": 768,
+  "temperature": 1.25,
+  "opponentStages": [
+    768,
+    3072,
+    5376
+  ],
+  "creditRate": 0.02,
+  "totals": {
+    "capacity": {
+      "ticks": 1109502,
+      "timeouts": 0
+    },
+    "diversity": {
+      "ticks": 1109929,
+      "timeouts": 0
+    },
+    "exploration": {
+      "ticks": 1094875,
+      "timeouts": 0
+    },
+    "credit": {
+      "ticks": 1144458,
+      "timeouts": 0
+    }
+  },
+  "replicas": [
+    {
+      "init": 45000,
+      "initialState": "307109e8176843255427114557f7235f7287e043df2106ad7d5d257bde09f687",
+      "long": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+      "plain": "90f80ef592ad011fbd5c9aa693a57b77245a328cc328aa55fab7ae873775abad",
+      "branches": {
+        "capacity": {
+          "extensions": "2fd8be1b3d72c1d34d25af1fc30f9f35e2b314502c19901e06cdd710bcf0a79a",
+          "state": "428df867fcd76cc9faff18a1a80ff77d9fb5dfc879c60c056f46346e35f85db7",
+          "ticks": 221727,
+          "timeouts": 0,
+          "parameters": 5301
+        },
+        "diversity": {
+          "extensions": "892a8dbda6d701be50baf624f6a477394007a755212bcd850b1ac8c5d4efdfe9",
+          "state": "adb2823097723d3a31857b79110a16a6d155305dba04b6beceb43c3dc230c947",
+          "ticks": 216019,
+          "timeouts": 0,
+          "parameters": 2085,
+          "rivals": [
+            {
+              "checkpoint": "09021d4ef72fbe30f62ba4baab6af5c995d46c05a7d3842a84f2f208f8e91e05",
+              "starts": 54
+            },
+            {
+              "checkpoint": "00d73d45892407ad12fb2423840e333ecd6f6bf9cbef1c5c4736ce078efc014b",
+              "starts": 47
+            },
+            {
+              "checkpoint": "3c71868da3b58b545b0208007beed3d0f88948bbf51c24c0bda08040ed6ad341",
+              "starts": 42
+            },
+            {
+              "checkpoint": "0cb61f244ab772f10b8faec3e7992c16e88ef564296cca0e6847f642fc499425",
+              "starts": 51
+            },
+            {
+              "checkpoint": "59fea57194dc2a8c914081db0823d847b231e8c583d9176e0be51639d0d7f970",
+              "starts": 53
+            },
+            {
+              "checkpoint": "0ffb7e93e96dac09f9b4e7317f4f7f2fc8285bb4c9295c705c7f3c15684f80bb",
+              "starts": 52
+            },
+            {
+              "checkpoint": "4f8402e984d9e8f2d625080f2502cf2409a809c2499b99e1bb597bcf0ed3d563",
+              "starts": 56
+            },
+            {
+              "checkpoint": "b6f9a351b3ccc4c3d2bb86ba5eda6875d6df70d0e386b7e8256a31ad39097c03",
+              "starts": 49
+            },
+            {
+              "checkpoint": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+              "starts": 37
+            },
+            {
+              "checkpoint": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+              "starts": 37
+            },
+            {
+              "checkpoint": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+              "starts": 47
+            },
+            {
+              "checkpoint": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+              "starts": 51
+            }
+          ]
+        },
+        "exploration": {
+          "extensions": "b24f9143721aef1f7b352d14f395cb8b139bfae550b506ff2b9ec600ff7cc132",
+          "state": "de4965ee645a3445cf85e81b650815b2c05b7a8d5d4075f36011e42bc1239796",
+          "ticks": 216904,
+          "timeouts": 0,
+          "parameters": 2085
+        },
+        "credit": {
+          "extensions": "74d8cb5f8e02483338cf37a09880dd630d444dfbd6cae79ee015850e849beb10",
+          "state": "51fdb7e36e2038246537cc4b4bf6ebce5e3887011aa598a80c0e46a8d01545be",
+          "ticks": 233519,
+          "timeouts": 0,
+          "parameters": 2085
+        }
+      },
+      "capacity": "0cf71d44743bafd17362c1b1ae9e655171293bcb88141b96af5360745c7ad0b3",
+      "diversity": "40da82fc73da446405bd17729acc03558079df4885f9a48de7d8137ebfb7167d",
+      "exploration": "569d85eece492588c28b6dbbca868e29eb84e16c44fb3b20ef6f07d04beca383",
+      "credit": "e8b384c20073e52813de4eeb6204250b0eddd1db467a0df5cd876380674ff685"
+    },
+    {
+      "init": 45001,
+      "initialState": "36ca08405d7a8edadd271fa6bb525203f4ae22c8de701b2fd7902b1fd98c0b25",
+      "long": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+      "plain": "16d77c941611187251f682502d0caff429e7a4229db70e48ecdf3115cda8e3a1",
+      "branches": {
+        "capacity": {
+          "extensions": "f3dc31866f1ab82a331562028d285a14b33e9820d66b6063c48262b127d185df",
+          "state": "bd28ad8c17fd63b6dfd9ed938d2b24fbb3f419760e486b46ee664dfa7429596a",
+          "ticks": 227335,
+          "timeouts": 0,
+          "parameters": 5301
+        },
+        "diversity": {
+          "extensions": "85ccc7f2cdf5437e955083d2f884ce327aa381430a526618b133a40e011b45be",
+          "state": "f97667ba4f31872cdb5347d743bfdb2e8c637de5c54416fabbce3ba108c651bb",
+          "ticks": 220928,
+          "timeouts": 0,
+          "parameters": 2085,
+          "rivals": [
+            {
+              "checkpoint": "5b2d5da54acf9885f66bd2f8645fe2fc710fc9f38faf126a84e6c2be20f596e8",
+              "starts": 48
+            },
+            {
+              "checkpoint": "00d73d45892407ad12fb2423840e333ecd6f6bf9cbef1c5c4736ce078efc014b",
+              "starts": 53
+            },
+            {
+              "checkpoint": "3c71868da3b58b545b0208007beed3d0f88948bbf51c24c0bda08040ed6ad341",
+              "starts": 42
+            },
+            {
+              "checkpoint": "0cb61f244ab772f10b8faec3e7992c16e88ef564296cca0e6847f642fc499425",
+              "starts": 57
+            },
+            {
+              "checkpoint": "0052842057aa49b735d60053e7b751de72ff57426b1c545ab473877ebd6f7881",
+              "starts": 52
+            },
+            {
+              "checkpoint": "0ffb7e93e96dac09f9b4e7317f4f7f2fc8285bb4c9295c705c7f3c15684f80bb",
+              "starts": 40
+            },
+            {
+              "checkpoint": "4f8402e984d9e8f2d625080f2502cf2409a809c2499b99e1bb597bcf0ed3d563",
+              "starts": 41
+            },
+            {
+              "checkpoint": "b6f9a351b3ccc4c3d2bb86ba5eda6875d6df70d0e386b7e8256a31ad39097c03",
+              "starts": 46
+            },
+            {
+              "checkpoint": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+              "starts": 53
+            },
+            {
+              "checkpoint": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+              "starts": 52
+            },
+            {
+              "checkpoint": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+              "starts": 44
+            },
+            {
+              "checkpoint": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+              "starts": 48
+            }
+          ]
+        },
+        "exploration": {
+          "extensions": "1a5de4a8b62e9c7a70aea47b3173f1a98f9e3d6c53afa4f6cc20ee73e6d34e38",
+          "state": "61e256745136e5d060c0a68d5eba5c12f772c310e863e05ec179f5b01a7b2f79",
+          "ticks": 221702,
+          "timeouts": 0,
+          "parameters": 2085
+        },
+        "credit": {
+          "extensions": "797c872540643a04c8407337f9ea0067843d600fdbf828e88c6188452e713648",
+          "state": "0f5905d0fc3ff69ff39d7efd283aed028e4ba524009ce6897d9f71e6959f6916",
+          "ticks": 232817,
+          "timeouts": 0,
+          "parameters": 2085
+        }
+      },
+      "capacity": "fd8c9982fbcb2ef8de96d5fc15f604f8f90460eb20ad427b30b11e8477facd2b",
+      "diversity": "634bde2384c506b747b992954c4b576cd52e665feae7e02b27fe387030ef5512",
+      "exploration": "5f2859299922d7ae97918def387f8a3bb643c58e374bf13b2ad4d1e7e175231a",
+      "credit": "2ac115215587d150b1a1f03ce5f582fa72fef449e5f2ea4604c1e405c712f83b"
+    },
+    {
+      "init": 45002,
+      "initialState": "f31f0af0e3807a11b74447d2a286dd1d447f016bf332207126410f002d15cc6f",
+      "long": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+      "plain": "81a1039dd77e94251424c4e8264d8e0efc73364afad6e393881d18795756952e",
+      "branches": {
+        "capacity": {
+          "extensions": "cec110dfa649e42901201040a47fa4fa0ebf1aa645c77f1a8fc1263ace9b677a",
+          "state": "0d8c81d9da273bee63916d91b7a9ca6b857b107fa00b3ff1d5af926c162080af",
+          "ticks": 229146,
+          "timeouts": 0,
+          "parameters": 5301
+        },
+        "diversity": {
+          "extensions": "6d34b27fc55485347e1e7032a478a65f4455bfa2eb9849e500cf434be0d4558e",
+          "state": "40a938acd38094aa2d9fb320cfc377355c432a2f2f14cd1821297421911b3e90",
+          "ticks": 217777,
+          "timeouts": 0,
+          "parameters": 2085,
+          "rivals": [
+            {
+              "checkpoint": "5b2d5da54acf9885f66bd2f8645fe2fc710fc9f38faf126a84e6c2be20f596e8",
+              "starts": 63
+            },
+            {
+              "checkpoint": "09021d4ef72fbe30f62ba4baab6af5c995d46c05a7d3842a84f2f208f8e91e05",
+              "starts": 47
+            },
+            {
+              "checkpoint": "3c71868da3b58b545b0208007beed3d0f88948bbf51c24c0bda08040ed6ad341",
+              "starts": 48
+            },
+            {
+              "checkpoint": "0cb61f244ab772f10b8faec3e7992c16e88ef564296cca0e6847f642fc499425",
+              "starts": 42
+            },
+            {
+              "checkpoint": "0052842057aa49b735d60053e7b751de72ff57426b1c545ab473877ebd6f7881",
+              "starts": 59
+            },
+            {
+              "checkpoint": "59fea57194dc2a8c914081db0823d847b231e8c583d9176e0be51639d0d7f970",
+              "starts": 41
+            },
+            {
+              "checkpoint": "4f8402e984d9e8f2d625080f2502cf2409a809c2499b99e1bb597bcf0ed3d563",
+              "starts": 37
+            },
+            {
+              "checkpoint": "b6f9a351b3ccc4c3d2bb86ba5eda6875d6df70d0e386b7e8256a31ad39097c03",
+              "starts": 55
+            },
+            {
+              "checkpoint": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+              "starts": 44
+            },
+            {
+              "checkpoint": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+              "starts": 44
+            },
+            {
+              "checkpoint": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+              "starts": 54
+            },
+            {
+              "checkpoint": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+              "starts": 42
+            }
+          ]
+        },
+        "exploration": {
+          "extensions": "860f2618089e66f5a9fa1660ee533ebe807b00e612b2e3a13365640bc3ac5582",
+          "state": "06bddba9144da98f171cd074c2bada1b79446862a9ee45b8f6b931061919f5d2",
+          "ticks": 213163,
+          "timeouts": 0,
+          "parameters": 2085
+        },
+        "credit": {
+          "extensions": "79b8cfd81a493d7905aca70aca332da2e3c318c869fcd0907dd9bca97b53181b",
+          "state": "4ac10774826b5653448e2a502d0a285520b63ba1c55550b49c46baf6ddffa8ae",
+          "ticks": 218600,
+          "timeouts": 0,
+          "parameters": 2085
+        }
+      },
+      "capacity": "f550313504da41b7b57abba5bcf3e01b742981cc9ae568b7d6c7a285811ae02d",
+      "diversity": "62d866d542c1add48cff9b9219e8e0a513fb27eb3d14e42f69ebe6126bdcfc4a",
+      "exploration": "fc3ec4b7d99504b9eca1d10a403ea4c33c8fce60124eabea0ea3a3300266c501",
+      "credit": "32141c8952e98a2ce73bd65609b53d1cc07cff8a35aa520ecd8cd8fa5adeb313"
+    },
+    {
+      "init": 45003,
+      "initialState": "6ebe4eeb1c2ad3420f72cd322944912ec429ae612ecc24e73baac7101b4357ef",
+      "long": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+      "plain": "ae16cdef8614aa30d3baf3165abf3beee5dfaeb3b83dacedf42fc05d9454b6f6",
+      "branches": {
+        "capacity": {
+          "extensions": "32fa0aaa0e918cf5911fc4cb752064fb4313c57c0f026b1d0a37ed96b701b391",
+          "state": "263fa076323b8704813b8c80cfdfdb01efcde0ccbf481b5006e8585728a2b12e",
+          "ticks": 210733,
+          "timeouts": 0,
+          "parameters": 5301
+        },
+        "diversity": {
+          "extensions": "fc75e67fd83c01ded8e4ebd67cd9a5ba00b928aee0b7facf499703fca780fae0",
+          "state": "fd64805a89bb7c9a1dd9e5355cf726a1bb287f39c90204089ccf1601167fb3dc",
+          "ticks": 220930,
+          "timeouts": 0,
+          "parameters": 2085,
+          "rivals": [
+            {
+              "checkpoint": "5b2d5da54acf9885f66bd2f8645fe2fc710fc9f38faf126a84e6c2be20f596e8",
+              "starts": 54
+            },
+            {
+              "checkpoint": "09021d4ef72fbe30f62ba4baab6af5c995d46c05a7d3842a84f2f208f8e91e05",
+              "starts": 50
+            },
+            {
+              "checkpoint": "00d73d45892407ad12fb2423840e333ecd6f6bf9cbef1c5c4736ce078efc014b",
+              "starts": 47
+            },
+            {
+              "checkpoint": "0cb61f244ab772f10b8faec3e7992c16e88ef564296cca0e6847f642fc499425",
+              "starts": 40
+            },
+            {
+              "checkpoint": "0052842057aa49b735d60053e7b751de72ff57426b1c545ab473877ebd6f7881",
+              "starts": 37
+            },
+            {
+              "checkpoint": "59fea57194dc2a8c914081db0823d847b231e8c583d9176e0be51639d0d7f970",
+              "starts": 47
+            },
+            {
+              "checkpoint": "0ffb7e93e96dac09f9b4e7317f4f7f2fc8285bb4c9295c705c7f3c15684f80bb",
+              "starts": 65
+            },
+            {
+              "checkpoint": "b6f9a351b3ccc4c3d2bb86ba5eda6875d6df70d0e386b7e8256a31ad39097c03",
+              "starts": 43
+            },
+            {
+              "checkpoint": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+              "starts": 45
+            },
+            {
+              "checkpoint": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+              "starts": 48
+            },
+            {
+              "checkpoint": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+              "starts": 47
+            },
+            {
+              "checkpoint": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+              "starts": 53
+            }
+          ]
+        },
+        "exploration": {
+          "extensions": "fed9e5b915ef562080d44a0e00324ebe8471b085f1f625a2027e53cc784601ad",
+          "state": "44312dad293a59e6a6d5c00eb8329d6c964c5eacc729312850b6aa79f27af712",
+          "ticks": 220967,
+          "timeouts": 0,
+          "parameters": 2085
+        },
+        "credit": {
+          "extensions": "009ba5c813cb23730ee380646bb05a167a59d3d5090108425fd9c78e890aa52b",
+          "state": "117f54e292f9e3fa63de3af0dd8b666b2ba978079f2783a2866bdaabbf48692e",
+          "ticks": 225131,
+          "timeouts": 0,
+          "parameters": 2085
+        }
+      },
+      "capacity": "f4e1dc7b86e949064228f81cea52b0d6b481e4991b08e4507f4471e438045f80",
+      "diversity": "a2adcf1adb5bf74d68037b6b8233d847713a1332eb3b6754360efcf7803d151d",
+      "exploration": "6e4befd423ebbba4f3eacc3293b6b6f48b40b997934595fe38f19a3567797349",
+      "credit": "ec5aee9d7b31d93615317c7370f1b21fcb43a4158878e64458b06f9cbf723d47"
+    },
+    {
+      "init": 45004,
+      "initialState": "6fa108359cce188628c63b3f3ef9e0e04126cd52cdde5d86b903f479966af868",
+      "long": "548ac9b6ccb8e670b8091ca3fc046bc06b7c14c55c7b4781c46ffc2d810f898d",
+      "plain": "189cd2ebed5da01b10341fb28b5c181cd2a48c44b459f1e02827265939da7910",
+      "branches": {
+        "capacity": {
+          "extensions": "b923d36dd2e4da96183c59217f4de37ede09c9dcefac26fc718c287affd2de82",
+          "state": "c339019cccb8b8b0f8bb31cc0fea17b58178f6b5dbeb2eb64484fef84e098be0",
+          "ticks": 220561,
+          "timeouts": 0,
+          "parameters": 5301
+        },
+        "diversity": {
+          "extensions": "248b45487fd71e5b03fcf0de5ea0e0e975f7634ee2a8b573dfc034681cd49a6b",
+          "state": "db4a1eb9fdab0d3197232e16a4396f76fc34d39ca89960751c64d6a3621eff00",
+          "ticks": 234275,
+          "timeouts": 0,
+          "parameters": 2085,
+          "rivals": [
+            {
+              "checkpoint": "5b2d5da54acf9885f66bd2f8645fe2fc710fc9f38faf126a84e6c2be20f596e8",
+              "starts": 54
+            },
+            {
+              "checkpoint": "09021d4ef72fbe30f62ba4baab6af5c995d46c05a7d3842a84f2f208f8e91e05",
+              "starts": 48
+            },
+            {
+              "checkpoint": "00d73d45892407ad12fb2423840e333ecd6f6bf9cbef1c5c4736ce078efc014b",
+              "starts": 49
+            },
+            {
+              "checkpoint": "3c71868da3b58b545b0208007beed3d0f88948bbf51c24c0bda08040ed6ad341",
+              "starts": 52
+            },
+            {
+              "checkpoint": "0052842057aa49b735d60053e7b751de72ff57426b1c545ab473877ebd6f7881",
+              "starts": 43
+            },
+            {
+              "checkpoint": "59fea57194dc2a8c914081db0823d847b231e8c583d9176e0be51639d0d7f970",
+              "starts": 49
+            },
+            {
+              "checkpoint": "0ffb7e93e96dac09f9b4e7317f4f7f2fc8285bb4c9295c705c7f3c15684f80bb",
+              "starts": 43
+            },
+            {
+              "checkpoint": "4f8402e984d9e8f2d625080f2502cf2409a809c2499b99e1bb597bcf0ed3d563",
+              "starts": 54
+            },
+            {
+              "checkpoint": "c04435da65e84fd87849c016a02895ede7733256b6ac8d9edcd731ba754a31bd",
+              "starts": 44
+            },
+            {
+              "checkpoint": "3cd0c9e0d5ae5511341c21773280a673853820c52a3842c98900f78c0187e7f3",
+              "starts": 42
+            },
+            {
+              "checkpoint": "2af626e15e70d30a93c2b0beb2bd912009a01eb7192d69ed01f70615dc37aaff",
+              "starts": 55
+            },
+            {
+              "checkpoint": "4e2242d411960be22ca883a5fda837cf1071f55d9bb29e393b7899a0963fb2af",
+              "starts": 43
+            }
+          ]
+        },
+        "exploration": {
+          "extensions": "f47913bca9b25fdb8074a8e47e1468b5e0f34c52150d38f2d175ee0ef3f2a76e",
+          "state": "154a7c6fb031b9d48aa4ced2ea02b02a04139cac0d41b454125e3b476b885497",
+          "ticks": 222139,
+          "timeouts": 0,
+          "parameters": 2085
+        },
+        "credit": {
+          "extensions": "cf1eca416b54891133135c3fb97637cb40d1fb0f991afc6da889c9511df329af",
+          "state": "9af9340e16eb0b2e43ab2201b2c23794d6195db59a002dc96c5856828acacb13",
+          "ticks": 234391,
+          "timeouts": 0,
+          "parameters": 2085
+        }
+      },
+      "capacity": "bd74323c2217da776c983f5de40ab868395b9c5e038ed1ed752c6fe389ebcf21",
+      "diversity": "726f274da54482c3dcb6075a2dd9e2aac9b82aefd4902a26d4056d8ae667c6aa",
+      "exploration": "38c87c85da61a7a046764e6e4feac4585b9fa7df3a6b34977c8126b8ff234787",
+      "credit": "e742da093328ac39e2d62275c7be73414b8326b23dc78069a27dec60afa5feaa"
+    }
+  ]
+}

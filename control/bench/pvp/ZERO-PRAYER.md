@@ -1,5 +1,7 @@
 # Project Zero · did prayer practice win more fights?
 
+[Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
+
 **Keep Timed v12 in Fleet Desk and retain the 5,376-fight checkpoints as the research baseline.** Another 2,304 self-play fights per model produced no clear gain. Prayer practice improved magic protection and reduced melee protection. It did not meet the [predeclared requirement](https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8222402730) for a new default. [Scores](zero-prayer/referee/scores.csv) · [Paired outcomes](zero-prayer/referee/paired.csv) · [Protection](zero-prayer/referee/protection.csv)
 
 ## Fresh fights against Timed v12

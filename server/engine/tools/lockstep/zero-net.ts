@@ -9,8 +9,14 @@ export const HEADS = [5, 5, 3, 2, 2, 2, 2];
 export const OUTPUT = HEADS.reduce((a, b) => a + b, 0);
 const WIDTH = INPUT + HIDDEN + 1,
     OFFSET = WIDTH * HIDDEN;
-const SIZE = OFFSET + OUTPUT * (HIDDEN + 1);
-export type Checkpoint = { version: 'zero-1'; weights: number[] };
+export const WIDE = 48;
+const size = (n: number) => (INPUT + n + 1) * n + OUTPUT * (n + 1);
+const SIZE = size(HIDDEN);
+export function units(net: Checkpoint) {
+    return net.version === 'zero-48' ? WIDE : HIDDEN;
+}
+
+export type Checkpoint = { version: 'zero-1' | 'zero-48'; weights: number[] };
 export type Frame = { input: number[]; hidden: number[]; p: number[]; labels: number[] };
 export function initialize(seed: number): Checkpoint {
     const draw = randomStream(seed);
@@ -21,9 +27,9 @@ export function initialize(seed: number): Checkpoint {
 }
 export function validate(net: Checkpoint) {
     if (
-        net?.version !== 'zero-1' ||
+        (net?.version !== 'zero-1' && net?.version !== 'zero-48') ||
         !Array.isArray(net.weights) ||
-        net.weights.length !== SIZE ||
+        net.weights.length !== size(units(net)) ||
         !net.weights.every(w => Number.isFinite(w) && Math.abs(w) < 100)
     )
         throw Error('Invalid Project Zero weights');
@@ -33,21 +39,38 @@ export function validate(net: Checkpoint) {
 // action mask still enforces supplies, line of sight and range.
 export function castingRival(net: Checkpoint): Checkpoint {
     const weights = net.weights.slice();
-    const cast = 2;
-    weights[OFFSET + cast * (HIDDEN + 1) + HIDDEN] += 4;
+    const cast = 2,
+        n = units(net);
+    weights[(INPUT + n + 1) * n + cast * (n + 1) + n] += 4;
     return { version: net.version, weights };
 }
-export function forward(w: number[], x: number[], prev: number[], allowed: boolean[], draw: () => number): Frame {
-    if (x.length !== INPUT || prev.length !== HIDDEN || allowed.length !== OUTPUT)
+export function forward(
+    w: number[],
+    x: number[],
+    prev: number[],
+    allowed: boolean[],
+    draw: () => number,
+    temperature = 1
+): Frame {
+    const n = prev.length,
+        width = INPUT + n + 1;
+    if (
+        x.length !== INPUT ||
+        (n !== HIDDEN && n !== WIDE) ||
+        w.length !== size(n) ||
+        !Number.isFinite(temperature) ||
+        temperature <= 0 ||
+        allowed.length !== OUTPUT
+    )
         throw Error('Invalid Zero observation or action mask');
     const input = [...x, ...prev, 1],
         hidden = [],
         p: number[] = [],
         labels: number[] = [];
     let j = 0;
-    for (let h = 0; h < HIDDEN; h++) {
+    for (let h = 0; h < n; h++) {
         let sum = 0;
-        for (let i = 0; i < WIDTH; i++) sum += w[j++] * input[i];
+        for (let i = 0; i < width; i++) sum += w[j++] * input[i];
         hidden.push(Math.tanh(sum));
     }
     hidden.push(1);
@@ -56,8 +79,8 @@ export function forward(w: number[], x: number[], prev: number[], allowed: boole
         let max = -Infinity;
         for (let k = 0; k < length; k++) {
             let sum = 0;
-            for (let i = 0; i <= HIDDEN; i++) sum += w[j++] * hidden[i];
-            p.push(allowed[p.length] ? sum : -Infinity);
+            for (let i = 0; i <= n; i++) sum += w[j++] * hidden[i];
+            p.push(allowed[p.length] ? sum / temperature : -Infinity);
             max = Math.max(max, p[p.length - 1]);
         }
         if (!Number.isFinite(max)) throw Error('Empty Zero head or nonfinite logit');
@@ -78,9 +101,25 @@ export function forward(w: number[], x: number[], prev: number[], allowed: boole
 
 // Accumulate the gradient of log probability through the entire fight.
 // A negative label denotes an unused head (e.g. direction on a cast).
-export function backward(w: number[], frames: Frame[], advantage: number, grad: Float64Array, protection?: Int8Array) {
+export function backward(
+    w: number[],
+    frames: Frame[],
+    advantage: number | Float64Array,
+    grad: Float64Array,
+    protection?: Int8Array,
+    temperature = 1
+) {
+    const n = w.length === SIZE ? HIDDEN : WIDE,
+        width = INPUT + n + 1,
+        offset = width * n;
+    if (
+        grad.length !== w.length ||
+        w.length !== size(n) ||
+        (typeof advantage !== 'number' && advantage.length !== frames.length)
+    )
+        throw Error('Mismatched Zero gradient');
     if (protection && protection.length !== frames.length) throw Error('Mismatched protection labels');
-    let dh = new Float64Array(HIDDEN);
+    let dh = new Float64Array(n);
     for (let t = frames.length - 1; t >= 0; t--) {
         const { input, hidden, p, labels } = frames[t];
         let row = 0;
@@ -88,24 +127,26 @@ export function backward(w: number[], frames: Frame[], advantage: number, grad: 
             const choice = labels[a];
             for (let k = 0; k < HEADS[a]; k++, row++) {
                 if (choice < 0) continue;
-                let d = advantage * (+(k === choice) - p[row]);
+                let d =
+                    ((typeof advantage === 'number' ? advantage : advantage[t]) / temperature) *
+                    (+(k === choice) - p[row]);
                 // Auxiliary log likelihood on the protection head only. The shared
                 // recurrent state still receives the gradient through time.
                 if (a === 2 && protection && protection[t] > 0) d += 0.25 * (+(k === protection[t]) - p[row]);
-                let j = OFFSET + row * (HIDDEN + 1);
-                for (let h = 0; h < HIDDEN; h++, j++) {
+                let j = offset + row * (n + 1);
+                for (let h = 0; h < n; h++, j++) {
                     grad[j] += d * hidden[h];
                     dh[h] += d * w[j];
                 }
                 grad[j] += d;
             }
         }
-        const back = new Float64Array(HIDDEN);
-        for (let h = 0; h < HIDDEN; h++) {
+        const back = new Float64Array(n);
+        for (let h = 0; h < n; h++) {
             const d = dh[h] * (1 - hidden[h] ** 2),
-                start = h * WIDTH;
-            for (let i = 0; i < WIDTH; i++) grad[start + i] += d * input[i];
-            for (let i = 0; i < HIDDEN; i++) back[i] += d * w[start + INPUT + i];
+                start = h * width;
+            for (let i = 0; i < width; i++) grad[start + i] += d * input[i];
+            for (let i = 0; i < n; i++) back[i] += d * w[start + INPUT + i];
         }
         dh = back;
     }
@@ -113,10 +154,15 @@ export function backward(w: number[], frames: Frame[], advantage: number, grad: 
 
 export type AdamState = { t: number; m: number[]; v: number[] };
 export class Optimizer {
-    private m = new Float64Array(SIZE);
-    private v = new Float64Array(SIZE);
+    private m: Float64Array;
+    private v: Float64Array;
     private t = 0;
-    readonly grad = new Float64Array(SIZE);
+    readonly grad: Float64Array;
+    constructor(n = HIDDEN) {
+        this.m = new Float64Array(size(n));
+        this.v = new Float64Array(size(n));
+        this.grad = new Float64Array(size(n));
+    }
     snapshot(): AdamState {
         if (this.grad.some(x => x !== 0)) throw Error('Cannot save a partial batch');
         return { t: this.t, m: Array.from(this.m), v: Array.from(this.v) };
@@ -127,8 +173,8 @@ export class Optimizer {
             state.t <= 0 ||
             !Array.isArray(state.m) ||
             !Array.isArray(state.v) ||
-            state.m.length !== SIZE ||
-            state.v.length !== SIZE ||
+            state.m.length !== this.grad.length ||
+            state.v.length !== this.grad.length ||
             !state.m.every(Number.isFinite) ||
             !state.v.every(x => Number.isFinite(x) && x >= 0)
         )
@@ -141,7 +187,8 @@ export class Optimizer {
     apply(w: number[], rate: number) {
         this.t++;
         const scale = (rate * Math.sqrt(1 - 0.999 ** this.t)) / (1 - 0.9 ** this.t);
-        for (let j = 0; j < SIZE; j++) {
+        if (w.length !== this.grad.length) throw Error('Mismatched Adam weights');
+        for (let j = 0; j < w.length; j++) {
             const d = this.grad[j];
             this.m[j] = 0.9 * this.m[j] + 0.1 * d;
             this.v[j] = 0.999 * this.v[j] + 0.001 * d * d;

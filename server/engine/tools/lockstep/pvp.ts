@@ -447,7 +447,7 @@ export async function trainBench(spec: {
             const i=match.side;
             const entry=league?.start(round);
             const actor=(side:number, net:Checkpoint, train=false)=>new ZeroActor(net,!!gear[side].deathmatch,
-                studyLevel,randomStream(mix(seed,0x5a45524f+side)),isLineOfWalk,isLineOfSight,train);
+                studyLevel,randomStream(mix(seed,0x5a45524f+side)),isLineOfWalk,isLineOfSight,train,train ? league!.temperature : 1);
             const candidate=zero=actor(i,entry?.own??networks[match.zero.actor] as unknown as Checkpoint,!!league);
             const teacher=decide[i];
             decide[i]=(t,v)=>{

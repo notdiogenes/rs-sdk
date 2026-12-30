@@ -5,15 +5,26 @@ import {
     castingRival,
     initialize,
     Optimizer,
+    units,
     validate,
     type AdamState,
     type Checkpoint
 } from './zero-net.js';
+import { Critic, widen, type System } from './zero-systems.js';
 import type { ZeroActor } from './zero.js';
 
 type DemoState = { model: Checkpoint; optimizer: AdamState; init: number };
-type RolloutState = DemoState & { baseline: number[]; hall: Checkpoint[]; draws: number; games: number };
+type RolloutState = DemoState & {
+    system?: System;
+    critic?: number[][];
+    baseline: number[];
+    hall: Checkpoint[];
+    draws: number;
+    games: number;
+};
 export type Training = {
+    system?: System;
+    rivals?: Checkpoint[];
     prayer?: 'measure' | 'drill' | 'practice';
     resumeRL?: RolloutState;
     saveRLState?: boolean;
@@ -72,6 +83,11 @@ export class League {
     learner = 0;
     opponent = 'self';
     teacher = false;
+    private critic?: Critic;
+    private rivalIndex?: number;
+    get temperature() {
+        return this.spec.system === 'exploration' ? 1.25 : 1;
+    }
     private beforeRL?: Checkpoint;
     private demoState?: DemoState;
     private champion = 0;
@@ -105,7 +121,23 @@ export class League {
             throw Error('Expected single imitation learner');
         if (spec.prayer !== undefined && (!state || !['measure', 'drill', 'practice'].includes(spec.prayer)))
             throw Error('Prayer study requires a resumed self-play checkpoint');
+        const arm = spec.system;
+        if (
+            arm !== undefined &&
+            (!state || !!spec.prayer || !['capacity', 'diversity', 'exploration', 'credit'].includes(arm))
+        )
+            throw Error('Invalid learning experiment');
+        if (arm === 'diversity') {
+            if (spec.rivals?.length !== 12 || !spec.rivals.every(r => validate(r).version === 'zero-1'))
+                throw Error('Expected twelve fixed rivals');
+        } else if (spec.rivals) throw Error('Unexpected rivals');
         if (state) {
+            if (
+                (state.system !== undefined && state.system !== arm) ||
+                (state.model.version === 'zero-48') !== (state.system === 'capacity') ||
+                !!state.critic !== (state.system === 'credit')
+            )
+                throw Error('Incompatible learner continuation');
             const { games, draws, hall, baseline } = state;
             if (
                 spec.resumeDemo ||
@@ -124,8 +156,11 @@ export class League {
             )
                 throw Error('Invalid self-play checkpoint');
             this.hall = hall.map(net => clone(validate(net)));
-            this.members[0].model = clone(validate(state.model));
-            this.members[0].optimizer.restore(state.optimizer);
+            const parent = arm === 'capacity' && !state.system ? widen(state.model, state.optimizer, init) : state;
+            this.members[0].model = clone(validate(parent.model));
+            this.members[0].optimizer = new Optimizer(units(parent.model));
+            this.members[0].optimizer.restore(parent.optimizer);
+            if (arm === 'credit') this.critic = new Critic(baseline, state.critic);
             this.members[0].baseline = baseline.slice();
             this.played = games;
             while (this.draws < draws) this.rng();
@@ -144,13 +179,17 @@ export class League {
         const i = (this.learner = Math.floor(game / 8) % this.members.length);
         const own = this.members[i].model;
         this.opponent = 'self';
+        this.rivalIndex = undefined;
         if (this.teacher) {
             this.opponent = 'v12';
             return { own };
         }
         if (this.hall.length && Math.floor(game / 8 / this.members.length) % 4 === 2) {
             this.opponent = 'archive';
-            const rival = this.hall[Math.floor(this.rng() * this.hall.length)];
+            const pool = this.spec.rivals ?? this.hall;
+            const index = Math.floor(this.rng() * pool.length);
+            if (this.spec.rivals) this.rivalIndex = index;
+            const rival = pool[index];
             const drill = this.spec.prayer === 'drill' || this.spec.prayer === 'practice';
             return { own, rival: drill ? castingRival(rival) : rival };
         }
@@ -184,9 +223,10 @@ export class League {
         backward(
             m.model.weights,
             actor.frames,
-            gain,
+            this.critic?.finish(actor.frames, mode, score) ?? gain,
             m.optimizer.grad,
-            this.spec.prayer === 'practice' ? prayer?.targets : undefined
+            this.spec.prayer === 'practice' ? prayer?.targets : undefined,
+            this.temperature
         );
         if (!this.teacher) {
             this.played++;
@@ -221,6 +261,7 @@ export class League {
             member: this.learner,
             opponent: this.opponent,
             orders: actor.counts,
+            rivalIndex: this.rivalIndex,
             prayer: prayer?.stats
         };
     }
@@ -271,6 +312,8 @@ export class League {
         if (this.spec.saveRLState && (!this.played || this.played % 64)) throw Error('Partial generation');
         const rollout = this.spec.saveRLState
             ? {
+                  system: this.spec.system,
+                  critic: this.critic?.weights.map(w => w.slice()),
                   model: clone(learner.model),
                   init: this.spec.init,
                   optimizer: learner.optimizer.snapshot(),

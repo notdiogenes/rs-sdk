@@ -143,9 +143,12 @@ def extend(folder, states, jobs=5, total=3072, batch=768):
         return list(pool.map(one, range(5)))
 
 
-def advance(folder, i, current, total, batch, prayer=None):
+def advance(folder, i, current, total, batch, prayer=None, experiment=None):
     """Continue the fixed pilot seed stream from a complete generation."""
     init = 45000 + i
+    experiment = experiment or {}
+    if set(experiment) - {"system", "rivals"} or (experiment and prayer):
+        raise ValueError("Unexpected training override")
     start = 3900000000 + 1000000 * i
     receipts = []
     for pos in range(current["games"], total, batch):
@@ -177,6 +180,7 @@ def advance(folder, i, current, total, batch, prayer=None):
                 }
                 if prayer:
                     spec["prayer"] = prayer
+                spec.update(experiment)
                 data, rows = rollout(Path(tmp) / "engine", games, nets, spec)
             current = data["rollout"]
             if (
@@ -200,11 +204,16 @@ def advance(folder, i, current, total, batch, prayer=None):
             }
             if prayer:
                 receipt["prayer"] = prayer
+            if experiment:
+                receipt["system"] = experiment["system"]
+                receipt["configuration"] = z.digest(experiment)
             temp = path.with_suffix(".tmp.gz")
             z.save(temp, {"state": current, "receipt": receipt})
             temp.replace(path)
         if receipt.get("prayer") != prayer:
             raise ValueError("Wrong prayer experiment")
+        if receipt.get("configuration") != (z.digest(experiment) if experiment else None):
+            raise ValueError("Wrong learning experiment")
         check_batch(receipt, init, first, n)
         if receipt["checkpoint"] != z.digest(current["model"]):
             raise ValueError("Wrong checkpoint digest")

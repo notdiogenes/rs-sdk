@@ -2,7 +2,7 @@
 // reward, unobserved HP, freeze timer or server attack clock enters inference.
 import type { Line } from './cast-recovery.js';
 import type { MobileView, MobileAction } from './tactics.js';
-import { forward, HIDDEN, validate, type Checkpoint, type Frame } from './zero-net.js';
+import { forward, units, validate, type Checkpoint, type Frame } from './zero-net.js';
 import { DEEP, EDGE_Z } from './arena-map.js';
 import { ICE } from './ice-effects.js';
 import { EAT_INTERVAL } from './duel.js';
@@ -17,7 +17,7 @@ export class ZeroActor {
     frames: Frame[] = [];
     steps = 0;
     counts = [0, 0, 0, 0, 0];
-    private memory = Array(HIDDEN).fill(0);
+    private memory: number[];
     private lastEat = -100;
     private lastSwing = -100;
     private lastCast = -100;
@@ -30,9 +30,11 @@ export class ZeroActor {
         private draw: () => number,
         private walk: Line,
         private sight: Line,
-        private training = false
+        private training = false,
+        private temperature = 1
     ) {
         validate(net);
+        this.memory = Array(units(net)).fill(0);
     }
     step(t: number, v: MobileView, send: (a: MobileAction) => void, teacher?: Teacher): MobileAction {
         if (t !== this.steps++) throw Error('Nonconsecutive Zero frames');
@@ -119,8 +121,8 @@ export class ZeroActor {
             true,
             true
         ];
-        const frame = forward(this.net.weights, input, this.memory, mask, this.draw);
-        this.memory = frame.hidden.slice(0, HIDDEN);
+        const frame = forward(this.net.weights, input, this.memory, mask, this.draw, this.temperature);
+        this.memory = frame.hidden.slice(0, this.memory.length);
         if (this.training) this.frames.push(frame);
         if (teacher) {
             // Label the observed v12 packet bundle, including gear displays between attacks.

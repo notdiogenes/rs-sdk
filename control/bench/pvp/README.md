@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
+
 [Project Zero · prayer switching and the next 2,304 fights](ZERO-PRAYER.md)
 
 [Project Zero follow-up · does more self-play improve imitation?](ZERO-FOLLOWUP.md)
