@@ -87,3 +87,5 @@ For an independent run, point `$scratch` at an empty local directory. The traini
 python3 zero_replay.py --run "$scratch" --jobs 2
 python3 zero_replay_referee.py --models "$scratch/zero-replay" --run "$scratch/evaluation" --jobs 4
 ```
+
+Next study · [Independent Escape qualification for Red and Blue](ZERO-ESCAPE.md)

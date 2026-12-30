@@ -1,0 +1,66 @@
+{
+  "actors": {
+    "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+    "blue": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827"
+  },
+  "targetDps": 3.5568006182380216,
+  "seeds": 352,
+  "panels": {
+    "field": {
+      "startsPerPolicy": 1152,
+      "sharedV9": "f78a8d781df608a0b1408cb8531a6023274e60978e0f06b3e0af0ddc5ef5dfa2"
+    },
+    "direct": {
+      "startsPerPolicy": 512,
+      "sharedV9": "03b03650b1278836cbbd826c907190329512a52151b86bc9e50c9eede248a221"
+    },
+    "south": {
+      "startsPerPolicy": 576,
+      "sharedV9": "46689a9131e452d92378cfc9bc9c64f25aca1e493b835719225cd939ef8dbdd1"
+    }
+  },
+  "starts": 6720,
+  "ticks": 618477,
+  "timeouts": 0,
+  "ancientRolls": 25256,
+  "decisions": {
+    "red": {
+      "cells": {
+        "escape30": {
+          "target": true,
+          "score": false,
+          "majority": true,
+          "runners": true,
+          "noTimeout": true
+        },
+        "escape22": {
+          "target": true,
+          "score": false,
+          "majority": true,
+          "runners": true,
+          "noTimeout": true
+        }
+      },
+      "passed": false
+    },
+    "blue": {
+      "cells": {
+        "escape30": {
+          "target": true,
+          "score": true,
+          "majority": true,
+          "runners": true,
+          "noTimeout": true
+        },
+        "escape22": {
+          "target": true,
+          "score": true,
+          "majority": true,
+          "runners": true,
+          "noTimeout": true
+        }
+      },
+      "passed": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "escapeQualified": [
+    "blue"
+  ],
+  "clearLeader": null,
+  "failedChecks": {
+    "red": [
+      "escape30/score",
+      "escape22/score"
+    ]
+  },
+  "deathmatch": "Timed v12",
+  "deathmatchSHA256": "d82cebd1116b1b4f321c7d7b36df41338d810d1ad99e42763eb3d562572b8179",
+  "actors": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+    "blue": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827"
+  },
+  "plan": "https://github.com/notdiogenes/rs-sdk/issues/235#issuecomment-8229270843",
+  "starts": 27200,
+  "seeds": 1376,
+  "ticks": 2777696,
+  "timeouts": 0
+}

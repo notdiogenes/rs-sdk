@@ -1,0 +1,8 @@
+panel,metric,candidate,reference,seeds,startsPerStage,change,low,high
+all,score,red,timed,1024,6144,0.0586263,0.0155273,0.1012836
+all,score,blue,timed,1024,6144,0.0657227,0.0311849,0.1004232
+all,score,red,blue,1024,6144,-0.0070964,-0.0616536,0.0477214
+distinct,score,red,timed,1024,4096,0.0469727,0.0021973,0.0911621
+distinct,score,blue,timed,1024,4096,0.0508301,0.0244629,0.0773438
+distinct,score,red,blue,1024,4096,-0.0038574,-0.0549039,0.0478238
+duel,winPP,red,blue,1024,2048,-7.8613281,-13.6230469,-1.953125

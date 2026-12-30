@@ -1,0 +1,113 @@
+{
+  "safety": 50,
+  "actors": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "red": "4ad61a8a43b303a36bcd7c673663151d0c81e8e2fc005b7f45191894a5cdc2ac",
+    "blue": "f0421292c3a9c5aff982318238ba6e38062ba4794a4656c003f0788361793827"
+  },
+  "opponents": {
+    "timed": "5547c688faf522716aa13a30aa8dc1ed76f4b97f090f259a7b0c6f065aba6e5f",
+    "frozen": "2fa65ef1ae0d4ae409c494b07e0bb87f420004462bfe3df38cf0c72a596a1b15",
+    "interceptor": "00c658ce8e0f91a1d016307b16edd221c772a1eda9cc91b1c48ac2e8e5f4a4c2"
+  },
+  "deathmatch": "d82cebd1116b1b4f321c7d7b36df41338d810d1ad99e42763eb3d562572b8179",
+  "blocks": [
+    [
+      [
+        "escape30",
+        3780000000,
+        256
+      ],
+      [
+        "escape22",
+        3780001000,
+        256
+      ]
+    ],
+    [
+      [
+        "escape30",
+        3780000500,
+        256
+      ],
+      [
+        "escape22",
+        3780001500,
+        256
+      ]
+    ]
+  ],
+  "seeds": 1024,
+  "starts": 20480,
+  "releaseStarts": 18432,
+  "startsPerOpponent": 2048,
+  "ticks": 2159219,
+  "timeouts": 0,
+  "startsSHA256": "2f6d9faf128e4e265d7c1922c6a97ba83763de9a71eed9e288244debda3962d3",
+  "headToHead": {
+    "starts": 2048,
+    "red": 934,
+    "blue": 1095,
+    "mutual": 15,
+    "draws": 4,
+    "exits": 0
+  },
+  "panels": {
+    "all": [
+      "timed",
+      "frozen",
+      "interceptor"
+    ],
+    "distinct": [
+      "timed",
+      "interceptor"
+    ]
+  },
+  "score": "Win + 0.8 survival. The distinct panel gives the identical Escape policies of v12 and v11 one joint vote.",
+  "intervals": "Pointwise 95%, 5000 whole-seed draws within level and block. The duel uses both perspectives of the same starts.",
+  "family": {
+    "draws": 50000,
+    "comparisons": 7,
+    "quantiles": [
+      0.0035714285714285718,
+      0.9964285714285714
+    ],
+    "method": "95% Bonferroni paired whole-seed intervals within level and block, carrying both seats, all releases, actors and the duel together."
+  },
+  "decisions": {
+    "red": {
+      "wins": {
+        "timed": 1108,
+        "frozen": 1108,
+        "interceptor": 1225
+      },
+      "majority": true,
+      "lower": {
+        "all": 0.0155273,
+        "distinct": 0.0021973
+      },
+      "improved": true,
+      "noTimeout": true,
+      "passed": true
+    },
+    "blue": {
+      "wins": {
+        "timed": 1123,
+        "frozen": 1123,
+        "interceptor": 1221
+      },
+      "majority": true,
+      "lower": {
+        "all": 0.0311849,
+        "distinct": 0.0244629
+      },
+      "improved": true,
+      "noTimeout": true,
+      "passed": true
+    }
+  },
+  "arenaPassed": [
+    "red",
+    "blue"
+  ]
+}
