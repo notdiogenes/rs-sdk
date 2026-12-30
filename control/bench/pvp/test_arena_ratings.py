@@ -132,6 +132,26 @@ class ArenaRatingsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(rows, 50, 'escape')
 
+    def test_versioned_roster(self):
+        from arena import RELEASES
+
+        ladder = fleet_ladder()
+        names = ladder['names']
+        self.assertIn(ladder['frontier'], names)
+        versions = set()
+        codenames = set()
+        for key, label in names.items():
+            self.assertRegex(label, r'^(Melee|Tribrid) v[0-9]{2} · [A-Z][a-zA-Z ]+$')
+            version, codename = label.split(' · ')
+            self.assertNotIn('Frontier', codename)
+            self.assertNotIn(codename, codenames)
+            self.assertNotIn(version, versions)
+            codenames.add(codename)
+            versions.add(version)
+            if key in OBSERVED or key in RELEASES:
+                release = OBSERVED[key][0] if key in OBSERVED else RELEASES[key]
+                self.assertEqual(version, f'Tribrid v{release:02d}')
+
     def test_published_ladders_match_aggregate_scores(self):
         report = load(HERE/'arena-tournament.json')
         display = fleet_ladder()

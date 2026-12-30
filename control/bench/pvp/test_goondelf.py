@@ -16,7 +16,7 @@ class AdaptiveReleaseTest(unittest.TestCase):
         self.assertEqual([r['runner'] for r in receipts], [None]*4 + ['immediate', 'short'])
 
     def test_fleet_matches_scored_actor(self):
-        self.assertEqual(FLEET_OPPONENTS['adaptive'], 'Tribrid v9 · Adaptive')
+        self.assertEqual(FLEET_OPPONENTS['adaptive'], 'Tribrid v09 · Staff Feint')
         model = trial.frozen()
         for cell in trial.CELLS:
             dm, level = cell.startswith('deathmatch'), int(cell[-2:])

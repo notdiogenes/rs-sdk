@@ -56,7 +56,7 @@ test('archive survives stopped games, with dashboard access and generated fight 
         const last = '1760000001000-' + crypto.randomUUID();
         for (const id of [first, last]) {
             const fighter = { damage: 30, dps: 3, hp: 69, prayer: 44, styles: {} };
-            const summary = {id, start: 1760000000000, human: fighter, bot: fighter, opponent: 'interceptor',
+            const summary = {id, start: 1760000000000, human: fighter, bot: fighter, opponent: id === last ? 'blue' : 'frontier',
                 mode:'deathmatch', level:22, ticks:25, outcome:'Double KO', safety:50, valid:true};
             writeFileSync(join(folder, id+'.json'), '{"summary":'+JSON.stringify(summary)+',\n"frames":[],"rolls":[]}\n');
         }
@@ -66,7 +66,12 @@ test('archive survives stopped games, with dashboard access and generated fight 
         expect((await response.text()).trim().split('\n').map(l=>JSON.parse(l).summary.id)).toEqual([last,first]);
         expect((await get('export&id=../unrelated')).status).toBe(404);
         expect((await get('export&id='+first)).status).toBe(200);
-        expect(await (await get('history')).text()).toContain('Double KO');
+        const history = await (await get('history')).text();
+        expect(history).toContain('Double KO');
+        expect(history).toContain('Tribrid v13 · Ice Pursuit · Frontier');
+        expect(history).toContain('Tribrid v04 · Feint Switch');
+        expect(history.match(/Frontier/g)).toHaveLength(1);
+        expect((await (await get('export&id='+last)).json()).summary.opponent).toBe('blue');
     } finally {
         rmSync(folder, {force:true, recursive:true});
     }

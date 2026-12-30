@@ -14,7 +14,7 @@ import pursuit_v8_report as report
 
 class PursuitTest(unittest.TestCase):
     def test_released_fighter_matches_candidate_and_all_fallbacks(self):
-        self.assertEqual(arena.FLEET_OPPONENTS['pursuit'], 'Tribrid v8 · Pursuit')
+        self.assertEqual(arena.FLEET_OPPONENTS['pursuit'], 'Tribrid v08 · Pursuit')
         for cell in v1.CELLS:
             deep, dm = cell.endswith('30'), cell.startswith('deathmatch')
             candidate = v8.fixtures(cell)[0]['selective']

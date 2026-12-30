@@ -1,0 +1,20 @@
+{
+  "frontier": "blue",
+  "names": {
+    "blue": "Tribrid v13 · Ice Pursuit",
+    "timed": "Tribrid v12 · Barrage Timing",
+    "frozen-range": "Tribrid v11 · Frozen Range",
+    "interceptor": "Tribrid v10 · Interceptor",
+    "adaptive": "Tribrid v09 · Staff Feint",
+    "pursuit": "Tribrid v08 · Pursuit",
+    "reaper": "Tribrid v07 · KO Pressure",
+    "depth": "Tribrid v06 · Depth Switch",
+    "rush": "Tribrid v05 · Opening Rush",
+    "frontier": "Tribrid v04 · Feint Switch",
+    "feint": "Tribrid v03 · Whip Feint",
+    "field": "Tribrid v02 · Entangle",
+    "tri": "Tribrid v01 · Zamorak Flames",
+    "mixed": "Melee v02 · Tick Timing",
+    "bis": "Melee v01 · BIS Duel"
+  }
+}

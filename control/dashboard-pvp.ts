@@ -2,6 +2,7 @@ import { readdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import roster from './bench/pvp/arena-roster.json';
 
 const endpoint = '/bots/activity?view=pvp';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -308,13 +309,15 @@ function historyPage(matches: MatchSummary[]) {
     const safe = Bun.escapeHTML;
     const attacks = (p: RoundStats) => Object.entries(p.styles).map(([style, r]) =>
         safe(style) + ' ' + r.accurate + '/' + r.attacks + ' accurate · ' + r.protected + ' protected').join('<br>') || 'No attacks';
+    const names = new Map(Object.entries(roster.names));
     const rows = matches.map(m => {
+        const opponent = (names.get(m.opponent) ?? m.opponent) + (m.opponent === roster.frontier ? ' · Frontier' : '');
         const date = new Date(m.start).toLocaleString('en-US', {
             dateStyle: 'medium', timeStyle: 'medium', timeZone: 'America/New_York'
         });
         const fighter = (p: RoundStats) => '<td><strong>' + p.dps + ' DPS</strong> · ' + p.damage + ' damage<br>' +
             p.hp + ' HP · ' + p.prayer + ' Prayer left<br>' + attacks(p) + '</td>';
-        return '<tr><td><strong>' + safe(m.outcome) + '</strong><br>' + date + ' ET<br>' + safe(m.opponent) + ' · ' +
+        return '<tr><td><strong>' + safe(m.outcome) + '</strong><br>' + date + ' ET<br>' + safe(opponent) + ' · ' +
             safe(m.mode) + ' · Level ' + m.level + '<br>Safety ' + m.safety + ' · ' + m.ticks + ' ticks' +
             (!m.valid ? '<br>Review only' : '') + '</td>' + fighter(m.human) + fighter(m.bot) +
             '<td><a href="' + endpoint + '&amp;op=export&amp;id=' + safe(m.id) + '">Download</a></td></tr>';

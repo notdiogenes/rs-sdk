@@ -250,16 +250,16 @@
                     <hr />
                     <label id="groupLabel" for="group">Next loadout</label>
                     <select id="group">
-                        <option value="pursuit">Tribrid v8 · Pursuit</option>
-                        <option value="reaper">Tribrid v7 · Reaper</option>
-                        <option value="depth">Tribrid v6 · Depth</option>
-                        <option value="rush">Tribrid v5 · Rush</option>
-                        <option value="frontier">Tribrid v4 · Frontier</option>
-                        <option value="feint">Tribrid v3 · Whip Feint</option>
-                        <option value="field">Tribrid v2 · Tactical</option>
-                        <option value="tri">Tribrid v1 · Classic</option>
+                        <option value="pursuit">Tribrid v08 · Pursuit</option>
+                        <option value="reaper">Tribrid v07 · KO Pressure</option>
+                        <option value="depth">Tribrid v06 · Depth Switch</option>
+                        <option value="rush">Tribrid v05 · Opening Rush</option>
+                        <option value="frontier">Tribrid v04 · Feint Switch</option>
+                        <option value="feint">Tribrid v03 · Whip Feint</option>
+                        <option value="field">Tribrid v02 · Entangle</option>
+                        <option value="tri">Tribrid v01 · Zamorak Flames</option>
                         <option value="low">Steel</option>
-                        <option value="bis">BIS</option>
+                        <option value="bis">Melee v01 · BIS Duel</option>
                         <option value="random">Random gear</option>
                     </select>
                     <p id="specialty" aria-live="polite" hidden></p>
@@ -343,19 +343,19 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
-                    blue: 'Goondelf kit · Safety 50 · Levels 22 and 30. Blue plays Escape. Deathmatch keeps Timed v12. Both use Ice Barrage.',
-                    'timed': 'Goondelf kit · Safety 50 · Levels 22 and 30. Timed looks for an Ice Barrage opening when an adjacent opponent switches from magic to melee protection in Deathmatch. Escape uses Frozen Range.',
+                    blue: 'Goondelf kit · Safety 50 · Levels 22 and 30. Ice Pursuit uses Ice Barrage in Escape and keeps v12’s Barrage Timing in Deathmatch.',
+                    'timed': 'Goondelf kit · Safety 50 · Levels 22 and 30. Barrage Timing looks for an Ice Barrage opening when an adjacent opponent switches from magic to melee protection in Deathmatch. Escape uses Frozen Range.',
                     'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
                     interceptor: 'Goondelf kit · Safety 50 · Levels 22 and 30. Interceptor counters sustained melee protection and waits for two southward moves in Escape.',
-                    adaptive: 'Goondelf kit · Safety 50 · Levels 22 and 30. Adaptive shows the staff before whip attacks and pursues in Escape.',
+                    adaptive: 'Goondelf kit · Safety 50 · Levels 22 and 30. Staff Feint shows the staff before whip attacks and pursues in Escape.',
                     pursuit: !edge && byId('deathmatch').value === '0' && safety.value === '50'
                         ? 'Pursuit chases south and saves Entangle for an early retreat.'
-                        : 'Pursuit plays as Frontier here. Choose Level 30, Escape and safety 50 to face Pursuit.',
+                        : 'Pursuit plays as Feint Switch here. Choose Level 30, Escape and safety 50 to face Pursuit.',
                     rush: !edge && byId('deathmatch').value === '0'
-                        ? 'Rush watches your opening and can switch tactics on tick 3.'
-                        : 'Rush plays as Frontier here. Choose Level 30 and Escape for the Rush opening.',
-                    depth: 'Depth uses a different Blue policy for each Wilderness level.',
-                    reaper: 'Reaper uses the Red checkpoint that led the safety 50 Deathmatch benchmark.'
+                        ? 'Opening Rush watches your opening and can switch tactics on tick 3.'
+                        : 'Opening Rush plays as Feint Switch here. Choose Level 30 and Escape for the Rush opening.',
+                    depth: 'Depth Switch uses a different policy for each Wilderness level.',
+                    reaper: 'KO Pressure uses the checkpoint that led the safety 50 Deathmatch benchmark.'
                 })[group.value] || '';
                 specialty.hidden = !specialty.textContent;
                 if (!ladder) return;
@@ -364,7 +364,9 @@
                 const forced = field && drill.value !== 'auto';
                 for (const item of group.options) {
                     const value = forced && item.value === 'field' ? 'Unrated' : (ladder.ratings[mode][safety.value][item.value] ?? 'Unrated');
-                    item.textContent = ladder.names[item.value] + ' · ' + value;
+                    const isFrontier = item.value === ladder.frontier;
+                    const rating = isFrontier && value === 'Unrated' ? '' : ' · ' + value;
+                    item.textContent = ladder.names[item.value] + (isFrontier ? ' · Frontier' : '') + rating;
                 }
                 for (const key of ['escape', 'deathmatch']) {
                     const output = byId(key + 'Power');

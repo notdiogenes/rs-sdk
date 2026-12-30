@@ -42,39 +42,41 @@ Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level
 the player to their start. With escapes allowed, crossing south ends the round.
 At level 30, separation of 12 tiles also ends an open round in a draw.
 
-**Next opponent** shows each fighter's release version and Elo for the selected
-rules and safety. The two power ratings below it cover escape and deathmatch
+**Next opponent**, **Current opponent** and **Fight history** use the same [roster](arena-roster.json).
+Each fighter has a family, a two-digit version and a codename. **Frontier** marks the current
+release, Tribrid v13 · Ice Pursuit. The marker moves with the release. Recorded opponent IDs
+stay the same. Elo depends on the selected rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-**[Tribrid v13 · Blue](BLUE-V13.md)**, **[Tribrid v12 · Timed](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+**[Tribrid v13 · Ice Pursuit](BLUE-V13.md)**, **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v09 · Staff Feint** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
 Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
-Against Blue, Timed and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
+Against Ice Pursuit, Barrage Timing and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
 Switch back to Pursuit to use its original equipment and settings.
 
-Rush, Depth, Reaper and Pursuit use the same tribrid kit and Entangle runes as Frontier.
+Opening Rush, Depth Switch, KO Pressure and Pursuit use the same tribrid kit and Entangle runes as Feint Switch.
 
 | Next opponent | What to try |
 |---|---|
-| **[Tribrid v13 · Blue](BLUE-V13.md)** | Play Escape against the qualified Blue fighter. Switch to Deathmatch to face the same behavior as Timed v12. |
-| **[Tribrid v12 · Timed](TIMED-CLOSE.md)** | Compare Escape against Blue and Timed at the same level. |
+| **[Tribrid v13 · Ice Pursuit](BLUE-V13.md)** | Play Escape against Ice Pursuit. Switch to Deathmatch to face the same behavior as Barrage Timing v12. |
+| **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)** | Compare Escape against Ice Pursuit and Barrage Timing at the same level. |
 | **Tribrid v11 · Frozen Range** | Try protecting against melee during a freeze. Watch when the bot steps out of whip range and when it closes again. |
 | **Tribrid v10 · Interceptor** | In Escape, try one two-tile step south, then two southward moves totaling at least three tiles within four ticks. Watch when Interceptor commits to Entangle and closes the gap. |
-| **Tribrid v9 · Adaptive** | Use Charge and Saradomin Strike at range. Watch for a staff display before a whip attack. Test a southward retreat in Escape. |
-| **Tribrid v8 · Pursuit** | Choose Level 30, Escape and safety 50. Run south early to trigger [reserved Entangle](PURSUIT-V8.md), or fight first to test the conventional chase. All other settings use Frontier. |
-| **Tribrid v7 · Reaper** | Choose Deathmatch to face [Population Red g2-alt1](BENCHMARK.md#results-at-safety-50), the highest win rate in the v1 Deathmatch field. |
-| **Tribrid v6 · Depth** | Try the same opening at both levels. [Depth Blue](DEPTH.md) selects a different learned policy at each location. |
-| **Tribrid v5 · Rush** | Choose Level 30 and Escape. [Rush](RUSH-GATE.md) checks your opening on tick 3 and can switch to pressure. It uses Frontier in the other settings. |
+| **Tribrid v09 · Staff Feint** | Use Charge and Saradomin Strike at range. Watch for a staff display before a whip attack. Test a southward retreat in Escape. |
+| **Tribrid v08 · Pursuit** | Choose Level 30, Escape and safety 50. Run south early to trigger [reserved Entangle](PURSUIT-V8.md), or fight first to test the conventional chase. All other settings use Feint Switch. |
+| **Tribrid v07 · KO Pressure** | Choose Deathmatch to face [Population Red g2-alt1](BENCHMARK.md#results-at-safety-50), the highest win rate in the v1 Deathmatch field. |
+| **Tribrid v06 · Depth Switch** | Try the same opening at both levels. [Depth Blue](DEPTH.md) selects a different learned policy at each location. |
+| **Tribrid v05 · Opening Rush** | Choose Level 30 and Escape. [Rush](RUSH-GATE.md) checks your opening on tick 3 and can switch to pressure. It uses Feint Switch in the other settings. |
 
-At safety 50 Rush, Depth and Reaper match the [frozen fighters](benchmark-v1/manifest.json).
+At safety 50 Opening Rush, Depth Switch and KO Pressure match the [frozen fighters](benchmark-v1/manifest.json).
 At safety 0 and 100 these three combine their tactics with the selected safety's eating
 and retreat settings. Deathmatch disables retreat. The [release data](arena-releases-model.json)
 for those three opponents is generated locally with `python3 arena_releases.py` and checked by
-[the Arena tests](test_arena_ratings.py). Pursuit uses the [Frontier opening and a visible movement trigger](PURSUIT-V8.md). Its first two net tiles south must occur by tick 10 to reserve the next Entangle. [The release tests](test_pursuit_v8.py) compare all 12 settings. Fleet needs no training libraries.
+[the Arena tests](test_arena_ratings.py). Pursuit uses the [Feint Switch opening and a visible movement trigger](PURSUIT-V8.md). Its first two net tiles south must occur by tick 10 to reserve the next Entangle. [The release tests](test_pursuit_v8.py) compare all 12 settings. Fleet needs no training libraries.
 
-For **[Tribrid v4 · Frontier](FRONTIER.md)**, choose it under **Next opponent**
-and start a fight. It opens with Tactical, can switch to Whip Feint
+For **[Tribrid v04 · Feint Switch](FRONTIER.md)**, choose it under **Next opponent**
+and start a fight. It opens with Entangle tactics, can switch to Whip Feint
 pressure and keeps queued Entangle recovery. Both players receive Entangle
 runes. To practice the matchup, keep your whip equipped, select Fire Wave and
 click the bot. Try several quick casts, then try alternating with melee.
@@ -84,19 +86,19 @@ A [running arena](fleet_launch.py) uses the files copied when it started.
 After a sync, finish the current game, close its tab,
 choose **Stop arena**, then **Play PvP** to load the new files.
 
-Choose **Tribrid v3 · Whip Feint** for [whip pressure, dart displays and
+Choose **Tribrid v03 · Whip Feint** for [whip pressure, dart displays and
 Entangle recovery](STYLE.md). Its safety 50 escape policy matches the selected
 checkpoint. Other settings use the corresponding safety's base policy and the
 selected round rules. Both players receive Entangle runes.
 
-**Tribrid v2 · Tactical** also gives both players Entangle runes.
+**Tribrid v02 · Entangle** also gives both players Entangle runes.
 Select **Model choice** or force a tactic for practice. Forced drills are unrated. **Hug cover** requires
 level 30. Select Entangle and click the bot to attempt a freeze.
 See the [level 30 checks and safety 50 results](SAFETY50.md) and [original tactics study](FIELD.md).
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab leaves the service running. Reopen it and select **Restart world** to reconnect.
 
-**Tribrid v1 · Classic** opens at safety 50. Both players receive the same
+**Tribrid v01 · Zamorak Flames** opens at safety 50. Both players receive the same
 [kit](loadouts.py) including a whip, dragon dagger(p), Zamorak book, cape,
 black dragonhide body, dragon platelegs, two sharks, rune darts, Mystic
 robes, a Zamorak staff and runes. Both have 99 Ranged and Magic. Cast
@@ -105,8 +107,8 @@ and click the opponent. Equip darts for ranged. Switch protection
 prayers as the opponent changes weapons.
 
 The [tribrid bot](TRIBRID.md) combines learned risk decisions with
-rules for choosing combat styles. **Melee v2 · Tick** restores the
-[generation-four melee bot](TICK.md) and mixed melee guest. **Melee v1 · Classic** selects the prior approved arena bot with its
+rules for choosing combat styles. **Melee v02 · Tick Timing** restores the
+[generation-four melee bot](TICK.md) and mixed melee guest. **Melee v01 · BIS Duel** selects the prior approved arena bot with its
 original BIS gear on both seats. This choice is specific to the manual arena and leaves the
 existing default selection for local and SSH matches intact.
 
@@ -221,7 +223,7 @@ python3 -B control/bench/pvp/fleet_smoke.py --count 3 --switches 120 --memory-lo
 ```
 
 The [browser check](fleet_smoke.py) exercises three manual rematches, an
-automatic rematch, a change to Frontier, a KO and another rematch. It then
+automatic rematch, a change to Feint Switch, a KO and another rematch. It then
 cycles through the ten rated opponents, three safety levels, two locations and
 both rule sets before explicit recovery and shutdown. It checks each
 new round ID, world, score and selected settings. Click timings end at
@@ -246,7 +248,7 @@ would leave only 6.6 MiB above the 64 MiB stop threshold if other usage
 stayed constant. The admission check does not reserve memory.
 
 The three manual escape rematches reached the countdown after 152, 61
-and 51 ms. The same run passed automatic rematch, Frontier deathmatch,
+and 51 ms. The same run passed automatic rematch, Feint Switch deathmatch,
 post-KO rematch, all nine opponent switches, restart with a zeroed score
 and Stop. The earlier 72-switch measurements below used the small heap
 with JIT disabled and a different workload. See [#237](https://github.com/notdiogenes/rs-sdk/issues/237)
@@ -257,7 +259,7 @@ for CPU measurements and test limitations.
 One completed run per package used the same workload above. Both retained
 the same world across 79 fight starts, then reset the score on explicit
 world restart and stopped. The 72 settings switches are short starts.
-Only the Frontier deathmatch runs to KO. These figures include launch and
+Only the Feint Switch deathmatch runs to KO. These figures include launch and
 recovery for peaks. Medians use samples with the engine present.
 
 | Added memory in MiB | [Original](https://github.com/notdiogenes/rs-sdk/commit/6315b5334c95451950be047179f73586ea1af7ea) | In-process opponent |
@@ -278,7 +280,7 @@ At the first and last fight starts the revised package added 107.9 and
 | Click to countdown in ms | Original | In-process opponent |
 | --- | ---: | ---: |
 | Escape rematches | 89, 186, 211 | 156, 133, 155 |
-| Change to Frontier | 199 | 126 |
+| Change to Feint Switch | 199 | 126 |
 | Post-KO rematch | 98 | 493 |
 
 The small timing sample includes a slower post-KO rematch. The original
@@ -463,13 +465,13 @@ The three-second countdown overlaps fighter preparation.
 | Median | 254 | 492.5 | 3214.5 |
 
 The same local run also recorded an automatic rematch after escape seven,
-a 38 ms quick restart into Frontier at Level 30 in Deathmatch, and a 6,151 ms
+a 38 ms quick restart into Feint Switch at Level 30 in Deathmatch, and a 6,151 ms
 click-to-countdown delay after a KO at tick 113. That last rematch verified
 both fighters 1,373 ms after server acceptance and unlocked combat after
 3,304 ms. The browser delay exceeded the one-second target. The run ended
 with one loss, seven escapes and a successful recovery and shutdown.
 A fresh browser run with `--count 1` measured 276 ms after escape,
-438 ms on the switch to Frontier and 336 ms after KO. The long KO delay
+438 ms on the switch to Feint Switch and 336 ms after KO. The long KO delay
 did not repeat. These samples exclude initial startup, full recovery and VPS latency.
 
 ### Local results on 2026-12-27

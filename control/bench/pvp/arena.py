@@ -25,21 +25,13 @@ OBSERVED = {
     'interceptor': (10, 'interceptor-model.json'),
     'adaptive': (9, 'adaptive-sara-model.json'),
 }
-FLEET_OPPONENTS = {
-    **{name: f"Tribrid v{version} · {name.replace('-', ' ').title()}" for name, (version, _) in OBSERVED.items()},
-    **{name: f'Tribrid v{version} · {name.title()}' for name, version in RELEASES.items()},
-    'frontier': 'Tribrid v4 · Frontier',
-    'feint': 'Tribrid v3 · Whip Feint',
-    'field': 'Tribrid v2 · Tactical',
-    'tri': 'Tribrid v1 · Classic',
-    'mixed': 'Melee v2 · Tick',
-    'bis': 'Melee v1 · Classic',
-}
+ROSTER = json.loads((HERE/'arena-roster.json').read_text())
+FLEET_OPPONENTS = ROSTER['names']
 
 
 def fleet_ladder():
     ratings = json.loads((HERE/'arena-ratings.json').read_text())
-    return dict(names=FLEET_OPPONENTS, ratings=ratings)
+    return dict(ROSTER, ratings=ratings)
 
 
 def round_policy(policy, deathmatch):

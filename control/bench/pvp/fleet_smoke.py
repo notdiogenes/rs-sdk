@@ -116,7 +116,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
         return
     if adaptive_only or interceptor_only or frozen_only or timed_only or blue_only:
         names = s["ladder"]["names"]
-        assert s["group"] == "tri" and names["adaptive"] == "Tribrid v9 · Adaptive"
+        assert s["group"] == "tri" and names["adaptive"] == "Tribrid v09 · Staff Feint"
         page.check("#skip")
         rounds = [("adaptive", 1, 0), ("adaptive", 22, 0), ("adaptive", 22, 1),
                   ("adaptive", 1, 1), ("pursuit", 1, 0), ("adaptive", 22, 1)]
@@ -129,11 +129,17 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             rounds = [("frozen-range",1,0), ("frozen-range",22,0), ("frozen-range",22,1),
                       ("frozen-range",1,1), ("interceptor",22,1), ("pursuit",1,0), ("frozen-range",22,1)]
         if timed_only:
-            assert names['timed'] == 'Tribrid v12 · Timed'
+            assert names['timed'] == 'Tribrid v12 · Barrage Timing'
             rounds = [('timed',1,0), ('timed',22,0), ('timed',22,1), ('timed',1,1),
                       ('frozen-range',22,1), ('interceptor',1,1), ('pursuit',1,0), ('timed',22,1)]
         if blue_only:
-            assert names['blue'] == 'Tribrid v13 · Blue'
+            assert names['blue'] == 'Tribrid v13 · Ice Pursuit'
+            assert s['ladder']['frontier'] == 'blue'
+            options = page.locator('#group option').all_text_contents()
+            assert len(options) == len(names) == 15
+            assert [o for o in options if 'Frontier' in o] == ['Tribrid v13 · Ice Pursuit · Frontier']
+            assert all(label.startswith(name + ' · ') for name, label in zip(names.values(), options))
+            print('Verified roster', options, flush=True)
             rounds = [('blue',1,0), ('blue',22,0), ('blue',22,1), ('blue',1,1),
                       ('timed',22,1), ('timed',1,0), ('frozen-range',1,1), ('interceptor',22,1),
                       ('pursuit',1,0), ('blue',22,0)]
@@ -163,6 +169,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
                 group, True, depth == 22, bool(dm), 50), r
             assert names[group] in page.locator("#current").inner_text()
+            assert ('Frontier' in page.locator('#current').inner_text()) == (group == s['ladder']['frontier'])
             ancient = group in ("frozen-range","timed","blue")
             assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
             assert ("Ancient staff" in page.locator("#kit").inner_text()) == ancient
@@ -182,7 +189,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
         return
     if pursuit_only:
         assert s["group"] == "tri"
-        assert s["ladder"]["names"]["pursuit"] == "Tribrid v8 · Pursuit"
+        assert s["ladder"]["names"]["pursuit"] == "Tribrid v08 · Pursuit"
         page.check("#skip")
         page.select_option("#group", "pursuit")
         for i, (deep, dm, safety) in enumerate([(1,0,50), (1,1,50), (0,0,50), (1,0,0), (1,0,100), (1,0,50)]):
@@ -199,7 +206,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert r["round"] != before and r["world"] == s["world"]
             assert (r["group"], r["deep"], r["deathmatch"], r["safety"]) == ("pursuit", bool(deep), bool(dm), safety)
             assert "Entangle" in page.locator("#rules").inner_text()
-            assert "Tribrid v8 · Pursuit" in page.locator("#current").inner_text()
+            assert "Tribrid v08 · Pursuit" in page.locator("#current").inner_text()
             for mode in ("escape", "deathmatch"):
                 expected = r["ladder"]["ratings"][mode][str(safety)]["pursuit"]
                 assert page.locator("#"+mode+"Power").inner_text() == str(expected)

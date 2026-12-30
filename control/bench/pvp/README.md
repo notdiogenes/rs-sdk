@@ -1,6 +1,6 @@
 # Local PvP melee benchmark
 
-[Fleet Desk · Tribrid v13 Blue and the unified v14 policy](BLUE-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
+[Fleet Desk · Tribrid v13 · Ice Pursuit and Tribrid v14 · Unified Ice](BLUE-V13.md) · [Escape qualification](ZERO-ESCAPE.md)
 
 [Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
 
@@ -10,7 +10,7 @@
 
 [Project Zero · recurrent self-play, imitation and evolution against Timed v12](ZERO.md)
 
-[Tribrid v12 · Timed in Fleet Desk and close-range requalification](TIMED-CLOSE.md)
+[Tribrid v12 · Barrage Timing in Fleet Desk and close-range requalification](TIMED-CLOSE.md)
 
 [Initial Timed v12 qualification and Ancient staff compatibility](TIMED-V12.md)
 
@@ -52,9 +52,9 @@
 
 [Pressure and southbound interception against Adaptive](INTERCEPTION.md)
 
-[Tribrid v9 · Adaptive in Fleet Desk with Goondelf’s equipment](ADAPTIVE-SARA.md)
+[Tribrid v09 · Staff Feint in Fleet Desk with Goondelf’s equipment](ADAPTIVE-SARA.md)
 
-[Tribrid v9 Adaptive at levels 30, 22 and 1](ADAPTIVE-V9.md)
+[Tribrid v09 · Staff Feint at levels 30, 22 and 1](ADAPTIVE-V9.md)
 
 [Goondelf follow-up at levels 30, 22 and 1](COUNTERPLAY.md) · [Goondelf techniques against Pursuit](ENCOUNTER.md) · [Pursuit v8 qualification](PURSUIT-V8.md) · [One adaptive PvP model](ADAPTIVE-PVP.md)
 

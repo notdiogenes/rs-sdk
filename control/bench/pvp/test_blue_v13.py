@@ -17,7 +17,7 @@ class BlueReleaseTests(unittest.TestCase):
         self.assertEqual(z.digest(net), decision["actors"]["blue"])
         self.assertEqual(net["deathmatch"], z.TIMED["deathmatch"])
         self.assertEqual(z.digest(net["deathmatch"]), decision["deathmatchSHA256"])
-        self.assertEqual(arena.fleet_ladder()["names"]["blue"], "Tribrid v13 · Blue")
+        self.assertEqual(arena.fleet_ladder()["names"]["blue"], "Tribrid v13 · Ice Pursuit")
         for mode in ("escape", "deathmatch"):
             self.assertNotIn("blue", arena.fleet_ladder()["ratings"][mode]["50"])
 
