@@ -50,7 +50,7 @@ for the matchup counts. Current opponent shows the active round.
 **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
 Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
-Against Frozen Range both fighters use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. The other options retain the standard spellbook.
+Against Frozen Range both fighters use an Ancient staff instead of a Saradomin staff, Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. The other options retain the standard spellbook.
 Switch back to Pursuit to use its original equipment and settings.
 
 Rush, Depth, Reaper and Pursuit use the same tribrid kit and Entangle runes as Frontier.

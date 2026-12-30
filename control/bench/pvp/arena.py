@@ -82,9 +82,12 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
         version, filename = OBSERVED[group]
         trained = json.loads((HERE/filename).read_text())
+        kit = dict(GOONDELF, midReplay=mid)
         if group == 'frozen-range':
             trained = trained['deathmatch' if deathmatch else 'escape']['range']
-        return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection=group, generation=version,
+            # Arena only: keep the trained staff role but supply the Ancient staff.
+            kit['spare'] = 4675  # staff_of_zaros in obj.pack
+        return [kit] * 2, dict(selection=group, generation=version,
                   policy=dict(parent['policy'], adaptive=trained))
     if mid:
         raise ValueError('Level 22 requires a Goondelf kit opponent')
@@ -144,8 +147,8 @@ def fleet_seeds():
     # saveName depends on the kit, side and spawn, never on tactics or KO rules.
     for group in FLEET_OPPONENTS:
         if group in OBSERVED:
-            # All observed-kit policies share both spawn saves.
-            if group != 'adaptive':
+            # Interceptor shares Adaptive's saves; Frozen Range has its own staff.
+            if group == 'interceptor':
                 continue
             for mid in (False, True):
                 gear, _ = fleet_match(group, 50, True, mid=mid)

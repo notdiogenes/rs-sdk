@@ -1,5 +1,5 @@
 import type { Kit } from './gear.js';
-import { kitAction, onKit } from './saradomin.js';
+import { ANCIENT_STAFF, kitAction, onKit } from './saradomin.js';
 import { decisionLog, successor, type Successor } from './successor.js';
 import { tactics, type MobileAction, type Tactic } from './tactics.js';
 
@@ -15,8 +15,11 @@ export function arenaOpponent(
         if (plan.adaptive) throw Error('Adaptive requires the observed Saradomin kit');
         return base;
     }
-    if (!plan.adaptive) return onKit(base);
+    // Preserve the trained magic-staff role, but equip the real kit's staff.
+    const staff = kit.spare === ANCIENT_STAFF ? ANCIENT_STAFF : undefined;
+    if (!plan.adaptive) return onKit(base, staff);
     return onKit(
-        successor(plan.adaptive, !!kit.deathmatch, base, { changes: 0 }, decisionLog(), a => send(kitAction(a)))
+        successor(plan.adaptive, !!kit.deathmatch, base, { changes: 0 }, decisionLog(), a => send(kitAction(a, staff))),
+        staff
     );
 }

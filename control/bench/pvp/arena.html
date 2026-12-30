@@ -342,7 +342,7 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
-                    'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
+                    'frozen-range': 'Goondelf kit with Ancient staff · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
                     interceptor: 'Goondelf kit · Safety 50 · Levels 22 and 30. Interceptor counters sustained melee protection and waits for two southward moves in Escape.',
                     adaptive: 'Goondelf kit · Safety 50 · Levels 22 and 30. Adaptive shows the staff before whip attacks and pursues in Escape.',
                     pursuit: !edge && byId('deathmatch').value === '0' && safety.value === '50'
@@ -446,12 +446,12 @@
                     (ancient ? ' Select Ice Barrage and click your opponent to freeze them.' : entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
                 byId('kit').hidden = !tribrid;
                 byId('kit').textContent = ancient
-                    ? 'Switch from whip and black dragonhide to staff, splitbark body and mystic bottoms for Ice Barrage.'
+                    ? 'Switch from whip and black dragonhide to Ancient staff, splitbark body and mystic bottoms for Ice Barrage.'
                     : observedKit(state.group)
                     ? 'Cast Charge. Switch from whip and black dragonhide to Saradomin staff, splitbark body and mystic bottoms for Saradomin Strike.'
                     : standardKit;
                 if (ladder) byId('gear').textContent = ancient
-                    ? 'Both fighters use Goondelf’s gear, two sharks and Ancient Magicks with identical Ice Barrage rune supplies. ' : observedKit(state.group)
+                    ? 'Both fighters use Goondelf’s gear with an Ancient staff, two sharks and Ancient Magicks with identical Ice Barrage rune supplies. ' : observedKit(state.group)
                     ? 'Both fighters use Goondelf’s observed kit with two sharks each. ' : tribrid
                     ? 'Both fighters use the tribrid BIS kit. '
                     : state.group === 'bis'

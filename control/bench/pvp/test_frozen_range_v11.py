@@ -22,7 +22,11 @@ class FrozenRangeReleaseTest(unittest.TestCase):
                     expected = dict(g['mobile'][i], network=networks[g['agents'][i]], adaptive=g['encounter'][key])
                     self.assertEqual(round_policy(bot['policy'], dm), expected)
                     self.assertEqual(bot['generation'], version)
-                    self.assertEqual(gear[i], dict(trial.ix.GOONDELF, midReplay=mid))
+                    # The historical evaluation remains on its original Sara staff.
+                    expected_kit = dict(trial.ix.GOONDELF, midReplay=mid)
+                    if version == 11:
+                        expected_kit['spare'] = 4675
+                    self.assertEqual(gear, [expected_kit, expected_kit])
                     self.assertEqual('ice' in expected['adaptive']['pressure'], version == 11)
 
     def test_reject_other_settings(self):

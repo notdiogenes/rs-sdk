@@ -1,0 +1,38 @@
+name: One-off Arena runtime build
+on:
+  push:
+    branches: [arena-ancient-staff-build-f0f801b]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
+        working-directory: server/engine
+      - run: bun install --frozen-lockfile
+        working-directory: server/webclient
+      - run: bun test test/saradomin.test.ts test/frozen-range.test.ts
+        working-directory: server/engine
+      - run: bun run build
+        env:
+          BUILD_VERIFY: "false"
+        working-directory: server/engine
+      - run: bun run build:dev
+        env:
+          BUILD_MODE: standard
+        working-directory: server/webclient
+      - run: bash control/bench/pvp/pack-fleet.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fleet-arena-runtime
+          path: |
+            control/bench/pvp/fleet-pack/part-*
+            control/bench/pvp/fleet-runtime.sha256
+          compression-level: 0

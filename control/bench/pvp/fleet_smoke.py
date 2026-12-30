@@ -136,6 +136,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             ancient = group == "frozen-range"
             assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
             assert ("Ice Barrage" in page.locator("#kit").inner_text()) == ancient
+            assert ("Ancient staff" in page.locator("#kit").inner_text()) == ancient
             assert ("Ancient Magicks" in page.locator("#gear").inner_text()) == ancient
             assert ("Ice Barrage" in page.locator("#rules").inner_text()) == ancient
             assert ("Entangle" in page.locator("#rules").inner_text()) == (not ancient)

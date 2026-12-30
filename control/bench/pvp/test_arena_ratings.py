@@ -58,6 +58,8 @@ class ArenaRatingsTest(unittest.TestCase):
                     self.assertEqual(gear[0], gear[1])
                     if group == 'bis':
                         self.assertEqual(gear, [BIS, BIS])
+                    elif group in ('adaptive', 'interceptor', 'frozen-range'):
+                        self.assertEqual(gear[0]['spare'], 4675 if group == 'frozen-range' else 2415)
 
     def test_prepared_saves_cover_all_fleet_loadouts(self):
         seeds = list(fleet_seeds())
