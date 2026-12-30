@@ -7,6 +7,7 @@ import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { arenaBuild } from '#/util/ArenaBuild.js';
 import { equipAncients, verifyAncients } from './ice-kit.js';
+import { ANCIENT_STAFF } from './saradomin.js';
 import { arenaOpponent } from './adaptive-opponent.js';
 import { EDGE } from './tactics.js';
 import { supplies, spawn, saveName, type Pair } from './gear.js';
@@ -167,8 +168,10 @@ function referee() {
         }
         if (joined[i]) continue;
         const ancient = group === 'frozen-range';
-        if (ancient) verifyAncients(p);
-        else if (spec.fleet && p.getVarBit(357) !== 0) return finish('Wrong starting spellbook');
+        if (ancient) {
+            if (gear[i].spare !== ANCIENT_STAFF) return finish('Wrong Ancient staff loadout');
+            verifyAncients(p);
+        } else if (spec.fleet && p.getVarBit(357) !== 0) return finish('Wrong starting spellbook');
         if (
             p.x !== spawn(gear[i], i).x ||
             p.z !== spawn(gear[i], i).z ||

@@ -100,7 +100,7 @@ def measure(r):
         raise ValueError('Unexpected immunity')
     held = {t for t in range(n) if f[t][4] > 0}
     whips = [q for q in attacks if q['style'] == 'melee' and f[q['tick']+1][6] == 4151]
-    flashes = [q for q in whips if (t := q['tick']) > 0 and f[t-1][6] == 4151 and f[t][6] in (2415,2417)]
+    flashes = [q for q in whips if (t := q['tick']) > 0 and f[t-1][6] == 4151 and f[t][6] in (2415,2417,4675)]
     spells = [a['tick'] for a in attacks if a['style'] in MAGIC and a['tick']+4 <= n]
     robe_casts = [t for t in spells if not f[t+1][10]]
     returns = sum(t in held and t >= 1 and t+2 <= n and gap(t-1) == 0 and gap(t) == 1 and gap(t+2) == 0

@@ -22,7 +22,8 @@ class FrozenRangeReleaseTest(unittest.TestCase):
                     expected = dict(g['mobile'][i], network=networks[g['agents'][i]], adaptive=g['encounter'][key])
                     self.assertEqual(round_policy(bot['policy'], dm), expected)
                     self.assertEqual(bot['generation'], version)
-                    self.assertEqual(gear[i], dict(trial.ix.GOONDELF, midReplay=mid))
+                    self.assertEqual(gear[i], dict(trial.ix.GOONDELF, midReplay=mid,
+                                                   spare=4675 if version==11 else 2415))
                     self.assertEqual('ice' in expected['adaptive']['pressure'], version == 11)
 
     def test_reject_other_settings(self):

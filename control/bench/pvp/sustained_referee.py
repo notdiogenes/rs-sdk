@@ -47,12 +47,13 @@ def extract_one(path,name,spec,models):
     return rows
 
 
-def check(rows,name,spec,models,*,schedule=study.schedule,tracked=RACES):
+def check(rows,name,spec,models,*,schedule=study.schedule,tracked=RACES,expected_gear=None):
     expected = (g for c,s,n in spec for g in schedule(models,name,c,s,n)[0])
     for r,g in zip(rows,expected,strict=True):
         cell = r['cell']
         kit = dict(ix.GOONDELF,deep=True,studyLevel=int(cell[-2:]),deathmatch=cell.startswith('deathmatch'))
-        if (g['safety']!=50 or g['gear']!=[kit,kit] or r['panel']!=name or
+        kits = expected_gear(g,kit) if expected_gear else [kit,kit]
+        if (g['safety']!=50 or g['gear']!=kits or r['panel']!=name or
             (r['seed'],r['side'],r['rival'],r['arm'])!=(g['seed'],g['side'],g['rival'],g['candidate']) or
             r['ticks']<=0 or r['result'] not in ('ko','exit','logout','draw','timeout') or
             r['dead']+r['win']!=int(r['result']=='ko') or r['accepted']!=int(r['result']=='logout') or

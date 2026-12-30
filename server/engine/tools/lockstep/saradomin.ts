@@ -13,8 +13,10 @@ import { EDGE_Z } from './arena-map.js';
 import type { View } from './duel.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
+export const ANCIENT_STAFF = 4675;
+
 function role(id: number) {
-    return id === 2415 ? 2417 : id === 2497 ? 4087 : id === 3387 ? 4091 : id;
+    return id === 2415 || id === ANCIENT_STAFF ? 2417 : id === 2497 ? 4087 : id === 3387 ? 4091 : id;
 }
 
 export function kitView(input: View): MobileView {
@@ -27,22 +29,22 @@ export function kitView(input: View): MobileView {
         spare: role(v.spare),
         worn: v.worn!.map(role),
         pack: v.pack!.map(([slot, id, count]) => [slot, role(id), count]),
-        foe: { ...v.foe, weapon: v.foe.weapon === 2415 ? 2417 : v.foe.weapon }
+        foe: { ...v.foe, weapon: v.foe.weapon === 2415 || v.foe.weapon === ANCIENT_STAFF ? 2417 : v.foe.weapon }
     };
 }
 
-export function kitAction(a: MobileAction): MobileAction {
+export function kitAction(a: MobileAction, staff = 2415): MobileAction {
     if (!a) return null;
     if ('cast' in a && a.component === 1192) return { ...a, component: 1190 };
     if ('equip' in a) {
         const id = a.equip;
-        return { ...a, equip: id === 2417 ? 2415 : id === 4087 ? 2497 : id === 4091 ? 3387 : id };
+        return { ...a, equip: id === 2417 ? staff : id === 4087 ? 2497 : id === 4091 ? 3387 : id };
     }
     return a;
 }
 
-export function onKit(base: (t: number, v: View) => MobileAction) {
-    return (t: number, v: View) => kitAction(base(t, kitView(v)));
+export function onKit(base: (t: number, v: View) => MobileAction, staff = 2415) {
+    return (t: number, v: View) => kitAction(base(t, kitView(v)), staff);
 }
 
 export type Pressure = {

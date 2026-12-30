@@ -1,0 +1,86 @@
+{
+  "passed": false,
+  "historical": {
+    "passed": false,
+    "targetDps": 3.5568006182380216,
+    "reference": "v9",
+    "cells": {
+      "escape30": {
+        "target": true,
+        "score": true,
+        "majority": true,
+        "runners": true,
+        "noTimeout": true
+      },
+      "deathmatch30": {
+        "target": true,
+        "score": true,
+        "majority": true,
+        "noTimeout": true
+      },
+      "escape22": {
+        "target": true,
+        "score": true,
+        "majority": true,
+        "runners": true,
+        "noTimeout": true
+      },
+      "deathmatch22": {
+        "target": true,
+        "score": false,
+        "majority": true,
+        "noTimeout": true
+      }
+    }
+  },
+  "arena": [
+    {
+      "rival": "interceptor",
+      "mode": "all",
+      "starts": 2048,
+      "wins": 1324,
+      "majority": true
+    },
+    {
+      "rival": "interceptor",
+      "mode": "deathmatch",
+      "starts": 1024,
+      "wins": 720,
+      "majority": true
+    },
+    {
+      "rival": "interceptor",
+      "mode": "escape",
+      "starts": 1024,
+      "wins": 604,
+      "majority": true
+    },
+    {
+      "rival": "frozen",
+      "mode": "all",
+      "starts": 2048,
+      "wins": 1175,
+      "majority": true
+    },
+    {
+      "rival": "frozen",
+      "mode": "deathmatch",
+      "starts": 1024,
+      "wins": 669,
+      "majority": true
+    },
+    {
+      "rival": "frozen",
+      "mode": "escape",
+      "starts": 1024,
+      "wins": 506,
+      "majority": false
+    }
+  ],
+  "timeouts": 0,
+  "starts": 16000,
+  "ticks": 1491594,
+  "seeds": 1696,
+  "ancientRolls": 111400,
+  "escapePairs": 2048
+}

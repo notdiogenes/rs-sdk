@@ -4,7 +4,7 @@ Frozen Range won **1,041 of 2,048** starts against [v10 Interceptor](INTERCEPTOR
 
 ## Play in Fleet Desk
 
-Under [PvP Arena](ARENA.md), choose **Tribrid v11 · Frozen Range**. Both sides wear Goondelf's gear, have two sharks and use Ancient Magicks with identical Ice Barrage rune supplies. Frozen Range can move outside melee range during a freeze. Try changing your protection prayer while frozen. The learned rule also considers staff or ice cues and the estimated HP and food difference. [Positioning policy](FROZEN-RANGE.md) · [Game setup](../../../server/engine/tools/lockstep/manual.ts)
+Under [PvP Arena](ARENA.md), choose **Tribrid v11 · Frozen Range**. Both sides use Goondelf's gear with an Ancient staff in place of the Saradomin staff. Each has two sharks, Ancient Magicks and identical Ice Barrage rune supplies. The [current gear replay](TIMED-V12.md) is separate from the historical release scores below. Frozen Range can move outside melee range during a freeze. Try changing your protection prayer while frozen. The learned rule also considers staff or ice cues and the estimated HP and food difference. [Positioning policy](FROZEN-RANGE.md) · [Game setup](../../../server/engine/tools/lockstep/manual.ts)
 
 ## Frozen Range against Interceptor
 

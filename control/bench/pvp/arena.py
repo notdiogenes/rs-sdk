@@ -76,7 +76,7 @@ def feint_policy(safety, deathmatch):
 def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
     from loadouts import CONTENDERS, BIS, TRIBRID
     if group in OBSERVED:
-        from loadouts import GOONDELF
+        from loadouts import ANCIENT_GOONDELF, GOONDELF
         if not deep or safety != 50:
             raise ValueError(f'{group.title()} qualified for level 22 or 30 at safety 50')
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
@@ -84,7 +84,8 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         trained = json.loads((HERE/filename).read_text())
         if group == 'frozen-range':
             trained = trained['deathmatch' if deathmatch else 'escape']['range']
-        return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection=group, generation=version,
+        kit = ANCIENT_GOONDELF if group == 'frozen-range' else GOONDELF
+        return [dict(kit, midReplay=mid)] * 2, dict(selection=group, generation=version,
                   policy=dict(parent['policy'], adaptive=trained))
     if mid:
         raise ValueError('Level 22 requires a Goondelf kit opponent')
@@ -144,8 +145,8 @@ def fleet_seeds():
     # saveName depends on the kit, side and spawn, never on tactics or KO rules.
     for group in FLEET_OPPONENTS:
         if group in OBSERVED:
-            # All observed-kit policies share both spawn saves.
-            if group != 'adaptive':
+            # One pair of spawns per staff.
+            if group not in ('adaptive','frozen-range'):
                 continue
             for mid in (False, True):
                 gear, _ = fleet_match(group, 50, True, mid=mid)

@@ -55,7 +55,7 @@ export function spawn(kit: Kit | undefined, side: number) {
 }
 
 export function supplies(kit: Kit) {
-    // The sole spare weapon, Saradomin staff, occupies inventory slot 2.
+    // The configured staff switch occupies inventory slot 2.
     if (kit.goondelf) return [
         { id: 3387, count: 1 }, { id: 4093, count: 1 },
         { id: 554, count: 800 }, { id: 565, count: 400 }, { id: 556, count: 800 },

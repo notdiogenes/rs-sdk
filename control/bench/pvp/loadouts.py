@@ -34,4 +34,7 @@ CONTENDERS = {
 GOONDELF = dict(kit(4089, 2412, 1708, 4151, 2503, 3842, 2497, 778, 3105, 2415),
                 tribrid=True, field=True, goondelf=True)
 
+# Both Ancient book Arena seats keep the whip and switch to an Ancient staff.
+ANCIENT_GOONDELF = dict(GOONDELF, spare=4675)
+
 TRIBRID = dict(CONTENDERS['mixed'], worn={**CONTENDERS['mixed']['worn'], '1': 2414}, tribrid=True)

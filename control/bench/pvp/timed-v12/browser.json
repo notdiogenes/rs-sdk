@@ -1,0 +1,82 @@
+{
+  "test": "fleet_smoke.py --frozen-only",
+  "rounds": [
+    {
+      "group": "frozen-range",
+      "level": 30,
+      "deathmatch": false
+    },
+    {
+      "group": "frozen-range",
+      "level": 22,
+      "deathmatch": false
+    },
+    {
+      "group": "frozen-range",
+      "level": 22,
+      "deathmatch": true
+    },
+    {
+      "group": "frozen-range",
+      "level": 30,
+      "deathmatch": true
+    },
+    {
+      "group": "interceptor",
+      "level": 22,
+      "deathmatch": true
+    },
+    {
+      "group": "pursuit",
+      "level": 30,
+      "deathmatch": false
+    },
+    {
+      "group": "frozen-range",
+      "level": 22,
+      "deathmatch": true
+    }
+  ],
+  "stopped": true,
+  "capture": {
+    "level": 22,
+    "mode": "deathmatch",
+    "opponent": "frozen-range",
+    "generation": 11,
+    "safety": 50,
+    "ticks": 73,
+    "valid": true,
+    "outcome": "Bot wins by KO",
+    "bot": {
+      "damage": 99,
+      "dps": 3.3904,
+      "styles": {
+        "barrage": {
+          "attacks": 1,
+          "accurate": 0,
+          "protected": 0
+        },
+        "melee": {
+          "attacks": 16,
+          "accurate": 8,
+          "protected": 0
+        }
+      },
+      "inputs": 70,
+      "hp": 9,
+      "prayer": 35
+    }
+  },
+  "openingStaffIds": [
+    4675,
+    4675
+  ],
+  "castStaffId": 4675,
+  "importedFrames": 74,
+  "console": [
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)"
+  ]
+}

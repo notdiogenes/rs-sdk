@@ -76,6 +76,12 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
         with urllib.request.urlopen(url+'export') as res:
             records=[json.loads(line) for line in res]
         assert len(records)==1 and records[0]['summary']==entry
+        if frozen_only:
+            frames = records[0]['frames']
+            assert [v['spare'] for v in frames[0]['views']] == [4675,4675]
+            casts = [a for a in records[0]['rolls'] if a['side']==1 and a['style']=='barrage']
+            assert casts and all(frames[a['tick']+1]['views'][1]['weapon']==4675 for a in casts)
+            print('Verified both Ancient staves and',len(casts),'Barrage rolls',flush=True)
         assert len(records[0]['frames'])==entry['ticks']+1 and records[0]['rolls']
         assert all(s[key] not in json.dumps(records) for key in ('name','opponent','world'))
         assert not records[0]['frames'][-1]['inputs'][0]
@@ -135,6 +141,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert names[group] in page.locator("#current").inner_text()
             ancient = group == "frozen-range"
             assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
+            assert ("Ancient staff" in page.locator("#kit").inner_text()) == ancient
             assert ("Ice Barrage" in page.locator("#kit").inner_text()) == ancient
             assert ("Ancient Magicks" in page.locator("#gear").inner_text()) == ancient
             assert ("Ice Barrage" in page.locator("#rules").inner_text()) == ancient

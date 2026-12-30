@@ -317,7 +317,7 @@ export async function trainBench(spec: {
             const i = match.side;
             const mode = study.technique;
             const send = (a: MobileAction) => {
-                const action = gear?.[i].goondelf ? kitAction(a) : a;
+                const action = gear?.[i].goondelf ? kitAction(a, gear[i].spare) : a;
                 if (match.compareReversal) oracle.push(action);
                 else bufferAction(clients[i],action);
             };
@@ -342,7 +342,7 @@ export async function trainBench(spec: {
                 pressure.intercept.walkable = isLineOfWalk;
             if (pressure?.recover) pressure.sight = isLineOfSight;
             decide[rival] = successor(study.rivalPolicy, !!gear[rival].deathmatch, decide[rival],
-                { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a)));
+                { changes: 0 }, decisionLog(), a => bufferAction(clients[rival], kitAction(a, gear[rival].spare)));
         }
         if (match && study?.feint) {
             const rival = 1 - match.side;
@@ -354,7 +354,7 @@ export async function trainBench(spec: {
         }
         const extras: MobileAction[][] = [[],[]];
         if (gear) for (const i of [0,1]) {
-            if (gear[i].goondelf) decide[i] = match ? onKit(decide[i]) :
+            if (gear[i].goondelf) decide[i] = match ? onKit(decide[i], gear[i].spare) :
                 arenaOpponent(mobile![i],i,gear[i],a=>{ extras[i].push(a);bufferAction(clients[i],a); });
         }
         if (match?.compareReversal) {

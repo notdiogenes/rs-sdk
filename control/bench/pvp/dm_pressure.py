@@ -325,9 +325,9 @@ def efficiency_intervals(rows,arms):
     return result
 
 
-def tables(rows,models):
+def tables(rows,models,*,groups_for=groups):
     scores, differences, paired = [], [], []
-    for panel,cell,foe,group,arms in groups(rows,('control',*models)):
+    for panel,cell,foe,group,arms in groups_for(rows,('control',*models)):
         labels = dict(panel=panel,cell=cell,rival=foe)
         data = {a:[r for r in group if r['arm']==a] for a in arms}
         measures = {a:score(part) for a,part in data.items()}

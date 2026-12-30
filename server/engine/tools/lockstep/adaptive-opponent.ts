@@ -12,11 +12,12 @@ export function arenaOpponent(
 ) {
     const base = tactics(plan, seat);
     if (!kit?.goondelf) {
-        if (plan.adaptive) throw Error('Adaptive requires the observed Saradomin kit');
+        if (plan.adaptive) throw Error('Adaptive requires the observed Goondelf kit');
         return base;
     }
-    if (!plan.adaptive) return onKit(base);
+    if (!plan.adaptive) return onKit(base, kit.spare);
     return onKit(
-        successor(plan.adaptive, !!kit.deathmatch, base, { changes: 0 }, decisionLog(), a => send(kitAction(a)))
+        successor(plan.adaptive, !!kit.deathmatch, base, { changes: 0 }, decisionLog(), a => send(kitAction(a, kit.spare))),
+        kit.spare
     );
 }

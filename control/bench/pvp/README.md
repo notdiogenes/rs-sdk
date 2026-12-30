@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Timed v12 qualification and Ancient staff compatibility](TIMED-V12.md)
+
 [Deathmatch efficiency against Interceptor and Frozen Range](DM-PRESSURE.md)
 
 [Tribrid v11 · Frozen Range in Fleet Desk](FROZEN-RANGE-V11.md)

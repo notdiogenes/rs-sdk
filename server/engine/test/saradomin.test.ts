@@ -42,3 +42,17 @@ test('open with charged magic and return control on a two-tile retreat', () => {
     expect(packets).toEqual([{ charge: true }, { equip: 3387, slot: 3 }, { equip: 4093, slot: 4 }, { equip: 2415, slot: 2 }]);
     expect(next(1, { ...view, foeZ: 3687 })).toEqual({ cast: 2, component: 1592 });
 });
+
+test('Ancient staff uses the learned staff role but equips the real item from its slot', () => {
+    const spare = 4675;
+    const actual = { ...input, spare, foe: { ...input.foe, weapon: spare },
+        pack: [[2, spare, 1], ...input.pack!.slice(1)] };
+    const v = kitView(actual);
+    expect(v).toEqual(kitView(input));
+    expect(kitAction({ equip: 2417, slot: 2 }, spare)).toEqual({ equip: spare, slot: 2 });
+    expect(kitAction({ cast: 2, component: 12891 }, spare)).toEqual({ cast: 2, component: 12891 });
+    const equipped = kitView({ ...actual, weapon: spare, worn: [spare,2497] } as MobileView);
+    expect(equipped.weapon).toBe(2417);
+    expect(equipped.worn![0]).toBe(2417);
+    expect(actual.pack[0][1]).toBe(spare);
+});
