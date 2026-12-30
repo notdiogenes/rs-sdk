@@ -90,6 +90,8 @@ function npcEvidence(npc: NearbyNpc, action = pocket) {
         distance: npc.distance, reachable: npc.reachable, option: option?.text, optionIndex: option?.opIndex };
 }
 
+class PickpocketBankTravelError extends Error {}
+
 export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
     const { bot, sdk } = context;
     const world = () => sdk.getState();
@@ -477,7 +479,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             if (distance(x, z) > 4) describe(lumbridge ? pickpocketActiveLabels.walkToDraynor : pickpocketActiveLabels.walkToArdougne);
             const bankLevel = inPickpocketArea(lumbridge) ? undefined : 0;
             if (!await reach(x, z, 4, { auditing, intent: 'Reach the bank to clear backpack space', level: bankLevel })) {
-                throw new Error('Could not reach the pickpocket supply bank.');
+                throw new PickpocketBankTravelError('Could not reach the pickpocket supply bank.');
             }
             const opened = await auditOperation('open-bank', 'Open the bank to deposit spare items', {}, world,
                 () => bot.openBank(), actionResult);
@@ -630,6 +632,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
         const foodReserve = focus === 'heroes' || focus === 'adaptive' ? 4 : 2;
         const food = sharkStockLimit === undefined ? isPickpocketFood : isSharkSupply;
         let lowStock: { banked: number; carried: number } | undefined;
+        let failedBankTrips = 0;
         const visitSupplyBank = async (reason: 'starting-backpack' | 'food-reserve' | 'inventory-space' | 'loot-batch' | 'recovery') => {
             if (Date.now() < nextBank) return false;
             phase('thieving-banking', banking ? pickpocketActiveLabels.bank : pickpocketActiveLabels.deposit);
@@ -638,6 +641,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             const foodBefore = foodSlots(food);
             try {
                 lowStock = await bankPickpocketSupplies(lumbridge, banking, auditing, describe, reason !== 'starting-backpack', sharkStockLimit, alch);
+                failedBankTrips = 0;
                 motion?.banked();
                 successesAtBank = successes;
                 banked = true;
@@ -645,6 +649,10 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 throwIfExecutionAborted();
                 if (world()?.bank.isOpen) throw error;
                 reportError('thieving-banking-error', error);
+                failedBankTrips = error instanceof PickpocketBankTravelError && !changedLife() ? failedBankTrips + 1 : 0;
+                if (failedBankTrips >= 3) {
+                    throw new Error(`Could not reach the pickpocket supply bank after ${failedBankTrips} consecutive trips.`, { cause: error });
+                }
                 nextBank = Date.now() + 45_000;
             }
             const foodAfter = foodSlots(food);
@@ -671,6 +679,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                 motion?.reset();
                 supplyLife = world()?.player?.lifeId;
                 backpackReady = false;
+                failedBankTrips = 0;
                 nextBank = nextFood = 0;
                 rejectedTargets.clear();
             }

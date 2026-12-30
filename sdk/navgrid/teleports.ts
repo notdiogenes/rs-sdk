@@ -18,7 +18,7 @@
 //   skill_magic/configs/magic_staff.dbrow:1-31      staff -> element (worn in wearpos_rhand only, magic.rs2:63)
 //   general/scripts/enchanted_jewellry/amulet_of_glory.rs2:1-35   opheld4 Rub, p_choice5, wildy > 30 blocks,
 //             EXACT coords (no map_findsquare), amulet_of_glory_4..1 -> next stage, plain amulet = "lost its charge"
-//   general/scripts/enchanted_jewellry/ring_of_dueling.rs2:1-31     opheld4 Rub, p_choice2, wildy > 20, scatter 2
+//   general/scripts/enchanted_jewellry/ring_of_dueling.rs2:1-31     opheld4 Rub, p_choice3, wildy > 20, scatter 2
 //   general/scripts/enchanted_jewellry/necklace_of_minigames.rs2:1-29  opheld4 Rub, p_choice2, wildy > 20, scatter 2
 // UNDERGROUND / UPPER FLOORS: none of these scripts checks the plane or the z+6400 underground, so a
 // teleport is castable from a dungeon or an upper floor (the caller can forbid it: `fromUnderground:false`).
@@ -96,17 +96,17 @@ export const TELEPORTS: readonly TeleportDef[] = [
       landing: { level: 0, x: 3087, z: 3496 }, scatter: 0, maxWildy: 30, source: 'enchanted_jewellry/amulet_of_glory.rs2:13,19,30 (0_48_54_15_40)' },
     { id: 'glory-karamja', label: 'Amulet of glory -> Karamja', kind: 'item', members: true, items: GLORY_CHARGED, choice: 'Karamja',
       landing: { level: 0, x: 2918, z: 3176 }, scatter: 0, maxWildy: 30, source: 'enchanted_jewellry/amulet_of_glory.rs2:13,19,31 (0_45_49_38_40)' },
-    { id: 'glory-draynor', label: 'Amulet of glory -> Draynor Village', kind: 'item', members: true, items: GLORY_CHARGED, choice: 'Draynor',
+    { id: 'glory-draynor', label: 'Amulet of glory -> Draynor Village', kind: 'item', members: true, items: GLORY_CHARGED, choice: 'Draynor Village',
       landing: { level: 0, x: 3105, z: 3251 }, scatter: 0, maxWildy: 30, source: 'enchanted_jewellry/amulet_of_glory.rs2:13,19,32 (0_48_50_33_51)' },
     { id: 'glory-alkharid', label: 'Amulet of glory -> Al Kharid', kind: 'item', members: true, items: GLORY_CHARGED, choice: 'Al Kharid',
       landing: { level: 0, x: 3293, z: 3163 }, scatter: 0, maxWildy: 30, source: 'enchanted_jewellry/amulet_of_glory.rs2:13,19,33 (0_51_49_29_27)' },
-    { id: 'dueling-arena', label: 'Ring of dueling -> Duel Arena', kind: 'item', members: true, items: DUELING_RINGS, choice: 'Duel Arena',
+    { id: 'dueling-arena', label: 'Ring of dueling -> Duel Arena', kind: 'item', members: true, items: DUELING_RINGS, choice: 'Al Kharid Duel Arena',
       landing: { level: 0, x: 3315, z: 3235 }, scatter: 2, maxWildy: 20, source: 'enchanted_jewellry/ring_of_dueling.rs2:7,12,21 (0_51_50_51_35)' },
-    { id: 'games-burthorpe', label: 'Games necklace -> Burthorpe Games Rooms', kind: 'item', members: true, items: GAMES_NECKLACES, choice: 'Burthorpe',
+    { id: 'games-burthorpe', label: 'Games necklace -> Burthorpe Games Rooms', kind: 'item', members: true, items: GAMES_NECKLACES, choice: 'Burthorpe Games Rooms',
       landing: { level: 0, x: 2207, z: 4940 }, scatter: 2, maxWildy: 20, source: 'enchanted_jewellry/necklace_of_minigames.rs2:7,12,21 (0_34_77_31_12)' },
     // ---- TRAVEL NETWORK ----
     // ring_of_dueling.rs2:7 p_choice3_header option 2 "Castle Wars Arena.", :11-19 wildy > 20 + pre_tele_checks, :23 map_findsquare(0_38_48_8_18, 0, 2)
-    { id: 'dueling-castlewars', label: 'Ring of dueling -> Castle Wars', kind: 'item', members: true, items: DUELING_RINGS, choice: 'Castle Wars',
+    { id: 'dueling-castlewars', label: 'Ring of dueling -> Castle Wars', kind: 'item', members: true, items: DUELING_RINGS, choice: 'Castle Wars Arena',
       landing: { level: 0, x: 2440, z: 3090 }, scatter: 2, maxWildy: 20, source: 'enchanted_jewellry/ring_of_dueling.rs2:7,23 (0_38_48_8_18)' },
     // quests/quest_viking/scripts/viking_olaf.rs2:246-262 [opheld1,magic_strung_lyre]: wildy > 20 blocks (:248-252), pre_tele_checks,
     // map_findsquare(0_41_56_38_60, 0, 2) (:260), then the lyre becomes viking_strung_lyre 3689 (:262: one charge; recharged at the

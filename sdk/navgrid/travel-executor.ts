@@ -1,3 +1,4 @@
+import { chooseTeleport, teleportMenu } from './teleport-dialog';
 import { crossObstacle, singleObjectOperation } from '../obstacle';
 import { auditEvent } from '../audit-trace';
 import { abortable, executionContext, gameplayNow, throwIfExecutionAborted } from '../execution-context';
@@ -29,6 +30,15 @@ function freshDialogue(before: BotWorldState, after: BotWorldState, fragments: r
         matchesText(display)) return true;
     return (after.recentDialogs ?? []).some(d => d.observationId !== undefined && before.revision !== undefined &&
         d.observationId > before.revision && matchesText(d.text.join(' ').replace(/\s+/g, ' ')));
+}
+function teleportBlocked(s: BotWorldState) {
+    return s.bank?.isOpen || s.shop?.isOpen || s.dialog.isOpen || s.interface.isOpen ||
+        s.modalOpen || s.trade?.isOpen || s.ge?.isOpen;
+}
+function teleportRefusal(s: BotWorldState, tick: number, revision?: number) {
+    return s.gameMessages.find(m => m.type === 0 &&
+        (revision !== undefined && m.observationId !== undefined ? m.observationId > revision : m.tick > tick) &&
+        TELEPORT_REFUSALS.some(fragment => m.text.toLowerCase().includes(fragment.toLowerCase())))?.text;
 }
 function atAdmissionProbe(portal: Portal, at: Coord): boolean {
     return portal.action?.kind === 'npc' && portal.action.probeAdmission === true && portal.level === at.level &&
@@ -590,10 +600,17 @@ class ToolkitRouteExecution {
         return await this.drive(landed, { choices: action?.kind === 'oploc' ? action.choose : undefined, beforePage }) ? done : unconfirmed();
     }
 
+    private rejectedTeleport(sent: ActionResult, from: Coord): ActionResult {
+        throwIfExecutionAborted();
+        const current = this.sdk.getState();
+        if (sent.reason !== 'client_rejected' || !this.active(current) || this.sdk.getStateAge() > 2000 ||
+            !matches(tile(current)!, from) || teleportBlocked(current)) return sent;
+        return fail(sent.message, 'replan_teleport');
+    }
+
     private async castSpell(leg: TeleportLeg, state: BotWorldState, from: Coord, definition: TeleportDef): Promise<ActionResult> {
         const { tick, revision } = state;
-        const blocked = (s: BotWorldState) => s.bank?.isOpen || s.shop?.isOpen || s.dialog.isOpen || s.interface.isOpen;
-        if (blocked(state)) return fail(`Close the open interface before using ${leg.label}.`);
+        if (teleportBlocked(state)) return fail(`Close the open interface before using ${leg.label}.`);
         const runes = definition.runes ?? [];
         const counts = (s: BotWorldState) => runes.map(({ obj }) =>
             s.inventory.reduce((n, i) => i.id === obj ? n + i.count : n, 0));
@@ -602,7 +619,7 @@ class ToolkitRouteExecution {
         const xp = magicXp(state);
         throwIfExecutionAborted();
         const sent = await this.sdk.sendClickComponent(definition.spellCom!);
-        if (!sent.success) return sent;
+        if (!sent.success) return this.rejectedTeleport(sent, from);
 
         // IF_BUTTON acknowledgement only confirms dispatch. The game removes runes and grants
         // XP before the delayed jump. Remember transient evidence even if the animation ends.
@@ -612,9 +629,7 @@ class ToolkitRouteExecution {
             if (this.landed(s, from, leg.dest, leg.scatter + 2)) return true;
             started ||= s.player?.animId === 714 || s.player?.spotanimId === 111 ||
                 magicXp(s) !== xp || counts(s).some((n, i) => n !== before[i]);
-            refusal ??= s.gameMessages.find(m => m.type === 0 &&
-                (revision !== undefined && m.observationId !== undefined ? m.observationId > revision : m.tick > tick) &&
-                TELEPORT_REFUSALS.some(fragment => m.text.toLowerCase().includes(fragment.toLowerCase())))?.text;
+            refusal ??= teleportRefusal(s, tick, revision);
             return !!refusal && !started;
         };
         const after = await this.observe(observeCast, 12_000) ?? this.sdk.getState();
@@ -633,7 +648,7 @@ class ToolkitRouteExecution {
         // A refusal or a full timeout with fresh, unchanged state permits a non-teleport route.
         // Never use a frozen feed, an in-flight cast, or unexpected movement as permission to walk.
         const recover = !started && (refusal || elapsed >= 5) && this.sdk.getStateAge() <= 2000 &&
-            !blocked(after) && matches(tile(after)!, from);
+            !teleportBlocked(after) && matches(tile(after)!, from);
         return fail(message, recover ? 'replan_teleport' : 'unconfirmed_transition');
     }
 
@@ -649,13 +664,45 @@ class ToolkitRouteExecution {
             }
             return this.castSpell(leg, state, from, definition);
         }
-        const item = state.inventory.find(i => leg.items?.includes(i.id));
-        const beforePage = dialogPageKey(this.sdk.getState());
-        const sent = item ? await this.sdk.sendUseItem(item.slot, leg.itemOp ?? 4) : fail('Teleport action unavailable.', 'portal_unavailable');
-        if (!sent.success) return sent;
-        const landed = await this.drive(s => this.landed(s, from, leg.dest, leg.scatter + 2),
-            { beforePage, choices: leg.choice ? [`^${leg.choice.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : undefined });
-        return landed ? done : fail(`Could not confirm ${leg.label} landed near ${place(leg.dest)}.`);
+        const item = state.inventory.find(i => definition.items?.includes(i.id));
+        if (!item || leg.kind !== 'item') return fail('Teleport action unavailable.', 'portal_unavailable');
+        const { tick, revision } = state;
+        const { slot, id, count } = item;
+        let started = false;
+        let refusal: string | undefined;
+        const finished = (s: BotWorldState) => {
+            started ||= s.player?.animId === 714 || s.player?.spotanimId === 111 ||
+                !s.inventory.some(i => i.slot === slot && i.id === id && i.count === count) || !matches(tile(s)!, from);
+            refusal ??= teleportRefusal(s, tick, revision);
+            return this.landed(s, from, leg.dest, leg.scatter + 2) || (!!refusal && !started);
+        };
+        const choice = definition.choice;
+        let page: BotWorldState | undefined = state;
+        if (!state.dialog.isOpen) {
+            const sent = await this.sdk.sendUseItem(slot, definition.itemOp ?? 4);
+            if (!sent.success) return this.rejectedTeleport(sent, from);
+            page = await this.observe(s => finished(s) || (!!choice && s.dialog.isOpen && !s.dialog.isWaiting), 12_000);
+        }
+        throwIfExecutionAborted();
+        let attemptTick = tick;
+        if (page && !finished(page) && page.dialog.isOpen) {
+            if (!choice || started || this.sdk.getStateAge() > 2000 || teleportMenu(page)?.items !== definition.items) {
+                return fail(`Cannot select ${leg.label} from the open dialogue.`, 'transport_dialogue_unconfirmed');
+            }
+            attemptTick = page.tick;
+            const selected = await chooseTeleport(this.sdk, page, choice);
+            if (!selected?.success) return selected ?? fail('Teleport dialogue changed before selection.');
+            await this.observe(finished, 12_000);
+        }
+        throwIfExecutionAborted();
+        const after = this.sdk.getState();
+        if (!this.active(after)) return fail(`Player state changed during ${leg.label}.`);
+        finished(after);
+        if (this.landed(after, from, leg.dest, leg.scatter + 2)) return done;
+        const recover = !started && (refusal || after.tick - attemptTick >= 5) && this.sdk.getStateAge() <= 2000 &&
+            !teleportBlocked(after);
+        return fail(`Could not confirm ${leg.label} landed near ${place(leg.dest)}.${refusal ? ' ' + refusal : ''}`,
+            recover ? 'replan_teleport' : 'unconfirmed_transition');
     }
 }
 

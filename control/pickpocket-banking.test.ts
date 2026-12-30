@@ -308,3 +308,25 @@ test('a new life after closing the bank invalidates the old shark total before s
     expect(a.visits()).toBe(2);
     expect(picks).not.toHaveBeenCalled();
 });
+
+test('a stranded knight run stops after three failed bank trips, excluding cooldown polls', async () => {
+    const a = account('Ardougne', [item(2560, 'Ring of dueling(4)', 1, 4)]);
+    Object.assign(a.state.player!, { worldX: 3378, worldZ: 3266, hp: 99, maxHp: 99 });
+    let now = Date.now();
+    const clock = spyOn(Date, 'now').mockImplementation(() => now);
+    let attempts = 0;
+    Object.assign(a.ctx.bot, { travelTo: async () => {
+        attempts++;
+        return { success: false, reason: 'no_path', message: 'Walking failed' };
+    } });
+    Object.assign(a.ctx.sdk, { waitForTicks: async (ticks: number) => {
+        a.state.tick += ticks;
+        now += 10_000;
+        if (a.state.tick > 200) throw new Error('Retry limit exceeded');
+    } });
+    try {
+        await expect(adventure(a.ctx).pickpocket('knights', true)).rejects.toThrow('after 3 consecutive trips');
+        expect(attempts).toBe(3);
+        expect(a.visits()).toBe(0);
+    } finally { clock.mockRestore(); }
+});

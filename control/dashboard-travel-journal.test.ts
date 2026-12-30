@@ -62,7 +62,16 @@ test('an external travel command uses the saved journal and explains an unreport
             combat: { inCombat: false, lastDamageTick: -1 } },
         modalOpen: false, interface: { isOpen: false }, dialog: { isOpen: false }, bank: { isOpen: false },
         shop: { isOpen: false }, trade: { isOpen: false } } as unknown as BotWorldState;
+    const cancel = spyOn(BotSDK.prototype, 'clickDialogByText').mockImplementation(async pattern => {
+        expect(pattern).toBeInstanceOf(RegExp);
+        expect('Nowhere.').toMatch(pattern);
+        expect('Castle Wars Arena.').not.toMatch(pattern);
+        state.dialog.isOpen = false;
+        state.tick++;
+        return { success: true, message: 'Cancelled' };
+    });
     const spies = [
+        cancel,
         spyOn(BotSDK.prototype, 'connect').mockResolvedValue(undefined),
         spyOn(BotSDK.prototype, 'getState').mockReturnValue(state),
         spyOn(BotSDK.prototype, 'getStateAge').mockReturnValue(0),
@@ -86,7 +95,16 @@ test('an external travel command uses the saved journal and explains an unreport
         const unavailable = await run();
         expect(unavailable.status).toBe('failed');
         expect(unavailable.message).toContain('Verify Priest in Peril completion');
+        state.dialog = { isOpen: true, isWaiting: false, pageId: 'existing',
+            options: ['Stay here.', 'Castle Wars Arena.', 'Nowhere.'].map((text, i) => ({ index: i + 1, text, componentId: i + 100 })) };
+        expect((await run({ 8115: 'complete' })).message).toContain('no longer at a safe point');
+        state.dialog.options[0]!.text = 'Al Kharid Duel Arena.';
+        state.player!.combat!.inCombat = true;
+        expect((await run({ 8115: 'complete' })).message).toContain('no longer at a safe point');
+        expect(cancel).not.toHaveBeenCalled();
+        state.player!.combat!.inCombat = false;
         expect((await run({ 8115: 'complete' })).status).toBe('succeeded');
+        expect(cancel).toHaveBeenCalledTimes(1);
         expect(state.questJournal).toBeUndefined();
     } finally {
         for (const spy of spies) spy.mockRestore();

@@ -456,7 +456,7 @@ test.each([false, true])('surface spell refusal respects fallbackWithoutTeleport
     try {
         const result = await bot.travelTo(camelot.dest, { fallbackWithoutTeleports });
         expect(result.success).toBe(fallbackWithoutTeleports);
-        expect(search).toHaveBeenCalledTimes(fallbackWithoutTeleports ? 2 : 1);
+        expect(search).toHaveBeenCalledTimes(1);
         expect(clicks).toEqual([1174]);
         const end = fallbackWithoutTeleports ? camelot.dest : westBank;
         expect(state.player).toMatchObject({ worldX: end.x, worldZ: end.z, level: end.level });
@@ -585,3 +585,104 @@ for (const mode of ['incomplete', 'direct', 'stale', 'menu'] as const) {
         if (mode === 'stale') expect(result.reason).toBe('unconfirmed_transition');
     });
 }
+
+const nomad = { x: 3378, z: 3266, level: 0 };
+const southBank = { x: 2656, z: 3283, level: 0 };
+const castleWars = teleportLeg(teleportById('dueling-castlewars')!);
+function ringFixture() {
+    const f = travelFixture(nomad);
+    const { sdk, state, move } = f;
+    state.inventory = [{ ...staff, slot: 4, id: 2560, name: 'Ring of dueling(4)' }];
+    const open = () => {
+        state.dialog = { isOpen: true, isWaiting: false, pageId: 'ring',
+            options: ['Al Kharid Duel Arena.', 'Castle Wars Arena.', 'Nowhere.']
+                .map((text, i) => ({ index: i + 1, text, componentId: 100 + i })) };
+    };
+    const rub = spyOn(sdk, 'sendUseItem').mockImplementation(async () => {
+        open();
+        return { success: true, message: 'Rubbed' };
+    });
+    const click = spyOn(sdk as unknown as { sendAction(action: unknown): Promise<{ success: boolean; message: string }> }, 'sendAction').mockImplementation(async action => {
+        expect(action).toMatchObject({ type: 'clickDialogOption', optionIndex: 2, guard: { pageId: 'ring', componentId: 101 } });
+        state.dialog.isOpen = false;
+        move(castleWars.dest);
+        return { success: true, message: 'Selected' };
+    });
+    Object.assign(sdk, { state, getStateAge: () => 50 });
+    const execute = () => executeToolkitRoute(sdk, { lifeId: 1 }, [{ waypoints: [nomad], teleport: castleWars }],
+        southBank, 4, f.walk);
+    return { ...f, open, rub, click, execute };
+}
+
+test.each([true, false])('Castle Wars selects the actual ring choice once (already open: %s)', async existing => {
+    const { open, execute, rub, click } = ringFixture();
+    if (existing) open();
+    expect((await execute()).success).toBe(true);
+    expect(rub).toHaveBeenCalledTimes(existing ? 0 : 1);
+    expect(click).toHaveBeenCalledTimes(1);
+});
+
+test('a failed ring with fresh stationary ticks walks directly before considering another shortcut', async () => {
+    const { bot, rub, state, click } = ringFixture();
+    rub.mockImplementation(async () => {
+        state.tick += 30;
+        return { success: true, message: 'Sent' };
+    });
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async (from, to, opts) => {
+        if (!opts.teleports?.only) return { id: 1, plan: [{ waypoints: [from], teleport: castleWars }] };
+        expect(opts.teleports.only).toEqual([]);
+        return { id: 2, plan: [{ waypoints: [from, to] }] };
+    });
+    try {
+        expect((await bot.travelTo(southBank)).success).toBe(true);
+        expect(search).toHaveBeenCalledTimes(1);
+        expect(rub).toHaveBeenCalledTimes(1);
+        expect(click).not.toHaveBeenCalled();
+        expect(state.player).toMatchObject({ worldX: southBank.x, worldZ: southBank.z });
+    } finally { search.mockRestore(); }
+});
+
+test.each(['quest', 'partial', 'waiting', 'stale', 'different jewellery'])('do not touch a %s menu on resume', async mode => {
+    const { state, sdk, rub, click, open, execute } = ringFixture();
+    open();
+    if (mode === 'quest') state.dialog.options[0]!.text = 'Tell me about Castle Wars.';
+    if (mode === 'partial') state.dialog.options.pop();
+    if (mode === 'waiting') state.dialog.isWaiting = true;
+    if (mode === 'stale') sdk.getStateAge = () => 3000;
+    if (mode === 'different jewellery') state.dialog.options = [{ index: 1, text: 'Burthorpe Games Rooms.' }, { index: 2, text: 'Nowhere.' }];
+    expect((await execute()).success).toBe(false);
+    expect(rub).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
+});
+
+test.each(['stale', 'animation', 'charge', 'moved', 'life', 'no ticks', 'interface'])(
+    'no walking fallback for an uncertain item teleport (%s)', async mode => {
+        const { state, sdk, move, rub, execute } = ringFixture();
+        rub.mockImplementation(async () => {
+            if (mode !== 'no ticks') state.tick += 30;
+            if (mode === 'stale') sdk.getStateAge = () => 3000;
+            if (mode === 'animation') state.player!.animId = 714;
+            if (mode === 'charge') state.inventory[0]!.id = 2562;
+            if (mode === 'moved') move({ ...nomad, x: nomad.x + 1 });
+            if (mode === 'life') state.player!.lifeId = 2;
+            if (mode === 'interface') state.interface.isOpen = true;
+            return { success: true, message: 'Sent' };
+        });
+        expect((await execute()).reason).toBe('unconfirmed_transition');
+        expect(rub).toHaveBeenCalledTimes(1);
+    });
+
+test('a refused rub cannot loop even if the planner returns the same ring again', async () => {
+    const { bot, rub, sdk } = ringFixture();
+    Object.assign(bot, { _walkToRoute: async () => ({ success: false, reason: 'no_path', message: 'Blocked' }) });
+    sdk.canRouteToTile = async () => false;
+    rub.mockResolvedValue({ success: false, message: 'Rejected', phase: 'validation', reason: 'client_rejected' });
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async from =>
+        ({ id: 1, plan: [{ waypoints: [from], teleport: castleWars }] }));
+    try {
+        expect((await bot.travelTo(southBank)).reason).toBe('portal_unavailable');
+        expect(search).toHaveBeenCalledTimes(2);
+        expect(search.mock.calls[1]![2].teleports?.only).toEqual([]);
+        expect(rub).toHaveBeenCalledTimes(1);
+    } finally { search.mockRestore(); }
+});

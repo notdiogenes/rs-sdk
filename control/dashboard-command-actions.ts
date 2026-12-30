@@ -3,6 +3,7 @@ import { prepareInventoryCommand } from '../sdk/inventory-command';
 import { isBankCommand, type ItemCommand } from './dashboard-commands';
 import { BotActions } from '../sdk/actions';
 import { abortable, executionContext, executionWait, throwIfExecutionAborted } from '../sdk/execution-context';
+import { chooseTeleport, teleportMenu } from '../sdk/navgrid/teleport-dialog';
 import { nonJewelleryTeleports } from '../sdk/travel-supplies';
 import type { TravelTile } from '../sdk/travel-route';
 import { planTravelPreparation } from './dashboard-travel-supplies';
@@ -958,6 +959,23 @@ export async function prepareCollectionDonor(session: Session, items: CommandIte
     return { status: 'succeeded', message: withdrawal.message + ' Arrived for delivery.' };
 }
 
+// Fleet travel excludes jewellery. Cancel only an identified teleport menu
+// when every other handoff condition holds, then check the actual next state.
+async function clearTravelMenu(sdk: BotSDK, state: BotWorldState) {
+    if (!teleportMenu(state) || !isSafeTaskUpdateState({
+        ...state, dialog: { ...state.dialog, isOpen: false },
+    }, sdk.getStateAge())) return state;
+    const { tick, player } = state;
+    throwIfExecutionAborted();
+    const result = await chooseTeleport(sdk, state, 'Nowhere');
+    if (!result?.success) throw new Error(result?.message ?? 'Teleport menu changed before travel.');
+    const next = await sdk.waitForCondition(s => s.tick > tick && !s.dialog.isOpen, 5_000);
+    if (!isSafeTaskUpdateState(next, sdk.getStateAge()) || next.player?.lifeId !== player?.lifeId) {
+        throw new Error('Player state changed while closing the teleport menu.');
+    }
+    return next;
+}
+
 export async function executeFleetCommand(command: FleetCommand, profiles: [Profile, ...Profile[]],
     execution: CommandExecution, { pathfindingSocket, toolkitPlannerSocket, bankOnly, runtimeDir, browserBots, travelStock, travelJournal, recordBank, deliveryPreparation, expectedDelivery }: {
         pathfindingSocket?: string; toolkitPlannerSocket: string | null; bankOnly?: true; runtimeDir?: string;
@@ -997,7 +1015,8 @@ export async function executeFleetCommand(command: FleetCommand, profiles: [Prof
             const connected = await Promise.allSettled(sessions.map(async ({ name, sdk }) => {
                 await abortable(sdk.connect());
                 const tick = sdk.getState()?.tick;
-                const live = await sdk.waitForCondition(state => state.tick !== tick && !!state.player, 10_000);
+                let live = await sdk.waitForCondition(state => state.tick !== tick && !!state.player, 10_000);
+                if (command.action === 'travel' && live.dialog.isOpen) live = await clearTravelMenu(sdk, live);
                 if (!live.inGame || live.player?.isDead) throw new Error(`${name} is not ready in game.`);
                 if (bankOnly && !nearbyCommandBank(live)) throw new BankHandoffLost('The bot is no longer at a nearby bank.');
                 if (live.trade?.isOpen) throw new Error(`${name} already has an open trade.`);

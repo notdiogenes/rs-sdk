@@ -1127,8 +1127,8 @@ export class BotActions {
         }, this.sdk);
     }
 
-    /** Travel via known transitions until arrival or a route failure. An optional timeout limits the whole trip. */
-    async travelTo(destination: TravelTile, { timeout = null, tolerance = 0, report, allowedTeleports, fallbackWithoutTeleports = false }: {
+    /** Travel via known transitions. By default a confirmed teleport failure disables teleports for the rest of the trip and tries walking. An optional timeout limits the whole trip. */
+    async travelTo(destination: TravelTile, { timeout = null, tolerance = 0, report, allowedTeleports, fallbackWithoutTeleports = true }: {
         allowedTeleports?: readonly string[];
         fallbackWithoutTeleports?: boolean;
         timeout?: number | null; tolerance?: number; report?: (message: string) => void;
@@ -1248,6 +1248,12 @@ export class BotActions {
                 if (!isActive(after)) return { success: false, message: 'Player state changed during travel.' };
                 fallbackWithoutTeleports = false;
                 allowedTeleports = [];
+                if (shortcutOnly && sameWalkingRegion(position(after.player), destination)) {
+                    // Return to the direct walk below before considering another shortcut.
+                    canTryToolkit = true;
+                    report?.('Teleport failed. Walking directly with teleports disabled for the rest of this trip.');
+                    return;
+                }
                 report?.('Replanning from the observed tile without teleports for the rest of this trip.');
                 return tryToolkit(position(after.player), after, shortcutOnly);
             }
