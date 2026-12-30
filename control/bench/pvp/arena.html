@@ -235,7 +235,8 @@
                         <div><strong id="draws">0</strong>Draws</div>
                     </div>
                     <p id="recording" hidden><strong id="capture"></strong> · <a style="color:#91e2c2" target="_blank" rel="noopener" href="/bots/activity?view=pvp&amp;op=history">Fight history</a></p>
-                    <p>Each escape counts once, by either fighter. Quick restarts are unscored.</p>
+                    <p id="escape-score" hidden></p>
+                    <p>Only knockouts count as wins or losses. An escape by either or both fighters counts once. Quick restarts are unscored.</p>
                     <p>
                         Right-click the other player and choose Attack. Use your inventory and prayers as usual. <span id="rules"></span>
                     </p>
@@ -323,7 +324,7 @@
             const drill = byId('drill');
             let ladder;
             const standardKit = byId('kit').textContent;
-            const ancientKit = name => ['frozen-range', 'timed', 'blue'].includes(name);
+            const ancientKit = name => ['frozen-range', 'timed', 'blue', 'break-contact'].includes(name);
             const observedKit = name => name === 'adaptive' || name === 'interceptor' || ancientKit(name);
             function syncSelection() {
                 const observed = observedKit(group.value);
@@ -343,6 +344,7 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
+                    'break-contact': 'Matched Ancient Goondelf kits · Safety 50 · Levels 22 and 30. One policy for Escape and Deathmatch, also used by browser Full Combat.',
                     blue: 'Goondelf kit · Safety 50 · Levels 22 and 30. Ice Pursuit uses Ice Barrage in Escape and keeps v12’s Barrage Timing in Deathmatch.',
                     'timed': 'Goondelf kit · Safety 50 · Levels 22 and 30. Barrage Timing looks for an Ice Barrage opening when an adjacent opponent switches from magic to melee protection in Deathmatch. Escape uses Frozen Range.',
                     'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
@@ -447,7 +449,7 @@
                 const tribrid = state.group === 'tri' || ancient || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'
-                    : 'Run south to escape.' + (state.deep ? ' A 12-tile separation ends in a draw.' : '')) +
+                    : 'Run south across the boundary.' + (state.deep ? ' After combat lock ends, stay at least 12 tiles apart for 11 ticks to disengage.' : '')) +
                     (ancient ? ' Select Ice Barrage and click your opponent to freeze them.' : entangle ? ' Select Entangle and click your opponent to freeze them.' : '');
                 byId('kit').hidden = !tribrid;
                 byId('kit').textContent = ancient
@@ -485,6 +487,11 @@
                 const recover = !owner || (done && /disconnected|failed|Wrong/.test(state.outcome));
                 const counting = ['countdown', 'preparing'].includes(state.phase) && state.remaining > 0;
                 const fighting = state.phase === 'fighting';
+                const points = byId('escape-score');
+                points.hidden = state.deathmatch;
+                points.textContent = state.escapeScore
+                    ? 'Escape score · You ' + state.escapeScore.human.toFixed(2) + ' · Bot ' + state.escapeScore.bot.toFixed(2)
+                    : 'Escape score · ' + state.safety + '% survival + ' + (100 - state.safety) + '% disengagement';
                 for (const [key, value] of Object.entries(state.score)) byId(key).textContent = value;
                 byId('clock').textContent = state.ticks + ' ticks';
                 byId('phase').textContent = done ? state.outcome : {

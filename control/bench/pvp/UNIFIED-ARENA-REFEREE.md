@@ -1,6 +1,8 @@
 # Independent PvP Arena qualification · unified v14
 
-**Keep v13 Ice Pursuit as the Arena Frontier.** The frozen v14 had no sole knockout wins in Arena Escape and matched v13 in Deathmatch. This qualification covers the two matched-kit Arena modes. The [browser qualification](UNIFIED-REFEREE.md) evaluated a different Escape objective. [Decision and intervals](unified-arena-referee/qualification.json)
+**Historical result under the former draw rule.** The [subsequent qualification](ALIGNED-ARENA-REFEREE.md) used the browser Escape objective and promoted v14.
+
+**Under the original rules, v13 Ice Pursuit retained the Arena Frontier.** The frozen v14 had no sole knockout wins in Arena Escape and matched v13 in Deathmatch. This qualification covers the two matched-kit Arena modes. The [browser qualification](UNIFIED-REFEREE.md) evaluated a different Escape objective. [Decision and intervals](unified-arena-referee/qualification.json)
 
 ## Local results
 

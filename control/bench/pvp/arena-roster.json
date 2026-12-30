@@ -1,6 +1,7 @@
 {
-  "frontier": "blue",
+  "frontier": "break-contact",
   "names": {
+    "break-contact": "Tribrid v14 · Break Contact",
     "blue": "Tribrid v13 · Ice Pursuit",
     "timed": "Tribrid v12 · Barrage Timing",
     "frozen-range": "Tribrid v11 · Frozen Range",

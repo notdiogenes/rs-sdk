@@ -16,7 +16,7 @@ another round while the tab is visible. **Skip rematch countdown** removes
 the three-second delay on resets. Both controls start off.
 
 The session counts knockout wins, knockout losses, either player's escapes,
-and draws (double knockout or lost contact). Disconnects are unscored.
+and draws for double knockouts. A shared escape counts once. Disconnects and quick restarts are unscored. [Session counters](../../../server/engine/tools/lockstep/manual.ts)
 **Restart world** is for recovery after a disconnect. It clears the score,
 restarts the engine and reloads the tab. **Stop arena** shuts down the service.
 
@@ -37,30 +37,32 @@ The [importer](human_fights.py) deduplicates fight IDs and includes completed Go
 
 ### Match settings
 
-**Tribrid v13 · Ice Pursuit remains the Arena Frontier.** In [independent Arena qualification](UNIFIED-ARENA-REFEREE.md), v14 · Break Contact drew 497 of 512 direct Escape fights against v13 and lost the other 15. Arena awards a draw when fighters separate by 12 tiles. The [browser qualification](UNIFIED-REFEREE.md) instead followed fights through verified disengagement. Browser Full Combat continues to use v14. [Arena roster](arena-roster.json) · [Browser entry point](../../fleet-browser-game.js)
+**Tribrid v14 · Break Contact · Frontier** opens at level 30 with safety 50. Level 22 is also available. The [Arena launcher](arena.py) and [browser Full Combat](../../../server/webclient/src/bot/unified-candidate.ts) use the same [frozen checkpoint](unified/model.json). The [independent qualification](ALIGNED-ARENA-REFEREE.md) found a higher Escape score and fewer total survivals than v13, with a tie in Deathmatch.
 
-Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level 1**.
-**Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
-the player to their start. With escapes allowed, crossing south ends the round.
-At level 30, separation of 12 tiles also ends an open round in a draw.
+**Escape.** Cross the southern boundary or, at levels 22 and 30, hold at least 12 tiles of separation for 11 consecutive ticks after combat lock clears. Renewed combat or a shorter gap resets the count. The playable Arena checks each fighter separately and keeps both connected for rematches. The local Referee also checks that the engine accepts the measured fighter’s logout. [Round rules](../../../server/engine/tools/lockstep/manual.ts) · [Qualification runner](../../../server/engine/tools/lockstep/pvp.ts)
+
+At safety 50, survival earns 0.50 and disengagement earns another 0.50. A fighter who survives a KO receives 0.50 in Escape. An escaping fighter receives 1.00. A death earns zero. Only KO results affect the win and loss counters. For opponents offering other safety settings, the survival weight is safety divided by 100. The remaining weight goes to disengagement. [Score calculation](../../../server/engine/tools/lockstep/arena-rules.ts) · [Fight history](../../dashboard-pvp.ts)
+
+**Deathmatch** ends on knockout. Leaving the ring returns the fighter to their starting position. [Ring rules](../../../server/engine/tools/lockstep/arena-rules.ts)
 
 **Next opponent**, **Current opponent** and **Fight history** use the same [roster](arena-roster.json).
 Each fighter has a family, a two-digit version and a codename. **Frontier** marks the current
-release, Tribrid v13 · Ice Pursuit. The marker moves with the release. Recorded opponent IDs
+release, Tribrid v14 · Break Contact. The marker moves with the release. Recorded opponent IDs
 stay the same. Elo depends on the selected rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-**[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)**, **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v09 · Staff Feint** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+**[Tribrid v14 · Break Contact](ALIGNED-ARENA-REFEREE.md)**, **[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)**, **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v09 · Staff Feint** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
 Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
-Against Ice Pursuit, Barrage Timing and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
+Against Break Contact, Ice Pursuit, Barrage Timing and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
 Switch back to Pursuit to use its original equipment and settings.
 
 Opening Rush, Depth Switch, KO Pressure and Pursuit use the same tribrid kit and Entangle runes as Feint Switch.
 
 | Next opponent | What to try |
 |---|---|
+| **[Tribrid v14 · Break Contact](ALIGNED-ARENA-REFEREE.md)** | Compare the Escape scores at levels 22 and 30. Switch to Deathmatch for KO-only scoring. |
 | **[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)** | Play Escape against Ice Pursuit. Switch to Deathmatch to face the same behavior as Barrage Timing v12. |
 | **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)** | Compare Escape against Ice Pursuit and Barrage Timing at the same level. |
 | **Tribrid v11 · Frozen Range** | Try protecting against melee during a freeze. Watch when the bot steps out of whip range and when it closes again. |
@@ -100,7 +102,7 @@ See the [level 30 checks and safety 50 results](SAFETY50.md) and [original tacti
 **Stop arena** ends the match and removes temporary saves and traces.
 Closing the game tab leaves the service running. Reopen it and select **Restart world** to reconnect.
 
-**Tribrid v01 · Zamorak Flames** opens at safety 50. Both players receive the same
+Select **Tribrid v01 · Zamorak Flames** for the original safety 50 setup. Both players receive the same
 [kit](loadouts.py) including a whip, dragon dagger(p), Zamorak book, cape,
 black dragonhide body, dragon platelegs, two sharks, rune darts, Mystic
 robes, a Zamorak staff and runes. Both have 99 Ranged and Magic. Cast
@@ -121,7 +123,7 @@ game and map data over authenticated HTTP using the existing activity route.
 No new public port or separate systemd unit is needed. After changing engine,
 opponent or seeding code, rebuild the engine and standard client below and run
 `bash control/bench/pvp/pack-fleet.sh` with Bun 1.3.14 and GNU tar on Linux.
-Commit the resulting fleet-pack parts and checksum together. Runtime files
+For a controller-only change, use `bash control/bench/pvp/pack-fleet.sh --engine-only` to preserve the published game data and client. Check the package with `python3 control/bench/pvp/fleet_smoke.py --break-contact-only` and repeat with `--capture`. Commit the resulting fleet-pack parts and checksum together. Runtime files
 are extracted in a private temporary directory after verification.
 
 ## Local launcher

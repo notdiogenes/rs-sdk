@@ -301,6 +301,7 @@ type RoundStats = {
     styles: Record<string, { attacks: number; accurate: number; protected: number }>;
 };
 type MatchSummary = {
+    escapeScore?: { human: number; bot: number };
     id: string; start: number; opponent: string; outcome: string; mode: string; level: number;
     ticks: number; human: RoundStats; bot: RoundStats; valid: boolean; safety: number;
 };
@@ -319,6 +320,7 @@ function historyPage(matches: MatchSummary[]) {
             p.hp + ' HP · ' + p.prayer + ' Prayer left<br>' + attacks(p) + '</td>';
         return '<tr><td><strong>' + safe(m.outcome) + '</strong><br>' + date + ' ET<br>' + safe(opponent) + ' · ' +
             safe(m.mode) + ' · Level ' + m.level + '<br>Safety ' + m.safety + ' · ' + m.ticks + ' ticks' +
+            (m.escapeScore ? '<br>Escape score · You ' + m.escapeScore.human.toFixed(2) + ' · Bot ' + m.escapeScore.bot.toFixed(2) : '') +
             (!m.valid ? '<br>Review only' : '') + '</td>' + fighter(m.human) + fighter(m.bot) +
             '<td><a href="' + endpoint + '&amp;op=export&amp;id=' + safe(m.id) + '">Download</a></td></tr>';
     }).join('');

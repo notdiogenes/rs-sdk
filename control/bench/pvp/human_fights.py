@@ -30,7 +30,7 @@ def examples(fights):
                 or any(f['tick'] != i for i, f in enumerate(frames))):
             raise ValueError('Incomplete or incompatible capture')
         if not s['valid'] or s['kit'] != 'goondelf' or s['outcome'] not in (
-                'You win by KO', 'Bot wins by KO', 'Double KO', 'You escaped', 'Bot escaped', 'Contact lost · draw'):
+                'You win by KO', 'Bot wins by KO', 'Double KO', 'You escaped', 'Bot escaped', 'Both escaped', 'Contact lost · draw'):
             continue
         # Exclude idle KOs and rounds with no engaged human opponent.
         if not s['human']['inputs'] or not any(r['side']==0 for r in match['rolls']):

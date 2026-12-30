@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { containDeathmatch } from '../tools/lockstep/arena-rules.js';
+import { containDeathmatch, EscapeWindow, escapeResult, escapeScores } from '../tools/lockstep/arena-rules.js';
 import { spawn, type Pair } from '../tools/lockstep/gear.js';
 
 for (const studyLevel of [22, 30] as const) {
@@ -27,3 +27,35 @@ for (const studyLevel of [22, 30] as const) {
         }
     });
 }
+
+test('Escape requires contact and eleven uninterrupted clear ticks after combat', () => {
+    const window = new EscapeWindow();
+    for (let i = 0; i < 20; i++) expect(window.observe(false, true)).toBe(false);
+    expect(window.observe(true, false)).toBe(false);
+    for (const [lock, gap] of [[false, false], [true, true]] as const) {
+        for (let i = 0; i < 10; i++) expect(window.observe(false, true)).toBe(false);
+        expect(window.observe(lock, gap)).toBe(false);
+        expect(window.clearTicks).toBe(0);
+    }
+    for (let i = 0; i < 10; i++) expect(window.observe(false, true)).toBe(false);
+    expect(window.observe(false, true)).toBe(true);
+    expect(new EscapeWindow().observe(false, true)).toBe(false);
+});
+
+test('Escape scores survival separately from disengagement and knockout wins', () => {
+    expect(escapeResult(false, false)).toBeUndefined();
+    expect(escapeResult(true, false)).toBe('You escaped');
+    expect(escapeResult(false, true)).toBe('Bot escaped');
+    expect(escapeResult(true, true)).toBe('Both escaped');
+    for (const safety of [0, 25, 50, 75, 100]) {
+        const s = safety / 100;
+        expect(escapeScores('You escaped', safety)).toEqual({human: 1, bot: s});
+        expect(escapeScores('Bot escaped', safety)).toEqual({human: s, bot: 1});
+        expect(escapeScores('Both escaped', safety)).toEqual({human: 1, bot: 1});
+        expect(escapeScores('You win by KO', safety)).toEqual({human: s, bot: 0});
+        expect(escapeScores('Bot wins by KO', safety)).toEqual({human: 0, bot: s});
+        expect(escapeScores('Double KO', safety)).toEqual({human: 0, bot: 0});
+        expect(escapeScores('Player disconnected', safety)).toBeUndefined();
+        expect(escapeScores('Round reset', safety)).toBeUndefined();
+    }
+});

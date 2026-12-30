@@ -26,7 +26,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False, capture=False, frozen_only=False, timed_only=False, ice_pursuit_only=False):
+def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False, capture=False, frozen_only=False, timed_only=False, ice_pursuit_only=False, break_contact_only=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -45,6 +45,36 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
     page.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
     s = op("state")
     print("Launched", s["world"])
+    assert s['group'] == s['ladder']['frontier'] == 'break-contact'
+    assert s['deep'] and s['safety'] == 50 and not s['deathmatch']
+    assert 'Tribrid v14 · Break Contact · Frontier' in page.locator('#current').inner_text()
+    assert '50% survival' in page.locator('#escape-score').inner_text()
+    if capture and break_contact_only:
+        assert s['recording'] == 'ready' and not op('matches')['matches']
+        page.locator('#fight').click()
+        page.wait_for_function("document.querySelector('#capture').textContent==='Recording for training'", timeout=30000)
+        for _ in range(145):
+            r = op('state')
+            if r['phase'] == 'done':
+                break
+            page.wait_for_timeout(1000)
+        print('Round', r['outcome'], r['ticks'], r.get('escapeScore'), r['score'], flush=True)
+        assert r['phase'] == 'done' and r['recording'] == 'saved'
+        points = r['escapeScore']
+        page.wait_for_function("document.querySelector('#capture').textContent==='Fight saved'", timeout=5000)
+        label = 'Escape score · You %.2f · Bot %.2f' % (points['human'], points['bot'])
+        assert label == page.locator('#escape-score').inner_text()
+        if r['outcome'].endswith('escaped'):
+            assert r['score'] == dict(wins=0, losses=0, escapes=1, draws=0)
+            assert max(points.values()) == 1
+        entry, = op('matches')['matches']
+        assert entry['opponent'] == 'break-contact' and entry['generation'] == 14
+        assert entry['escapeScore'] == points and entry['outcome'] == r['outcome']
+        with urllib.request.urlopen(url+'history') as res:
+            assert label in res.read().decode()
+        print('Verified', label, 'in history and the session panel')
+        assert not errors, errors
+        return
     if capture:
         assert s['recording']=='ready' and not op('matches')['matches']
         page.check('#skip')
@@ -114,9 +144,9 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
                 assert len(set(training['fight'])) == 1
         assert not errors, errors
         return
-    if adaptive_only or interceptor_only or frozen_only or timed_only or ice_pursuit_only:
+    if adaptive_only or interceptor_only or frozen_only or timed_only or ice_pursuit_only or break_contact_only:
         names = s["ladder"]["names"]
-        assert s["group"] == "tri" and names["adaptive"] == "Tribrid v09 · Staff Feint"
+        assert s["group"] == "break-contact" and names["adaptive"] == "Tribrid v09 · Staff Feint"
         page.check("#skip")
         rounds = [("adaptive", 1, 0), ("adaptive", 22, 0), ("adaptive", 22, 1),
                   ("adaptive", 1, 1), ("pursuit", 1, 0), ("adaptive", 22, 1)]
@@ -132,17 +162,20 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert names['timed'] == 'Tribrid v12 · Barrage Timing'
             rounds = [('timed',1,0), ('timed',22,0), ('timed',22,1), ('timed',1,1),
                       ('frozen-range',22,1), ('interceptor',1,1), ('pursuit',1,0), ('timed',22,1)]
-        if ice_pursuit_only:
+        if ice_pursuit_only or break_contact_only:
             assert names['blue'] == 'Tribrid v13 · Ice Pursuit'
-            assert s['ladder']['frontier'] == 'blue'
+            assert s['ladder']['frontier'] == 'break-contact'
             options = page.locator('#group option').all_text_contents()
-            assert len(options) == len(names) == 15
-            assert [o for o in options if 'Frontier' in o] == ['Tribrid v13 · Ice Pursuit · Frontier']
+            assert len(options) == len(names) == 16
+            assert [o for o in options if 'Frontier' in o] == ['Tribrid v14 · Break Contact · Frontier']
             assert all(label.startswith(name + ' · ') for name, label in zip(names.values(), options))
             print('Verified roster', options, flush=True)
             rounds = [('blue',1,0), ('blue',22,0), ('blue',22,1), ('blue',1,1),
                       ('timed',22,1), ('timed',1,0), ('frozen-range',1,1), ('interceptor',22,1),
                       ('pursuit',1,0), ('blue',22,0)]
+        if break_contact_only:
+            rounds = [('break-contact',22,0), ('break-contact',1,1), ('break-contact',22,1),
+                      ('blue',22,0), ('timed',1,1), ('break-contact',1,0)]
         for i, (group, depth, dm) in enumerate(rounds):
             page.select_option("#group", group)
             page.select_option("#deep", str(depth))
@@ -151,11 +184,11 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
                 assert page.locator('#deep option[value="0"]').is_disabled()
                 assert page.locator('#safety option[value="100"]').is_disabled()
                 assert "two southward moves" in page.locator("#specialty").inner_text()
-            if group in ("frozen-range","timed","blue"):
+            if group in ("frozen-range","timed","blue","break-contact"):
                 assert page.locator('#deep option[value="0"]').is_disabled()
                 assert page.locator('#safety option[value="0"]').is_disabled()
-                assert "Ice Barrage" in page.locator("#specialty").inner_text()
-            if group in ("adaptive", "interceptor", "frozen-range", "timed", "blue"):
+                assert ("One policy" if group == 'break-contact' else "Ice Barrage") in page.locator("#specialty").inner_text()
+            if group in ("adaptive", "interceptor", "frozen-range", "timed", "blue", "break-contact"):
                 assert page.locator("#safety").input_value() == "50"
                 assert "Goondelf" in page.locator("#specialty").inner_text()
                 for mode in ("escape", "deathmatch"):
@@ -168,9 +201,10 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert r["round"] != before and r["world"] == s["world"]
             assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
                 group, True, depth == 22, bool(dm), 50), r
+            assert page.locator('#escape-score').is_visible() == (not dm)
             assert names[group] in page.locator("#current").inner_text()
             assert ('Frontier' in page.locator('#current').inner_text()) == (group == s['ladder']['frontier'])
-            ancient = group in ("frozen-range","timed","blue")
+            ancient = group in ("frozen-range","timed","blue","break-contact")
             assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
             assert ("Ancient staff" in page.locator("#kit").inner_text()) == ancient
             assert ("Ice Barrage" in page.locator("#kit").inner_text()) == ancient
@@ -188,7 +222,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
         print("Stopped")
         return
     if pursuit_only:
-        assert s["group"] == "tri"
+        assert s["group"] == "break-contact"
         assert s["ladder"]["names"]["pursuit"] == "Tribrid v08 · Pursuit"
         page.check("#skip")
         page.select_option("#group", "pursuit")
@@ -232,6 +266,8 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             }
         }).observe(document.querySelector('#veil'),{attributes:true,childList:true});
     }""")
+    page.select_option('#group', 'tri')
+    page.select_option('#deep', '0')
     page.locator("#fight").click()
 
     def combat():
@@ -344,6 +380,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--break-contact-only", action="store_true", help="Check v14 and legacy fighters across both Arena modes")
     parser.add_argument("--ice-pursuit-only", action="store_true", help="Check v13 Ice Pursuit rematches or add --capture for a KO")
     parser.add_argument("--timed-only", action="store_true", help="Check v12 rematches or add --capture for a KO")
     parser.add_argument("--frozen-only", action="store_true", help="Check v11 rematches or add --capture for Ice Barrage rolls")
@@ -373,7 +410,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only, args.capture, args.frozen_only, args.timed_only, args.ice_pursuit_only)
+                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only, args.capture, args.frozen_only, args.timed_only, args.ice_pursuit_only, args.break_contact_only)
         finally:
             try:
                 if origin:

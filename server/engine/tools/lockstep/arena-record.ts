@@ -1,3 +1,4 @@
+import { escapeScores } from './arena-rules.js';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ import type { Pair } from './gear.js';
 
 type Match = { group: string; gear: Pair; mid?: boolean; deep: boolean; deathmatch: boolean; safety: number; generation?: number };
 type Input = { kind: string; handled: boolean; [key: string]: number | boolean | string };
-const scored = new Set(['You win by KO', 'Bot wins by KO', 'Double KO', 'You escaped', 'Bot escaped', 'Contact lost · draw']);
+const scored = new Set(['You win by KO', 'Bot wins by KO', 'Double KO', 'You escaped', 'Bot escaped', 'Both escaped', 'Contact lost · draw']);
 
 // Only decoded gameplay messages. No player names, chat, credentials or raw packets.
 function inputs(players: Player[], receive: (side: number, input: Input) => void) {
@@ -86,6 +87,7 @@ export function recordFight(directory: string, spec: Match, players: Player[]) {
             });
             const id = Date.now() + '-' + randomUUID();
             const summary = { id, schema: 1, source: 'fleet-human', start, tickMs: 400, ticks, outcome,
+                escapeScore: spec.deathmatch ? undefined : escapeScores(outcome, spec.safety),
                 opponent: spec.group, generation: spec.generation, safety: spec.safety,
                 level: spec.mid ? 22 : spec.deep ? 30 : 1, mode: spec.deathmatch ? 'deathmatch' : 'escape',
                 kit: spec.gear[0].goondelf ? 'goondelf' : spec.group, valid, human: fighters[0], bot: fighters[1] };

@@ -1,4 +1,4 @@
-import { containDeathmatch } from './arena-rules.js';
+import { containDeathmatch, EscapeWindow, ESCAPE_CLEAR_TICKS } from './arena-rules.js';
 import { ZeroActor } from './zero.js';
 import { Exchange } from './zero-transfer.js';
 import { League, type Training } from './zero-train.js';
@@ -490,8 +490,7 @@ export async function trainBench(spec: {
                 decide[1-i]=(t,v)=>rival.step(t,v as MobileView,a=>bufferAction(clients[1-i],a));
             }
         }
-        let clearTicks = 0;
-        let combatLocked = false;
+        const escapeWindow = new EscapeWindow();
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -546,21 +545,20 @@ export async function trainBench(spec: {
             let normal = result(views);
             if (mixed?.arenaRelease && normal !== 'ko') {
                 if (ring) normal = null;
-                else if (views[0].foe.distance >= 12) normal = 'draw';
+                else if (!verifyEscape && views[0].foe.distance >= 12) normal = 'draw';
             }
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
             if (verifyEscape && match) {
                 const locked = players[match.side].preventLogoutUntil > World.currentTick;
-                combatLocked ||= locked;
-                clearTicks = combatLocked && !locked && normal === 'draw' ? clearTicks + 1 : 0;
+                escapeWindow.observe(locked, normal === 'draw');
                 // The reaction-time replay attempts once at the original
                 // confirmation tick + 8. A KO or an actual exit takes priority.
                 if (normal === 'draw') normal = null;
                 // Mixed sessions must retain separation for three clear ticks
                 // plus the full eight-tick manual reaction interval.
-                const delay = mixed?.verifyEscape ? 11 : 3;
-                if (!normal && (fixture?.probeAt === undefined ? clearTicks === delay : frame === fixture.probeAt))
+                const delay = mixed?.verifyEscape ? ESCAPE_CLEAR_TICKS : 3;
+                if (!normal && (fixture?.probeAt === undefined ? escapeWindow.clearTicks === delay : frame === fixture.probeAt))
                     normal = 'draw';
             }
             const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
@@ -698,6 +696,11 @@ export async function trainBench(spec: {
                             throw Error(`Unexpected disconnect for seed ${seed}`);
                         if (helper) helper.data.logoutAccepted = true;
                         record.outcome = 'logout';
+                        if (mixed?.arenaRelease) {
+                            const logoutProof = { seat: match.side, ...escapeWindow, accepted: true };
+                            Object.assign(record, { logoutProof });
+                            Object.assign(sample!, { logoutProof });
+                        }
                     } else if (fixture?.probeAt === undefined || World.getTotalPlayers() !== 2) {
                         throw Error(`Unconfirmed assistant logout for seed ${seed}`);
                     }

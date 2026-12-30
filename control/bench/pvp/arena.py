@@ -19,6 +19,7 @@ ENGINE = ROOT / 'server/engine'
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 OBSERVED = {
+    'break-contact': (14, 'unified/model.json'),
     'blue': (13, 'ice-pursuit-v13-model.json'),
     'timed': (12, 'timed-close/policies.json'),
     'frozen-range': (11, 'frozen-range/policies.json'),
@@ -74,6 +75,17 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         if not deep or safety != 50:
             raise ValueError(f'{group.title()} qualified for level 22 or 30 at safety 50')
         version, filename = OBSERVED[group]
+        if group == 'break-contact':
+            from hashlib import sha256
+            from ice_pursuit_v13 import policy
+            frozen = (HERE/filename).read_bytes()
+            model = json.loads(frozen)
+            base = HERE/'ice-pursuit-v13-model.json'
+            if (sha256(frozen).hexdigest() != 'f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0'
+                    or sha256(base.read_bytes()).hexdigest() != model['baseSHA256']):
+                raise ValueError('Break Contact checkpoint changed since Arena qualification')
+            return [dict(ANCIENT_GOONDELF, midReplay=mid)] * 2, dict(
+                selection=group, generation=version, policy=policy(deathmatch, base), weights=model['weights'])
         if group == 'blue':
             from ice_pursuit_v13 import policy
             return [dict(ANCIENT_GOONDELF, midReplay=mid)] * 2, dict(
@@ -287,7 +299,8 @@ def main():
     if hasattr(signal, "SIGHUP"):
         signal.signal(signal.SIGHUP, terminate)
     try:
-        play(root, args.port, 'tri' if args.fleet else args.group, args.safety, args.fleet, args.deep, args.deathmatch)
+        play(root, args.port, ROSTER['frontier'] if args.fleet else args.group,
+             50 if args.fleet else args.safety, args.fleet, args.fleet or args.deep, args.deathmatch)
     except KeyboardInterrupt:
         pass
 

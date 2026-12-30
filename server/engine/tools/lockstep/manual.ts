@@ -1,3 +1,6 @@
+import { fullCombat } from './full-combat.js';
+import type { MobileAction, MobileView } from './tactics.js';
+import { containDeathmatch, EscapeWindow, escapeResult, escapeScores } from './arena-rules.js';
 import { arenaClock } from './arena-clock.js';
 import UpdateRunEnergy from '#/network/game/server/model/UpdateRunEnergy.js';
 import { arenaMap } from './arena-map.js';
@@ -16,7 +19,7 @@ let spec = await Bun.file(process.env.RS_PVP_SPEC!).json();
 const { profile, names, host } = spec;
 let { out, group, safety, round } = spec;
 let gear: Pair = spec.gear;
-const usesAncients = (name: string) => name === 'frozen-range' || name === 'timed' || name === 'blue';
+const usesAncients = (name: string) => name === 'frozen-range' || name === 'timed' || name === 'blue' || name === 'break-contact';
 if (
     !/^sp[0-9a-f]{16}$/.test(profile) ||
     profile !== Environment.node.profile ||
@@ -44,6 +47,7 @@ const { default: Obj } = await import('#/engine/entity/Obj.js');
 const { EntityLifeCycle } = await import('#/engine/entity/EntityLifeCycle.js');
 const { changeNpcCollision, changePlayerOccCollision, isLineOfSight, isLineOfWalk } = await import('#/engine/GameMap.js');
 const { MemoryClient, observe, bufferAction } = await import('./duel-client.js');
+const { routedWalk } = await import('./assistant-fixture.js');
 const { recordFight } = await import('./arena-record.js');
 const records = arenaBuild && spec.fleet ? process.env.RS_PVP_RECORDS : undefined;
 let capture: ReturnType<typeof recordFight> | undefined;
@@ -60,6 +64,7 @@ let deadline = 0;
 
 const score = { wins: 0, losses: 0, escapes: 0, draws: 0 };
 let outcome = '';
+let windows = [new EscapeWindow(), new EscapeWindow()];
 let start = 0;
 let ticks = 0;
 const joined = [false, false];
@@ -134,6 +139,7 @@ function replaceFighters() {
     spec = next;
     ({ out, group, safety, round, gear } = next);
     botTurn = undefined;
+    windows = [new EscapeWindow(), new EscapeWindow()];
     joined.fill(false);
     phase = 'loading';
     outcome = '';
@@ -206,7 +212,7 @@ function referee() {
         // Allocate observation history and tactical state once per round.
         if (usesAncients(group)) {
             const pressure = spec.policy.adaptive?.pressure;
-            const timed = (group === 'timed' || group === 'blue') && spec.deathmatch;
+            const timed = (group === 'timed' || group === 'blue' || group === 'break-contact') && spec.deathmatch;
             if (!gear[1].goondelf || pressure?.ice?.spell !== 'barrage' || !pressure.intercept ||
                 (timed ? pressure.ice.duel?.switchTicks !== 1 || pressure.ice.duel.staffTicks !== 3 || !pressure.ice.under : !pressure.frozenRange))
                 return finish('Wrong Ancient combat policy');
@@ -214,16 +220,34 @@ function referee() {
             pressure.intercept.walkable = isLineOfWalk;
             pressure.sight = isLineOfSight;
         }
-        const read = observe(bot, human, true, gear[1]);
-        const decide = arenaOpponent(spec.policy, 1, gear[1], a=>bufferAction(opponent,a));
+        const unified = group === 'break-contact';
+        const read = observe(bot, human, true, gear[1], unified);
+        const send = (action: MobileAction) => {
+            if (spec.deep && !spec.deathmatch && usesAncients(group) && action && 'walk' in action) {
+                routedWalk(opponent, bot, action.walk, action.via);
+            } else bufferAction(opponent, action);
+        };
+        const candidate = unified ? fullCombat({
+            mode: spec.deathmatch ? 'deathmatch' : 'escape',
+            seat: 1, opponent: human.slot, map: { walk: isLineOfWalk, sight: isLineOfSight },
+            backbone: spec.policy, weights: spec.weights, safety
+        }) : undefined;
+        const decide = candidate ? undefined : arenaOpponent(spec.policy, 1, gear[1], send);
         let tick = 0;
         botTurn = () => {
-            if (Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) > 15) {
+            if (!candidate && Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) > 15) {
                 bufferAction(opponent, null);
                 return;
             }
-            const view = read(tick);
-            bufferAction(opponent, decide(tick++, view));
+            const view = read(tick) as MobileView;
+            if (candidate) {
+                const orders = candidate.step(tick++, {
+                    ...view, authorized: true, magic: bot.levels[6], prayerLevel: bot.baseLevels[5],
+                    ancient: bot.getVarBit(357) === 1, allowArea: true, canWear: () => true, rules: {}
+                });
+                orders.extras.forEach(send);
+                send(orders.primary);
+            } else send(decide!(tick++, view));
         };
     }
     if (phase === 'loading' && round !== profile) countdown();
@@ -255,19 +279,19 @@ function referee() {
     );
     if (dead.some(Boolean))
         return finish(dead.every(Boolean) ? 'Double KO' : dead[0] ? 'Bot wins by KO' : 'You win by KO');
-    if (spec.deathmatch) {
-        const center = spawn(gear[0], 0);
-        for (const [i, player] of [human, bot].entries()) {
-            if (Math.abs(player.x - (center.x + 1)) > 6 || Math.abs(player.z - center.z) > 5) {
-                player.clearWaypoints();
-                player.teleport(spawn(gear[i], i).x, center.z, 0);
-            }
-        }
-        return;
+    if (spec.deathmatch) return containDeathmatch([human, bot], gear);
+    const exit = escapeResult(human.z < EDGE, bot.z < EDGE);
+    if (exit) return finish(exit);
+    if (spec.deep) {
+        // Stop on the same sustained post-combat opportunity as the browser
+        // Referee. Keep the two connected player slots for the next round.
+        const gap = Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) >= 12;
+        const escaped = escapeResult(
+            windows[0].observe(human.preventLogoutUntil > World.currentTick, gap),
+            windows[1].observe(bot.preventLogoutUntil > World.currentTick, gap)
+        );
+        if (escaped) return finish(escaped);
     }
-    if (spec.deep && Math.max(Math.abs(human.x - bot.x), Math.abs(human.z - bot.z)) >= 12)
-        return finish('Contact lost · draw');
-    if (human.z < EDGE || bot.z < EDGE) return finish(human.z < EDGE ? 'You escaped' : 'Bot escaped');
 }
 const guests = new Set<string>(names);
 const clock = arenaClock();
@@ -324,7 +348,7 @@ World.benchClock = {
         clock.wake();
         return save;
     },
-    arena: arenaMap(true, true),
+    arena: { ...arenaMap(true, true), west: true, east: true },
     begin() {
         if (phase === 'preparing' && existsSync(out + '/next')) {
             try {
@@ -375,6 +399,7 @@ const page = () =>
             phase,
             world: profile,
             score,
+            escapeScore: spec.deathmatch ? undefined : escapeScores(outcome, safety),
             remaining: Math.max(0, deadline - Date.now()),
             outcome,
             ticks,
