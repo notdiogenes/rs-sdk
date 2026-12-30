@@ -1,0 +1,217 @@
+{
+  "step": 18,
+  "bands": {
+    "1": {
+      "arena/parallel": {
+        "away": 90,
+        "exit": 90,
+        "logout": 0,
+        "vsV14": 26,
+        "maxDepth": 1
+      },
+      "arena/pooled": {
+        "away": 53,
+        "exit": 53,
+        "logout": 0,
+        "vsV14": 6,
+        "maxDepth": 1
+      },
+      "browser/parallel": {
+        "away": 93,
+        "exit": 93,
+        "logout": 0,
+        "vsV14": 31,
+        "maxDepth": 1
+      },
+      "browser/pooled": {
+        "away": 83,
+        "exit": 83,
+        "logout": 0,
+        "vsV14": 24,
+        "maxDepth": 1
+      }
+    },
+    "3": {
+      "arena/parallel": {
+        "away": 85,
+        "exit": 85,
+        "logout": 0,
+        "vsV14": 21,
+        "maxDepth": 3
+      },
+      "arena/pooled": {
+        "away": 16,
+        "exit": 16,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": 3
+      },
+      "browser/parallel": {
+        "away": 90,
+        "exit": 90,
+        "logout": 0,
+        "vsV14": 28,
+        "maxDepth": 3
+      },
+      "browser/pooled": {
+        "away": 57,
+        "exit": 57,
+        "logout": 0,
+        "vsV14": 12,
+        "maxDepth": 3
+      }
+    },
+    "7": {
+      "arena/parallel": {
+        "away": 82,
+        "exit": 82,
+        "logout": 0,
+        "vsV14": 18,
+        "maxDepth": 7
+      },
+      "arena/pooled": {
+        "away": 4,
+        "exit": 4,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": 5
+      },
+      "browser/parallel": {
+        "away": 84,
+        "exit": 84,
+        "logout": 0,
+        "vsV14": 25,
+        "maxDepth": 7
+      },
+      "browser/pooled": {
+        "away": 45,
+        "exit": 45,
+        "logout": 0,
+        "vsV14": 12,
+        "maxDepth": 7
+      }
+    },
+    "15": {
+      "arena/parallel": {
+        "away": 64,
+        "exit": 64,
+        "logout": 0,
+        "vsV14": 11,
+        "maxDepth": 15
+      },
+      "arena/pooled": {
+        "away": 0,
+        "exit": 0,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": null
+      },
+      "browser/parallel": {
+        "away": 72,
+        "exit": 72,
+        "logout": 0,
+        "vsV14": 16,
+        "maxDepth": 15
+      },
+      "browser/pooled": {
+        "away": 25,
+        "exit": 25,
+        "logout": 0,
+        "vsV14": 8,
+        "maxDepth": 14
+      }
+    },
+    "31": {
+      "arena/parallel": {
+        "away": 21,
+        "exit": 21,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": 28
+      },
+      "arena/pooled": {
+        "away": 0,
+        "exit": 0,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": null
+      },
+      "browser/parallel": {
+        "away": 42,
+        "exit": 42,
+        "logout": 0,
+        "vsV14": 11,
+        "maxDepth": 31
+      },
+      "browser/pooled": {
+        "away": 5,
+        "exit": 5,
+        "logout": 0,
+        "vsV14": 2,
+        "maxDepth": 24
+      }
+    },
+    "63": {
+      "arena/parallel": {
+        "away": 1,
+        "exit": 1,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": 36
+      },
+      "arena/pooled": {
+        "away": 0,
+        "exit": 0,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": null
+      },
+      "browser/parallel": {
+        "away": 13,
+        "exit": 13,
+        "logout": 0,
+        "vsV14": 4,
+        "maxDepth": 63
+      },
+      "browser/pooled": {
+        "away": 2,
+        "exit": 0,
+        "logout": 2,
+        "vsV14": 0,
+        "maxDepth": 33
+      }
+    },
+    "127": {
+      "arena/parallel": {
+        "away": 0,
+        "exit": 0,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": null
+      },
+      "arena/pooled": {
+        "away": 0,
+        "exit": 0,
+        "logout": 0,
+        "vsV14": 0,
+        "maxDepth": null
+      },
+      "browser/parallel": {
+        "away": 7,
+        "exit": 4,
+        "logout": 3,
+        "vsV14": 2,
+        "maxDepth": 114
+      },
+      "browser/pooled": {
+        "away": 2,
+        "exit": 0,
+        "logout": 2,
+        "vsV14": 0,
+        "maxDepth": 66
+      }
+    }
+  },
+  "starts": 2688,
+  "sha256": "a86dd6eb1f79e894b943ce36cec2f2b25d5bf45ce8e4a345566b8900cfe42737"
+}

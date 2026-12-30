@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Parallel Starts by venue](V15-PARALLEL.md) · [Independent retention and comparison against v14 and pooled training](V15-PARALLEL-REFEREE.md)
+
 [v15 · Sustained Intent curriculum](V15-SUSTAIN.md) · [Independent combat retention and full-distance Escape](V15-SUSTAIN-REFEREE.md)
 
 [v15 · Four approaches to learning Escape](V15-HORIZON.md) · [Every update against v14](V15-HORIZON-REFEREE.md)
