@@ -4,7 +4,7 @@ The [frozen checkpoint](unified/model.json) uses one 230-parameter vector and th
 
 ## Browser release
 
-[Full Combat](../../fleet-browser-game.js) uses v14 · Break Contact · Frontier for Wilderness Escape and Deathmatch and for Duel Arena Deathmatch. [Escape safety](../../dashboard-browser-api.ts) defaults to 50. The [Referee](UNIFIED-REFEREE.md) found only 2 command changes in 256 paired starts between 0 and 100 and identical counts of survival and disengagement. Logout in the browser remains manual. The [Arena default](ICE-PURSUIT-V13.md) remains v13 · Ice Pursuit.
+[Full Combat](../../fleet-browser-game.js) uses v14 · Break Contact · Frontier for Wilderness Escape and Deathmatch and for Duel Arena Deathmatch. [Escape safety](../../dashboard-browser-api.ts) defaults to 50. The [Referee](UNIFIED-REFEREE.md) found only 2 command changes in 256 paired starts between 0 and 100 and identical counts of survival and disengagement. Logout in the browser remains manual. The [Arena default](ICE-PURSUIT-V13.md) remains v13 · Ice Pursuit after a [separate direct qualification](UNIFIED-ARENA-REFEREE.md) under Arena rules.
 
 ## Four changes
 

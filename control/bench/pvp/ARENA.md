@@ -37,6 +37,8 @@ The [importer](human_fights.py) deduplicates fight IDs and includes completed Go
 
 ### Match settings
 
+**Tribrid v13 · Ice Pursuit remains the Arena Frontier.** In [independent Arena qualification](UNIFIED-ARENA-REFEREE.md), v14 · Break Contact drew 497 of 512 direct Escape fights against v13 and lost the other 15. Arena awards a draw when fighters separate by 12 tiles. The [browser qualification](UNIFIED-REFEREE.md) instead followed fights through verified disengagement. Browser Full Combat continues to use v14. [Arena roster](arena-roster.json) · [Browser entry point](../../fleet-browser-game.js)
+
 Choose **Deeper · Level 30** for the site with cover or stay at **Edge · Level 1**.
 **Deathmatch · KO only** prevents retreat. Leaving the fighting area returns
 the player to their start. With escapes allowed, crossing south ends the round.

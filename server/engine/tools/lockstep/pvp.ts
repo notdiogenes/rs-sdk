@@ -1,3 +1,4 @@
+import { containDeathmatch } from './arena-rules.js';
 import { ZeroActor } from './zero.js';
 import { Exchange } from './zero-transfer.js';
 import { League, type Training } from './zero-train.js';
@@ -96,6 +97,7 @@ export async function trainBench(spec: {
     // Referee-only positive combat hitmarks. Read both slots before masks
     // clear. Poison (type 2) and splashes/blocks do not count as hits.
     let subjects: Player[] = [];
+    let ring: Pair | undefined;
     const combatMark = [false, false];
     let landed: number[][][] | undefined;
     // Count poison separately from direct DPS for each attacking seat.
@@ -107,13 +109,15 @@ export async function trainBench(spec: {
     let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
-    const west = !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
-    const east = !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
+    const release = !!schedule?.some(m => m.mixed?.arenaRelease);
+    const west = release || !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
+    const east = release || !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
     World.benchClock = {
         arena: { ...arenaMap(!!spec.mobile, deep), west, east },
         begin() {},
         directFrame() {
             if (frame >= 0) {
+                if (ring && subjects.every(p => p.levels[3] > 0)) containDeathmatch(subjects, ring);
                 views = observers.map(read => read(frame + 1));
                 if (facing) for (const [i,p] of subjects.entries()) {
                     if (p.masks & PlayerInfoProt.FACE_ENTITY) facing[i] = p.faceEntity;
@@ -275,6 +279,7 @@ export async function trainBench(spec: {
         if (!mixed && views.some((v,i) => v.food.length !== (fixture && i === match!.side ? fixture.food : spec.food))) throw Error('Wrong food');
         const mobile = match?.mobile ?? spec.mobile;
         subjects = players;
+        ring = mixed?.arenaRelease && gear?.[0].deathmatch ? gear : undefined;
         combatMark.fill(false);
         // A tournament can pair an Entangle kit with a melee kit in either seat.
         const field = gear?.some(kit => kit.field);
@@ -382,9 +387,10 @@ export async function trainBench(spec: {
             const mode = gear![0].deathmatch ? 'deathmatch' : 'escape';
             for (const i of [0,1] as const) {
                 if (!outfitted(i)) continue;
+                const key = i !== match.side && mixed.rivalBackbone ? mixed.rivalBackbone : mixed.backbone;
                 const f = mixedFighter(mode,i,players[i],players[1-i],
                     { walk:isLineOfWalk, sight:isLineOfSight },clients[i],mixed,i===match.side,
-                    mixed.backbone ? networks[mixed.backbone] as unknown as import('./full-combat.js').Backbone : undefined);
+                    key ? networks[key] as unknown as import('./full-combat.js').Backbone : undefined);
                 decide[i] = (t,v) => f.act(t,v as MobileView,facing![1-i]===32768+players[i].slot,facing![i]);
                 Object.assign(sample,i===match.side ? { full:f.counts } : { rivalFull:f.counts });
             }
@@ -511,7 +517,9 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < (mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) || p.x > (mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) || p.z > DEEP.z + 6
+                            ? p.x < (mixed?.arenaRelease || mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) ||
+                              p.x > (mixed?.arenaRelease || mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) ||
+                              p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
             )
@@ -536,6 +544,10 @@ export async function trainBench(spec: {
                 if (v.foe.distance >= 2 && !covered) s.kite++;
             });
             let normal = result(views);
+            if (mixed?.arenaRelease && normal !== 'ko') {
+                if (ring) normal = null;
+                else if (views[0].foe.distance >= 12) normal = 'draw';
+            }
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
             if (verifyEscape && match) {
@@ -701,7 +713,8 @@ export async function trainBench(spec: {
             }
             for (const [i, c] of clients.entries()) {
                 const action = decisions[i];
-                if (verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
+                if (mixed?.arenaRelease && action && 'walk' in action && action.via) routedWalk(c, players[i], action.walk, action.via);
+                else if (verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
                 else bufferAction(c, action, !!studyLevel && views[i].weapon === 1249);
             }
             if (audit) audit.cycle();

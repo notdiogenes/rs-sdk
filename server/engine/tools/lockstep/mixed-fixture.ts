@@ -27,6 +27,8 @@ export type Mixed = {
     actor?: 'v13' | 'v14' | 'reversal';
     opponent?: 'v13' | 'reversal';
     backbone?: string;
+    arenaRelease?: boolean;
+    rivalBackbone?: string;
     weights?: number[];
     safety?: number;
     verifyEscape?: boolean;
