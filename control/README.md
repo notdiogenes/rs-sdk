@@ -915,15 +915,19 @@ The group must use Rust, client-and-task mode, the embedded gateway and both
 shared routing services. The controller compares the pinned task with the
 running release using Git. It can share the adapter across commits when the
 shared entry points, SDK interfaces and gateway dependencies listed in
-[adapter-compatibility.ts](adapter-compatibility.ts) are unchanged. A missing
+[adapter-compatibility.ts](adapter-compatibility.ts) are unchanged. With
+[the snapshot protocol](adapter-release.ts) on both releases, the task wrapper
+and SDK runner come from one snapshot. Changes confined to those two modules
+can use the existing adapter. Older runtimes retain the original checks. A missing
 comparison or a changed dependency keeps the task on an SDK worker. The
 adapter retains active task snapshots and the last snapshot it loaded.
 
 Open **Monitor** and check **Task host** for the placement and reason per
 account. **Updates** shows both revisions when they differ. If the release
 check fails, **Runtime restart needed** appears and the controller blocks
-both immediate and checkpoint updates. Bulk updates skip those tasks. Use
-**Restart bot runtime** in **Updates** to load the new release together.
+new immediate and checkpoint requests. An already requested checkpoint keeps
+its selected target. Bulk responses include skipped runs and reasons. Follow
+[the recovery steps](#runtime-compatibility-before-publishing) before restarting.
 Browser sessions and groups without the required local client or routing
 services keep separate workers. Monitor shows the placement reason.
 Set `RS_FLEET_SHARED_TASKS=0` and restart the bot runtime
@@ -1529,15 +1533,14 @@ curl --unix-socket /run/rs-sdk-fleet-workers/pathfinding.sock http://pathfinding
 
 #### Runtime compatibility before publishing
 
-The VPS syncs `main` automatically. Run the comparison **before** advancing the branch, including through the GitHub API. A push workflow can only report what already landed. Keep ordinary activity and policy work separate from a release that changes the resident runtime or starts a cold planner.
+The VPS syncs `main` automatically. Compare against the deployed pins to include
+changes that landed before the current push. A diff from the last commit can
+miss a dependency that is still blocking the running adapter.
 
-1. Fetch `origin/main`. In Fleet Desk **Updates**, read the running adapter revision from the active placements. In **Monitor**, use the active route planner revision, accounting for any rollback. Resolve abbreviated revisions to unique commits. Fetch missing Git objects before comparing. If the running revisions are unavailable, report the result as a branch comparison only.
-2. Stage exactly what will ship. Run `bun control/release/runtime-check.ts origin/main --staged`. Compare with the deployed pins too using `bun control/release/runtime-check.ts "$FLEET_RUNTIME_REVISION" --staged "$FLEET_PLANNER_REVISION"`. Repeat for every distinct runtime in service. Replace `--staged` with the candidate commit to check a completed commit. The output identifies the tree or commit checked.
-3. An exit of **0** means no flagged input changes. Run the relevant behavior tests as well. For a catalog change, exercise live catalog replacement with `bun test control/planner-runtime.test.ts`. For a task or settings change run `bun run test:progression` and test saved settings, checkpoint recovery and the affected activity. A file comparison cannot establish behavior, memory headroom, or wire compatibility.
-4. **1** holds a routine push. Move dialogue and action handling into the existing travel executor or task-side helpers outside `sdk/navgrid/`. Keep transport-only data in `sdk/navgrid/transports.json`. Preserve the shared adapter contract, including gateway APIs. For necessary runtime changes, keep a separate candidate branch and record the owner, compatibility tests, previous working revisions, rollout order and rollback. Test the running client with the new task, the older task with the new runtime, and planner startup with limited memory before scheduling maintenance. Never bypass a live compatibility check by deleting its inputs. **2** means the comparison was unavailable. Resolve missing revisions or checkout errors and rerun.
-5. Publish the exact tested commit on the expected base. If `main` moves, repeat the comparison and affected tests. For a planned runtime release, verify **Updates** for newly blocked tasks and **Monitor** for a stable planner, available memory and CPU. If the planner is restored repeatedly, stop further rollout and revert the offending inputs to the last working versions. A restart is a separate operational action.
-
-For local pushes, install the tracked hook in a checkout without existing hooks using `git config --local core.hooksPath .githooks`. If hooks already exist, chain the check from the existing pre-push hook with the same ref input. Export the two revision variables above to check deployed pins in addition to the remote branch. The GitHub workflow compares the proposed merge or push against the previous branch tip. API writes do not run local Git hooks. Branch comparisons alone cannot certify the VPS state.
+1. Read the runtime revision in **Updates** and the active planner revision in **Monitor**. Fetch missing Git objects and resolve short IDs. For each distinct runtime run `bun control/release/runtime-check.ts "$FLEET_RUNTIME_REVISION" --staged "$FLEET_PLANNER_REVISION"`. Substitute a commit for `--staged` when diagnosing a published release. Without pins, `bun control/release/runtime-check.ts origin/main --staged` reports only the branch difference.
+2. Read the three lists independently. The adapter list identifies possible checkpoint blockers. Resident code loads at the next runtime start. Solver changes can trigger a planner replacement. Exit **0** means the comparison completed. Exit **2** means it could not be verified. The optional local hook and GitHub workflow report differences without holding publication for changed paths.
+3. In **Updates**, compare the running revision, pending target (when provided by the runtime), and latest revision. Keep an existing request pinned while it finishes. Resolve unrelated adapter drift at its source by moving task-only work into the snapshot and preserving the shared entry, context, frames, checkpoint and gateway contracts. For missing Git objects restore the comparison first. For a real protocol change, coordinate a compatible runtime rollout.
+4. Run `bun test --timeout 60000 control/dashboard-activity-updates.test.ts control/dashboard-runtime-pools.test.ts control/shared-tasks.test.ts` and `bun run test:progression`. For an authorized update use **Update when safe**. Inspect the bulk response's `scheduled` count and `skipped` reasons. Refresh the run and plan IDs after a conflict. Once compatibility returns, an SDK fallback marked for restart is eligible for checkpoint relaunch even if the task code is current. Verify the new task revision and **Task host** in Monitor. Report unresolved rows without forcing a stop.
 
 #### Independent bot runtime and supervisor
 

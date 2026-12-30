@@ -2918,7 +2918,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             return;
         }
         updatesRendered = updatesData;
-        const affected = rows.filter(row => row.status !== 'current').length;
+        const affected = rows.filter(row => row.status !== 'current' || row.checkpoint === 'waiting').length;
         setText(updatesSummary, !updatesData ? '' : !rows.length ? 'No running or queued activities.'
             : affected ? `${affected} ${affected === 1 ? 'activity needs' : 'activities need'} attention` : 'All activities are current.');
         const focus = updatesList.contains(document.activeElement) ? document.activeElement : undefined;
@@ -2928,13 +2928,17 @@ import { createLocationResolver } from '../sdk/location-resolver';
             a.bot.localeCompare(b.bot) || a.index - b.index).map(row => {
             const item = node('li', '', 'update-row');
             const heading = node('div', '', 'update-heading');
-            const badge = node('span', updateLabels[row.status], 'update-status');
+            const waiting = row.checkpoint === 'waiting';
+            const label = waiting && row.status === 'current' ? 'Update pending' : updateLabels[row.status];
+            const badge = node('span', label, 'update-status');
             badge.dataset.updateStatus = row.status;
             heading.append(node('h3', `${row.bot} · ${row.label}`), badge);
             const meta = node('p', row.standalone ? 'Running' : `${row.state === 'running' ? 'Running' : 'Queued'} · Step ${row.index + 1}`, 'update-meta');
             if (row.fromRevision) {
                 meta.append(' · ', node('code', row.fromRevision.slice(0, 8)));
-                if (row.status !== 'current' && row.fromRevision !== updatesData.revision) meta.append(' → ', node('code', updatesData.revision.slice(0, 8)));
+                if (waiting && row.targetRevision) meta.append(' → pending ', node('code', row.targetRevision.slice(0, 8)));
+                if (waiting && row.targetRevision !== updatesData.revision) meta.append(' · latest ', node('code', updatesData.revision.slice(0, 8)));
+                if (!waiting && row.status !== 'current' && row.fromRevision !== updatesData.revision) meta.append(' → ', node('code', updatesData.revision.slice(0, 8)));
             }
             if (row.placement) meta.append(' · ', adapterLabel(row.placement));
             item.append(heading, meta);
@@ -2985,7 +2989,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         }
         if (JSON.stringify(data) !== JSON.stringify(updatesData)) updatesData = data;
         const rows = updatesData?.rows ?? [];
-        const affected = rows.filter(row => row.status !== 'current').length;
+        const affected = rows.filter(row => row.status !== 'current' || row.checkpoint === 'waiting').length;
         updatesButton.dataset.updateStatus = rows.some(row => row.status === 'review' || row.status === 'runtime') ? 'review' : affected ? 'available' : '';
         updatesButton.setAttribute('aria-label', affected ? `Updates (${affected})` : 'Updates');
         setText(updatesCount, affected ? String(affected) : '');
@@ -3038,7 +3042,11 @@ import { createLocationResolver } from '../sdk/location-resolver';
             const data = await request(updatesUrl, payload);
             if (!signedIn) return;
             setActivityUpdates(data);
-            setUpdatesStatus(action === 'now' ? 'Restart requested.' : action === 'cancel' ? 'Update cancelled.' : 'Updates requested.');
+            if (action === 'compatible' && Number.isInteger(data.scheduled)) {
+                const skipped = data.skipped ?? [];
+                const reasons = skipped.map(item => item.bot + ' · ' + item.reason).join(' · ');
+                setUpdatesStatus(`${data.scheduled} scheduled. ` + (skipped.length ? `${skipped.length} skipped. ${reasons}` : ''), skipped.length > 0);
+            } else setUpdatesStatus(action === 'now' ? 'Restart requested.' : action === 'cancel' ? 'Update cancelled.' : 'Updates requested.');
         } catch (error) {
             activityUpdateError(error);
         } finally {

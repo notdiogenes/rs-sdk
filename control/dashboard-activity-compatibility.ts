@@ -78,6 +78,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
             'control/tasks/quests/toolkit-quest.ts', 'control/tasks/quests/shared.ts',
         ].includes(path)) return true;
         if (path === 'control/mining-routes.ts') return category === 'Mining' || script === 'smelt-mithril-falador.ts';
+        if (path === 'control/fleet-task.ts') return true;
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {

@@ -1,4 +1,4 @@
-import { adapterUpdateBlock, checkAdapterRelease } from './adapter-compatibility';
+import { adapterUpdateBlock, checkAdapterRelease, snapshotProtocol } from './adapter-release';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -148,7 +148,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let taskStopped = false;
     let startingPlanTask = false;
     let commandInProgress = false;
-    let standaloneUpdate: { runId: string; switching: boolean; cancelled: boolean; stillAssigned?: () => boolean } | undefined;
+    let standaloneUpdate: { targetRevision?: string; runId: string; switching: boolean; cancelled: boolean; stillAssigned?: () => boolean } | undefined;
     let clientEpoch = 0;
     let offlining: Promise<void> | undefined;
 
@@ -756,7 +756,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     const taskUpdateInfo = (running: Task) => ({
         runId: running.runId, revision: running.revision, script: running.script, activity: running.name,
-        placement: running.process.placement, ...running.update.state(),
+        placement: running.process.placement, snapshotProtocol, ...running.update.state(),
     });
 
     function standaloneActivity() {
@@ -764,6 +764,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         return {
             bot: task.bot, step: task.standalone, running: taskUpdateInfo(task),
             waiting: standaloneUpdate?.runId === task.runId,
+            targetRevision: standaloneUpdate?.runId === task.runId ? standaloneUpdate.targetRevision : undefined,
         };
     }
 
@@ -961,7 +962,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     function scheduleStandaloneSwitch(running: Task, activeClient: ManagedClient, mode: 'safe' | 'now',
         options: ActivityOptions | undefined, release: WorkerRelease | undefined, stillAssigned?: () => boolean) {
-        const pending = standaloneUpdate = { runId: running.runId, switching: mode === 'now', cancelled: false, stillAssigned };
+        const pending = standaloneUpdate = { targetRevision: stillAssigned ? undefined : release?.revision, runId: running.runId, switching: mode === 'now', cancelled: false, stillAssigned };
         const stillWanted = () => !pending.cancelled && !offlining;
         const checkLaunch = () => {
             if (!stillWanted() || busy || startingPlanTask || task) throw new Error('The requested task relaunch was superseded.');

@@ -747,12 +747,12 @@ test('unverified snapshots cannot opt in by using an allowed task filename', asy
 });
 
 test('compatible snapshots share across releases, retain independent leases and explain every fallback', async () => {
-    const { checkAdapterRelease } = await import('./adapter-compatibility');
+    const { checkAdapterRelease } = await import('./adapter-release');
     const runtime = '1'.repeat(40), next = '2'.repeat(40);
     const group = { ...alpha, backend: 'rust' as const };
     const { pools, hosts, traffic } = fakePools(true, { configDir: '/fleet/rs-sdk-control', runtimeRevision: runtime });
     const counts = new Map<string, number>();
-    const compatible = await checkAdapterRelease({ changedPaths: async () => ['README.md', 'control/tasks/pickpocket.ts'] }, runtime, next);
+    const compatible = await checkAdapterRelease({ changedPaths: async () => ['README.md', 'control/tasks/pickpocket.ts', 'sdk/runner.ts', 'control/fleet-task.ts'] }, runtime, next);
     const changed = await checkAdapterRelease({ changedPaths: async () => ['sdk/local-sdk-frames.ts'] }, runtime, next);
     const unknown = await checkAdapterRelease({ changedPaths: async () => { throw new Error('Missing Git object'); } }, runtime, next);
     async function launch(bot: string, script: string, task: string, rev = next, check = compatible, browser = false) {

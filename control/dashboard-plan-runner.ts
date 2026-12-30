@@ -1,4 +1,4 @@
-import { adapterUpdateBlock } from './adapter-compatibility';
+import { adapterUpdateBlock } from './adapter-release';
 import { explainWork, type ActivityExplanation } from './activity-explanations';
 import { historyFor, upgradeHistory, startActivity, observeMilestones, finishRequirement, closeAction, collectEvents, type StepHistory, type HistoryReader } from './dashboard-milestones';
 import { runProgress, type RunProgress } from './dashboard-run-progress';
@@ -559,6 +559,7 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         return {
             running: job?.backend?.activeUpdate?.(),
             waiting: job?.pending?.kind === 'release',
+            ...(job?.pending?.kind === 'release' && { targetRevision: job.pending.release.revision }),
             message: job?.updateMessage,
         };
     }

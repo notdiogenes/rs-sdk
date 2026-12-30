@@ -1,4 +1,4 @@
-import { adapterUpdateBlock } from './adapter-compatibility';
+import { adapterUpdateBlock } from './adapter-release';
 import { activityAffected } from './dashboard-activity-compatibility';
 import type { Step } from './dashboard-plan';
 import type { createPlanManager } from './dashboard-plan-runner';
@@ -29,6 +29,7 @@ type Row = {
     runId?: string;
     settings?: Omit<Step, 'task'>;
     checkpoint?: 'supported' | 'waiting' | 'unsupported';
+    targetRevision?: string;
     standalone?: true;
 };
 
@@ -69,6 +70,9 @@ async function describeRow(row: Row, step: Step, running: ActiveTaskUpdate | und
         if (reason) {
             row.status = 'runtime';
             row.reason = reason;
+        } else if (running.placement?.restartRequired && row.status === 'current') {
+            row.status = 'available';
+            row.reason = 'Shared adapter compatibility restored. Relaunch at a safe checkpoint to recheck placement.';
         }
     }
     return row;
@@ -87,15 +91,16 @@ async function describe(plans: Plans, source: ActivityUpdateSource, release: Wor
             const row: Row = {
                 bot: plan.bot, task, label: policy.activity(task)?.label ?? task, index,
                 state: running ? 'running' : 'queued', status: 'current', planRevision: plan.revision, settings,
+                targetRevision: running && activity.waiting ? activity.targetRevision : undefined,
             };
             rows.push(await describeRow(row, step, running, activity.waiting, activity.message, source, release));
         }
         return rows;
     }));
-    const standaloneRows = await Promise.all((await standalone?.list() ?? []).map(({ bot, step, running, waiting }) => {
+    const standaloneRows = await Promise.all((await standalone?.list() ?? []).map(({ bot, step, running, waiting, targetRevision }) => {
         const { task, ...settings } = step;
         return describeRow({ bot, task, label: policy.activity(task)?.label ?? task, index: 0, state: 'running', status: 'current',
-            planRevision: '', settings, standalone: true }, step, running, waiting, undefined, source, release);
+            planRevision: '', settings, standalone: true, targetRevision }, step, running, waiting, undefined, source, release);
     }));
     return [...planRows.flat(), ...standaloneRows];
 }
@@ -126,14 +131,27 @@ export async function handleActivityUpdates(request: Request, plans: Plans, sour
     }
     if (body.action === 'compatible') {
         let scheduled = 0;
+        const skipped: { bot: string; index: number; reason: string }[] = [];
         for (const row of rows) {
-            if (row.status !== 'available' || row.checkpoint !== 'supported' || !row.runId) continue;
+            if (row.state !== 'running') continue;
+            const skip = (reason: string) => skipped.push({ bot: row.bot, index: row.index, reason });
+            if (row.checkpoint === 'waiting') {
+                skip(row.targetRevision ? 'Already waiting for ' + row.targetRevision : 'Already waiting for a checkpoint.');
+                continue;
+            }
+            if (row.status === 'current') continue;
+            if (row.status !== 'available' || row.checkpoint !== 'supported' || !row.runId) {
+                skip(row.reason ?? 'No safe update checkpoint available.');
+                continue;
+            }
             try {
                 await schedule({ ...row, runId: row.runId }, 'safe');
                 scheduled++;
-            } catch { /* This activity changed while preparing the bulk request. */ }
+            } catch (error) {
+                skip(error instanceof Error ? error.message : 'The activity changed while scheduling the update.');
+            }
         }
-        return reply({ revision: release.revision, rows: await describe(plans, source, release, standalone), scheduled }, 202);
+        return reply({ revision: release.revision, rows: await describe(plans, source, release, standalone), scheduled, skipped }, 202);
     }
     const row = rows.find(row => row.bot === body.bot && row.index === body.index && row.planRevision === body.planRevision &&
         row.runId && row.runId === body.runId);

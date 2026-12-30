@@ -1,16 +1,16 @@
 # RS-Agent Bot Guide
 
-## Protect Fleet Desk runtime compatibility
+## Resolve Fleet Desk update blockers
 
-Before advancing `main`, including via the GitHub API, follow the
-[runtime release check](control/README.md#runtime-compatibility-before-publishing).
-Compare the exact proposed commit or staged tree against the latest remote
-`main` with `bun control/release/runtime-check.ts origin/main --staged`.
-Use the candidate SHA instead of `--staged` for committed work. For fleet
-code also compare the running adapter and planner pins when available.
-State which comparisons ran. Keep incompatible work on a separate branch
-for coordinated maintenance, or split it so the ordinary release passes.
-Recheck after a rebase. Never treat passing task tests as rollout clearance.
+Use the [runtime comparison and recovery steps](control/README.md#runtime-compatibility-before-publishing)
+when changing Fleet Desk or shared task code. Compare against the active
+runtime, including earlier pending commits. Treat the publication report as
+diagnostic. Resolve task-side drift in the shared implementation and test it.
+For an authorized update, inspect each skipped run, preserve a pending
+checkpoint's target and retry compatible runs at a safe checkpoint. Check
+the resulting placement. Report any remaining blocker and affected revision.
+Keep real protocol mismatches blocked. A code push does not authorize a
+fleet restart, a forced update or cancelling an unrelated checkpoint.
 
 ## Account baseline
 

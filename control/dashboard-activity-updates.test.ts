@@ -185,7 +185,7 @@ test('a compatible relaunch waits for safety and child exit, then preserves the 
         expect(sent).toHaveLength(1);
         expect(started).toHaveLength(1);
         expect(stops).toBe(0);
-        expect(manager.activeUpdate(bot).waiting).toBe(true);
+        expect(manager.activeUpdate(bot)).toMatchObject({ waiting: true, targetRevision: newRelease.revision });
 
         safe = true;
         await waitUntil(() => sent.length === 2);
@@ -260,4 +260,53 @@ test('Updates reports dependency drift on a current task, while intentional sepa
     running.activity = 'pickpocket-heroes';
     running.script = 'old-pickpocket.ts';
     expect(await get()).toMatchObject({ status: 'runtime', reason: expect.stringContaining('entry point changed') });
+});
+
+test('snapshot changes stay on the adapter only when both ends support them', async () => {
+    const { snapshotProtocol, checkAdapterRelease } = await import('./adapter-release');
+    const paths = ['sdk/runner.ts', 'control/fleet-task.ts'];
+    const source = { load: async () => newRelease, changedPaths: async () => paths };
+    const plan = activityPlan('Scout', 'pickpocket-heroes');
+    const running = {
+        runId: 'run', revision: oldRelease.revision, supported: true, snapshotProtocol: undefined as number | undefined,
+        placement: { mode: 'adapter', runtime: oldRelease.revision } as ActiveTaskUpdate['placement'],
+    };
+    const plans: Parameters<typeof handleActivityUpdates>[1] = {
+        list: () => [plan], activeUpdate: () => ({ running, waiting: false, message: undefined }),
+        requestUpdate() { throw Error('The plan changed.'); }, cancelUpdate() {},
+    };
+    const bulk = async () => (await handleActivityUpdates(new Request('https://test/updates', { method: 'POST',
+        body: JSON.stringify({ action: 'compatible', revision: newRelease.revision }) }), plans, source)).json();
+    expect(await bulk()).toMatchObject({ scheduled: 0, rows: [{ status: 'runtime' }] });
+    running.snapshotProtocol = snapshotProtocol;
+    expect(await bulk()).toMatchObject({ scheduled: 0, rows: [{ status: 'available' }],
+        skipped: [{ bot: plan.bot, index: 0, reason: 'The plan changed.' }] });
+    for (const file of ['control/adapter-release.ts', 'control/tasks/update-checkpoint.ts', 'sdk/local-sdk-frames.ts',
+        'sdk/index.ts', 'sdk/types.ts', 'server/gateway/gateway.ts']) {
+        paths.push(file);
+        expect(await checkAdapterRelease(source, oldRelease.revision, newRelease.revision)).toHaveProperty('issue', 'dependencies');
+        expect(await bulk()).toMatchObject({ scheduled: 0, rows: [{ status: 'runtime' }],
+            skipped: [{ reason: expect.stringContaining('Restart the bot runtime') }] });
+        paths.pop();
+    }
+    running.placement = { mode: 'sdk', restartRequired: true, runtime: oldRelease.revision };
+    paths.length = 0;
+    expect(await bulk()).toMatchObject({ rows: [{ status: 'available', reason: expect.stringContaining('restored') }] });
+});
+
+test('a pending checkpoint keeps its selected target when the latest release is blocked', async () => {
+    const plan = activityPlan('Scout', 'pickpocket-heroes');
+    const targetRevision = 'c'.repeat(40);
+    const running: ActiveTaskUpdate = { runId: 'run', revision: oldRelease.revision, supported: true,
+        placement: { mode: 'adapter', runtime: oldRelease.revision } };
+    const plans: Parameters<typeof handleActivityUpdates>[1] = {
+        list: () => [plan], activeUpdate: () => ({ running, waiting: true, targetRevision, message: undefined }),
+        requestUpdate() { throw Error('Must not replace an accepted request'); }, cancelUpdate() {},
+    };
+    const source = { load: async () => newRelease, changedPaths: async () => ['sdk/local-sdk-frames.ts'] };
+    const response = await handleActivityUpdates(new Request('https://test/updates', { method: 'POST',
+        body: JSON.stringify({ action: 'compatible', revision: newRelease.revision }) }), plans, source);
+    expect(await response.json()).toMatchObject({ revision: newRelease.revision, scheduled: 0,
+        skipped: [{ bot: plan.bot, reason: expect.stringContaining(targetRevision) }],
+        rows: [{ status: 'runtime', checkpoint: 'waiting', targetRevision, fromRevision: oldRelease.revision }] });
 });

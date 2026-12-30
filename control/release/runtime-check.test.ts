@@ -13,7 +13,7 @@ test('ordinary task work, client route execution and documentation stay on the r
     expect(await compare(['sdk/navgrid/transports.json'])).toEqual({ ...compatible, catalog: true });
 });
 
-test('the December 30 ring fix would have been held despite passing adapter checks', async () => {
+test('the ring fix reports a planner replacement independently of adapter compatibility', async () => {
     const runtime = ['sdk/actions.ts', 'control/dashboard-command-actions.ts'];
     const solver = ['sdk/navgrid/teleport-dialog.ts', 'sdk/navgrid/teleports.ts'];
     expect(await compare([...runtime, ...solver, 'control/tasks/adventure.ts', 'sdk/navgrid/travel-executor.ts']))
@@ -42,4 +42,12 @@ test('unknown baselines cannot pass as an empty comparison', () => {
         { stderr: 'pipe', stdout: 'pipe' });
     expect(result.exitCode).toBe(2);
     expect(result.stderr.toString()).toContain('compatibility unverified');
+});
+
+test('runner and fleet entry helpers are snapshot-local after protocol activation', async () => {
+    const local = ['sdk/runner.ts', 'control/fleet-task.ts'];
+    expect(await compare(local)).toEqual(compatible);
+    expect(await compare([...local, 'sdk/execution-context.ts'])).toEqual({ ...compatible, adapter: ['sdk/execution-context.ts'] });
+    const protocol = 'control/adapter-release.ts';
+    expect(await compare([...local, protocol])).toEqual({ ...compatible, adapter: local, runtime: [protocol] });
 });
