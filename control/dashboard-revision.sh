@@ -100,6 +100,11 @@ case "$role" in
         ;;
     *) exit 2 ;;
 esac
+# The offline release check uses the same ownership list without recording a stamp.
+if [[ "$3" == inputs ]]; then
+    printf '%s\0' "${files[@]}"
+    exit 0
+fi
 revision=$(sha256sum -- "${files[@]}")
 if [[ "$role" == worker ]]; then
     revision="$worker_stamp_version"$'\n'"$revision"

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [[ "$remote_ref" == refs/heads/main ]] || continue
+    # Check the whole outgoing range, including multi-commit pushes.
+    bun control/release/runtime-check.ts "$remote_sha" "$local_sha"
+    if [[ -n "${FLEET_RUNTIME_REVISION:-}" || -n "${FLEET_PLANNER_REVISION:-}" ]]; then
+        bun control/release/runtime-check.ts "${FLEET_RUNTIME_REVISION:-$remote_sha}" "$local_sha" \
+            "${FLEET_PLANNER_REVISION:-${FLEET_RUNTIME_REVISION:-$remote_sha}}"
+    fi
+done

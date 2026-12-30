@@ -1,5 +1,17 @@
 # RS-Agent Bot Guide
 
+## Protect Fleet Desk runtime compatibility
+
+Before advancing `main`, including via the GitHub API, follow the
+[runtime release check](control/README.md#runtime-compatibility-before-publishing).
+Compare the exact proposed commit or staged tree against the latest remote
+`main` with `bun control/release/runtime-check.ts origin/main --staged`.
+Use the candidate SHA instead of `--staged` for committed work. For fleet
+code also compare the running adapter and planner pins when available.
+State which comparisons ran. Keep incompatible work on a separate branch
+for coordinated maintenance, or split it so the ordinary release passes.
+Recheck after a rebase. Never treat passing task tests as rollout clearance.
+
 ## Account baseline
 
 Assume every bot has 99 Attack, 99 Strength, 99 Defence and 99 Hitpoints.
