@@ -67,8 +67,10 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const ice = ancient ? (spell.intLocals[0] === 1541 ? 'blitz' : 'barrage') : undefined;
             if (ancient && ![1541, 1545].includes(spell.intLocals[0])) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
-            const wave = ordinary && spell.intLocals[0] === 15; // Fire Wave, even with a whip
-            const row = ordinary ? spell.intLocals[0] : -1;
+            // pvp_default_spell receives a spell ID, then resolves its DB row into $spell_data.
+            // Entangle, for example, has ID 48 and row 18.
+            const row = ordinary ? spell.intLocals[1] : -1;
+            const wave = row === 15; // Fire Wave, even with a whip
             const elemental = row >= 0 && row < 15;
             const bind = ordinary && row >= 16 && row <= 18;
             // dbrow.pack 0..15 are Wind Strike through Fire Wave, then the three binds.

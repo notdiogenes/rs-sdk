@@ -27,6 +27,8 @@ def stage(dest):
     for pattern in ('*.py', '*-model.json', 'style-champion.json', 'opponent-history.json', 'arena-ratings.json', 'arena.html'):
         for path in HERE.glob(pattern):
             shutil.copyfile(path, bench/path.name)
+    (bench/'frozen-range').mkdir()
+    shutil.copyfile(HERE/'frozen-range/policies.json', bench/'frozen-range/policies.json')
     helpers = bench.parent/'script-project'
     helpers.mkdir()
     for name in ('local_game.py', 'suite.py'):

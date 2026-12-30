@@ -2057,7 +2057,7 @@ class World {
         rsbuf.removePlayer(player.slot);
         this.gameMap.getZone(player.x, player.z, player.level).leave(player);
         delete this.players[player.slot];
-        this.playersByUid.delete(player.uid);
+        this.releasePlayerUid(player);
         player.unlink();
         changeNpcCollision(player.width, player.x, player.z, player.level, false);
         changePlayerOccCollision(player.width, player.x, player.z, player.level, false);
@@ -2134,10 +2134,14 @@ class World {
         return this.players[slot];
     }
 
-    assignPlayerUid(player: Player): number {
+    releasePlayerUid(player: Player): void {
         if (player.uid > 0 && this.playersByUid.get(player.uid) === player) {
             this.playersByUid.delete(player.uid);
         }
+    }
+
+    assignPlayerUid(player: Player): number {
+        this.releasePlayerUid(player);
         let uid = this.nextPlayerUid;
         do {
             uid = uid >= 0x7fffffff ? 1 : uid + 1;

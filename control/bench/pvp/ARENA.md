@@ -47,15 +47,17 @@ rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-**[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
-Select either to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
+**[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v9 · Adaptive** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
+Against Frozen Range you keep the standard spellbook, including Entangle and Saradomin Strike. The bot has Ancient Magicks and uses Ice Barrage. Both fighters start with two sharks.
 Switch back to Pursuit to use its original equipment and settings.
 
 Rush, Depth, Reaper and Pursuit use the same tribrid kit and Entangle runes as Frontier.
 
 | Next opponent | What to try |
 |---|---|
+| **Tribrid v11 · Frozen Range** | Try protecting against melee during a freeze. Watch when the bot steps out of whip range and when it closes again. |
 | **Tribrid v10 · Interceptor** | In Escape, try one two-tile step south, then two southward moves totaling at least three tiles within four ticks. Watch when Interceptor commits to Entangle and closes the gap. |
 | **Tribrid v9 · Adaptive** | Use Charge and Saradomin Strike at range. Watch for a staff display before a whip attack. Test a southward retreat in Escape. |
 | **Tribrid v8 · Pursuit** | Choose Level 30, Escape and safety 50. Run south early to trigger [reserved Entangle](PURSUIT-V8.md), or fight first to test the conventional chase. All other settings use Frontier. |

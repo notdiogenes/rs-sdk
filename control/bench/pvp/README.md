@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[Tribrid v11 · Frozen Range in Fleet Desk](FROZEN-RANGE-V11.md)
+
 [Fleet Desk PvP Assistant under ten loadouts](ASSISTANT.md)
 
 [Reversal counterplay against Sustained](REVERSAL.md)

@@ -18,9 +18,13 @@ ENGINE = ROOT / 'server/engine'
 
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
-OBSERVED = {'interceptor': (10, 'interceptor-model.json'), 'adaptive': (9, 'adaptive-sara-model.json')}
+OBSERVED = {
+    'frozen-range': (11, 'frozen-range/policies.json'),
+    'interceptor': (10, 'interceptor-model.json'),
+    'adaptive': (9, 'adaptive-sara-model.json'),
+}
 FLEET_OPPONENTS = {
-    **{name: f'Tribrid v{version} · {name.title()}' for name, (version, _) in OBSERVED.items()},
+    **{name: f"Tribrid v{version} · {name.replace('-', ' ').title()}" for name, (version, _) in OBSERVED.items()},
     **{name: f'Tribrid v{version} · {name.title()}' for name, version in RELEASES.items()},
     'frontier': 'Tribrid v4 · Frontier',
     'feint': 'Tribrid v3 · Whip Feint',
@@ -78,10 +82,12 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         _, parent = fleet_match('pursuit', safety, True, deathmatch)
         version, filename = OBSERVED[group]
         trained = json.loads((HERE/filename).read_text())
+        if group == 'frozen-range':
+            trained = trained['deathmatch' if deathmatch else 'escape']['range']
         return [dict(GOONDELF, midReplay=mid)] * 2, dict(selection=group, generation=version,
                   policy=dict(parent['policy'], adaptive=trained))
     if mid:
-        raise ValueError('Level 22 is only available for Adaptive and Interceptor')
+        raise ValueError('Level 22 requires a Goondelf kit opponent')
     if group in RELEASES:
         gear, bot = fleet_match('frontier', safety, deep, deathmatch)
         policy = bot['policy']

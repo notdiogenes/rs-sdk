@@ -323,7 +323,7 @@
             const drill = byId('drill');
             let ladder;
             const standardKit = byId('kit').textContent;
-            const observedKit = name => name === 'adaptive' || name === 'interceptor';
+            const observedKit = name => name === 'adaptive' || name === 'interceptor' || name === 'frozen-range';
             function syncSelection() {
                 const observed = observedKit(group.value);
                 const depth = byId('deep');
@@ -342,6 +342,7 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
+                    'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',
                     interceptor: 'Goondelf kit · Safety 50 · Levels 22 and 30. Interceptor counters sustained melee protection and waits for two southward moves in Escape.',
                     adaptive: 'Goondelf kit · Safety 50 · Levels 22 and 30. Adaptive shows the staff before whip attacks and pursues in Escape.',
                     pursuit: !edge && byId('deathmatch').value === '0' && safety.value === '50'
@@ -436,7 +437,7 @@
                 byId('deathmatch').value = state.deathmatch ? '1' : '0';
                 drill.value = state.drill || 'auto';
                 syncSelection();
-                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor'].includes(state.group);
+                const entangle = ['field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit', 'adaptive', 'interceptor', 'frozen-range'].includes(state.group);
                 const tribrid = state.group === 'tri' || entangle;
                 byId('rules').textContent = (state.deathmatch
                     ? 'KO only. Leaving the fighting area returns you to your start.'
@@ -446,7 +447,8 @@
                 byId('kit').textContent = observedKit(state.group)
                     ? 'Cast Charge. Switch from whip and black dragonhide to Saradomin staff, splitbark body and mystic bottoms for Saradomin Strike.'
                     : standardKit;
-                if (ladder) byId('gear').textContent = observedKit(state.group)
+                if (ladder) byId('gear').textContent = state.group === 'frozen-range'
+                    ? 'Both fighters use Goondelf’s gear and two sharks. You have standard spells. The bot has Ancient Magicks. ' : observedKit(state.group)
                     ? 'Both fighters use Goondelf’s observed kit with two sharks each. ' : tribrid
                     ? 'Both fighters use the tribrid BIS kit. '
                     : state.group === 'bis'

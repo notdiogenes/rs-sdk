@@ -52,11 +52,11 @@ def show(rows):
               'no contact', sum(r['contact']<0 for r in rr), flush=True)
 
 
-def audit():
+def audit(extra=()):
     import full_report
     session = prior.prior
     full_report.verify([session.TRACE,session.DUELS,session.REPLAY,*(s for _,s,_ in session.designs()),
-                        *(s for _,s,_ in prior.designs()),PILOT,DIAGNOSTIC,TEST,FOLLOW])
+                        *(s for _,s,_ in prior.designs()),PILOT,DIAGNOSTIC,TEST,FOLLOW,*extra])
 
 
 def verify(rows, spec):

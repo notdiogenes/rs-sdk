@@ -26,7 +26,7 @@ console.log(service.url.origin);
 """
 
 
-def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False, capture=False):
+def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=False, interceptor_only=False, capture=False, frozen_only=False):
     url = origin + "/bots/activity?view=pvp&op="
 
     def op(name):
@@ -48,7 +48,8 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
     if capture:
         assert s['recording']=='ready' and not op('matches')['matches']
         page.check('#skip')
-        page.select_option('#group','interceptor')
+        opponent = 'frozen-range' if frozen_only else 'interceptor'
+        page.select_option('#group',opponent)
         page.select_option('#deep','22')
         page.select_option('#deathmatch','1')
         page.locator('#fight').click()
@@ -68,8 +69,10 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
         assert len(matches)==1
         entry=matches[0]
         print(entry,flush=True)
-        assert entry['opponent']=='interceptor' and entry['level']==22 and entry['mode']=='deathmatch'
+        assert entry['opponent']==opponent and entry['level']==22 and entry['mode']=='deathmatch'
         assert entry['valid'] and entry['bot']['damage']>0 and entry['human']['inputs']>0
+        if frozen_only:
+            assert entry['generation']==11 and entry['bot']['styles']['barrage']['attacks']>0
         with urllib.request.urlopen(url+'export') as res:
             records=[json.loads(line) for line in res]
         assert len(records)==1 and records[0]['summary']==entry
@@ -90,7 +93,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
                 assert len(set(training['fight'])) == 1
         assert not errors, errors
         return
-    if adaptive_only or interceptor_only:
+    if adaptive_only or interceptor_only or frozen_only:
         names = s["ladder"]["names"]
         assert s["group"] == "tri" and names["adaptive"] == "Tribrid v9 · Adaptive"
         page.check("#skip")
@@ -100,6 +103,10 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert names["interceptor"] == "Tribrid v10 · Interceptor"
             rounds = [("interceptor", 1, 0), ("interceptor", 22, 0), ("interceptor", 22, 1),
                       ("interceptor", 1, 1), ("adaptive", 22, 0), ("pursuit", 1, 0), ("interceptor", 22, 1)]
+        if frozen_only:
+            assert names["frozen-range"] == "Tribrid v11 · Frozen Range"
+            rounds = [("frozen-range",1,0), ("frozen-range",22,0), ("frozen-range",22,1),
+                      ("frozen-range",1,1), ("interceptor",22,1), ("pursuit",1,0), ("frozen-range",22,1)]
         for i, (group, depth, dm) in enumerate(rounds):
             page.select_option("#group", group)
             page.select_option("#deep", str(depth))
@@ -108,7 +115,11 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
                 assert page.locator('#deep option[value="0"]').is_disabled()
                 assert page.locator('#safety option[value="100"]').is_disabled()
                 assert "two southward moves" in page.locator("#specialty").inner_text()
-            if group in ("adaptive", "interceptor"):
+            if group == "frozen-range":
+                assert page.locator('#deep option[value="0"]').is_disabled()
+                assert page.locator('#safety option[value="0"]').is_disabled()
+                assert "Ice Barrage" in page.locator("#specialty").inner_text()
+            if group in ("adaptive", "interceptor", "frozen-range"):
                 assert page.locator("#safety").input_value() == "50"
                 assert "Goondelf" in page.locator("#specialty").inner_text()
                 for mode in ("escape", "deathmatch"):
@@ -122,7 +133,8 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
             assert (r["group"], r["deep"], bool(r.get("mid")), r["deathmatch"], r["safety"]) == (
                 group, True, depth == 22, bool(dm), 50), r
             assert names[group] in page.locator("#current").inner_text()
-            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor"))
+            assert ("Saradomin Strike" in page.locator("#kit").inner_text()) == (group in ("adaptive", "interceptor", "frozen-range"))
+            assert ("Ancient Magicks" in page.locator("#gear").inner_text()) == (group == "frozen-range")
             if i == 0:
                 page.locator("#canvas").click(position={"x": 648, "y": 120}, force=True)
             page.wait_for_timeout(2500)
@@ -288,6 +300,7 @@ def check(browser, origin, count, switches=0, pursuit_only=False, adaptive_only=
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--frozen-only", action="store_true", help="Check v11 rematches or add --capture for Ice Barrage rolls")
     parser.add_argument("--interceptor-only", action="store_true", help="Exercise v10 with v9 and v8 rematches")
     parser.add_argument("--adaptive-only", action="store_true", help="Check Adaptive and switching to Pursuit")
     parser.add_argument("--pursuit-only", action="store_true", help="Check Pursuit selection, combat and fallbacks")
@@ -314,7 +327,7 @@ if __name__ == "__main__":
                 sampling = sample(server.pid, args.memory_log)
             with sampling, sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=args.chromium)
-                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only, args.capture)
+                check(browser, origin, args.count, args.switches, args.pursuit_only, args.adaptive_only, args.interceptor_only, args.capture, args.frozen_only)
         finally:
             try:
                 if origin:

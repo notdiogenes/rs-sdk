@@ -6,6 +6,7 @@ import { readFileSync, appendFileSync, existsSync, renameSync, writeFileSync, wr
 import Environment from '#/util/Environment.js';
 import { HUMAN_DEATH, SHARK } from './duel.js';
 import { arenaBuild } from '#/util/ArenaBuild.js';
+import { equipAncients, verifyAncients } from './ice-kit.js';
 import { arenaOpponent } from './adaptive-opponent.js';
 import { EDGE } from './tactics.js';
 import { supplies, spawn, saveName, type Pair } from './gear.js';
@@ -39,7 +40,7 @@ const { PlayerLoading } = await import('#/engine/entity/PlayerLoading.js');
 const { default: Packet } = await import('#/io/Packet.js');
 const { default: Obj } = await import('#/engine/entity/Obj.js');
 const { EntityLifeCycle } = await import('#/engine/entity/EntityLifeCycle.js');
-const { changeNpcCollision, changePlayerOccCollision } = await import('#/engine/GameMap.js');
+const { changeNpcCollision, changePlayerOccCollision, isLineOfSight, isLineOfWalk } = await import('#/engine/GameMap.js');
 const { MemoryClient, observe, bufferAction } = await import('./duel-client.js');
 const { recordFight } = await import('./arena-record.js');
 const records = arenaBuild && spec.fleet ? process.env.RS_PVP_RECORDS : undefined;
@@ -108,15 +109,22 @@ function replaceFighters() {
         World.gameMap.getZone(x, z, level).leave(old);
         changeNpcCollision(width, x, z, level, false);
         changePlayerOccCollision(width, x, z, level, false);
+        World.releasePlayerUid(old);
         old.unlink();
         old.cleanup();
         World.players[slot] = player;
         World.playerLoop.add(key, player);
-        Object.assign(player, { slot, uid, members, tele: true, jump: true });
+        Object.assign(player, { slot, members, tele: true, jump: true });
+        // PvP damage resolves targets by UID. No old-round target may survive a reset.
+        World.assignPlayerUid(player);
+        if (World.getPlayerByUid(uid) || World.getPlayerByUid(player.uid) !== player)
+            throw Error('Stale Arena fighter after rematch');
         World.gameMap.getZone(player.x, player.z, player.level).enter(player);
         // Replay the initialization script without repeating login chat.
         const message = player.messageGame;
         player.messageGame = () => {};
+        // Login chooses the spell tab. Install the new book before replaying it.
+        if (old.username === names[1] && next.group === 'frozen-range') equipAncients(player);
         player.onLogin();
         player.messageGame = message;
     }
@@ -158,6 +166,8 @@ function referee() {
             continue;
         }
         if (joined[i]) continue;
+        const ancient = i === 1 && group === 'frozen-range';
+        if (ancient) verifyAncients(p);
         if (
             p.x !== spawn(gear[i], i).x ||
             p.z !== spawn(gear[i], i).z ||
@@ -167,6 +177,8 @@ function referee() {
                     p.getVar(267) !== 8 ||
                     p.getVar(gear[i].goondelf ? 268 : 270) !== 99 ||
                     supplies(gear[i]).some(({ id, count }, n) => {
+                        // The first two entries are the armour switches. Ice runes were checked above.
+                        if (ancient && n >= 2) return false;
                         const item = p.invGetSlot(93, 3 + n);
                         return item?.id !== id || item.count !== count;
                     }))) ||
@@ -187,6 +199,14 @@ function referee() {
     if (!human || !bot) return;
     if (opponent && !botTurn) {
         // Allocate observation history and tactical state once per round.
+        if (group === 'frozen-range') {
+            const pressure = spec.policy.adaptive?.pressure;
+            if (!gear[1].goondelf || !pressure?.ice || !pressure.frozenRange || !pressure.intercept)
+                return finish('Wrong Frozen Range policy');
+            // Match the Referee's collision queries on this round's fresh policy.
+            pressure.intercept.walkable = isLineOfWalk;
+            pressure.sight = isLineOfSight;
+        }
         const read = observe(bot, human, true, gear[1]);
         const decide = arenaOpponent(spec.policy, 1, gear[1], a=>bufferAction(opponent,a));
         let tick = 0;
@@ -326,6 +346,7 @@ if (opponent) {
     guests.delete(names[1]);
     const bot = PlayerLoading.load(names[1], new Packet(seed(1, gear)), opponent);
     bot.members = true;
+    if (group === 'frozen-range') equipAncients(bot);
     opponent.state = 1;
     World.newPlayers.add(bot);
 }
@@ -394,7 +415,7 @@ Bun.serve({
                         (next === 'field' &&
                             (['under', 'kite', 'catch'].includes(drill) || (drill === 'hug' && deep === '1')))) &&
                     (deathmatch === '0' || deathmatch === '1') &&
-                    (next === 'adaptive' || next === 'interceptor' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
+                    (next === 'adaptive' || next === 'interceptor' || next === 'frozen-range' ? (deep === '1' || deep === '22') && risk === '50' : (deep === '0' || deep === '1')) &&
                     (spec.fleet
                         ? Object.hasOwn(spec.ladder.names, next)
                         : ['low', 'bis', 'random', 'tri', 'field', 'feint', 'frontier', 'rush', 'depth', 'reaper', 'pursuit'].includes(next)) &&

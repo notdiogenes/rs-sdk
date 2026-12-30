@@ -1,3 +1,4 @@
+import { equipAncients, verifyAncients } from './ice-kit.js';
 import { outfit, confirm, mixedFighter } from './mixed-fixture.js';
 import { parity } from './combat-fixture.js';
 import ClientGameProt from '#/network/game/client/ClientGameProt.js';
@@ -214,15 +215,7 @@ export async function trainBench(spec: {
             p.members = true;
             if (usesIce(i)) {
                 if (!gear?.[i].goondelf || !studyLevel) throw Error('Ancient study requires Goondelf kit');
-                // Same equipment, two sharks, manual casts and no standard spellbook.
-                p.setVarBit(358, 15);
-                p.setVarBit(357, 1);
-                const inventory = p.getInventory(93)!;
-                inventory.items.forEach((item,slot) => {
-                    if (item && [554, 555, 556, 557, 561].includes(item.id)) p.invDelSlot(93,slot);
-                });
-                p.invAdd(93,560,800);
-                p.invAdd(93,555,1200);
+                equipAncients(p);
             }
             if (fixture && i === match!.side) prepare(p,fixture);
             if (outfitted(i)) outfit(p,outfitted(i)!);
@@ -264,9 +257,7 @@ export async function trainBench(spec: {
         }
         for (const [i, p] of players.entries()) {
             if (!usesIce(i)) continue;
-            if (p.getVarBit(357)!==1 || p.getVarBit(358)!==15 || p.levels[6]<94 ||
-                p.invTotal(93,560)!==800 || p.invTotal(93,555)!==1200 || p.invTotal(93,565)!==400)
-                throw Error('Ancient fixture failed after login');
+            verifyAncients(p);
         }
         observers = players.map((p, i) => observe(p, players[1 - i], !!spec.mobile, gear?.[i], !!outfitted(i)));
         views = observers.map(read => read(0));
