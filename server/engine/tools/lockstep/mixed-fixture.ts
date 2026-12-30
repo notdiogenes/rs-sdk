@@ -1,3 +1,4 @@
+import { v15Audit } from './v15.js';
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
 import { candidateCombat } from './duel-combat.js';
@@ -24,8 +25,12 @@ export type Mixed = {
     forceTranslation?: boolean;
     pairedHit?: boolean;
     simultaneous?: boolean;
-    actor?: 'v13' | 'v14' | 'reversal';
-    opponent?: 'v13' | 'reversal';
+    actor?: 'v15' | 'v13' | 'v14' | 'reversal';
+    v15?: number[];
+    rivalWeights?: number[];
+    hunter?: boolean;
+    development?: boolean;
+    opponent?: 'v14' | 'v13' | 'reversal';
     backbone?: string;
     arenaRelease?: boolean;
     rivalBackbone?: string;
@@ -59,23 +64,18 @@ export function confirm(p: Player, kit: Outfit, defender: boolean) {
 }
 
 const animations = cues.animations as Record<number, Style>;
-export function mixedFighter(
-    mode: CombatMode,
-    seat: 0 | 1,
-    p: Player,
-    other: Player,
-    map: Terrain,
-    client: MemoryClient,
-    test: Mixed,
-    defending: boolean,
-    base?: Backbone
-) {
+export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Player, map: Terrain, client: MemoryClient, test: Mixed, defending: boolean, base?: Backbone) {
     const actor = defending ? test.actor : test.opponent;
-    if (actor && actor !== 'reversal' && (!base || (actor === 'v14' && !test.weights))) throw Error('Missing candidate');
+    const audit = actor === 'v15' ? v15Audit() : undefined;
+    const weights = defending ? test.weights : test.rivalWeights;
+    if (actor === 'v15' ? !test.v15 : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');
+    if (!defending && test.hunter) mode = 'deathmatch';
     const config = {
-        backbone: actor && actor !== 'reversal' ? base : undefined,
+        backbone: actor === 'v14' || actor === 'v13' ? base : undefined,
+        v15: actor === 'v15' ? test.v15 : undefined,
+        audit,
         safety: test.safety,
-        weights: actor === 'v14' ? test.weights : undefined,
+        weights: actor === 'v14' ? weights : undefined,
         mode,
         seat,
         map,
@@ -83,9 +83,12 @@ export function mixedFighter(
         forceTranslation: test.forceTranslation,
         policy: defending ? test.policy : test.rival
     };
-    const candidate = actor === 'v14' && test.fleet
-        ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
-        : undefined;
+    const candidate =
+        actor === 'v15' && test.fleet
+            ? candidateCombat(() => ({ v15: test.v15!, audit, allowRescue: false }))
+            : defending && actor === 'v14' && test.fleet
+              ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
+              : undefined;
     const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate, false, test.safety) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
     const fighter = fullCombat(config);
@@ -116,6 +119,13 @@ export function mixedFighter(
         orders: 0,
         targetErrors: 0
     };
+    if (audit) Object.assign(counts, { v15: audit });
+    const miss =
+        test.v15 || test.rivalWeights
+            ? () => {
+                  blockedPath(counts);
+              }
+            : undefined;
     const used = (t: number, a: MobileAction) => {
         if (!a) return;
         if (counts.first < 0) counts.first = t;
@@ -157,7 +167,7 @@ export function mixedFighter(
             const ancient = p.getVarBit(357) === 1;
             const send = (a: MobileAction) => {
                 used(t, a);
-                if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk, a.via);
+                if (test.verifyEscape && a && 'walk' in a) routedWalk(client, p, a.walk, a.via, miss);
                 else bufferAction(client, a);
             };
             if (fleet) {
@@ -238,4 +248,10 @@ export function mixedFighter(
             return orders.primary;
         }
     };
+}
+
+// The browser emits no movement packet if its routefinder returns an empty path.
+export function blockedPath(stats: object) {
+    const record = stats as { emptyPaths?: number };
+    record.emptyPaths = (record.emptyPaths ?? 0) + 1;
 }

@@ -1,3 +1,4 @@
+import { autonomous, type V15Audit } from './v15.js';
 import { rapidButton, type Efficiency, type EfficiencyTable } from './combat-efficiency.js';
 import { spacingTile } from './reversal.js';
 import choices from './combat-options.js';
@@ -57,6 +58,8 @@ export type CombatConfig = {
     forceTranslation?: boolean;
     backbone?: Backbone;
     weights?: number[];
+    v15?: number[];
+    audit?: V15Audit;
     safety?: number;
 };
 export type CombatFrame = MobileView &
@@ -88,6 +91,7 @@ function matches(v: CombatFrame, staff: number) {
 // The caller owns opponent attribution, permission and dispatch. Bind a fresh
 // controller to one encounter and discard it on a stop or visibility gap.
 export function fullCombat(config: CombatConfig) {
+    if (config.v15 !== undefined) return autonomous(config, config.v15);
     const { map, duel, opponent, weights } = config;
     if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, UNIFIED_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
         throw Error('Invalid cross-kit policy');

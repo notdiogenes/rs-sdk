@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Independent Combat candidate](V15.md) · [Independent decision audit and benchmarks](V15-REFEREE.md)
+
 [Unified v14 · Break Contact](UNIFIED-BROWSER.md) · [Independent browser qualification](UNIFIED-REFEREE.md) · [PvP Arena Frontier qualification](ALIGNED-ARENA-REFEREE.md) · [Previous Arena scoring](UNIFIED-ARENA-REFEREE.md)
 
 [Fleet Desk · Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md) · [Escape qualification](ZERO-ESCAPE.md)

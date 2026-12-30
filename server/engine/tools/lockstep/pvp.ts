@@ -4,7 +4,7 @@ import { Exchange } from './zero-transfer.js';
 import { League, type Training } from './zero-train.js';
 import type { Checkpoint } from './zero-net.js';
 import { equipAncients, verifyAncients } from './ice-kit.js';
-import { outfit, confirm, mixedFighter } from './mixed-fixture.js';
+import { outfit, confirm, mixedFighter, blockedPath } from './mixed-fixture.js';
 import { parity } from './combat-fixture.js';
 import ClientGameProt from '#/network/game/client/ClientGameProt.js';
 import { prepare, initial, routedWalk, session } from './assistant-fixture.js';
@@ -109,7 +109,7 @@ export async function trainBench(spec: {
     let facing: number[] | undefined;
     let seed = spec.seed;
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
-    const release = !!schedule?.some(m => m.mixed?.arenaRelease);
+    const release = !!schedule?.some(m => m.mixed?.arenaRelease || m.mixed?.v15 || m.mixed?.rivalWeights);
     const west = release || !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
     const east = release || !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
     World.benchClock = {
@@ -516,8 +516,8 @@ export async function trainBench(spec: {
                         p.level !== 0 ||
                         p.z < 3518 ||
                         (gear?.[0]?.deep
-                            ? p.x < (mixed?.arenaRelease || mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) ||
-                              p.x > (mixed?.arenaRelease || mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) ||
+                            ? p.x < (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights || mixed?.verifyEscape ? (p.z >= 3712 ? 3058 : 3072) : west && p.z >= 3713 ? 3059 : 3073) ||
+                              p.x > (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights || mixed?.verifyEscape ? (east ? 3199 : 3135) : 3134) ||
                               p.z > DEEP.z + 6
                             : p.x < 3084 || p.x > 3099 || p.z > 3531)
                 )
@@ -563,7 +563,7 @@ export async function trainBench(spec: {
             }
             const stress = study?.panel === 'south' && deep && views[0].foe.distance >= 12;
             const outcome = (logged ? 'logout' : stairs && normal === 'draw' ? null : normal)
-                ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= (league ? 256 : 3000) ? 'timeout' : null);
+                ?? (stress ? 'draw' : stairs && frame >= 400 ? 'timeout' : null) ?? (match?.recordTimeout && gear && frame >= (league ? 256 : mixed?.v15 && mixed.development ? 320 : 3000) ? 'timeout' : null);
             const done = outcome !== null;
             extras[0].length=extras[1].length=0;
             const decisions: MobileAction[] = views.map((v, i) => (done ? null : decide[i](frame, v)));
@@ -696,7 +696,7 @@ export async function trainBench(spec: {
                             throw Error(`Unexpected disconnect for seed ${seed}`);
                         if (helper) helper.data.logoutAccepted = true;
                         record.outcome = 'logout';
-                        if (mixed?.arenaRelease) {
+                        if (mixed?.arenaRelease || mixed?.v15 || mixed?.rivalWeights) {
                             const logoutProof = { seat: match.side, ...escapeWindow, accepted: true };
                             Object.assign(record, { logoutProof });
                             Object.assign(sample!, { logoutProof });
@@ -716,7 +716,10 @@ export async function trainBench(spec: {
             }
             for (const [i, c] of clients.entries()) {
                 const action = decisions[i];
-                if (mixed?.arenaRelease && action && 'walk' in action && action.via) routedWalk(c, players[i], action.walk, action.via);
+                if (verifyEscape && (mixed?.v15 || mixed?.rivalWeights) && action && 'walk' in action) {
+                    const stats = sample as unknown as {full: object; rivalFull: object};
+                    routedWalk(c, players[i], action.walk, action.via, () => blockedPath(i === match!.side ? stats.full : stats.rivalFull));
+                } else if (mixed?.arenaRelease && action && 'walk' in action && action.via) routedWalk(c, players[i], action.walk, action.via);
                 else if (verifyEscape && action && 'walk' in action) routedWalk(c, players[i], action.walk);
                 else bufferAction(c, action, !!studyLevel && views[i].weapon === 1249);
             }

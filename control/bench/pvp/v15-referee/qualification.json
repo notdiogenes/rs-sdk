@@ -1,0 +1,1745 @@
+{
+  "models": {
+    "v14": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0",
+    "v15": "cc73d3256368e9582917a152133e31c725d1a41d5821a34d463ddc727706bfef",
+    "initial": "458270c305b312965afcffb1394d7ce0e1d2890bbc9f82b34e3bf5e8699abe2d",
+    "training": "c3f77790837642391832e95849b928879ebec92dfdcf60d4fe105a66ce93da42",
+    "rewards": "113816084a3320002f5c0bfac6d86e49430e40dda57367b35b7699317dfd31c5"
+  },
+  "ownership": {
+    "zeroOrders": 0,
+    "primaryChoices": 73933,
+    "combatRequested": 62596,
+    "controls": {
+      "zero": {
+        "pairs": 208,
+        "bothActive": 176,
+        "changedWhenActive": 173,
+        "changedDispatch": 173,
+        "changedTrace": 173,
+        "scoreTenths": 410,
+        "trainedTenths": 570,
+        "changedOutcome": 31
+      },
+      "initial": {
+        "pairs": 208,
+        "bothActive": 176,
+        "changedWhenActive": 160,
+        "changedDispatch": 160,
+        "changedTrace": 160,
+        "scoreTenths": 620,
+        "trainedTenths": 570,
+        "changedOutcome": 16
+      }
+    },
+    "changedAgainstBothControls": true
+  },
+  "design": {
+    "arena": [
+      [
+        "escape30",
+        4294880000,
+        32
+      ],
+      [
+        "deathmatch30",
+        4294881000,
+        32
+      ],
+      [
+        "escape22",
+        4294882000,
+        32
+      ],
+      [
+        "deathmatch22",
+        4294883000,
+        32
+      ]
+    ],
+    "browser": [
+      [
+        "escape30",
+        4294880032,
+        32
+      ],
+      [
+        "deathmatch30",
+        4294881032,
+        32
+      ],
+      [
+        "escape22",
+        4294882032,
+        32
+      ],
+      [
+        "deathmatch22",
+        4294883032,
+        32
+      ],
+      [
+        "duel",
+        4294880064,
+        32
+      ]
+    ]
+  },
+  "safety": 50,
+  "recordsSHA256": "af2aa7e23a1857f51b7d83e01cf24dfbeb9f834c630573c29355cc2bb200882c",
+  "seeds": 288,
+  "starts": 2080,
+  "ticks": 249349,
+  "benchmarkStarts": 1664,
+  "ablationStarts": 416,
+  "decisions": {
+    "arena/escape30/v14": {
+      "attack": 6756,
+      "cast": 0,
+      "eat": 0,
+      "walk": 32,
+      "wait": 0,
+      "steps": 6788,
+      "choices": 17552,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "arena/deathmatch30/v14": {
+      "attack": 3969,
+      "cast": 0,
+      "eat": 128,
+      "walk": 1984,
+      "wait": 0,
+      "steps": 6081,
+      "choices": 21098,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "arena/escape22/v14": {
+      "attack": 8576,
+      "cast": 0,
+      "eat": 0,
+      "walk": 0,
+      "wait": 0,
+      "steps": 8576,
+      "choices": 18880,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "arena/deathmatch22/v14": {
+      "attack": 4090,
+      "cast": 0,
+      "eat": 128,
+      "walk": 1947,
+      "wait": 0,
+      "steps": 6165,
+      "choices": 21590,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "arena/escape30/hunter": {
+      "attack": 4085,
+      "cast": 0,
+      "eat": 128,
+      "walk": 32,
+      "wait": 1835,
+      "steps": 6080,
+      "choices": 19751,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "arena/escape22/hunter": {
+      "attack": 4217,
+      "cast": 0,
+      "eat": 128,
+      "walk": 45,
+      "wait": 2026,
+      "steps": 6416,
+      "choices": 20527,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "browser/escape30/v14": {
+      "attack": 0,
+      "cast": 0,
+      "eat": 0,
+      "walk": 0,
+      "wait": 0,
+      "steps": 0,
+      "choices": 0,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 0
+    },
+    "browser/deathmatch30/v14": {
+      "attack": 5626,
+      "cast": 0,
+      "eat": 30,
+      "walk": 507,
+      "wait": 14,
+      "steps": 6177,
+      "choices": 48435,
+      "adjacentSnare": 1893,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 62
+    },
+    "browser/escape22/v14": {
+      "attack": 0,
+      "cast": 0,
+      "eat": 0,
+      "walk": 0,
+      "wait": 0,
+      "steps": 0,
+      "choices": 0,
+      "adjacentSnare": 0,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 0
+    },
+    "browser/deathmatch22/v14": {
+      "attack": 6852,
+      "cast": 0,
+      "eat": 38,
+      "walk": 235,
+      "wait": 110,
+      "steps": 7235,
+      "choices": 51091,
+      "adjacentSnare": 3152,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "browser/escape30/hunter": {
+      "attack": 6716,
+      "cast": 2,
+      "eat": 37,
+      "walk": 90,
+      "wait": 356,
+      "steps": 7201,
+      "choices": 54088,
+      "adjacentSnare": 1869,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "browser/escape22/hunter": {
+      "attack": 5538,
+      "cast": 0,
+      "eat": 53,
+      "walk": 79,
+      "wait": 987,
+      "steps": 6657,
+      "choices": 40997,
+      "adjacentSnare": 1488,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    },
+    "duel/duel/v14": {
+      "attack": 6167,
+      "cast": 2,
+      "eat": 31,
+      "walk": 235,
+      "wait": 122,
+      "steps": 6557,
+      "choices": 50667,
+      "adjacentSnare": 1897,
+      "selectedSnare": 0,
+      "selectedAdjacentSnare": 0,
+      "activeStarts": 64
+    }
+  },
+  "cells": {
+    "arena/escape30/v14": {
+      "v15": {
+        "win": 32,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 32,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 6948,
+        "attack": 6756,
+        "cast": 0,
+        "walk": 32,
+        "eat": 0,
+        "pray": 160,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 32,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          32,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 32,
+        "rivalExit": 32,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 10752,
+        "attack": 0,
+        "cast": 0,
+        "walk": 10560,
+        "eat": 0,
+        "pray": 192,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.75,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.25,
+        "interval95": [
+          -0.25,
+          -0.25
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        }
+      }
+    },
+    "arena/deathmatch30/v14": {
+      "v15": {
+        "win": 25,
+        "dead": 39,
+        "mutual": 0,
+        "survived": 25,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 6888,
+        "attack": 3969,
+        "cast": 0,
+        "walk": 1984,
+        "eat": 128,
+        "pray": 192,
+        "equip": 615,
+        "special": 0,
+        "n": 64,
+        "score": 0.390625,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          14,
+          11
+        ],
+        "seatWins": [
+          14,
+          11
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 32,
+        "dead": 32,
+        "mutual": 0,
+        "survived": 32,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 8826,
+        "attack": 712,
+        "cast": 801,
+        "walk": 2067,
+        "eat": 107,
+        "pray": 1202,
+        "equip": 3937,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          19,
+          13
+        ],
+        "seatWins": [
+          19,
+          13
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.109375,
+        "interval95": [
+          -0.21875,
+          0.0
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 6,
+          "scoreTenths": 0,
+          "trainedTenths": 60
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 60,
+          "trainedTenths": 60
+        }
+      }
+    },
+    "arena/escape22/v14": {
+      "v15": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 64,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 8736,
+        "attack": 8576,
+        "cast": 0,
+        "walk": 0,
+        "eat": 0,
+        "pray": 160,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 32,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 32,
+        "rivalExit": 32,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 8704,
+        "attack": 0,
+        "cast": 0,
+        "walk": 8512,
+        "eat": 0,
+        "pray": 192,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.75,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.25,
+        "interval95": [
+          -0.25,
+          -0.25
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        }
+      }
+    },
+    "arena/deathmatch22/v14": {
+      "v15": {
+        "win": 20,
+        "dead": 44,
+        "mutual": 1,
+        "survived": 20,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 6933,
+        "attack": 4090,
+        "cast": 0,
+        "walk": 1947,
+        "eat": 128,
+        "pray": 192,
+        "equip": 576,
+        "special": 0,
+        "n": 64,
+        "score": 0.3125,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          14,
+          6
+        ],
+        "seatWins": [
+          14,
+          6
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 31,
+        "dead": 33,
+        "mutual": 2,
+        "survived": 31,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 10132,
+        "attack": 835,
+        "cast": 892,
+        "walk": 2297,
+        "eat": 119,
+        "pray": 1375,
+        "equip": 4614,
+        "special": 0,
+        "n": 64,
+        "score": 0.484375,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          20,
+          11
+        ],
+        "seatWins": [
+          20,
+          11
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.171875,
+        "interval95": [
+          -0.265625,
+          -0.0625
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 5,
+          "scoreTenths": 0,
+          "trainedTenths": 50
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 1,
+          "scoreTenths": 60,
+          "trainedTenths": 50
+        }
+      }
+    },
+    "arena/escape30/hunter": {
+      "v15": {
+        "win": 22,
+        "dead": 42,
+        "mutual": 0,
+        "survived": 22,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 4437,
+        "attack": 4085,
+        "cast": 0,
+        "walk": 32,
+        "eat": 128,
+        "pray": 192,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.171875,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          12,
+          10
+        ],
+        "seatWins": [
+          12,
+          10
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 51,
+        "mutual": 0,
+        "survived": 13,
+        "logout": 12,
+        "ownExit": 1,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 8448,
+        "attack": 41,
+        "cast": 338,
+        "walk": 7272,
+        "eat": 56,
+        "pray": 347,
+        "equip": 394,
+        "special": 0,
+        "n": 64,
+        "score": 0.203125,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          12,
+          1
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 22
+      },
+      "paired": {
+        "delta": -0.03125,
+        "interval95": [
+          -0.11738281249999982,
+          0.0546875
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 4,
+          "scoreTenths": 0,
+          "trainedTenths": 20
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 6,
+          "scoreTenths": 30,
+          "trainedTenths": 20
+        }
+      }
+    },
+    "arena/escape22/hunter": {
+      "v15": {
+        "win": 29,
+        "dead": 35,
+        "mutual": 1,
+        "survived": 29,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 4582,
+        "attack": 4217,
+        "cast": 0,
+        "walk": 45,
+        "eat": 128,
+        "pray": 192,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.2265625,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          15,
+          14
+        ],
+        "seatWins": [
+          15,
+          14
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 32,
+        "ownExit": 32,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 5376,
+        "attack": 0,
+        "cast": 0,
+        "walk": 5120,
+        "eat": 0,
+        "pray": 256,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 1.0,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 32,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.7734375,
+        "interval95": [
+          -0.828125,
+          -0.71875
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 4,
+          "scoreTenths": 0,
+          "trainedTenths": 20
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 3,
+          "scoreTenths": 25,
+          "trainedTenths": 20
+        }
+      }
+    },
+    "browser/escape30/v14": {
+      "v15": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 64,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 0,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "eat": 0,
+        "pray": 0,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 64,
+        "noContact": 64,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 64,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 0,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "eat": 0,
+        "pray": 0,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 64,
+        "noContact": 64,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": 0.0,
+        "interval95": [
+          0.0,
+          0.0
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 0,
+          "changedWhenActive": 0,
+          "changedDispatch": 0,
+          "changedTrace": 0,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 0,
+          "changedWhenActive": 0,
+          "changedDispatch": 0,
+          "changedTrace": 0,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        }
+      }
+    },
+    "browser/deathmatch30/v14": {
+      "v15": {
+        "win": 13,
+        "dead": 51,
+        "mutual": 0,
+        "survived": 13,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 6571,
+        "attack": 5626,
+        "cast": 0,
+        "walk": 507,
+        "eat": 30,
+        "pray": 192,
+        "equip": 178,
+        "special": 38,
+        "n": 64,
+        "score": 0.203125,
+        "noOrders": 2,
+        "noContact": 2,
+        "noFight": 0,
+        "seatSurvivors": [
+          6,
+          7
+        ],
+        "seatWins": [
+          6,
+          7
+        ],
+        "deathsAfterGap": 4
+      },
+      "v14": {
+        "win": 17,
+        "dead": 47,
+        "mutual": 0,
+        "survived": 17,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 5451,
+        "attack": 1867,
+        "cast": 1511,
+        "walk": 285,
+        "eat": 94,
+        "pray": 1128,
+        "equip": 531,
+        "special": 16,
+        "n": 64,
+        "score": 0.265625,
+        "noOrders": 2,
+        "noContact": 2,
+        "noFight": 0,
+        "seatSurvivors": [
+          7,
+          10
+        ],
+        "seatWins": [
+          7,
+          10
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.0625,
+        "interval95": [
+          -0.203125,
+          0.09375
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 4,
+          "scoreTenths": 40,
+          "trainedTenths": 20
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 12,
+          "changedDispatch": 12,
+          "changedTrace": 12,
+          "changedOutcome": 2,
+          "scoreTenths": 40,
+          "trainedTenths": 20
+        }
+      }
+    },
+    "browser/escape22/v14": {
+      "v15": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 64,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 0,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "eat": 0,
+        "pray": 0,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 64,
+        "noContact": 64,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 0,
+        "mutual": 0,
+        "survived": 64,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 64,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 0,
+        "attack": 0,
+        "cast": 0,
+        "walk": 0,
+        "eat": 0,
+        "pray": 0,
+        "equip": 0,
+        "special": 0,
+        "n": 64,
+        "score": 0.5,
+        "noOrders": 64,
+        "noContact": 64,
+        "noFight": 64,
+        "seatSurvivors": [
+          32,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": 0.0,
+        "interval95": [
+          0.0,
+          0.0
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 0,
+          "changedWhenActive": 0,
+          "changedDispatch": 0,
+          "changedTrace": 0,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 0,
+          "changedWhenActive": 0,
+          "changedDispatch": 0,
+          "changedTrace": 0,
+          "changedOutcome": 0,
+          "scoreTenths": 80,
+          "trainedTenths": 80
+        }
+      }
+    },
+    "browser/deathmatch22/v14": {
+      "v15": {
+        "win": 16,
+        "dead": 48,
+        "mutual": 0,
+        "survived": 16,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 7407,
+        "attack": 6852,
+        "cast": 0,
+        "walk": 235,
+        "eat": 38,
+        "pray": 191,
+        "equip": 62,
+        "special": 29,
+        "n": 64,
+        "score": 0.25,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          9,
+          7
+        ],
+        "seatWins": [
+          9,
+          7
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 22,
+        "dead": 42,
+        "mutual": 0,
+        "survived": 22,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 4672,
+        "attack": 1912,
+        "cast": 904,
+        "walk": 174,
+        "eat": 85,
+        "pray": 1039,
+        "equip": 516,
+        "special": 31,
+        "n": 64,
+        "score": 0.34375,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          11,
+          11
+        ],
+        "seatWins": [
+          11,
+          11
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.09375,
+        "interval95": [
+          -0.234375,
+          0.046875
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 2,
+          "scoreTenths": 10,
+          "trainedTenths": 10
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 14,
+          "changedDispatch": 14,
+          "changedTrace": 14,
+          "changedOutcome": 3,
+          "scoreTenths": 20,
+          "trainedTenths": 10
+        }
+      }
+    },
+    "browser/escape30/hunter": {
+      "v15": {
+        "win": 17,
+        "dead": 47,
+        "mutual": 0,
+        "survived": 17,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 7124,
+        "attack": 6716,
+        "cast": 2,
+        "walk": 90,
+        "eat": 37,
+        "pray": 251,
+        "equip": 24,
+        "special": 4,
+        "n": 64,
+        "score": 0.1328125,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          8,
+          9
+        ],
+        "seatWins": [
+          8,
+          9
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 0,
+        "dead": 4,
+        "mutual": 0,
+        "survived": 60,
+        "logout": 60,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 1847,
+        "attack": 1,
+        "cast": 34,
+        "walk": 1418,
+        "eat": 0,
+        "pray": 362,
+        "equip": 32,
+        "special": 0,
+        "n": 64,
+        "score": 0.9375,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          28,
+          32
+        ],
+        "seatWins": [
+          0,
+          0
+        ],
+        "deathsAfterGap": 4
+      },
+      "paired": {
+        "delta": -0.8046875,
+        "interval95": [
+          -0.890625,
+          -0.71875
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 16,
+          "changedDispatch": 16,
+          "changedTrace": 16,
+          "changedOutcome": 0,
+          "scoreTenths": 20,
+          "trainedTenths": 20
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 10,
+          "changedDispatch": 10,
+          "changedTrace": 10,
+          "changedOutcome": 0,
+          "scoreTenths": 20,
+          "trainedTenths": 20
+        }
+      }
+    },
+    "browser/escape22/hunter": {
+      "v15": {
+        "win": 24,
+        "dead": 40,
+        "mutual": 0,
+        "survived": 24,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 5903,
+        "attack": 5538,
+        "cast": 0,
+        "walk": 79,
+        "eat": 53,
+        "pray": 195,
+        "equip": 38,
+        "special": 0,
+        "n": 64,
+        "score": 0.1875,
+        "noOrders": 6,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          14,
+          10
+        ],
+        "seatWins": [
+          14,
+          10
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 8,
+        "dead": 17,
+        "mutual": 0,
+        "survived": 47,
+        "logout": 39,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 2598,
+        "attack": 5,
+        "cast": 50,
+        "walk": 1955,
+        "eat": 2,
+        "pray": 527,
+        "equip": 58,
+        "special": 0,
+        "n": 64,
+        "score": 0.671875,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          27,
+          20
+        ],
+        "seatWins": [
+          3,
+          5
+        ],
+        "deathsAfterGap": 14
+      },
+      "paired": {
+        "delta": -0.484375,
+        "interval95": [
+          -0.6171875,
+          -0.34375
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 14,
+          "changedDispatch": 14,
+          "changedTrace": 14,
+          "changedOutcome": 4,
+          "scoreTenths": 20,
+          "trainedTenths": 30
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 14,
+          "changedDispatch": 14,
+          "changedTrace": 14,
+          "changedOutcome": 1,
+          "scoreTenths": 25,
+          "trainedTenths": 30
+        }
+      }
+    },
+    "duel/duel/v14": {
+      "v15": {
+        "win": 10,
+        "dead": 54,
+        "mutual": 0,
+        "survived": 10,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 7574,
+        "attack": 6167,
+        "cast": 2,
+        "walk": 235,
+        "eat": 31,
+        "pray": 387,
+        "equip": 183,
+        "special": 569,
+        "n": 64,
+        "score": 0.15625,
+        "noOrders": 1,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          6,
+          4
+        ],
+        "seatWins": [
+          6,
+          4
+        ],
+        "deathsAfterGap": 0
+      },
+      "v14": {
+        "win": 19,
+        "dead": 45,
+        "mutual": 2,
+        "survived": 19,
+        "logout": 0,
+        "ownExit": 0,
+        "rivalExit": 0,
+        "timeout": 0,
+        "targetErrors": 0,
+        "rivalTargetErrors": 0,
+        "emptyPaths": 0,
+        "rivalEmptyPaths": 0,
+        "violations": 0,
+        "blocked": 0,
+        "unconfirmed": 0,
+        "orders": 6255,
+        "attack": 1716,
+        "cast": 3533,
+        "walk": 36,
+        "eat": 108,
+        "pray": 518,
+        "equip": 312,
+        "special": 12,
+        "n": 64,
+        "score": 0.296875,
+        "noOrders": 0,
+        "noContact": 0,
+        "noFight": 0,
+        "seatSurvivors": [
+          10,
+          9
+        ],
+        "seatWins": [
+          10,
+          9
+        ],
+        "deathsAfterGap": 0
+      },
+      "paired": {
+        "delta": -0.140625,
+        "interval95": [
+          -0.26601562499999964,
+          -0.015625
+        ]
+      },
+      "controls": {
+        "zero": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 15,
+          "changedDispatch": 15,
+          "changedTrace": 15,
+          "changedOutcome": 2,
+          "scoreTenths": 0,
+          "trainedTenths": 20
+        },
+        "initial": {
+          "pairs": 16,
+          "bothActive": 16,
+          "changedWhenActive": 14,
+          "changedDispatch": 14,
+          "changedTrace": 14,
+          "changedOutcome": 0,
+          "scoreTenths": 20,
+          "trainedTenths": 20
+        }
+      }
+    }
+  },
+  "separateDiagnostic": {
+    "summary": {
+      "v14": {
+        "win": 17,
+        "dead": 15,
+        "timeout": 0,
+        "snareRequests": 14,
+        "adjacentRequests": 0,
+        "casts": 14,
+        "walk": 0,
+        "blocked": 0,
+        "starts": 32,
+        "requestedInStarts": 14
+      },
+      "v15": {
+        "win": 0,
+        "dead": 32,
+        "timeout": 0,
+        "snareRequests": 0,
+        "adjacentRequests": 0,
+        "casts": 0,
+        "walk": 0,
+        "blocked": 0,
+        "starts": 32,
+        "requestedInStarts": 0,
+        "adjacentSnare": 1958,
+        "selectedSnare": 0,
+        "selectedAdjacentSnare": 0,
+        "offeredInStarts": 32
+      }
+    },
+    "first": 4294880096,
+    "seeds": 16,
+    "kit": {
+      "worn": {
+        "3": 1383
+      },
+      "pack": [
+        [
+          4151,
+          1
+        ],
+        [
+          561,
+          3
+        ],
+        [
+          557,
+          4
+        ],
+        [
+          385,
+          2
+        ]
+      ],
+      "prayer": 70,
+      "ancient": false
+    },
+    "sha256": "62ff347a283adce7ece8ad857ed0097b912531937c0eaa7f7c9ef36f62603847"
+  }
+}

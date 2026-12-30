@@ -25,6 +25,7 @@ import IfButtonHandler from '../../src/network/game/client/handler/IfButtonHandl
 import { fleetFighter } from '../../tools/lockstep/fleet-fixture.js';
 import { candidateCombat, duelCombat, ringAt } from '../../tools/lockstep/duel-combat.js';
 import { fullCombat } from '../../tools/lockstep/full-combat.js';
+import { v15Audit } from '../../tools/lockstep/v15.js';
 import { browserCandidate } from '../../../webclient/src/bot/tide-candidate.js';
 import { unifiedBrowser, unifiedPolicy } from '../../../webclient/src/bot/unified-candidate.js';
 import { adaptiveBrowser, adaptivePolicy } from '../../../webclient/src/bot/adaptive-candidate.js';
@@ -37,7 +38,20 @@ World.benchClock = { arena: { x: 3366, z: 3278, south: true, east: true }, begin
 const { duelist, end, fight, sim, STARTED } = await import('./duelists.js');
 const { confirm, outfit } = await import('../../tools/lockstep/mixed-fixture.js');
 const [file, output] = process.argv.slice(2);
-type Fixture = { unified?: boolean; adaptive?: boolean; weights?: number[]; safety?: number; seed: number; side: 0 | 1; arm: 'v14' | 'reversal'; defender: Outfit; attacker: Outfit };
+type Fixture = {
+    unified?: boolean;
+    adaptive?: boolean;
+    weights?: number[];
+    safety?: number;
+    seed: number;
+    side: 0 | 1;
+    arm: string;
+    defender: Outfit;
+    attacker: Outfit;
+    rival?: 'v14';
+    staffProbe?: boolean;
+    v15?: number[];
+};
 const games: Fixture[] = JSON.parse(readFileSync(file, 'utf8'));
 writeFileSync(output, '', { flag: 'wx' });
 const map = { walk: isLineOfWalk, sight: isLineOfSight };
@@ -69,7 +83,12 @@ function dispatch(p: SimPlayer, other: SimPlayer, a: MobileAction) {
 }
 for (const [i, game] of games.entries()) {
     const { seed, side, arm, defender, attacker } = game;
-    assert.ok((side === 0 || side === 1) && (arm === 'reversal' || arm === 'v14'));
+    assert.ok(side === 0 || side === 1);
+    if (game.rival === 'v14') {
+        assert.equal(game.safety, 50);
+        assert.ok(!game.weights && !game.adaptive);
+        assert.ok(arm === 'v14' ? game.unified && !game.v15 : !game.unified && game.v15?.length);
+    } else assert.ok(!game.v15 && (arm === 'reversal' || arm === 'v14'));
     Math.random = randomStream(seed);
     const pair = [0, 1].map(j => duelist('qual' + i + 's' + j, 3366 + j, 3278, [], { all: 99, worn: [], varbits: (j === side ? defender : attacker).ancient ? { zaros_spellbook: 1, deserttreasure: 15 } : {} }));
     const b = pair[side],
@@ -107,17 +126,30 @@ for (const [i, game] of games.entries()) {
     const read = (p: SimPlayer, q: SimPlayer) => observe(p, q, true, { worn: { 3: 1205 }, spare: 1381, tribrid: true, field: true }, true);
     const readA = read(a, b),
         readB = read(b, a);
-    const rival = fullCombat({ mode: 'deathmatch', seat: side === 0 ? 1 : 0, opponent: b.slot, map, duel: arena });
-    const controller = game.unified
-        ? game.weights
-            ? candidateCombat((mode, safety) => unifiedPolicy(mode, safety, game.weights))
-            : unifiedBrowser
-        : game.weights
-          ? candidateCombat((mode, safety) => adaptivePolicy(mode, safety, game.weights))
-          : game.adaptive
-            ? adaptiveBrowser
-            : browserCandidate;
-    const player = fleetFighter('deathmatch', b, a, map, { byKit: {}, fallback: { eat: 60, overhead: 'close', boost: false, swap: false } }, arm === 'v14' ? controller : duelCombat, true, game.safety);
+    const rival = fullCombat({
+        mode: 'deathmatch',
+        seat: side === 0 ? 1 : 0,
+        opponent: b.slot,
+        map,
+        duel: arena,
+        ...(game.rival === 'v14' ? unifiedPolicy('deathmatch', 50) : {})
+    });
+    const weights = game.v15;
+    const audit = v15Audit();
+    const controller = weights
+        ? candidateCombat(() => ({ v15: weights, audit, allowRescue: false }))
+        : game.unified
+          ? game.weights
+              ? candidateCombat((mode, safety) => unifiedPolicy(mode, safety, game.weights))
+              : unifiedBrowser
+          : game.weights
+            ? candidateCombat((mode, safety) => adaptivePolicy(mode, safety, game.weights))
+            : game.adaptive
+              ? adaptiveBrowser
+              : browserCandidate;
+    const player = fleetFighter('deathmatch', b, a, map, { byKit: {}, fallback: { eat: 60, overhead: 'close', boost: false, swap: false } }, weights || arm === 'v14' ? controller : duelCombat, true, game.safety);
+    let actionDigest = 0;
+    const probe = game.staffProbe ? { snareRequests: 0, adjacentRequests: 0 } : undefined;
     let t = 0,
         face = -1,
         selfFace = -1,
@@ -160,6 +192,13 @@ for (const [i, game] of games.entries()) {
                 if (!action) return;
                 if (first < 0) first = t;
                 counts.orders++;
+                if (probe && 'cast' in action && action.component === 1582) {
+                    probe.snareRequests++;
+                    if (vb.foe.distance === 1) probe.adjacentRequests++;
+                }
+                if (game.rival) {
+                    for (const c of JSON.stringify([t, action])) actionDigest = (Math.imul(31, actionDigest) + c.charCodeAt(0)) >>> 0;
+                }
                 const k = 'attack' in action ? 'attacks' : 'cast' in action ? 'casts' : (Object.keys(action)[0] as keyof typeof counts);
                 counts[k]++;
                 dispatch(b, a, action);
@@ -189,7 +228,8 @@ for (const [i, game] of games.entries()) {
         }
         sim.tick(3);
     } else if (!timeout) end(win ? b : a, win ? a : b);
-    appendFileSync(output, JSON.stringify({ seed, side, arm, opening, win, dead, ticks: t, first, timeout, ...stats, ...counts, targetErrors: 0 }) + '\n');
+    const receipt = game.rival ? { rival: game.rival, v15: weights ? audit : null, actionDigest, mutual: +(dead && down) } : {};
+    appendFileSync(output, JSON.stringify({ seed, side, arm, opening, win, dead, ticks: t, first, timeout, ...stats, ...counts, targetErrors: 0, ...receipt, ...probe }) + '\n');
     for (const p of pair) {
         World.removePlayer(p);
         sim.players.splice(sim.players.indexOf(p), 1);
