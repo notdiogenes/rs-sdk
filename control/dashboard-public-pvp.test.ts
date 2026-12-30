@@ -39,9 +39,12 @@ test('guest sessions isolate world operations, protect archives, and expire inde
         const a = cookie(first), b = cookie(second);
         expect(a).not.toBe(b);
         expect(first.headers.get('Set-Cookie')).toContain('Path=/pvp; HttpOnly; Secure; SameSite=Strict');
-        expect((await handle(post('start'))).status).toBe(429);
+        const third = cookie(await handle(post('start')));
         expect((await handle(post('start', a))).status).toBe(200);
-        expect(launches).toHaveLength(2);
+        expect(launches).toHaveLength(3);
+        expect(await (await handle(request('online'))).json()).toEqual({online:3});
+        expect((await handle(post('leave',third))).ok).toBe(true);
+        expect(await (await handle(request('online'))).json()).toEqual({online:2});
         expect(launches[0]!.dir).not.toBe(launches[1]!.dir);
         expect((await (await handle(request('state', 'GET', a))).json()).world).toBe(0);
         expect((await (await handle(request('state', 'GET', b))).json()).world).toBe(1);
@@ -167,7 +170,7 @@ test('authenticated public toggle persists, closes guests, blocks every public o
         expect((await handle(request())).status).toBe(503);
         expect((await handle(post('start'))).status).toBe(503);
         expect((await handle(request('state','GET',token))).status).toBe(410);
-        for (const op of ['status','play','asset','client','worker','bridge','midi'])
+        for (const op of ['online','status','play','asset','client','worker','bridge','midi'])
             expect((await handle(request(op,'GET',token))).status).toBe(503);
         for (const op of ['fight','reset','restart','open','send','assets','read','close','leave'])
             expect((await handle(post(op,token))).status).toBe(503);
@@ -204,4 +207,74 @@ test('real dashboard router controls public availability only after authenticati
         expect((await handle(request())).status).toBe(200);
         expect((await handle(request('public-disable'))).status).toBe(404);
     } finally { rmSync(folder,{recursive:true,force:true}); }
+});
+
+test('online count is public, but IPs and sampled fight details are administrator only; no fixed guest cap', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'guest-online-'));
+    let time = 1000;
+    const worlds: {calls: string[]; active: boolean; end: () => void}[] = [];
+    const handle = publicPvpHandler(folder, {now: () => time, createArena(_dir, end) {
+        const world = {calls: [] as string[], active: false, end};
+        worlds.push(world);
+        return Object.assign(async (req: Request) => {
+            const op = new URL(req.url).searchParams.get('op')!;
+            world.calls.push(op);
+            if (op === 'start') world.active = true;
+            if (op === 'state') return Response.json({
+                phase:'fighting', group:'break-contact', opponent:'Bot', deathmatch:false, deep:true, mid:true,
+                ladder:{names:{'break-contact':'Tribrid v14 · Break Contact'}}, safety:50, ticks:35,
+                score:{wins:1,losses:0,escapes:2,draws:0}, recording:'recording', private:'not forwarded'
+            });
+            return Response.json({state:'Running'});
+        }, {active:() => world.active, stop() {world.active=false; end();}});
+    }});
+    const status = (auth = true) => handle.control(new Request('https://example.test/bots/activity?view=pvp&op=public-status',
+        {headers:auth?{Cookie:'admin=yes'}:{Cookie:'guest'}}), async req => req.headers.get('Cookie')==='admin=yes'?'local':undefined);
+    const count = async () => (await (await handle(request('online'))).json()).online;
+    try {
+        expect(await count()).toBe(0);
+        expect(await (await handle(request())).text()).toContain('There are currently 0 people playing!');
+        const a = cookie(await handle(post('start', '', {...action,'X-RS-PvP-Client-IP':'192.0.2.1','X-Forwarded-For':'203.0.113.9'})));
+        expect(await count()).toBe(1);
+        expect((await (await handle(request())).text())).toContain('There is currently 1 person playing!');
+        const b = cookie(await handle(post('start', '', {...action,'X-RS-PvP-Client-IP':'2001:db8::4'})));
+        const c = cookie(await handle(post('start', '', {...action,'X-RS-PvP-Client-IP':'invalid','X-Forwarded-For':'198.51.100.2'})));
+        const d = cookie(await handle(post('start')));
+        const e = cookie(await handle(post('start')));
+        expect([a,b,c,d,e].every(Boolean)).toBe(true);
+        expect(await count()).toBe(5);
+        expect(await (await handle(request('online', 'GET', a))).json()).toEqual({online:5});
+        const rendered = await (await handle(request())).text();
+        expect(rendered).toContain('There are currently 5 people playing!');
+        expect(rendered).not.toContain('192.0.2.1');
+        expect(await (await handle(request('state','GET',a))).json()).toHaveProperty('private','not forwarded');
+        const samples = worlds[0]!.calls.length;
+        const admin = await (await status()).json();
+        expect(admin.online).toBe(5);
+        expect(admin.guests.map((g:{ip:string}) => g.ip)).toEqual(['192.0.2.1','2001:db8::4',null,null,null]);
+        expect(admin.guests[0].fight).toMatchObject({phase:'fighting',model:'Tribrid v14 · Break Contact',level:22,
+            mode:'Escape',safety:50,ticks:35,score:{wins:1,losses:0,escapes:2,draws:0},recording:'recording'});
+        expect(admin.guests[0].fight).not.toHaveProperty('private');
+        expect(admin.guests[0].fight).not.toHaveProperty('ladder');
+        expect(JSON.stringify(admin)).not.toContain(a);
+        expect(worlds[0]!.calls).toHaveLength(samples);
+        expect((await status(false)).status).toBe(401);
+        expect((await handle(request('public-status'))).status).toBe(404);
+        expect((await handle(post('online',a))).status).toBe(405);
+        expect((await handle(post('start',a))).ok).toBe(true);
+        expect(await count()).toBe(5);
+        time += 1000;
+        await handle(request('state','GET',a,{'X-RS-PvP-Client-IP':'192.0.2.11'}));
+        expect((await (await status()).json()).guests[0].ip).toBe('192.0.2.11');
+        await handle(post('leave',c));
+        expect(await count()).toBe(4);
+        time += 89_000;
+        expect(await count()).toBe(1);
+        time += 1000;
+        expect(await count()).toBe(0);
+        expect(worlds.every(w => !w.active)).toBe(true);
+    } finally {
+        for (const w of worlds) if (w.active) w.end();
+        rmSync(folder,{recursive:true,force:true});
+    }
 });

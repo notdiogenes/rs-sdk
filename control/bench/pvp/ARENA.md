@@ -13,9 +13,15 @@ independent. Upgrading an already public Arena keeps it On until disabled.
 Another browser session has its own world, score, game channels and recorded
 fights.
 
-Two concurrent guests are admitted, subject to the existing 240 MiB admission
-and 64 MiB emergency shutdown checks. Starting worlds reserve another 144 MiB
-of admission headroom while staging. Guests expire after 90 seconds without
+There is no fixed concurrent guest count. The existing 240 MiB admission
+and 64 MiB emergency shutdown checks still protect fleet memory. The game
+displays the active guest session count above the canvas. Monitor shows the
+same count, live guest IP addresses (forwarded by the dedicated Nginx route),
+session age, most recent activity and sampled fight details from existing
+game state requests. The public aggregate endpoint returns only the count;
+the individual records stay behind Fleet Desk authentication. IPs are kept
+in active-session memory only, not added to fight archives. Starting worlds
+reserve another 144 MiB of admission headroom while staging. Guests expire after 90 seconds without
 requests or 30 minutes from creation. Guest recordings remain on disk for
 authenticated Fleet Desk review; the public route does not expose history,
 exports, Fleet Desk controls or private Arena start/stop. Guest fight directories
@@ -30,15 +36,15 @@ bash control/install-public-pvp.sh
 
 The installer validates the nginx configuration and checks the signed-out
 Arena (or its explicit offline response), authenticated history boundary and
-public history denial. It reloads
-Nginx only; it does not restart the bot runtime. Local test:
+public history denial. It reloads Nginx only; it does not restart the bot runtime. Local test:
 
 ```sh
 bun test control/dashboard-pvp.test.ts control/dashboard-public-pvp.test.ts
 python3 -B control/bench/pvp/fleet_public_smoke.py --capture
 ```
 
-Local access-boundary qualification (2026-12-30, Bun 1.3.14):
+Original access-boundary qualification, before removing the fixed guest cap
+(2026-12-30, Bun 1.3.14):
 17 focused Bun tests passed, including the real dashboard router and web-only
 revision checks; the two Arena handler modules passed strict TypeScript
 checking. The packaged Chromium smoke rendered two independent guest worlds,

@@ -31,6 +31,7 @@ cat > "$scratch/public-pvp.conf" <<'NGINX'
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-RS-PvP-Client-IP $remote_addr;
         proxy_set_header Authorization "";
         proxy_read_timeout 30s;
         client_max_body_size 16k;

@@ -20,7 +20,12 @@ const server = Bun.serve({hostname:'127.0.0.1',port:0,idleTimeout:30,maxRequestB
     if (new URL(req.url).pathname === '/monitor') return new Response(
         '<dialog open><div class="monitor-aws"></div></dialog><script>'+monitor+
         ';arenaMonitor(document.querySelector("dialog"))()</script>', {headers:{'Content-Type':'text/html'}});
-    if (new URL(req.url).pathname === '/pvp') return guests(req);
+    if (new URL(req.url).pathname === '/pvp') {
+        // Model the trusted reverse proxy in this loopback-only test server.
+        const headers = new Headers(req.headers);
+        headers.set('X-RS-PvP-Client-IP', '127.0.0.1');
+        return guests(new Request(req,{headers}));
+    }
     if (new URL(req.url).pathname === '/bots/activity') {
         if (new URL(req.url).searchParams.get('op')?.startsWith('public-'))
             return guests.control(req, authenticate);
@@ -76,17 +81,26 @@ def check(browser, origin, capture):
         first, second = state(a), state(b)
         assert first['world'] != second['world'], (first['world'], second['world'])
         third.goto(origin + '/pvp')
-        third.locator('#retry-guest').wait_for(state='visible', timeout=20000)
-        assert action(third, 'start')['status'] == 429
+        third.wait_for_function("document.querySelector('#phase')?.innerText==='Ready'", timeout=210000)
+        assert state(third)['world'] not in {first['world'], second['world']}
+        for page in pages:
+            page.wait_for_function("document.querySelector('#online-players')?.textContent==='There are currently 3 people playing!'", timeout=30000)
+            assert browser_request(page,'online')['body'] == {'online':3}
+        desk.wait_for_function("document.querySelector('[data-public-online]').textContent==='3 online'", timeout=30000)
+        assert desk.locator('[data-public-guests] tbody tr').count() == 3
+        assert '127.0.0.1' in desk.locator('[data-public-guests] tbody').inner_text()
+        assert 'Tribrid v14 · Break Contact' in desk.locator('[data-public-guests] tbody').inner_text()
+        assert a.request.get(private+'public-status').status == 401
         assert browser_request(a, 'history')['status'] == 404
         assert a.request.get(private+'history').status == 401
         assert a.request.get(private+'export').status == 401
         assert a.request.get(private+'matches').status == 401
-        print('Two rendered worlds; third guest refused; history remains private', flush=True)
+        print('Three independent rendered worlds; public count and private Monitor details verified', flush=True)
         a.locator('#fight').click()
         a.wait_for_function("document.querySelector('#capture').textContent==='Recording for training'", timeout=30000)
         assert state(b)['phase'] == 'ready' and state(b)['round'] == second['round']
-        print('First guest fought without changing the second guest', flush=True)
+        desk.wait_for_function("document.querySelector('[data-public-guests] tbody').textContent.includes('Fighting')", timeout=30000)
+        print('First guest fought without changing the second guest; Monitor showed in-combat status', flush=True)
         if capture:
             a.wait_for_function("document.querySelector('#capture').textContent==='Fight saved'", timeout=210000)
             completed = state(a)
@@ -98,7 +112,9 @@ def check(browser, origin, capture):
         assert browser_request(a, 'state')['status'] == 410
         assert state(b)['world'] == second['world']
         assert state(b)['phase'] == 'ready'
-        print('Leaving guest did not stop the other guest', flush=True)
+        b.wait_for_function("document.querySelector('#online-players').textContent==='There are currently 2 people playing!'", timeout=30000)
+        desk.wait_for_function("document.querySelector('[data-public-online]').textContent==='2 online'", timeout=30000)
+        print('Leaving guest decremented count without stopping the other guests', flush=True)
         if capture:
             entries = a.request.get(private+'matches', headers={'Cookie':'local-admin=1'}).json()['matches']
             assert len(entries) == 1 and entries[0]['guest']
@@ -110,6 +126,7 @@ def check(browser, origin, capture):
         desk.locator('[data-public-toggle]').click()
         desk.wait_for_function("document.querySelector('[data-public-status]').textContent==='Off'")
         assert not desk.locator('a[href="/pvp"]').is_visible()
+        assert desk.locator('[data-public-online]').text_content() == '0 online'
         assert a.request.get(origin+'/pvp').status == 503
         b.wait_for_function("document.querySelector('#phase')?.innerText==='Arena stopped'", timeout=20000)
         assert browser_request(b,'state')['status'] == 410

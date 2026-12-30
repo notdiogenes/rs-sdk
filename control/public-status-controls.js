@@ -8764,6 +8764,17 @@ function arenaMonitor(dialog) {
         <h3>Public PvP</h3><strong data-public-status role="status">Checking…</strong>
         <a href="/pvp" target="_blank" rel="noopener" hidden style="margin-inline-end:auto">Open /pvp ↗</a>
         <button type="button" data-public-toggle disabled>Checking…</button>
+    </div><div style="padding:0 13px 11px">
+        <div class="monitor-panel-header" style="padding:0 0 8px">
+            <span data-public-online>Checking online count…</span>
+            <a href="/bots/activity?view=pvp&amp;op=history" target="_blank" rel="noopener">Fight history ↗</a>
+        </div>
+        <div data-public-guests class="monitor-table" style="margin:0" hidden>
+            <table style="min-width:720px;table-layout:auto" aria-label="Public PvP guest sessions">
+                <thead><tr><th>Guest</th><th>IP address</th><th>Session / last active</th><th>Opponent</th><th>Fight</th><th>Score / recording</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
     </div>`;
     dialog.querySelector('.monitor-aws').before(panel);
     const status = panel.querySelector('strong');
@@ -8772,6 +8783,51 @@ function arenaMonitor(dialog) {
     const publicStatus = panel.querySelector('[data-public-status]');
     const publicToggle = panel.querySelector('[data-public-toggle]');
     const publicLink = panel.querySelector('a[href="/pvp"]');
+    const publicCount = panel.querySelector('[data-public-online]');
+    const guestTable = panel.querySelector('[data-public-guests]');
+    const guestBody = guestTable.querySelector('tbody');
+    function elapsed(ms) {
+        if (!Number.isFinite(ms)) return '—';
+        const seconds = Math.max(0, Math.floor(ms / 1000));
+        return seconds >= 60 ? Math.floor(seconds / 60) + 'm ' + seconds % 60 + 's' : seconds + 's';
+    }
+    function renderGuests(data) {
+        if (!Number.isSafeInteger(data.online) || !Array.isArray(data.guests)) {
+            publicCount.textContent = 'Online count unavailable';
+            guestBody.replaceChildren();
+            guestTable.hidden = true;
+            return;
+        }
+        publicCount.textContent = data.online.toLocaleString('en-US') + ' online';
+        const rows = data.guests.map(guest => {
+            const row = document.createElement('tr');
+            const fight = guest.fight;
+            const score = fight?.score;
+            const cell = (primary, secondary) => {
+                const td = document.createElement('td');
+                td.textContent = primary ?? '—';
+                if (secondary) {
+                    const small = document.createElement('span');
+                    small.className = 'monitor-stat';
+                    small.textContent = secondary;
+                    td.append(small);
+                }
+                row.append(td);
+            };
+            cell('Guest ' + guest.guest);
+            cell(guest.ip || 'Unavailable');
+            cell(elapsed(guest.ageMs), elapsed(guest.idleMs) + ' ago');
+            cell(fight?.model || fight?.opponent || 'Connecting…', fight?.opponent && fight?.opponent !== fight?.model ? fight.opponent : '');
+            const state = fight?.phase === 'done' ? fight.outcome || 'Completed' : fight?.phase;
+            const settings = fight ? [fight.mode, fight.level !== null ? 'Level ' + fight.level : '', fight.safety !== null ? 'Safety ' + fight.safety : '',
+                fight.ticks !== null ? fight.ticks + ' ticks' : ''].filter(Boolean).join(' · ') : '';
+            cell(state ? state.charAt(0).toUpperCase() + state.slice(1) : 'Starting', settings);
+            cell(score && score.wins !== null ? [score.wins, score.losses, score.escapes, score.draws].map(v => v ?? '—').join(' / ') + ' W/L/E/D' : '—', fight?.recording || '');
+            return row;
+        });
+        guestBody.replaceChildren(...rows);
+        guestTable.hidden = rows.length === 0;
+    }
     let publicEnabled;
     const endpoint = '/bots/activity?view=pvp';
     let timer, busy = false, publicBusy = false;
@@ -8790,11 +8846,13 @@ function arenaMonitor(dialog) {
             publicStatus.textContent = publicEnabled ? 'On' : 'Off';
             publicToggle.textContent = publicEnabled ? 'Turn public PvP off' : 'Turn public PvP on';
             publicLink.hidden = !publicEnabled;
+            renderGuests(data);
         } catch (error) {
             publicStatus.textContent = error.message;
             publicEnabled = undefined;
             publicToggle.textContent = 'Checking…';
             publicLink.hidden = true;
+            renderGuests({});
         } finally {
             publicBusy = false;
             publicToggle.disabled = publicEnabled === undefined;

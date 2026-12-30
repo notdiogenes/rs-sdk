@@ -159,7 +159,10 @@ when **Fleet controls → Monitor → Public PvP** is On. Turn it Off to deny ne
 visits and end active guest worlds without deleting fight records. The setting
 persists across web service restarts; upgrading an existing public Arena keeps it
 On until disabled. Private Arena play, Fleet Desk management APIs and fight
-history continue to require login.
+history continue to require login. The game displays only the online guest
+count; Monitor also shows guest IP, session duration and current fight
+details, using the existing state responses rather than polling the game
+engine separately. No fixed concurrent guest limit is imposed.
 After updating the web service, enable the dedicated Nginx route with
 `bash control/install-public-pvp.sh` from the sync checkout. This only reloads
 Nginx and does not restart the bot runtime. See the
