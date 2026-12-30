@@ -4,6 +4,10 @@ This is an optional plain HTTP API for managing one bot on the hosted RS-SDK
 demo server from a remote tool that can make HTTPS requests. It doesn't
 require MCP, a domain, or a desktop app.
 
+For a bot-scoped connection to an existing browser, individual SDK calls and
+temporary TypeScript, see [Remote SDK over HTTPS and MCP](sdk-https.md).
+These optional routes require a separate grant.
+
 ## Install on Debian 13
 
 First follow the [hosted headless quickstart](../docs/agent-quickstart.md) to

@@ -107,14 +107,31 @@ function status(profile: Profile | null) {
     };
 }
 
+// Opt in independently of the legacy control token. An unconfigured install
+// does not load the script runtime or accept SDK operations.
+const sdkFile = Bun.file(join(configDir, 'sdk-access.json'));
+const remote = await sdkFile.exists() ? await (async () => {
+    const { sdkService, hostedClient } = await import('./sdk-service');
+    return sdkService(await sdkFile.json(), hostedClient(root),
+        name => mutating || client?.profile.bot.toLowerCase() === name.toLowerCase());
+})() : undefined;
+
 const server = Bun.serve({
     hostname: '127.0.0.1',
     port: Number(process.env.RS_CONTROL_PORT ?? 3719),
-    maxRequestBodySize: 4096,
+    ...(remote && { idleTimeout: 30 }),
+    maxRequestBodySize: remote ? 65536 : 4096,
     async fetch(request) {
         const { pathname, searchParams } = new URL(request.url);
         const route = `${request.method} ${pathname}`;
         if (route === 'GET /health') return reply({ ok: true });
+        if (pathname.startsWith('/v1/sdk/')) {
+            if (!remote) return error('Not found', 404);
+            try { return await remote.handle(request); }
+            catch { return error('SDK service unavailable', 503); }
+        }
+        if (remote && request.body && (request.headers.has('transfer-encoding') ||
+            Number(request.headers.get('content-length') ?? Infinity) > 4096)) return error('Request too large', 413);
         const offered = digest(request.headers.get('Authorization') ?? '');
         if (!expected.some(key => timingSafeEqual(key, offered))) {
             return Response.json({ error: 'Unauthorized' }, {
@@ -165,6 +182,7 @@ const server = Bun.serve({
                 if (client || task) return error('A client or task is already active', 409);
                 const profile = await readProfile();
                 if (!profile) return error('Bot not configured', 409);
+                if (remote?.reserved(profile.bot)) return error('SDK session active', 409);
                 await botCredentials(profile.bot, profile.directory);
                 const inventory = inventoryControls();
                 const feed = dashboardClientFeed((items, at) => {
