@@ -105,10 +105,12 @@ test('browser shell requires a session and serves the bundled game and worker', 
     const shell = await response.text();
     expect(shell).toContain('Return to VPS');
     expect(shell).toContain('id="pvp-build"');
+    expect(shell).toContain('<option value="full">Full Combat</option>');
     const game = await service.module('game');
     expect(game).toContain('rs-sdk.maxbittker.com');
     expect(game).toContain('file=worker');
     expect(game).toContain('pvp-build');
+    expect(game).toContain('Full Combat · waiting for incoming hit');
     expect(game).toContain('browserRevision:"local"');
     expect(game).toContain('barrows:{layout:');
     expect(game).toContain('waiting for Wilderness or a duel');

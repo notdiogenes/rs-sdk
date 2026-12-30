@@ -1,6 +1,6 @@
 # Reactive Full Combat for #235
 
-**Keep the retreat policy for vulnerable Escape starts and the narrower prayer rule for Deathmatch.** The first trades KOs for confirmed exits. The second reduced damage taken from Reversal, with one win in 336 unequal-loadout fights. This is a local model and Referee change. Fleet Desk still uses its existing Assistant. [Results](combat-session/metrics.csv) · [Session](../../../server/engine/tools/lockstep/combat-session.ts) · [Live controller](../../fleet-pvp-assistant.ts)
+**Keep the retreat policy for vulnerable Escape starts and the narrower prayer rule for Deathmatch.** The first trades KOs for confirmed exits. The second reduced damage taken from Reversal, with one win in 336 unequal-loadout fights. This study preceded the [Fleet Desk Duel Arena integration](FULL-COMBAT-DUELS.md). [Results](combat-session/metrics.csv) · [Session](../../../server/engine/tools/lockstep/combat-session.ts) · [Live controller](../../fleet-pvp-assistant.ts)
 
 The [offensive efficiency study](EFFICIENCY.md) compares the next Wilderness session with this version on the same seven equipment sets.
 

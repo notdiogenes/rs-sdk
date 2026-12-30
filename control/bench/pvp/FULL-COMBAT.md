@@ -1,6 +1,6 @@
 # Full Combat model and Referee results for #235
 
-**Reversal parity passed for Goondelf's loadout. Mixed-gear Escape still has a survival regression.** Fleet Desk continues to use its existing Assistant. The model and the local Referee are the scope of this change. [Parity records](full-combat/parity.csv) · [Scorecards](full-combat/metrics.csv) · [Fleet Desk controller](../../fleet-pvp-assistant.ts)
+**Reversal parity passed for Goondelf's loadout. Mixed-gear Escape still has a survival regression.** This study covered the model and the local Referee. The [Duel Arena integration](FULL-COMBAT-DUELS.md) followed. [Parity records](full-combat/parity.csv) · [Scorecards](full-combat/metrics.csv) · [Fleet Desk controller](../../fleet-pvp-assistant.ts)
 
 The [follow-up study](COMBAT-SESSION.md) covers vulnerable Escape starts, delayed Ice Blitz contact, prayer timing and two local Duel Arena simulations.
 

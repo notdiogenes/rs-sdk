@@ -1,3 +1,4 @@
+import type { Game, DuelFactory } from '../server/engine/tools/lockstep/duel-port';
 import {
     Assistant,
     type Mode,
@@ -9,21 +10,7 @@ import { autocastProblem } from '../server/engine/tools/lockstep/combat-read';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
 import models from './bench/pvp/breakout/policies.json';
 
-type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
-    cycles: number[];
-    types: number[];
-    visible: Set<string>;
-    effect?: number;
-};
-type Game = {
-    ingame: boolean;
-    pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
-    pvpFrame(): Snapshot | null;
-    clickComponent(id: number): boolean;
-    useInventoryItem(slot: number, option: number): boolean;
-    walkTo(x: number, z: number, running: boolean): { moved: boolean };
-};
-
+type AssistantMode = Mode | 'full';
 function dispatch(game: Game, a: Input) {
     if ('pray' in a) return game.clickComponent(5609 + a.pray);
     if ('walk' in a) return game.walkTo(...a.walk, true).moved;
@@ -41,9 +28,11 @@ function dispatch(game: Game, a: Input) {
 export function helper(
     game: Game,
     render: (state: string, active: boolean, record?: string, decision?: string) => void,
-    clock = () => performance.now()
+    clock = () => performance.now(),
+    createDuel?: DuelFactory
 ) {
     let policy: Assistant | undefined;
+    let full: ReturnType<DuelFactory> | undefined;
     let duel: Reading['duel'];
     let cycles: number[] = [];
     let previous = '';
@@ -52,6 +41,8 @@ export function helper(
     let lostKey = '';
     let lostUntil = 0;
     function stop(reason = 'Off') {
+        full?.stop();
+        full = undefined;
         policy?.stop();
         policy = undefined;
         duel = undefined;
@@ -59,11 +50,20 @@ export function helper(
         render(reason, false);
     }
     function check() {
-        if (policy && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
+        if ((policy || full) && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
     }
-    function arm(mode: Mode, model: Model) {
+    function arm(mode: AssistantMode, model: Model) {
+        if (policy || full) stop();
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
+        if (mode === 'full') {
+            if (!createDuel || !game.pvpLine || !game.interactPlayer || !game.spellOnPlayer || !game.setSpecialAttack)
+                return stop('Off · reopen Browser to load Full Combat');
+            last = clock();
+            full = createDuel(game, model, start);
+            render('Full Combat · waiting for a duel', true);
+            return;
+        }
         if (mode === 'retaliate' && !start.native) return stop('Enable Auto Retaliate in game or choose Defend');
         const problem = mode === 'retaliate' && autocastProblem(start);
         if (problem) return stop('Off · ' + problem);
@@ -80,12 +80,23 @@ export function helper(
     game.pvpAssistant = {
         stop: () => stop(),
         draft(text) {
-            if (!policy?.draft(text)) return false;
+            if (full ? text.trim().toLowerCase() !== 'stop' : !policy?.draft(text)) return false;
             stop('Off · stopped locally');
             return true;
         },
         tick() {
             check();
+            if (full) {
+                last = clock();
+                const session = full;
+                const frame = game.pvpFrame();
+                if (!frame) return stop('Off · player unavailable');
+                const result = session.step(frame);
+                if (full !== session) return;
+                if (result.off !== undefined) return stop('Off · ' + result.off);
+                render(result.status, true, result.record, result.decision);
+                return;
+            }
             const current = policy;
             if (!current) return;
             last = clock();
@@ -160,7 +171,7 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game) {
+export function installAssistant(game: Game, createDuel: DuelFactory) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
     const settings = get<HTMLSelectElement>('settings');
@@ -168,10 +179,20 @@ export function installAssistant(game: Game) {
     const history = get('history');
     const button = get<HTMLButtonElement>('arm');
     const readout = get('decision');
+    const fullHint = get('full-hint');
+    const syncMode = () => {
+        const full = mode.value === 'full';
+        settings.hidden = full;
+        settings.disabled = full || mode.disabled;
+        if (fullHint) fullHint.hidden = !full;
+    };
+    mode.onchange = syncMode;
+    syncMode();
     const controller = helper(game, (text, active, record, decision) => {
         if (readout && readout.textContent !== (decision || '')) readout.textContent = decision || '';
         status.textContent = text;
-        mode.disabled = settings.disabled = active;
+        mode.disabled = active;
+        syncMode();
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
@@ -180,12 +201,13 @@ export function installAssistant(game: Game) {
             history.prepend(item);
             if (history.childElementCount > 30) history.lastElementChild?.remove();
         }
-    });
+    }, undefined, createDuel);
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {
             history.replaceChildren();
-            controller.arm(mode.value as Mode, models[settings.value as keyof typeof models] as Model);
+            const config = mode.value === 'full' ? 'deathmatch' : settings.value;
+            controller.arm(mode.value as AssistantMode, models[config as keyof typeof models] as Model);
         }
         document.querySelector('canvas')?.focus();
     };

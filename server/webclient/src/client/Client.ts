@@ -789,7 +789,7 @@ export class Client extends GameShell {
     private pvpSignals?: Map<ClientPlayer, { animation?: number; castEffect?: number; projectile?: number }>;
 
     private pvpSignal(player: ClientPlayer, kind: 'animation' | 'castEffect' | 'projectile', id: number) {
-        if (!this.pvpAssistant || player === this.localPlayer || id < 0) return;
+        if (!this.pvpAssistant || id < 0) return;
         const signals = this.pvpSignals ??= new Map();
         const entry = signals.get(player) ?? {};
         entry[kind] = id;
@@ -813,6 +813,33 @@ export class Client extends GameShell {
             if (npc && atOrigin(npc)) return;
         }
         this.pvpSignal(source, 'projectile', spot);
+    }
+
+    // Read the same collision grid as tryMove without changing the queued route.
+    pvpLine(sight: boolean, x: number, z: number, X: number, Z: number): boolean {
+        const map = this.collision[this.minusedlevel];
+        if (!map) return false;
+        const dx = X - x, dz = Z - z, steps = Math.max(Math.abs(dx), Math.abs(dz));
+        const clear = (a: number, b: number, mask: number) => {
+            a -= this.mapBuildBaseX;
+            b -= this.mapBuildBaseZ;
+            if (a < 0 || b < 0 || a >= map.sizeX || b >= map.sizeZ) return false;
+            const block = sight ? CollisionFlag.VIS_SCENERY | (mask << 9) : CollisionFlag.SQ_BLOCKED | mask;
+            return !(map.flags[CollisionMap.index(a, b)] & (block | CollisionFlag.UNLOADED));
+        };
+        let a = x, b = z;
+        for (let i = 1; i <= steps; i++) {
+            const nx = x + Math.round(i * dx / steps), nz = z + Math.round(i * dz / steps);
+            const h = nx === a ? 0 : nx > a ? CollisionFlag.W_W : CollisionFlag.W_E;
+            const v = nz === b ? 0 : nz > b ? CollisionFlag.W_S : CollisionFlag.W_N;
+            const diagonal = !h || !v ? 0 : nx > a
+                ? nz > b ? CollisionFlag.W_SW : CollisionFlag.W_NW
+                : nz > b ? CollisionFlag.W_SE : CollisionFlag.W_NE;
+            if (!clear(nx, nz, h | v | diagonal) || (diagonal && (!clear(nx, b, h) || !clear(a, nz, v)))) return false;
+            a = nx;
+            b = nz;
+        }
+        return true;
     }
 
     // One snapshot per decoded PLAYER_INFO. No draft text or guessed damage source.
@@ -859,9 +886,25 @@ export class Client extends GameShell {
             slot: this.hintPlayer, opponent, started: this.duelStarted,
             noFood: (rules & (1 << 8)) !== 0, noPrayer: (rules & (1 << 9)) !== 0
         } : undefined;
+        const rival = duel && opponent ? this.players[duel.slot] : undefined;
+        const signal = this.pvpSignals?.get(self);
+        // Route heads are the latest decoded tiles, independent of render interpolation.
+        const combat = rival ? {
+            level: this.minusedlevel, selfSlot: this.selfSlot, rules, worn: Array.from(worn.linkObjType, id => id - 1),
+            x: this.mapBuildBaseX + (self.routeX?.[0] ?? (self.x >> 7)),
+            z: this.mapBuildBaseZ + (self.routeZ?.[0] ?? (self.z >> 7)),
+            foeX: this.mapBuildBaseX + (rival.routeX?.[0] ?? (rival.x >> 7)),
+            foeZ: this.mapBuildBaseZ + (rival.routeZ?.[0] ?? (rival.z >> 7)),
+            foeHp: rival.combatCycle > Client.loopCycle ? rival.health : null,
+            foeMax: rival.combatCycle > Client.loopCycle ? rival.totalHealth : null,
+            foeCycles: Array.from(rival.damageCycles ?? []), foeDamage: Array.from(rival.damageValues ?? []),
+            damage: Array.from(self.damageValues ?? []), energy: Math.floor(this.var[300] / 10),
+            rapid: this.var[43] === 1, animation: signal?.animation, impact: signal?.castEffect,
+            magicTab: this.sideIcon?.[6] ?? -1, base: Array.from(this.statBaseLevel)
+        } : undefined;
         const eligible = duel ? duel.started && !!opponent && threats.every(p => p.key === opponent)
                               : surface || this.mainOverlayId === 197;
-        return { threats, visible, nearby, effect: self.spotanimId, npc, pack, active, surface, duel,
+        return { threats, visible, nearby, combat, effect: self.spotanimId, npc, pack, active, surface, duel,
             x: this.mapBuildBaseX + (self.x >> 7), z: this.mapBuildBaseZ + (self.z >> 7),
             blocked: !eligible || this.mainModalId !== -1 ||
                 this.sideModalId !== -1 || this.chatModalId !== -1,
@@ -1343,7 +1386,7 @@ export class Client extends GameShell {
      * playerIndex: the world slot of the target player (NearbyPlayer.index)
      * spellComponent: the interface component ID of the spell (e.g., 1152 for Wind Strike)
      */
-    spellOnPlayer(playerIndex: number, spellComponent: number): ClientActionResult {
+    spellOnPlayer(playerIndex: number, spellComponent: number, approach = true): ClientActionResult {
         if (!this.ingame || !this.out || !this.localPlayer) {
             return { success: false, reason: 'not_in_game' };
         }
@@ -1359,7 +1402,7 @@ export class Client extends GameShell {
         // Try to move towards the player. As with spellOnNpc the packet still goes
         // out when routing fails: spells have reach, so the server may well allow
         // the cast from where we stand.
-        const routed = this.tryMove(
+        const routed = approach && this.tryMove(
             this.localPlayer.routeX[0],
             this.localPlayer.routeZ[0],
             p.routeX[0],

@@ -7,6 +7,7 @@ const { ServerProt } = await import('#/io/ServerProt.js');
 const { default: Packet } = await import('#/io/Packet.js');
 const { default: IfType } = await import('#/config/IfType.js');
 const { helper } = await import('../../../../control/fleet-pvp-assistant.js');
+const { duelCombat } = await import('../../../engine/tools/lockstep/duel-combat.js');
 const original = IfType.list;
 afterEach(() => {
     IfType.list = original;
@@ -51,7 +52,7 @@ function fixture() {
         }
     });
     const states: [string, boolean, string?, string?][] = [];
-    const control = helper(c, (...state) => states.push(state));
+    const control = helper(c, (...state) => states.push(state), undefined, duelCombat);
     const plan = { fallback: { eat: 60, overhead: 'close' as const, boost: false, swap: false }, byKit: {} };
     control.arm('retaliate', plan);
     return {
@@ -364,4 +365,115 @@ test('only new projectiles targeting self from a unique enemy origin contribute 
     expect(c.pvpFrame().threats[0].projectile).toBeUndefined();
     c.pvpAssistant.tick();
     expect(states.at(-1)?.[3]).toContain('Crossbow equipped');
+});
+
+const { default: CollisionMap } = await import('#/dash3d/CollisionMap.js');
+async function fullRing(rules: number, weapon = 1205) {
+    const f = await ring(rules | (1 << 9) | (1 << 8));
+    const { c, control, plan } = f;
+    c.sideIcon = [];
+    c.sideIcon[6] = 1151;
+    c.mapBuildBaseX = 3340;
+    c.mapBuildBaseZ = 3246;
+    c.statEffectiveLevel[3] = 99;
+    c.var[172] = 1;
+    c.var[300] = 1000;
+    c.collision = [new CollisionMap()];
+    c.collision[0].flags.fill(0);
+    const worn = Array(14).fill(0);
+    worn[3] = weapon + 1;
+    if (weapon === 841) worn[13] = 883;
+    IfType.list[1688] = { linkObjType: worn } as any;
+    IfType.list[3214] = { linkObjType: [1382, 563, 386], linkObjNumber: [1, 40, 2] } as any;
+    const packets: number[][] = [];
+    c.out = {
+        pos: 0,
+        p1Enc(op: number) { packets.push([op]); },
+        p2(n: number) { packets.at(-1)!.push(n); }
+    };
+    c.tryMove = () => { throw Error('Unexpected approach'); };
+    control.arm('full', plan);
+    return { ...f, packets };
+}
+
+test('Full Combat waits for our start and a new hit, then switches and casts Wind Bolt on the assigned slot', async () => {
+    const { say, tick, packets, actions, states, type, c } = await fullRing(1 << 5);
+    say('3');
+    tick();
+    say('FIGHT!', 1);
+    tick();
+    say('FIGHT!');
+    tick(false);
+    expect([packets, actions]).toEqual([[], []]);
+    expect(states.at(-1)?.[0]).toContain('waiting for incoming hit');
+    tick();
+    expect(actions).toEqual([[0, 2]]);
+    expect(packets).toEqual([[138, 1, 1160]]);
+    await type('stop\r');
+    expect(c.chatInput).toBe('');
+    expect(states.at(-1)?.[1]).toBe(false);
+    for (let i = 0; i < 10; i++) tick();
+    expect(packets).toHaveLength(1);
+});
+
+for (const weapon of [1205, 841, 1215]) {
+    test('Full Combat sends Fight without routing, magic, supplies, prayers or specials for weapon ' + weapon, async () => {
+        const { tick, say, packets, actions } = await fullRing((1 << 1) | (1 << 6) | (1 << 13), weapon);
+        say('FIGHT!');
+        tick();
+        expect(packets).toEqual([[51, 1]]);
+        expect(actions.every(a => weapon === 841 && a === 1771)).toBe(true);
+    });
+}
+
+test('Full Combat cancels the remainder of a switch on stop or rejected equip', async () => {
+    for (const interrupt of [true, false]) {
+        const { c, tick, say, packets, states } = await fullRing(1 << 5);
+        c.useInventoryItem = () => interrupt && c.pvpAssistant.draft('stop');
+        say('FIGHT!');
+        tick();
+        expect(packets).toEqual([]);
+        if (interrupt) expect(states.at(-1)?.[1]).toBe(false);
+        else expect(states.at(-1)?.[2]).toContain('blocked');
+    }
+});
+
+test('Full Combat disarms on changed identity, lost hints, ambiguity, invalid arena or an unsupported rule', async () => {
+    for (const change of [
+        (c: any) => c.players[1].name = 'Other',
+        (c: any) => c.hintType = 0,
+        (c: any) => c.players[0].faceEntity = 32777,
+        (c: any) => c.mapBuildBaseX = 3100,
+        (c: any) => c.varServ[286] |= 1 << 12,
+        (c: any) => c.var[108] = 3,
+        (c: any) => c.mainModalId = 6412
+    ]) {
+        const { c, tick, say, packets, actions, states } = await fullRing(0);
+        change(c);
+        say('FIGHT!');
+        tick();
+        expect(states.at(-1)?.[1]).toBe(false);
+        expect([packets, actions]).toEqual([[], []]);
+    }
+});
+
+test('Full Combat stays idle on Wilderness hits, including when native retaliation is disabled', () => {
+    const { c, control, plan, states, actions } = fixture();
+    c.var[172] = 1;
+    control.arm('full', plan);
+    c.localPlayer.damageCycles[0]++;
+    c.pvpAssistant.tick();
+    expect(actions).toEqual([]);
+    expect(states.at(-1)?.[0]).toContain('waiting for a duel');
+});
+
+test('Full Combat blocks casting through a wall or with the wrong magic tab', async () => {
+    for (const wall of [true, false]) {
+        const { c, say, tick, packets } = await fullRing(1 << 5);
+        if (wall) c.collision[0].flags[CollisionMap.index(3, 2)] = 0x20000;
+        else c.sideIcon[6] = 12855;
+        say('FIGHT!');
+        tick();
+        expect(packets).toEqual([]);
+    }
 });

@@ -1,3 +1,4 @@
+import { duelCombat } from '../server/engine/tools/lockstep/duel-combat.ts';
 import { Client } from '../server/webclient/src/client/Client.ts';
 
 import { installAssistant } from './fleet-pvp-assistant.ts';
@@ -58,7 +59,7 @@ async function play() {
     status.textContent = 'Switching clients…';
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
-    const assistant = installAssistant(game);
+    const assistant = installAssistant(game, duelCombat);
     back.disabled = false;
     back.onclick = async () => {
         assistant.stop();
