@@ -7,7 +7,7 @@ import type { Game, Snapshot } from './duel-port.js';
 import type { CombatMode, Terrain } from './full-combat.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
-export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Terrain, model: Model) {
+export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Terrain, model: Model, controller = duelCombat, duel = false) {
     const presence = {},
         key = other.slot + '/' + other.username;
     const cycles = [0, 0],
@@ -90,7 +90,8 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
             z: v.z,
             npc: false,
             blocked: false,
-            surface: true,
+            surface: !duel,
+            duel: duel ? { slot: other.slot, opponent: key, started: true, noFood: false, noPrayer: false } : undefined,
             native: p.getVar(172) === 0,
             attack: p.levels[0],
             ranged: p.levels[4],
@@ -99,9 +100,9 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
             autoSpell: '',
             special: !!v.armed,
             wilderness:
-                seen && (facing || session?.watchSlot === other.slot) ? { slot: other.slot, opponent: key, presence } : undefined,
+                !duel && seen && (facing || session?.watchSlot === other.slot) ? { slot: other.slot, opponent: key, presence } : undefined,
             combat: {
-                level: 0,
+                level: p.level,
                 magicTab: p.tabs[6],
                 selfSlot: p.slot,
                 rules: 0,
@@ -122,9 +123,9 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
                 rapid: p.getVar(43) === 1
             }
         };
-        session ??= duelCombat(game, model, current, mode);
+        session ??= controller(game, model, current, mode);
         emit = a => {
-            if (a && ('attack' in a || 'cast' in a) && !session!.confirmed) stats.unconfirmed++;
+            if (a && ('attack' in a || 'cast' in a) && (duel ? session!.contact < 0 : !session!.confirmed)) stats.unconfirmed++;
             send(a);
         };
         const state = session.step(current);

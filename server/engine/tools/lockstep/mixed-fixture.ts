@@ -1,5 +1,6 @@
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
+import { candidateCombat } from './duel-combat.js';
 import { fleetFighter } from './fleet-fixture.js';
 import { routedWalk } from './assistant-fixture.js';
 import { Assistant, type Model } from './assistant.js';
@@ -78,7 +79,10 @@ export function mixedFighter(
         forceTranslation: test.forceTranslation,
         policy: defending ? test.policy : test.rival
     };
-    const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet) : undefined;
+    const candidate = actor === 'v14' && test.fleet
+        ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
+        : undefined;
+    const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
     const fighter = fullCombat(config);
     const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;

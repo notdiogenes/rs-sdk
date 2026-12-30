@@ -649,3 +649,100 @@ test('Corrected v14 waits for browser authorization, leaves logout manual and ho
         expect([packets.length, actions.length]).toEqual(sent);
     }
 });
+
+// Capture bytes from Client's packet writer, without a socket or a live account.
+test('Browser qualification · Duel Arena gates Fight on countdown and incoming contact and honors stop', async () => {
+    const { browserCandidate } = await import('./tide-candidate');
+    const { c, plan, control, tick, say, actions } = await fullRing((1 << 1) | (1 << 6) | (1 << 13));
+    control.stop();
+    const bytes = new Uint8Array(64);
+    const out = c.out = new Packet(bytes);
+    const candidate = helper(c, () => {}, undefined, browserCandidate);
+    candidate.arm('full', plan, 'deathmatch');
+    say('3');
+    tick();
+    say('FIGHT!', 1);
+    tick();
+    say('FIGHT!');
+    tick(false);
+    expect([out.pos, actions]).toEqual([0, []]);
+    tick();
+    expect([...bytes.slice(0, out.pos)]).toEqual([51, 0, 1]);
+    candidate.stop();
+    tick();
+    expect(out.pos).toBe(3);
+});
+
+test('Browser qualification · Wilderness requires native authorization before attack and honors stop', async () => {
+    const { browserCandidate } = await import('./tide-candidate');
+    const { c, plan, control, tick, actions } = await wild('deathmatch', 1333);
+    control.stop();
+    const bytes = new Uint8Array(64);
+    const out = c.out = new Packet(bytes);
+    const candidate = helper(c, () => {}, undefined, browserCandidate);
+    candidate.arm('full', plan, 'deathmatch');
+    tick(false);
+    tick();
+    expect([out.pos, actions]).toEqual([0, []]);
+    c.localPlayer.faceEntity = 32769;
+    tick(false);
+    expect([...bytes.slice(0, out.pos)]).toEqual([51, 0, 1]);
+    candidate.stop();
+    tick();
+    expect(out.pos).toBe(3);
+});
+
+test('Browser qualification · Wilderness Escape writes a routed movement packet and leaves logout manual', async () => {
+    const { browserCandidate } = await import('./tide-candidate');
+    const { c, plan, control, tick, actions } = await wild('escape', -1);
+    control.stop();
+    const bytes = new Uint8Array(128);
+    const out = c.out = new Packet(bytes);
+    IfType.list[3214] = { linkObjType: [], linkObjNumber: [] } as any;
+    delete c.walkTo;
+    delete c.tryMove;
+    c.mapBuildBaseX = 3055;
+    c.mapBuildBaseZ = 3701;
+    c.localPlayer.x = c.localPlayer.z = 52 * 128;
+    c.players[1].x = 53 * 128;
+    c.players[1].z = 52 * 128;
+    c.localPlayer.routeX = c.localPlayer.routeZ = [52];
+    c.dirMap = new Int32Array(104 * 104);
+    c.distMap = new Int32Array(104 * 104);
+    c.routeX = new Int32Array(4096);
+    c.routeZ = new Int32Array(4096);
+    c.keyHeld = new Int32Array(128);
+    c.projectTileToScreen = () => null;
+    const candidate = helper(c, () => {}, undefined, browserCandidate);
+    candidate.arm('full', plan, 'escape');
+    tick(false);
+    expect(out.pos).toBe(0);
+    c.localPlayer.faceEntity = 32769;
+    tick();
+    expect(bytes[0]).toBe(234);
+    expect(bytes[1]).toBe(out.pos - 2);
+    expect(bytes[2]).toBe(1);
+    expect(actions).not.toContain(2458);
+    candidate.stop();
+    const sent = out.pos;
+    tick();
+    expect(out.pos).toBe(sent);
+});
+
+test('Browser qualification · Duel Arena serializes Standard spell on the assigned opponent', async () => {
+    const { browserCandidate } = await import('./tide-candidate');
+    const { c, plan, control, tick, say } = await fullRing((1 << 1) | (1 << 5));
+    control.stop();
+    const bytes = new Uint8Array(64);
+    const out = c.out = new Packet(bytes);
+    const candidate = helper(c, () => {}, undefined, browserCandidate);
+    candidate.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    tick(false);
+    expect(out.pos).toBe(0);
+    tick();
+    expect([...bytes.slice(0, out.pos)]).toEqual([138, 0, 1, 4, 136]);
+    candidate.stop();
+    tick();
+    expect(out.pos).toBe(5);
+});

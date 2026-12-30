@@ -48,7 +48,7 @@ export default class GameMap {
         this.freemap = new Set();
     }
 
-    init(arena?: { x: number; z: number; south?: boolean; northZ?: number; west?: boolean }): void {
+    init(arena?: { x: number; z: number; south?: boolean; northZ?: number; west?: boolean; east?: boolean }): void {
         if (!fs.existsSync(`${Environment.build.srcDir}/maps`)) {
             return;
         }
@@ -71,6 +71,8 @@ export default class GameMap {
         if (arena?.northZ) {
             for (let z = (arena.z >> 6) + 1; z <= arena.northZ >> 6; z++) squares.push(`${arena.x >> 6}_${z}`);
         }
+        // The six Duel Arena rings straddle two columns of map squares.
+        if (arena?.east) squares.push(...squares.map(id => `${(arena.x >> 6) + 1}_${id.split('_')[1]}`));
         if (arena?.west && arena.northZ) {
             // One extra collision square for the deep Assistant escape lane.
             squares.push(`${(arena.x >> 6) - 1}_${arena.northZ >> 6}`);

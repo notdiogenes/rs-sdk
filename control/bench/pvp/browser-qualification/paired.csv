@@ -1,0 +1,4 @@
+panel,scoreDelta,lower95,margin,passes
+escape,0.435546875,0.39453125,,True
+deathmatch,0.0,-0.03515625,-0.05,True
+duel,-0.01953125,-0.0546875,-0.05,False

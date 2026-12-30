@@ -1,0 +1,86 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        3980000000,
+        64
+      ],
+      [
+        "escape22",
+        3980002000,
+        64
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        3980001000,
+        64
+      ],
+      [
+        "deathmatch22",
+        3980003000,
+        64
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        3980001128,
+        128
+      ]
+    ]
+  },
+  "sha256": {
+    "v14": "f7fffc6bc8779267db078030d559489dd3aa504c8bd69faa6e7e3e2308dd18c2",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958"
+  },
+  "starts": 1536,
+  "seeds": 384,
+  "ticks": 227262,
+  "safety": {
+    "input": false,
+    "files": [
+      "server/engine/tools/lockstep/duel-port.ts",
+      "server/engine/tools/lockstep/duel-combat.ts",
+      "server/engine/tools/lockstep/combat-session.ts",
+      "server/engine/tools/lockstep/full-combat.ts",
+      "server/engine/tools/lockstep/tide.ts",
+      "server/webclient/src/bot/tide-candidate.ts",
+      "control/fleet-pvp-assistant.ts"
+    ],
+    "valuesRescored": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "distinctBehaviorRuns": 1
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "cell, stratum"
+  },
+  "gates": {
+    "safety": false,
+    "venues": false,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": false
+  },
+  "passed": false,
+  "startsSHA256": "705b94baacec3dc296e86c5dd47625c6b491be6050540632c7b0838b12735984",
+  "kitsSHA256": "d9173a0f0b88397e00d722f615dce1393f335ec49169e73435033776245cd576"
+}

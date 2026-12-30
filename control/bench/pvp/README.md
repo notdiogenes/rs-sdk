@@ -4,6 +4,8 @@
 
 [v14 · Break Contact research candidate](TIDE.md) · [Verified Escape benchmark](TIDE-REFEREE.md)
 
+[Adaptive browser Frontier qualification](BROWSER-QUALIFICATION.md) · [Local browser and duel checks](BROWSER-EXECUTION.md)
+
 [v14 · Cross-Kit research candidate](V14.md) · [Independent Referee benchmark](V14-REFEREE.md)
 
 [Project Zero · capacity, opponent diversity, exploration and credit assignment](ZERO-SYSTEMS.md)
