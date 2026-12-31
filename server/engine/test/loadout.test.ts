@@ -1,3 +1,4 @@
+import { tacticalHead, styles, width, type Sample } from '../tools/lockstep/v16.js';
 import { loadoutArena, guidedArena, switchArena } from '../../webclient/src/bot/guided-candidate.js';
 import { test, expect } from 'bun:test';
 import { loadoutManager, denied, fits } from '../tools/lockstep/loadout.js';
@@ -257,4 +258,45 @@ test('v15.3 keeps a lone defensive shield and leaves a one-click whip switch for
     const swap = { primary: attack.primary, extras: [{ equip: 4151, slot: 0 }] };
     v.foe.distance = 1;
     expect(gear.plan(4, gear.observe(4, v), swap, false)).toEqual(swap);
+});
+
+test('v16 scores legal alternatives independently and preserves the assigned target and prayer', () => {
+    const v = kit([1383, 561, 557], 1305);
+    v.pack![1][2] = 40;
+    v.pack![2][2] = 50;
+    v.energy = 100;
+    v.freezeLeft = -10;
+    const weights = Array(width * styles.length).fill(0);
+    weights[width * 2] = 5;
+    weights[width * 4] = 4;
+    const decide = tacticalHead(switchConfig, { weights });
+    const base = { primary: attack.primary, extras: [{ pray: 14 }] };
+    const cast = decide(v, base);
+    expect(cast).toEqual({ primary: { cast: 23, component: 1592 }, extras: [{ pray: 14 }, { equip: 1383, slot: 0 }] });
+    expect(decide(v, cast)).toEqual(cast);
+    expect(decide({ ...v, freezeLeft: 8 }, base).extras).toEqual([{ pray: 14 }, { special: true, cleave: true }]);
+    expect(decide({ ...v, rules: { noSpecial: true, noMagic: true } }, base)).toBe(base);
+    expect(decide({ ...v, rules: { noMagic: true } }, base).extras).toEqual([{ pray: 14 }, { special: true, cleave: true }]);
+    expect(decide({ ...v, energy: 20, rules: { noMagic: true } }, base)).toBe(base);
+    expect(decide({ ...v, armed: true }, base)).toBe(base);
+    expect(decide({ ...v, canWear: () => false, energy: 0 }, base)).toBe(base);
+    expect(decide({ ...v, pack: [], energy: 0 }, base)).toBe(base);
+});
+
+test('v16 rejects malformed checkpoints and leaves recovery movement, eating and idle turns unchanged', () => {
+    const v = kit([1383], 1305);
+    v.energy = 100;
+    expect(() => tacticalHead(switchConfig, { weights: [1] })).toThrow();
+    expect(() => tacticalHead(switchConfig, { weights: Array(width * styles.length).fill(NaN) })).toThrow();
+    const samples: Sample[] = [];
+    const teacher = tacticalHead(switchConfig, { record: s => samples.push(s) });
+    for (const primary of [null, { walk: [3108, 3753] as [number, number] }, { eat: 1 }]) {
+        const orders = { extras: [], primary };
+        expect(teacher(v, orders)).toBe(orders);
+    }
+    expect(samples).toHaveLength(0);
+    expect(teacher(v, attack)).toBe(attack);
+    expect(samples[0].action).toBe(0);
+    expect(samples[0].x).toHaveLength(width);
+    expect(samples[0].mask).toBe(17);
 });

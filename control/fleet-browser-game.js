@@ -1,3 +1,4 @@
+import { v16Browser } from '../server/webclient/src/bot/v16-candidate.ts';
 import { guidedBrowser, loadoutBrowser, switchBrowser } from '../server/webclient/src/bot/guided-candidate.ts';
 import { strideStableBrowser } from '../server/webclient/src/bot/stride-stable-candidate.ts';
 import { unifiedBrowser } from '../server/webclient/src/bot/unified-candidate.ts';
@@ -61,7 +62,7 @@ async function play() {
     status.textContent = 'Switching clients…';
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
-    const assistant = installAssistant(game, { stride: strideStableBrowser, guided: guidedBrowser, loadout: loadoutBrowser, switches: switchBrowser, 'break-contact': unifiedBrowser });
+    const assistant = installAssistant(game, { stride: strideStableBrowser, guided: guidedBrowser, loadout: loadoutBrowser, switches: switchBrowser, v16: v16Browser, 'break-contact': unifiedBrowser });
     back.disabled = false;
     back.onclick = async () => {
         assistant.stop();

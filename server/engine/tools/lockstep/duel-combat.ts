@@ -1,3 +1,4 @@
+import { styles, type Sample, type Strategy } from './v16.js';
 import { equipment } from './equipment-data.js';
 import { denied } from './loadout.js';
 import { EDGE_Z } from './arena-map.js';
@@ -56,7 +57,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; v16?: Strategy; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -71,6 +72,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
     let switches = false;
     let gear = '';
     let execution = '';
+    let choice = '';
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
     let bound: Snapshot['duel'] = start.duel;
@@ -207,6 +209,8 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         if (!actor) learnedRoutes = !!wild && policy === 'escape' && candidate?.allowRescue === false && surface;
         if (candidate) recording = 'guided' in candidate && !!candidate.guided;
         execution = '';
+        choice = '';
+        const student = candidate && 'v16' in candidate ? candidate.v16 : undefined;
         actor ??= combatSession({
             traceGear(note) { gear = note; },
             traceExecution(event, original) {
@@ -216,6 +220,11 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                     (event.window ? ' · step available' : '');
             },
             ...candidate,
+            ...(student && !student.record ? {
+                v16: { ...student, record(s: Sample) {
+                    choice = 'v16 ' + styles[s.action] + ' · options ' + styles.filter((_, i) => s.mask & (1 << i)).join(', ');
+                } }
+            } : {}),
             safety,
             mode: wild ? policy : 'deathmatch',
             efficiency: efficiency[wild ? policy : 'deathmatch'],
@@ -418,7 +427,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 (actor.rescue ? 'Disengaging · ' : 'Full Combat · ') + target.opponent.slice(target.opponent.indexOf('/') + 1),
             decision: 'Opponent · ' + style + ' · ' + prayer,
             record: recording ? [
-                'Tick ' + tick, execution || 'Stride policy', log.join(', ') || 'wait',
+                'Tick ' + tick, execution || 'Stride policy', choice, log.join(', ') || 'wait',
                 'observed gap ' + distance + ' · HP ' + v.hp + ' · weapon ' + v.weapon,
                 switches ? 'energy ' + c.energy + ' · animation ' + (c.animation ?? '-') : '',
                 gear ? 'gear ' + gear : '',

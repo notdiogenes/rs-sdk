@@ -1,3 +1,4 @@
+import { tacticalHead, type Strategy } from './v16.js';
 import cues from './combat-data.js';
 import { loadoutManager } from './loadout.js';
 import { guidedExecution, type Guidance, type Execution } from './guided-execution.js';
@@ -63,6 +64,7 @@ export type CombatConfig = {
     forceTranslation?: boolean;
     loadout?: boolean;
     switches?: boolean;
+    v16?: Strategy;
     traceGear?: (note: string) => void;
     guided?: Guidance;
     traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
@@ -115,6 +117,7 @@ export function fullCombat(config: CombatConfig) {
     // Only the distilled controller translates Arena freeze intent. Historical
     // checkpoints retain the interpretation they were evaluated with.
     const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
+    const tactical = config.v16 && tacticalHead(config, config.v16);
     const gear = config.loadout ? loadoutManager(config.traceGear, config.switches) : undefined;
     const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
     let selfLeft = 0;
@@ -408,9 +411,11 @@ export function fullCombat(config: CombatConfig) {
                 let event: Execution | undefined;
                 const orders = execute(v, result, Math.max(0,ready-t), selfLeft > 0, e => { event = e; });
                 if (event) config.traceExecution?.(event, result, orders);
-                return gear ? gear.plan(t, v, orders, calibrated, Math.max(0, ready - t)) : orders;
+                const choice = tactical ? tactical(v, orders) : orders;
+                return gear ? gear.plan(t, v, choice, calibrated, Math.max(0, ready - t)) : choice;
             }
-            return gear && !stopped ? gear.plan(t, v, result, calibrated) : result;
+            const choice = tactical && !stopped ? tactical(v, result) : result;
+            return gear && !stopped ? gear.plan(t, v, choice, calibrated) : choice;
         },
         stop() {
             stopped = true;

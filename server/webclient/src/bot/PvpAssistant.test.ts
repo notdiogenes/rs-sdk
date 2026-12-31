@@ -1047,3 +1047,26 @@ test('v15.3 can cast through a refused optional armour removal', async () => {
     expect(packets).toEqual([[138, 1, 1582]]);
     actor.stop();
 });
+
+const { v16Browser } = await import('./v16-candidate');
+
+test('v16 traces its legal choices and keeps the Browser contact gate and assigned slot', async () => {
+    const { c, control, plan, say, tick, packets } = await fullRing(0, 1305);
+    control.stop();
+    IfType.list[3214] = { linkObjType: [1384, 562, 558], linkObjNumber: [1, 80, 100] } as any;
+    c.sideIcon[0] = 2423;
+    IfType.list[2423] = { children: [7587] } as any;
+    IfType.list[7587] = { buttonText: 'Use Special Attack' } as any;
+    const records: string[] = [];
+    const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, v16Browser);
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    tick(false);
+    expect(packets).toEqual([]);
+    tick();
+    expect(records.at(-1)).toContain('v16 ');
+    expect(records.at(-1)).toContain('options melee');
+    expect(packets.length).toBe(1);
+    expect(packets[0][1]).toBe(1);
+    actor.stop();
+});

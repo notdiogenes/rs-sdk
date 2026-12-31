@@ -255,7 +255,7 @@ def field(root, panel, block):
                 )
 
 
-def duels(engine, block):
+def duels(engine, block, customize=None):
     cell, first, n = block
     games = [
         dict(
@@ -274,6 +274,8 @@ def duels(engine, block):
         for seed, side in product(range(first, first + n), (0, 1))
         for a, b in [((STAFF, STAFF) if cell == "staff" else pair(seed))]
     ]
+    if customize is not None:
+        games = customize(games)
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp) / "spec.json", Path(tmp) / "result.jsonl"
         src.write_text(json.dumps(games, separators=(",", ":")))
