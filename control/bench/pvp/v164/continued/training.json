@@ -1,0 +1,979 @@
+[
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape22",
+        3761012000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape22",
+        3761013000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 7,
+        "policy": "a0ae3498ba8bd1b95526fa6e7263ee6961523a79a7b1c8b958322700100b0c5c",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 2,
+        "windows": 1947,
+        "changes": 14,
+        "retained": 379,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "704f1228b1f4f0a976cf8777a9bb37d64819d96aa884bbae3f9304ac8f680b9d",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 2,
+        "windows": 1719,
+        "changes": 12,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "3812a56b09b88313f54d911af0fbfdbbaae466aaeabd343ece7eb1b9ce843e0a",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 512,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "b1826d95442a0b415bef2d8340ecef361dd2dff4e01ed8460d73fb31d69ac908",
+        "starts": 32,
+        "ko": 12,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 30,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "33ba780f8447af47de022e9b48cf2c63299d50e0a9b575445f29f0b6c00d490c",
+        "starts": 32,
+        "ko": 11,
+        "timeout": 0,
+        "windows": 1797,
+        "changes": 16,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "6c67eff839875dc9f3ddf70a7c8f371ccdfdd2dabc1413909d7ef7e651d72fbc",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 21,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "85e882615c557c59a184b717b7caa833580f68da74c2f5d53cf9dfb371648699",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 336,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "2da2cd461ea89e6658af01c60289769ca608c78c3c518b0c519c87ebf72a9a8b",
+        "starts": 32,
+        "ko": 9,
+        "timeout": 0,
+        "windows": 1605,
+        "changes": 16,
+        "retained": 348,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape30",
+        3761022000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape30",
+        3761023000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 3,
+        "policy": "ac95494bede3ad499cc5df68b02f05662bea8c643af8d9b4d04ee6f3bceb5825",
+        "starts": 32,
+        "ko": 20,
+        "timeout": 0,
+        "windows": 2122,
+        "changes": 31,
+        "retained": 542,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "8f6c22113e30d51523600c7b0b8493838175980f8a4f4295b9ed41fe46c3b694",
+        "starts": 32,
+        "ko": 20,
+        "timeout": 2,
+        "windows": 0,
+        "changes": 0,
+        "retained": 586,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "704f1228b1f4f0a976cf8777a9bb37d64819d96aa884bbae3f9304ac8f680b9d",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 0,
+        "windows": 1352,
+        "changes": 29,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "3812a56b09b88313f54d911af0fbfdbbaae466aaeabd343ece7eb1b9ce843e0a",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 1,
+        "windows": 0,
+        "changes": 0,
+        "retained": 346,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "35f5935f5c6ad1df9738be7deab35aea5753505e7c60c3c9e16d5fbffd538c8a",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 0,
+        "windows": 1330,
+        "changes": 24,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "a0ae3498ba8bd1b95526fa6e7263ee6961523a79a7b1c8b958322700100b0c5c",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 0,
+        "windows": 1201,
+        "changes": 22,
+        "retained": 262,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "e558d5cd9761749dc6967587c2163be61dbf8ce9d58b9db4790ef5beb93b4935",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 1,
+        "windows": 1291,
+        "changes": 20,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "ab69ef9759be6719ee92127d25f2968d50353aef9355dc651949903d37faaa9e",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 0,
+        "windows": 1207,
+        "changes": 22,
+        "retained": 248,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape22",
+        3761032000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape22",
+        3761033000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 7,
+        "policy": "5094de3d0152b2560afa61b1988e29cb28da5d5b35d76c3dfc6a1a3df6f2224f",
+        "starts": 32,
+        "ko": 20,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 399,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "f66faea1db6da8847468a8ebff64bce1f12a43aa337f30badc8bbe207ff83d0d",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 2,
+        "windows": 1820,
+        "changes": 14,
+        "retained": 431,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "ac95494bede3ad499cc5df68b02f05662bea8c643af8d9b4d04ee6f3bceb5825",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 2,
+        "windows": 1558,
+        "changes": 9,
+        "retained": 381,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "8f6c22113e30d51523600c7b0b8493838175980f8a4f4295b9ed41fe46c3b694",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 1,
+        "windows": 0,
+        "changes": 0,
+        "retained": 351,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "704f1228b1f4f0a976cf8777a9bb37d64819d96aa884bbae3f9304ac8f680b9d",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 0,
+        "windows": 1437,
+        "changes": 17,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "872a937d012f32be8b2c1a2b82c42b5151f8faa0d2b78ec99fa01e00e4df06db",
+        "starts": 32,
+        "ko": 11,
+        "timeout": 2,
+        "windows": 1127,
+        "changes": 8,
+        "retained": 0,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "0f2267de8c443ad9a0b733b81c93ce185d33251c85d9a8ee877245ed9d9f1294",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 2,
+        "windows": 1252,
+        "changes": 10,
+        "retained": 286,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "6076210fcb3e4f6d9041cec8e6adad0bccfd0fb684ccec7a379f2ed677d61e3f",
+        "starts": 32,
+        "ko": 7,
+        "timeout": 2,
+        "windows": 0,
+        "changes": 0,
+        "retained": 359,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape30",
+        3761042000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape30",
+        3761043000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 5,
+        "policy": "a68e859b3961855840af124089eb6b16829d9bfa6661d14fb7fbce6393dfe89c",
+        "starts": 32,
+        "ko": 18,
+        "timeout": 0,
+        "windows": 2145,
+        "changes": 36,
+        "retained": 395,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "42854c1f51544e57ff23c0ab945cb73f768040a441b9cfe1ae9964ef9916f934",
+        "starts": 32,
+        "ko": 17,
+        "timeout": 0,
+        "windows": 2165,
+        "changes": 32,
+        "retained": 383,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "f66faea1db6da8847468a8ebff64bce1f12a43aa337f30badc8bbe207ff83d0d",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 0,
+        "windows": 1882,
+        "changes": 38,
+        "retained": 342,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "ac95494bede3ad499cc5df68b02f05662bea8c643af8d9b4d04ee6f3bceb5825",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 0,
+        "windows": 2201,
+        "changes": 42,
+        "retained": 386,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "3e925ce2f2fdbb524422f3824a56a397b0f14c7bb4389dfc764266ab439989ac",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 0,
+        "windows": 2228,
+        "changes": 35,
+        "retained": 456,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "5094de3d0152b2560afa61b1988e29cb28da5d5b35d76c3dfc6a1a3df6f2224f",
+        "starts": 32,
+        "ko": 11,
+        "timeout": 2,
+        "windows": 0,
+        "changes": 0,
+        "retained": 247,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "13f91eef2d1dec3d0266b022f3bca112fc7837940bed5e9edbe7eee516b693e3",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 216,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "e1e28e883223da162aaeccc409c8713e31f06adc35fcd4eefdbed2dd24f31b6e",
+        "starts": 32,
+        "ko": 8,
+        "timeout": 2,
+        "windows": 0,
+        "changes": 0,
+        "retained": 231,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape22",
+        3761052000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape22",
+        3761053000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 6,
+        "policy": "d7493c4b715f6c934ffb2f4672e957aac5d82bad660bf83a38aafa1a1c9f9273",
+        "starts": 32,
+        "ko": 18,
+        "timeout": 1,
+        "windows": 2342,
+        "changes": 20,
+        "retained": 482,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "0cfe9f3a8382a08858919f811ae18b61de3d95cbfbbfeb003fed6f9cc7339835",
+        "starts": 32,
+        "ko": 17,
+        "timeout": 0,
+        "windows": 2100,
+        "changes": 15,
+        "retained": 499,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "a68e859b3961855840af124089eb6b16829d9bfa6661d14fb7fbce6393dfe89c",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 1,
+        "windows": 2179,
+        "changes": 18,
+        "retained": 472,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "2a89da0871d006325a2a6895d636fa9bdf9a5e1ff4785ab208ab24a8576355be",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 2,
+        "windows": 2040,
+        "changes": 17,
+        "retained": 473,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "f66faea1db6da8847468a8ebff64bce1f12a43aa337f30badc8bbe207ff83d0d",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 4,
+        "windows": 1899,
+        "changes": 11,
+        "retained": 455,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "42854c1f51544e57ff23c0ab945cb73f768040a441b9cfe1ae9964ef9916f934",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 2,
+        "windows": 1735,
+        "changes": 13,
+        "retained": 394,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "23ef90823f8b15afd775b098009a3d4379eecd2396abbe5385d27a5d483dfcb2",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 2,
+        "windows": 1967,
+        "changes": 15,
+        "retained": 476,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "e674fe30be21b4697f3c8fdd011a3bc6568f976264d71d8c771a5809c08921e0",
+        "starts": 32,
+        "ko": 10,
+        "timeout": 5,
+        "windows": 1912,
+        "changes": 10,
+        "retained": 481,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape30",
+        3761062000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape30",
+        3761063000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 4,
+        "policy": "2f0db653774dff73440b966e4ec5958c332ae1c2655a6f75c9c57e0a62883b92",
+        "starts": 32,
+        "ko": 24,
+        "timeout": 0,
+        "windows": 2118,
+        "changes": 34,
+        "retained": 453,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "d7493c4b715f6c934ffb2f4672e957aac5d82bad660bf83a38aafa1a1c9f9273",
+        "starts": 32,
+        "ko": 23,
+        "timeout": 0,
+        "windows": 2019,
+        "changes": 33,
+        "retained": 395,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "d19f606bbb5dc4d7511ab5ca68d2b2f4bec4fdfda6677a91f899ffdac7fd9aa8",
+        "starts": 32,
+        "ko": 23,
+        "timeout": 0,
+        "windows": 1746,
+        "changes": 31,
+        "retained": 358,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "ce583224238d6433eda0f08f36a28cb6d85e41ddcb456711fb1dfcfef3f69a34",
+        "starts": 32,
+        "ko": 23,
+        "timeout": 0,
+        "windows": 2042,
+        "changes": 32,
+        "retained": 399,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "a8c092bd69138995748a5ba771295ca68a87b9be17d958dc5dc499c666622b0e",
+        "starts": 32,
+        "ko": 23,
+        "timeout": 0,
+        "windows": 2050,
+        "changes": 35,
+        "retained": 397,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "0cfe9f3a8382a08858919f811ae18b61de3d95cbfbbfeb003fed6f9cc7339835",
+        "starts": 32,
+        "ko": 22,
+        "timeout": 0,
+        "windows": 2007,
+        "changes": 36,
+        "retained": 435,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "a68e859b3961855840af124089eb6b16829d9bfa6661d14fb7fbce6393dfe89c",
+        "starts": 32,
+        "ko": 22,
+        "timeout": 0,
+        "windows": 2119,
+        "changes": 38,
+        "retained": 419,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "e8c5af84707a4f5f308f455ff9405e3656a60ea66d8280228e741ff1cd9f6595",
+        "starts": 32,
+        "ko": 22,
+        "timeout": 0,
+        "windows": 2054,
+        "changes": 35,
+        "retained": 389,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape22",
+        3761072000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape22",
+        3761073000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 5,
+        "policy": "213192e27662094ab64cbdda69f45e1e5ec5f5ff2761000e969379f2fe74fdcd",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 1,
+        "windows": 1603,
+        "changes": 8,
+        "retained": 344,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "d7493c4b715f6c934ffb2f4672e957aac5d82bad660bf83a38aafa1a1c9f9273",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 0,
+        "windows": 1946,
+        "changes": 16,
+        "retained": 341,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "430c604e4e4799d3c563359e6bdd23c4b2479c624188e019ce26a85d4e742ea0",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 1,
+        "windows": 1873,
+        "changes": 11,
+        "retained": 421,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "732c95f568a7b6759868a93c407ed5b5bea6aedc64c9c577bb24ae4bb3780bbe",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 2,
+        "windows": 1845,
+        "changes": 9,
+        "retained": 374,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "34f0f9814b606b8a62b2b7bc2871680d9f3a3b587fd674eb57799ec5cce2ff1c",
+        "starts": 32,
+        "ko": 15,
+        "timeout": 1,
+        "windows": 1866,
+        "changes": 12,
+        "retained": 366,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "2f0db653774dff73440b966e4ec5958c332ae1c2655a6f75c9c57e0a62883b92",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 1,
+        "windows": 1694,
+        "changes": 11,
+        "retained": 345,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "d0799d52912bd8a39f29d6feab6b31af6d8dc5723fa7d8cfb92a1b7f75342b86",
+        "starts": 32,
+        "ko": 14,
+        "timeout": 0,
+        "windows": 1661,
+        "changes": 10,
+        "retained": 322,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "d19f606bbb5dc4d7511ab5ca68d2b2f4bec4fdfda6677a91f899ffdac7fd9aa8",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 0,
+        "windows": 1695,
+        "changes": 13,
+        "retained": 319,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape30",
+        3761082000,
+        8
+      ],
+      [
+        "wilderness",
+        "escape30",
+        3761083000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 2,
+        "policy": "430c604e4e4799d3c563359e6bdd23c4b2479c624188e019ce26a85d4e742ea0",
+        "starts": 32,
+        "ko": 19,
+        "timeout": 1,
+        "windows": 1792,
+        "changes": 27,
+        "retained": 381,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "c85e76640b5bc8b6aa4f4cdf97a6de6e1c75bfd579730d6a6ad081dbb11346fd",
+        "starts": 32,
+        "ko": 18,
+        "timeout": 0,
+        "windows": 1742,
+        "changes": 28,
+        "retained": 332,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "0d6f0ccff227e2ac9a54453aaa16780ee994c04f56464403de8b240d2d06ecd6",
+        "starts": 32,
+        "ko": 18,
+        "timeout": 0,
+        "windows": 2139,
+        "changes": 27,
+        "retained": 424,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "d7493c4b715f6c934ffb2f4672e957aac5d82bad660bf83a38aafa1a1c9f9273",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 0,
+        "windows": 1868,
+        "changes": 30,
+        "retained": 365,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "9b2b388276864c63906043773ff40c91cd1fb0c765903afc3036d9b3b572117e",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 0,
+        "windows": 1856,
+        "changes": 31,
+        "retained": 360,
+        "violations": 0
+      },
+      {
+        "index": 7,
+        "policy": "ad9992f07c4a79c8777cea366c7a8cb36542c4c0d077df3f62b34b9faa36a5e1",
+        "starts": 32,
+        "ko": 16,
+        "timeout": 1,
+        "windows": 2036,
+        "changes": 30,
+        "retained": 355,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "213192e27662094ab64cbdda69f45e1e5ec5f5ff2761000e969379f2fe74fdcd",
+        "starts": 32,
+        "ko": 13,
+        "timeout": 0,
+        "windows": 1828,
+        "changes": 31,
+        "retained": 344,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "36a2fac2825105cb188c8921c6332aa5f86a2fb5e85e0696f2b8ffbf88f106d5",
+        "starts": 32,
+        "ko": 12,
+        "timeout": 0,
+        "windows": 1615,
+        "changes": 27,
+        "retained": 333,
+        "violations": 0
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "arena",
+        "escape22",
+        3762002000,
+        16
+      ],
+      [
+        "wilderness",
+        "escape22",
+        3762003000,
+        16
+      ],
+      [
+        "arena",
+        "escape30",
+        3762012000,
+        16
+      ],
+      [
+        "wilderness",
+        "escape30",
+        3762013000,
+        16
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 7,
+        "policy": "430c604e4e4799d3c563359e6bdd23c4b2479c624188e019ce26a85d4e742ea0",
+        "starts": 128,
+        "ko": 82,
+        "timeout": 2,
+        "windows": 8196,
+        "changes": 92,
+        "retained": 1971,
+        "violations": 0
+      },
+      {
+        "index": 5,
+        "policy": "2f0db653774dff73440b966e4ec5958c332ae1c2655a6f75c9c57e0a62883b92",
+        "starts": 128,
+        "ko": 73,
+        "timeout": 3,
+        "windows": 7909,
+        "changes": 93,
+        "retained": 1837,
+        "violations": 0
+      },
+      {
+        "index": 4,
+        "policy": "d7493c4b715f6c934ffb2f4672e957aac5d82bad660bf83a38aafa1a1c9f9273",
+        "starts": 128,
+        "ko": 71,
+        "timeout": 3,
+        "windows": 8064,
+        "changes": 94,
+        "retained": 1873,
+        "violations": 0
+      },
+      {
+        "index": 3,
+        "policy": "a68e859b3961855840af124089eb6b16829d9bfa6661d14fb7fbce6393dfe89c",
+        "starts": 128,
+        "ko": 65,
+        "timeout": 4,
+        "windows": 7771,
+        "changes": 87,
+        "retained": 1857,
+        "violations": 0
+      },
+      {
+        "index": 6,
+        "policy": "213192e27662094ab64cbdda69f45e1e5ec5f5ff2761000e969379f2fe74fdcd",
+        "starts": 128,
+        "ko": 61,
+        "timeout": 3,
+        "windows": 7472,
+        "changes": 85,
+        "retained": 1634,
+        "violations": 0
+      },
+      {
+        "index": 2,
+        "policy": "5094de3d0152b2560afa61b1988e29cb28da5d5b35d76c3dfc6a1a3df6f2224f",
+        "starts": 128,
+        "ko": 49,
+        "timeout": 2,
+        "windows": 0,
+        "changes": 0,
+        "retained": 1313,
+        "violations": 0
+      },
+      {
+        "index": 0,
+        "policy": "6c67eff839875dc9f3ddf70a7c8f371ccdfdd2dabc1413909d7ef7e651d72fbc",
+        "starts": 128,
+        "ko": 48,
+        "timeout": 0,
+        "windows": 0,
+        "changes": 0,
+        "retained": 116,
+        "violations": 0
+      },
+      {
+        "index": 1,
+        "policy": "33ba780f8447af47de022e9b48cf2c63299d50e0a9b575445f29f0b6c00d490c",
+        "starts": 128,
+        "ko": 42,
+        "timeout": 2,
+        "windows": 5943,
+        "changes": 78,
+        "retained": 0,
+        "violations": 0
+      }
+    ],
+    "selected": {
+      "index": 7,
+      "policy": "430c604e4e4799d3c563359e6bdd23c4b2479c624188e019ce26a85d4e742ea0",
+      "starts": 128,
+      "ko": 82,
+      "timeout": 2,
+      "windows": 8196,
+      "changes": 92,
+      "retained": 1971,
+      "violations": 0
+    }
+  }
+]

@@ -1,0 +1,1007 @@
+{
+  "blocks": [
+    [
+      "arena",
+      "escape22",
+      3771002000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape22",
+      3771003000,
+      32
+    ],
+    [
+      "arena",
+      "escape30",
+      3771012000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape30",
+      3771013000,
+      32
+    ],
+    [
+      "arena",
+      "escape22",
+      3771022000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape22",
+      3771023000,
+      32
+    ],
+    [
+      "arena",
+      "escape30",
+      3771032000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape30",
+      3771033000,
+      32
+    ]
+  ],
+  "seeds": 256,
+  "fights": 3072,
+  "kits": 143,
+  "primary": {
+    "v16.3": {
+      "starts": 1024,
+      "ko": 257,
+      "rate": 0.2509765625,
+      "decisions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage": 49229,
+      "walks": 5559,
+      "under": 940,
+      "snare": 37,
+      "dead": 91,
+      "away": 656,
+      "timeout": 20,
+      "violations": 0,
+      "errors": 0,
+      "premature": 0,
+      "delta": 0.3076171875,
+      "gained": 393,
+      "lost": 78,
+      "interval975": [
+        0.2587890625,
+        0.3564575195312507
+      ]
+    },
+    "v16.4-first": {
+      "starts": 1024,
+      "ko": 302,
+      "rate": 0.294921875,
+      "decisions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "damage": 50505,
+      "walks": 4906,
+      "under": 1034,
+      "snare": 14,
+      "dead": 112,
+      "away": 594,
+      "timeout": 16,
+      "violations": 0,
+      "errors": 0,
+      "premature": 0,
+      "delta": 0.263671875,
+      "gained": 371,
+      "lost": 101,
+      "interval975": [
+        0.2158203125,
+        0.3115234375
+      ]
+    },
+    "v16.4-continued": {
+      "starts": 1024,
+      "ko": 572,
+      "rate": 0.55859375,
+      "decisions": [
+        5742,
+        4895,
+        5790,
+        12128,
+        5734,
+        27258,
+        2365
+      ],
+      "damage": 82262,
+      "walks": 41391,
+      "under": 7332,
+      "snare": 5,
+      "dead": 104,
+      "away": 315,
+      "timeout": 33,
+      "violations": 0,
+      "errors": 0,
+      "premature": 0
+    }
+  },
+  "passed": true,
+  "timeouts_by_start": {
+    "v16.3": {
+      "arena/pursuit22/reconstructed": 3,
+      "arena/pursuit22/unseen": 9,
+      "arena/pursuit30/unseen": 1,
+      "wilderness/pursuit22/native": 2,
+      "wilderness/pursuit22/reconstructed": 3,
+      "wilderness/pursuit22/unseen": 2
+    },
+    "v16.4-first": {
+      "arena/pursuit22/reconstructed": 3,
+      "arena/pursuit22/unseen": 7,
+      "wilderness/pursuit22/native": 2,
+      "wilderness/pursuit22/reconstructed": 4
+    },
+    "v16.4-continued": {
+      "arena/pursuit22/unseen": 1,
+      "arena/pursuit30/reconstructed": 1,
+      "wilderness/pursuit22/native": 6,
+      "wilderness/pursuit22/reconstructed": 3,
+      "wilderness/pursuit22/unseen": 19,
+      "wilderness/pursuit30/native": 2,
+      "wilderness/pursuit30/unseen": 1
+    }
+  },
+  "hashes": {
+    "control/bench/pvp/v164/continued/model.json": "29956d40ca473b4ddbb3a130cd920a106b5bd86cb3f5878e2378850374701026",
+    "control/bench/pvp/v164/continued/training.json": "c2f8fd1f0d94a1d08a7354cba27882cf661eded5842514b1d01ba5c536069ba3",
+    "control/bench/pvp/v164/continued/window.ts.in": "57ae2873c44db780a6c92dcba959c7fe87017189ca09bcca14287bcdaa8490fb",
+    "control/bench/pvp/v164/model.json": "036ff2423484fae7ae48ac7ced905962a5e094279e504b4fd3c4a66a3f4a7122",
+    "control/bench/pvp/v163/model.json": "91768e0c1edd5ed4eab025b6721c75feae16e7f39583c87fc6f16959f7867fcb",
+    "control/bench/pvp/v164/continued/development.json.gz": "554b0a4f2145e95ab91d7c54039b8560d7e850394dc45717feed30102f87e855",
+    "control/bench/pvp/v164/continued/round-1.json.gz": "64e20a8d3bbab48c153757becb161ded1d00048428f8a89a4708272a632757b3",
+    "control/bench/pvp/v164/continued/round-2.json.gz": "72ece99bb099725757cd16d7ccddb4898b7b349b50b6bfc53c3fd5ffe4d04080",
+    "control/bench/pvp/v164/continued/round-3.json.gz": "166a1f9858766f2c2c7b0d3e89bb700198eedb45bedacb4c6005c3f8c68f53d1",
+    "control/bench/pvp/v164/continued/round-4.json.gz": "3d812328da46ac5af373570e7357fba9c98385b4f59cdfa5e8396915df9f9be5",
+    "control/bench/pvp/v164/continued/round-5.json.gz": "b9341c5193c2120e750327daa5db03b8e8e0c7f055cef63249bbfecbf6ebc160",
+    "control/bench/pvp/v164/continued/round-6.json.gz": "dfc1d0b059adee449ec393bb0bd6866860aded93e032ca26b180c9a8d1352f05",
+    "control/bench/pvp/v164/continued/round-7.json.gz": "a6d8f689b82dadb54d06fb4ea6d3dbb15672eaa280b56e14a2100b684c46438a",
+    "control/bench/pvp/v164/continued/round-8.json.gz": "45cb66686aa2aca5e5338f225974592e4cff53e707b9cdbd818b5404bc204546",
+    "control/bench/pvp/v164/continued/referee/arena-escape22-3771002000.json.gz": "409e2d25627381cad11e645eb3ea384cc06a0e03dedf9299674020ad0f3de6fe",
+    "control/bench/pvp/v164/continued/referee/wilderness-escape22-3771003000.json.gz": "8ec333c2178296cf71574bc80b289650c5dc2377b28f4887ecd00cb677637dcf",
+    "control/bench/pvp/v164/continued/referee/arena-escape30-3771012000.json.gz": "4a8ba3bd6dbf991f154fcfe62d324c1ab569fd3a386f8e9f0c06330555d41413",
+    "control/bench/pvp/v164/continued/referee/wilderness-escape30-3771013000.json.gz": "c00fc1743c19f01e6d6eeae03eb81e07a5351b8bfd900a418f7968b5ce59e922",
+    "control/bench/pvp/v164/continued/referee/arena-escape22-3771022000.json.gz": "da68e9bbb84c39e892781ff67c77f776641e269c2f672fce1cb28cec02ce8431",
+    "control/bench/pvp/v164/continued/referee/wilderness-escape22-3771023000.json.gz": "392cf6a62b89e13347430ffe4eb08d1c2f3137ebe1c687ed8eae994c0ca6dab0",
+    "control/bench/pvp/v164/continued/referee/arena-escape30-3771032000.json.gz": "93b32fc7166b55c0b7d5ff27cbe20b54736407606630881d29b0f7713ab6f159",
+    "control/bench/pvp/v164/continued/referee/wilderness-escape30-3771033000.json.gz": "da4ddab78cec76ecda9beb846ff1fa1b9a84164f9fca54560d37d9f20ba8246b",
+    "control/bench/pvp/v164_continue.py": "db7c659fc8d80cde6f571c4328b3681189cd539aeba2f8dfc9ed344853f5d89b",
+    "control/bench/pvp/v164_confirm.py": "e6a38bfca0697472d0248d5498a19cec5f1f70954614b838084effbe6e7e5cbb",
+    "control/bench/pvp/v164_referee.py": "2488bdbd2bbb673a634b7e7a3fcec34d5ac0245e7fb1243ffc4e8dadf0d24c5c",
+    "control/bench/pvp/v164_bench.py": "62601a03cd004c5385ed60b26775adba0e04675005a95f30879f22e165841e56",
+    "control/bench/pvp/v164_train.py": "d3d6387214053b2a41c6e6767093c7385c9bc7e5fb769dcb3e2498f1e97ef90a",
+    "control/bench/pvp/v163_bench.py": "89a47bc9a696f8529ebb18976d6f490c25e376f2344573b3a394760751240208",
+    "control/bench/pvp/v161_bench.py": "2a16bd78580c3a77b0e17a595a6e9d5af8421ba67f8291ea7f0d8921772f9436",
+    "server/engine/tools/lockstep/full-combat.ts": "a3a679047a3a53e37c9fd31bcb78eca8e2b02fd6df5f0a709ddcc6d0e03fa7cf",
+    "server/engine/tools/lockstep/pvp.ts": "6843792e0a2b59b02a12a84d54d20aed4fb57540587ce3adc05df9835e4f6933",
+    "server/engine/tools/lockstep/v16.ts": "955e2e5066368e94c70a7c5b46fa9c3bb021aa9b24e292098e18540df0e6d4e2",
+    "server/engine/tools/lockstep/v161.ts": "9e811511ea5cbc52cd06160fe6981047f8e17675030be58b3f9ded168eb1caea",
+    "server/engine/tools/lockstep/mixed-fixture.ts": "adbee35418b193b5be08d1a505a62011a0592304d1acd6d522a7e0d403b21ace"
+  },
+  "splits": {
+    "panel": {
+      "arena": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 89,
+          "rate": 0.173828125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 23636,
+          "walks": 3434,
+          "under": 359,
+          "snare": 37,
+          "dead": 68,
+          "away": 342,
+          "timeout": 13,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.298828125,
+          "gained": 183,
+          "lost": 30,
+          "interval975": [
+            0.236328125,
+            0.361328125
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 99,
+          "rate": 0.193359375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 22667,
+          "walks": 3172,
+          "under": 386,
+          "snare": 1,
+          "dead": 76,
+          "away": 327,
+          "timeout": 10,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.279296875,
+          "gained": 182,
+          "lost": 39,
+          "interval975": [
+            0.212890625,
+            0.345703125
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 242,
+          "rate": 0.47265625,
+          "decisions": [
+            3533,
+            3007,
+            2653,
+            7554,
+            3940,
+            12628,
+            611
+          ],
+          "damage": 38907,
+          "walks": 18835,
+          "under": 3135,
+          "snare": 5,
+          "dead": 58,
+          "away": 210,
+          "timeout": 2,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      },
+      "wilderness": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 168,
+          "rate": 0.328125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 25593,
+          "walks": 2125,
+          "under": 581,
+          "snare": 0,
+          "dead": 23,
+          "away": 314,
+          "timeout": 7,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.31640625,
+          "gained": 210,
+          "lost": 48,
+          "interval975": [
+            0.240234375,
+            0.390625
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 203,
+          "rate": 0.396484375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 27838,
+          "walks": 1734,
+          "under": 648,
+          "snare": 13,
+          "dead": 36,
+          "away": 267,
+          "timeout": 6,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.248046875,
+          "gained": 189,
+          "lost": 62,
+          "interval975": [
+            0.1796875,
+            0.31640625
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 330,
+          "rate": 0.64453125,
+          "decisions": [
+            2209,
+            1888,
+            3137,
+            4574,
+            1794,
+            14630,
+            1754
+          ],
+          "damage": 43355,
+          "walks": 22556,
+          "under": 4197,
+          "snare": 0,
+          "dead": 46,
+          "away": 105,
+          "timeout": 31,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      }
+    },
+    "rival": {
+      "v15.3": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 117,
+          "rate": 0.228515625,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 23463,
+          "walks": 2220,
+          "under": 407,
+          "snare": 31,
+          "dead": 45,
+          "away": 344,
+          "timeout": 6,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.322265625,
+          "gained": 201,
+          "lost": 36,
+          "interval975": [
+            0.267578125,
+            0.376953125
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 148,
+          "rate": 0.2890625,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 24428,
+          "walks": 1944,
+          "under": 454,
+          "snare": 6,
+          "dead": 56,
+          "away": 303,
+          "timeout": 5,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.26171875,
+          "gained": 186,
+          "lost": 52,
+          "interval975": [
+            0.205078125,
+            0.318359375
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 282,
+          "rate": 0.55078125,
+          "decisions": [
+            2813,
+            2911,
+            2831,
+            6179,
+            2667,
+            12889,
+            1123
+          ],
+          "damage": 40869,
+          "walks": 19684,
+          "under": 3537,
+          "snare": 2,
+          "dead": 50,
+          "away": 163,
+          "timeout": 17,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      },
+      "v16.3": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 140,
+          "rate": 0.2734375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 25766,
+          "walks": 3339,
+          "under": 533,
+          "snare": 6,
+          "dead": 46,
+          "away": 312,
+          "timeout": 14,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.29296875,
+          "gained": 192,
+          "lost": 42,
+          "interval975": [
+            0.23828125,
+            0.349609375
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 154,
+          "rate": 0.30078125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 26077,
+          "walks": 2962,
+          "under": 580,
+          "snare": 8,
+          "dead": 56,
+          "away": 291,
+          "timeout": 11,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.265625,
+          "gained": 185,
+          "lost": 49,
+          "interval975": [
+            0.2109375,
+            0.3203125
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 290,
+          "rate": 0.56640625,
+          "decisions": [
+            2929,
+            1984,
+            2959,
+            5949,
+            3067,
+            14369,
+            1242
+          ],
+          "damage": 41393,
+          "walks": 21707,
+          "under": 3795,
+          "snare": 3,
+          "dead": 54,
+          "away": 152,
+          "timeout": 16,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      }
+    },
+    "loadout": {
+      "native": {
+        "v16.3": {
+          "starts": 256,
+          "ko": 24,
+          "rate": 0.09375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 6133,
+          "walks": 635,
+          "under": 81,
+          "snare": 0,
+          "dead": 21,
+          "away": 209,
+          "timeout": 2,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.3203125,
+          "gained": 86,
+          "lost": 4,
+          "interval975": [
+            0.23046875,
+            0.4140625
+          ]
+        },
+        "v16.4-first": {
+          "starts": 256,
+          "ko": 38,
+          "rate": 0.1484375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 7111,
+          "walks": 539,
+          "under": 122,
+          "snare": 3,
+          "dead": 29,
+          "away": 187,
+          "timeout": 2,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.265625,
+          "gained": 77,
+          "lost": 9,
+          "interval975": [
+            0.17578125,
+            0.35546875
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 256,
+          "ko": 106,
+          "rate": 0.4140625,
+          "decisions": [
+            337,
+            1813,
+            1521,
+            1833,
+            1725,
+            5682,
+            784
+          ],
+          "damage": 18042,
+          "walks": 9108,
+          "under": 1234,
+          "snare": 0,
+          "dead": 48,
+          "away": 94,
+          "timeout": 8,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      },
+      "reconstructed": {
+        "v16.3": {
+          "starts": 256,
+          "ko": 98,
+          "rate": 0.3828125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 12913,
+          "walks": 2633,
+          "under": 711,
+          "snare": 0,
+          "dead": 5,
+          "away": 147,
+          "timeout": 6,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.28125,
+          "gained": 99,
+          "lost": 27,
+          "interval975": [
+            0.18359375,
+            0.3828125
+          ]
+        },
+        "v16.4-first": {
+          "starts": 256,
+          "ko": 98,
+          "rate": 0.3828125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 13131,
+          "walks": 2480,
+          "under": 630,
+          "snare": 0,
+          "dead": 6,
+          "away": 145,
+          "timeout": 7,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.28125,
+          "gained": 99,
+          "lost": 27,
+          "interval975": [
+            0.18359375,
+            0.3828125
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 256,
+          "ko": 170,
+          "rate": 0.6640625,
+          "decisions": [
+            4337,
+            758,
+            0,
+            0,
+            784,
+            9483,
+            186
+          ],
+          "damage": 19051,
+          "walks": 13235,
+          "under": 2591,
+          "snare": 0,
+          "dead": 7,
+          "away": 75,
+          "timeout": 4,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      },
+      "unseen": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 135,
+          "rate": 0.263671875,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 30183,
+          "walks": 2291,
+          "under": 148,
+          "snare": 37,
+          "dead": 65,
+          "away": 300,
+          "timeout": 12,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.314453125,
+          "gained": 208,
+          "lost": 47,
+          "interval975": [
+            0.248046875,
+            0.3828125
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 166,
+          "rate": 0.32421875,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 30263,
+          "walks": 1887,
+          "under": 282,
+          "snare": 11,
+          "dead": 77,
+          "away": 262,
+          "timeout": 7,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.25390625,
+          "gained": 195,
+          "lost": 65,
+          "interval975": [
+            0.1875,
+            0.3203125
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 296,
+          "rate": 0.578125,
+          "decisions": [
+            1068,
+            2324,
+            4269,
+            10295,
+            3225,
+            12093,
+            1395
+          ],
+          "damage": 45169,
+          "walks": 19048,
+          "under": 3507,
+          "snare": 5,
+          "dead": 49,
+          "away": 146,
+          "timeout": 21,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      }
+    },
+    "cell": {
+      "pursuit22": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 147,
+          "rate": 0.287109375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 26746,
+          "walks": 2557,
+          "under": 526,
+          "snare": 5,
+          "dead": 48,
+          "away": 298,
+          "timeout": 19,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.18359375,
+          "gained": 147,
+          "lost": 53,
+          "interval975": [
+            0.111328125,
+            0.255859375
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 181,
+          "rate": 0.353515625,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 28803,
+          "walks": 2217,
+          "under": 586,
+          "snare": 12,
+          "dead": 66,
+          "away": 249,
+          "timeout": 16,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.1171875,
+          "gained": 127,
+          "lost": 67,
+          "interval975": [
+            0.044921875,
+            0.19140625
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 241,
+          "rate": 0.470703125,
+          "decisions": [
+            2963,
+            2597,
+            2817,
+            5676,
+            2684,
+            12531,
+            906
+          ],
+          "damage": 38807,
+          "walks": 18949,
+          "under": 3450,
+          "snare": 2,
+          "dead": 51,
+          "away": 191,
+          "timeout": 29,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      },
+      "pursuit30": {
+        "v16.3": {
+          "starts": 512,
+          "ko": 110,
+          "rate": 0.21484375,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 22483,
+          "walks": 3002,
+          "under": 414,
+          "snare": 32,
+          "dead": 43,
+          "away": 358,
+          "timeout": 1,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.431640625,
+          "gained": 246,
+          "lost": 25,
+          "interval975": [
+            0.3671630859375,
+            0.49609375
+          ]
+        },
+        "v16.4-first": {
+          "starts": 512,
+          "ko": 121,
+          "rate": 0.236328125,
+          "decisions": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damage": 21702,
+          "walks": 2689,
+          "under": 448,
+          "snare": 2,
+          "dead": 46,
+          "away": 345,
+          "timeout": 0,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0,
+          "delta": 0.41015625,
+          "gained": 244,
+          "lost": 34,
+          "interval975": [
+            0.34765625,
+            0.47265625
+          ]
+        },
+        "v16.4-continued": {
+          "starts": 512,
+          "ko": 331,
+          "rate": 0.646484375,
+          "decisions": [
+            2779,
+            2298,
+            2973,
+            6452,
+            3050,
+            14727,
+            1459
+          ],
+          "damage": 43455,
+          "walks": 22442,
+          "under": 3882,
+          "snare": 3,
+          "dead": 53,
+          "away": 124,
+          "timeout": 4,
+          "violations": 0,
+          "errors": 0,
+          "premature": 0
+        }
+      }
+    }
+  }
+}
