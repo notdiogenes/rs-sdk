@@ -1,0 +1,2849 @@
+{
+  "parent": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "initial": "c4717ced10adb270fbb012642f4472edee3096b0a17fde6940bfeac47236decb",
+  "generations": [
+    {
+      "round": 1,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          1147,
+          1057
+        ],
+        "duel": [
+          1730,
+          2136
+        ],
+        "wilderness": [
+          5727,
+          5859
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            216,
+            39,
+            42,
+            348,
+            78,
+            93,
+            48,
+            135
+          ],
+          "wins": 96,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 33,
+            "wilderness": 31
+          }
+        },
+        {
+          "selections": [
+            73,
+            0,
+            172,
+            212,
+            0,
+            60,
+            188,
+            82
+          ],
+          "wins": 91,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 34,
+            "duel": 34,
+            "wilderness": 23
+          }
+        },
+        {
+          "selections": [
+            33,
+            461,
+            0,
+            151,
+            383,
+            0,
+            0,
+            41
+          ],
+          "wins": 97,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 36,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            31,
+            92,
+            339,
+            0,
+            6,
+            328,
+            6,
+            58
+          ],
+          "wins": 88,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 28,
+            "duel": 37,
+            "wilderness": 23
+          }
+        },
+        {
+          "selections": [
+            80,
+            0,
+            0,
+            846,
+            0,
+            0,
+            51,
+            181
+          ],
+          "wins": 102,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 36
+          }
+        },
+        {
+          "selections": [
+            170,
+            58,
+            419,
+            2,
+            91,
+            45,
+            3,
+            180
+          ],
+          "wins": 92,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 29,
+            "wilderness": 32
+          }
+        },
+        {
+          "selections": [
+            20,
+            6,
+            16,
+            516,
+            0,
+            7,
+            227,
+            5
+          ],
+          "wins": 96,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 33,
+            "duel": 35,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            141,
+            88,
+            355,
+            24,
+            1,
+            1,
+            132,
+            141
+          ],
+          "wins": 96,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 35,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            165,
+            20,
+            2,
+            641,
+            133,
+            77,
+            0,
+            45
+          ],
+          "wins": 97,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 33,
+            "duel": 35,
+            "wilderness": 29
+          }
+        }
+      ],
+      "selected": 4,
+      "policy": "f43c354bbf5d80355aeb9fce50e73a3136b99a88d87fcd34e9d3955741de35e7",
+      "execution": {
+        "1231": {
+          "equip": 6,
+          "wornAfterRequest": 6
+        },
+        "1305": {},
+        "4151": {
+          "selectNormal": 846,
+          "readyNormal": 746,
+          "equip": 424,
+          "wornAfterRequest": 418,
+          "selectSpec": 51,
+          "readySpec": 20,
+          "button": 20,
+          "cancelNormal": 54,
+          "rolls": 16,
+          "accurate": 8,
+          "rolledDamage": 166,
+          "cancelSpec": 15,
+          "spends": 15,
+          "energyUnits": 7500,
+          "sameFrameDamage": 135,
+          "nextTwoFramesDamage": 17
+        },
+        "4153": {
+          "rolls": 76,
+          "accurate": 33,
+          "rolledDamage": 305,
+          "selectSpec": 181,
+          "readySpec": 78,
+          "equip": 224,
+          "wornAfterRequest": 223,
+          "button": 78,
+          "spends": 76,
+          "energyUnits": 38000,
+          "sameFrameDamage": 217,
+          "nextTwoFramesDamage": 97,
+          "cancelSpec": 84
+        }
+      }
+    },
+    {
+      "round": 2,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          1542,
+          1450
+        ],
+        "duel": [
+          2466,
+          2705
+        ],
+        "wilderness": [
+          7216,
+          7082
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            47,
+            0,
+            0,
+            995,
+            2,
+            0,
+            48,
+            184
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 33,
+            "duel": 27,
+            "wilderness": 26
+          }
+        },
+        {
+          "selections": [
+            0,
+            1,
+            47,
+            859,
+            1,
+            0,
+            35,
+            147
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            1188,
+            1,
+            0,
+            222,
+            4,
+            2,
+            120,
+            199
+          ],
+          "wins": 83,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 30,
+            "duel": 30,
+            "wilderness": 23
+          }
+        },
+        {
+          "selections": [
+            77,
+            3,
+            0,
+            787,
+            27,
+            11,
+            39,
+            147
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 26,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            142,
+            10,
+            279,
+            331,
+            19,
+            0,
+            70,
+            206
+          ],
+          "wins": 70,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 21,
+            "wilderness": 18
+          }
+        },
+        {
+          "selections": [
+            3,
+            0,
+            0,
+            1075,
+            1,
+            0,
+            54,
+            37
+          ],
+          "wins": 89,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            661,
+            2,
+            1,
+            683,
+            74,
+            0,
+            34,
+            215
+          ],
+          "wins": 82,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 23
+          }
+        },
+        {
+          "selections": [
+            155,
+            0,
+            0,
+            617,
+            0,
+            0,
+            186,
+            130
+          ],
+          "wins": 90,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 31
+          }
+        },
+        {
+          "selections": [
+            124,
+            0,
+            67,
+            492,
+            238,
+            0,
+            4,
+            121
+          ],
+          "wins": 84,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 25
+          }
+        }
+      ],
+      "selected": 7,
+      "policy": "e72a88c1407c3b6767a134b429b047b04f4a818bfaf216019a7b6314316999c4",
+      "execution": {
+        "1231": {
+          "equip": 24,
+          "wornAfterRequest": 24
+        },
+        "1305": {},
+        "4151": {
+          "rolls": 85,
+          "accurate": 49,
+          "rolledDamage": 963,
+          "selectSpec": 186,
+          "readySpec": 115,
+          "selectNormal": 617,
+          "readyNormal": 514,
+          "equip": 610,
+          "wornAfterRequest": 608,
+          "button": 115,
+          "spends": 80,
+          "energyUnits": 39900,
+          "sameFrameDamage": 485,
+          "nextTwoFramesDamage": 383,
+          "cancelSpec": 56,
+          "cancelNormal": 76
+        },
+        "4153": {
+          "rolls": 32,
+          "accurate": 13,
+          "rolledDamage": 97,
+          "selectSpec": 130,
+          "readySpec": 33,
+          "equip": 186,
+          "wornAfterRequest": 182,
+          "button": 33,
+          "spends": 32,
+          "energyUnits": 16000,
+          "sameFrameDamage": 28,
+          "nextTwoFramesDamage": 80,
+          "cancelSpec": 74
+        }
+      }
+    },
+    {
+      "round": 3,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          222,
+          225
+        ],
+        "duel": [
+          1476,
+          1835
+        ],
+        "wilderness": [
+          6514,
+          6982
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            206,
+            0,
+            0,
+            462,
+            0,
+            0,
+            110,
+            109
+          ],
+          "wins": 95,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 30,
+            "wilderness": 33
+          }
+        },
+        {
+          "selections": [
+            414,
+            1,
+            0,
+            349,
+            0,
+            0,
+            117,
+            96
+          ],
+          "wins": 92,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 30,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            31,
+            0,
+            3,
+            621,
+            0,
+            0,
+            78,
+            115
+          ],
+          "wins": 93,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 30,
+            "wilderness": 31
+          }
+        },
+        {
+          "selections": [
+            108,
+            2,
+            58,
+            457,
+            0,
+            0,
+            166,
+            34
+          ],
+          "wins": 91,
+          "timeouts": 1,
+          "byVenue": {
+            "arena": 32,
+            "duel": 32,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            335,
+            1,
+            0,
+            401,
+            0,
+            1,
+            63,
+            152
+          ],
+          "wins": 92,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 30,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            41,
+            0,
+            0,
+            642,
+            0,
+            0,
+            15,
+            138
+          ],
+          "wins": 94,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 29,
+            "wilderness": 33
+          }
+        },
+        {
+          "selections": [
+            628,
+            139,
+            21,
+            35,
+            0,
+            2,
+            216,
+            11
+          ],
+          "wins": 88,
+          "timeouts": 1,
+          "byVenue": {
+            "arena": 32,
+            "duel": 30,
+            "wilderness": 26
+          }
+        },
+        {
+          "selections": [
+            226,
+            1,
+            3,
+            440,
+            0,
+            0,
+            162,
+            62
+          ],
+          "wins": 93,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 31,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            201,
+            0,
+            1,
+            533,
+            0,
+            7,
+            73,
+            125
+          ],
+          "wins": 91,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 29,
+            "wilderness": 30
+          }
+        }
+      ],
+      "selected": 0,
+      "policy": "e72a88c1407c3b6767a134b429b047b04f4a818bfaf216019a7b6314316999c4",
+      "execution": {
+        "1231": {
+          "equip": 6,
+          "wornAfterRequest": 6
+        },
+        "1305": {},
+        "4151": {
+          "equip": 399,
+          "wornAfterRequest": 395,
+          "rolls": 53,
+          "accurate": 26,
+          "rolledDamage": 541,
+          "selectSpec": 110,
+          "cancelSpec": 30,
+          "readySpec": 65,
+          "selectNormal": 462,
+          "readyNormal": 395,
+          "button": 65,
+          "spends": 52,
+          "energyUnits": 25900,
+          "sameFrameDamage": 284,
+          "nextTwoFramesDamage": 225,
+          "cancelNormal": 51
+        },
+        "4153": {
+          "rolls": 30,
+          "accurate": 22,
+          "rolledDamage": 236,
+          "selectSpec": 109,
+          "cancelSpec": 57,
+          "readySpec": 30,
+          "equip": 149,
+          "wornAfterRequest": 147,
+          "button": 30,
+          "spends": 30,
+          "energyUnits": 15000,
+          "sameFrameDamage": 90,
+          "nextTwoFramesDamage": 175
+        }
+      }
+    },
+    {
+      "round": 4,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          1904,
+          1832
+        ],
+        "duel": [
+          1082,
+          1128
+        ],
+        "wilderness": [
+          7968,
+          8365
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            120,
+            0,
+            0,
+            627,
+            0,
+            0,
+            137,
+            180
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 24,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            31,
+            0,
+            25,
+            735,
+            0,
+            0,
+            115,
+            161
+          ],
+          "wins": 88,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 34,
+            "duel": 26,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            609,
+            52,
+            0,
+            417,
+            0,
+            3,
+            142,
+            181
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 33,
+            "duel": 24,
+            "wilderness": 29
+          }
+        },
+        {
+          "selections": [
+            519,
+            241,
+            37,
+            87,
+            0,
+            3,
+            231,
+            51
+          ],
+          "wins": 92,
+          "timeouts": 1,
+          "byVenue": {
+            "arena": 33,
+            "duel": 26,
+            "wilderness": 33
+          }
+        },
+        {
+          "selections": [
+            29,
+            0,
+            0,
+            882,
+            0,
+            0,
+            47,
+            209
+          ],
+          "wins": 81,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 23,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            49,
+            2,
+            0,
+            638,
+            0,
+            1,
+            174,
+            95
+          ],
+          "wins": 89,
+          "timeouts": 1,
+          "byVenue": {
+            "arena": 33,
+            "duel": 24,
+            "wilderness": 32
+          }
+        },
+        {
+          "selections": [
+            859,
+            182,
+            43,
+            200,
+            1,
+            0,
+            105,
+            200
+          ],
+          "wins": 81,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 29,
+            "duel": 24,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            59,
+            0,
+            7,
+            756,
+            0,
+            0,
+            154,
+            111
+          ],
+          "wins": 91,
+          "timeouts": 1,
+          "byVenue": {
+            "arena": 33,
+            "duel": 25,
+            "wilderness": 33
+          }
+        },
+        {
+          "selections": [
+            684,
+            20,
+            0,
+            430,
+            0,
+            2,
+            109,
+            202
+          ],
+          "wins": 78,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 24,
+            "wilderness": 22
+          }
+        }
+      ],
+      "selected": 3,
+      "policy": "a4a8bed8f6db707e174e90729a696ff49f4b3076bf369d3221e9f6905086edbd",
+      "execution": {
+        "1231": {
+          "selectNormal": 241,
+          "readyNormal": 167,
+          "cancelNormal": 59,
+          "equip": 190,
+          "wornAfterRequest": 187
+        },
+        "1305": {
+          "selectNormal": 37,
+          "readyNormal": 21,
+          "cancelNormal": 13,
+          "equip": 53,
+          "wornAfterRequest": 52,
+          "rolls": 1,
+          "accurate": 1,
+          "rolledDamage": 14,
+          "selectSpec": 3,
+          "readySpec": 1,
+          "button": 1,
+          "spends": 1,
+          "energyUnits": 250,
+          "sameFrameDamage": 0,
+          "nextTwoFramesDamage": 18,
+          "cancelSpec": 1
+        },
+        "4151": {
+          "rolls": 123,
+          "accurate": 81,
+          "rolledDamage": 1567,
+          "selectSpec": 231,
+          "readySpec": 149,
+          "equip": 570,
+          "wornAfterRequest": 566,
+          "button": 149,
+          "spends": 117,
+          "energyUnits": 58500,
+          "sameFrameDamage": 819,
+          "nextTwoFramesDamage": 618,
+          "cancelSpec": 58,
+          "selectNormal": 87,
+          "cancelNormal": 48,
+          "readyNormal": 30
+        },
+        "4153": {
+          "selectSpec": 51,
+          "cancelSpec": 29,
+          "equip": 103,
+          "wornAfterRequest": 103,
+          "rolls": 15,
+          "accurate": 11,
+          "rolledDamage": 84,
+          "readySpec": 15,
+          "button": 15,
+          "spends": 15,
+          "energyUnits": 7500,
+          "sameFrameDamage": 59,
+          "nextTwoFramesDamage": 25
+        }
+      }
+    },
+    {
+      "round": 5,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          370,
+          325
+        ],
+        "duel": [
+          674,
+          1179
+        ],
+        "wilderness": [
+          11962,
+          9347
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            650,
+            281,
+            77,
+            175,
+            1,
+            6,
+            198,
+            20
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 26
+          }
+        },
+        {
+          "selections": [
+            98,
+            534,
+            59,
+            271,
+            2,
+            5,
+            177,
+            10
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 26
+          }
+        },
+        {
+          "selections": [
+            2114,
+            10,
+            0,
+            90,
+            1,
+            2,
+            152,
+            54
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            161,
+            308,
+            152,
+            258,
+            0,
+            14,
+            170,
+            42
+          ],
+          "wins": 84,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 25
+          }
+        },
+        {
+          "selections": [
+            991,
+            273,
+            33,
+            92,
+            8,
+            0,
+            201,
+            13
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 26
+          }
+        },
+        {
+          "selections": [
+            545,
+            505,
+            2,
+            67,
+            1,
+            3,
+            171,
+            29
+          ],
+          "wins": 83,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 27,
+            "wilderness": 25
+          }
+        },
+        {
+          "selections": [
+            232,
+            12,
+            180,
+            462,
+            3,
+            4,
+            184,
+            28
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 28,
+            "wilderness": 25
+          }
+        },
+        {
+          "selections": [
+            1159,
+            170,
+            135,
+            73,
+            2,
+            9,
+            201,
+            14
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            159,
+            570,
+            41,
+            173,
+            0,
+            0,
+            131,
+            38
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 27,
+            "wilderness": 28
+          }
+        }
+      ],
+      "selected": 2,
+      "policy": "5f1943674041690d46b0396409cfb4046be9b119e4935aac3f3b2f927e63472c",
+      "execution": {
+        "1231": {
+          "equip": 32,
+          "wornAfterRequest": 32,
+          "rolls": 8,
+          "accurate": 3,
+          "rolledDamage": 40,
+          "selectNormal": 10,
+          "readyNormal": 6,
+          "button": 4,
+          "spends": 4,
+          "energyUnits": 1000,
+          "sameFrameDamage": 12,
+          "nextTwoFramesDamage": 28,
+          "selectSpec": 1,
+          "readySpec": 1,
+          "cancelNormal": 4
+        },
+        "1305": {
+          "rolls": 1,
+          "accurate": 1,
+          "rolledDamage": 25,
+          "selectSpec": 2,
+          "readySpec": 2,
+          "equip": 2,
+          "wornAfterRequest": 2,
+          "button": 2,
+          "spends": 1,
+          "energyUnits": 250,
+          "sameFrameDamage": 25,
+          "nextTwoFramesDamage": 0
+        },
+        "4151": {
+          "rolls": 90,
+          "accurate": 50,
+          "rolledDamage": 833,
+          "selectSpec": 152,
+          "readySpec": 107,
+          "equip": 591,
+          "wornAfterRequest": 585,
+          "button": 107,
+          "spends": 86,
+          "energyUnits": 43000,
+          "sameFrameDamage": 314,
+          "nextTwoFramesDamage": 458,
+          "selectNormal": 90,
+          "cancelNormal": 67,
+          "readyNormal": 20,
+          "cancelSpec": 24
+        },
+        "4153": {
+          "selectSpec": 54,
+          "readySpec": 18,
+          "equip": 71,
+          "wornAfterRequest": 71,
+          "button": 18,
+          "rolls": 16,
+          "accurate": 10,
+          "rolledDamage": 98,
+          "spends": 16,
+          "energyUnits": 8000,
+          "sameFrameDamage": 37,
+          "nextTwoFramesDamage": 61,
+          "cancelSpec": 23
+        }
+      }
+    },
+    {
+      "round": 6,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          3888,
+          3878
+        ],
+        "duel": [
+          2496,
+          3042
+        ],
+        "wilderness": [
+          9091,
+          8326
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            1661,
+            4,
+            0,
+            50,
+            0,
+            0,
+            188,
+            86
+          ],
+          "wins": 88,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 29
+          }
+        },
+        {
+          "selections": [
+            1943,
+            12,
+            0,
+            17,
+            1,
+            0,
+            243,
+            15
+          ],
+          "wins": 86,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            1205,
+            56,
+            70,
+            79,
+            0,
+            1,
+            137,
+            158
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 30,
+            "duel": 28,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            889,
+            149,
+            0,
+            102,
+            1,
+            0,
+            214,
+            49
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 30,
+            "duel": 28,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            1670,
+            3,
+            3,
+            18,
+            0,
+            0,
+            183,
+            105
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 27,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            1044,
+            1,
+            105,
+            95,
+            0,
+            0,
+            173,
+            104
+          ],
+          "wins": 87,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            656,
+            354,
+            0,
+            29,
+            0,
+            0,
+            196,
+            67
+          ],
+          "wins": 85,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 28,
+            "duel": 29,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            1874,
+            27,
+            2,
+            5,
+            0,
+            1,
+            219,
+            40
+          ],
+          "wins": 87,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 29,
+            "wilderness": 27
+          }
+        },
+        {
+          "selections": [
+            531,
+            16,
+            0,
+            337,
+            0,
+            0,
+            170,
+            117
+          ],
+          "wins": 84,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 27,
+            "wilderness": 25
+          }
+        }
+      ],
+      "selected": 0,
+      "policy": "5f1943674041690d46b0396409cfb4046be9b119e4935aac3f3b2f927e63472c",
+      "execution": {
+        "1231": {
+          "equip": 30,
+          "wornAfterRequest": 28,
+          "selectNormal": 4,
+          "cancelNormal": 2,
+          "readyNormal": 2
+        },
+        "1305": {},
+        "4151": {
+          "rolls": 97,
+          "accurate": 53,
+          "rolledDamage": 1112,
+          "selectSpec": 188,
+          "readySpec": 122,
+          "equip": 533,
+          "wornAfterRequest": 526,
+          "button": 122,
+          "spends": 96,
+          "energyUnits": 48000,
+          "sameFrameDamage": 558,
+          "nextTwoFramesDamage": 536,
+          "selectNormal": 50,
+          "readyNormal": 10,
+          "cancelSpec": 40,
+          "cancelNormal": 32
+        },
+        "4153": {
+          "rolls": 28,
+          "accurate": 17,
+          "rolledDamage": 151,
+          "selectSpec": 86,
+          "readySpec": 30,
+          "equip": 116,
+          "wornAfterRequest": 116,
+          "button": 30,
+          "spends": 28,
+          "energyUnits": 14000,
+          "sameFrameDamage": 46,
+          "nextTwoFramesDamage": 105,
+          "cancelSpec": 36
+        }
+      }
+    },
+    {
+      "round": 7,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          1543,
+          1283
+        ],
+        "duel": [
+          1310,
+          1554
+        ],
+        "wilderness": [
+          11980,
+          9036
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            1461,
+            8,
+            1,
+            77,
+            2,
+            1,
+            175,
+            79
+          ],
+          "wins": 100,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 34
+          }
+        },
+        {
+          "selections": [
+            1568,
+            0,
+            2,
+            50,
+            1,
+            2,
+            204,
+            30
+          ],
+          "wins": 96,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            688,
+            123,
+            14,
+            128,
+            6,
+            0,
+            155,
+            141
+          ],
+          "wins": 92,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 32,
+            "wilderness": 28
+          }
+        },
+        {
+          "selections": [
+            1250,
+            0,
+            0,
+            119,
+            1,
+            1,
+            197,
+            56
+          ],
+          "wins": 100,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 34
+          }
+        },
+        {
+          "selections": [
+            1272,
+            56,
+            12,
+            39,
+            1,
+            1,
+            170,
+            110
+          ],
+          "wins": 95,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 32,
+            "wilderness": 31
+          }
+        },
+        {
+          "selections": [
+            1478,
+            42,
+            1,
+            46,
+            3,
+            0,
+            183,
+            89
+          ],
+          "wins": 97,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 33,
+            "wilderness": 32
+          }
+        },
+        {
+          "selections": [
+            1000,
+            2,
+            42,
+            163,
+            0,
+            0,
+            168,
+            87
+          ],
+          "wins": 96,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 30
+          }
+        },
+        {
+          "selections": [
+            1522,
+            14,
+            8,
+            48,
+            2,
+            0,
+            179,
+            74
+          ],
+          "wins": 99,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 34,
+            "wilderness": 33
+          }
+        },
+        {
+          "selections": [
+            1094,
+            3,
+            1,
+            120,
+            2,
+            2,
+            167,
+            92
+          ],
+          "wins": 97,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 33,
+            "duel": 34,
+            "wilderness": 30
+          }
+        }
+      ],
+      "selected": 0,
+      "policy": "5f1943674041690d46b0396409cfb4046be9b119e4935aac3f3b2f927e63472c",
+      "execution": {
+        "1231": {
+          "equip": 37,
+          "wornAfterRequest": 36,
+          "selectNormal": 8,
+          "readyNormal": 6,
+          "cancelNormal": 2,
+          "rolls": 4,
+          "accurate": 1,
+          "rolledDamage": 4,
+          "button": 2,
+          "spends": 2,
+          "energyUnits": 500,
+          "sameFrameDamage": 4,
+          "nextTwoFramesDamage": 0,
+          "selectSpec": 2,
+          "readySpec": 1
+        },
+        "1305": {
+          "selectNormal": 1,
+          "readyNormal": 1,
+          "equip": 3,
+          "wornAfterRequest": 2,
+          "selectSpec": 1
+        },
+        "4151": {
+          "rolls": 102,
+          "accurate": 57,
+          "rolledDamage": 1058,
+          "selectSpec": 175,
+          "readySpec": 133,
+          "equip": 511,
+          "wornAfterRequest": 505,
+          "button": 133,
+          "spends": 100,
+          "energyUnits": 50000,
+          "sameFrameDamage": 587,
+          "nextTwoFramesDamage": 409,
+          "cancelSpec": 29,
+          "selectNormal": 77,
+          "cancelNormal": 55,
+          "readyNormal": 15
+        },
+        "4153": {
+          "rolls": 23,
+          "accurate": 11,
+          "rolledDamage": 65,
+          "selectSpec": 79,
+          "readySpec": 23,
+          "equip": 104,
+          "wornAfterRequest": 104,
+          "button": 23,
+          "spends": 23,
+          "energyUnits": 11500,
+          "sameFrameDamage": 25,
+          "nextTwoFramesDamage": 40,
+          "cancelSpec": 44
+        }
+      }
+    },
+    {
+      "round": 8,
+      "games": 1728,
+      "decisions": {
+        "arena": [
+          1976,
+          1875
+        ],
+        "duel": [
+          1987,
+          2442
+        ],
+        "wilderness": [
+          10713,
+          8869
+        ]
+      },
+      "scores": [
+        {
+          "selections": [
+            1314,
+            3,
+            1,
+            60,
+            0,
+            0,
+            176,
+            87
+          ],
+          "wins": 76,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 28,
+            "wilderness": 16
+          }
+        },
+        {
+          "selections": [
+            1235,
+            2,
+            0,
+            80,
+            2,
+            0,
+            191,
+            61
+          ],
+          "wins": 78,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 29,
+            "wilderness": 17
+          }
+        },
+        {
+          "selections": [
+            1443,
+            50,
+            4,
+            30,
+            0,
+            2,
+            164,
+            113
+          ],
+          "wins": 76,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 17
+          }
+        },
+        {
+          "selections": [
+            1105,
+            34,
+            0,
+            108,
+            1,
+            0,
+            205,
+            36
+          ],
+          "wins": 81,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 30,
+            "duel": 28,
+            "wilderness": 23
+          }
+        },
+        {
+          "selections": [
+            1635,
+            5,
+            5,
+            7,
+            1,
+            0,
+            162,
+            125
+          ],
+          "wins": 78,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 30,
+            "duel": 28,
+            "wilderness": 20
+          }
+        },
+        {
+          "selections": [
+            1039,
+            147,
+            27,
+            22,
+            1,
+            0,
+            202,
+            44
+          ],
+          "wins": 83,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 32,
+            "duel": 29,
+            "wilderness": 22
+          }
+        },
+        {
+          "selections": [
+            1219,
+            2,
+            0,
+            84,
+            0,
+            0,
+            169,
+            118
+          ],
+          "wins": 75,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 29,
+            "duel": 28,
+            "wilderness": 18
+          }
+        },
+        {
+          "selections": [
+            1262,
+            1,
+            1,
+            63,
+            4,
+            0,
+            170,
+            93
+          ],
+          "wins": 74,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 28,
+            "wilderness": 15
+          }
+        },
+        {
+          "selections": [
+            1175,
+            72,
+            0,
+            52,
+            0,
+            0,
+            181,
+            81
+          ],
+          "wins": 75,
+          "timeouts": 0,
+          "byVenue": {
+            "arena": 31,
+            "duel": 27,
+            "wilderness": 17
+          }
+        }
+      ],
+      "selected": 5,
+      "policy": "8a4777335f0695212a6bb9627d49c66bc0e449e75c18eca26d211b6013520fcc",
+      "execution": {
+        "1231": {
+          "selectNormal": 147,
+          "equip": 104,
+          "readyNormal": 116,
+          "wornAfterRequest": 100,
+          "cancelNormal": 17,
+          "rolls": 2,
+          "accurate": 2,
+          "rolledDamage": 8,
+          "selectSpec": 1,
+          "readySpec": 1,
+          "button": 1,
+          "spends": 1,
+          "energyUnits": 250,
+          "sameFrameDamage": 0,
+          "nextTwoFramesDamage": 0
+        },
+        "1305": {
+          "selectNormal": 27,
+          "readyNormal": 14,
+          "equip": 35,
+          "wornAfterRequest": 35,
+          "cancelNormal": 10
+        },
+        "4151": {
+          "rolls": 112,
+          "accurate": 66,
+          "rolledDamage": 1226,
+          "selectSpec": 202,
+          "readySpec": 144,
+          "equip": 447,
+          "wornAfterRequest": 442,
+          "button": 144,
+          "spends": 108,
+          "energyUnits": 53900,
+          "sameFrameDamage": 672,
+          "nextTwoFramesDamage": 471,
+          "selectNormal": 22,
+          "cancelNormal": 15,
+          "cancelSpec": 36,
+          "readyNormal": 5
+        },
+        "4153": {
+          "rolls": 18,
+          "accurate": 11,
+          "rolledDamage": 58,
+          "selectSpec": 44,
+          "readySpec": 18,
+          "equip": 58,
+          "wornAfterRequest": 58,
+          "button": 18,
+          "spends": 18,
+          "energyUnits": 9000,
+          "sameFrameDamage": 35,
+          "nextTwoFramesDamage": 23,
+          "cancelSpec": 22
+        }
+      }
+    }
+  ],
+  "validation": [
+    {
+      "selections": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "wins": 193,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 68,
+        "duel": 73,
+        "wilderness": 52
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "rolls": 273,
+          "accurate": 113,
+          "rolledDamage": 897,
+          "equip": 153,
+          "wornAfterRequest": 149,
+          "button": 164,
+          "spends": 135,
+          "energyUnits": 33750,
+          "sameFrameDamage": 313,
+          "nextTwoFramesDamage": 495
+        },
+        "1305": {
+          "rolls": 105,
+          "accurate": 42,
+          "rolledDamage": 517,
+          "equip": 121,
+          "wornAfterRequest": 121,
+          "button": 107,
+          "spends": 103,
+          "energyUnits": 25750,
+          "sameFrameDamage": 213,
+          "nextTwoFramesDamage": 254
+        },
+        "4151": {
+          "equip": 599,
+          "wornAfterRequest": 583
+        },
+        "4153": {
+          "equip": 4,
+          "wornAfterRequest": 4
+        }
+      },
+      "digest": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949"
+    },
+    {
+      "selections": [
+        5031,
+        33,
+        13,
+        511,
+        23,
+        101,
+        234,
+        60
+      ],
+      "wins": 200,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 68,
+        "duel": 72,
+        "wilderness": 60
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "equip": 127,
+          "wornAfterRequest": 127,
+          "rolls": 62,
+          "accurate": 29,
+          "rolledDamage": 222,
+          "selectNormal": 33,
+          "readyNormal": 22,
+          "button": 31,
+          "spends": 31,
+          "energyUnits": 7750,
+          "sameFrameDamage": 73,
+          "nextTwoFramesDamage": 153,
+          "cancelNormal": 8,
+          "selectSpec": 23,
+          "cancelSpec": 9,
+          "readySpec": 9
+        },
+        "1305": {
+          "rolls": 124,
+          "accurate": 59,
+          "rolledDamage": 571,
+          "selectSpec": 101,
+          "readySpec": 100,
+          "equip": 101,
+          "wornAfterRequest": 101,
+          "button": 124,
+          "spends": 124,
+          "energyUnits": 31000,
+          "sameFrameDamage": 206,
+          "nextTwoFramesDamage": 352,
+          "selectNormal": 13,
+          "readyNormal": 9,
+          "cancelNormal": 3
+        },
+        "4151": {
+          "rolls": 104,
+          "accurate": 66,
+          "rolledDamage": 1268,
+          "selectNormal": 511,
+          "readyNormal": 389,
+          "selectSpec": 234,
+          "cancelSpec": 79,
+          "readySpec": 125,
+          "cancelNormal": 91,
+          "equip": 685,
+          "wornAfterRequest": 677,
+          "button": 125,
+          "spends": 100,
+          "energyUnits": 50000,
+          "sameFrameDamage": 776,
+          "nextTwoFramesDamage": 371
+        },
+        "4153": {
+          "selectSpec": 60,
+          "cancelSpec": 27,
+          "equip": 73,
+          "wornAfterRequest": 73,
+          "rolls": 20,
+          "accurate": 8,
+          "rolledDamage": 66,
+          "readySpec": 20,
+          "button": 20,
+          "spends": 20,
+          "energyUnits": 10000,
+          "sameFrameDamage": 53,
+          "nextTwoFramesDamage": 13
+        }
+      },
+      "digest": "e72a88c1407c3b6767a134b429b047b04f4a818bfaf216019a7b6314316999c4"
+    },
+    {
+      "selections": [
+        4471,
+        232,
+        584,
+        87,
+        45,
+        6,
+        282,
+        23
+      ],
+      "wins": 200,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 69,
+        "duel": 72,
+        "wilderness": 59
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "selectNormal": 232,
+          "readyNormal": 173,
+          "equip": 222,
+          "wornAfterRequest": 219,
+          "selectSpec": 45,
+          "rolls": 56,
+          "accurate": 25,
+          "rolledDamage": 174,
+          "readySpec": 20,
+          "cancelNormal": 36,
+          "button": 30,
+          "spends": 28,
+          "energyUnits": 7000,
+          "sameFrameDamage": 36,
+          "nextTwoFramesDamage": 138,
+          "cancelSpec": 17
+        },
+        "1305": {
+          "rolls": 51,
+          "accurate": 21,
+          "rolledDamage": 223,
+          "selectNormal": 584,
+          "readyNormal": 552,
+          "equip": 196,
+          "wornAfterRequest": 196,
+          "button": 55,
+          "spends": 46,
+          "energyUnits": 11500,
+          "sameFrameDamage": 118,
+          "nextTwoFramesDamage": 13,
+          "cancelNormal": 29,
+          "selectSpec": 6,
+          "readySpec": 6
+        },
+        "4151": {
+          "rolls": 123,
+          "accurate": 85,
+          "rolledDamage": 1738,
+          "selectSpec": 282,
+          "readySpec": 142,
+          "cancelSpec": 102,
+          "button": 142,
+          "equip": 687,
+          "wornAfterRequest": 681,
+          "spends": 120,
+          "energyUnits": 60000,
+          "sameFrameDamage": 1104,
+          "nextTwoFramesDamage": 514,
+          "selectNormal": 87,
+          "cancelNormal": 39,
+          "readyNormal": 35
+        },
+        "4153": {
+          "rolls": 8,
+          "accurate": 3,
+          "rolledDamage": 22,
+          "selectSpec": 23,
+          "readySpec": 8,
+          "equip": 33,
+          "wornAfterRequest": 33,
+          "button": 8,
+          "spends": 8,
+          "energyUnits": 4000,
+          "sameFrameDamage": 5,
+          "nextTwoFramesDamage": 17,
+          "cancelSpec": 13
+        }
+      },
+      "digest": "a4a8bed8f6db707e174e90729a696ff49f4b3076bf369d3221e9f6905086edbd"
+    },
+    {
+      "selections": [
+        5982,
+        12,
+        471,
+        46,
+        51,
+        0,
+        256,
+        53
+      ],
+      "wins": 205,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 71,
+        "duel": 72,
+        "wilderness": 62
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "equip": 120,
+          "wornAfterRequest": 120,
+          "selectNormal": 12,
+          "cancelNormal": 4,
+          "rolls": 77,
+          "accurate": 36,
+          "rolledDamage": 271,
+          "selectSpec": 51,
+          "readySpec": 25,
+          "button": 43,
+          "spends": 38,
+          "energyUnits": 9500,
+          "sameFrameDamage": 50,
+          "nextTwoFramesDamage": 195,
+          "cancelSpec": 17,
+          "readyNormal": 8
+        },
+        "1305": {
+          "rolls": 52,
+          "accurate": 22,
+          "rolledDamage": 301,
+          "selectNormal": 471,
+          "readyNormal": 456,
+          "equip": 151,
+          "wornAfterRequest": 150,
+          "button": 55,
+          "spends": 47,
+          "energyUnits": 11750,
+          "sameFrameDamage": 161,
+          "nextTwoFramesDamage": 59,
+          "cancelNormal": 13
+        },
+        "4151": {
+          "rolls": 116,
+          "accurate": 80,
+          "rolledDamage": 1621,
+          "selectSpec": 256,
+          "readySpec": 135,
+          "cancelSpec": 91,
+          "button": 135,
+          "equip": 649,
+          "wornAfterRequest": 640,
+          "spends": 112,
+          "energyUnits": 56000,
+          "sameFrameDamage": 1098,
+          "nextTwoFramesDamage": 422,
+          "selectNormal": 46,
+          "cancelNormal": 28,
+          "readyNormal": 9
+        },
+        "4153": {
+          "selectSpec": 53,
+          "cancelSpec": 25,
+          "equip": 64,
+          "wornAfterRequest": 64,
+          "rolls": 15,
+          "accurate": 6,
+          "rolledDamage": 63,
+          "readySpec": 15,
+          "button": 15,
+          "spends": 15,
+          "energyUnits": 7500,
+          "sameFrameDamage": 60,
+          "nextTwoFramesDamage": 3
+        }
+      },
+      "digest": "5f1943674041690d46b0396409cfb4046be9b119e4935aac3f3b2f927e63472c"
+    },
+    {
+      "selections": [
+        4545,
+        133,
+        734,
+        23,
+        51,
+        0,
+        276,
+        28
+      ],
+      "wins": 198,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 67,
+        "duel": 72,
+        "wilderness": 59
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "selectNormal": 133,
+          "readyNormal": 99,
+          "equip": 172,
+          "wornAfterRequest": 169,
+          "selectSpec": 51,
+          "rolls": 66,
+          "accurate": 27,
+          "rolledDamage": 181,
+          "readySpec": 22,
+          "cancelNormal": 19,
+          "button": 36,
+          "spends": 33,
+          "energyUnits": 8250,
+          "sameFrameDamage": 43,
+          "nextTwoFramesDamage": 149,
+          "cancelSpec": 17
+        },
+        "1305": {
+          "rolls": 17,
+          "accurate": 6,
+          "rolledDamage": 60,
+          "selectNormal": 734,
+          "readyNormal": 678,
+          "cancelNormal": 54,
+          "equip": 170,
+          "wornAfterRequest": 170,
+          "button": 17,
+          "spends": 16,
+          "energyUnits": 4000,
+          "sameFrameDamage": 41,
+          "nextTwoFramesDamage": 0
+        },
+        "4151": {
+          "rolls": 122,
+          "accurate": 85,
+          "rolledDamage": 1730,
+          "selectSpec": 276,
+          "readySpec": 138,
+          "cancelSpec": 99,
+          "button": 138,
+          "equip": 655,
+          "wornAfterRequest": 650,
+          "spends": 120,
+          "energyUnits": 60000,
+          "sameFrameDamage": 1095,
+          "nextTwoFramesDamage": 522,
+          "selectNormal": 23,
+          "readyNormal": 9,
+          "cancelNormal": 11
+        },
+        "4153": {
+          "selectSpec": 28,
+          "cancelSpec": 16,
+          "equip": 37,
+          "wornAfterRequest": 37,
+          "rolls": 9,
+          "accurate": 4,
+          "rolledDamage": 26,
+          "readySpec": 9,
+          "button": 9,
+          "spends": 9,
+          "energyUnits": 4500,
+          "sameFrameDamage": 23,
+          "nextTwoFramesDamage": 3
+        }
+      },
+      "digest": "8a4777335f0695212a6bb9627d49c66bc0e449e75c18eca26d211b6013520fcc"
+    },
+    {
+      "selections": [
+        5774,
+        29,
+        539,
+        39,
+        53,
+        0,
+        258,
+        49
+      ],
+      "wins": 206,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 71,
+        "duel": 73,
+        "wilderness": 62
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "equip": 133,
+          "wornAfterRequest": 133,
+          "selectNormal": 29,
+          "cancelNormal": 4,
+          "selectSpec": 53,
+          "rolls": 79,
+          "accurate": 35,
+          "rolledDamage": 255,
+          "readySpec": 25,
+          "readyNormal": 24,
+          "button": 44,
+          "spends": 39,
+          "energyUnits": 9750,
+          "sameFrameDamage": 43,
+          "nextTwoFramesDamage": 190,
+          "cancelSpec": 17
+        },
+        "1305": {
+          "rolls": 48,
+          "accurate": 20,
+          "rolledDamage": 229,
+          "selectNormal": 539,
+          "readyNormal": 524,
+          "equip": 151,
+          "wornAfterRequest": 150,
+          "button": 51,
+          "spends": 43,
+          "energyUnits": 10750,
+          "sameFrameDamage": 135,
+          "nextTwoFramesDamage": 13,
+          "cancelNormal": 13
+        },
+        "4151": {
+          "rolls": 120,
+          "accurate": 81,
+          "rolledDamage": 1630,
+          "selectSpec": 258,
+          "readySpec": 137,
+          "cancelSpec": 91,
+          "button": 137,
+          "equip": 653,
+          "wornAfterRequest": 644,
+          "spends": 116,
+          "energyUnits": 58000,
+          "sameFrameDamage": 1107,
+          "nextTwoFramesDamage": 422,
+          "selectNormal": 39,
+          "cancelNormal": 23,
+          "readyNormal": 8
+        },
+        "4153": {
+          "selectSpec": 49,
+          "cancelSpec": 24,
+          "equip": 58,
+          "wornAfterRequest": 58,
+          "rolls": 13,
+          "accurate": 6,
+          "rolledDamage": 71,
+          "readySpec": 13,
+          "button": 13,
+          "spends": 13,
+          "energyUnits": 6500,
+          "sameFrameDamage": 68,
+          "nextTwoFramesDamage": 3
+        }
+      },
+      "digest": "30802fcb15c4220af311667bc5b9df42a2563e627da79831729792ea490a1705"
+    },
+    {
+      "selections": [
+        1221,
+        65,
+        2146,
+        327,
+        97,
+        224,
+        129,
+        82
+      ],
+      "wins": 200,
+      "timeouts": 0,
+      "byVenue": {
+        "arena": 66,
+        "duel": 73,
+        "wilderness": 61
+      },
+      "games": 384,
+      "execution": {
+        "1231": {
+          "rolls": 138,
+          "accurate": 69,
+          "rolledDamage": 522,
+          "selectSpec": 97,
+          "readySpec": 63,
+          "equip": 181,
+          "wornAfterRequest": 179,
+          "button": 77,
+          "spends": 69,
+          "energyUnits": 17250,
+          "sameFrameDamage": 208,
+          "nextTwoFramesDamage": 262,
+          "selectNormal": 65,
+          "readyNormal": 43,
+          "cancelNormal": 11,
+          "cancelSpec": 20
+        },
+        "1305": {
+          "rolls": 176,
+          "accurate": 80,
+          "rolledDamage": 850,
+          "selectNormal": 2146,
+          "cancelNormal": 56,
+          "readyNormal": 2086,
+          "selectSpec": 224,
+          "readySpec": 193,
+          "equip": 232,
+          "wornAfterRequest": 231,
+          "button": 194,
+          "spends": 171,
+          "energyUnits": 42750,
+          "sameFrameDamage": 392,
+          "nextTwoFramesDamage": 395,
+          "cancelSpec": 25
+        },
+        "4151": {
+          "rolls": 56,
+          "accurate": 39,
+          "rolledDamage": 832,
+          "selectSpec": 129,
+          "readySpec": 66,
+          "selectNormal": 327,
+          "cancelNormal": 114,
+          "button": 66,
+          "equip": 731,
+          "wornAfterRequest": 711,
+          "spends": 56,
+          "energyUnits": 28000,
+          "sameFrameDamage": 551,
+          "nextTwoFramesDamage": 255,
+          "readyNormal": 185,
+          "cancelSpec": 47
+        },
+        "4153": {
+          "selectSpec": 82,
+          "cancelSpec": 32,
+          "equip": 97,
+          "wornAfterRequest": 95,
+          "rolls": 28,
+          "accurate": 11,
+          "rolledDamage": 106,
+          "readySpec": 28,
+          "button": 28,
+          "spends": 28,
+          "energyUnits": 14000,
+          "sameFrameDamage": 92,
+          "nextTwoFramesDamage": 14
+        }
+      },
+      "digest": "c4717ced10adb270fbb012642f4472edee3096b0a17fde6940bfeac47236decb"
+    }
+  ],
+  "winner": 5,
+  "sequence": {
+    "policy": [
+      [
+        -0.08127257558907536,
+        0.0788108442076655,
+        -0.23285148450709559,
+        0.00857609394071996,
+        0.08470789851917293,
+        -0.007843242960010748,
+        -0.10757609384186034,
+        0.13567779250723117,
+        -0.06925582614461709,
+        -0.08373879404696051,
+        -0.1716520065596604,
+        0.02700656988128437,
+        -0.021414217000647103,
+        -0.1870454996726807,
+        -0.030331276683578295,
+        0.059195905591951925,
+        0.0019414574016041759,
+        0.06173714222565421,
+        -0.1115873886033049,
+        -0.04550239312939852,
+        0.02731704366730913,
+        0.0662707070603194,
+        0.02658612205394465,
+        -0.01423021291036471,
+        0.09393902738786,
+        -0.01596358129002956,
+        0.12647273268629822,
+        0.005760425974881124,
+        -0.12599212638634769,
+        -0.06353359699489886,
+        -0.04122510253995337,
+        -0.0074848819316815545,
+        0.0725365352357884,
+        0.036688962661268004,
+        -0.03512842838208127,
+        0.03953926372018702,
+        0.15563922867616456,
+        -0.07085901044225465,
+        0.11167086427567831
+      ],
+      [
+        0.05893146396505208,
+        0.011296451582095746,
+        -0.06507694621602045,
+        0.03085408721202651,
+        0.01579525422482888,
+        -0.09305966395534841,
+        0.07051149702771033,
+        -0.21296936707177594,
+        -0.01587522128919154,
+        -0.15363830578362975,
+        -0.05781075189949662,
+        0.03477217426444134,
+        0.033650297918751064,
+        -0.04875722994798766,
+        -0.058738465224681694,
+        0.10532411397266908,
+        0.023158375203846053,
+        -0.06555124574917061,
+        -0.1362709123471223,
+        0.01669427364521261,
+        0.008250986884381362,
+        -0.016935978941593904,
+        0.08465699437416375,
+        -0.11198847728627866,
+        0.02539626721556286,
+        0.08418691584937457,
+        0.061229319516976646,
+        0.058196474186249895,
+        0.05966014765093835,
+        -0.02599786718906658,
+        0.00023765642911286085,
+        0.01738435573535035,
+        -0.05637359270006051,
+        0.0479919182633527,
+        0.1039849905598435,
+        0.04384119792606621,
+        -0.019024529231915464,
+        -0.021972170817131466,
+        -0.0445881698355757
+      ],
+      [
+        0.07441041482267197,
+        -0.002087607046145388,
+        -0.18037188136929186,
+        0.02125843161802799,
+        0.12673568611729166,
+        0.006898019764857137,
+        0.054067705010183875,
+        0.03485129297301994,
+        -0.05211618414109458,
+        0.05848775798887187,
+        0.06804544067417335,
+        0.1413278290318083,
+        0.04183599025539962,
+        -0.153745767349666,
+        -0.11370905195633561,
+        -0.08295022685304532,
+        -0.13538271115758574,
+        -0.023417535576297124,
+        -0.01416778005980484,
+        -0.1080622515900152,
+        0.004638076560751605,
+        0.06463342874548252,
+        -0.041145178974669905,
+        -0.10788531648567001,
+        0.05567517448664662,
+        0.017216711823340263,
+        0.03880120980698947,
+        -0.14220795744936796,
+        -0.06755505732170614,
+        -0.11239442973091215,
+        -0.04010638640662637,
+        -0.05508499273781273,
+        0.19374995350622629,
+        0.018303557978052647,
+        -0.2386242939353831,
+        0.013611220931810516,
+        -0.0027967370944865103,
+        0.035714333915844595,
+        0.08657049458944324
+      ],
+      [
+        -0.03359968531278374,
+        0.0675643442758469,
+        0.017325644647755142,
+        -0.08436561370596522,
+        0.013769382854658532,
+        0.14026759051686183,
+        -0.11825449628691437,
+        0.07183042078640431,
+        -0.13221446243017448,
+        0.021272348934348373,
+        -0.07819042153571426,
+        0.11171033606541016,
+        -0.03373390959930407,
+        -0.08005617833952168,
+        0.021748785176752918,
+        -0.0934539940017344,
+        -0.06821536735501499,
+        -0.07889834061699588,
+        0.0019408347161907168,
+        -0.017312697854682542,
+        0.183344258719573,
+        -0.0005164342237482795,
+        0.05980612351015012,
+        0.04443806957100098,
+        0.014343300541080885,
+        0.1054953476869141,
+        0.07084459037496521,
+        0.049753127207977074,
+        -0.1049424739148763,
+        -0.0968806224204592,
+        -0.09539620219268766,
+        -0.046681045831739924,
+        -0.01385293966648939,
+        0.1131353665121822,
+        -0.002621145799895302,
+        0.031142670427398784,
+        -0.17171096686185286,
+        0.01013115198639701,
+        -0.0052998373065588494
+      ],
+      [
+        -0.0034843165750847345,
+        -0.08590619911835436,
+        -0.03138197280191836,
+        0.07010358072196216,
+        -0.033378140396427176,
+        -0.10845328819407898,
+        -0.1721214085176761,
+        0.12494003433085912,
+        -0.08422468600691643,
+        0.0326574258760993,
+        -0.08168468260976103,
+        -0.007203494313819033,
+        0.023792600951586793,
+        0.027516284201118058,
+        -0.19610869650140936,
+        -0.11207309516642067,
+        -0.1127335290127195,
+        -0.025713807446378537,
+        -0.07953722587400075,
+        0.06863205139909945,
+        -0.10822240275524245,
+        0.058417013791333385,
+        -0.008472918488984484,
+        -0.10405287932405724,
+        0.05806762286837562,
+        0.13513628481138698,
+        0.01050710631981036,
+        -0.024562606317699895,
+        -0.08695812121945634,
+        -0.08982893824060607,
+        0.2136293747186318,
+        -0.04764399856342529,
+        0.06638447523471618,
+        -0.033688285717625444,
+        -0.20091543009429702,
+        -0.011086766433446003,
+        0.007210304276573621,
+        -0.20265155703853016,
+        -0.015953831067330802
+      ],
+      [
+        0.07228631971605681,
+        -0.013298433897791048,
+        -0.02231420619841749,
+        -0.016795445579810678,
+        0.08310415895336479,
+        0.05210630775039415,
+        -0.033634524744956144,
+        0.03184154695933486,
+        -0.11397728959336503,
+        0.11501607155067563,
+        0.04938450669803973,
+        0.12926336217619394,
+        0.027671986914672812,
+        0.008381725670082855,
+        -0.17646055096257945,
+        0.022571305697306455,
+        -0.08836806942023318,
+        0.04077430219524136,
+        -0.09545346309043393,
+        0.1784555976237304,
+        0.05130507138240299,
+        0.06323378574841143,
+        0.03489203276857623,
+        -0.11580790078407287,
+        0.01357835892860321,
+        -0.006661021538349162,
+        0.1630226405741102,
+        0.009205068346496184,
+        0.04201064073894273,
+        -0.014763958345479824,
+        0.13549972231165325,
+        0.00486669533352494,
+        0.11433119739975815,
+        0.08205809577696772,
+        -0.06965031336180207,
+        0.13046528586062847,
+        0.11700942275237813,
+        -0.0020818244740970636,
+        0.14498333794918697
+      ],
+      [
+        0.11844688690071915,
+        0.17163910900216806,
+        -0.013734827459493228,
+        0.15483258428129276,
+        0.1363357495834462,
+        -0.06937674990127882,
+        -0.11926037452993712,
+        0.13879788951799057,
+        -0.18526507101124717,
+        -0.02382760150726495,
+        0.1891021177397917,
+        0.04817843337640559,
+        0.011754376014275075,
+        0.06472421906442445,
+        -0.1267423745520094,
+        -0.013008262431817122,
+        -0.04136008347159481,
+        -0.07315791548852145,
+        -0.06140040228942119,
+        0.013843506601230102,
+        0.012593497055227762,
+        -0.018002109483459067,
+        -0.0396840350108423,
+        -0.09142360974031914,
+        0.01436587873007295,
+        0.015131326785640555,
+        0.014561977658204408,
+        -0.1572330931869223,
+        -0.07689292449882754,
+        -0.013373404104939455,
+        0.01936566236458821,
+        0.06747977590043289,
+        0.10453155494830238,
+        0.024304990932802834,
+        0.0792215149045263,
+        0.13259948939779903,
+        0.00637040982377986,
+        0.052455246620889004,
+        0.023712338871195414
+      ]
+    ],
+    "margin": 0
+  },
+  "candidate": "30802fcb15c4220af311667bc5b9df42a2563e627da79831729792ea490a1705"
+}
