@@ -16,7 +16,7 @@ const ordinarySpells = [
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'cleave' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'rush' | 'burst' | 'blitz' | 'barrage';
+    style: 'melee' | 'maul' | 'whip' | 'cleave' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'rush' | 'burst' | 'blitz' | 'barrage';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -54,7 +54,9 @@ export function combatAudit(players: Player[], side: number, compact = false) {
         const value = Number(s.intStack[s.isp - 1]);
         const dagger = name === '[proc,pvp_dragon_dagger_spec_hit]';
         const cleave = name === '[label,pvp_dragon_longsword_sa]';
-        if (dagger || cleave || name === '[proc,pvp_hit_roll]') {
+        const maul = name === '[label,pvp_granite_maul_sa]';
+        const whip = name === '[label,pvp_abyssal_whip_sa]';
+        if (dagger || cleave || maul || whip || name === '[proc,pvp_hit_roll]') {
             if (!first) {
                 first = [bound, value];
                 return;
@@ -68,7 +70,7 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             }
             const source = players[i],
                 target = players[1 - i];
-            const kind = dagger || cleave ? 0 : s.intLocals[0];
+            const kind = dagger || cleave || maul || whip ? 0 : s.intLocals[0];
             const magic = kind === 4;
             const spell = s.frames[s.fp - 1];
             const ancient = magic && spell.script.info.scriptName === '[proc,pvp_ancient_strike]';
@@ -94,7 +96,7 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             rolls.push({
                 tick,
                 side: i,
-                style: ice ? ice : cleave ? 'cleave' : dagger ? 'dagger' : bind ? 'bind' : elemental ? 'elemental' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: ice ? ice : maul ? 'maul' : whip ? 'whip' : cleave ? 'cleave' : dagger ? 'dagger' : bind ? 'bind' : elemental ? 'elemental' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,
@@ -119,6 +121,12 @@ export function combatAudit(players: Player[], side: number, compact = false) {
         if (shark) meals.push([tick, p.levels[3] - before]);
     };
     const returned: typeof ret = s => {
+        // Whip specials take the returned (prayer-adjusted) maximum without a damage draw.
+        if (s.script.info.scriptName === '[proc,pvp_melee_maxhit]') {
+            const r = rolls.at(-1);
+            if (r?.style === 'whip' && r.tick === tick && r.accurate && r.damage === undefined)
+                r.damage = Math.min(Number(s.intStack[s.isp - 1]), r.hp);
+        }
         if (s.script.info.scriptName === '[proc,pvp_freeze_allowed]' && s._activePlayer === players[side] && s.intStack[s.isp - 1] === 0) rejected.push(tick);
         ret(s);
     };
@@ -154,8 +162,10 @@ export function combatAudit(players: Player[], side: number, compact = false) {
         // The private browser Arena schedules its own cycles. Observe only
         // its combat rolls between the first live frame and the terminal one.
         listen() {
+            ops[ScriptOpcode.RETURN] = returned;
             ops[ScriptOpcode.RANDOMINC] = draw;
             return () => {
+                ops[ScriptOpcode.RETURN] = ret;
                 ops[ScriptOpcode.RANDOMINC] = random;
                 return { rolls, valid: !error && !first && rolls.every(r => r.accurate === (r.damage !== undefined)) };
             };

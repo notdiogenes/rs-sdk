@@ -84,7 +84,7 @@ function dispatch(p: SimPlayer, other: SimPlayer, a: MobileAction) {
         assert.equal(p.invGetSlot(93, slot)?.id, id);
         p.inbox.push(() => new OpHeldHandler().handle(new OpHeld('equip' in a ? 2 : 1, id, slot, 3214), p));
     } else {
-        const button = 'pray' in a ? 5609 + a.pray : 'rapid' in a ? a.rapid : 'special' in a ? (a.whip ? 12311 : a.cleave ? 7587 : 7562) : 0;
+        const button = 'pray' in a ? 5609 + a.pray : 'rapid' in a ? a.rapid : 'special' in a ? (a.maul ? 7462 : a.whip ? 12311 : a.cleave ? 7587 : 7562) : 0;
         assert.ok(button);
         p.inbox.push(() => new IfButtonHandler().handle(new IfButton(button), p));
     }

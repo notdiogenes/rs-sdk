@@ -84,6 +84,7 @@ export type Position = {
     elementalCast?: boolean;
     pack?: number[][];
     overhead?: number;
+    foeWorn?: number[];
     x: number;
     z: number;
     spare: number;

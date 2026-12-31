@@ -1,8 +1,10 @@
+import { contextual, type ContextHead } from './context-weapons.js';
 import type { CombatFrame, Orders } from './full-combat.js';
 import { equipment } from './equipment-data.js';
 import { weaponStyle } from './combat-read.js';
 
 export type WeaponPlan = {
+    context?: ContextHead;
     regular: number;
     special: number; // 0 keeps energy
     // Signed policy coefficients over observed target health and energy.
@@ -11,6 +13,7 @@ export type WeaponPlan = {
 };
 
 export function weaponOrders(plan: WeaponPlan, v: CombatFrame, orders: Orders, cooldown: number): Orders {
+    if (plan.context) return contextual(plan.context,v,orders,cooldown);
     const { regular, special, timing, record } = plan;
     const pack = v.pack!,
         held = v.worn![3];

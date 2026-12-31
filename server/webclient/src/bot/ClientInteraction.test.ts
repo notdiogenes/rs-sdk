@@ -532,6 +532,28 @@ describe('setSpecialAttack', () => {
         expect(opcodes).toEqual([ClientProt.IF_BUTTON]);
         expect(payload).toEqual([12311]);
     });
+
+    test('sends IF_BUTTON for the bar on the granite maul tab', () => {
+        defineComponent(425, { children: [7474] });
+        defineComponent(7474, { hide: false, children: [7462] });
+        defineComponent(7462, { buttonType: BUTTON_OK, buttonText: 'Use @gre@Special Attack' });
+
+        const opcodes: number[] = [];
+        const payload: number[] = [];
+        const client: any = {
+            ingame: true,
+            out: { p2: (value: number) => payload.push(value) },
+            writePacketOpcode: (opcode: number) => opcodes.push(opcode),
+            clickComponent: Client.prototype.clickComponent,
+            sideIcon: [425],
+            var: []
+        };
+        client.var[300] = 500;
+
+        expect(Client.prototype.setSpecialAttack.call(client, true).success).toBe(true);
+        expect(opcodes).toEqual([ClientProt.IF_BUTTON]);
+        expect(payload).toEqual([7462]);
+    });
 });
 
 describe('getDialogOptions', () => {

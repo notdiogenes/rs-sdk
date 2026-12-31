@@ -912,9 +912,9 @@ export class Client extends GameShell {
             foeZ: this.mapBuildBaseZ + (rival.routeZ?.[0] ?? (rival.z >> 7)),
             foeHp: rival.combatCycle > Client.loopCycle ? rival.health : null,
             foeMax: rival.combatCycle > Client.loopCycle ? rival.totalHealth : null,
+            foeWorn: Array.from(rival.appearance ?? [], id => id >= 512 ? id - 512 : -1),
             ...(duel && this.duelCapture ? {
                 foeTypes: Array.from(rival.damageTypes ?? []),
-                foeWorn: Array.from(rival.appearance ?? [], id => id >= 512 ? id - 512 : -1),
                 effective: Array.from(levels)
             } : {}),
             foeCycles: Array.from(rival.damageCycles ?? []), foeDamage: Array.from(rival.damageValues ?? []),

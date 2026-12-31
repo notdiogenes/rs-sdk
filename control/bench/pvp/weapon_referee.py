@@ -152,6 +152,32 @@ def report():
     )
 
 
+def verify_saved(result):
+    # Preserve the exact release manifest, including original engine identities.
+    path = FOLDER / "comparison.json"
+    if (
+        b.parity.sha(path)
+        != "5355cc8a688f40e2d86a94095086a99c7c9342ea62ca2135417b026991d13aeb"
+    ):
+        raise ValueError("Changed historical weapon report")
+    saved = b.parity.read(path)
+
+    # Current engine sources are fingerprinted by context_referee. Recompute
+    # every fight, checkpoint and training data hash and the full comparison here.
+    def evidence(report):
+        return dict(
+            report,
+            hashes={
+                p: h
+                for p, h in report["hashes"].items()
+                if not p.endswith(".ts") and not p.endswith("/weapon_referee.py")
+            },
+        )
+
+    if evidence(result) != evidence(saved):
+        raise ValueError("Weapon report mismatch")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args not in ([], ["run"], ["report"]):
@@ -160,9 +186,5 @@ if __name__ == "__main__":
         run(0)
         run(1)
     result = report()
-    path = FOLDER / "comparison.json"
-    if args:
-        path.write_text(json.dumps(result, indent=2) + "\n")
-    elif result != b.parity.read(path):
-        raise ValueError("Referee mismatch")
+    verify_saved(result)
     print(result["checks"])

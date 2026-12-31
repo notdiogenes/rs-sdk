@@ -1,0 +1,130 @@
+[
+  {
+    "key": [
+      4051020005,
+      1,
+      "v16.3"
+    ],
+    "adjacentChoices": [],
+    "choices": 1,
+    "requests": 1,
+    "wornTicks": 1,
+    "decisionsWhileWorn": 0,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 0,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020007,
+      1,
+      "v16.3"
+    ],
+    "adjacentChoices": [
+      3
+    ],
+    "choices": 1,
+    "requests": 1,
+    "wornTicks": 4,
+    "decisionsWhileWorn": 1,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 1,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020016,
+      0,
+      "v15.3"
+    ],
+    "adjacentChoices": [],
+    "choices": 2,
+    "requests": 2,
+    "wornTicks": 2,
+    "decisionsWhileWorn": 2,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 0,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020016,
+      0,
+      "v16.3"
+    ],
+    "adjacentChoices": [
+      2
+    ],
+    "choices": 9,
+    "requests": 9,
+    "wornTicks": 11,
+    "decisionsWhileWorn": 8,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 1,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020016,
+      1,
+      "v15.3"
+    ],
+    "adjacentChoices": [
+      3
+    ],
+    "choices": 4,
+    "requests": 4,
+    "wornTicks": 7,
+    "decisionsWhileWorn": 4,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 1,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020016,
+      1,
+      "v16.3"
+    ],
+    "adjacentChoices": [
+      3
+    ],
+    "choices": 10,
+    "requests": 7,
+    "wornTicks": 5,
+    "decisionsWhileWorn": 5,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 1,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020017,
+      1,
+      "v16.3"
+    ],
+    "adjacentChoices": [],
+    "choices": 2,
+    "requests": 2,
+    "wornTicks": 2,
+    "decisionsWhileWorn": 1,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 0,
+    "buttons": 0
+  },
+  {
+    "key": [
+      4051020022,
+      0,
+      "v16.3"
+    ],
+    "adjacentChoices": [],
+    "choices": 1,
+    "requests": 1,
+    "wornTicks": 1,
+    "decisionsWhileWorn": 0,
+    "reselected": 0,
+    "adjacentAttackWhileWorn": 0,
+    "buttons": 0
+  }
+]

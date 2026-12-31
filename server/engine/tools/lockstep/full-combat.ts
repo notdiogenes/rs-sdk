@@ -86,6 +86,7 @@ export type CombatConfig = {
 export type CombatFrame = MobileView &
     Capabilities & {
         authorized: boolean;
+    foeWorn?: number[];
         levels?: readonly number[];
         quest?: (id: number) => number | undefined;
         routeContact?: boolean;

@@ -52,7 +52,7 @@ function describe(a: Order) {
     if ('eat' in a) return 'eat #' + a.id;
     if ('cast' in a) return 'cast ' + (spells.find(s => s.component === a.component)?.name ?? a.component);
     if ('rapid' in a) return 'Rapid';
-    if ('special' in a) return a.whip ? 'Energy Drain' : a.cleave ? 'Cleave' : 'special attack';
+    if ('special' in a) return a.maul ? 'Quick Smash' : a.whip ? 'Energy Drain' : a.cleave ? 'Cleave' : 'special attack';
     if ('attack' in a) return 'attack';
     return 'charge';
 }
@@ -287,6 +287,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | unde
             slot: spare?.[0] ?? -1,
             shield: c.worn[5],
             shieldSlot: -1,
+            foeWorn: c.foeWorn,
             foe: { index: target.slot, weapon: foe.weapon, distance, hp: c.foeHp, maxHp: c.foeMax },
             hits,
             targetDamage,
@@ -387,9 +388,10 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | unde
                 return (
                     !rules.noSpecial &&
                     !rules.noMelee &&
-                    (a.whip ? switches && !a.cleave && now.weapon === 4151 && weapon === 4151 && distance === 1 && !now.special :
+                    (a.maul ? switches && !a.whip && !a.cleave && now.weapon === 4153 && weapon === 4153 && distance === 1 && !now.special :
+                     a.whip ? switches && !a.cleave && now.weapon === 4151 && weapon === 4151 && distance === 1 && !now.special :
                      a.cleave ? switches && now.weapon === 1305 && weapon === 1305 && distance === 1 && !now.special : dagger(now.weapon)) &&
-                    now.combat.energy >= (a.whip ? 50 : 25) &&
+                    now.combat.energy >= (a.maul || a.whip ? 50 : 25) &&
                     !!game.setSpecialAttack?.(true).success
                 );
             if ('rapid' in a) return !rules.noRanged && a.rapid === rapidButton(now.weapon) && game.clickComponent(a.rapid);

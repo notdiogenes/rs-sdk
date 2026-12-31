@@ -102,6 +102,7 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit,
                       ...(kit?.tribrid
                           ? {
                                 pack: inv.items.flatMap((it, s) => (it ? [[s, it.id, it.count]] : [])),
+                                foeWorn: Array.from({ length: 12 }, (_, i) => [0,1,2,3,4,5,7,9,10].includes(i) ? other.invGetSlot(94, i)?.id ?? -1 : -1),
                                 overhead: other.headicons & 56
                             }
                           : {}),
@@ -134,7 +135,7 @@ export function bufferAction(c: ClientSocket, a: MobileAction, spear = false) {
     if (a && 'rapid' in a)
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, a.rapid >> 8, a.rapid & 255]));
     if (a && ('pray' in a || 'special' in a)) {
-        const button = 'special' in a ? (a.whip ? 12311 : a.cleave ? 7587 : spear ? 7662 : 7562) : 5609 + a.pray;
+        const button = 'special' in a ? (a.maul ? 7462 : a.whip ? 12311 : a.cleave ? 7587 : spear ? 7662 : 7562) : 5609 + a.pray;
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, button >> 8, button & 255]));
     }
     if (a && 'remove' in a)
