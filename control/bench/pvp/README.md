@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Clear Window](V15-LOGOUT.md) · [Logout contrasts](v15-logout-referee/contrasts.json) · [Deathmatch retention](v15-logout-referee/retention.json)
+
 [v15 · Matched Combat](V15-MATCHED.md) · [Matched loadout scorecard](v15-matched-referee/qualification.json)
 
 [v15 · Population Combat, intermediate depths](V15-MIDPOINT.md) · [Matched Arena and browser controls](v15-midpoint-referee/qualification.json)

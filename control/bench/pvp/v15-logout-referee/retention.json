@@ -1,0 +1,386 @@
+{
+  "model": "41986e49b92d1e38b6e8667709a61d7befddfbc2ced614a170f42b1991b46189",
+  "sha256": "52ad687399f4319b962a385115d80601fecc437fb05fabdd3e1a1f3a75600d59",
+  "seeds": 16,
+  "starts": 1152,
+  "updates": {
+    "step0": {
+      "all": {
+        "starts": 128,
+        "wins": 56,
+        "retained": 56,
+        "lost": 0,
+        "gained": 0,
+        "timeouts": 2
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 28,
+        "lost": 0,
+        "gained": 0,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 28,
+        "lost": 0,
+        "gained": 0,
+        "timeouts": 2
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 30,
+        "retained": 30,
+        "lost": 0,
+        "gained": 0,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 26,
+        "retained": 26,
+        "lost": 0,
+        "gained": 0,
+        "timeouts": 2
+      }
+    },
+    "step1": {
+      "all": {
+        "starts": 128,
+        "wins": 48,
+        "retained": 35,
+        "lost": 21,
+        "gained": 13,
+        "timeouts": 2
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 27,
+        "retained": 19,
+        "lost": 9,
+        "gained": 8,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 21,
+        "retained": 16,
+        "lost": 12,
+        "gained": 5,
+        "timeouts": 2
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 25,
+        "retained": 17,
+        "lost": 13,
+        "gained": 8,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 23,
+        "retained": 18,
+        "lost": 8,
+        "gained": 5,
+        "timeouts": 2
+      }
+    },
+    "step2": {
+      "all": {
+        "starts": 128,
+        "wins": 51,
+        "retained": 38,
+        "lost": 18,
+        "gained": 13,
+        "timeouts": 0
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 23,
+        "retained": 17,
+        "lost": 11,
+        "gained": 6,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 21,
+        "lost": 7,
+        "gained": 7,
+        "timeouts": 0
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 30,
+        "retained": 23,
+        "lost": 7,
+        "gained": 7,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 21,
+        "retained": 15,
+        "lost": 11,
+        "gained": 6,
+        "timeouts": 0
+      }
+    },
+    "step3": {
+      "all": {
+        "starts": 128,
+        "wins": 54,
+        "retained": 38,
+        "lost": 18,
+        "gained": 16,
+        "timeouts": 2
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 26,
+        "retained": 19,
+        "lost": 9,
+        "gained": 7,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 19,
+        "lost": 9,
+        "gained": 9,
+        "timeouts": 2
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 33,
+        "retained": 22,
+        "lost": 8,
+        "gained": 11,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 21,
+        "retained": 16,
+        "lost": 10,
+        "gained": 5,
+        "timeouts": 2
+      }
+    },
+    "step4": {
+      "all": {
+        "starts": 128,
+        "wins": 61,
+        "retained": 42,
+        "lost": 14,
+        "gained": 19,
+        "timeouts": 2
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 31,
+        "retained": 21,
+        "lost": 7,
+        "gained": 10,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 30,
+        "retained": 21,
+        "lost": 7,
+        "gained": 9,
+        "timeouts": 2
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 31,
+        "retained": 20,
+        "lost": 10,
+        "gained": 11,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 30,
+        "retained": 22,
+        "lost": 4,
+        "gained": 8,
+        "timeouts": 2
+      }
+    },
+    "step5": {
+      "all": {
+        "starts": 128,
+        "wins": 55,
+        "retained": 34,
+        "lost": 22,
+        "gained": 21,
+        "timeouts": 4
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 25,
+        "retained": 16,
+        "lost": 12,
+        "gained": 9,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 30,
+        "retained": 18,
+        "lost": 10,
+        "gained": 12,
+        "timeouts": 4
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 17,
+        "lost": 13,
+        "gained": 11,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 27,
+        "retained": 17,
+        "lost": 9,
+        "gained": 10,
+        "timeouts": 4
+      }
+    },
+    "step6": {
+      "all": {
+        "starts": 128,
+        "wins": 56,
+        "retained": 36,
+        "lost": 20,
+        "gained": 20,
+        "timeouts": 3
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 19,
+        "lost": 9,
+        "gained": 9,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 17,
+        "lost": 11,
+        "gained": 11,
+        "timeouts": 3
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 31,
+        "retained": 19,
+        "lost": 11,
+        "gained": 12,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 25,
+        "retained": 17,
+        "lost": 9,
+        "gained": 8,
+        "timeouts": 3
+      }
+    },
+    "step7": {
+      "all": {
+        "starts": 128,
+        "wins": 56,
+        "retained": 37,
+        "lost": 19,
+        "gained": 19,
+        "timeouts": 4
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 18,
+        "lost": 10,
+        "gained": 10,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 28,
+        "retained": 19,
+        "lost": 9,
+        "gained": 9,
+        "timeouts": 4
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 34,
+        "retained": 22,
+        "lost": 8,
+        "gained": 12,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 22,
+        "retained": 15,
+        "lost": 11,
+        "gained": 7,
+        "timeouts": 4
+      }
+    },
+    "step8": {
+      "all": {
+        "starts": 128,
+        "wins": 50,
+        "retained": 32,
+        "lost": 24,
+        "gained": 18,
+        "timeouts": 2
+      },
+      "arena": {
+        "starts": 64,
+        "wins": 19,
+        "retained": 14,
+        "lost": 14,
+        "gained": 5,
+        "timeouts": 0
+      },
+      "browser": {
+        "starts": 64,
+        "wins": 31,
+        "retained": 18,
+        "lost": 10,
+        "gained": 13,
+        "timeouts": 2
+      },
+      "fixed": {
+        "starts": 64,
+        "wins": 24,
+        "retained": 15,
+        "lost": 15,
+        "gained": 9,
+        "timeouts": 0
+      },
+      "varied": {
+        "starts": 64,
+        "wins": 26,
+        "retained": 17,
+        "lost": 9,
+        "gained": 9,
+        "timeouts": 2
+      }
+    }
+  }
+}

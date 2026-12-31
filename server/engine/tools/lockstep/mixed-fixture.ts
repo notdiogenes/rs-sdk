@@ -33,6 +33,7 @@ export type Mixed = {
     explore?: number;
     fork?: import('./v15-sequence.js').Fork;
     autonomous?: boolean;
+    logoutAudit?: boolean;
     hunter?: boolean;
     pursuing?: boolean;
     southProbe?: 'immediate' | 'short';

@@ -182,7 +182,7 @@ def tasks():
         yield "depth", kit, venue
 
 
-def validate(rows):
+def validate(rows, design=DESIGN):
     matched = defaultdict(dict)
     for r in rows:
         key = (
@@ -197,15 +197,15 @@ def validate(rows):
         if r["venue"] in matched[key] or r["rival"] != "v14":
             raise ValueError("Duplicate or wrong rival")
         matched[key][r["venue"]] = (r["gear"], r["start"], r["stream"])
-    if len(matched) != 2560 or {r["seed"] for r in rows} != set(starts(DESIGN)):
+    if len(matched) != 2560 or {r["seed"] for r in rows} != set(starts(design)):
         raise ValueError("Incomplete matches")
     for pair in matched.values():
         if set(pair) != set(VENUES) or pair["arena"] != pair["browser"]:
             raise ValueError("Mismatched equipment, lane or stream")
 
 
-def summary(rows):
-    validate(rows)
+def summary(rows, design=DESIGN):
+    validate(rows, design)
     results = {}
     for kit in KITS:
         group = [r for r in rows if r["kit"] == kit]

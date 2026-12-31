@@ -522,6 +522,7 @@ export async function trainBench(spec: {
         }
         let escapeWindow = new EscapeWindow();
         const windows = mixed?.autonomous ? [escapeWindow, new EscapeWindow()] : undefined;
+        const logoutTrace = mixed?.logoutAudit && verifyEscape ? [] as number[] : undefined;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -581,6 +582,9 @@ export async function trainBench(spec: {
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
             if (verifyEscape && match) {
+                // Audit only. Seat lock bits and the same separation predicate observed by EscapeWindow.
+                logoutTrace?.push(Number(players[0].preventLogoutUntil > World.currentTick) |
+                    (Number(players[1].preventLogoutUntil > World.currentTick) << 1) | (Number(normal === 'draw') << 2));
                 if (windows) {
                     windows.forEach((w, i) => w.observe(players[i].preventLogoutUntil > World.currentTick, normal === 'draw'));
                     const clearSeats = [0, 1].filter(i => windows[i]!.clearTicks === ESCAPE_CLEAR_TICKS);
@@ -702,6 +706,7 @@ export async function trainBench(spec: {
                         break;
                     }
                 }
+                if (logoutTrace) Object.assign(sample!, { logoutTrace });
                 const record = {
                     seed,
                     hp,
