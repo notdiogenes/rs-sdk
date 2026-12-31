@@ -108,6 +108,7 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
                 selfSlot: p.slot,
                 rules: 0,
                 base: Array.from(p.baseLevels),
+                quest: id => Number(p.getVar(id)),
                 x: v.x,
                 z: v.z,
                 foeX: v.foeX!,

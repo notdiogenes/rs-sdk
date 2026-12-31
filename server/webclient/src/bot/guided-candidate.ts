@@ -13,3 +13,12 @@ export const guidedBrowser = candidateCombat(guidedPolicy);
 export function guidedArena(config: CombatConfig) {
     return fullCombat({ ...config, ...guidedPolicy(config.mode, config.safety) });
 }
+
+export function loadoutPolicy(mode: CombatMode, safety = 50) {
+    return { ...guidedPolicy(mode, safety), loadout: true };
+}
+
+export const loadoutBrowser = candidateCombat(loadoutPolicy);
+export function loadoutArena(config: CombatConfig) {
+    return fullCombat({ ...config, ...loadoutPolicy(config.mode, config.safety) });
+}

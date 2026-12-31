@@ -7,6 +7,7 @@ export type DuelInfo = {
     rules: number;
     worn: number[];
     base: number[];
+    quest?: (id: number) => number;
     x: number;
     z: number;
     foeX: number;

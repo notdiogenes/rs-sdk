@@ -1,3 +1,4 @@
+import { fits } from './loadout.js';
 import data from './combat-data.js';
 import { items, spells } from './combat-items.js';
 import { food } from './assistant.js';
@@ -13,12 +14,16 @@ export type Limits = {
     noMovement?: boolean;
     noSpecial?: boolean;
     noEquipment?: boolean;
+    noWeapons?: boolean;
+    noArmour?: boolean;
+    noJewelry?: boolean;
 };
 export type Capabilities = {
     ancient: boolean;
     magic: number;
     prayerLevel: number;
     allowArea: boolean;
+    loadout?: boolean;
     canWear: (id: number) => boolean;
     rapid?: boolean;
     rules: Limits;
@@ -63,6 +68,7 @@ export function supplies(v: MobileView, cap: Capabilities) {
               const ammo = worn[13];
               if (category !== 'bow' && category !== 'crossbow') return true;
               if (data.weapons[id as keyof typeof data.weapons]?.[1].startsWith('Crystal bow')) return true;
+              if (cap.loadout) return fits(id, ammo) || pack.some(([, k]) => fits(id, k) && cap.canWear(k));
               const row = items[ammo];
               if (!row || row[0] !== 13 || row[4] > level) return false;
               if (category === 'crossbow') return row[1] === 'bolts' && (ammo === 4740) === (id === 4734);

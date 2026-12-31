@@ -1,3 +1,5 @@
+import { equipment } from './equipment-data.js';
+import { denied } from './loadout.js';
 import { EDGE_Z } from './arena-map.js';
 import { combatSession } from './combat-session.js';
 import efficiency from './efficiency-options.js';
@@ -53,7 +55,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -64,6 +66,8 @@ export function candidateCombat(resolve: Candidate): DuelFactory {
 function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     let learnedRoutes = false;
     let recording = false;
+    let loadout = false;
+    let gear = '';
     let execution = '';
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
@@ -183,8 +187,12 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
-        const rules = { ...limits, noPrayer: limits.noPrayer || !!ring?.noPrayer, noFood: limits.noFood || !!ring?.noFood };
+        const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
+        if (candidate) loadout = 'loadout' in candidate && !!candidate.loadout;
+        gear = '';
+        const rules = { ...limits, noJewelry: loadout && !!(bits & (1 << 11)), noPrayer: limits.noPrayer || !!ring?.noPrayer, noFood: limits.noFood || !!ring?.noFood };
         const canWear = (id: number) => {
+            if (loadout) return !denied(id, rules, c.base, c.quest);
             const item = items[id];
             if (!item) return false;
             if (item[0] === 3) {
@@ -193,11 +201,11 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             }
             return !limits.noArmour && (item[0] === 4 || item[0] === 7) && (c.base[1] ?? 0) >= item[4];
         };
-        const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
         if (!actor) learnedRoutes = !!wild && policy === 'escape' && candidate?.allowRescue === false && surface;
         if (candidate) recording = 'guided' in candidate && !!candidate.guided;
         execution = '';
         actor ??= combatSession({
+            traceGear(note) { gear = note; },
             traceExecution(event, original) {
                 const intent = [...original.extras, original.primary].map(a => a ? describe(a) : 'wait').join(', ');
                 execution = 'intent ' + intent + ' · ' + event.reason + ' · cooldown ' + event.readyIn +
@@ -235,7 +243,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         const frame: CombatFrame = {
             authorized: true,
             rules,
-            canWear,
+            canWear, loadout, levels: c.base, quest: c.quest,
             allowArea: false,
             dead: false,
             hp: v.hp,
@@ -341,6 +349,10 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 return !rules.noFood && food.has(id) && has(a.eat, id) && game.useInventoryItem(a.eat, 1);
             }
             if ('equip' in a) {
+                if (loadout) {
+                    const issue = denied(a.equip, rules, now.combat.base, now.combat.quest);
+                    if (issue) return block(issue);
+                }
                 if (!canWear(a.equip)) return block('equipment unavailable');
                 if (!has(a.slot, a.equip)) return block('inventory changed');
                 if (!game.useInventoryItem(a.slot, 2)) return block('equipment request refused');
@@ -388,7 +400,10 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             const ok = send(order);
             log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
             if (!ok && !recording) break;
-            failed = !ok;
+            // A refused optional upgrade cannot invalidate a legal attack.
+            // Losing the target or a weapon/ammo prerequisite still stops the batch.
+            const optional = loadout && 'equip' in order && ![3, 13].includes(equipment[order.equip]?.[0]);
+            failed = !ok && !(optional && (reason === 'equipment request refused' || reason === 'inventory changed'));
         }
         return {
             status:
@@ -397,6 +412,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             record: recording ? [
                 'Tick ' + tick, execution || 'Stride policy', log.join(', ') || 'wait',
                 'observed gap ' + distance + ' · HP ' + v.hp + ' · weapon ' + v.weapon,
+                gear ? 'gear ' + gear : '',
                 foe.castEffect === undefined ? '' : 'target effect ' + foe.castEffect,
                 targetDamage === undefined ? '' : 'target damage ' + targetDamage
             ].filter(Boolean).join(' · ') : log.length ? tick + ' · Requested ' + log.join(', ') : undefined

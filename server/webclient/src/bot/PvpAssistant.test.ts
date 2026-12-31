@@ -941,3 +941,56 @@ test('Guided Stride records a failed staff switch and suppresses the dependent S
     expect(records.at(-1)).toContain('cast snare skipped after blocked prerequisite');
     actor.stop();
 });
+
+const { loadoutBrowser } = await import('./guided-candidate');
+for (const [bits, allowed] of [[0, [1019, 1708, 1185]], [1 << 3, [1708]], [1 << 11, [1019, 1185]], [(1 << 3) | (1 << 11), []]] as const) {
+    test('v15.2 confirms only permitted accessory slots, duel bits ' + bits, async () => {
+        const { c, control, plan, say, tick } = await fullRing(bits, 1305);
+        control.stop();
+        const ids = [1019, 1708, 1185];
+        const inv = ids.map(id => id + 1);
+        IfType.list[3214] = { linkObjType: inv, linkObjNumber: [1, 1, 1] } as any;
+        const sent: number[] = [], records: string[] = [];
+        c.useInventoryItem = (slot: number, option: number) => {
+            expect(option).toBe(2);
+            sent.push(ids[slot]);
+            return true;
+        };
+        const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, loadoutBrowser);
+        actor.arm('full', plan, 'deathmatch');
+        say('FIGHT!');
+        tick();
+        expect(sent.slice().sort()).toEqual([...allowed].sort());
+        expect(records.at(-1)).not.toContain('confirmed #');
+        tick(false);
+        expect(sent.length).toBe(allowed.length);
+        for (const id of allowed) {
+            const index = ids.indexOf(id);
+            IfType.list[1688]!.linkObjType![[1, 2, 5][index]] = id + 1;
+            inv[index] = 0;
+        }
+        tick(false);
+        for (const id of allowed) expect(records.at(-1)).toContain('confirmed #' + id);
+        if (bits) expect(records.join(' ')).toContain('duel restriction');
+        actor.stop();
+    });
+}
+
+test('v15.2 refuses an optional cape without cancelling the attack or retrying every tick', async () => {
+    const { c, control, plan, say, tick } = await fullRing(0, 1305);
+    control.stop();
+    IfType.list[3214] = { linkObjType: [1020], linkObjNumber: [1] } as any;
+    let attempts = 0;
+    c.useInventoryItem = () => { attempts++; return false; };
+    const records: string[] = [];
+    const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, loadoutBrowser);
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    tick();
+    expect(records.at(-1)).toContain('equipment request refused');
+    expect(records.at(-1)).toContain('attack sent');
+    for (let i = 0; i < 5; i++) tick(false);
+    expect(attempts).toBe(1);
+    expect(records.join(' ')).toContain('unconfirmed #1019');
+    actor.stop();
+});

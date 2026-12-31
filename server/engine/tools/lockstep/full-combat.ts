@@ -1,3 +1,4 @@
+import { loadoutManager } from './loadout.js';
 import { guidedExecution, type Guidance, type Execution } from './guided-execution.js';
 import { autonomous, type V15Audit } from './v15.js';
 import { rapidButton, type Efficiency, type EfficiencyTable } from './combat-efficiency.js';
@@ -59,6 +60,8 @@ export type CombatConfig = {
     efficiency?: EfficiencyTable;
     // Benchmark control for isolating translation loss on the trained equipment.
     forceTranslation?: boolean;
+    loadout?: boolean;
+    traceGear?: (note: string) => void;
     guided?: Guidance;
     traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
     backbone?: Backbone;
@@ -74,6 +77,8 @@ export type CombatConfig = {
 export type CombatFrame = MobileView &
     Capabilities & {
         authorized: boolean;
+        levels?: readonly number[];
+        quest?: (id: number) => number;
         routeContact?: boolean;
         incomingStyle?: Style;
         // An observed swing or spell since the preceding decision, never a server timer.
@@ -108,6 +113,7 @@ export function fullCombat(config: CombatConfig) {
     // Only the distilled controller translates Arena freeze intent. Historical
     // checkpoints retain the interpretation they were evaluated with.
     const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
+    const gear = config.loadout ? loadoutManager(config.traceGear) : undefined;
     const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
     let selfLeft = 0;
     let model: Decision,
@@ -384,6 +390,7 @@ export function fullCombat(config: CombatConfig) {
                 const left = holds.target(t, v.foeX!, v.foeZ!, v.rules.noMovement ? 0 : outgoing);
                 v = { ...v, freezeLeft: left, iceCaught: incoming, caught: !!incoming };
             }
+            if (gear && v.worn && v.pack) v = gear.observe(t, v);
             const base = step(t, v);
             const result = !stopped && adjust ? adjust(t, v, base) : base;
             if (selfLeft > 0 && result.primary && 'walk' in result.primary) result.primary = null;
@@ -391,9 +398,9 @@ export function fullCombat(config: CombatConfig) {
                 let event: Execution | undefined;
                 const orders = execute(v, result, Math.max(0,ready-t), selfLeft > 0, e => { event = e; });
                 if (event) config.traceExecution?.(event, result, orders);
-                return orders;
+                return gear ? gear.plan(t, v, orders, calibrated) : orders;
             }
-            return result;
+            return gear && !stopped ? gear.plan(t, v, result, calibrated) : result;
         },
         stop() {
             stopped = true;
