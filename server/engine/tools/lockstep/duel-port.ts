@@ -7,7 +7,7 @@ export type DuelInfo = {
     rules: number;
     worn: number[];
     base: number[];
-    quest?: (id: number) => number;
+    quest?: (id: number) => number | undefined;
     x: number;
     z: number;
     foeX: number;
@@ -42,6 +42,7 @@ export type Game = {
     pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
     pvpFrame(watchSlot?: number): Snapshot | null;
     clickComponent(id: number): boolean;
+    clickEquipmentSlot?(slot: number): boolean;
     useInventoryItem(slot: number, option: number): boolean;
     walkTo(x: number, z: number, running: boolean, via?: [number, number]): { moved: boolean };
 };

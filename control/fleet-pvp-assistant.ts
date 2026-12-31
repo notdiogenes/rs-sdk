@@ -172,7 +172,7 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'loadout' | 'break-contact', DuelFactory>) {
+export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'loadout' | 'switches' | 'break-contact', DuelFactory>) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
     const model = get<HTMLSelectElement>('model');
@@ -183,6 +183,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
     const saveTrace = get<HTMLButtonElement>('save-trace');
     const trace: string[] = [];
     let version = 'v15.1';
+    const traceModel = (id: string) => id === 'guided' || id === 'loadout' || id === 'switches';
     saveTrace.onclick = () => {
         const link = document.createElement('a');
         link.download = version + '-decisions.txt';
@@ -216,7 +217,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
-            if (mode.value === 'full' && (model?.value === 'guided' || model?.value === 'loadout')) {
+            if (mode.value === 'full' && traceModel(model?.value)) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }
@@ -226,13 +227,14 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
             if (history.childElementCount > 30) history.lastElementChild?.remove();
         }
     }, undefined, (...args) => {
-        const selected = model?.value === 'break-contact' || (model?.value === 'guided' || model?.value === 'loadout') ? model.value : 'stride';
+        const id = model?.value;
+        const selected = id === 'break-contact' || id === 'guided' || id === 'loadout' || id === 'switches' ? id : 'stride';
         return combat[selected](...args);
     });
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {
-            version = model?.value === 'loadout' ? 'v15.2' : 'v15.1';
+            version = model?.value === 'switches' ? 'v15.3' : model?.value === 'loadout' ? 'v15.2' : 'v15.1';
             trace.length = 0;
             saveTrace.hidden = true;
             history.replaceChildren();

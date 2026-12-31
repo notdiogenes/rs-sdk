@@ -46,16 +46,17 @@ const name = (n: number) => prayers[n - 10] ?? 'prayer ' + n;
 function describe(a: Order) {
     if ('pray' in a) return name(a.pray);
     if ('walk' in a) return 'move to ' + a.walk.join(', ');
+    if ('remove' in a) return 'remove #' + a.remove;
     if ('equip' in a) return 'equip #' + a.equip;
     if ('eat' in a) return 'eat #' + a.id;
     if ('cast' in a) return 'cast ' + (spells.find(s => s.component === a.component)?.name ?? a.component);
     if ('rapid' in a) return 'Rapid';
-    if ('special' in a) return 'special attack';
+    if ('special' in a) return a.cleave ? 'Cleave' : 'special attack';
     if ('attack' in a) return 'attack';
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -67,6 +68,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
     let learnedRoutes = false;
     let recording = false;
     let loadout = false;
+    let switches = false;
     let gear = '';
     let execution = '';
     let actor: ReturnType<typeof combatSession> | undefined;
@@ -188,11 +190,12 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
         const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
+        if (candidate) switches = 'switches' in candidate && !!candidate.switches;
         if (candidate) loadout = 'loadout' in candidate && !!candidate.loadout;
         gear = '';
         const rules = { ...limits, noJewelry: loadout && !!(bits & (1 << 11)), noPrayer: limits.noPrayer || !!ring?.noPrayer, noFood: limits.noFood || !!ring?.noFood };
         const canWear = (id: number) => {
-            if (loadout) return !denied(id, rules, c.base, c.quest);
+            if (loadout) return !denied(id, rules, c.base, c.quest, switches);
             const item = items[id];
             if (!item) return false;
             if (item[0] === 3) {
@@ -348,9 +351,14 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 const id = a.id ?? 385;
                 return !rules.noFood && food.has(id) && has(a.eat, id) && game.useInventoryItem(a.eat, 1);
             }
+            if ('remove' in a) {
+                if (!switches || ![0, 5].includes(a.slot) || now.combat.worn[a.slot] !== a.remove ||
+                    now.pack.length >= 28 || !canWear(a.remove)) return block('removal unavailable');
+                return !!game.clickEquipmentSlot?.(a.slot) || block('removal refused');
+            }
             if ('equip' in a) {
                 if (loadout) {
-                    const issue = denied(a.equip, rules, now.combat.base, now.combat.quest);
+                    const issue = denied(a.equip, rules, now.combat.base, now.combat.quest, switches);
                     if (issue) return block(issue);
                 }
                 if (!canWear(a.equip)) return block('equipment unavailable');
@@ -363,8 +371,8 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 return (
                     !rules.noSpecial &&
                     !rules.noMelee &&
-                    dagger(now.weapon) &&
-                    c.energy >= 25 &&
+                    (a.cleave ? switches && now.weapon === 1305 && weapon === 1305 && distance === 1 && !now.special : dagger(now.weapon)) &&
+                    now.combat.energy >= 25 &&
                     !!game.setSpecialAttack?.(true).success
                 );
             if ('rapid' in a) return !rules.noRanged && a.rapid === rapidButton(now.weapon) && game.clickComponent(a.rapid);
@@ -403,7 +411,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             // A refused optional upgrade cannot invalidate a legal attack.
             // Losing the target or a weapon/ammo prerequisite still stops the batch.
             const optional = loadout && 'equip' in order && ![3, 13].includes(equipment[order.equip]?.[0]);
-            failed = !ok && !(optional && (reason === 'equipment request refused' || reason === 'inventory changed'));
+            failed = !ok && !('remove' in order && (reason === 'removal refused' || reason === 'removal unavailable')) && !(optional && (reason === 'equipment request refused' || reason === 'inventory changed'));
         }
         return {
             status:
@@ -412,6 +420,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             record: recording ? [
                 'Tick ' + tick, execution || 'Stride policy', log.join(', ') || 'wait',
                 'observed gap ' + distance + ' · HP ' + v.hp + ' · weapon ' + v.weapon,
+                switches ? 'energy ' + c.energy + ' · animation ' + (c.animation ?? '-') : '',
                 gear ? 'gear ' + gear : '',
                 foe.castEffect === undefined ? '' : 'target effect ' + foe.castEffect,
                 targetDamage === undefined ? '' : 'target damage ' + targetDamage

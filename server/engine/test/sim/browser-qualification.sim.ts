@@ -8,6 +8,8 @@ import { isLineOfSight, isLineOfWalk } from '../../src/engine/GameMap.js';
 import { PlayerInfoProt } from '../../src/network/rsbuf/index.js';
 import MoveClick from '../../src/network/game/client/model/MoveClick.js';
 import MoveClickHandler from '../../src/network/game/client/handler/MoveClickHandler.js';
+import InvButton from '../../src/network/game/client/model/InvButton.js';
+import InvButtonHandler from '../../src/network/game/client/handler/InvButtonHandler.js';
 import OpHeld from '../../src/network/game/client/model/OpHeld.js';
 import OpHeldHandler from '../../src/network/game/client/handler/OpHeldHandler.js';
 import OpPlayer from '../../src/network/game/client/model/OpPlayer.js';
@@ -72,6 +74,9 @@ function dispatch(p: SimPlayer, other: SimPlayer, a: MobileAction) {
         assert.equal(a.cast, other.slot);
         assert.notEqual(a.component, 12891);
         p.inbox.push(() => new OpPlayerTHandler().handle(new OpPlayerT(other.slot, a.component), p));
+    } else if ('remove' in a) {
+        assert.equal(p.invGetSlot(94, a.slot)?.id, a.remove);
+        p.inbox.push(() => new InvButtonHandler().handle(new InvButton(1, a.remove, a.slot, 1688), p));
     } else if ('equip' in a || 'eat' in a) {
         const slot = 'equip' in a ? a.slot : a.eat;
         assert.ok(slot !== undefined);
@@ -79,7 +84,7 @@ function dispatch(p: SimPlayer, other: SimPlayer, a: MobileAction) {
         assert.equal(p.invGetSlot(93, slot)?.id, id);
         p.inbox.push(() => new OpHeldHandler().handle(new OpHeld('equip' in a ? 2 : 1, id, slot, 3214), p));
     } else {
-        const button = 'pray' in a ? 5609 + a.pray : 'rapid' in a ? a.rapid : 'special' in a ? 7562 : 0;
+        const button = 'pray' in a ? 5609 + a.pray : 'rapid' in a ? a.rapid : 'special' in a ? (a.cleave ? 7587 : 7562) : 0;
         assert.ok(button);
         p.inbox.push(() => new IfButtonHandler().handle(new IfButton(button), p));
     }
@@ -164,7 +169,7 @@ for (const [i, game] of games.entries()) {
         selfFace = -1,
         va = readA(0) as MobileView,
         vb = readB(0) as MobileView;
-    const counts = { attacks: 0, casts: 0, orders: 0, special: 0, rapid: 0, walk: 0, eat: 0, pray: 0, equip: 0 };
+    const counts = { attacks: 0, casts: 0, orders: 0, special: 0, rapid: 0, walk: 0, eat: 0, pray: 0, remove: 0, equip: 0 };
     let first = -1,
         stats: ReturnType<typeof player> | undefined;
     World.benchClock = {

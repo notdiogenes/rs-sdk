@@ -48,13 +48,19 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
         },
         setSpecialAttack(on) {
             if (!on) throw Error('Unexpected toggle');
-            emit({ special: true });
+            emit(current.weapon === 1305 ? { special: true, cleave: true } : { special: true });
             return { success: true };
         },
         clickComponent(id) {
             if (id === 1771 || id === 1756 || id === 4453) emit({ rapid: id });
             else if (id >= 5609 && id <= 5623) emit({ pray: id - 5609 });
             else throw Error('Unknown component ' + id);
+            return true;
+        },
+        clickEquipmentSlot(slot) {
+            const id = current.combat!.worn[slot];
+            if (id < 0 || current.pack.length >= 28) return false;
+            emit({ remove: id, slot });
             return true;
         },
         useInventoryItem(slot, option) {
@@ -108,7 +114,7 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
                 selfSlot: p.slot,
                 rules: 0,
                 base: Array.from(p.baseLevels),
-                quest: id => Number(p.getVar(id)),
+                quest: id => id === 440 ? Number(p.getVar(440)) : undefined,
                 x: v.x,
                 z: v.z,
                 foeX: v.foeX!,

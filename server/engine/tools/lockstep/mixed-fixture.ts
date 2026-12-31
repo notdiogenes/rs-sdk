@@ -133,6 +133,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
         eat: 0,
         pray: 0,
         walk: 0,
+        remove: 0,
         equip: 0,
         special: 0,
         rapid: 0,

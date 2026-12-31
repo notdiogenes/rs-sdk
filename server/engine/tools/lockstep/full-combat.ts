@@ -1,3 +1,4 @@
+import cues from './combat-data.js';
 import { loadoutManager } from './loadout.js';
 import { guidedExecution, type Guidance, type Execution } from './guided-execution.js';
 import { autonomous, type V15Audit } from './v15.js';
@@ -61,6 +62,7 @@ export type CombatConfig = {
     // Benchmark control for isolating translation loss on the trained equipment.
     forceTranslation?: boolean;
     loadout?: boolean;
+    switches?: boolean;
     traceGear?: (note: string) => void;
     guided?: Guidance;
     traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
@@ -78,7 +80,7 @@ export type CombatFrame = MobileView &
     Capabilities & {
         authorized: boolean;
         levels?: readonly number[];
-        quest?: (id: number) => number;
+        quest?: (id: number) => number | undefined;
         routeContact?: boolean;
         incomingStyle?: Style;
         // An observed swing or spell since the preceding decision, never a server timer.
@@ -113,7 +115,7 @@ export function fullCombat(config: CombatConfig) {
     // Only the distilled controller translates Arena freeze intent. Historical
     // checkpoints retain the interpretation they were evaluated with.
     const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
-    const gear = config.loadout ? loadoutManager(config.traceGear) : undefined;
+    const gear = config.loadout ? loadoutManager(config.traceGear, config.switches) : undefined;
     const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
     let selfLeft = 0;
     let model: Decision,
@@ -193,8 +195,14 @@ export function fullCombat(config: CombatConfig) {
         else if (v.iceCaught) frozen = t + v.iceCaught - 1;
         else if (v.caught) frozen = t + (v.active.includes(12) ? 11 : 23);
 
-        const weapon = v.usedWeapon ?? v.swing;
-        if (weapon !== undefined) {
+        // One server action can appear in separate animation and inventory
+        // frames. Attribute the spell animation to the cast, even when the
+        // previous weapon is still visible. A late echo cannot restart it.
+        const anim = v.signals?.animation ?? -1;
+        const spellAnimation = config.switches && (cues.animations as Record<number, string>)[anim] === 'magic';
+        const weapon = config.switches && anim === 1058 ? 1305 : v.usedWeapon ?? v.swing;
+        const canStart = !config.switches || t >= ready;
+        if (canStart && weapon !== undefined) {
             const rapid = v.rapid && weaponStyle(weapon) === 'ranged';
             ready = t + Math.max(0, (items[weapon]?.[2] ?? 4) - (rapid ? 2 : 1));
         }
@@ -204,7 +212,7 @@ export function fullCombat(config: CombatConfig) {
             if (n < (lastRunes.get(id) ?? 0)) cast = true;
             lastRunes.set(id, n);
         }
-        if (cast) ready = t + 4;
+        if (canStart && (cast || spellAnimation)) ready = t + 4;
         if (v.iceImpact || v.impact) nextBind = t + (v.iceImpact ?? 24) + 5;
         // A visible health update supersedes the previous estimate. Do not
         // invent two sharks for an opponent whose backpack is unobserved.
@@ -285,7 +293,7 @@ export function fullCombat(config: CombatConfig) {
             const s = v.pack!.find(x => x[1] === item);
             return !rules.noEquipment && !!s && v.canWear(item) && add({ equip: item, slot: s[0] });
         };
-        if (plan.restore && t < ready && !rules.noEquipment && kit.magic.length) {
+        if (!config.switches && plan.restore && t < ready && !rules.noEquipment && kit.magic.length) {
             for (const slot of [4, 7]) {
                 const score = (id: number) => items[id]?.[8] ?? 0;
                 const best = v.pack
@@ -331,8 +339,10 @@ export function fullCombat(config: CombatConfig) {
         const shot = ranged && gap <= Math.max(1, items[ranged][3]) && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!);
         const atHand = gap === 1 && melee !== undefined;
         const overhead = v.overhead ?? 0;
-        const spec = !rules.noSpecial && atHand && (v.energy ?? 0) >= 25 && kit.melee.find(dagger);
-        const wantsSpec = spec && (selected === 'burst' || (target.hp ?? Infinity) <= 38);
+        const cleave = config.switches && current === 1305 &&
+            (overhead !== 8 || (v.freezeLeft ?? 0) > 0) && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!);
+        const spec = !rules.noSpecial && atHand && (v.energy ?? 0) >= 25 && (cleave ? 1305 : kit.melee.find(dagger));
+        const wantsSpec = spec && (cleave ? !bind && !v.armed : selected === 'burst' || (target.hp ?? Infinity) <= 38);
         let style: Style;
         if (wantsSpec) style = 'melee';
         else if (plan.press && atHand && (!ice || !available || v.overhead === 32)) style = 'melee';
@@ -363,8 +373,8 @@ export function fullCombat(config: CombatConfig) {
             if (button) add({ rapid: button });
         }
         if (id !== current && !equip(id)) return orders;
-        if (wantsSpec && !v.armed && current === id) add({ special: true });
-        if (!rules.noEquipment) {
+        if (wantsSpec && !v.armed && current === id) add(cleave ? { special: true, cleave: true } : { special: true });
+        if (!config.switches && !rules.noEquipment) {
             const rank = (item: number) => {
                 const stats = items[item];
                 if (!stats) return 0;
@@ -398,7 +408,7 @@ export function fullCombat(config: CombatConfig) {
                 let event: Execution | undefined;
                 const orders = execute(v, result, Math.max(0,ready-t), selfLeft > 0, e => { event = e; });
                 if (event) config.traceExecution?.(event, result, orders);
-                return gear ? gear.plan(t, v, orders, calibrated) : orders;
+                return gear ? gear.plan(t, v, orders, calibrated, Math.max(0, ready - t)) : orders;
             }
             return gear && !stopped ? gear.plan(t, v, result, calibrated) : result;
         },

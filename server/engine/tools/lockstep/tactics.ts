@@ -101,8 +101,9 @@ export type MobileAction =
     | { attack: number }
     | { eat: number; id?: number }
     | { walk: [number, number]; via?: [number, number] }
-    | { special: true }
+    | { special: true; cleave?: true }
     | { pray: number }
+    | { remove: number; slot: number }
     | { equip: number; slot: number }
     | null;
 export type MobileView = View & Position & { lastSelectedMeal?: number };

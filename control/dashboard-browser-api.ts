@@ -30,6 +30,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option><option value="full">Full Combat</option></select>
 <select id="pvp-model" aria-label="Full Combat model" hidden>
 <option value="stride" selected>v15 · Stride · Frontier</option>
+<option value="switches">v15.3 · Stride · Candidate</option>
 <option value="loadout">v15.2 · Stride · Candidate</option>
 <option value="guided">v15.1 · Stride · Candidate</option>
 <option value="break-contact">v14 · Break Contact</option>

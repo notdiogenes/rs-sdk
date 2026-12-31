@@ -16,7 +16,7 @@ const ordinarySpells = [
 type Roll = {
     tick: number;
     side: number;
-    style: 'melee' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'rush' | 'burst' | 'blitz' | 'barrage';
+    style: 'melee' | 'cleave' | 'dagger' | 'ranged' | 'elemental' | 'strike' | 'flames' | 'bind' | 'wave' | 'rush' | 'burst' | 'blitz' | 'barrage';
     attack: number;
     defence: number;
     accurate: boolean;
@@ -27,7 +27,7 @@ type Roll = {
     damage?: number;
 };
 
-// Observe the two inclusive draws in pvp_hit_roll and the separate dagger
+// Observe the two inclusive draws in pvp_hit_roll and the separate special attack
 // procedure. Read bounds even on misses. Never sample or rewind the RNG.
 export function combatAudit(players: Player[], side: number, compact = false) {
     const rolls: Roll[] = [];
@@ -53,7 +53,8 @@ export function combatAudit(players: Player[], side: number, compact = false) {
         const name = s.script.info.scriptName;
         const value = Number(s.intStack[s.isp - 1]);
         const dagger = name === '[proc,pvp_dragon_dagger_spec_hit]';
-        if (dagger || name === '[proc,pvp_hit_roll]') {
+        const cleave = name === '[label,pvp_dragon_longsword_sa]';
+        if (dagger || cleave || name === '[proc,pvp_hit_roll]') {
             if (!first) {
                 first = [bound, value];
                 return;
@@ -67,7 +68,7 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             }
             const source = players[i],
                 target = players[1 - i];
-            const kind = dagger ? 0 : s.intLocals[0];
+            const kind = dagger || cleave ? 0 : s.intLocals[0];
             const magic = kind === 4;
             const spell = s.frames[s.fp - 1];
             const ancient = magic && spell.script.info.scriptName === '[proc,pvp_ancient_strike]';
@@ -89,11 +90,11 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
                 source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);
             const normal = Number(source.getVar(57));
-            const max = ice ? ({ rush: 16, burst: 22, blitz: 26, barrage: 30 }[ice]) : magic ? (ordinary ? power : charged ? 30 : 20) : dagger ? Math.floor((normal * 115) / 100) : normal;
+            const max = ice ? ({ rush: 16, burst: 22, blitz: 26, barrage: 30 }[ice]) : magic ? (ordinary ? power : charged ? 30 : 20) : cleave ? Math.floor((normal * 125) / 100) : dagger ? Math.floor((normal * 115) / 100) : normal;
             rolls.push({
                 tick,
                 side: i,
-                style: ice ? ice : dagger ? 'dagger' : bind ? 'bind' : elemental ? 'elemental' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
+                style: ice ? ice : cleave ? 'cleave' : dagger ? 'dagger' : bind ? 'bind' : elemental ? 'elemental' : wave ? 'wave' : strike ? 'strike' : magic ? 'flames' : kind === 3 ? 'ranged' : 'melee',
                 attack,
                 defence: bound,
                 accurate: a > value,

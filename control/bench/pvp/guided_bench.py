@@ -120,7 +120,7 @@ def fixture_builder(original, blocks):
     return fixtures
 
 
-def simulate(policy, blocks):
+def simulate(policy, blocks, *, entangle=False):
     # One isolated process per controller. The old simulator selects its engine
     # by module root. Restore it even on a failed audit.
     module = parity.learn.run.__globals__
@@ -155,7 +155,7 @@ def simulate(policy, blocks):
                     row["score"] = row["win"]
             if len(rows) != 2 * block[2]:
                 raise ValueError("Missing seats")
-            if (block[0] == "staff" or panel.endswith("-staff")) and any(
+            if not entangle and (block[0] == "staff" or panel.endswith("-staff")) and any(
                 r["entangle"]
                 or r["bind"]
                 or not 0 <= r["spent"] <= 60
@@ -171,7 +171,7 @@ def simulate(policy, blocks):
                         ]
                     )[:800]
                 )
-            if block[0] == "staff":
+            if not entangle and block[0] == "staff":
                 print(
                     "Max requests, max paid",
                     max(r["snare"] for r in rows),

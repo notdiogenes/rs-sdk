@@ -22,3 +22,12 @@ export const loadoutBrowser = candidateCombat(loadoutPolicy);
 export function loadoutArena(config: CombatConfig) {
     return fullCombat({ ...config, ...loadoutPolicy(config.mode, config.safety) });
 }
+
+export function switchPolicy(mode: CombatMode, safety = 50) {
+    return { ...loadoutPolicy(mode, safety), switches: true };
+}
+
+export const switchBrowser = candidateCombat(switchPolicy);
+export function switchArena(config: CombatConfig) {
+    return fullCombat({ ...config, ...switchPolicy(config.mode, config.safety) });
+}

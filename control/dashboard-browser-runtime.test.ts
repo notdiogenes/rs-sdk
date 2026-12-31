@@ -112,6 +112,7 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('<option value="stride" selected>v15 · Stride · Frontier</option>');
     expect(shell).toContain('<option value="guided">v15.1 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="loadout">v15.2 · Stride · Candidate</option>');
+    expect(shell).toContain('<option value="switches">v15.3 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="break-contact">v14 · Break Contact</option>');
     expect(shell).toContain('id="pvp-save-trace"');
     expect(shell).toContain('id="pvp-safety"');

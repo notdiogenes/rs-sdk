@@ -913,7 +913,7 @@ export class Client extends GameShell {
             foeCycles: Array.from(rival.damageCycles ?? []), foeDamage: Array.from(rival.damageValues ?? []),
             damage: Array.from(self.damageValues ?? []), energy: Math.floor(this.var[300] / 10),
             rapid: this.var[43] === 1, animation: signal?.animation, impact: signal?.castEffect,
-            quest: (id: number) => this.var[id], magicTab: this.sideIcon?.[6] ?? -1, base: Array.from(this.statBaseLevel)
+            quest: (id: number) => id === 440 ? this.var[id] : undefined, magicTab: this.sideIcon?.[6] ?? -1, base: Array.from(this.statBaseLevel)
         } : undefined;
         const eligible = duel ? duel.started && !!opponent && threats.every(p => p.key === opponent)
                               : surface || this.mainOverlayId === 197;

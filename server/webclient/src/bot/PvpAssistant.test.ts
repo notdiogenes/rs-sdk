@@ -994,3 +994,56 @@ test('v15.2 refuses an optional cape without cancelling the attack or retrying e
     expect(records.join(' ')).toContain('unconfirmed #1019');
     actor.stop();
 });
+
+const { switchBrowser } = await import('./guided-candidate');
+
+test('v15.3 waits for the hidden-quest sword to be worn before sending Cleave and Fight', async () => {
+    const { c, control, plan, say, tick, packets, actions } = await fullRing(0, 1383);
+    control.stop();
+    const inv = [1306, 3141];
+    IfType.list[3214] = { linkObjType: inv, linkObjNumber: [1, 1] } as any;
+    const sent: number[] = [], records: string[] = [];
+    c.useInventoryItem = (slot: number) => { sent.push(inv[slot] - 1); return true; };
+    c.sideIcon[0] = 2423;
+    IfType.list[2423] = { children: [7587] } as any;
+    IfType.list[7587] = { buttonText: 'Use Special Attack' } as any;
+    c.players[1].headicons = 0;
+    const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, switchBrowser);
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    tick();
+    expect(sent).toEqual([1305]);
+    expect(actions).not.toContain(7587);
+    expect(packets).toEqual([]);
+    expect(records.join(' ')).toContain('quest unknown');
+    IfType.list[1688]!.linkObjType![3] = 1306;
+    inv[0] = 1384;
+    tick(false);
+    expect(records.join(' ')).toContain('confirmed #1305');
+    expect(sent).toContain(3140);
+    expect(actions.filter(action => action === 7587)).toHaveLength(1);
+    expect(packets).toEqual([[51, 1]]);
+    actor.stop();
+});
+
+test('v15.3 can cast through a refused optional armour removal', async () => {
+    const { c, control, plan, say, tick, packets } = await fullRing(0, 1383);
+    control.stop();
+    c.statEffectiveLevel[6] = 50;
+    IfType.list[3214] = { linkObjType: [4152, 562, 558], linkObjNumber: [1, 60, 80] } as any;
+    IfType.list[1688]!.linkObjType![0] = 1164;
+    IfType.list[1688]!.linkObjType![5] = 1202;
+    const removed: number[] = [];
+    c.clickEquipmentSlot = (slot: number) => { removed.push(slot); return false; };
+    const actor = helper(c, () => {}, undefined, switchBrowser);
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    c.players[1].headicons = 32;
+    tick();
+    packets.length = 0;
+    c.players[1].headicons = 8;
+    tick();
+    expect(removed).toEqual([5, 0]);
+    expect(packets).toEqual([[138, 1, 1582]]);
+    actor.stop();
+});

@@ -1,4 +1,4 @@
-import { loadoutArena, guidedArena } from '../../webclient/src/bot/guided-candidate.js';
+import { loadoutArena, guidedArena, switchArena } from '../../webclient/src/bot/guided-candidate.js';
 import { test, expect } from 'bun:test';
 import { loadoutManager, denied, fits } from '../tools/lockstep/loadout.js';
 import { supplies } from '../tools/lockstep/combat-loadout.js';
@@ -147,3 +147,114 @@ for (const venue of ['arena', 'duel', 'wilderness']) {
         }
     });
 }
+
+const switchConfig = {
+    mode: 'deathmatch' as const,
+    seat: 0 as const,
+    opponent: 23,
+    map: { walk: () => true, sight: () => true }
+};
+test('v15.3 treats hidden quest state as unverified and stops after a failed attempt', () => {
+    const v = kit([1305], 4675);
+    v.quest = () => undefined;
+    const m = loadoutManager(undefined, true);
+    const order = { extras: [{ equip: 1305, slot: 0 }], primary: attack.primary };
+    for (let t = 0; t < 6; t++) {
+        const observed = m.observe(t, v);
+        expect(observed.canWear(1305)).toBe(t < 3);
+        const next = m.plan(t, observed, order, false);
+        expect(next.extras.length).toBe(+(t === 0));
+        expect(next.primary).toBeNull();
+    }
+    expect(denied(1305, {}, levels, () => 5, true)).toContain('quest');
+    expect(denied(1305, { noWeapons: true }, levels, () => undefined, true)).toContain('duel');
+});
+test('v15.3 scores a staff swing as melee and pre-gears during the held cooldown', () => {
+    const v = kit([3140, 1305], 1383);
+    v.worn![4] = 4091;
+    v.incomingStyle = 'melee';
+    const m = loadoutManager(undefined, true);
+    expect(m.plan(0, m.observe(0, v), attack, false).extras).toEqual([{ equip: 3140, slot: 0 }]);
+    const under = kit([3140, 1305], 1383);
+    under.worn![4] = 4091;
+    under.foe.distance = 0;
+    under.freezeLeft = 12;
+    under.quest = () => undefined;
+    const gear = loadoutManager(undefined, true);
+    const walk = { extras: [], primary: { walk: [3107, 3753] as [number, number] } };
+    const result = gear.plan(0, gear.observe(0, under), walk, false, 3);
+    expect(result.primary).toEqual(walk.primary);
+    expect(result.extras).toEqual([
+        { equip: 1305, slot: 1 },
+        { equip: 3140, slot: 0 }
+    ]);
+    expect(gear.plan(1, gear.observe(1, under), walk, false, 2).extras).toHaveLength(0);
+    const other = loadoutManager(undefined, true);
+    expect(other.plan(0, other.observe(0, under), { extras: [], primary: { eat: 1 } }, false, 3).extras).toEqual([]);
+});
+test('v15.3 swaps torso and removes casting penalties within space and action limits', () => {
+    for (const free of [0, 1, 2]) {
+        const v = kit([4091, ...Array(27 - free).fill(1931)], 1383);
+        v.worn![4] = 3140;
+        v.worn![5] = 1201;
+        v.worn![0] = 1163;
+        const m = loadoutManager(undefined, true);
+        const next = m.plan(0, m.observe(0, v), { primary: { cast: 23, component: 1592 }, extras: [] }, false);
+        expect(next.extras).toEqual([
+            { equip: 4091, slot: 0 },
+            ...[
+                { remove: 1201, slot: 5 },
+                { remove: 1163, slot: 0 }
+            ].slice(0, free)
+        ]);
+    }
+});
+test('v15.3 requires a confirmed dragon longsword, energy, adjacency and duel permission before Cleave', () => {
+    for (const [weapon, energy, noSpecial, armed, gap, expected] of [
+        [1305, 25, false, false, 1, true],
+        [1305, 24, false, false, 1, false],
+        [1305, 100, true, false, 1, false],
+        [1305, 100, false, true, 1, false],
+        [1305, 100, false, false, 2, false],
+        [1383, 100, false, false, 1, false]
+    ] as const) {
+        const v = kit(weapon === 1305 ? [] : [1305], weapon);
+        v.energy = energy;
+        v.armed = armed;
+        v.foe.distance = gap;
+        v.rules = { noSpecial };
+        const orders = switchArena(switchConfig).step(0, v);
+        expect(orders.extras.some(a => a && 'special' in a && a.cleave)).toBe(expected);
+        if (expected) expect(orders.primary).toEqual(attack.primary);
+    }
+});
+test('v15.3 coalesces cast animation and late rune debit, then accepts a fresh swing', () => {
+    const seen: number[] = [];
+    const actor = switchArena({ ...switchConfig, traceExecution: event => seen.push(event.readyIn) });
+    const v = kit([561, 557], 1383);
+    v.pack![0][2] = 20;
+    v.pack![1][2] = 40;
+    for (let t = 0; t <= 7; t++) {
+        if (t === 2) v.pack![0][2] -= 4;
+        actor.step(t, {
+            ...v,
+            signals: { animation: t === 1 ? 710 : undefined },
+            usedWeapon: t === 1 ? 4675 : t === 6 ? 1305 : undefined
+        });
+    }
+    expect(seen.slice(1)).toEqual([4, 3, 2, 1, 0, 4, 3]);
+});
+
+test('v15.3 keeps a lone defensive shield and leaves a one-click whip switch for the strike', () => {
+    const v = kit([4151], 1383);
+    v.worn![5] = 1185;
+    const gear = loadoutManager(undefined, true);
+    const cast = { primary: { cast: 23, component: 1582 }, extras: [] };
+    expect(gear.plan(0, gear.observe(0, v), cast, false).extras).toEqual([]);
+    v.foe.distance = 0;
+    v.freezeLeft = 12;
+    expect(gear.plan(1, gear.observe(1, v), { primary: null, extras: [] }, false, 3).extras).toEqual([]);
+    const swap = { primary: attack.primary, extras: [{ equip: 4151, slot: 0 }] };
+    v.foe.distance = 1;
+    expect(gear.plan(4, gear.observe(4, v), swap, false)).toEqual(swap);
+});
