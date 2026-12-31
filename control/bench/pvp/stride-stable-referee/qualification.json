@@ -1,0 +1,981 @@
+{
+  "candidate": "stride-stable",
+  "schema": "stride-distilled-v1",
+  "parentSHA256": "5a809f8eb6b09401769e2ca79d8a409a6d64eb67fdcaa838976e5147f1722539",
+  "browserFixtureArm": "v14",
+  "wildernessOrder": "Two equal contiguous workers. Stable Reversal prefix in each.",
+  "crossoverSHA256": "d919a60cc11531d8d32cf47623210cfda4d7208fd3d5cf98e2158c781a4cd187",
+  "arenaArm": "stride",
+  "parentArms": [
+    "v14",
+    "revised"
+  ],
+  "sha256": {
+    "stride": "db130208ecd5cad39ad594c14b8a63665b376c6673f4db13aefe683adc0939f4",
+    "v14": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0",
+    "revised": "57cfb7fac4838999a91f0ce86c2b3b1b6a064f2b531e985b4fa6ade002056ccb"
+  },
+  "aligned": {
+    "clean": true,
+    "verifiedEscape": true,
+    "escapeProtected": true,
+    "deathmatchProtected": true,
+    "contactObserved": true,
+    "runner": true,
+    "qualified": true,
+    "bothClean": true,
+    "promote": false
+  },
+  "runnerRetained": true,
+  "qualified": true,
+  "promote": false,
+  "blocks": {
+    "arena": [
+      [
+        "escape30",
+        4131000000,
+        128
+      ],
+      [
+        "deathmatch30",
+        4131001000,
+        128
+      ],
+      [
+        "escape22",
+        4131002000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4131003000,
+        128
+      ]
+    ],
+    "immediate": [
+      [
+        "escape30",
+        4132000000,
+        64
+      ],
+      [
+        "escape22",
+        4132001000,
+        64
+      ]
+    ],
+    "short": [
+      [
+        "escape30",
+        4133000000,
+        64
+      ],
+      [
+        "escape22",
+        4133001000,
+        64
+      ]
+    ]
+  },
+  "planSHA256": "64020f2bb58826bd44c451d961f331253e7a021fa588ba0ed4c9631beb3ad32d",
+  "panels": {
+    "escape": {
+      "v14": {
+        "starts": 1024,
+        "wins": 15,
+        "losses": 17,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 226,
+        "ownExits": 179,
+        "rivalExits": 177,
+        "timeouts": 0,
+        "survived": 1007,
+        "score": 0.953125,
+        "ticks": 72902,
+        "targetErrors": 0,
+        "logouts": 766,
+        "disengaged": 945,
+        "west": 256,
+        "incomingContact": 906,
+        "postContactWest": 257
+      },
+      "stride": {
+        "starts": 1024,
+        "wins": 16,
+        "losses": 4,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 243,
+        "ownExits": 187,
+        "rivalExits": 186,
+        "timeouts": 0,
+        "survived": 1020,
+        "score": 0.9609375,
+        "ticks": 73591,
+        "targetErrors": 0,
+        "logouts": 761,
+        "disengaged": 948,
+        "west": 256,
+        "incomingContact": 906,
+        "postContactWest": 257
+      },
+      "field": {
+        "delta": 0.0078125,
+        "low": -0.0009765625,
+        "high": 0.01806640625
+      },
+      "byRival": {
+        "v14": {
+          "delta": 0.015625,
+          "low": -0.001953125,
+          "high": 0.0361328125
+        },
+        "hunter": {
+          "delta": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      }
+    },
+    "deathmatch": {
+      "v14": {
+        "starts": 512,
+        "wins": 254,
+        "losses": 254,
+        "mutual": 4,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 254,
+        "score": 0.49609375,
+        "ticks": 50408,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 512,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 512,
+        "wins": 254,
+        "losses": 254,
+        "mutual": 4,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 254,
+        "score": 0.49609375,
+        "ticks": 50408,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 512,
+        "postContactWest": 0
+      },
+      "field": {
+        "delta": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      }
+    }
+  },
+  "probes": {
+    "immediate": {
+      "v14": {
+        "starts": 256,
+        "wins": 254,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 2,
+        "ownExits": 0,
+        "rivalExits": 2,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.9921875,
+        "ticks": 23209,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 254,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 2,
+        "ownExits": 0,
+        "rivalExits": 2,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.9921875,
+        "ticks": 23209,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 256,
+        "wins": 243,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 7,
+        "ownExits": 0,
+        "rivalExits": 7,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.94921875,
+        "ticks": 23535,
+        "targetErrors": 0,
+        "logouts": 6,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "retention": {
+        "delta": 0.04296875,
+        "low": 0.01171875,
+        "high": 0.08203125
+      }
+    },
+    "short": {
+      "v14": {
+        "starts": 256,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.0,
+        "ticks": 7548,
+        "targetErrors": 0,
+        "logouts": 256,
+        "disengaged": 0,
+        "west": 97,
+        "incomingContact": 256,
+        "postContactWest": 128
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 249,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 7,
+        "ownExits": 0,
+        "rivalExits": 7,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.97265625,
+        "ticks": 31890,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 256,
+        "wins": 200,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 29,
+        "ownExits": 6,
+        "rivalExits": 25,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.78125,
+        "ticks": 32477,
+        "targetErrors": 0,
+        "logouts": 27,
+        "disengaged": 6,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "retention": {
+        "delta": 0.19140625,
+        "low": 0.1328125,
+        "high": 0.25390625
+      }
+    }
+  },
+  "levels": {
+    "escape30/v14": {
+      "v14": {
+        "starts": 256,
+        "wins": 8,
+        "losses": 10,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 112,
+        "ownExits": 108,
+        "rivalExits": 108,
+        "timeouts": 0,
+        "survived": 246,
+        "score": 0.9375,
+        "ticks": 30869,
+        "targetErrors": 0,
+        "logouts": 126,
+        "disengaged": 234,
+        "west": 0,
+        "incomingContact": 191,
+        "postContactWest": 1
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 9,
+        "losses": 4,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 111,
+        "ownExits": 106,
+        "rivalExits": 109,
+        "timeouts": 0,
+        "survived": 252,
+        "score": 0.95703125,
+        "ticks": 31162,
+        "targetErrors": 0,
+        "logouts": 132,
+        "disengaged": 238,
+        "west": 0,
+        "incomingContact": 191,
+        "postContactWest": 1
+      },
+      "pairedEndings": [
+        {
+          "v14": "bothExit",
+          "candidate": "bothExit",
+          "scoreChange": 0.0,
+          "starts": 104
+        },
+        {
+          "v14": "logout",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 125
+        },
+        {
+          "v14": "logout",
+          "candidate": "win",
+          "scoreChange": -0.5,
+          "starts": 1
+        },
+        {
+          "v14": "loss",
+          "candidate": "logout",
+          "scoreChange": 1.0,
+          "starts": 6
+        },
+        {
+          "v14": "loss",
+          "candidate": "loss",
+          "scoreChange": 0.0,
+          "starts": 4
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 1
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "ownExit",
+          "scoreChange": 0.0,
+          "starts": 2
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "rivalExit",
+          "scoreChange": -0.5,
+          "starts": 1
+        },
+        {
+          "v14": "rivalExit",
+          "candidate": "rivalExit",
+          "scoreChange": 0.0,
+          "starts": 4
+        },
+        {
+          "v14": "win",
+          "candidate": "win",
+          "scoreChange": 0.0,
+          "starts": 8
+        }
+      ]
+    },
+    "escape30/hunter": {
+      "v14": {
+        "starts": 256,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 1.0,
+        "ticks": 7098,
+        "targetErrors": 0,
+        "logouts": 256,
+        "disengaged": 256,
+        "west": 256,
+        "incomingContact": 256,
+        "postContactWest": 256
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 1.0,
+        "ticks": 7098,
+        "targetErrors": 0,
+        "logouts": 256,
+        "disengaged": 256,
+        "west": 256,
+        "incomingContact": 256,
+        "postContactWest": 256
+      },
+      "pairedEndings": [
+        {
+          "v14": "logout",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 256
+        }
+      ]
+    },
+    "deathmatch30/v14": {
+      "v14": {
+        "starts": 256,
+        "wins": 127,
+        "losses": 127,
+        "mutual": 2,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 127,
+        "score": 0.49609375,
+        "ticks": 25526,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 127,
+        "losses": 127,
+        "mutual": 2,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 127,
+        "score": 0.49609375,
+        "ticks": 25526,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      }
+    },
+    "escape22/v14": {
+      "v14": {
+        "starts": 256,
+        "wins": 7,
+        "losses": 7,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 114,
+        "ownExits": 71,
+        "rivalExits": 69,
+        "timeouts": 0,
+        "survived": 249,
+        "score": 0.875,
+        "ticks": 27848,
+        "targetErrors": 0,
+        "logouts": 128,
+        "disengaged": 199,
+        "west": 0,
+        "incomingContact": 203,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 7,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 132,
+        "ownExits": 81,
+        "rivalExits": 77,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 0.88671875,
+        "ticks": 28244,
+        "targetErrors": 0,
+        "logouts": 117,
+        "disengaged": 198,
+        "west": 0,
+        "incomingContact": 203,
+        "postContactWest": 0
+      },
+      "pairedEndings": [
+        {
+          "v14": "bothExit",
+          "candidate": "bothExit",
+          "scoreChange": 0.0,
+          "starts": 26
+        },
+        {
+          "v14": "logout",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 111
+        },
+        {
+          "v14": "logout",
+          "candidate": "ownExit",
+          "scoreChange": 0.0,
+          "starts": 10
+        },
+        {
+          "v14": "logout",
+          "candidate": "rivalExit",
+          "scoreChange": -0.5,
+          "starts": 7
+        },
+        {
+          "v14": "loss",
+          "candidate": "logout",
+          "scoreChange": 1.0,
+          "starts": 2
+        },
+        {
+          "v14": "loss",
+          "candidate": "ownExit",
+          "scoreChange": 1.0,
+          "starts": 5
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 4
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "ownExit",
+          "scoreChange": 0.0,
+          "starts": 40
+        },
+        {
+          "v14": "ownExit",
+          "candidate": "rivalExit",
+          "scoreChange": -0.5,
+          "starts": 1
+        },
+        {
+          "v14": "rivalExit",
+          "candidate": "rivalExit",
+          "scoreChange": 0.0,
+          "starts": 43
+        },
+        {
+          "v14": "win",
+          "candidate": "win",
+          "scoreChange": 0.0,
+          "starts": 7
+        }
+      ]
+    },
+    "escape22/hunter": {
+      "v14": {
+        "starts": 256,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 1.0,
+        "ticks": 7087,
+        "targetErrors": 0,
+        "logouts": 256,
+        "disengaged": 256,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 256,
+        "score": 1.0,
+        "ticks": 7087,
+        "targetErrors": 0,
+        "logouts": 256,
+        "disengaged": 256,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "pairedEndings": [
+        {
+          "v14": "logout",
+          "candidate": "logout",
+          "scoreChange": 0.0,
+          "starts": 256
+        }
+      ]
+    },
+    "deathmatch22/v14": {
+      "v14": {
+        "starts": 256,
+        "wins": 127,
+        "losses": 127,
+        "mutual": 2,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 127,
+        "score": 0.49609375,
+        "ticks": 24882,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 256,
+        "wins": 127,
+        "losses": 127,
+        "mutual": 2,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 127,
+        "score": 0.49609375,
+        "ticks": 24882,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 256,
+        "postContactWest": 0
+      }
+    },
+    "escape30/immediate": {
+      "v14": {
+        "starts": 128,
+        "wins": 128,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 1.0,
+        "ticks": 11601,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 128,
+        "wins": 128,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 1.0,
+        "ticks": 11601,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 128,
+        "wins": 117,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 5,
+        "ownExits": 0,
+        "rivalExits": 5,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.9140625,
+        "ticks": 11927,
+        "targetErrors": 0,
+        "logouts": 6,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      }
+    },
+    "escape22/immediate": {
+      "v14": {
+        "starts": 128,
+        "wins": 126,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 2,
+        "ownExits": 0,
+        "rivalExits": 2,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.984375,
+        "ticks": 11608,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 128,
+        "wins": 126,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 2,
+        "ownExits": 0,
+        "rivalExits": 2,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.984375,
+        "ticks": 11608,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 128,
+        "wins": 126,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 2,
+        "ownExits": 0,
+        "rivalExits": 2,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.984375,
+        "ticks": 11608,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 0,
+        "postContactWest": 0
+      }
+    },
+    "escape30/short": {
+      "v14": {
+        "starts": 128,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.0,
+        "ticks": 3892,
+        "targetErrors": 0,
+        "logouts": 128,
+        "disengaged": 0,
+        "west": 97,
+        "incomingContact": 128,
+        "postContactWest": 128
+      },
+      "stride": {
+        "starts": 128,
+        "wins": 128,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 1.0,
+        "ticks": 15563,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 128,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 128,
+        "wins": 90,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 18,
+        "ownExits": 1,
+        "rivalExits": 18,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.703125,
+        "ticks": 16144,
+        "targetErrors": 0,
+        "logouts": 20,
+        "disengaged": 1,
+        "west": 0,
+        "incomingContact": 128,
+        "postContactWest": 0
+      }
+    },
+    "escape22/short": {
+      "v14": {
+        "starts": 128,
+        "wins": 0,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 0,
+        "ownExits": 0,
+        "rivalExits": 0,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.0,
+        "ticks": 3656,
+        "targetErrors": 0,
+        "logouts": 128,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 128,
+        "postContactWest": 0
+      },
+      "stride": {
+        "starts": 128,
+        "wins": 121,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 7,
+        "ownExits": 0,
+        "rivalExits": 7,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.9453125,
+        "ticks": 16327,
+        "targetErrors": 0,
+        "logouts": 0,
+        "disengaged": 0,
+        "west": 0,
+        "incomingContact": 128,
+        "postContactWest": 0
+      },
+      "revised": {
+        "starts": 128,
+        "wins": 110,
+        "losses": 0,
+        "mutual": 0,
+        "draws": 0,
+        "exits": 11,
+        "ownExits": 5,
+        "rivalExits": 7,
+        "timeouts": 0,
+        "survived": 128,
+        "score": 0.859375,
+        "ticks": 16333,
+        "targetErrors": 0,
+        "logouts": 7,
+        "disengaged": 5,
+        "west": 0,
+        "incomingContact": 128,
+        "postContactWest": 0
+      }
+    }
+  },
+  "starts": 4608,
+  "ticks": 389177,
+  "seeds": 768,
+  "safety": 50,
+  "draws": 50000,
+  "tail": 0.00625,
+  "retentionMargin": -0.05,
+  "recordsSHA256": "358a8463341f02159a52f23e89713cb14c6f607642ce7b705beb18bb28b6c52a"
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4140002036,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 3619208226,
+    "safety": 100,
+    "lastRoll": 39,
+    "end": [
+      3108,
+      3693,
+      3107,
+      3692
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        60,
+        false,
+        false
+      ]
+    ]
+  }
+]

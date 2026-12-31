@@ -1,0 +1,91 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        4140000000,
+        128
+      ],
+      [
+        "escape22",
+        4140002000,
+        128
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        4140001000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4140003000,
+        128
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        4140000128,
+        128
+      ],
+      [
+        "duel",
+        4140002128,
+        128
+      ]
+    ]
+  },
+  "scheduleSHA256": "5c16b8311d2b9f1491ad84c31ab8f7670c3e4e1a3f905a75aab44b7f05d7456b",
+  "sha256": {
+    "v14": "5a809f8eb6b09401769e2ca79d8a409a6d64eb67fdcaa838976e5147f1722539",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958",
+    "incumbent": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0",
+    "revised": "57cfb7fac4838999a91f0ce86c2b3b1b6a064f2b531e985b4fa6ade002056ccb",
+    "parent": "10d0fef6a2fd1a99efec143705083b66776f78c0800597610178d4af9e26ece6"
+  },
+  "seeds": 768,
+  "starts": 5120,
+  "mainStarts": 3072,
+  "ticks": 684899,
+  "safety": {
+    "values": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "pairedSeeds": 128,
+    "firstPerLevel": 64,
+    "additionalStarts": 2048
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Stride attacks the assigned target on open ground",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop",
+    "Browser qualification \u00b7 a single movement packet preserves the turn and stops before an unreachable corner",
+    "Browser qualification \u00b7 safety reaches the shared policy at all five settings"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level, equipment group"
+  },
+  "gates": {
+    "safety": true,
+    "venues": false,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": true
+  },
+  "passed": false,
+  "startsSHA256": "555e9cd3c153084bf2377798129a300ae9422ba4f28b4fb0a3c68264328205bd",
+  "kitsSHA256": "21d8b8700d1139e07a812c7cd99fba5c93f6bd2c57bb44f365966d0800da1ae7"
+}

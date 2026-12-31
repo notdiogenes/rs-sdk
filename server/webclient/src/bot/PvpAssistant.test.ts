@@ -650,14 +650,18 @@ test('Corrected v14 waits for browser authorization, leaves logout manual and ho
     }
 });
 
-const distill = process.env.DISTILL === '1';
+const stableStride = process.env.STRIDE_STABLE === '1';
+const { strideStablePolicy } = await import('./stride-stable-candidate');
+const nextStride = stableStride || process.env.STRIDE_NEXT === '1';
+const { strideNextPolicy } = await import('./stride-next-candidate');
+const distill = nextStride || process.env.DISTILL === '1';
 const { distilledPolicy } = await import('./distilled-candidate');
 const originalStride = !distill && process.env.STRIDE_ARCHIVE === '1';
 const { stridePolicy } = await import('./stride-candidate');
 const { candidateCombat: strideCombat } = await import('../../../engine/tools/lockstep/duel-combat');
 const archivedStride = (await import('../../../../control/bench/pvp/stride/model.json')).default;
 const testedPolicy = (mode: 'escape' | 'deathmatch', safety?: number) =>
-    distill ? distilledPolicy(mode, safety) : stridePolicy(mode, safety, originalStride ? archivedStride : undefined);
+    stableStride ? strideStablePolicy(mode, safety) : nextStride ? strideNextPolicy(mode, safety) : distill ? distilledPolicy(mode, safety) : stridePolicy(mode, safety, originalStride ? archivedStride : undefined);
 
 // Run identical byte-level checks on the archived and current checkpoints.
 for (const [prefix, browserCandidate] of [

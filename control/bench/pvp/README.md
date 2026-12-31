@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Stride, continued distillation](STRIDE-NEXT.md) · [Arena qualification](stride-stable-referee/qualification.json) · [Browser qualification](stride-stable-referee/browser/study.json)
+
 [v15 · Stride, distilled](DISTILL.md) · [Arena qualification](distill-referee/qualification.json) · [Browser qualification](distill-referee/browser/study.json)
 
 [v15 · Stride, initial revisions](STRIDE.md) · [Arena qualification](stride-referee/second/qualification.json) · [Browser qualification](stride-referee/second/browser/study.json)
