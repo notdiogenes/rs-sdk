@@ -676,6 +676,8 @@ export class Client extends GameShell {
 
     // rs-sdk: Callback fired when a game tick is received (PLAYER_INFO packet processed)
     // Separate from the SDK callback. Only the Fleet Desk game window installs this.
+    duelCapture?: import('../../../engine/tools/lockstep/duel-port.js').DuelCapture;
+    private assistantTick = false;
     pvpAssistant?: { tick(): void; draft(text: string): boolean; stop(): void };
     private onGameTickCallback: (() => void) | null = null;
 
@@ -910,6 +912,11 @@ export class Client extends GameShell {
             foeZ: this.mapBuildBaseZ + (rival.routeZ?.[0] ?? (rival.z >> 7)),
             foeHp: rival.combatCycle > Client.loopCycle ? rival.health : null,
             foeMax: rival.combatCycle > Client.loopCycle ? rival.totalHealth : null,
+            ...(duel && this.duelCapture ? {
+                foeTypes: Array.from(rival.damageTypes ?? []),
+                foeWorn: Array.from(rival.appearance ?? [], id => id >= 512 ? id - 512 : -1),
+                effective: Array.from(levels)
+            } : {}),
             foeCycles: Array.from(rival.damageCycles ?? []), foeDamage: Array.from(rival.damageValues ?? []),
             damage: Array.from(self.damageValues ?? []), energy: Math.floor(this.var[300] / 10),
             rapid: this.var[43] === 1, animation: signal?.animation, impact: signal?.castEffect,
@@ -5202,6 +5209,7 @@ export class Client extends GameShell {
         }
 
         this.stream = null;
+        this.duelCapture?.result('disconnect');
         this.pvpAssistant?.stop();
         this.pvpSignals?.clear();
         this.ingame = false;
@@ -5252,6 +5260,7 @@ export class Client extends GameShell {
 
         const oldStream = this.stream;
 
+        this.duelCapture?.result('disconnect');
         this.pvpAssistant?.stop();
         this.pvpSignals?.clear();
         this.ingame = false;
@@ -8706,6 +8715,8 @@ export class Client extends GameShell {
             this.out.p2(startX + this.mapBuildBaseX);
             this.out.p2(startZ + this.mapBuildBaseZ);
 
+            if (!this.assistantTick && type !== 2)
+                this.duelCapture?.manual('move', this.mapBuildBaseX + this.routeX[0], this.mapBuildBaseZ + this.routeZ[0], type);
             this.minimapFlagX = this.routeX[0];
             this.minimapFlagZ = this.routeZ[0];
 
@@ -9043,6 +9054,9 @@ export class Client extends GameShell {
                 const comId: number = this.in.g2();
                 const text = this.in.gjstr();
 
+                // duel_win:com_91, including the victory path without a game message.
+                if (comId === 6825 && text.startsWith('You are victorious!'))
+                    this.duelCapture?.result(text.includes('resigned') ? 'resigned' : 'victory');
                 IfType.list[comId].text = text;
                 getDialogPageId(this);
 
@@ -9302,8 +9316,13 @@ export class Client extends GameShell {
                 this.getPlayerPos(this.in, this.psize);
                 this.awaitingPlayerInfo = false;
 
+                if (this.duelCapture && (this.duelStarted || this.duelCapture.active)) {
+                    try { this.duelCapture.tick(this.pvpFrame()); }
+                    catch { this.duelCapture.result('disconnect'); }
+                }
+                this.assistantTick = true;
                 try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop(); }
-                finally { this.pvpSignals?.clear(); }
+                finally { this.assistantTick = false; this.pvpSignals?.clear(); }
                 // Publish this tick only after its player update is fully decoded.
                 if (this.onGameTickCallback) {
                     this.onGameTickCallback();
@@ -9316,6 +9335,8 @@ export class Client extends GameShell {
             if (this.ptype === ServerProt.MESSAGE_GAME) {
                 const message: string = this.in.gjstr();
 
+                if (message === 'Oh dear you are dead!') this.duelCapture?.result('death');
+                if (message === 'Your opponent timed out, there was no winner!') this.duelCapture?.result('timeout');
                 if (message.endsWith(':tradereq:')) {
                     const player: string = message.substring(0, message.indexOf(':'));
                     const username = JString.toUserhash(player);
@@ -11802,6 +11823,7 @@ export class Client extends GameShell {
                 }
 
                 if (action === MiniMenuAction.OP_PLAYER2) {
+                    this.duelCapture?.manual('fight', a);
                     this.out.p1Enc(ClientProt.OPPLAYER2);
                 }
 
@@ -11885,6 +11907,7 @@ export class Client extends GameShell {
                 this.crossMode = 2;
                 this.crossCycle = 0;
 
+                this.duelCapture?.manual('cast', a, this.targetComId);
                 this.out.p1Enc(ClientProt.OPPLAYERT);
                 this.out.p2(a);
                 this.out.p2(this.targetComId);
@@ -11936,6 +11959,7 @@ export class Client extends GameShell {
                 this.out.p1Enc(ClientProt.OPHELD5);
             }
 
+            this.duelCapture?.manual('item', action, a, b, c);
             this.out.p2(a);
             this.out.p2(b);
             this.out.p2(c);
@@ -12083,6 +12107,7 @@ export class Client extends GameShell {
                 this.out.p1Enc(ClientProt.INV_BUTTON5);
             }
 
+            this.duelCapture?.manual('inventory', action, a, b, c);
             this.out.p2(a);
             this.out.p2(b);
             this.out.p2(c);
@@ -12111,12 +12136,14 @@ export class Client extends GameShell {
             }
 
             if (notify) {
+                this.duelCapture?.manual('component', c);
                 this.out.p1Enc(ClientProt.IF_BUTTON);
                 this.out.p2(c);
             }
         }
 
         if (action === MiniMenuAction.TOGGLE_BUTTON) {
+            this.duelCapture?.manual('component', c);
             this.out.p1Enc(ClientProt.IF_BUTTON);
             this.out.p2(c);
 
@@ -12130,6 +12157,7 @@ export class Client extends GameShell {
         }
 
         if (action === MiniMenuAction.SELECT_BUTTON) {
+            this.duelCapture?.manual('component', c);
             this.out.p1Enc(ClientProt.IF_BUTTON);
             this.out.p2(c);
 

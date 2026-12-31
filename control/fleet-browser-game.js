@@ -1,3 +1,4 @@
+import { browserDuels } from './duel-upload.ts';
 import { v161Browser } from '../server/webclient/src/bot/v161-candidate.ts';
 import { v16Browser } from '../server/webclient/src/bot/v16-candidate.ts';
 import { guidedBrowser, loadoutBrowser, switchBrowser } from '../server/webclient/src/bot/guided-candidate.ts';
@@ -63,6 +64,7 @@ async function play() {
     status.textContent = 'Switching clients…';
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
+    game.duelCapture = browserDuels(bot, process.env.FLEET_BROWSER_REVISION);
     const assistant = installAssistant(game, { stride: strideStableBrowser, guided: guidedBrowser, loadout: loadoutBrowser, switches: switchBrowser, v16: v16Browser, v161: v161Browser, 'break-contact': unifiedBrowser });
     back.disabled = false;
     back.onclick = async () => {

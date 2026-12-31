@@ -1,3 +1,5 @@
+import type { MobileAction } from './duel-port.js';
+export type { MobileAction } from './duel-port.js';
 import { hunter, type Chase } from './breakaway.js';
 import { population, type PopulationPlan } from './population.js';
 import { rushRead, type RushRead } from './rush-read.js';
@@ -94,18 +96,6 @@ export type Position = {
     points: number;
     active: number[];
 };
-export type MobileAction =
-    | { rapid: 1771 | 1756 | 4453 }
-    | { charge: true }
-    | { cast: number; component: number }
-    | { attack: number }
-    | { eat: number; id?: number }
-    | { walk: [number, number]; via?: [number, number] }
-    | { special: true; cleave?: true }
-    | { pray: number }
-    | { remove: number; slot: number }
-    | { equip: number; slot: number }
-    | null;
 export type MobileView = View & Position & { lastSelectedMeal?: number };
 export function result(views: (View | MobileView)[]) {
     if (views.some(v => v.dead)) return 'ko';

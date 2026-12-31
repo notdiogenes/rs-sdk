@@ -1073,3 +1073,41 @@ for (const [version, browser] of [['v16', v16Browser], ['v16.1', v161Browser]] a
         actor.stop();
     });
 }
+
+for (const outcome of ['victory', 'death'] as const) {
+    test('decoded FIGHT! through ' + outcome + ' records only the marked duel, including manual play', async () => {
+        const { duelCapture } = await import('../../../../control/duel-capture.js');
+        const { c, receive, control } = await ring();
+        control.stop();
+        const saved: import('../../../../control/duel-capture.js').Duel[] = [];
+        c.duelCapture = duelCapture('Scout', 'local', fight => saved.push(fight));
+        c.entityUpdateIds = [];
+        c.localPlayer = c.players[2047] = Object.assign(new ClientPlayer(), c.localPlayer);
+        const update = (...bytes: number[]) => receive(ServerProt.PLAYER_INFO, [0x80, 0x47, 0xff, ...bytes]);
+        const bytes = (s: string) => Array.from(new TextEncoder().encode(s + '\n'));
+        await update(PlayerUpdate.SAY, ...bytes('1'));
+        await update(PlayerUpdate.SAY, ...bytes('FIGHT!'));
+        c.out = {p1Enc() {}, p2() {}};
+        c.tryMove = () => true;
+        Object.assign(c.players[1], { routeX: [3], routeZ: [2] });
+        const { MiniMenuAction } = await import('#/client/MiniMenuAction.js');
+        Object.assign(c, { menuAction: [MiniMenuAction.OP_PLAYER2], menuParamA: [1], menuParamB: [0], menuParamC: [0] });
+        c.doAction(0);
+        await update(PlayerUpdate.HITMARK, 2, 1, 40, 99);
+        expect(saved).toHaveLength(0);
+        await receive(ServerProt.HINT_ARROW, [0,0,0,0,0,0]);
+        await update(PlayerUpdate.SAY, ...bytes('after'));
+        if (outcome === 'victory') {
+            IfType.list[6825] = {} as any;
+            c.sideIcon = [];
+            await receive(ServerProt.IF_SETTEXT, [26,169,...bytes('You are victorious!')]);
+        } else await receive(ServerProt.MESSAGE_GAME, bytes('Oh dear you are dead!'));
+        expect(saved).toHaveLength(1);
+        const fight = saved[0]!;
+        expect(fight.result).toBe(outcome);
+        expect(fight.frames).toHaveLength(2);
+        expect(fight.frames[0]!.manual).toEqual([['fight', 1]]);
+        expect(fight.opponent).toBe('Rival');
+        expect(JSON.stringify(fight)).not.toContain('Nearby');
+    });
+}

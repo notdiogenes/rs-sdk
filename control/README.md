@@ -248,6 +248,8 @@ confirmation.
 
 ### PvP Assistant in Browser
 
+[In-game duel recording](bench/pvp/DUEL-CAPTURE.md) saves wins, losses and incomplete encounters to private Fight history automatically, including manual play.
+
 The **Client** label shows the first eight characters of the game revision loaded in that window. After an update, choose **Return to VPS** and reopen **Browser** to load the new client. [Browser releases](dashboard-browser-bundle.ts)
 
 Open **Browser** on the bot card and use **PvP Assistant** below the game. Choose a mode and press **Arm**. Choose **Escape** or **Deathmatch** for the Wilderness. Full Combat uses Deathmatch in the Duel Arena. Every window starts off. The helper reads the current inventory, equipment, levels and active autocast. It never banks or fits a loadout. [Browser controls](fleet-pvp-assistant.ts) · [Decision rules](../server/engine/tools/lockstep/assistant.ts)

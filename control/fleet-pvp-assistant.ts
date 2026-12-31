@@ -141,12 +141,14 @@ export function helper(
                 input => {
                     if (current !== policy) return;
                     const ok = dispatch(game, input);
+                    game.duelCapture?.order(input, ok ? 'sent' : 'blocked');
                     if (!ok && 'pray' in input && input.pray >= 12) protectionBlocked = true;
                     sent.push(label(input) + (ok ? '' : ' (blocked)'));
                 }
             );
             if (current !== policy) return;
             if (current.phase === 'disabled') return stop();
+            if (current.mode === 'observe') for (const a of current.proposed) game.duelCapture?.order(a, 'proposed');
             const labels = current.mode === 'observe' ? current.proposed.map(label) : sent;
             const status = v.duel
                 ? v.duel.started ? 'Duel · ' + current.reason : 'Armed · waiting for FIGHT!'
@@ -210,6 +212,8 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
     mode.onchange = settings.onchange = syncMode;
     syncMode();
     const controller = helper(game, (text, active, record, decision) => {
+        if (!active) game.duelCapture?.settings('manual', '', 50);
+        else game.duelCapture?.decision(record, decision);
         if (readout && readout.textContent !== (decision || '')) readout.textContent = decision || '';
         status.textContent = text;
         mode.disabled = active;
@@ -240,6 +244,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
             history.replaceChildren();
             const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
             const value = safety && !safety.disabled ? Number(safety.value) : 50;
+            game.duelCapture?.settings(mode.value, mode.value === 'full' ? model.value : '', value);
             controller.arm(mode.value as AssistantMode, models[config] as Model, config, value);
         }
         document.querySelector('canvas')?.focus();

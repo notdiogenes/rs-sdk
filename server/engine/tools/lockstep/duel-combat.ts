@@ -416,11 +416,13 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         let failed = false;
         for (const order of [...orders.extras, orders.primary]) {
             if (failed && order) {
+                game.duelCapture?.order(order, 'skipped', 'blocked prerequisite');
                 log.push(describe(order) + ' skipped after blocked prerequisite');
                 continue;
             }
             if (!order) continue;
             const ok = send(order);
+            game.duelCapture?.order(order, ok ? 'sent' : 'blocked', ok ? undefined : reason);
             log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
             if (!ok && !recording) break;
             // A refused optional upgrade cannot invalidate a legal attack.

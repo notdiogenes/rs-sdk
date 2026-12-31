@@ -16,6 +16,9 @@ export type DuelInfo = {
     foeMax: number | null;
     foeCycles: number[];
     foeDamage: number[];
+    foeTypes?: number[];
+    foeWorn?: number[];
+    effective?: number[];
     damage: number[];
     energy: number;
     rapid: boolean;
@@ -33,7 +36,30 @@ export type Snapshot = Omit<Reading, 'tick' | 'hit'> & {
     visible: Set<string>;
     effect?: number;
 };
+export type MobileAction =
+    | { rapid: 1771 | 1756 | 4453 }
+    | { charge: true }
+    | { cast: number; component: number }
+    | { attack: number }
+    | { eat: number; id?: number }
+    | { walk: [number, number]; via?: [number, number] }
+    | { special: true; cleave?: true }
+    | { pray: number }
+    | { remove: number; slot: number }
+    | { equip: number; slot: number }
+    | null;
+
+export type DuelCapture = {
+    readonly active: boolean;
+    tick(frame: Snapshot | null): void;
+    result(kind: 'victory' | 'death' | 'timeout' | 'disconnect' | 'resigned'): void;
+    manual(kind: string, ...args: number[]): void;
+    settings(mode: string, model: string, safety: number): void;
+    decision(record?: string, readout?: string): void;
+    order(action: NonNullable<MobileAction>, result: 'sent' | 'blocked' | 'skipped' | 'proposed', reason?: string): void;
+};
 export type Game = {
+    duelCapture?: DuelCapture;
     pvpLine?(sight: boolean, x: number, z: number, X: number, Z: number): boolean;
     interactPlayer?(slot: number, option: number, approach: boolean): { success: boolean };
     spellOnPlayer?(slot: number, component: number, approach: boolean): { success: boolean };

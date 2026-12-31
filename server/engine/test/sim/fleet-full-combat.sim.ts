@@ -1,5 +1,7 @@
 // No stakes. Exercise the real challenge and countdown, then send the model's
 // commands through the same handlers as the other Duel Arena simulations.
+import { duelCapture } from '../../../../control/duel-capture.js';
+import { archiveDuel } from '../../../../control/duel-archive.js';
 import assert from 'node:assert/strict';
 import { duelist, end, fight, sim, STARTED } from './duelists.js';
 import World from '../../src/engine/World.js';
@@ -255,6 +257,16 @@ for (const [index, setup] of cases.entries()) {
             return { moved: true };
         }
     };
+    const output = process.env.DUEL_CAPTURE_DIR;
+    if (output) {
+        game.duelCapture = duelCapture(b.username, 'local', duel => {
+            assert.equal(duel.frames.length, t + 1);
+            assert.ok(duel.frames.some(f => f.orders.some(o => o.result === 'sent')));
+            // Exercise the serialized Browser payload. Optional observations are absent on the wire.
+            archiveDuel(output, JSON.parse(JSON.stringify(duel)), duel.id);
+        });
+        game.duelCapture.settings('full', 'break-contact', 50);
+    }
     const assistant = duelCombat(
         game,
         { byKit: {}, fallback: { eat: 60, overhead: 'close', boost: false, swap: false } },
@@ -278,7 +290,9 @@ for (const [index, setup] of cases.entries()) {
         for (; [a, b].every(p => p.varp('duelstatus') === STARTED && p.levels[3] > 0); t++) {
             // A fixed attacker opens and reissues Fight. Native retaliation is off on both sides.
             if (t % 4 === 0) a.inbox.push(() => new OpPlayerHandler().handle(new OpPlayer(2, b.slot), a));
+            game.duelCapture?.tick(current);
             const decision = assistant.step(current);
+            if (!decision.off) game.duelCapture?.decision(decision.record, decision.decision);
             assert.equal(decision.off, undefined, JSON.stringify({ name, t, decision }));
             sim.tick();
         }
@@ -312,7 +326,9 @@ for (const [index, setup] of cases.entries()) {
     if (stationary) assert.equal(observed.movedTicks, 0);
     if (limits.noPrayer) assert.equal(observed.prayerTicks, 0);
     if (limits.noFood) assert.equal(result.sharksUsed, 0);
+    game.duelCapture?.tick(current);
     end(winner, winner === a ? b : a);
+    game.duelCapture?.result(winner === b ? 'victory' : 'death');
     console.log(JSON.stringify(result));
 }
 sim.done('Fleet Desk Full Combat with mixed Duel Arena equipment');

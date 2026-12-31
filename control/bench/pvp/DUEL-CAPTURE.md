@@ -1,0 +1,34 @@
+# In-game Duel Arena recordings
+
+Open a fresh Fleet Desk **Browser** window for the player. Recording starts on the local scripted **FIGHT!** update, including manual duels and all PvP Assistant modes. The assistant still needs to be armed separately. The capture remains active after Stop. Look for **In-game duel saved** before leaving. The [private fight history](https://35-174-14-23.sslip.io/bots/activity?view=pvp&op=history) identifies **In-game Duel Arena** and **PvP Arena** separately.
+
+Each completed upload goes to a unique file under the dashboard runtime directory in `pvp-fights/duels`. Both wins and losses are retained, independently of Arena pruning. There is no automatic expiry for in-game records. Monitor disk usage and back up the exports. The Browser queues finished recordings in IndexedDB and retries every 15 seconds or on reopening the same player in that browser. A closed window cannot retry until reopened. Clearing local site data removes pending uploads. If browser storage is unavailable, keep the window open until saved. The recorder limits each fight to 6,000 observations and 64 manual inputs per frame. Excess events mark a recording incomplete. Upload limits are 2,048,000 compressed bytes and 24 MiB decoded.
+
+## What the data establishes
+
+- Source `in-game-duel`, schema 1. The private summary includes player and opponent names, date, Browser revision, model, rules, observed frame count, input counts and result. Keep raw exports private. Chat, credentials, unrelated players' names and raw packets are excluded.
+- The client observes the marked opponent. It cannot supply their private inventory, clicks, intent, server damage rolls or exact hidden HP. Missing HP is null. The server victory component, opponent resignation text or local death message establishes a client-observed result. Loss of contact alone never labels a win. A local forfeit with no result message, disconnect, timeout, changed opponent, gaps or truncation stays review-only. This is authenticated client telemetry, not authoritative payout verification.
+- Each frame is a decoded player update before the assistant acts. It includes positions, levels, carried and worn items, prayers, resources, spellbook, rules, displayed opponent equipment and combat signals. Compare successive hit cycles and values for new hitmarks. Compare subsequent worn slots, inventory, active prayers, animations and energy for observed effects. A sent request alone proves no damage or equipment change.
+- The assistant records ordered requests with sent, blocked, skipped or proposed status and the available decision trace. Manual events between observations use compact arrays. Fight carries the slot, cast the slot and spell component, movement the destination and click type, item and inventory the menu action, item, slot and component, and component clicks the button ID. Native retaliation can occur without a click. The last observation precedes the lobby reset.
+- Observations and outcomes come from one client. No account changes, weight updates, opponent commands or payouts are performed by the recorder.
+
+## Import
+
+Use **In-game duels only** in history, or pass one or more mixed JSONL downloads. The existing Arena importer skips in-game records. From the repository root, with private paths outside the checkout, run
+
+```sh
+python3 control/bench/pvp/duel_fights.py "$WORK/samples.jsonl" "$WORK/fights.jsonl"
+```
+
+The importer deduplicates IDs, skips review-only records, validates continuity and keeps each fight together. Each line contains an observation, sent requests, all dispatch statuses, separate manual inputs and a terminal flag. Reward is zero until the last row, then +1 for a win or −1 for a loss from the Browser player's perspective. Adjacent rows of the same fight supply the next observation. Player names, free-text decision logs and final outcome are excluded from observation features. Split evaluation by fight and preferably by opponent before training. This dataset does not automatically retrain or promote a model.
+
+## Local verification
+
+Run the following after installing dependencies and packing the engine. Use a fresh temporary directory for the optional simulation records. The simulation injects the verified result into the recorder. Client tests independently exercise decoded countdown, manual opening, victory and death packets.
+
+```sh
+bun test control/duel-capture.test.ts control/dashboard-pvp.test.ts control/dashboard-public-pvp.test.ts control/fleet-pvp-assistant.test.ts control/dashboard-browser-runtime.test.ts
+(cd server/webclient && bun test src/bot/PvpAssistant.test.ts)
+out=$(mktemp -d)
+(cd server/engine && DUEL_CAPTURE_DIR="$out/duels" NODE_ENV=test bun test/sim/fleet-full-combat.sim.ts)
+```
