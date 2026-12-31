@@ -690,12 +690,12 @@ describe('reading a marked opponent', () => {
 });
 
 test('Full Combat locks the Escape preference when armed and resets it for Deathmatch', () => {
-    const { game } = setup();
+    const { game, v } = setup();
     const ok = () => ({ success: true });
     Object.assign(game, { pvpLine: () => true, interactPlayer: ok, spellOnPlayer: ok, setSpecialAttack: ok });
     const nodes = new Map<string, ReturnType<typeof node>>();
     function node() {
-        return { value: '', disabled: false, hidden: false, setAttribute() {}, replaceChildren() {}, onclick() {}, onchange() {} };
+        return { value: '', disabled: false, hidden: false, setAttribute() {}, replaceChildren() {}, prepend() {}, onclick() {}, onchange() {} };
     }
     function get(id: string) {
         if (!nodes.has(id)) nodes.set(id, node());
@@ -705,7 +705,7 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
     const seen: unknown[] = [];
     try {
         Object.assign(globalThis, {
-            document: { getElementById: get, querySelector: () => null },
+            document: { getElementById: get, querySelector: () => null, createElement: node },
             window: { addEventListener() {}, setInterval() {} }
         });
         const mode = get('pvp-mode'), settings = get('pvp-settings'), button = get('pvp-arm'), safety = get('pvp-safety');
@@ -713,10 +713,10 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         safety.value = '75';
         const factory = (name: string): DuelFactory => (_game, _model, _frame, policy, value) => {
             seen.push([name, policy, value]);
-            return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ off: '' }), stop() {} };
+            return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ status: 'active', record: 'decision' }), stop() {} };
         };
         const model = get('pvp-model');
-        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), v161: factory('v161'), 'break-contact': factory('v14') });
+        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), v161: factory('v161'), v164: factory('v164'), 'break-contact': factory('v14') });
         expect(model.hidden).toBe(true);
         expect(get('pvp-preference').hidden).toBe(true);
         mode.value = 'full';
@@ -747,9 +747,21 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         model.value = 'v16';
         button.onclick();
         button.onclick();
+        model.value = 'v164';
+        button.onclick();
+        game.pvpAssistant!.tick();
+        expect(get('pvp-save-trace').hidden).toBe(true);
+        v.duel = { started: true, slot: 9, opponent: enemy.key, noFood: false, noPrayer: false };
+        game.pvpAssistant!.tick();
+        expect(get('pvp-save-trace').hidden).toBe(false);
+        delete v.duel;
+        button.onclick();
+        model.value = 'stride';
+        button.onclick();
+        button.onclick();
         model.value = 'v161';
         button.onclick();
-        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50], ['v161', 'deathmatch', 50]]);
+        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50], ['v164', 'deathmatch', 50], ['stride', 'deathmatch', 50], ['v161', 'deathmatch', 50]]);
         button.onclick();
     } finally {
         Object.assign(globalThis, globals);

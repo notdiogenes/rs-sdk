@@ -1,0 +1,40 @@
+{
+  "model": "v16.4-window-recovery",
+  "rivals": [
+    "v15.3",
+    "v16.3"
+  ],
+  "safety": 50,
+  "blocks": [
+    {
+      "firstSeed": 3800020000,
+      "seeds": 8,
+      "matched": 32,
+      "wins": 15,
+      "timeouts": 0,
+      "snareStarts": 2,
+      "walkUnderStarts": 8,
+      "actionDigests": "55cc541a790348925ffa11f2cc4c22b32614aa87015dbdb349404fa2368c7eee"
+    },
+    {
+      "firstSeed": 3800020008,
+      "seeds": 8,
+      "matched": 32,
+      "wins": 18,
+      "timeouts": 0,
+      "snareStarts": 2,
+      "walkUnderStarts": 11,
+      "actionDigests": "11b8ebb4647795f607a115cfce3f4324e40425739800419d9d1deffa60ee1a7a"
+    },
+    {
+      "firstSeed": 3800060000,
+      "seeds": 8,
+      "matched": 32,
+      "wins": 7,
+      "timeouts": 0,
+      "snareStarts": 32,
+      "walkUnderStarts": 12,
+      "actionDigests": "2a18a83a1f1e7bd62ac170371488eef4d65697e6c151da4b68bf031bd45cbf9b"
+    }
+  ]
+}

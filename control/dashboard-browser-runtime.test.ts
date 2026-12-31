@@ -109,7 +109,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
-    expect(shell).toContain('<option value="stride" selected>v15 · Stride · Frontier</option>');
+    expect(shell).toContain('<option value="v164" selected>v16.4 · Stride · Frontier</option>');
+    expect(shell).toContain('<option value="stride">v15 · Stride · Historical</option>');
     expect(shell).toContain('<option value="guided">v15.1 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="loadout">v15.2 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="v161">v16.1 · Stride · Candidate</option>');
@@ -133,6 +134,7 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(game).toContain(checkpoint.baseSHA256);
     const weights = game.match(/stride-distilled-v1[^}]*?weights:\[([^\]]+)\]/);
     expect(weights?.[1]?.split(',').map(Number)).toEqual(checkpoint.weights);
+    expect(game).toContain('v16.4-window-recovery');
     expect(game).toContain('wideWest');
     expect(game).toContain('barrageGuard');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);

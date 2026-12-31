@@ -8,6 +8,7 @@ import {
 } from '../server/engine/tools/lockstep/assistant';
 import { autocastProblem } from '../server/engine/tools/lockstep/combat-read';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
+import { versions } from './duel-capture';
 import models from './bench/pvp/breakout/policies.json';
 
 type AssistantMode = Mode | 'full';
@@ -27,7 +28,7 @@ function dispatch(game: Game, a: Input) {
 
 export function helper(
     game: Game,
-    render: (state: string, active: boolean, record?: string, decision?: string) => void,
+    render: (state: string, active: boolean, record?: string, decision?: string, inDuel?: boolean) => void,
     clock = () => performance.now(),
     createDuel?: DuelFactory
 ) {
@@ -95,7 +96,7 @@ export function helper(
                 const result = session.step(frame);
                 if (full !== session) return;
                 if (result.off !== undefined) return stop('Off · ' + result.off);
-                render(result.status, true, result.record, result.decision);
+                render(result.status, true, result.record, result.decision, !!frame.duel);
                 return;
             }
             const current = policy;
@@ -174,7 +175,7 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'loadout' | 'switches' | 'v16' | 'v161' | 'break-contact', DuelFactory>) {
+export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'loadout' | 'switches' | 'v16' | 'v161' | 'v164' | 'break-contact', DuelFactory>) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
     const model = get<HTMLSelectElement>('model');
@@ -185,7 +186,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
     const saveTrace = get<HTMLButtonElement>('save-trace');
     const trace: string[] = [];
     let version = 'v15.1';
-    const traceModel = (id: string) => id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161';
+    const traceModel = (id: string) => id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161' || id === 'v164';
     saveTrace.onclick = () => {
         const link = document.createElement('a');
         link.download = version + '-decisions.txt';
@@ -211,7 +212,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
     };
     mode.onchange = settings.onchange = syncMode;
     syncMode();
-    const controller = helper(game, (text, active, record, decision) => {
+    const controller = helper(game, (text, active, record, decision, inDuel) => {
         if (!active) game.duelCapture?.settings('manual', '', 50);
         else game.duelCapture?.decision(record, decision);
         if (readout && readout.textContent !== (decision || '')) readout.textContent = decision || '';
@@ -221,7 +222,7 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
-            if (mode.value === 'full' && traceModel(model?.value)) {
+            if (mode.value === 'full' && traceModel(model?.value) && (model.value !== 'v164' || inDuel)) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }
@@ -232,13 +233,13 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
         }
     }, undefined, (...args) => {
         const id = model?.value;
-        const selected = id === 'break-contact' || id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161' ? id : 'stride';
+        const selected = id === 'break-contact' || id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161' || id === 'v164' ? id : 'stride';
         return combat[selected](...args);
     });
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {
-            version = model?.value === 'v161' ? 'v16.1' : model?.value === 'v16' ? 'v16' : model?.value === 'switches' ? 'v15.3' : model?.value === 'loadout' ? 'v15.2' : 'v15.1';
+            version = versions[model?.value] ?? 'v15';
             trace.length = 0;
             saveTrace.hidden = true;
             history.replaceChildren();

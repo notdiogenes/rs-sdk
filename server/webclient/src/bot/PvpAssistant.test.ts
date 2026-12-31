@@ -668,6 +668,7 @@ for (const [prefix, browserCandidate] of [
     ['Archived Break Contact', (await import('./tide-candidate')).browserCandidate],
     ['Archived adaptive', (await import('./adaptive-candidate')).adaptiveBrowser],
     ['Archived unified v14', (await import('./unified-candidate')).unifiedBrowser],
+    ['v16.4 Duel Frontier', (await import('./v164-candidate')).v164Browser],
     ['Browser qualification', strideCombat(testedPolicy)]
 ] as const) {
     // Capture bytes from Client's packet writer, without a socket or a live account.

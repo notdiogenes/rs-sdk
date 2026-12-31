@@ -2,7 +2,7 @@ import type { DuelCapture, Snapshot } from '../server/engine/tools/lockstep/duel
 
 export const versions: Record<string, string> = {
     stride: 'v15', guided: 'v15.1', loadout: 'v15.2', switches: 'v15.3',
-    v16: 'v16', v161: 'v16.1', 'break-contact': 'v14'
+    v16: 'v16', v161: 'v16.1', v164: 'v16.4', 'break-contact': 'v14'
 };
 export const maxFrames = 6000;
 export const partBytes = 4000;

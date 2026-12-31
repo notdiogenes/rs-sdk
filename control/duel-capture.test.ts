@@ -30,7 +30,7 @@ test('in-game wins, losses and interrupted duels survive a restart, separate fro
         const v = snapshot();
         for (const result of ['victory','death','disconnect'] as const) {
             recorder.tick(null);
-            recorder.settings('full','switches',50);
+            recorder.settings('full', result === 'victory' ? 'v164' : result === 'death' ? 'stride' : 'switches', 50);
             recorder.tick(v);
             recorder.manual('fight',1);
             recorder.order({attack:1}, 'blocked', 'test');
@@ -58,7 +58,7 @@ test('in-game wins, losses and interrupted duels survive a restart, separate fro
         const get = (op: string) => read(new Request('https://test/bots/activity?view=pvp&op=' + op));
         const history = await (await get('history')).text();
         expect(history.match(/In-game Duel Arena/g)).toHaveLength(3);
-        for (const label of ['Win','Loss','Review only','A Pirate','Rival','v15.3']) expect(history).toContain(label);
+        for (const label of ['Win','Loss','Review only','A Pirate','Rival','v15.3','v16.4']) expect(history).toContain(label);
         expect((await get('export&source=arena')).status).toBe(404);
         const data = await (await get('export&source=duel')).text();
         expect(data).not.toContain('Bystander');
@@ -66,6 +66,8 @@ test('in-game wins, losses and interrupted duels survive a restart, separate fro
         const single = await (await get('export&id=' + saved[1]!.id)).json();
         expect(single.frames[0].manual).toEqual([['fight',1]]);
         expect(single.summary.result).toBe('death');
+        expect(single.frames[0].model).toBe('v15');
+        expect(saved[0]?.frames[0]?.model).toBe('v16.4');
         const path = join(dir, 'mixed.jsonl');
         writeFileSync(path, data + '{"summary":{"source":"fleet-human"}}\n');
         const out = join(dir, 'examples.jsonl');

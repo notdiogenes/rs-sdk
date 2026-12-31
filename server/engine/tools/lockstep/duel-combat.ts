@@ -62,10 +62,11 @@ type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; wei
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
 export const duelCombat: DuelFactory = (...args) => createCombat(undefined, ...args);
-export function candidateCombat(resolve: Candidate): DuelFactory {
-    return (...args) => createCombat(resolve, ...args);
+// Resolve the venue when contact is established. Full Combat may arm before entering a ring.
+export function candidateCombat(wilderness: Candidate, duel: Candidate = wilderness): DuelFactory {
+    return (...args) => createCombat({ wilderness, duel }, ...args);
 }
-function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
+function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     let learnedRoutes = false;
     let recording = false;
     let loadout = false;
@@ -191,7 +192,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
-        const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
+        const candidate = actor || !resolve ? undefined : wild ? resolve.wilderness(policy, safety) : resolve.duel('deathmatch', safety);
         if (candidate) switches = 'switches' in candidate && !!candidate.switches;
         if (candidate) loadout = 'loadout' in candidate && !!candidate.loadout;
         gear = '';
@@ -223,7 +224,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             ...candidate,
             ...(motion && !motion.record ? {
                 motion: { ...motion, record(revised: boolean) {
-                    choice = revised ? 'v16.1 changed movement' : 'v16.1 retained movement';
+                    choice = (motion.version ?? 'v16.1') + (revised ? ' changed movement' : ' retained movement');
                 } }
             } : {}),
             ...(student && !student.record ? {
