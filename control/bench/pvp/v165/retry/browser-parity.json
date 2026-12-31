@@ -1,0 +1,30 @@
+{
+  "model": "v16.5",
+  "rivals": [
+    "v15.3",
+    "v16.3"
+  ],
+  "safety": 50,
+  "blocks": [
+    {
+      "firstSeed": 4010020000,
+      "seeds": 48,
+      "matched": 192,
+      "wins": 103,
+      "timeouts": 0,
+      "snareStarts": 13,
+      "walkUnderStarts": 7,
+      "actionDigests": "7bdc88cc7a8cb571fd3336539c713ed8864f2e31db66cf03ff320c0b4deb292e"
+    },
+    {
+      "firstSeed": 4010020048,
+      "seeds": 48,
+      "matched": 192,
+      "wins": 99,
+      "timeouts": 0,
+      "snareStarts": 8,
+      "walkUnderStarts": 3,
+      "actionDigests": "aac88b2d2127ef541437d7158df598be0c19c61a71b290a18f5cf5d698499201"
+    }
+  ]
+}

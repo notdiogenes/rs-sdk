@@ -1,0 +1,47 @@
+{
+  "original": {
+    "policy": null,
+    "starts": 72,
+    "wins": 35,
+    "timeouts": 0,
+    "requests": 1548,
+    "miss": 0,
+    "retry": 0,
+    "recovered": 0,
+    "exhausted": 0,
+    "whip": 45,
+    "sword": 72
+  },
+  "duel": {
+    "policy": {
+      "limit": 1,
+      "wait": 0
+    },
+    "starts": 72,
+    "wins": 35,
+    "timeouts": 0,
+    "requests": 1724,
+    "miss": 277,
+    "retry": 204,
+    "recovered": 130,
+    "exhausted": 72,
+    "whip": 72,
+    "sword": 0
+  },
+  "pooled": {
+    "policy": {
+      "limit": 1,
+      "wait": 2
+    },
+    "starts": 72,
+    "wins": 36,
+    "timeouts": 0,
+    "requests": 1778,
+    "miss": 278,
+    "retry": 161,
+    "recovered": 84,
+    "exhausted": 72,
+    "whip": 67,
+    "sword": 67
+  }
+}

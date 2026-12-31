@@ -1,0 +1,247 @@
+{
+  "version": "v16.5",
+  "parent": "a9c1e156bc721ce67b61f77f766c75c6fe646085ddee83561582f6676dc92417",
+  "pooled": {
+    "limit": 1,
+    "wait": 2
+  },
+  "retry": {
+    "duel": {
+      "limit": 1,
+      "wait": 0
+    },
+    "field": {
+      "limit": 1,
+      "wait": 2
+    }
+  },
+  "trials": [
+    {
+      "policy": null,
+      "starts": 256,
+      "wins": 134,
+      "timeouts": 1,
+      "requests": 5834,
+      "miss": 0,
+      "retry": 0,
+      "recovered": 0,
+      "exhausted": 0,
+      "byVenue": {
+        "arena": {
+          "starts": 64,
+          "wins": 31,
+          "timeouts": 1,
+          "requests": 1943,
+          "miss": 0,
+          "retry": 0,
+          "recovered": 0,
+          "exhausted": 0
+        },
+        "duel": {
+          "starts": 128,
+          "wins": 76,
+          "timeouts": 0,
+          "requests": 1428,
+          "miss": 0,
+          "retry": 0,
+          "recovered": 0,
+          "exhausted": 0
+        },
+        "wilderness": {
+          "starts": 64,
+          "wins": 27,
+          "timeouts": 0,
+          "requests": 2463,
+          "miss": 0,
+          "retry": 0,
+          "recovered": 0,
+          "exhausted": 0
+        }
+      }
+    },
+    {
+      "policy": {
+        "limit": 1,
+        "wait": 0
+      },
+      "starts": 256,
+      "wins": 137,
+      "timeouts": 1,
+      "requests": 6318,
+      "miss": 584,
+      "retry": 302,
+      "recovered": 38,
+      "exhausted": 263,
+      "byVenue": {
+        "arena": {
+          "starts": 64,
+          "wins": 32,
+          "timeouts": 1,
+          "requests": 1989,
+          "miss": 127,
+          "retry": 65,
+          "recovered": 3,
+          "exhausted": 62
+        },
+        "duel": {
+          "starts": 128,
+          "wins": 78,
+          "timeouts": 0,
+          "requests": 1582,
+          "miss": 263,
+          "retry": 130,
+          "recovered": 10,
+          "exhausted": 119
+        },
+        "wilderness": {
+          "starts": 64,
+          "wins": 27,
+          "timeouts": 0,
+          "requests": 2747,
+          "miss": 194,
+          "retry": 107,
+          "recovered": 25,
+          "exhausted": 82
+        }
+      }
+    },
+    {
+      "policy": {
+        "limit": 1,
+        "wait": 1
+      },
+      "starts": 256,
+      "wins": 136,
+      "timeouts": 1,
+      "requests": 6279,
+      "miss": 565,
+      "retry": 278,
+      "recovered": 35,
+      "exhausted": 242,
+      "byVenue": {
+        "arena": {
+          "starts": 64,
+          "wins": 32,
+          "timeouts": 1,
+          "requests": 1985,
+          "miss": 122,
+          "retry": 59,
+          "recovered": 2,
+          "exhausted": 57
+        },
+        "duel": {
+          "starts": 128,
+          "wins": 77,
+          "timeouts": 0,
+          "requests": 1575,
+          "miss": 245,
+          "retry": 110,
+          "recovered": 8,
+          "exhausted": 101
+        },
+        "wilderness": {
+          "starts": 64,
+          "wins": 27,
+          "timeouts": 0,
+          "requests": 2719,
+          "miss": 198,
+          "retry": 109,
+          "recovered": 25,
+          "exhausted": 84
+        }
+      }
+    },
+    {
+      "policy": {
+        "limit": 1,
+        "wait": 2
+      },
+      "starts": 256,
+      "wins": 137,
+      "timeouts": 1,
+      "requests": 6319,
+      "miss": 561,
+      "retry": 281,
+      "recovered": 45,
+      "exhausted": 235,
+      "byVenue": {
+        "arena": {
+          "starts": 64,
+          "wins": 32,
+          "timeouts": 1,
+          "requests": 1985,
+          "miss": 121,
+          "retry": 59,
+          "recovered": 3,
+          "exhausted": 56
+        },
+        "duel": {
+          "starts": 128,
+          "wins": 77,
+          "timeouts": 0,
+          "requests": 1575,
+          "miss": 243,
+          "retry": 110,
+          "recovered": 10,
+          "exhausted": 99
+        },
+        "wilderness": {
+          "starts": 64,
+          "wins": 28,
+          "timeouts": 0,
+          "requests": 2759,
+          "miss": 197,
+          "retry": 112,
+          "recovered": 32,
+          "exhausted": 80
+        }
+      }
+    },
+    {
+      "policy": {
+        "limit": 2,
+        "wait": 0
+      },
+      "starts": 256,
+      "wins": 137,
+      "timeouts": 0,
+      "requests": 6576,
+      "miss": 843,
+      "retry": 564,
+      "recovered": 41,
+      "exhausted": 258,
+      "byVenue": {
+        "arena": {
+          "starts": 64,
+          "wins": 32,
+          "timeouts": 0,
+          "requests": 2050,
+          "miss": 189,
+          "retry": 127,
+          "recovered": 3,
+          "exhausted": 62
+        },
+        "duel": {
+          "starts": 128,
+          "wins": 78,
+          "timeouts": 0,
+          "requests": 1693,
+          "miss": 381,
+          "retry": 248,
+          "recovered": 10,
+          "exhausted": 118
+        },
+        "wilderness": {
+          "starts": 64,
+          "wins": 27,
+          "timeouts": 0,
+          "requests": 2833,
+          "miss": 273,
+          "retry": 189,
+          "recovered": 28,
+          "exhausted": 78
+        }
+      }
+    }
+  ]
+}

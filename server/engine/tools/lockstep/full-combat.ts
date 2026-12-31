@@ -67,6 +67,7 @@ export type CombatConfig = {
     switches?: boolean;
     v16?: Strategy;
     motion?: Motion;
+    equipmentRetry?: import("./loadout.js").EquipmentRetry;
     selectOrder?: (view: CombatFrame, orders: Orders, config: CombatConfig) => Orders;
     traceGear?: (note: string) => void;
     guided?: Guidance;
@@ -123,6 +124,7 @@ export function fullCombat(config: CombatConfig) {
     const move = config.motion && locomotion(config, config.motion);
     const tactical = config.v16 && tacticalHead(config, config.v16);
     const gear = config.loadout ? loadoutManager(config.traceGear, config.switches) : undefined;
+    if (config.equipmentRetry) gear?.setRetries(config.equipmentRetry);
     const select = config.selectOrder;
     if (gear && select) {
         const plan = gear.plan;

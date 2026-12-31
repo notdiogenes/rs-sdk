@@ -59,6 +59,12 @@ function value(id: number, style: Style, incoming?: Style) {
     return damage * 4 + defence + prayer + (a + b + c + m + r) / 50;
 }
 type Equip = Extract<MobileAction, { equip: number }>;
+export type EquipmentRetry = {
+    limit: number;
+    wait: number;
+    record?: (event: 'miss' | 'retry' | 'recovered' | 'exhausted', id: number, attempt: number) => void;
+};
+
 export function loadoutManager(trace?: (s: string) => void, switches = false) {
     const pending = new Map<number, { id: number; tick: number }>();
     const removing = new Map<number, { id: number; tick: number }>();
@@ -66,6 +72,15 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
     let lastStyle: Style | undefined;
     const verified = new Set<number>();
     const failed = new Set<number>();
+    // One budget per item and failed switch. Only observing it worn resets the budget.
+    const attempts = new Map<number, number>();
+    const eligible = new Map<number, number>();
+    let retry: EquipmentRetry | undefined;
+    function setRetries(policy: EquipmentRetry) {
+        if (![1, 2].includes(policy.limit) || ![0, 1, 2].includes(policy.wait))
+            throw Error('Invalid equipment retry schedule');
+        retry = policy;
+    }
     const changed = new Map<number, number>();
     let notes: string[] = [];
     function observe(t: number, v: CombatFrame): CombatFrame {
@@ -85,15 +100,28 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
                 changed.set(slot, t);
             } else if (t - tick >= 3) {
                 notes.push('unconfirmed #' + id);
-                failed.add(id);
+                const count = attempts.get(id) ?? 0;
+                retry?.record?.('miss', id, count);
+                if (retry && count < retry.limit) {
+                    eligible.set(id, t + retry.wait);
+                } else {
+                    failed.add(id);
+                    retry?.record?.('exhausted', id, count);
+                }
             } else continue;
             pending.delete(slot);
+        }
+        if (retry) for (const id of v.worn!) {
+            const count = attempts.get(id);
+            if (count) retry.record?.('recovered', id, count);
+            attempts.delete(id);
+            eligible.delete(id);
         }
         for (const id of failed) if (v.worn!.includes(id)) failed.delete(id);
         return {
             ...v,
             loadout: true,
-            canWear: id => !failed.has(id) && !denied(id, v.rules, v.levels, v.quest, switches) && v.canWear(id)
+            canWear: id => !failed.has(id) && (eligible.get(id) ?? t) <= t && !denied(id, v.rules, v.levels, v.quest, switches) && v.canWear(id)
         };
     }
     function plan(t: number, v: CombatFrame, orders: Orders, calibrated: boolean, cooldown = 0) {
@@ -165,6 +193,13 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
             if (equipment[id]?.[2] && worn[5] >= 0 && pack.length >= 28) return false;
             if (!v.canWear(id) || !pack.some(([s, k, n]) => s === a.slot && k === id && n > 0)) return false;
             if (pending.has(slot)) return false;
+            if (retry && eligible.has(id)) {
+                const count = (attempts.get(id) ?? 0) + 1;
+                eligible.delete(id);
+                attempts.set(id, count);
+                notes.push('retry #' + id + ' ' + count + '/' + retry.limit);
+                retry.record?.('retry', id, count);
+            }
             pending.set(slot, { id, tick: t });
             const flag = equipment[id][4][0];
             if (switches && flag && v.quest?.(flag) === undefined && !verified.has(id)) {
@@ -276,5 +311,5 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
             );
         return { extras, primary: blocked ? null : primary };
     }
-    return { observe, plan };
+    return { observe, plan, setRetries };
 }

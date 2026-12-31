@@ -57,7 +57,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; v16?: Strategy; motion?: import('./v161.js').Motion; selectOrder?: import('./full-combat.js').CombatConfig['selectOrder']; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; v16?: Strategy; motion?: import('./v161.js').Motion; equipmentRetry?: import('./loadout.js').EquipmentRetry; selectOrder?: import('./full-combat.js').CombatConfig['selectOrder']; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.

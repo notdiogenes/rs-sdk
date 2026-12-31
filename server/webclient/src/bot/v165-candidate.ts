@@ -1,6 +1,7 @@
 import { candidateCombat } from '../../../engine/tools/lockstep/duel-combat';
 import { duelSelector, type Selector } from '../../../engine/tools/lockstep/v165';
 import checkpoint from '../../../../control/bench/pvp/v165/model.json';
+import training from '../../../../control/bench/pvp/v165/retry/training.json';
 import { strideStablePolicy } from './stride-stable-candidate';
 import { v164DuelPolicy } from './v164-candidate';
 
@@ -15,4 +16,11 @@ export function v165DuelPolicy(safety = 50) {
     return { ...parent, motion: { ...parent.motion, version: 'v16.5' as const }, selectOrder: duelSelector(selector) };
 }
 
-export const v165Browser = candidateCombat(strideStablePolicy, (_, safety) => v165DuelPolicy(safety));
+// Preserve the original controller for frozen Referee replays only.
+export const originalV165 = candidateCombat(strideStablePolicy, (_, safety) => v165DuelPolicy(safety));
+
+export const v165Browser = candidateCombat(strideStablePolicy, (_, safety) => {
+    if (training.parent !== checkpoint.policy || training.version !== checkpoint.version)
+        throw Error('Retry policy does not match v16.5');
+    return { ...v165DuelPolicy(safety), equipmentRetry: training.retry.duel };
+});
