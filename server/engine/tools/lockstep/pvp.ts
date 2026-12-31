@@ -221,7 +221,9 @@ export async function trainBench(spec: {
         const verifyEscape = fixture?.verifyEscape || mixed?.verifyEscape;
         if (mixed?.pursuing && (!mixed.verifyEscape || mixed.hunter || !match || match.gear?.[0].deathmatch))
             throw Error('Pursuit requires one runner in Escape');
-        const runnerSeat = match && (mixed?.pursuing || mixed?.southProbe) ? 1 - match.side : match?.side ?? 0;
+        if (mixed?.autonomous && (!mixed.verifyEscape || mixed.hunter || mixed.pursuing || mixed.southProbe || fixture || gear?.[0].deathmatch))
+            throw Error('Autonomous Wilderness cannot assign roles');
+        let runnerSeat = match && (mixed?.pursuing || mixed?.southProbe) ? 1 - match.side : match?.side ?? 0;
         // Development-only starting distribution. Check both directions before
         // admitting a lane. No coordinates or route are passed as action targets.
         let lane: { x: number; z: number } | undefined;
@@ -518,7 +520,8 @@ export async function trainBench(spec: {
                 decide[1-i]=(t,v)=>rival.step(t,v as MobileView,a=>bufferAction(clients[1-i],a));
             }
         }
-        const escapeWindow = new EscapeWindow();
+        let escapeWindow = new EscapeWindow();
+        const windows = mixed?.autonomous ? [escapeWindow, new EscapeWindow()] : undefined;
         const first = performance.now();
         let trace = '';
         for (frame = 0; ; frame++) {
@@ -578,8 +581,20 @@ export async function trainBench(spec: {
             // Optional assistant follow-up. Keep the hunter active past a fleeting
             // gap. Only the Referee sees the server's actual combat logout timer.
             if (verifyEscape && match) {
-                const locked = players[runnerSeat].preventLogoutUntil > World.currentTick;
-                escapeWindow.observe(locked, normal === 'draw');
+                if (windows) {
+                    windows.forEach((w, i) => w.observe(players[i].preventLogoutUntil > World.currentTick, normal === 'draw'));
+                    const clearSeats = [0, 1].filter(i => windows[i]!.clearTicks === ESCAPE_CLEAR_TICKS);
+                    if (clearSeats.length) {
+                        // One actual server disconnect suffices. Preserve both eligible
+                        // seats so simultaneous separation is never a seat-zero win.
+                        runnerSeat = clearSeats[0]!;
+                        escapeWindow = windows[runnerSeat]!;
+                        Object.assign(sample!, { clearSeats });
+                    }
+                } else {
+                    const locked = players[runnerSeat].preventLogoutUntil > World.currentTick;
+                    escapeWindow.observe(locked, normal === 'draw');
+                }
                 // The reaction-time replay attempts once at the original
                 // confirmation tick + 8. A KO or an actual exit takes priority.
                 if (normal === 'draw') normal = null;

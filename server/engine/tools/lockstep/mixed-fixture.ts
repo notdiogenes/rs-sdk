@@ -1,3 +1,4 @@
+import { V15_AGENCY_SIZE } from './v15-sequence.js';
 import { v15Audit, type V15Audit } from './v15.js';
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
 import type Player from '#/engine/entity/Player.js';
@@ -31,6 +32,7 @@ export type Mixed = {
     rivalV15?: number[];
     explore?: number;
     fork?: import('./v15-sequence.js').Fork;
+    autonomous?: boolean;
     hunter?: boolean;
     pursuing?: boolean;
     southProbe?: 'immediate' | 'short';
@@ -78,7 +80,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     const candidateWeights = defending ? test.v15 : test.rivalV15;
     const weights = defending ? test.weights : test.rivalWeights;
     if (actor === 'v15' ? !candidateWeights : actor && actor !== 'reversal' && (!base || (actor === 'v14' && !weights))) throw Error('Missing candidate');
-    const chasing = !!(defending ? test.pursuing : test.hunter);
+    const chasing = candidateWeights?.length !== V15_AGENCY_SIZE && !!(defending ? test.pursuing : test.hunter);
     if (chasing) mode = 'deathmatch';
     const pursuit = chasing && actor === 'v15' && (defending || test.rivalExplore !== undefined);
     const config = {

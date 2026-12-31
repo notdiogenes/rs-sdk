@@ -107,7 +107,7 @@ def normalize(g):
     return g
 
 
-def gradient(rows, w, credit, source=None):
+def gradient(rows, w, credit, source=None, temperature=TEMP):
     """Joint policy score for decisions, sampled plans, directions and renewals."""
     g = np.zeros_like(w)
     end = 3 + w.shape[1]
@@ -131,13 +131,13 @@ def gradient(rows, w, credit, source=None):
             # the student's log probabilities on the recorded observations.
             scores += x @ (w[:7] - source[row["arm"]][:7]).T
             scores[~legal] = -np.inf
-        delta = -base.probs(scores / TEMP)
+        delta = -base.probs(scores / temperature)
         delta[idx, y] += 1
         g[:7] += (scale[:, None] * delta).T @ x
         plans = raw[:, 1] >= 0
         xp = x[plans].copy()
         xp[:, 44:48] = 0
-        dp = -base.probs(xp @ w[7:11].T / TEMP)
+        dp = -base.probs(xp @ w[7:11].T / temperature)
         dp[np.arange(len(xp)), raw[plans, 1].astype(int)] += 1
         g[7:11] += (scale[plans, None] * dp).T @ xp
         if len(w) == 16:
@@ -145,11 +145,11 @@ def gradient(rows, w, credit, source=None):
             xp = x[k].copy()
             xp[:, 44:48] = x[k - 1, 44:48]
             keep = raw[k, 1] == -2
-            p = 1 / (1 + np.exp(-(xp @ w[15]) / TEMP))
+            p = 1 / (1 + np.exp(-(xp @ w[15]) / temperature))
             g[15] += (scale[k] * (keep - p)) @ xp
         for k in np.flatnonzero(raw[:, 2] >= 0):
             options = np.array(trace[k][end + 7 :]).reshape(-1, 5)[:, 1:]
-            probs = base.probs((options @ w[11:15] @ x[k])[None, :] / TEMP)[0]
+            probs = base.probs((options @ w[11:15] @ x[k])[None, :] / temperature)[0]
             g[11:15] += scale[k] * np.outer(
                 options[int(raw[k, 2])] - probs @ options, x[k]
             )

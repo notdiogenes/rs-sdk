@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Open Combat](V15-AGENCY.md) · [Autonomous Wilderness and Deathmatch scorecard](v15-agency-referee/qualification.json)
+
 [v15 · Role Conditioning](V15-ROLES.md) · [Escape, Pursuit and Deathmatch scorecard](v15-roles-referee/qualification.json)
 
 [v15 · Parallel Starts by venue](V15-PARALLEL.md) · [Independent retention and comparison against v14 and pooled training](V15-PARALLEL-REFEREE.md)

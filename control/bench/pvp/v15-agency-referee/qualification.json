@@ -1,0 +1,1187 @@
+{
+  "starts": 2752,
+  "ticks": 418172,
+  "seeds": 384,
+  "model": "e94d6c5e540d3571102d119a97d4690a63e077ab40c72e09715afc2298e9d3ff",
+  "sha256": "ff89f5eb3a0ed4f43aa6ee6df9435d376b37a8dabc84b2075d42ae8f92889e0b",
+  "excluded": 192,
+  "invalid": [
+    {
+      "panel": "openBrowser",
+      "role": "deathmatch",
+      "excluded": true,
+      "seed": 4294843088,
+      "arm": "step0",
+      "side": 1,
+      "result": "exit",
+      "dead": [
+        false,
+        false
+      ],
+      "ticks": 477,
+      "final": [
+        3151,
+        3519,
+        3151,
+        3520
+      ]
+    }
+  ],
+  "panels": {
+    "arena/escape": {
+      "v14": {
+        "win": 0,
+        "death": 28,
+        "double": 0,
+        "escape": 36,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 28,
+        "cast": 193,
+        "attack": 30,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 37,
+        "prayer": 3024,
+        "logout": 20,
+        "west30": 32,
+        "score": 0.5625,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 23,
+        "death": 41,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 41,
+        "cast": 217,
+        "attack": 3107,
+        "noDecisions": 0,
+        "switches": 727,
+        "food": 128,
+        "prayer": 3122,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.1796875,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 25,
+        "death": 38,
+        "double": 1,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 39,
+        "cast": 195,
+        "attack": 3354,
+        "noDecisions": 0,
+        "switches": 666,
+        "food": 126,
+        "prayer": 3083,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.1953125,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.3671875,
+            "interval95": [
+              -0.4453125,
+              -0.2890625
+            ]
+          },
+          "step0": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.0625,
+              0.09375
+            ]
+          }
+        }
+      }
+    },
+    "arena/pursuit": {
+      "v14": {
+        "win": 28,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 36,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 566,
+        "attack": 3648,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 9,
+        "prayer": 3029,
+        "logout": 20,
+        "west30": 32,
+        "score": 0.4375,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 57,
+        "attack": 2045,
+        "noDecisions": 0,
+        "switches": 555,
+        "food": 5,
+        "prayer": 2059,
+        "logout": 51,
+        "west30": 18,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 1,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 63,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 48,
+        "attack": 2299,
+        "noDecisions": 0,
+        "switches": 497,
+        "food": 0,
+        "prayer": 2016,
+        "logout": 51,
+        "west30": 21,
+        "score": 0.015625,
+        "starts": 64,
+        "switchingFights": 62,
+        "paired": {
+          "v14": {
+            "delta": -0.421875,
+            "interval95": [
+              -0.484375,
+              -0.359375
+            ]
+          },
+          "step0": {
+            "delta": 0.015625,
+            "interval95": [
+              0.0,
+              0.046875
+            ]
+          }
+        }
+      }
+    },
+    "arena/deathmatch": {
+      "v14": {
+        "win": 32,
+        "death": 32,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 32,
+        "cast": 904,
+        "attack": 785,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 110,
+        "prayer": 3160,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.5,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 25,
+        "death": 39,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 39,
+        "cast": 189,
+        "attack": 3145,
+        "noDecisions": 0,
+        "switches": 682,
+        "food": 128,
+        "prayer": 2934,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.390625,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 28,
+        "death": 35,
+        "double": 1,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 36,
+        "cast": 130,
+        "attack": 3396,
+        "noDecisions": 0,
+        "switches": 610,
+        "food": 125,
+        "prayer": 2771,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.4375,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.203125,
+              0.078125
+            ]
+          },
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.125,
+              0.21875
+            ]
+          }
+        }
+      }
+    },
+    "browser/escape": {
+      "v14": {
+        "win": 3,
+        "death": 13,
+        "double": 0,
+        "escape": 48,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 13,
+        "cast": 16,
+        "attack": 10,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 1,
+        "prayer": 1222,
+        "logout": 48,
+        "west30": 5,
+        "score": 0.7734375,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 15,
+        "death": 39,
+        "double": 0,
+        "escape": 1,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 9,
+        "dead": 39,
+        "cast": 627,
+        "attack": 3089,
+        "noDecisions": 0,
+        "switches": 867,
+        "food": 113,
+        "prayer": 2615,
+        "logout": 1,
+        "west30": 0,
+        "score": 0.1328125,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 23,
+        "death": 34,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 7,
+        "dead": 34,
+        "cast": 612,
+        "attack": 3593,
+        "noDecisions": 0,
+        "switches": 880,
+        "food": 117,
+        "prayer": 2673,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.1796875,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.59375,
+            "interval95": [
+              -0.6875,
+              -0.4921875
+            ]
+          },
+          "step0": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.015625,
+              0.109375
+            ]
+          }
+        }
+      }
+    },
+    "browser/pursuit": {
+      "v14": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step8": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0,
+        "paired": {
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "browser/deathmatch": {
+      "v14": {
+        "win": 21,
+        "death": 43,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 43,
+        "cast": 1148,
+        "attack": 1650,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 77,
+        "prayer": 2058,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.328125,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 16,
+        "death": 41,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 7,
+        "dead": 41,
+        "cast": 534,
+        "attack": 3162,
+        "noDecisions": 0,
+        "switches": 720,
+        "food": 111,
+        "prayer": 2146,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.25,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 18,
+        "death": 40,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 6,
+        "dead": 40,
+        "cast": 468,
+        "attack": 3958,
+        "noDecisions": 0,
+        "switches": 747,
+        "food": 115,
+        "prayer": 2138,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.28125,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.1875,
+              0.09375
+            ]
+          },
+          "step0": {
+            "delta": 0.03125,
+            "interval95": [
+              -0.0625,
+              0.125
+            ]
+          }
+        }
+      }
+    },
+    "south/pursuit": {
+      "v14": {
+        "win": 63,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 1,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 345,
+        "attack": 1067,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 2572,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.984375,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 44,
+        "attack": 1157,
+        "noDecisions": 0,
+        "switches": 331,
+        "food": 0,
+        "prayer": 1437,
+        "logout": 55,
+        "west30": 1,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 41,
+        "attack": 1298,
+        "noDecisions": 0,
+        "switches": 271,
+        "food": 0,
+        "prayer": 1368,
+        "logout": 57,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.984375,
+            "interval95": [
+              -1.0,
+              -0.953125
+            ]
+          },
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "liveEscape": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 3504,
+        "logout": 0,
+        "west30": 32,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      }
+    },
+    "contact/pursuit": {
+      "v14": {
+        "win": 4,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 60,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 168,
+        "attack": 238,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 1286,
+        "logout": 49,
+        "west30": 0,
+        "score": 0.0625,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 8,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 56,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 186,
+        "attack": 377,
+        "noDecisions": 0,
+        "switches": 121,
+        "food": 54,
+        "prayer": 1583,
+        "logout": 33,
+        "west30": 0,
+        "score": 0.125,
+        "starts": 64,
+        "switchingFights": 61
+      },
+      "step8": {
+        "win": 6,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 58,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 140,
+        "attack": 462,
+        "noDecisions": 0,
+        "switches": 119,
+        "food": 54,
+        "prayer": 1564,
+        "logout": 31,
+        "west30": 0,
+        "score": 0.09375,
+        "starts": 64,
+        "switchingFights": 59,
+        "paired": {
+          "v14": {
+            "delta": 0.03125,
+            "interval95": [
+              -0.046875,
+              0.109375
+            ]
+          },
+          "step0": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.125,
+              0.046875
+            ]
+          }
+        }
+      }
+    },
+    "openArena/wilderness": {
+      "v14": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 54,
+        "mutual": 5,
+        "opponentEscape": 5,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 12,
+        "attack": 1,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 2118,
+        "logout": 52,
+        "west30": 31,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 31,
+        "death": 33,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 33,
+        "cast": 610,
+        "attack": 4040,
+        "noDecisions": 0,
+        "switches": 911,
+        "food": 128,
+        "prayer": 3736,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.484375,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 35,
+        "death": 29,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 29,
+        "cast": 439,
+        "attack": 4727,
+        "noDecisions": 0,
+        "switches": 862,
+        "food": 127,
+        "prayer": 3681,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.546875,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": 0.546875,
+            "interval95": [
+              0.40625,
+              0.671875
+            ]
+          },
+          "step0": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.078125,
+              0.203125
+            ]
+          }
+        }
+      }
+    },
+    "openArena/deathmatch": {
+      "v14": {
+        "win": 38,
+        "death": 25,
+        "double": 1,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 26,
+        "cast": 1225,
+        "attack": 794,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 102,
+        "prayer": 3065,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.59375,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 30,
+        "death": 33,
+        "double": 1,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 34,
+        "cast": 453,
+        "attack": 4144,
+        "noDecisions": 0,
+        "switches": 826,
+        "food": 128,
+        "prayer": 3224,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.46875,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 34,
+        "death": 30,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 0,
+        "dead": 30,
+        "cast": 332,
+        "attack": 4643,
+        "noDecisions": 0,
+        "switches": 715,
+        "food": 128,
+        "prayer": 3013,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.53125,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.25,
+              0.125
+            ]
+          },
+          "step0": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.09375,
+              0.21875
+            ]
+          }
+        }
+      }
+    },
+    "openBrowser/wilderness": {
+      "v14": {
+        "win": 3,
+        "death": 5,
+        "double": 0,
+        "escape": 38,
+        "mutual": 2,
+        "opponentEscape": 16,
+        "timeout": 0,
+        "dead": 5,
+        "cast": 2,
+        "attack": 0,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 1027,
+        "logout": 56,
+        "west30": 18,
+        "score": 0.046875,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 23,
+        "death": 33,
+        "double": 1,
+        "escape": 1,
+        "mutual": 4,
+        "opponentEscape": 2,
+        "timeout": 0,
+        "dead": 34,
+        "cast": 612,
+        "attack": 2429,
+        "noDecisions": 0,
+        "switches": 632,
+        "food": 122,
+        "prayer": 2087,
+        "logout": 7,
+        "west30": 0,
+        "score": 0.359375,
+        "starts": 64,
+        "switchingFights": 62
+      },
+      "step8": {
+        "win": 29,
+        "death": 27,
+        "double": 0,
+        "escape": 3,
+        "mutual": 4,
+        "opponentEscape": 1,
+        "timeout": 0,
+        "dead": 27,
+        "cast": 521,
+        "attack": 2411,
+        "noDecisions": 0,
+        "switches": 539,
+        "food": 115,
+        "prayer": 2111,
+        "logout": 7,
+        "west30": 0,
+        "score": 0.453125,
+        "starts": 64,
+        "switchingFights": 59,
+        "paired": {
+          "v14": {
+            "delta": 0.40625,
+            "interval95": [
+              0.265625,
+              0.546875
+            ]
+          },
+          "step0": {
+            "delta": 0.09375,
+            "interval95": [
+              -0.015625,
+              0.203125
+            ]
+          }
+        }
+      }
+    },
+    "legacyArena/wilderness": {
+      "v14": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 32,
+        "mutual": 0,
+        "opponentEscape": 32,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 0,
+        "switches": 0,
+        "food": 0,
+        "prayer": 4256,
+        "logout": 0,
+        "west30": 32,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 7,
+        "mutual": 5,
+        "opponentEscape": 52,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 77,
+        "attack": 1913,
+        "noDecisions": 0,
+        "switches": 545,
+        "food": 6,
+        "prayer": 1968,
+        "logout": 53,
+        "west30": 22,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 64
+      },
+      "step8": {
+        "win": 2,
+        "death": 0,
+        "double": 0,
+        "escape": 4,
+        "mutual": 6,
+        "opponentEscape": 52,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 74,
+        "attack": 2369,
+        "noDecisions": 0,
+        "switches": 524,
+        "food": 4,
+        "prayer": 2066,
+        "logout": 53,
+        "west30": 20,
+        "score": 0.03125,
+        "starts": 64,
+        "switchingFights": 64,
+        "paired": {
+          "v14": {
+            "delta": 0.03125,
+            "interval95": [
+              0.0,
+              0.078125
+            ]
+          },
+          "step0": {
+            "delta": 0.03125,
+            "interval95": [
+              0.0,
+              0.078125
+            ]
+          }
+        }
+      }
+    },
+    "legacyBrowser/wilderness": {
+      "v14": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step8": {
+        "win": 0,
+        "death": 0,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 64,
+        "timeout": 0,
+        "dead": 0,
+        "cast": 0,
+        "attack": 0,
+        "noDecisions": 64,
+        "switches": 0,
+        "food": 0,
+        "prayer": 0,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.0,
+        "starts": 64,
+        "switchingFights": 0,
+        "paired": {
+          "v14": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "step0": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "repeatBrowser/deathmatch": {
+      "v14": {
+        "win": 22,
+        "death": 41,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 1,
+        "dead": 41,
+        "cast": 570,
+        "attack": 1202,
+        "noDecisions": 1,
+        "switches": 0,
+        "food": 44,
+        "prayer": 1891,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.34375,
+        "starts": 64,
+        "switchingFights": 0
+      },
+      "step0": {
+        "win": 24,
+        "death": 37,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 3,
+        "dead": 37,
+        "cast": 706,
+        "attack": 3179,
+        "noDecisions": 1,
+        "switches": 688,
+        "food": 122,
+        "prayer": 2164,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.375,
+        "starts": 64,
+        "switchingFights": 62
+      },
+      "step8": {
+        "win": 23,
+        "death": 38,
+        "double": 0,
+        "escape": 0,
+        "mutual": 0,
+        "opponentEscape": 0,
+        "timeout": 3,
+        "dead": 38,
+        "cast": 624,
+        "attack": 4017,
+        "noDecisions": 1,
+        "switches": 723,
+        "food": 113,
+        "prayer": 2148,
+        "logout": 0,
+        "west30": 0,
+        "score": 0.359375,
+        "starts": 64,
+        "switchingFights": 61,
+        "paired": {
+          "v14": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.109375,
+              0.140625
+            ]
+          },
+          "step0": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.09375,
+              0.0625
+            ]
+          }
+        }
+      }
+    }
+  }
+}

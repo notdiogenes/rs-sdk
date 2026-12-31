@@ -16,11 +16,19 @@ export const V15_INTENT_SIZE = V15_FOUR_SIZE + FOUR_WIDTH;
 // Three role indicators crossed with eight observable features, shared across venues.
 const ROLE_WIDTH = FOUR_WIDTH + 3 * 8;
 export const V15_ROLE_SIZE = OFFSET + 16 * ROLE_WIDTH + 1;
+export const V15_AGENCY_SIZE = V15_ROLE_SIZE + 3 * ROLE_WIDTH;
 export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
-export type SequenceTrace = { trace?: number[][] };
+export type SequenceTrace = { trace?: number[][]; modes?: number[]; switches?: number };
 export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork, pursuit = false) {
-    const roles = w.length === V15_ROLE_SIZE;
+    const agency = w.length === V15_AGENCY_SIZE;
+    if (agency && pursuit) throw Error('External role on autonomous policy');
+    let mode = -1;
+    if (agency && audit) {
+        audit.modes = [0, 0, 0];
+        audit.switches = 0;
+    }
+    const roles = agency || w.length === V15_ROLE_SIZE;
     const intent = roles || w.length === V15_INTENT_SIZE;
     const extended = intent || w.length === V15_FOUR_SIZE;
     const width = roles ? ROLE_WIDTH : extended ? FOUR_WIDTH : WIDTH;
@@ -93,7 +101,18 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
             const state = [1, clamp(v.foe.distance / 12), clamp((fx - v.x) / 8), clamp((fz - v.z) / 8),
                 clamp((fx - previousFoe[0]) / 2), clamp((fz - previousFoe[1]) / 2), +!!v.caught, v.hp / v.maxHp];
             previousFoe = [fx, fz];
-            const role = pursuit ? 1 : ctx[1]! > 0 ? 0 : 2;
+            // Autonomous checkpoints select a latent context before scoring the plan.
+            // The environment input still describes the map, never an assigned goal.
+            if (agency && !phase) {
+                const input = [...x, ...state, ...Array<number>(16).fill(0)];
+                const next = pick([16, 17, 18].map(i => value(input, i)));
+                if (audit) {
+                    audit.modes![next]!++;
+                    if (mode >= 0 && next !== mode) audit.switches!++;
+                }
+                mode = next;
+            }
+            const role = agency ? mode : pursuit ? 1 : ctx[1]! > 0 ? 0 : 2;
             for (let i = 0; i < 3; i++) for (const n of state) x.push(i === role ? n : 0);
         }
         // At a decision boundary, compare renewal with retaining the
