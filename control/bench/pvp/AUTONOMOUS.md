@@ -1,0 +1,35 @@
+# Autonomous PvP weapon training
+
+[autonomous.py](autonomous.py) runs independent weapon-policy search in the local simulator. It starts from the [last self-play candidate](v165/selfplay/README.md). Patched v16.5 remains the fixed reference for qualification. Movement, casting, base equipment handling and bounded execution remain fixed. A local breakthrough changes only the next search's starting weights. The runner never edits a release, pushes a commit, calls an AI service or deploys a model.
+
+## Commands
+
+From this directory on a prepared Linux machine with the repository's Python, NumPy, Bun and lockstep simulator dependencies available, run one trainer per checkout.
+
+```sh
+python autonomous.py run
+python autonomous.py status
+python autonomous.py stop
+```
+
+The default run repeats until stopped. A subsequent run resumes the same search. Use `--cycles N` to bound a run to N more completed cycles, including an in-progress one. Use `--until-pass` to stop on the next breakthrough. The first run accepts `--rounds 1..32` (default 8). The chosen value is fixed on resume. Use `--workers 1..6` (default 2) to cap concurrent simulation batches. Each field batch can use two Bun jobs. Higher concurrency requires more memory.
+
+## Decisions
+
+1. The [existing trainer](selfplay_train.py) compares the champion with four pairs of opposing random weight changes. Each generation plays 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
+2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 384 matched starts across all three venues. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
+3. The [Referee](v164_equipment_referee.py) uses 416 fresh seeds and 3,200 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
+4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
+
+## State and recovery
+
+The ignored `runs/autonomous/` directory holds the entire search. Keep it with its checkout. `status.json` records the last reported phase and UTC time. `state.json` holds the current local champion, the next cycle index and the last breakthrough index when available. Each numbered cycle contains:
+
+- `round-*/result.json` with the winner, weights and decisions, plus compressed fights and an input manifest.
+- `validation/result.json` with the scores. `summary.json` records the outcome as `screened-out`, `rejected` or `breakthrough`.
+- For promising candidates, `candidate.json` and `referee/result.json` with qualification checks and execution data.
+- For a pass, `breakthrough.json` with the complete candidate and summary.
+
+A stop request allows active batches to finish and pauses before scheduling more work. A failed batch exits with an error. After fixing the cause, use the same run command to reuse completed batches. The runner checks the starting model, source fingerprints, manifests and completed stage records. Restore the matching revision if a source check fails. Run history is retained locally and will grow with each cycle. Keep the state and evidence together when archiving.
+
+Run `python -m unittest test_autonomous` for the pipeline tests.
