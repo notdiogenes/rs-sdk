@@ -1,4 +1,4 @@
-import { sequencePolicy, V15_AGENCY_SIZE, V15_ROLE_SIZE, V15_FOUR_SIZE, V15_INTENT_SIZE, V15_SEQUENCE_SIZE, type SequenceTrace } from './v15-sequence.js';
+import { sequencePolicy, autonomousSize, V15_ROLE_SIZE, V15_FOUR_SIZE, V15_INTENT_SIZE, V15_SEQUENCE_SIZE, type SequenceTrace } from './v15-sequence.js';
 // One outcome-trained action scorer. No incumbent action or match seed is an input.
 import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
 import type { MobileAction } from './tactics.js';
@@ -16,7 +16,7 @@ export type V15Audit = ReturnType<typeof v15Audit> & SequenceTrace;
 const WIDTH = 20;
 export const V15_SIZE = 14 * WIDTH + 10;
 export function autonomous(config: CombatConfig, w: number[]) {
-    if ((w.length !== V15_SIZE && w.length !== V15_SEQUENCE_SIZE && w.length !== V15_FOUR_SIZE && w.length !== V15_INTENT_SIZE && w.length !== V15_ROLE_SIZE && w.length !== V15_AGENCY_SIZE) || !w.every(Number.isFinite) || config.weights || config.backbone) throw Error('Invalid standalone v15');
+    if ((w.length !== V15_SIZE && w.length !== V15_SEQUENCE_SIZE && w.length !== V15_FOUR_SIZE && w.length !== V15_INTENT_SIZE && w.length !== V15_ROLE_SIZE && !autonomousSize(w.length)) || !w.every(Number.isFinite) || config.weights || config.backbone) throw Error('Invalid standalone v15');
     const { opponent, duel, map, audit } = config;
     if (config.pursuit && (duel || config.mode !== 'deathmatch' || w.length !== V15_ROLE_SIZE)) throw Error('Invalid pursuit role');
     const sequence = w.length !== V15_SIZE ? sequencePolicy(w, config.explore, audit, config.fork, config.pursuit) : undefined;

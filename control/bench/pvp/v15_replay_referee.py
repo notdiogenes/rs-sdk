@@ -84,7 +84,7 @@ def opening(r):
     return tuple(r[k] for k in ("seed", "side", "venue", "cell", "kit", "rival"))
 
 
-def audit_training(rows, archive):
+def audit_training(rows, archive, stream_mask=0xA52FB981):
     fresh = set()
     replayed = set()
     for step in range(1, 9):
@@ -113,7 +113,7 @@ def audit_training(rows, archive):
                     original = prev.mid.stream(r["seed"], r["side"], r["branch"])
                     if (
                         r["path"][0] != source["path"][0]
-                        or r["stream"] != original ^ 0xA52FB981
+                        or r["stream"] != original ^ stream_mask
                         or r["depth"] is not None
                         or r["archive"] != key[0]
                         or r["origin"] != key[1]
@@ -169,11 +169,11 @@ def audit():
     return parent["v14"], banks, histories
 
 
-def schedule(models, *args):
+def schedule(models, *args, control="uniform"):
     games, nets = prior.schedule(models, *args)
     # Keep the established parent and v14 controls. Duplicate only the final
     # checkpoint fixture, sharing its action stream with the uniform control.
-    nets["uniform"] = nets["step8"]
+    nets[control] = nets["step8"]
     extra = []
     for g in games:
         if g["candidate"] == "step8":
@@ -182,28 +182,28 @@ def schedule(models, *args):
             extra.append(
                 dict(
                     g,
-                    candidate="uniform",
-                    agents=["uniform" if a == "step8" else a for a in g["agents"]],
-                    mixed=dict(g["mixed"], v15=models["uniform"]),
+                    candidate=control,
+                    agents=[control if a == "step8" else a for a in g["agents"]],
+                    mixed=dict(g["mixed"], v15=models[control]),
                 )
             )
     return games + extra, nets
 
 
-def evaluate(folder, models, task):
-    blocks = DESIGN[task[0]]
+def evaluate(folder, models, task, design=DESIGN, control="uniform"):
+    blocks = design[task[0]]
     parts = [blocks[:2], blocks[2:]] if task[0] == "standard" else [blocks]
-    return [r for part in parts for r in simulate(folder, models, task, part)]
+    return [r for part in parts for r in simulate(folder, models, task, part, control)]
 
 
-def simulate(folder, models, task, part):
+def simulate(folder, models, task, part, control):
 
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path, games = bt.batch(
             Path(tmp),
             "-".join(task),
             part,
-            lambda *args: schedule(models, *task, *args),
+            lambda *args: schedule(models, *task, *args, control=control),
             2,
         )
         with gzip.open(path) as f:

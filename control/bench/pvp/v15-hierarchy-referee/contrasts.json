@@ -1,0 +1,2003 @@
+{
+  "training": {
+    "standard": {
+      "starts": 512,
+      "stages": {
+        "noGap": 400,
+        "interrupted": 31,
+        "eligible": 35,
+        "lockedOnly": 22,
+        "noLock": 24
+      },
+      "peaks": {
+        "0": 446,
+        "7": 2,
+        "11": 35,
+        "6": 4,
+        "1": 6,
+        "3": 4,
+        "10": 1,
+        "5": 3,
+        "4": 5,
+        "9": 3,
+        "8": 2,
+        "2": 1
+      },
+      "sustainedGap": 47,
+      "shortDespiteLongGap": 12,
+      "personal": 16,
+      "mutual": 19,
+      "opponentOnly": 16,
+      "gapLosses": 69,
+      "relocks": 0,
+      "openings": 64,
+      "withEligibility": {
+        "personal": 10,
+        "mutual": 11,
+        "personalVsDeath": 6,
+        "mutualVsDeath": 6
+      },
+      "soloBranches": [
+        {
+          "step": 1,
+          "seed": 4195040000,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open0",
+          "branch": 2,
+          "depth": null,
+          "firstGap": 200,
+          "firstClear": 200,
+          "eligible": 210,
+          "advantage": 0.2928571428571428,
+          "otherEndings": {
+            "timeout/timeout": 3,
+            "opponentEscape/logout": 1,
+            "mutual/logout": 1,
+            "escape/logout": 2
+          },
+          "otherStages": {
+            "noGap": 3,
+            "interrupted": 1,
+            "eligible": 3
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4195040000,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open0",
+          "branch": 4,
+          "depth": null,
+          "firstGap": 221,
+          "firstClear": 244,
+          "eligible": 254,
+          "advantage": 0.2928571428571428,
+          "otherEndings": {
+            "timeout/timeout": 3,
+            "opponentEscape/logout": 1,
+            "escape/logout": 2,
+            "mutual/logout": 1
+          },
+          "otherStages": {
+            "noGap": 3,
+            "interrupted": 1,
+            "eligible": 3
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4195040000,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open0",
+          "branch": 5,
+          "depth": null,
+          "firstGap": 230,
+          "firstClear": 233,
+          "eligible": 243,
+          "advantage": 0.2928571428571428,
+          "otherEndings": {
+            "timeout/timeout": 3,
+            "opponentEscape/logout": 1,
+            "escape/logout": 2,
+            "mutual/logout": 1
+          },
+          "otherStages": {
+            "noGap": 3,
+            "interrupted": 1,
+            "eligible": 3
+          }
+        },
+        {
+          "step": 2,
+          "seed": 4198030002,
+          "side": 1,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open4",
+          "branch": 6,
+          "depth": null,
+          "firstGap": 191,
+          "firstClear": 196,
+          "eligible": 206,
+          "advantage": 0.26785714285714285,
+          "otherEndings": {
+            "mutual/logout": 1,
+            "timeout/timeout": 4,
+            "win/ko": 1,
+            "opponentEscape/logout": 1
+          },
+          "otherStages": {
+            "eligible": 1,
+            "noGap": 4,
+            "interrupted": 2
+          }
+        },
+        {
+          "step": 2,
+          "seed": 4198022005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step1",
+          "branch": 6,
+          "depth": null,
+          "firstGap": 145,
+          "firstClear": 155,
+          "eligible": 165,
+          "advantage": 0.8142857142857142,
+          "otherEndings": {
+            "death/ko": 4,
+            "escape/exit": 1,
+            "mutual/logout": 2
+          },
+          "otherStages": {
+            "noGap": 3,
+            "interrupted": 2,
+            "eligible": 2
+          }
+        },
+        {
+          "step": 4,
+          "seed": 4198030002,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open4",
+          "branch": 3,
+          "depth": null,
+          "firstGap": 147,
+          "firstClear": 149,
+          "eligible": 159,
+          "advantage": 0.5071428571428571,
+          "otherEndings": {
+            "opponentEscape/logout": 1,
+            "timeout/timeout": 6
+          },
+          "otherStages": {
+            "interrupted": 2,
+            "noGap": 4,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 4,
+          "seed": 4198012006,
+          "side": 1,
+          "kit": "fixed",
+          "venue": "browser",
+          "rival": "open2",
+          "branch": 0,
+          "depth": null,
+          "firstGap": 24,
+          "firstClear": 32,
+          "eligible": 42,
+          "advantage": 0.7381122448979591,
+          "otherEndings": {
+            "win/ko": 2,
+            "death/ko": 4,
+            "double/ko": 1
+          },
+          "otherStages": {
+            "noGap": 7
+          }
+        },
+        {
+          "step": 5,
+          "seed": 4198080000,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step3",
+          "branch": 2,
+          "depth": null,
+          "firstGap": 12,
+          "firstClear": 17,
+          "eligible": 53,
+          "advantage": 0.5678571428571428,
+          "otherEndings": {
+            "opponentEscape/logout": 1,
+            "death/ko": 3,
+            "mutual/logout": 1,
+            "win/ko": 1,
+            "escape/logout": 1
+          },
+          "otherStages": {
+            "interrupted": 2,
+            "noGap": 2,
+            "eligible": 2,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 5,
+          "seed": 4198080000,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step3",
+          "branch": 5,
+          "depth": null,
+          "firstGap": 49,
+          "firstClear": 49,
+          "eligible": 59,
+          "advantage": 0.5392857142857143,
+          "otherEndings": {
+            "opponentEscape/logout": 1,
+            "death/ko": 3,
+            "escape/logout": 1,
+            "mutual/logout": 1,
+            "win/ko": 1
+          },
+          "otherStages": {
+            "interrupted": 2,
+            "noGap": 2,
+            "eligible": 2,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 6,
+          "seed": 4198022005,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step1",
+          "branch": 3,
+          "depth": null,
+          "firstGap": 13,
+          "firstClear": 24,
+          "eligible": 34,
+          "advantage": 0.8142857142857142,
+          "otherEndings": {
+            "death/ko": 4,
+            "mutual/logout": 2,
+            "escape/exit": 1
+          },
+          "otherStages": {
+            "noGap": 1,
+            "lockedOnly": 2,
+            "eligible": 2,
+            "interrupted": 2
+          }
+        },
+        {
+          "step": 7,
+          "seed": 4195040000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open0",
+          "branch": 0,
+          "depth": null,
+          "firstGap": 195,
+          "firstClear": 195,
+          "eligible": 205,
+          "advantage": 0.26964285714285713,
+          "otherEndings": {
+            "opponentEscape/logout": 2,
+            "mutual/logout": 2,
+            "escape/logout": 1,
+            "timeout/timeout": 2
+          },
+          "otherStages": {
+            "interrupted": 2,
+            "eligible": 3,
+            "noGap": 1,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 7,
+          "seed": 4195040000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open0",
+          "branch": 4,
+          "depth": null,
+          "firstGap": 152,
+          "firstClear": 152,
+          "eligible": 162,
+          "advantage": 0.26964285714285713,
+          "otherEndings": {
+            "escape/logout": 1,
+            "opponentEscape/logout": 2,
+            "mutual/logout": 2,
+            "timeout/timeout": 2
+          },
+          "otherStages": {
+            "eligible": 3,
+            "interrupted": 2,
+            "noGap": 1,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4198080000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step3",
+          "branch": 0,
+          "depth": null,
+          "firstGap": 39,
+          "firstClear": 39,
+          "eligible": 63,
+          "advantage": 0.2071428571428571,
+          "otherEndings": {
+            "mutual/logout": 2,
+            "win/ko": 1,
+            "opponentEscape/logout": 2,
+            "death/ko": 1,
+            "escape/logout": 1
+          },
+          "otherStages": {
+            "eligible": 3,
+            "noGap": 2,
+            "interrupted": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4198080000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "step3",
+          "branch": 6,
+          "depth": null,
+          "firstGap": 11,
+          "firstClear": 20,
+          "eligible": 30,
+          "advantage": 0.2357142857142857,
+          "otherEndings": {
+            "escape/logout": 1,
+            "mutual/logout": 2,
+            "win/ko": 1,
+            "opponentEscape/logout": 2,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 3,
+            "noGap": 2,
+            "interrupted": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4198080000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "step3",
+          "branch": 0,
+          "depth": null,
+          "firstGap": 41,
+          "firstClear": 49,
+          "eligible": 59,
+          "advantage": 0.175,
+          "otherEndings": {
+            "mutual/logout": 4,
+            "escape/logout": 1,
+            "death/ko": 1,
+            "win/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4198080000,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "step3",
+          "branch": 2,
+          "depth": null,
+          "firstGap": 211,
+          "firstClear": 211,
+          "eligible": 282,
+          "advantage": 0.20357142857142857,
+          "otherEndings": {
+            "escape/logout": 1,
+            "mutual/logout": 4,
+            "death/ko": 1,
+            "win/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        }
+      ],
+      "deathBranchesOppositePersonal": {
+        "starts": 18,
+        "stages": {
+          "noGap": 12,
+          "interrupted": 3,
+          "lockedOnly": 3
+        },
+        "peaks": {
+          "0": 15,
+          "3": 1,
+          "9": 1,
+          "6": 1
+        },
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 6,
+        "relocks": 0
+      }
+    },
+    "short": {
+      "starts": 1536,
+      "stages": {
+        "noLock": 193,
+        "noGap": 1271,
+        "interrupted": 32,
+        "eligible": 22,
+        "lockedOnly": 18
+      },
+      "peaks": {
+        "0": 1482,
+        "1": 7,
+        "5": 5,
+        "7": 2,
+        "11": 22,
+        "8": 3,
+        "4": 2,
+        "10": 6,
+        "2": 3,
+        "9": 3,
+        "3": 1
+      },
+      "sustainedGap": 35,
+      "shortDespiteLongGap": 13,
+      "personal": 16,
+      "mutual": 6,
+      "opponentOnly": 25,
+      "gapLosses": 68,
+      "relocks": 0,
+      "openings": 192,
+      "withEligibility": {
+        "personal": 7,
+        "mutual": 2,
+        "personalVsDeath": 3
+      },
+      "soloBranches": [
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 0,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open8",
+          "branch": 4,
+          "depth": 40,
+          "firstGap": 24,
+          "firstClear": 24,
+          "eligible": 34,
+          "advantage": 0.10714285714285714,
+          "otherEndings": {
+            "opponentEscape/logout": 3,
+            "escape/exit": 4
+          },
+          "otherStages": {
+            "interrupted": 4,
+            "noLock": 1,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open8",
+          "branch": 2,
+          "depth": 40,
+          "firstGap": 20,
+          "firstClear": 30,
+          "eligible": 40,
+          "advantage": 0.03571428571428571,
+          "otherEndings": {
+            "escape/exit": 4,
+            "opponentEscape/logout": 1,
+            "escape/logout": 2
+          },
+          "otherStages": {
+            "interrupted": 3,
+            "eligible": 2,
+            "noLock": 2
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open8",
+          "branch": 4,
+          "depth": 40,
+          "firstGap": 16,
+          "firstClear": 20,
+          "eligible": 30,
+          "advantage": 0.03571428571428571,
+          "otherEndings": {
+            "escape/exit": 4,
+            "opponentEscape/logout": 1,
+            "escape/logout": 2
+          },
+          "otherStages": {
+            "interrupted": 3,
+            "eligible": 2,
+            "noLock": 2
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "arena",
+          "rival": "open8",
+          "branch": 5,
+          "depth": 40,
+          "firstGap": 13,
+          "firstClear": 20,
+          "eligible": 30,
+          "advantage": 0.03571428571428571,
+          "otherEndings": {
+            "escape/exit": 4,
+            "opponentEscape/logout": 1,
+            "escape/logout": 2
+          },
+          "otherStages": {
+            "interrupted": 3,
+            "eligible": 2,
+            "noLock": 2
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 7,
+          "depth": 40,
+          "firstGap": 22,
+          "firstClear": 30,
+          "eligible": 40,
+          "advantage": 0.12142857142857141,
+          "otherEndings": {
+            "opponentEscape/logout": 5,
+            "win/ko": 1,
+            "opponentEscape/exit": 1
+          },
+          "otherStages": {
+            "interrupted": 6,
+            "lockedOnly": 1
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 5,
+          "depth": 40,
+          "firstGap": 27,
+          "firstClear": 30,
+          "eligible": 40,
+          "advantage": 0.14285714285714282,
+          "otherEndings": {
+            "mutual/logout": 5,
+            "opponentEscape/logout": 1,
+            "escape/logout": 1
+          },
+          "otherStages": {
+            "eligible": 6,
+            "interrupted": 1
+          }
+        },
+        {
+          "step": 1,
+          "seed": 4189012005,
+          "side": 1,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 7,
+          "depth": 40,
+          "firstGap": 22,
+          "firstClear": 30,
+          "eligible": 40,
+          "advantage": 0.14285714285714282,
+          "otherEndings": {
+            "mutual/logout": 5,
+            "opponentEscape/logout": 1,
+            "escape/logout": 1
+          },
+          "otherStages": {
+            "eligible": 6,
+            "interrupted": 1
+          }
+        },
+        {
+          "step": 7,
+          "seed": 4189072006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open4",
+          "branch": 1,
+          "depth": 32,
+          "firstGap": 16,
+          "firstClear": 23,
+          "eligible": 33,
+          "advantage": 0.9964285714285713,
+          "otherEndings": {
+            "opponentEscape/exit": 1,
+            "death/ko": 5,
+            "escape/logout": 1
+          },
+          "otherStages": {
+            "interrupted": 5,
+            "noGap": 1,
+            "eligible": 1
+          }
+        },
+        {
+          "step": 7,
+          "seed": 4189072006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open4",
+          "branch": 7,
+          "depth": 32,
+          "firstGap": 16,
+          "firstClear": 42,
+          "eligible": 52,
+          "advantage": 1.025,
+          "otherEndings": {
+            "opponentEscape/exit": 1,
+            "escape/logout": 1,
+            "death/ko": 5
+          },
+          "otherStages": {
+            "interrupted": 5,
+            "eligible": 1,
+            "noGap": 1
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189080002,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "v13",
+          "branch": 4,
+          "depth": 24,
+          "firstGap": 50,
+          "firstClear": 53,
+          "eligible": 63,
+          "advantage": 0.19008928571428574,
+          "otherEndings": {
+            "escape/exit": 6,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "noGap": 7
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 0,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.225,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 1,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.2535714285714286,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 2,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.225,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 3,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.225,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 4,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.225,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        },
+        {
+          "step": 8,
+          "seed": 4189082006,
+          "side": 0,
+          "kit": "varied",
+          "venue": "browser",
+          "rival": "open8",
+          "branch": 7,
+          "depth": 40,
+          "firstGap": 18,
+          "firstClear": 22,
+          "eligible": 32,
+          "advantage": 0.225,
+          "otherEndings": {
+            "escape/logout": 5,
+            "opponentEscape/exit": 1,
+            "death/ko": 1
+          },
+          "otherStages": {
+            "eligible": 5,
+            "noGap": 2
+          }
+        }
+      ],
+      "deathBranchesOppositePersonal": {
+        "starts": 7,
+        "stages": {
+          "noGap": 3,
+          "interrupted": 4
+        },
+        "peaks": {
+          "0": 3,
+          "1": 4
+        },
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 4,
+        "relocks": 0
+      }
+    }
+  },
+  "standard": {
+    "v14": {
+      "starts": 256,
+      "stages": {
+        "eligible": 188,
+        "noGap": 21,
+        "lockedOnly": 8,
+        "noLock": 16,
+        "interrupted": 23
+      },
+      "peaks": {
+        "11": 188,
+        "0": 45,
+        "9": 4,
+        "7": 7,
+        "10": 2,
+        "4": 2,
+        "5": 2,
+        "3": 2,
+        "8": 2,
+        "1": 2
+      },
+      "sustainedGap": 210,
+      "shortDespiteLongGap": 22,
+      "personal": 188,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 58,
+      "relocks": 0
+    },
+    "step0": {
+      "starts": 256,
+      "stages": {
+        "noGap": 252,
+        "lockedOnly": 1,
+        "interrupted": 3
+      },
+      "peaks": {
+        "0": 253,
+        "1": 2,
+        "2": 1
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 4,
+      "relocks": 0
+    },
+    "step8": {
+      "starts": 256,
+      "stages": {
+        "noGap": 251,
+        "lockedOnly": 3,
+        "eligible": 2
+      },
+      "peaks": {
+        "0": 254,
+        "11": 2
+      },
+      "sustainedGap": 2,
+      "shortDespiteLongGap": 0,
+      "personal": 2,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 5,
+      "relocks": 0
+    }
+  },
+  "paired": {
+    "v14": {
+      "pairs": 256,
+      "both": 2,
+      "referenceOnly": {
+        "starts": 186,
+        "stages": {
+          "noGap": 184,
+          "lockedOnly": 2
+        },
+        "peaks": {
+          "0": 186
+        },
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 0,
+        "relocks": 0
+      },
+      "missEndings": {
+        "win": 69,
+        "death": 103,
+        "double": 2,
+        "timeout": 10,
+        "escape": 2
+      },
+      "finalOnly": {
+        "starts": 0,
+        "stages": {},
+        "peaks": {},
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 0,
+        "relocks": 0
+      }
+    },
+    "step0": {
+      "pairs": 256,
+      "both": 0,
+      "referenceOnly": {
+        "starts": 0,
+        "stages": {},
+        "peaks": {},
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 0,
+        "relocks": 0
+      },
+      "missEndings": {},
+      "finalOnly": {
+        "starts": 2,
+        "stages": {
+          "noGap": 2
+        },
+        "peaks": {
+          "0": 2
+        },
+        "sustainedGap": 0,
+        "shortDespiteLongGap": 0,
+        "personal": 0,
+        "mutual": 0,
+        "opponentOnly": 0,
+        "gapLosses": 0,
+        "relocks": 0
+      }
+    }
+  },
+  "panels": {
+    "depth/step0/arena/fixed/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/fixed/20": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/fixed/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/fixed/8": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/varied/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/varied/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/arena/varied/32": {
+      "starts": 64,
+      "stages": {
+        "noGap": 62,
+        "interrupted": 2
+      },
+      "peaks": {
+        "0": 62,
+        "1": 1,
+        "10": 1
+      },
+      "sustainedGap": 1,
+      "shortDespiteLongGap": 1,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 2,
+      "relocks": 0
+    },
+    "depth/step0/arena/varied/40": {
+      "starts": 64,
+      "stages": {
+        "noGap": 62,
+        "interrupted": 2
+      },
+      "peaks": {
+        "0": 62,
+        "3": 1,
+        "5": 1
+      },
+      "sustainedGap": 1,
+      "shortDespiteLongGap": 1,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 3,
+      "relocks": 0
+    },
+    "depth/step0/browser/fixed/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/fixed/20": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/fixed/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/fixed/8": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/varied/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "interrupted": 1
+      },
+      "peaks": {
+        "0": 63,
+        "1": 1
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 1,
+      "relocks": 0
+    },
+    "depth/step0/browser/varied/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/varied/32": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step0/browser/varied/40": {
+      "starts": 64,
+      "stages": {
+        "noGap": 61,
+        "eligible": 1,
+        "interrupted": 1,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 62,
+        "11": 1,
+        "8": 1
+      },
+      "sustainedGap": 2,
+      "shortDespiteLongGap": 1,
+      "personal": 1,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 1,
+      "relocks": 0
+    },
+    "depth/step8/arena/fixed/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/fixed/20": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/fixed/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/fixed/8": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/varied/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/varied/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/arena/varied/32": {
+      "starts": 64,
+      "stages": {
+        "noGap": 62,
+        "interrupted": 1,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 63,
+        "4": 1
+      },
+      "sustainedGap": 1,
+      "shortDespiteLongGap": 1,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 1,
+      "relocks": 0
+    },
+    "depth/step8/arena/varied/40": {
+      "starts": 64,
+      "stages": {
+        "noGap": 58,
+        "interrupted": 3,
+        "lockedOnly": 2,
+        "eligible": 1
+      },
+      "peaks": {
+        "0": 60,
+        "4": 1,
+        "5": 1,
+        "8": 1,
+        "11": 1
+      },
+      "sustainedGap": 2,
+      "shortDespiteLongGap": 1,
+      "personal": 1,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 5,
+      "relocks": 0
+    },
+    "depth/step8/browser/fixed/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/fixed/20": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/fixed/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/fixed/8": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/varied/14": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/varied/24": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "depth/step8/browser/varied/32": {
+      "starts": 64,
+      "stages": {
+        "noGap": 61,
+        "interrupted": 2,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 62,
+        "4": 1,
+        "3": 1
+      },
+      "sustainedGap": 1,
+      "shortDespiteLongGap": 1,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 2,
+      "relocks": 0
+    },
+    "depth/step8/browser/varied/40": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step0/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 61,
+        "eligible": 3
+      },
+      "peaks": {
+        "0": 61,
+        "11": 3
+      },
+      "sustainedGap": 3,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 3,
+      "opponentOnly": 50,
+      "gapLosses": 2,
+      "relocks": 0
+    },
+    "open/step0/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 59,
+        "eligible": 5
+      },
+      "peaks": {
+        "0": 59,
+        "11": 5
+      },
+      "sustainedGap": 5,
+      "shortDespiteLongGap": 0,
+      "personal": 2,
+      "mutual": 3,
+      "opponentOnly": 53,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step0/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step0/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step8/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 63,
+        "eligible": 1
+      },
+      "peaks": {
+        "0": 63,
+        "11": 1
+      },
+      "sustainedGap": 1,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 1,
+      "opponentOnly": 47,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step8/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 62,
+        "eligible": 2
+      },
+      "peaks": {
+        "0": 62,
+        "11": 2
+      },
+      "sustainedGap": 2,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 2,
+      "opponentOnly": 49,
+      "gapLosses": 4,
+      "relocks": 0
+    },
+    "open/step8/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/step8/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/v14/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/v14/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/v14/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "open/v14/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noLock": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step0/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step0/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 61,
+        "interrupted": 3
+      },
+      "peaks": {
+        "0": 61,
+        "1": 2,
+        "2": 1
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 4,
+      "relocks": 0
+    },
+    "standard/step0/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step0/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step8/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 63,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step8/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 60,
+        "eligible": 2,
+        "lockedOnly": 2
+      },
+      "peaks": {
+        "0": 62,
+        "11": 2
+      },
+      "sustainedGap": 2,
+      "shortDespiteLongGap": 0,
+      "personal": 2,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 5,
+      "relocks": 0
+    },
+    "standard/step8/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/step8/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "noGap": 64
+      },
+      "peaks": {
+        "0": 64
+      },
+      "sustainedGap": 0,
+      "shortDespiteLongGap": 0,
+      "personal": 0,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/v14/arena/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "eligible": 21,
+        "noGap": 21,
+        "lockedOnly": 6,
+        "noLock": 16
+      },
+      "peaks": {
+        "11": 21,
+        "0": 43
+      },
+      "sustainedGap": 23,
+      "shortDespiteLongGap": 2,
+      "personal": 21,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 2,
+      "relocks": 0
+    },
+    "standard/v14/arena/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "eligible": 55,
+        "interrupted": 8,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "11": 55,
+        "9": 2,
+        "7": 2,
+        "10": 1,
+        "0": 1,
+        "4": 2,
+        "5": 1
+      },
+      "sustainedGap": 64,
+      "shortDespiteLongGap": 9,
+      "personal": 55,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 39,
+      "relocks": 0
+    },
+    "standard/v14/browser/fixed/standard": {
+      "starts": 64,
+      "stages": {
+        "eligible": 64
+      },
+      "peaks": {
+        "11": 64
+      },
+      "sustainedGap": 64,
+      "shortDespiteLongGap": 0,
+      "personal": 64,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 0,
+      "relocks": 0
+    },
+    "standard/v14/browser/varied/standard": {
+      "starts": 64,
+      "stages": {
+        "eligible": 48,
+        "interrupted": 15,
+        "lockedOnly": 1
+      },
+      "peaks": {
+        "11": 48,
+        "5": 1,
+        "10": 1,
+        "3": 2,
+        "7": 5,
+        "9": 2,
+        "8": 2,
+        "1": 2,
+        "0": 1
+      },
+      "sustainedGap": 59,
+      "shortDespiteLongGap": 11,
+      "personal": 48,
+      "mutual": 0,
+      "opponentOnly": 0,
+      "gapLosses": 17,
+      "relocks": 0
+    }
+  }
+}

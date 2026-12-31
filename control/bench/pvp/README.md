@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Transition Goals](V15-HIERARCHY.md) · [Qualification](v15-hierarchy-referee/qualification.json) · [Deathmatch retention](v15-hierarchy-referee/retention.json)
+
 [v15 · Contrastive Replay](V15-REPLAY.md) · [Uniform comparison](v15-replay-referee/qualification.json) · [Deathmatch retention](v15-replay-referee/retention.json)
 
 [v15 · Clear Window](V15-LOGOUT.md) · [Logout contrasts](v15-logout-referee/contrasts.json) · [Deathmatch retention](v15-logout-referee/retention.json)

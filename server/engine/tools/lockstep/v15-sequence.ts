@@ -17,11 +17,19 @@ export const V15_INTENT_SIZE = V15_FOUR_SIZE + FOUR_WIDTH;
 const ROLE_WIDTH = FOUR_WIDTH + 3 * 8;
 export const V15_ROLE_SIZE = OFFSET + 16 * ROLE_WIDTH + 1;
 export const V15_AGENCY_SIZE = V15_ROLE_SIZE + 3 * ROLE_WIDTH;
+// Hierarchical checkpoints store the manager period just before temperature.
+export const V15_HIERARCHY_SIZE = V15_AGENCY_SIZE + 1;
+export const GOAL_SPAN = 4 * SPAN;
+export function autonomousSize(size?: number) {
+    return size === V15_AGENCY_SIZE || size === V15_HIERARCHY_SIZE;
+}
 export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
 export type SequenceTrace = { trace?: number[][]; modes?: number[]; switches?: number };
 export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork, pursuit = false) {
-    const agency = w.length === V15_AGENCY_SIZE;
+    const agency = autonomousSize(w.length);
+    const hierarchical = w.length === V15_HIERARCHY_SIZE;
+    if (hierarchical && w[w.length - 2] !== GOAL_SPAN) throw Error('Invalid goal period');
     if (agency && pursuit) throw Error('External role on autonomous policy');
     let mode = -1;
     if (agency && audit) {
@@ -103,7 +111,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
             previousFoe = [fx, fz];
             // Autonomous checkpoints select a latent context before scoring the plan.
             // The environment input still describes the map, never an assigned goal.
-            if (agency && !phase) {
+            if (agency && (hierarchical ? (age - 1) % GOAL_SPAN === 0 : !phase)) {
                 const input = [...x, ...state, ...Array<number>(16).fill(0)];
                 const next = pick([16, 17, 18].map(i => value(input, i)));
                 if (audit) {
