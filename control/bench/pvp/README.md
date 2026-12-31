@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Curiosity](V15-CURIOSITY.md) · [Qualification](v15-curiosity-referee/qualification.json) · [Deathmatch retention](v15-curiosity-referee/retention.json)
+
 [v15 · Transition Goals](V15-HIERARCHY.md) · [Qualification](v15-hierarchy-referee/qualification.json) · [Deathmatch retention](v15-hierarchy-referee/retention.json)
 
 [v15 · Contrastive Replay](V15-REPLAY.md) · [Uniform comparison](v15-replay-referee/qualification.json) · [Deathmatch retention](v15-replay-referee/retention.json)
