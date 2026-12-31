@@ -1,0 +1,378 @@
+{
+  "parent": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "grid": [
+    {
+      "policy": null,
+      "starts": 128,
+      "wins": 60,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1231,
+        "special": 0,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 59,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1231,
+        "special": 1231,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 59,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1231,
+        "special": 1305,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 59,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1231,
+        "special": 4151,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 61,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 0,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 61,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1231,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 60,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1305,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 61,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 60,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 4151,
+        "special": 0,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 60,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 4151,
+        "special": 1231,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 59,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 4151,
+        "special": 1305,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 61,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 4151,
+        "special": 4151,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 60,
+      "timeouts": 0
+    }
+  ],
+  "timing": [
+    {
+      "policy": null,
+      "starts": 128,
+      "wins": 58,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 0,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1231,
+        "timing": [
+          0.34681819919543666,
+          -1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 52,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1231,
+        "timing": [
+          -0.34681819919543666,
+          1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 54,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1231,
+        "timing": [
+          0.03715573436703912,
+          -1,
+          0.029414426829223794
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1231,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 54,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1305,
+        "timing": [
+          0.34681819919543666,
+          -1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1305,
+        "timing": [
+          -0.34681819919543666,
+          1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1305,
+        "timing": [
+          0.03715573436703912,
+          -1,
+          0.029414426829223794
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 1305,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          0.34681819919543666,
+          -1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 56,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          -0.34681819919543666,
+          1,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          0.03715573436703912,
+          -1,
+          0.029414426829223794
+        ]
+      },
+      "starts": 128,
+      "wins": 55,
+      "timeouts": 0
+    },
+    {
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 128,
+      "wins": 56,
+      "timeouts": 0
+    }
+  ],
+  "selected": {
+    "regular": 1305,
+    "special": 4151,
+    "timing": [
+      0.34681819919543666,
+      -1,
+      0
+    ]
+  }
+}

@@ -134,7 +134,7 @@ export function bufferAction(c: ClientSocket, a: MobileAction, spear = false) {
     if (a && 'rapid' in a)
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, a.rapid >> 8, a.rapid & 255]));
     if (a && ('pray' in a || 'special' in a)) {
-        const button = 'special' in a ? (a.cleave ? 7587 : spear ? 7662 : 7562) : 5609 + a.pray;
+        const button = 'special' in a ? (a.whip ? 12311 : a.cleave ? 7587 : spear ? 7662 : 7562) : 5609 + a.pray;
         c.buffer(Buffer.from([ClientGameProt.IF_BUTTON.id, button >> 8, button & 255]));
     }
     if (a && 'remove' in a)

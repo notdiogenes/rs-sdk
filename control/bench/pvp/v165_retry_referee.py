@@ -174,6 +174,28 @@ def report():
     )
 
 
+def verify_saved(result):
+    # The original report pins the sources at 56c4a5a. Recompute its data and
+    # outcomes independently of later source revisions, which have their own manifest.
+    path = FOLDER / "comparison.json"
+    if (
+        b.parity.sha(path)
+        != "a66b064f459ae48c1d29dbe66fc1abd9216e49250d183fd00bf5ed75a5ff3135"
+    ):
+        raise ValueError("Changed archived v16.5 record")
+
+    def records(x):
+        return dict(
+            x,
+            hashes={
+                k: v for k, v in x["hashes"].items() if not k.endswith((".py", ".ts"))
+            },
+        )
+
+    if records(result) != records(b.parity.read(path)):
+        raise ValueError("Referee report mismatch")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args not in ([], ["run"], ["report"]):
@@ -182,9 +204,5 @@ if __name__ == "__main__":
         run(0)
         run(1)
     result = report()
-    path = FOLDER / "comparison.json"
-    if args:
-        path.write_text(json.dumps(result, indent=2) + "\n")
-    elif result != b.parity.read(path):
-        raise ValueError("Referee report mismatch")
+    verify_saved(result)
     print(result["retries"])

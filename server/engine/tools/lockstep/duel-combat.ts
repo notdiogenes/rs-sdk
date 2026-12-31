@@ -52,12 +52,12 @@ function describe(a: Order) {
     if ('eat' in a) return 'eat #' + a.id;
     if ('cast' in a) return 'cast ' + (spells.find(s => s.component === a.component)?.name ?? a.component);
     if ('rapid' in a) return 'Rapid';
-    if ('special' in a) return a.cleave ? 'Cleave' : 'special attack';
+    if ('special' in a) return a.whip ? 'Energy Drain' : a.cleave ? 'Cleave' : 'special attack';
     if ('attack' in a) return 'attack';
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; v16?: Strategy; motion?: import('./v161.js').Motion; equipmentRetry?: import('./loadout.js').EquipmentRetry; selectOrder?: import('./full-combat.js').CombatConfig['selectOrder']; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; loadout?: boolean; switches?: boolean; v16?: Strategy; motion?: import('./v161.js').Motion; weapons?: import('./weapon-plan.js').WeaponPlan; equipmentRetry?: import('./loadout.js').EquipmentRetry; selectOrder?: import('./full-combat.js').CombatConfig['selectOrder']; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -387,8 +387,9 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | unde
                 return (
                     !rules.noSpecial &&
                     !rules.noMelee &&
-                    (a.cleave ? switches && now.weapon === 1305 && weapon === 1305 && distance === 1 && !now.special : dagger(now.weapon)) &&
-                    now.combat.energy >= 25 &&
+                    (a.whip ? switches && !a.cleave && now.weapon === 4151 && weapon === 4151 && distance === 1 && !now.special :
+                     a.cleave ? switches && now.weapon === 1305 && weapon === 1305 && distance === 1 && !now.special : dagger(now.weapon)) &&
+                    now.combat.energy >= (a.whip ? 50 : 25) &&
                     !!game.setSpecialAttack?.(true).success
                 );
             if ('rapid' in a) return !rules.noRanged && a.rapid === rapidButton(now.weapon) && game.clickComponent(a.rapid);

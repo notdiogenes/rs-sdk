@@ -48,7 +48,7 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
         },
         setSpecialAttack(on) {
             if (!on) throw Error('Unexpected toggle');
-            emit(current.weapon === 1305 ? { special: true, cleave: true } : { special: true });
+            emit(current.weapon === 4151 ? { special: true, whip: true } : current.weapon === 1305 ? { special: true, cleave: true } : { special: true });
             return { success: true };
         },
         clickComponent(id) {

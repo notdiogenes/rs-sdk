@@ -43,7 +43,7 @@ export type MobileAction =
     | { attack: number }
     | { eat: number; id?: number }
     | { walk: [number, number]; via?: [number, number] }
-    | { special: true; cleave?: true }
+    | { special: true; cleave?: true; whip?: true }
     | { pray: number }
     | { remove: number; slot: number }
     | { equip: number; slot: number }

@@ -1,0 +1,100 @@
+{
+  "board": [
+    {
+      "index": 0,
+      "policy": null,
+      "starts": 288,
+      "wins": 136,
+      "timeouts": 2,
+      "byVenue": {
+        "arena": 48,
+        "duel": 44,
+        "wilderness": 44
+      }
+    },
+    {
+      "index": 1,
+      "policy": {
+        "regular": 1231,
+        "special": 4151,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 288,
+      "wins": 128,
+      "timeouts": 1,
+      "byVenue": {
+        "arena": 48,
+        "duel": 44,
+        "wilderness": 36
+      }
+    },
+    {
+      "index": 2,
+      "policy": {
+        "regular": 1305,
+        "special": 4151,
+        "timing": [
+          0.34681819919543666,
+          -1,
+          0
+        ]
+      },
+      "starts": 288,
+      "wins": 127,
+      "timeouts": 1,
+      "byVenue": {
+        "arena": 50,
+        "duel": 44,
+        "wilderness": 33
+      }
+    },
+    {
+      "index": 3,
+      "policy": {
+        "regular": 1305,
+        "special": 0,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 288,
+      "wins": 119,
+      "timeouts": 1,
+      "byVenue": {
+        "arena": 48,
+        "duel": 41,
+        "wilderness": 30
+      }
+    },
+    {
+      "index": 4,
+      "policy": {
+        "regular": 4151,
+        "special": 1305,
+        "timing": [
+          1,
+          0,
+          0
+        ]
+      },
+      "starts": 288,
+      "wins": 121,
+      "timeouts": 1,
+      "byVenue": {
+        "arena": 49,
+        "duel": 43,
+        "wilderness": 29
+      }
+    }
+  ],
+  "selected": 1,
+  "parent": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "candidate": "e24ebe40c6842ac19ae69861cdd34ea54f87de1482d9032ba55a612c350b4273",
+  "fights": 1440
+}

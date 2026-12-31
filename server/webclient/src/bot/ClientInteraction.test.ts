@@ -510,6 +510,28 @@ describe('setSpecialAttack', () => {
         expect(opcodes).toEqual([ClientProt.IF_BUTTON]);
         expect(payload).toEqual([7562]);
     });
+
+    test('sends IF_BUTTON for the bar on the whip tab', () => {
+        defineComponent(12290, { children: [12323] });
+        defineComponent(12323, { hide: false, children: [12311] });
+        defineComponent(12311, { buttonType: BUTTON_OK, buttonText: 'Use @gre@Special Attack' });
+
+        const opcodes: number[] = [];
+        const payload: number[] = [];
+        const client: any = {
+            ingame: true,
+            out: { p2: (value: number) => payload.push(value) },
+            writePacketOpcode: (opcode: number) => opcodes.push(opcode),
+            clickComponent: Client.prototype.clickComponent,
+            sideIcon: [12290],
+            var: []
+        };
+        client.var[300] = 500;
+
+        expect(Client.prototype.setSpecialAttack.call(client, true).success).toBe(true);
+        expect(opcodes).toEqual([ClientProt.IF_BUTTON]);
+        expect(payload).toEqual([12311]);
+    });
 });
 
 describe('getDialogOptions', () => {

@@ -1,3 +1,4 @@
+import { weaponOrders, type WeaponPlan } from "./weapon-plan.js";
 import { equipment } from './equipment-data.js';
 import { items } from './combat-items.js';
 import { weaponStyle, type Style } from './combat-read.js';
@@ -75,6 +76,7 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
     // One budget per item and failed switch. Only observing it worn resets the budget.
     const attempts = new Map<number, number>();
     const eligible = new Map<number, number>();
+    let weapons: WeaponPlan | undefined;
     let retry: EquipmentRetry | undefined;
     function setRetries(policy: EquipmentRetry) {
         if (![1, 2].includes(policy.limit) || ![0, 1, 2].includes(policy.wait))
@@ -132,6 +134,7 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
         // goes through the full ranking pass.
         const inherited = (slot: number, id: number) =>
             (slot === 4 || slot === 7) && (calibrated || (!switches && !!(items[worn[slot]] && items[id])));
+        if (weapons) orders = weaponOrders(weapons, v, orders, cooldown);
         const primary = orders.primary;
         // A confirmed root still covering the next attack is a useful
         // preparation window, including a tick spent underneath the rival.
@@ -311,5 +314,5 @@ export function loadoutManager(trace?: (s: string) => void, switches = false) {
             );
         return { extras, primary: blocked ? null : primary };
     }
-    return { observe, plan, setRetries };
+    return { observe, plan, setRetries, setWeapons(policy: WeaponPlan) { weapons = policy; } };
 }

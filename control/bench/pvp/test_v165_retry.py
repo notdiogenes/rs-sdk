@@ -22,7 +22,7 @@ class Retry(TestCase):
 
     def test_referee(self):
         result = ref.report()
-        self.assertEqual(result, b.parity.read(ref.FOLDER / "comparison.json"))
+        ref.verify_saved(result)
         self.assertEqual(result["seeds"], 416)
         self.assertEqual(result["fights"], 3200)
 
