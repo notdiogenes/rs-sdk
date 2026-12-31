@@ -40,13 +40,13 @@ def games_at(models, venue, *args):
     return games, nets
 
 
-def monitor_side(folder, models, venue, arm):
+def monitor_side(folder, models, venue, arm, panel=MONITOR):
     rows = []
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path, games = bt.batch(
             Path(tmp),
             "retention",
-            MONITOR,
+            panel,
             lambda *args: games_at(models, venue, *args),
             1,
         )
@@ -153,12 +153,12 @@ def audit():
     return {"v14": previous["v14"], **bank}, report["model"], rows
 
 
-def retention(rows, bank):
+def retention(rows, bank, panel=MONITOR):
     buckets = {}
     expected = {
         (v, k, s, seat)
         for v, k, s, seat in product(
-            prev.VENUES, prev.KITS, starts({"monitor": MONITOR}), range(2)
+            prev.VENUES, prev.KITS, starts({"monitor": panel}), range(2)
         )
     }
     fixtures = {}

@@ -1,0 +1,184 @@
+{
+  "stages": [
+    {
+      "win": 187,
+      "death": 183,
+      "double": 2,
+      "escape": 71,
+      "mutual": 6,
+      "opponentEscape": 52,
+      "timeout": 11,
+      "casts": 1978,
+      "available": 39231,
+      "opponents": {
+        "v14": 64,
+        "v13": 64,
+        "reversal": 80,
+        "open0": 80,
+        "open4": 80,
+        "open8": 64,
+        "step1": 16,
+        "open2": 32,
+        "open6": 32
+      }
+    },
+    {
+      "win": 200,
+      "death": 116,
+      "double": 1,
+      "escape": 77,
+      "mutual": 12,
+      "opponentEscape": 70,
+      "timeout": 36,
+      "casts": 2241,
+      "available": 43361,
+      "opponents": {
+        "v13": 64,
+        "reversal": 64,
+        "open0": 64,
+        "open4": 80,
+        "open8": 64,
+        "open6": 64,
+        "v14": 64,
+        "step1": 48
+      }
+    },
+    {
+      "win": 110,
+      "death": 229,
+      "double": 6,
+      "escape": 49,
+      "mutual": 12,
+      "opponentEscape": 88,
+      "timeout": 18,
+      "casts": 595,
+      "available": 32368,
+      "opponents": {
+        "reversal": 80,
+        "open0": 64,
+        "step3": 16,
+        "open4": 48,
+        "open8": 32,
+        "step2": 64,
+        "step1": 64,
+        "v14": 64,
+        "v13": 80
+      }
+    },
+    {
+      "win": 133,
+      "death": 230,
+      "double": 0,
+      "escape": 45,
+      "mutual": 12,
+      "opponentEscape": 74,
+      "timeout": 18,
+      "casts": 1253,
+      "available": 38432,
+      "opponents": {
+        "open8": 64,
+        "step3": 64,
+        "open4": 48,
+        "v13": 80,
+        "open0": 48,
+        "step1": 64,
+        "v14": 64,
+        "reversal": 64,
+        "open2": 16
+      }
+    },
+    {
+      "win": 177,
+      "death": 130,
+      "double": 1,
+      "escape": 55,
+      "mutual": 19,
+      "opponentEscape": 86,
+      "timeout": 44,
+      "casts": 1600,
+      "available": 35952,
+      "opponents": {
+        "open4": 80,
+        "open8": 80,
+        "step4": 64,
+        "step2": 64,
+        "step3": 16,
+        "v14": 64,
+        "v13": 64,
+        "open6": 16,
+        "reversal": 32,
+        "open0": 32
+      }
+    },
+    {
+      "win": 154,
+      "death": 129,
+      "double": 1,
+      "escape": 89,
+      "mutual": 10,
+      "opponentEscape": 108,
+      "timeout": 21,
+      "casts": 1201,
+      "available": 33826,
+      "opponents": {
+        "open8": 64,
+        "step5": 64,
+        "step2": 64,
+        "v14": 80,
+        "v13": 64,
+        "open0": 64,
+        "open4": 64,
+        "step1": 16,
+        "reversal": 32
+      }
+    },
+    {
+      "win": 103,
+      "death": 263,
+      "double": 6,
+      "escape": 56,
+      "mutual": 15,
+      "opponentEscape": 52,
+      "timeout": 17,
+      "casts": 1566,
+      "available": 41933,
+      "opponents": {
+        "step6": 64,
+        "step3": 64,
+        "open0": 80,
+        "v13": 48,
+        "v14": 32,
+        "reversal": 80,
+        "open4": 64,
+        "open8": 64,
+        "step1": 16
+      }
+    },
+    {
+      "win": 121,
+      "death": 253,
+      "double": 2,
+      "escape": 75,
+      "mutual": 17,
+      "opponentEscape": 34,
+      "timeout": 10,
+      "casts": 653,
+      "available": 37511,
+      "opponents": {
+        "v13": 64,
+        "reversal": 64,
+        "step3": 48,
+        "open4": 80,
+        "v14": 32,
+        "open0": 64,
+        "open8": 80,
+        "step7": 64,
+        "open6": 16
+      }
+    }
+  ],
+  "starts": 4096,
+  "source": "41986e49b92d1e38b6e8667709a61d7befddfbc2ced614a170f42b1991b46189",
+  "model": "29bc74e77e4169ed6da6539ef7680786cb3cfcb682489a1e5aa87442ae13e7d2",
+  "sha256": "fc70343c0984c296ebf54f21a691849742a7dfb70c963829dfd5a5a808acc7b7"
+}
