@@ -115,7 +115,7 @@ def audit():
     return len(held)
 
 
-def score(g, r):
+def score(g, r, *, timeout_ticks=3000):
     m = g["mixed"]
     role = (
         "pursuit"
@@ -148,7 +148,7 @@ def score(g, r):
     if (
         result not in ("ko", "exit", "timeout", "logout")
         or (result == "ko") != any(r["dead"])
-        or (result == "timeout" and r["ticks"] != 3000)
+        or (result == "timeout" and r["ticks"] != timeout_ticks)
         or (result == "exit" and min(end[1], end[3]) >= 3520)
     ):
         raise ValueError("Wrong ending")

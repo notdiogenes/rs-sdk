@@ -1,0 +1,498 @@
+{
+  "arena/6": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "opponentEscape": 119,
+      "escape": 85,
+      "win": 7,
+      "death": 39,
+      "mutual": 6
+    },
+    "changed": 61,
+    "survivalChanged": 13,
+    "oneEscape": 51,
+    "escapeVsDeath": 9,
+    "winVsDeath": 4,
+    "personalExits": 85,
+    "personalLogouts": 0,
+    "idle": 0,
+    "trajectory": {
+      "12": {
+        "observed": 213,
+        "towardEdge": 2.69,
+        "hp": 90.568,
+        "gap": 1.624,
+        "food": 1.61
+      },
+      "24": {
+        "observed": 142,
+        "towardEdge": 2.493,
+        "hp": 83.535,
+        "gap": 1.556,
+        "food": 1.042
+      },
+      "48": {
+        "observed": 83,
+        "towardEdge": 3.024,
+        "hp": 66.855,
+        "gap": 1.349,
+        "food": 0.386
+      },
+      "96": {
+        "observed": 22,
+        "towardEdge": 2.636,
+        "hp": 35.727,
+        "gap": 1.227,
+        "food": 0.0
+      }
+    }
+  },
+  "arena/24": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "escape": 41,
+      "opponentEscape": 81,
+      "death": 67,
+      "win": 64,
+      "double": 1,
+      "mutual": 2
+    },
+    "changed": 78,
+    "survivalChanged": 38,
+    "oneEscape": 35,
+    "escapeVsDeath": 6,
+    "winVsDeath": 26,
+    "personalExits": 40,
+    "personalLogouts": 1,
+    "idle": 0,
+    "trajectory": {
+      "12": {
+        "observed": 256,
+        "towardEdge": 2.473,
+        "hp": 91.316,
+        "gap": 2.898,
+        "food": 1.648
+      },
+      "24": {
+        "observed": 240,
+        "towardEdge": 4.392,
+        "hp": 87.883,
+        "gap": 2.871,
+        "food": 1.079
+      },
+      "48": {
+        "observed": 223,
+        "towardEdge": 9.709,
+        "hp": 77.224,
+        "gap": 1.632,
+        "food": 0.359
+      },
+      "96": {
+        "observed": 118,
+        "towardEdge": 14.593,
+        "hp": 41.254,
+        "gap": 1.39,
+        "food": 0.008
+      }
+    }
+  },
+  "arena/96": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "opponentEscape": 30,
+      "death": 116,
+      "win": 108,
+      "double": 1,
+      "mutual": 1
+    },
+    "changed": 53,
+    "survivalChanged": 51,
+    "oneEscape": 0,
+    "escapeVsDeath": 0,
+    "winVsDeath": 51,
+    "personalExits": 0,
+    "personalLogouts": 0,
+    "idle": 0,
+    "trajectory": {
+      "12": {
+        "observed": 256,
+        "towardEdge": 3.402,
+        "hp": 90.418,
+        "gap": 2.375,
+        "food": 1.684
+      },
+      "24": {
+        "observed": 256,
+        "towardEdge": 7.129,
+        "hp": 88.027,
+        "gap": 2.84,
+        "food": 1.117
+      },
+      "48": {
+        "observed": 242,
+        "towardEdge": 12.479,
+        "hp": 76.343,
+        "gap": 3.103,
+        "food": 0.475
+      },
+      "96": {
+        "observed": 175,
+        "towardEdge": 21.469,
+        "hp": 41.28,
+        "gap": 1.44,
+        "food": 0.006
+      }
+    }
+  },
+  "arena/169": {
+    "starts": 128,
+    "pairs": 64,
+    "outcomes": {
+      "death": 51,
+      "win": 57,
+      "double": 4,
+      "opponentEscape": 13,
+      "mutual": 3
+    },
+    "changed": 32,
+    "survivalChanged": 25,
+    "oneEscape": 0,
+    "escapeVsDeath": 0,
+    "winVsDeath": 25,
+    "personalExits": 0,
+    "personalLogouts": 0,
+    "idle": 0,
+    "trajectory": {
+      "12": {
+        "observed": 128,
+        "towardEdge": 3.75,
+        "hp": 91.391,
+        "gap": 2.789,
+        "food": 1.695
+      },
+      "24": {
+        "observed": 128,
+        "towardEdge": 5.945,
+        "hp": 88.578,
+        "gap": 3.492,
+        "food": 1.148
+      },
+      "48": {
+        "observed": 124,
+        "towardEdge": 13.653,
+        "hp": 78.742,
+        "gap": 2.0,
+        "food": 0.452
+      },
+      "96": {
+        "observed": 95,
+        "towardEdge": 24.6,
+        "hp": 42.305,
+        "gap": 2.516,
+        "food": 0.105
+      }
+    }
+  },
+  "arena/233": {
+    "starts": 128,
+    "pairs": 64,
+    "outcomes": {
+      "escape": 1,
+      "opponentEscape": 15,
+      "death": 59,
+      "win": 51,
+      "double": 2
+    },
+    "changed": 28,
+    "survivalChanged": 27,
+    "oneEscape": 1,
+    "escapeVsDeath": 0,
+    "winVsDeath": 27,
+    "personalExits": 0,
+    "personalLogouts": 1,
+    "idle": 0,
+    "trajectory": {
+      "12": {
+        "observed": 128,
+        "towardEdge": 3.656,
+        "hp": 91.164,
+        "gap": 3.055,
+        "food": 1.602
+      },
+      "24": {
+        "observed": 128,
+        "towardEdge": 5.656,
+        "hp": 87.648,
+        "gap": 3.93,
+        "food": 1.031
+      },
+      "48": {
+        "observed": 125,
+        "towardEdge": 12.328,
+        "hp": 75.872,
+        "gap": 2.384,
+        "food": 0.448
+      },
+      "96": {
+        "observed": 86,
+        "towardEdge": 19.872,
+        "hp": 46.744,
+        "gap": 2.523,
+        "food": 0.105
+      }
+    }
+  },
+  "browser/6": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "opponentEscape": 116,
+      "escape": 109,
+      "death": 21,
+      "mutual": 4,
+      "win": 5,
+      "double": 1
+    },
+    "changed": 50,
+    "survivalChanged": 14,
+    "oneEscape": 41,
+    "escapeVsDeath": 9,
+    "winVsDeath": 3,
+    "personalExits": 109,
+    "personalLogouts": 0,
+    "idle": 36,
+    "trajectory": {
+      "12": {
+        "observed": 220,
+        "towardEdge": 1.414,
+        "hp": 93.973,
+        "gap": 2.145,
+        "food": 1.759
+      },
+      "24": {
+        "observed": 186,
+        "towardEdge": 2.086,
+        "hp": 91.392,
+        "gap": 2.167,
+        "food": 1.274
+      },
+      "48": {
+        "observed": 108,
+        "towardEdge": 2.713,
+        "hp": 80.167,
+        "gap": 1.537,
+        "food": 0.639
+      },
+      "96": {
+        "observed": 33,
+        "towardEdge": 2.394,
+        "hp": 58.03,
+        "gap": 2.152,
+        "food": 0.273
+      }
+    }
+  },
+  "browser/24": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "opponentEscape": 84,
+      "escape": 31,
+      "win": 50,
+      "death": 87,
+      "double": 3,
+      "mutual": 1
+    },
+    "changed": 53,
+    "survivalChanged": 26,
+    "oneEscape": 23,
+    "escapeVsDeath": 5,
+    "winVsDeath": 13,
+    "personalExits": 31,
+    "personalLogouts": 0,
+    "idle": 36,
+    "trajectory": {
+      "12": {
+        "observed": 256,
+        "towardEdge": 1.023,
+        "hp": 94.93,
+        "gap": 4.32,
+        "food": 1.82
+      },
+      "24": {
+        "observed": 240,
+        "towardEdge": 3.146,
+        "hp": 90.821,
+        "gap": 4.1,
+        "food": 1.367
+      },
+      "48": {
+        "observed": 220,
+        "towardEdge": 7.559,
+        "hp": 82.005,
+        "gap": 1.655,
+        "food": 0.65
+      },
+      "96": {
+        "observed": 166,
+        "towardEdge": 13.56,
+        "hp": 56.392,
+        "gap": 1.494,
+        "food": 0.217
+      }
+    }
+  },
+  "browser/96": {
+    "starts": 256,
+    "pairs": 128,
+    "outcomes": {
+      "opponentEscape": 39,
+      "win": 97,
+      "death": 107,
+      "timeout": 9,
+      "double": 2,
+      "escape": 1,
+      "mutual": 1
+    },
+    "changed": 36,
+    "survivalChanged": 29,
+    "oneEscape": 1,
+    "escapeVsDeath": 0,
+    "winVsDeath": 29,
+    "personalExits": 0,
+    "personalLogouts": 1,
+    "idle": 34,
+    "trajectory": {
+      "12": {
+        "observed": 256,
+        "towardEdge": 1.086,
+        "hp": 94.07,
+        "gap": 4.211,
+        "food": 1.902
+      },
+      "24": {
+        "observed": 256,
+        "towardEdge": 2.789,
+        "hp": 90.898,
+        "gap": 6.574,
+        "food": 1.52
+      },
+      "48": {
+        "observed": 256,
+        "towardEdge": 6.375,
+        "hp": 83.48,
+        "gap": 10.984,
+        "food": 0.93
+      },
+      "96": {
+        "observed": 181,
+        "towardEdge": 15.403,
+        "hp": 62.442,
+        "gap": 2.11,
+        "food": 0.276
+      }
+    }
+  },
+  "browser/169": {
+    "starts": 128,
+    "pairs": 64,
+    "outcomes": {
+      "death": 62,
+      "win": 41,
+      "timeout": 9,
+      "opponentEscape": 16
+    },
+    "changed": 19,
+    "survivalChanged": 18,
+    "oneEscape": 0,
+    "escapeVsDeath": 0,
+    "winVsDeath": 18,
+    "personalExits": 0,
+    "personalLogouts": 0,
+    "idle": 18,
+    "trajectory": {
+      "12": {
+        "observed": 128,
+        "towardEdge": 2.008,
+        "hp": 94.586,
+        "gap": 3.773,
+        "food": 1.711
+      },
+      "24": {
+        "observed": 128,
+        "towardEdge": 4.375,
+        "hp": 90.578,
+        "gap": 6.422,
+        "food": 1.328
+      },
+      "48": {
+        "observed": 128,
+        "towardEdge": 9.219,
+        "hp": 81.961,
+        "gap": 4.578,
+        "food": 0.812
+      },
+      "96": {
+        "observed": 103,
+        "towardEdge": 16.427,
+        "hp": 61.223,
+        "gap": 18.437,
+        "food": 0.68
+      }
+    }
+  },
+  "browser/233": {
+    "starts": 128,
+    "pairs": 64,
+    "outcomes": {
+      "opponentEscape": 16,
+      "win": 51,
+      "timeout": 9,
+      "death": 47,
+      "double": 2,
+      "escape": 1,
+      "mutual": 2
+    },
+    "changed": 24,
+    "survivalChanged": 16,
+    "oneEscape": 1,
+    "escapeVsDeath": 0,
+    "winVsDeath": 16,
+    "personalExits": 0,
+    "personalLogouts": 1,
+    "idle": 16,
+    "trajectory": {
+      "12": {
+        "observed": 128,
+        "towardEdge": 1.43,
+        "hp": 94.227,
+        "gap": 4.648,
+        "food": 1.969
+      },
+      "24": {
+        "observed": 128,
+        "towardEdge": 4.055,
+        "hp": 91.555,
+        "gap": 7.469,
+        "food": 1.594
+      },
+      "48": {
+        "observed": 128,
+        "towardEdge": 8.789,
+        "hp": 86.141,
+        "gap": 5.984,
+        "food": 0.938
+      },
+      "96": {
+        "observed": 117,
+        "towardEdge": 14.034,
+        "hp": 67.41,
+        "gap": 15.598,
+        "food": 0.624
+      }
+    }
+  }
+}

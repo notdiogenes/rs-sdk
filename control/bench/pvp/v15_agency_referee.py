@@ -78,24 +78,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def audit():
-    held = set(starts({p: design(p) for p in PANELS}))
-    train = read(SOURCE / "training.json")
-    models = read(SOURCE / "model.json")
-    blob = (SOURCE / "starts.json.gz").read_bytes()
-    rows = json.loads(gzip.decompress(blob))
-    used = {r["seed"] for r in rows}
-    if (
-        len(used) != 256
-        or len(rows) != train["starts"]
-        or len(rows) != 2048
-        or sha(blob) != train["sha256"]
-        or sha((SOURCE / "model.json").read_bytes()) != train["model"]
-        or sha((old.SOURCE / "model.json").read_bytes()) != train["source"]
-        or set(models) != {f"step{i}" for i in range(9)}
-        or any(len(w) != 1811 or w[-1] != 0.45 for w in models.values())
-    ):
-        raise ValueError("Incomplete or changed training run")
+def historical_seeds():
     prior = old.prior
     seen = prior.ref.historical_seeds()
     for mod in (
@@ -123,6 +106,29 @@ def audit():
             r["seed"]
             for r in json.loads(gzip.decompress((d / "starts.json.gz").read_bytes()))
         )
+    return seen
+
+
+def audit():
+    held = set(starts({p: design(p) for p in PANELS}))
+    train = read(SOURCE / "training.json")
+    models = read(SOURCE / "model.json")
+    blob = (SOURCE / "starts.json.gz").read_bytes()
+    rows = json.loads(gzip.decompress(blob))
+    used = {r["seed"] for r in rows}
+    if (
+        len(used) != 256
+        or len(rows) != train["starts"]
+        or len(rows) != 2048
+        or sha(blob) != train["sha256"]
+        or sha((SOURCE / "model.json").read_bytes()) != train["model"]
+        or sha((old.SOURCE / "model.json").read_bytes()) != train["source"]
+        or set(models) != {f"step{i}" for i in range(9)}
+        or any(len(w) != 1811 or w[-1] != 0.45 for w in models.values())
+    ):
+        raise ValueError("Incomplete or changed training run")
+    seen = historical_seeds()
+    prior = old.prior
     if len(held) != 26 * N or (held & used) or ((held | used) & seen):
         raise ValueError("Seed overlap")
     return {"v14": prior.references()[0]["v14"], **models}, train["model"]
