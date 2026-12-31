@@ -19,8 +19,11 @@ displays the active guest session count above the canvas. Monitor shows the
 same count, live guest IP addresses (forwarded by the dedicated Nginx route),
 session age, most recent activity and sampled fight details from existing
 game state requests. The public aggregate endpoint returns only the count;
-the individual records stay behind Fleet Desk authentication. IPs are kept
-in active-session memory only, not added to fight archives. Starting worlds
+the individual records stay behind Fleet Desk authentication. Valid IP address
+observations are retained privately alongside guest recordings, and history
+shows the most recent address observed by the start of each fight, when available.
+Address metadata expires with the session's last retained recording and is not
+included in replay downloads or research exports. Starting worlds
 reserve another 144 MiB of admission headroom while staging. Guests expire after 90 seconds without
 requests or 30 minutes from creation. Guest recordings remain on disk for
 authenticated Fleet Desk review; the public route does not expose history,

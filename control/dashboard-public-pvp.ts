@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { isIP } from 'node:net';
-import { publicPvpEndpoint, pvpHandler, pruneGuestFights } from './dashboard-pvp';
+import { publicPvpEndpoint, pvpHandler, pruneGuestFights, recordGuestIp } from './dashboard-pvp';
 
 const cookieName = '__Secure-rs-sdk-pvp';
 const idleMs = 90_000;
@@ -63,6 +63,12 @@ export function publicPvpHandler(archive: string, {
 } = {}) {
     const guests = new Map<string, Guest>();
     let nextGuest = 1;
+    function observeIp(guest: Guest, ip: string | null, at: number) {
+        if (!ip || ip === guest.ip) return;
+        guest.ip = ip;
+        try { recordGuestIp(guest.dir, ip, at); }
+        catch (e) { console.error('Unable to retain guest address:', e); }
+    }
     function activeGuests() {
         return [...guests.values()].filter(guest => guest.admitted && !guest.closing);
     }
@@ -182,8 +188,9 @@ export function publicPvpHandler(archive: string, {
             const arena = createArena(dir, () => finish(key));
             const created = now();
             const entry: Guest = { arena, dir, created, last: created, lastControl: -Infinity, closing: false,
-                number: nextGuest++, ip: guestIp(req), admitted: false, lastSample: -Infinity, fight: null };
+                number: nextGuest++, ip: null, admitted: false, lastSample: -Infinity, fight: null };
             guests.set(key, entry);
+            observeIp(entry, guestIp(req), created);
             if (!sweepTimer) {
                 sweepTimer = setInterval(sweep, 5000);
                 sweepTimer.unref();
@@ -217,8 +224,7 @@ export function publicPvpHandler(archive: string, {
         }
         guest.last = now();
         // The trusted proxy may only have been updated since a guest started.
-        const ip = guestIp(req);
-        if (ip) guest.ip = ip;
+        observeIp(guest, guestIp(req), guest.last);
         if (op === 'start') { // Resume the same browser's session without launching another world.
             url.searchParams.set('op', 'status');
             return guest.arena(new Request(url, { headers: req.headers }));
@@ -301,7 +307,7 @@ async function arenaPage(count: number) {
         .replace('<div id="game">', '<p id="online-players" style="margin:0 0 8px">' + onlineText(count) + '</p><div id="game">')
         .replace('<button id="leave-guest" hidden>Leave arena</button>',
             '<button id="leave-guest" hidden>Leave arena</button><button id="retry-guest" hidden>Try again</button>' +
-            '<p>No account required. Guest sessions last up to 30 minutes; completed fights are recorded for research.</p>')
+            '<p>No account required. Guest sessions last up to 30 minutes; completed fights are recorded for research. Guest IP addresses may be retained in private fight history.</p>')
         .replace("import { Client } from '/client/client.js';", boot)
         .replace("location.replace('/pvp');\n                    } catch", "location.replace('/pvp?left=1');\n                    } catch")
         .replace('</script>', end), {headers: {...headers, 'Content-Type': 'text/html; charset=utf-8',

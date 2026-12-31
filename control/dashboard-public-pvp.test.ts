@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { publicPvpHandler } from './dashboard-public-pvp';
@@ -108,9 +108,79 @@ test('completed guest recordings survive handler restart and only authenticated 
         expect(matches).toHaveLength(64);
         expect(matches[0].id).toBe(newest);
         expect(matches[0].guest).toBe(true);
+        expect(matches[0].ip).toBeUndefined(); // Old recordings have no address metadata.
         expect((await (await admin(new Request(history+'history'))).text()).includes('· Guest')).toBe(true);
         expect((await (await admin(new Request(history+'export&id='+newest))).json()).summary.id).toBe(newest);
     } finally { rmSync(folder, {recursive:true, force:true}); }
+});
+
+test('guest fight history retains the observed start-time IP privately and removes it with the last fight', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'guest-history-ip-'));
+    let time = 1760000000000;
+    const worlds: {dir: string; active: boolean}[] = [];
+    const handle = publicPvpHandler(folder, {now: () => time, createArena(dir, end) {
+        const world = {dir, active: false}; worlds.push(world);
+        return Object.assign(async () => {world.active = true; return Response.json({state:'Running'});},
+            {active: () => world.active, stop() {world.active = false; end();}});
+    }});
+    const history = 'https://example.test/bots/activity?view=pvp&op=';
+    const admin = pvpHandler(async () => 'authorized', folder);
+    const unauthenticated = pvpHandler(async () => undefined, folder);
+    const fighter = {damage:30,dps:3,hp:69,prayer:44,styles:{}};
+    function fight(dir: string, start: number, end = time) {
+        const id = String(end) + '-' + crypto.randomUUID();
+        const summary = {id, start, human:fighter, bot:fighter, opponent:'break-contact', mode:'deathmatch',
+            level:30, ticks:25, outcome:'Double KO', safety:50, valid:true};
+        writeFileSync(join(dir, id+'.json'), '{"summary":'+JSON.stringify(summary)+',\n"frames":[],"rolls":[]}\n');
+        return id;
+    }
+    const trusted = (ip: string) => ({...action, 'X-RS-PvP-Client-IP': ip});
+    let a = '', b = '', c = '';
+    try {
+        a = cookie(await handle(post('start', '', trusted('192.0.2.10'))));
+        b = cookie(await handle(post('start', '', {...action,'X-Forwarded-For':'203.0.113.5'})));
+        c = cookie(await handle(post('start', '', trusted('192.0.2.20'))));
+        const firstStart = time;
+        time += 1000;
+        const beforeIp = fight(worlds[1]!.dir, firstStart);
+        expect((await handle(request('state','GET',a,trusted('2001:db8::4')))).ok).toBe(true);
+        expect((await handle(request('state','GET',b,trusted('203.0.113.10')))).ok).toBe(true);
+        time += 1000;
+        const first = fight(worlds[0]!.dir, firstStart);
+        const second = fight(worlds[0]!.dir, time);
+        const late = fight(worlds[1]!.dir, time);
+        expect((await handle(request('state','GET',a,trusted('not-an-address')))).ok).toBe(true);
+        expect(statSync(join(worlds[0]!.dir,'guest-ips.json')).mode & 0o777).toBe(0o600);
+        const active = (await (await admin(new Request(history+'matches'))).json()).matches;
+        expect(active.find((m: {id:string}) => m.id === first).ip).toBe('192.0.2.10');
+        expect(active.find((m: {id:string}) => m.id === second).ip).toBe('2001:db8::4');
+        expect(active.find((m: {id:string}) => m.id === beforeIp).ip).toBeUndefined();
+        expect(active.find((m: {id:string}) => m.id === late).ip).toBe('203.0.113.10');
+        expect(await (await handle(request('online'))).json()).toEqual({online:3});
+        expect((await (await handle(request('state','GET',a))).text())).not.toContain('192.0.2.10');
+        expect((await handle(request('matches','GET',a))).status).toBe(404);
+        expect((await unauthenticated(new Request(history+'matches',{headers:{Cookie:a}}))).status).toBe(401);
+        expect((await unauthenticated(new Request(history+'history',{headers:{Cookie:a}}))).status).toBe(401);
+        for (const token of [a,b,c]) await handle(post('leave',token));
+        expect(existsSync(worlds[2]!.dir)).toBe(false); // No completed fight => no retained IP.
+        publicPvpHandler(folder); // Recover the archive across a fresh handler.
+        const html = await (await admin(new Request(history+'history'))).text();
+        expect(html).toContain('Guest IP: 192.0.2.10');
+        expect(html).toContain('Guest IP: 2001:db8::4');
+        expect(html).toContain('Guest IP: 203.0.113.10');
+        expect(html).not.toContain('203.0.113.5');
+        const exported = await (await admin(new Request(history+'export&id='+first))).text();
+        expect(exported).not.toContain('192.0.2.10');
+        expect(JSON.parse(exported).summary.id).toBe(first);
+        rmSync(join(worlds[0]!.dir, first+'.json'));
+        rmSync(join(worlds[0]!.dir, second+'.json'));
+        publicPvpHandler(folder);
+        expect(existsSync(worlds[0]!.dir)).toBe(false);
+        expect(existsSync(join(worlds[1]!.dir,'guest-ips.json'))).toBe(true);
+    } finally {
+        for (const token of [a,b,c]) if (token) await handle(post('leave',token));
+        rmSync(folder,{recursive:true,force:true});
+    }
 });
 
 import { dashboardWebHandler } from './dashboard-web';

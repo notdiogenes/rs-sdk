@@ -1,7 +1,8 @@
-import { readdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { readdirSync, mkdtempSync, lstatSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 import roster from './bench/pvp/arena-roster.json';
 
 const endpoint = '/bots/activity?view=pvp';
@@ -276,6 +277,37 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
 // with an active writer: the recorder itself bounds that directory's size.
 const fightName = /^\d{13}-[a-f0-9-]{36}\.json$/;
 const guestDirectory = /^session-[a-f0-9-]{36}$/;
+const guestIpFile = 'guest-ips.json';
+const guestIpTemporary = /^guest-ips\.json\.[a-f0-9-]{36}\.tmp$/;
+const guestIpLimit = 256;
+type GuestIpObservation = {at: number; ip: string};
+
+function guestIpObservations(dir: string): GuestIpObservation[] {
+    try {
+        const path = join(dir, guestIpFile);
+        const info = lstatSync(path);
+        if (!info.isFile() || info.size > 32 * 1024) return [];
+        const observations = JSON.parse(readFileSync(path, 'utf8'));
+        if (!Array.isArray(observations) || observations.length > guestIpLimit) return [];
+        return observations.filter(row => row && Number.isSafeInteger(row.at) && row.at >= 0 &&
+            typeof row.ip === 'string' && isIP(row.ip));
+    } catch { return []; }
+}
+
+// Keep trusted proxy observations private and separate from research replays.
+// Persist only address changes, and never infer a pre-observation address.
+export function recordGuestIp(dir: string, ip: string, at: number) {
+    if (!isIP(ip) || !Number.isSafeInteger(at) || at < 0) return;
+    const observations = guestIpObservations(dir);
+    if (observations.at(-1)?.ip === ip) return;
+    observations.push({at, ip});
+    const path = join(dir, guestIpFile);
+    const temporary = path + '.' + randomUUID() + '.tmp';
+    try {
+        writeFileSync(temporary, JSON.stringify(observations.slice(-guestIpLimit)) + '\n', {mode: 0o600});
+        renameSync(temporary, path);
+    } finally { rmSync(temporary, {force: true}); }
+}
 function files(dir: string) {
     try { return readdirSync(dir, { withFileTypes: true }); }
     catch (e) {
@@ -304,9 +336,13 @@ export function pruneGuestFights(archive: string, active: ReadonlySet<string>) {
     // completed records; empty directories never accumulate.
     for (const dir of closed) {
         for (const file of files(dir)) {
-            if (file.isFile() && fightName.test(file.name.replace(/\.tmp$/, '')) && file.name.endsWith('.tmp'))
+            if (file.isFile() && (guestIpTemporary.test(file.name) ||
+                fightName.test(file.name.replace(/\.tmp$/, '')) && file.name.endsWith('.tmp')))
                 rmSync(join(dir, file.name), { force: true });
         }
+        // Address history has no independent retention: delete it with the
+        // last retained recording for this guest, including no-fight visits.
+        if (!records(dir).length) rmSync(join(dir, guestIpFile), {force: true});
         if (!files(dir).length) rmSync(dir, { recursive: true, force: true });
     }
 }
@@ -331,12 +367,19 @@ async function review(dir: string, op: string, id: string | null) {
             'Content-Disposition': 'attachment; filename="arena-fights.jsonl"' } });
     }
     const matches = [];
+    const observations = new Map<string, GuestIpObservation[]>();
     for (const entry of entries) {
         const prefix = await Bun.file(entry.path).slice(0, 4096).text();
         const header = prefix.split(',\n', 1)[0];
         const { summary } = JSON.parse(header + '}');
         if (summary.id + '.json' !== entry.name) throw Error('Mismatched Arena record');
-        matches.push(entry.path === join(dir, entry.name) ? summary : { ...summary, guest: true });
+        const sessionDir = dirname(entry.path);
+        if (sessionDir === dir) matches.push(summary);
+        else {
+            if (!observations.has(sessionDir)) observations.set(sessionDir, guestIpObservations(sessionDir));
+            const ip = observations.get(sessionDir)!.findLast(row => row.at <= summary.start)?.ip;
+            matches.push({ ...summary, guest: true, ip });
+        }
     }
     if (op === 'matches') return reply({ matches });
     return historyPage(matches);
@@ -348,6 +391,7 @@ type RoundStats = {
 };
 type MatchSummary = {
     guest?: boolean;
+    ip?: string;
     escapeScore?: { human: number; bot: number };
     id: string; start: number; opponent: string; outcome: string; mode: string; level: number;
     ticks: number; human: RoundStats; bot: RoundStats; valid: boolean; safety: number;
@@ -367,6 +411,7 @@ function historyPage(matches: MatchSummary[]) {
             p.hp + ' HP · ' + p.prayer + ' Prayer left<br>' + attacks(p) + '</td>';
         return '<tr><td><strong>' + safe(m.outcome) + '</strong>' + (m.guest ? ' · Guest' : '') + '<br>' + date + ' ET<br>' + safe(opponent) + ' · ' +
             safe(m.mode) + ' · Level ' + m.level + '<br>Safety ' + m.safety + ' · ' + m.ticks + ' ticks' +
+            (m.guest && m.ip ? '<br>Guest IP: ' + safe(m.ip) : '') +
             (m.escapeScore ? '<br>Escape score · You ' + m.escapeScore.human.toFixed(2) + ' · Bot ' + m.escapeScore.bot.toFixed(2) : '') +
             (!m.valid ? '<br>Review only' : '') + '</td>' + fighter(m.human) + fighter(m.bot) +
             '<td><a href="' + endpoint + '&amp;op=export&amp;id=' + safe(m.id) + '">Download</a></td></tr>';
