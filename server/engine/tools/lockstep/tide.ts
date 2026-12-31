@@ -17,10 +17,27 @@ export const ADAPTIVE_PARAMETERS = TIDE_PARAMETERS + 7 * CONTEXT;
 // adjustment leaves the inherited legal order in place for every objective.
 export const UNIFIED_PARAMETERS = ADAPTIVE_PARAMETERS + 7;
 export const STRIDE_PARAMETERS = UNIFIED_PARAMETERS + 16;
+export const DISTILL_PARAMETERS = UNIFIED_PARAMETERS + 1023 * 6;
+
+// One bounded tree. Internal rows store feature, threshold and right child.
+// Left is the following row. Leaves store horizon, its safety slope and three independent scores.
+export function routeScores(weights: number[], state: number[]) {
+    let at = UNIFIED_PARAMETERS;
+    for (let depth = 0; depth <= 20; depth++) {
+        const index = weights[at]!;
+        if (index === -1) return weights.slice(at + 3, at + 6).concat(weights[at + 1]! + weights[at + 2]! * state[1]!);
+        if (!Number.isInteger(index) || !Number.isFinite(state[index])) break;
+        at = state[index]! <= weights[at + 1]! ? at + 6 : UNIFIED_PARAMETERS + 6 * weights[at + 2]!;
+    }
+    throw Error('Invalid route tree');
+}
+
 export function tide(config: CombatConfig, weights: number[]) {
     const stride = weights.length === STRIDE_PARAMETERS;
-    const unified = stride || weights.length === UNIFIED_PARAMETERS;
+    const distilled = weights.length === DISTILL_PARAMETERS;
+    const unified = distilled || stride || weights.length === UNIFIED_PARAMETERS;
     const history: [number, number, number][] = [];
+    let touched = false;
     let first: number | undefined;
     const adaptive = weights.length === ADAPTIVE_PARAMETERS || unified;
     const enabled = (index: number) => !unified || weights[ADAPTIVE_PARAMETERS + index]! > 0;
@@ -58,7 +75,8 @@ export function tide(config: CombatConfig, weights: number[]) {
         const context = [1, +escape, +!!config.duel, preference, preference * features[3]!, preference * features[7]!, Math.min(1, gap / 12), +v.ancient];
         // Shared contextual score. No contact gate, selected role or venue ID.
         let margin = 0;
-        if (stride && escape) {
+        let state: number[] | undefined;
+        if ((stride || distilled || config.routeTrace) && escape) {
             first ??= t;
             const fx = v.foeX!, fz = v.foeZ!;
             const [x, z, d] = history[0] ?? [fx, fz, gap];
@@ -70,7 +88,11 @@ export function tide(config: CombatConfig, weights: number[]) {
                 preference * features[3]!, preference * features[7]!, features[14]!,
                 +!!v.caught
             ];
-            for (const [i, a] of inputs.entries()) margin += weights[UNIFIED_PARAMETERS + i]! * a;
+            if (distilled || config.routeTrace) {
+                touched ||= v.hits.some(hit => hit.type === 'damage_taken');
+                state = [...inputs, +touched, fx - v.x, fz - v.z, v.x, v.z, v.foe.weapon ?? -1, v.weapon ?? -1, v.overhead ?? -1, +v.ancient, gap, t - first, +!!v.iceCaught];
+            }
+            if (stride) for (const [i, a] of inputs.entries()) margin += weights[UNIFIED_PARAMETERS + i]! * a;
             history.push([fx, fz, gap]);
             if (history.length > 8) history.shift();
         }
@@ -97,11 +119,15 @@ export function tide(config: CombatConfig, weights: number[]) {
         }
         if (v.rules.noMovement || v.caught || gap < 0) return out;
         // Legal map destinations, selected each tick. No gear or health trigger.
-        const corridor = (stride || v.routeContact !== false) && enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
-        const direct = corridor ? score(0) + margin : -Infinity;
-        const alternate = corridor ? score(1) + margin : -Infinity;
+        const corridor = (distilled || stride || v.routeContact !== false) && enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
+        const learned = distilled && corridor && state ? routeScores(weights, state) : undefined;
+        const direct = learned ? learned[1]! - learned[0]! : corridor ? score(0) + margin : -Infinity;
+        const alternate = learned ? learned[2]! - learned[0]! : corridor ? score(1) + margin : -Infinity;
         const local = enabled(4) ? score(2) : -Infinity;
         const best = Math.max(direct, alternate, local);
+        const horizon = learned ? learned[3]! : weights[ADAPTIVE_PARAMETERS + 5]!;
+        if (config.routeTrace && state && config.routeTrace.length < 160)
+            config.routeTrace.push([...state, horizon, best <= 0 || best === local ? 0 : best === alternate ? 2 : 1]);
         if (best <= 0) return out;
         let dest: [number, number] | undefined;
         if (best === local) {
@@ -113,7 +139,10 @@ export function tide(config: CombatConfig, weights: number[]) {
                 if (!route) route = v.z === DEEP.z ? 'wideWest' : v.z === 3689 ? 'east' : undefined;
                 if (route) dest = detourStep(route, v.x, v.z);
             }
-            if (unified) dest = navigation.advance(best === alternate ? route : undefined, v.x, v.z, enabled(5) && residual(6) > 0, weights[ADAPTIVE_PARAMETERS + 5]! * 12);
+            // Negative leaf horizons encode direct student control over
+            // lookahead. Positive ones retain the parent's context check.
+            const ahead = learned && horizon < 0 ? true : enabled(5) && residual(6) > 0;
+            if (unified) dest = navigation.advance(best === alternate ? route : undefined, v.x, v.z, ahead, Math.abs(horizon) * 12);
             dest ??= southStep(v.x, v.z);
             // The same learned horizon is available for either route. Preserve
             // the client's 24-tile bound and the original checkpoint's endpoints.

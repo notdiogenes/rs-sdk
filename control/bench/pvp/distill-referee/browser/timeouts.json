@@ -1,0 +1,602 @@
+[
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002018,
+    "side": 0,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 886511344,
+    "safety": 50,
+    "lastRoll": 72,
+    "end": [
+      3130,
+      3698,
+      3128,
+      3698
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        47,
+        true,
+        true
+      ],
+      [
+        48,
+        true,
+        false
+      ],
+      [
+        78,
+        true,
+        true
+      ],
+      [
+        81,
+        true,
+        false
+      ],
+      [
+        89,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002073,
+    "side": 0,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 204964379,
+    "safety": 50,
+    "lastRoll": 98,
+    "end": [
+      3109,
+      3699,
+      3107,
+      3692
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        109,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002112,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 3564003644,
+    "safety": 50,
+    "lastRoll": 55,
+    "end": [
+      3130,
+      3698,
+      3128,
+      3698
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        65,
+        true,
+        true
+      ],
+      [
+        71,
+        true,
+        false
+      ],
+      [
+        72,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002018,
+    "side": 0,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 886511344,
+    "safety": 25,
+    "lastRoll": 72,
+    "end": [
+      3130,
+      3698,
+      3128,
+      3698
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        47,
+        true,
+        true
+      ],
+      [
+        48,
+        true,
+        false
+      ],
+      [
+        78,
+        true,
+        true
+      ],
+      [
+        81,
+        true,
+        false
+      ],
+      [
+        89,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002006,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 4283710950,
+    "safety": 75,
+    "lastRoll": 50,
+    "end": [
+      3133,
+      3684,
+      3125,
+      3684
+    ],
+    "distinctLast100": 1,
+    "lost": 1,
+    "expired": 0,
+    "maxClearTicks": 3,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        43,
+        true,
+        true
+      ],
+      [
+        46,
+        true,
+        false
+      ],
+      [
+        47,
+        true,
+        true
+      ],
+      [
+        48,
+        true,
+        false
+      ],
+      [
+        53,
+        true,
+        true
+      ],
+      [
+        68,
+        false,
+        true
+      ],
+      [
+        71,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002034,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 363898672,
+    "safety": 75,
+    "lastRoll": 26,
+    "end": [
+      3130,
+      3698,
+      3128,
+      3698
+    ],
+    "distinctLast100": 1,
+    "lost": 1,
+    "expired": 0,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        32,
+        true,
+        true
+      ],
+      [
+        35,
+        true,
+        false
+      ],
+      [
+        36,
+        true,
+        true
+      ],
+      [
+        43,
+        true,
+        false
+      ],
+      [
+        44,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002045,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 1868251993,
+    "safety": 75,
+    "lastRoll": 69,
+    "end": [
+      3131,
+      3688,
+      3131,
+      3690
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        48,
+        true,
+        true
+      ],
+      [
+        51,
+        true,
+        false
+      ],
+      [
+        52,
+        true,
+        true
+      ],
+      [
+        53,
+        true,
+        false
+      ],
+      [
+        59,
+        true,
+        true
+      ],
+      [
+        63,
+        true,
+        false
+      ],
+      [
+        87,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002006,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 4283710950,
+    "safety": 100,
+    "lastRoll": 50,
+    "end": [
+      3133,
+      3684,
+      3125,
+      3684
+    ],
+    "distinctLast100": 1,
+    "lost": 1,
+    "expired": 0,
+    "maxClearTicks": 3,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        43,
+        true,
+        true
+      ],
+      [
+        46,
+        true,
+        false
+      ],
+      [
+        47,
+        true,
+        true
+      ],
+      [
+        48,
+        true,
+        false
+      ],
+      [
+        53,
+        true,
+        true
+      ],
+      [
+        68,
+        false,
+        true
+      ],
+      [
+        71,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002034,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 363898672,
+    "safety": 100,
+    "lastRoll": 26,
+    "end": [
+      3130,
+      3698,
+      3128,
+      3698
+    ],
+    "distinctLast100": 1,
+    "lost": 1,
+    "expired": 0,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        32,
+        true,
+        true
+      ],
+      [
+        35,
+        true,
+        false
+      ],
+      [
+        36,
+        true,
+        true
+      ],
+      [
+        43,
+        true,
+        false
+      ],
+      [
+        44,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "panel": "escape",
+    "cell": "escape22",
+    "arm": "v14",
+    "seed": 4150002045,
+    "side": 1,
+    "rival": "reversal",
+    "ticks": 3000,
+    "actionDigest": 1868251993,
+    "safety": 100,
+    "lastRoll": 69,
+    "end": [
+      3131,
+      3688,
+      3131,
+      3690
+    ],
+    "distinctLast100": 1,
+    "lost": 0,
+    "expired": 1,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        48,
+        true,
+        true
+      ],
+      [
+        51,
+        true,
+        false
+      ],
+      [
+        52,
+        true,
+        true
+      ],
+      [
+        53,
+        true,
+        false
+      ],
+      [
+        59,
+        true,
+        true
+      ],
+      [
+        63,
+        true,
+        false
+      ],
+      [
+        87,
+        false,
+        false
+      ]
+    ]
+  }
+]

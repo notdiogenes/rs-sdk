@@ -10,7 +10,7 @@ import { EDGE_Z } from './arena-map.js';
 
 import { arenaOpponent } from './adaptive-opponent.js';
 import { crossKit, PARAMETERS } from './cross-kit.js';
-import { tide, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, STRIDE_PARAMETERS, UNIFIED_PARAMETERS } from './tide.js';
+import { tide, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, DISTILL_PARAMETERS, STRIDE_PARAMETERS, UNIFIED_PARAMETERS } from './tide.js';
 import trained from './reversal-model.js';
 import type { MobileAction, MobileView, Tactic } from './tactics.js';
 import type { Successor } from './successor.js';
@@ -58,6 +58,7 @@ export type CombatConfig = {
     forceTranslation?: boolean;
     backbone?: Backbone;
     weights?: number[];
+    routeTrace?: number[][];
     v15?: number[];
     pursuit?: boolean;
     explore?: number;
@@ -97,7 +98,7 @@ function matches(v: CombatFrame, staff: number) {
 export function fullCombat(config: CombatConfig) {
     if (config.v15 !== undefined) return autonomous(config, config.v15);
     const { map, duel, opponent, weights } = config;
-    if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, STRIDE_PARAMETERS, UNIFIED_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
+    if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, DISTILL_PARAMETERS, STRIDE_PARAMETERS, UNIFIED_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
         throw Error('Invalid cross-kit policy');
     let model: Decision,
         area = false;

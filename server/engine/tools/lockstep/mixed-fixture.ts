@@ -49,6 +49,7 @@ export type Mixed = {
     arenaRelease?: boolean;
     rivalBackbone?: string;
     weights?: number[];
+    recordRoutes?: boolean;
     safety?: number;
     verifyEscape?: boolean;
     session?: Pick<SessionConfig, 'efficiency' | 'escapeModel' | 'guardTicks' | 'allowDelayedBlitz' | 'allowRescue'>;
@@ -88,7 +89,9 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     const chasing = !autonomousSize(candidateWeights?.length) && !!(defending ? test.pursuing : test.hunter);
     if (chasing) mode = 'deathmatch';
     const pursuit = chasing && actor === 'v15' && (defending || test.rivalExplore !== undefined);
+    const routeTrace: number[][] | undefined = defending && test.recordRoutes ? [] : undefined;
     const config = {
+        routeTrace,
         backbone: actor === 'v14' || actor === 'v13' ? base : undefined,
         v15: actor === 'v15' ? candidateWeights : undefined,
         pursuit,
@@ -108,7 +111,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
         actor === 'v15' && test.fleet
             ? candidateCombat(() => ({ v15: test.v15!, pursuit, audit, explore: test.explore, fork: test.fork, allowRescue: false }))
             : defending && actor === 'v14' && test.fleet
-              ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, allowRescue: false }))
+              ? candidateCombat(() => ({ backbone: base!, weights: test.weights!, routeTrace, allowRescue: false }))
               : undefined;
     const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate, false, test.safety) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
@@ -141,6 +144,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
         orders: 0,
         targetErrors: 0
     };
+    if (routeTrace) Object.assign(counts, { routeTrace });
     if (audit) Object.assign(counts, { v15: audit });
     const miss =
         test.v15 || test.rivalWeights || test.rivalV15

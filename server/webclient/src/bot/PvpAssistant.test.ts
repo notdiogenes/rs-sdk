@@ -650,12 +650,14 @@ test('Corrected v14 waits for browser authorization, leaves logout manual and ho
     }
 });
 
-const originalStride = process.env.STRIDE_ARCHIVE === '1';
+const distill = process.env.DISTILL === '1';
+const { distilledPolicy } = await import('./distilled-candidate');
+const originalStride = !distill && process.env.STRIDE_ARCHIVE === '1';
 const { stridePolicy } = await import('./stride-candidate');
 const { candidateCombat: strideCombat } = await import('../../../engine/tools/lockstep/duel-combat');
 const archivedStride = (await import('../../../../control/bench/pvp/stride/model.json')).default;
 const testedPolicy = (mode: 'escape' | 'deathmatch', safety?: number) =>
-    stridePolicy(mode, safety, originalStride ? archivedStride : undefined);
+    distill ? distilledPolicy(mode, safety) : stridePolicy(mode, safety, originalStride ? archivedStride : undefined);
 
 // Run identical byte-level checks on the archived and current checkpoints.
 for (const [prefix, browserCandidate] of [
@@ -712,7 +714,9 @@ for (const [prefix, browserCandidate] of [
         IfType.list[3214] = { linkObjType: [], linkObjNumber: [] } as any;
         delete c.walkTo;
         delete c.tryMove;
-        c.mapBuildBaseX = 3055;
+        // Exercise both packets. The distilled policy routes in the original
+        // opening and attacks on open ground outside the escape corridor.
+        c.mapBuildBaseX = distill && attack ? 3088 : 3055;
         c.mapBuildBaseZ = 3701;
         c.localPlayer.x = c.localPlayer.z = 52 * 128;
         c.players[1].x = 53 * 128;
@@ -746,12 +750,16 @@ for (const [prefix, browserCandidate] of [
 
     test(prefix + ' · Wilderness Escape writes a routed movement packet and leaves logout manual', async () => {
         const stride = prefix === 'Browser qualification';
-        await wildernessPacket(stride && originalStride ? 100 : 50, false, stride && !originalStride ? 5 : 1);
+        await wildernessPacket(stride && originalStride ? 100 : 50, false, stride && !distill && !originalStride ? 5 : 1);
     });
     if (prefix === 'Browser qualification') {
-        test('Browser qualification · Stride at neutral safety attacks the assigned target in the same opening', async () => {
-            await wildernessPacket(50, true);
-            if (!originalStride) await wildernessPacket(100, true);
+        test(distill ? 'Browser qualification · Stride attacks the assigned target on open ground' : 'Browser qualification · Stride at neutral safety attacks the assigned target in the same opening', async () => {
+            if (distill) {
+                await wildernessPacket(50, false, 5);
+                await wildernessPacket(100, false, 5);
+            }
+            await wildernessPacket(50, true, distill ? 5 : 1);
+            if (!originalStride) await wildernessPacket(100, true, distill ? 5 : 1);
         });
     }
 

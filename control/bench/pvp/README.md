@@ -1,6 +1,8 @@
 # Local PvP melee benchmark
 
-[v15 · Stride](STRIDE.md) · [Arena qualification](stride-referee/second/qualification.json) · [Browser qualification](stride-referee/second/browser/study.json)
+[v15 · Stride, distilled](DISTILL.md) · [Arena qualification](distill-referee/qualification.json) · [Browser qualification](distill-referee/browser/study.json)
+
+[v15 · Stride, initial revisions](STRIDE.md) · [Arena qualification](stride-referee/second/qualification.json) · [Browser qualification](stride-referee/second/browser/study.json)
 
 **v14 · Break Contact remains Frontier.** The v14 follow-up is v15 · Stride. The autonomous research line is now v16. Its historical filenames and internal replay identifiers retain the original v15 prefix to keep commands and evidence reproducible. [Qualification and version history](STRIDE.md)
 

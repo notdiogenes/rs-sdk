@@ -1,0 +1,90 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        4150000000,
+        128
+      ],
+      [
+        "escape22",
+        4150002000,
+        128
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        4150001000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4150003000,
+        128
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        4150000128,
+        128
+      ],
+      [
+        "duel",
+        4150002128,
+        128
+      ]
+    ]
+  },
+  "scheduleSHA256": "02300826ac855fc3daec1cffcf33cb9f9bbd1119e42d4f76d96a1afa69e16277",
+  "sha256": {
+    "v14": "10d0fef6a2fd1a99efec143705083b66776f78c0800597610178d4af9e26ece6",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958",
+    "incumbent": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0",
+    "revised": "57cfb7fac4838999a91f0ce86c2b3b1b6a064f2b531e985b4fa6ade002056ccb"
+  },
+  "seeds": 768,
+  "starts": 5120,
+  "mainStarts": 3072,
+  "ticks": 693167,
+  "safety": {
+    "values": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "pairedSeeds": 128,
+    "firstPerLevel": 64,
+    "additionalStarts": 2048
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Stride attacks the assigned target on open ground",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop",
+    "Browser qualification \u00b7 a single movement packet preserves the turn and stops before an unreachable corner",
+    "Browser qualification \u00b7 safety reaches the shared policy at all five settings"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level, equipment group"
+  },
+  "gates": {
+    "safety": true,
+    "venues": false,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": true
+  },
+  "passed": false,
+  "startsSHA256": "006c54116d7dfe17aeefd93f4cb8d17dc7be81f3e88ed2de60bf2018db073884",
+  "kitsSHA256": "722267fe98bb4d2b8ea05eb98ff0c81e6955ec12fa6db3345a100cbe8783900d"
+}
