@@ -1,0 +1,138 @@
+{
+  "arena/escape": {
+    "parent": {
+      "starts": 64,
+      "successes": 42,
+      "timeout": 2,
+      "changes": 52,
+      "windows": 2982,
+      "unconfirmed": 0
+    },
+    "joint": {
+      "starts": 64,
+      "successes": 42,
+      "timeout": 1,
+      "changes": 93,
+      "windows": 2821,
+      "unconfirmed": 0
+    },
+    "attack": {
+      "starts": 64,
+      "successes": 40,
+      "timeout": 2,
+      "changes": 51,
+      "windows": 3110,
+      "unconfirmed": 0
+    },
+    "motion": {
+      "starts": 64,
+      "successes": 42,
+      "timeout": 1,
+      "changes": 93,
+      "windows": 2839,
+      "unconfirmed": 0
+    }
+  },
+  "arena/pursuit": {
+    "parent": {
+      "starts": 64,
+      "successes": 11,
+      "timeout": 2,
+      "changes": 68,
+      "windows": 2623,
+      "unconfirmed": 0
+    },
+    "joint": {
+      "starts": 64,
+      "successes": 11,
+      "timeout": 3,
+      "changes": 29,
+      "windows": 2700,
+      "unconfirmed": 0
+    },
+    "attack": {
+      "starts": 64,
+      "successes": 11,
+      "timeout": 2,
+      "changes": 69,
+      "windows": 2658,
+      "unconfirmed": 0
+    },
+    "motion": {
+      "starts": 64,
+      "successes": 12,
+      "timeout": 3,
+      "changes": 29,
+      "windows": 2692,
+      "unconfirmed": 0
+    }
+  },
+  "wilderness/escape": {
+    "parent": {
+      "starts": 64,
+      "successes": 38,
+      "timeout": 2,
+      "changes": 28,
+      "windows": 1553,
+      "unconfirmed": 0
+    },
+    "joint": {
+      "starts": 64,
+      "successes": 38,
+      "timeout": 3,
+      "changes": 36,
+      "windows": 1440,
+      "unconfirmed": 0
+    },
+    "attack": {
+      "starts": 64,
+      "successes": 37,
+      "timeout": 3,
+      "changes": 24,
+      "windows": 1484,
+      "unconfirmed": 0
+    },
+    "motion": {
+      "starts": 64,
+      "successes": 38,
+      "timeout": 2,
+      "changes": 36,
+      "windows": 1452,
+      "unconfirmed": 0
+    }
+  },
+  "wilderness/pursuit": {
+    "parent": {
+      "starts": 64,
+      "successes": 19,
+      "timeout": 2,
+      "changes": 64,
+      "windows": 2888,
+      "unconfirmed": 0
+    },
+    "joint": {
+      "starts": 64,
+      "successes": 21,
+      "timeout": 2,
+      "changes": 33,
+      "windows": 2834,
+      "unconfirmed": 0
+    },
+    "attack": {
+      "starts": 64,
+      "successes": 18,
+      "timeout": 2,
+      "changes": 64,
+      "windows": 2898,
+      "unconfirmed": 0
+    },
+    "motion": {
+      "starts": 64,
+      "successes": 20,
+      "timeout": 2,
+      "changes": 33,
+      "windows": 2857,
+      "unconfirmed": 0
+    }
+  }
+}
