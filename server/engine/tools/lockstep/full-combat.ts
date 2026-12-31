@@ -67,6 +67,7 @@ export type CombatConfig = {
     switches?: boolean;
     v16?: Strategy;
     motion?: Motion;
+    selectOrder?: (view: CombatFrame, orders: Orders, config: CombatConfig) => Orders;
     traceGear?: (note: string) => void;
     guided?: Guidance;
     traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
@@ -122,6 +123,11 @@ export function fullCombat(config: CombatConfig) {
     const move = config.motion && locomotion(config, config.motion);
     const tactical = config.v16 && tacticalHead(config, config.v16);
     const gear = config.loadout ? loadoutManager(config.traceGear, config.switches) : undefined;
+    const select = config.selectOrder;
+    if (gear && select) {
+        const plan = gear.plan;
+        gear.plan = (t, v, orders, calibrated, cooldown) => plan(t, v, select(v, orders, config), calibrated, cooldown);
+    }
     const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
     let selfLeft = 0;
     let model: Decision,

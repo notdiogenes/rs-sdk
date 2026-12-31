@@ -2,7 +2,7 @@ import type { DuelCapture, Snapshot } from '../server/engine/tools/lockstep/duel
 
 export const versions = {
     stride: 'v15', guided: 'v15.1', loadout: 'v15.2', switches: 'v15.3',
-    v16: 'v16', v161: 'v16.1', v164: 'v16.4', 'break-contact': 'v14'
+    v16: 'v16', v161: 'v16.1', v164: 'v16.4', v165: 'v16.5', 'break-contact': 'v14'
 } as const;
 export type BrowserModel = keyof typeof versions;
 export function browserModel(id: string): BrowserModel {

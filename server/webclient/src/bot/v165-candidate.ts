@@ -1,0 +1,18 @@
+import { candidateCombat } from '../../../engine/tools/lockstep/duel-combat';
+import { duelSelector, type Selector } from '../../../engine/tools/lockstep/v165';
+import checkpoint from '../../../../control/bench/pvp/v165/model.json';
+import { strideStablePolicy } from './stride-stable-candidate';
+import { v164DuelPolicy } from './v164-candidate';
+
+const selector = checkpoint.hunter.cf as unknown as Selector;
+
+export function v165DuelPolicy(safety = 50) {
+    const parent = v164DuelPolicy(safety);
+    if (checkpoint.version !== 'v16.5' || checkpoint.parent !== 'v16.4' ||
+        JSON.stringify(parent.motion.weights) !== JSON.stringify(checkpoint.hunter.motion) ||
+        selector.heads.some(h => h && (h.w.length !== (h.intent ? 210 : 165) || !h.w.every(Number.isFinite))))
+        throw Error('Invalid v16.5 duel checkpoint');
+    return { ...parent, motion: { ...parent.motion, version: 'v16.5' as const }, selectOrder: duelSelector(selector) };
+}
+
+export const v165Browser = candidateCombat(strideStablePolicy, (_, safety) => v165DuelPolicy(safety));

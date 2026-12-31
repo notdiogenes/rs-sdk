@@ -1,0 +1,70 @@
+{
+  "model": "v16.5",
+  "rivals": [
+    "v15.3",
+    "v16.3"
+  ],
+  "safety": 50,
+  "blocks": [
+    {
+      "firstSeed": 3980020000,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 138,
+      "timeouts": 0,
+      "snareStarts": 7,
+      "walkUnderStarts": 2,
+      "actionDigests": "983a789a5a7860c537e32761a0a9f2a52b25a95e38aa48071e1cfcc979108046"
+    },
+    {
+      "firstSeed": 3980020064,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 140,
+      "timeouts": 0,
+      "snareStarts": 10,
+      "walkUnderStarts": 14,
+      "actionDigests": "f331a8d690f1f3932e7c57ab48b308fe89be30879a08cb0adf92c51c58d95cf5"
+    },
+    {
+      "firstSeed": 3980020128,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 148,
+      "timeouts": 0,
+      "snareStarts": 13,
+      "walkUnderStarts": 12,
+      "actionDigests": "1d836ce3d8eb99e89b748c559dd6d5e4713afb19e4693e375e324c0165e4172e"
+    },
+    {
+      "firstSeed": 3980020192,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 154,
+      "timeouts": 0,
+      "snareStarts": 15,
+      "walkUnderStarts": 10,
+      "actionDigests": "dd34d55b1ea7f16153a27a7a02e31deaf55d1de8e03d558f35bb44e9f51588c6"
+    },
+    {
+      "firstSeed": 3980020256,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 140,
+      "timeouts": 0,
+      "snareStarts": 9,
+      "walkUnderStarts": 3,
+      "actionDigests": "a8946ea24d3fbbe2c19507d3e4d2a8f7b7c786f2254ef86c217f7a75bca50dbe"
+    },
+    {
+      "firstSeed": 3980020320,
+      "seeds": 64,
+      "matched": 256,
+      "wins": 142,
+      "timeouts": 0,
+      "snareStarts": 6,
+      "walkUnderStarts": 8,
+      "actionDigests": "ab102571b2e86eae059162fef39eb360db3b16a47ea0ca9f1f023d02e121db91"
+    }
+  ]
+}

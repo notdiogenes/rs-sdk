@@ -716,7 +716,7 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
             return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ status: 'active', record: 'decision' }), stop() {} };
         };
         const model = get('pvp-model');
-        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), v161: factory('v161'), v164: factory('v164'), 'break-contact': factory('v14') });
+        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), v161: factory('v161'), v164: factory('v164'), v165: factory('v165'), 'break-contact': factory('v14') });
         expect(model.hidden).toBe(true);
         expect(get('pvp-preference').hidden).toBe(true);
         mode.value = 'full';
@@ -749,6 +749,9 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         button.onclick();
         model.value = 'v164';
         button.onclick();
+        button.onclick();
+        model.value = 'v165';
+        button.onclick();
         game.pvpAssistant!.tick();
         expect(get('pvp-save-trace').hidden).toBe(true);
         v.duel = { started: true, slot: 9, opponent: enemy.key, noFood: false, noPrayer: false };
@@ -761,7 +764,7 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         button.onclick();
         model.value = 'v161';
         button.onclick();
-        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50], ['v164', 'deathmatch', 50], ['stride', 'deathmatch', 50], ['v161', 'deathmatch', 50]]);
+        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50], ['v164', 'deathmatch', 50], ['v165', 'deathmatch', 50], ['stride', 'deathmatch', 50], ['v161', 'deathmatch', 50]]);
         button.onclick();
     } finally {
         Object.assign(globalThis, globals);

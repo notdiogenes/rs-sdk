@@ -29,7 +29,8 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option><option value="full">Full Combat</option></select>
 <select id="pvp-model" aria-label="Full Combat model" hidden>
-<option value="v164" selected>v16.4 · Stride · Frontier</option>
+<option value="v165" selected>v16.5 · Stride · Frontier</option>
+<option value="v164">v16.4 · Stride · Historical</option>
 <option value="stride">v15 · Stride · Historical</option>
 <option value="v161">v16.1 · Stride · Candidate</option>
 <option value="v16">v16 · Stride · Candidate</option>

@@ -113,7 +113,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     const selector = shell.split('<select id="pvp-model"')[1]!.split('</select>')[0]!;
     const labels = [...selector.matchAll(/<option value="([^"]+)"[^>]*>([^ ]+)/g)];
     expect(Object.fromEntries(labels.map(([, id, version]) => [id, version]))).toEqual(versions);
-    expect(shell).toContain('<option value="v164" selected>v16.4 · Stride · Frontier</option>');
+    expect(shell).toContain('<option value="v165" selected>v16.5 · Stride · Frontier</option>');
+    expect(shell).toContain('<option value="v164">v16.4 · Stride · Historical</option>');
     expect(shell).toContain('<option value="stride">v15 · Stride · Historical</option>');
     expect(shell).toContain('<option value="guided">v15.1 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="loadout">v15.2 · Stride · Candidate</option>');
@@ -139,6 +140,7 @@ test('browser shell requires a session and serves the bundled game and worker', 
     const weights = game.match(/stride-distilled-v1[^}]*?weights:\[([^\]]+)\]/);
     expect(weights?.[1]?.split(',').map(Number)).toEqual(checkpoint.weights);
     expect(game).toContain('v16.4-window-recovery');
+    expect(game).toContain('Invalid v16.5 duel checkpoint');
     expect(game).toContain('wideWest');
     expect(game).toContain('barrageGuard');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);

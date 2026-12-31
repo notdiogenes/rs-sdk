@@ -222,8 +222,8 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
         button.setAttribute('aria-pressed', String(active));
         if (record) {
             // Every duel model supports a trace. Outside the ring Frontier runs
-            // the historical Wilderness policy, so don't label that trace v16.4.
-            if (mode.value === 'full' && (inDuel || selected !== 'v164')) {
+            // the historical Wilderness policy, so don't label that trace as a Duel policy.
+            if (mode.value === 'full' && (inDuel || selected !== 'v164' && selected !== 'v165')) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }

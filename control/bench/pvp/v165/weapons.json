@@ -1,0 +1,1393 @@
+{
+  "starts": 72,
+  "qualified": {
+    "win": 35,
+    "timeout": 0,
+    "sword": 72,
+    "whip": 45,
+    "cleave": 16,
+    "requests": 1548,
+    "violations": 0,
+    "errors": 0
+  },
+  "retry": {
+    "win": 34,
+    "timeout": 0,
+    "sword": 0,
+    "whip": 72,
+    "cleave": 0,
+    "requests": 1573,
+    "violations": 0,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "seed": 3980020001,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 275,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 278,
+      "swordTick": 278,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020001,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 275,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 278,
+      "swordTick": 278,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020003,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 287,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 290,
+      "swordTick": 290,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020003,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 269,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 272,
+      "swordTick": 272,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020003,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 268,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 271,
+      "swordTick": 271,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020016,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 279,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 282,
+      "swordTick": 282,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020016,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 296,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 299,
+      "swordTick": 299,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020018,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 276,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 279,
+      "swordTick": 279,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020018,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 280,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 283,
+      "swordTick": 283,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020019,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 230,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 233,
+      "swordTick": 233,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020049,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 142,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 145,
+      "swordTick": 145,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020065,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 307,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 310,
+      "swordTick": 310,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020065,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 257,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 260,
+      "swordTick": 260,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020065,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 297,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 300,
+      "swordTick": 300,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020065,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 228,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 231,
+      "swordTick": 231,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020067,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 287,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 290,
+      "swordTick": 290,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020067,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 295,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 298,
+      "swordTick": 298,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020067,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 304,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 307,
+      "swordTick": 307,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020083,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 173,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 176,
+      "swordTick": 176,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020083,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 188,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 191,
+      "swordTick": 191,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020088,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 336,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 339,
+      "swordTick": 339,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020120,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 121,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 124,
+      "swordTick": 126,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": false
+    },
+    {
+      "seed": 3980020128,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 279,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 282,
+      "swordTick": 282,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020128,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 280,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 283,
+      "swordTick": 283,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020128,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 277,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 280,
+      "swordTick": 280,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020130,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 274,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 277,
+      "swordTick": 277,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020130,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 279,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 282,
+      "swordTick": 282,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020130,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 292,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 295,
+      "swordTick": 295,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020130,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 292,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 295,
+      "swordTick": 295,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020131,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 298,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 301,
+      "swordTick": 301,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020136,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 287,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 290,
+      "swordTick": 290,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020136,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 277,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 280,
+      "swordTick": 280,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020136,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 265,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 268,
+      "swordTick": 268,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020136,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 300,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 303,
+      "swordTick": 303,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020138,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 285,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 288,
+      "swordTick": 288,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020138,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 294,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 297,
+      "swordTick": 297,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020138,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 211,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 214,
+      "swordTick": 214,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020144,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 160,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 163,
+      "swordTick": 163,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020153,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 129,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 132,
+      "swordTick": 134,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": false
+    },
+    {
+      "seed": 3980020153,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 130,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 133,
+      "swordTick": 133,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020160,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 187,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 190,
+      "swordTick": 190,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020160,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 128,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 131,
+      "swordTick": 131,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020161,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 298,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 301,
+      "swordTick": 301,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020161,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 235,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 238,
+      "swordTick": 238,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020161,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 292,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 295,
+      "swordTick": 295,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020163,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 158,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 161,
+      "swordTick": 161,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020163,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 279,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 282,
+      "swordTick": 282,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020234,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 184,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 187,
+      "swordTick": 193,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": false
+    },
+    {
+      "seed": 3980020242,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 283,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 286,
+      "swordTick": 286,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020242,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 286,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 289,
+      "swordTick": 289,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020242,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 303,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 306,
+      "swordTick": 306,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020248,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 221,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 224,
+      "swordTick": 224,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020275,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 272,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 275,
+      "swordTick": 275,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020275,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 276,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 279,
+      "swordTick": 279,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020281,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 316,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 319,
+      "swordTick": 319,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020283,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 294,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 297,
+      "swordTick": 297,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020283,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 298,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 301,
+      "swordTick": 301,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020288,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 161,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 164,
+      "swordTick": 166,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020304,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 261,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 264,
+      "swordTick": 264,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020304,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 266,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 269,
+      "swordTick": 269,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020306,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 277,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 280,
+      "swordTick": 280,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020306,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 229,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 232,
+      "swordTick": 232,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020307,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 271,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 274,
+      "swordTick": 274,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020307,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 294,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 297,
+      "swordTick": 297,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020329,
+      "side": 0,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 276,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 279,
+      "swordTick": 279,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020331,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 279,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 282,
+      "swordTick": 282,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020338,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 268,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 271,
+      "swordTick": 271,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020376,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 212,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 215,
+      "swordTick": 215,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020376,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 342,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 345,
+      "swordTick": 345,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020378,
+      "side": 0,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 294,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 297,
+      "swordTick": 297,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020378,
+      "side": 1,
+      "rival": "v15.3",
+      "expert": 0,
+      "whipTick": 282,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 285,
+      "swordTick": 285,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    },
+    {
+      "seed": 3980020378,
+      "side": 1,
+      "rival": "v16.3",
+      "expert": 0,
+      "whipTick": 274,
+      "rejected": {
+        "accepted": false,
+        "after": 1231,
+        "delayed": true,
+        "present": 4151,
+        "prior": 1231
+      },
+      "excludedTick": 277,
+      "swordTick": 277,
+      "attack": 99,
+      "stillPacked": true,
+      "swordInDraft": true
+    }
+  ]
+}

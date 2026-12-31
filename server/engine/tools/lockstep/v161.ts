@@ -9,7 +9,7 @@ export const contextSize = 20;
 export const geometrySize = 10;
 export const movementSize = contextSize * (1 + geometrySize);
 export type Motion = {
-    version?: 'v16.1' | 'v16.4';
+    version?: 'v16.1' | 'v16.4' | 'v16.5';
     weights: number[];
     random?: number;
     temperature?: number;

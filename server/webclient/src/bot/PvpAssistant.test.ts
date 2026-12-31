@@ -668,7 +668,8 @@ for (const [prefix, browserCandidate] of [
     ['Archived Break Contact', (await import('./tide-candidate')).browserCandidate],
     ['Archived adaptive', (await import('./adaptive-candidate')).adaptiveBrowser],
     ['Archived unified v14', (await import('./unified-candidate')).unifiedBrowser],
-    ['v16.4 Duel Frontier', (await import('./v164-candidate')).v164Browser],
+    ['v16.4 Duel historical', (await import('./v164-candidate')).v164Browser],
+    ['v16.5 Duel Frontier', (await import('./v165-candidate')).v165Browser],
     ['Browser qualification', strideCombat(testedPolicy)]
 ] as const) {
     // Capture bytes from Client's packet writer, without a socket or a live account.
@@ -1185,4 +1186,46 @@ for (const [id, label] of Object.entries({ ...versions, observe: 'observe', defe
             rmSync(dir, { recursive: true, force: true });
         }
     });
+}
+
+for (const [version, factory] of [
+    ['v16.4', (await import('./v164-candidate')).v164Browser],
+    ['v16.5', (await import('./v165-candidate')).v165Browser]
+] as const) {
+    for (const [held, pack, attack, energy, flags] of [
+        [1383, [1305, 4151], 99, 1000, 0],
+        [1383, [4151, 1305], 99, 1000, 0],
+        [1383, [1305, 4151], 69, 1000, 0],
+        [1383, [1305, 4151], 70, 1000, 0],
+        [1305, [4151], 99, 1000, 0],
+        [1305, [4151], 99, 0, 0],
+        [1305, [4151], 99, 240, 0],
+        [1305, [4151], 99, 250, 0],
+        [1305, [4151], 99, 1000, 1 << 13],
+        [4151, [1305], 99, 1000, 0]
+    ] as const) {
+        test(version + ' weapon decision ' + [held, pack, attack, energy, flags].join('/'), async () => {
+            const { c, control, plan, say, tick, packets, actions } = await fullRing(flags, held);
+            control.stop();
+            c.statBaseLevel[0] = c.statEffectiveLevel[0] = attack;
+            c.var[300] = energy;
+            c.players[1].headicons = 0;
+            c.sideIcon[0] = 2423;
+            IfType.list[2423] = { children: [7587] } as any;
+            IfType.list[7587] = { buttonText: 'Use Special Attack' } as any;
+            IfType.list[3214] = { linkObjType: pack.map(id => id + 1), linkObjNumber: pack.map(() => 1) } as any;
+            const sent: number[] = [], records: string[] = [];
+            c.useInventoryItem = (slot: number) => { sent.push(pack[slot]); return true; };
+            const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, factory);
+            actor.arm('full', plan, 'deathmatch');
+            say('FIGHT!');
+            tick();
+            const cleave = held === 1305 && energy >= 250 && !flags;
+            expect(sent).toEqual(held === 4151 || cleave ? [] : [attack < 70 ? 1305 : 4151]);
+            expect(actions).toEqual(cleave ? [7587] : []);
+            expect(packets).toEqual(attack < 70 ? [] : [[51, 1]]);
+            if (attack < 70) expect(records.join(' ')).toContain('Attack 70 required');
+            actor.stop();
+        });
+    }
 }
