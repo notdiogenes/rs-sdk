@@ -1,0 +1,1507 @@
+{
+  "parent": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "rounds": [
+    {
+      "screened": 576,
+      "branches": 233,
+      "fights": 1864,
+      "bins": [
+        {
+          "0": 53,
+          "1": 30,
+          "2": 53,
+          "3": 20,
+          "4": 77
+        },
+        {
+          "0": 41,
+          "1": 51,
+          "2": 42,
+          "3": 50,
+          "4": 49
+        },
+        {
+          "0": 21,
+          "1": 40,
+          "2": 110,
+          "3": 62
+        },
+        {
+          "0": 175,
+          "1": 41,
+          "2": 17
+        }
+      ],
+      "ready": [
+        47,
+        26,
+        23,
+        18
+      ],
+      "interventions": [
+        {
+          "action": 0,
+          "legal": 233,
+          "wins": 118,
+          "execution": {
+            "1231": {
+              "equip": 295,
+              "wornAfterRequest": 294,
+              "button": 397,
+              "spends": 333,
+              "energyUnits": 83250,
+              "sameFrameDamage": 442,
+              "nextTwoFramesDamage": 1416
+            },
+            "1305": {
+              "equip": 87,
+              "wornAfterRequest": 87,
+              "button": 33,
+              "spends": 29,
+              "energyUnits": 7250,
+              "sameFrameDamage": 66,
+              "nextTwoFramesDamage": 59
+            },
+            "4151": {
+              "equip": 1201,
+              "wornAfterRequest": 1114
+            },
+            "4153": {
+              "equip": 92,
+              "wornAfterRequest": 90
+            }
+          }
+        },
+        {
+          "action": 1231,
+          "legal": 233,
+          "wins": 118,
+          "execution": {
+            "1231": {
+              "selectNormal": 233,
+              "readyNormal": 163,
+              "equip": 514,
+              "wornAfterRequest": 511,
+              "button": 380,
+              "spends": 323,
+              "energyUnits": 80750,
+              "sameFrameDamage": 544,
+              "nextTwoFramesDamage": 1233,
+              "cancelNormal": 51
+            },
+            "1305": {
+              "equip": 86,
+              "wornAfterRequest": 86
+            },
+            "4151": {
+              "equip": 1175,
+              "wornAfterRequest": 1090
+            },
+            "4153": {
+              "equip": 86,
+              "wornAfterRequest": 84
+            }
+          }
+        },
+        {
+          "action": 1305,
+          "legal": 233,
+          "wins": 126,
+          "execution": {
+            "1231": {
+              "equip": 308,
+              "wornAfterRequest": 305,
+              "button": 290,
+              "spends": 240,
+              "energyUnits": 60000,
+              "sameFrameDamage": 446,
+              "nextTwoFramesDamage": 1198
+            },
+            "1305": {
+              "selectNormal": 233,
+              "readyNormal": 156,
+              "equip": 355,
+              "wornAfterRequest": 343,
+              "button": 137,
+              "spends": 121,
+              "energyUnits": 30250,
+              "sameFrameDamage": 265,
+              "nextTwoFramesDamage": 248,
+              "cancelNormal": 57
+            },
+            "4151": {
+              "equip": 1132,
+              "wornAfterRequest": 1069
+            },
+            "4153": {
+              "equip": 89,
+              "wornAfterRequest": 85
+            }
+          }
+        },
+        {
+          "action": 4151,
+          "legal": 233,
+          "wins": 126,
+          "execution": {
+            "1231": {
+              "equip": 331,
+              "wornAfterRequest": 327,
+              "button": 376,
+              "spends": 322,
+              "energyUnits": 80500,
+              "sameFrameDamage": 571,
+              "nextTwoFramesDamage": 1384
+            },
+            "1305": {
+              "equip": 86,
+              "wornAfterRequest": 86
+            },
+            "4151": {
+              "selectNormal": 233,
+              "readyNormal": 139,
+              "equip": 1334,
+              "wornAfterRequest": 1232,
+              "cancelNormal": 71
+            },
+            "4153": {
+              "equip": 88,
+              "wornAfterRequest": 85
+            }
+          }
+        },
+        {
+          "action": -1231,
+          "legal": 192,
+          "wins": 93,
+          "execution": {
+            "1231": {
+              "selectSpec": 192,
+              "readySpec": 150,
+              "equip": 386,
+              "wornAfterRequest": 383,
+              "button": 419,
+              "spends": 354,
+              "energyUnits": 88500,
+              "sameFrameDamage": 439,
+              "nextTwoFramesDamage": 1521,
+              "cancelSpec": 28
+            },
+            "1305": {
+              "equip": 56,
+              "wornAfterRequest": 56
+            },
+            "4151": {
+              "equip": 910,
+              "wornAfterRequest": 817
+            },
+            "4153": {
+              "equip": 91,
+              "wornAfterRequest": 89
+            }
+          }
+        },
+        {
+          "action": -1305,
+          "legal": 192,
+          "wins": 96,
+          "execution": {
+            "1231": {
+              "equip": 235,
+              "wornAfterRequest": 233,
+              "button": 220,
+              "spends": 178,
+              "energyUnits": 44500,
+              "sameFrameDamage": 236,
+              "nextTwoFramesDamage": 916
+            },
+            "1305": {
+              "selectSpec": 192,
+              "readySpec": 144,
+              "equip": 262,
+              "wornAfterRequest": 250,
+              "button": 231,
+              "spends": 199,
+              "energyUnits": 49750,
+              "sameFrameDamage": 396,
+              "nextTwoFramesDamage": 500,
+              "cancelSpec": 33
+            },
+            "4151": {
+              "equip": 850,
+              "wornAfterRequest": 814
+            },
+            "4153": {
+              "equip": 69,
+              "wornAfterRequest": 69
+            }
+          }
+        },
+        {
+          "action": -4151,
+          "legal": 141,
+          "wins": 72,
+          "execution": {
+            "1231": {
+              "equip": 190,
+              "wornAfterRequest": 190,
+              "button": 193,
+              "spends": 166,
+              "energyUnits": 41500,
+              "sameFrameDamage": 330,
+              "nextTwoFramesDamage": 733
+            },
+            "1305": {
+              "equip": 50,
+              "wornAfterRequest": 50
+            },
+            "4151": {
+              "selectSpec": 141,
+              "readySpec": 98,
+              "equip": 773,
+              "wornAfterRequest": 707,
+              "button": 98,
+              "spends": 84,
+              "energyUnits": 42000,
+              "sameFrameDamage": 536,
+              "nextTwoFramesDamage": 401,
+              "cancelSpec": 28
+            },
+            "4153": {
+              "equip": 71,
+              "wornAfterRequest": 70
+            }
+          }
+        },
+        {
+          "action": -4153,
+          "legal": 141,
+          "wins": 72,
+          "execution": {
+            "1231": {
+              "equip": 217,
+              "wornAfterRequest": 214,
+              "button": 196,
+              "spends": 157,
+              "energyUnits": 39250,
+              "sameFrameDamage": 148,
+              "nextTwoFramesDamage": 803
+            },
+            "1305": {
+              "equip": 50,
+              "wornAfterRequest": 50
+            },
+            "4151": {
+              "equip": 672,
+              "wornAfterRequest": 618
+            },
+            "4153": {
+              "selectSpec": 141,
+              "readySpec": 83,
+              "equip": 215,
+              "wornAfterRequest": 203,
+              "button": 83,
+              "spends": 79,
+              "energyUnits": 39400,
+              "sameFrameDamage": 127,
+              "nextTwoFramesDamage": 240,
+              "cancelSpec": 35
+            }
+          }
+        }
+      ]
+    },
+    {
+      "screened": 576,
+      "branches": 232,
+      "fights": 1856,
+      "bins": [
+        {
+          "0": 48,
+          "1": 30,
+          "2": 60,
+          "3": 24,
+          "4": 70
+        },
+        {
+          "0": 36,
+          "1": 41,
+          "2": 58,
+          "3": 49,
+          "4": 48
+        },
+        {
+          "0": 17,
+          "1": 45,
+          "2": 104,
+          "3": 66
+        },
+        {
+          "0": 187,
+          "1": 44,
+          "2": 1
+        }
+      ],
+      "ready": [
+        43,
+        27,
+        26,
+        22
+      ],
+      "interventions": [
+        {
+          "action": 0,
+          "legal": 232,
+          "wins": 89,
+          "execution": {
+            "1231": {
+              "selectNormal": 562,
+              "readyNormal": 442,
+              "equip": 846,
+              "wornAfterRequest": 836,
+              "selectSpec": 65,
+              "readySpec": 57,
+              "button": 119,
+              "spends": 109,
+              "energyUnits": 27250,
+              "sameFrameDamage": 254,
+              "nextTwoFramesDamage": 504,
+              "cancelNormal": 89,
+              "cancelSpec": 7
+            },
+            "1305": {
+              "selectSpec": 220,
+              "readySpec": 158,
+              "selectNormal": 478,
+              "readyNormal": 298,
+              "equip": 927,
+              "wornAfterRequest": 853,
+              "button": 175,
+              "spends": 140,
+              "energyUnits": 35000,
+              "sameFrameDamage": 371,
+              "nextTwoFramesDamage": 339,
+              "cancelNormal": 150,
+              "cancelSpec": 42
+            },
+            "4151": {
+              "selectNormal": 423,
+              "readyNormal": 267,
+              "equip": 1437,
+              "wornAfterRequest": 1428,
+              "selectSpec": 59,
+              "readySpec": 51,
+              "button": 51,
+              "spends": 36,
+              "energyUnits": 18000,
+              "sameFrameDamage": 234,
+              "nextTwoFramesDamage": 131,
+              "cancelNormal": 144,
+              "cancelSpec": 7
+            },
+            "4153": {
+              "selectSpec": 127,
+              "readySpec": 96,
+              "equip": 189,
+              "wornAfterRequest": 179,
+              "button": 96,
+              "spends": 94,
+              "energyUnits": 46900,
+              "sameFrameDamage": 250,
+              "nextTwoFramesDamage": 154,
+              "cancelSpec": 22
+            }
+          }
+        },
+        {
+          "action": 1231,
+          "legal": 232,
+          "wins": 95,
+          "execution": {
+            "1231": {
+              "selectNormal": 711,
+              "readyNormal": 533,
+              "equip": 950,
+              "wornAfterRequest": 941,
+              "selectSpec": 69,
+              "readySpec": 64,
+              "button": 86,
+              "spends": 80,
+              "energyUnits": 20000,
+              "sameFrameDamage": 148,
+              "nextTwoFramesDamage": 393,
+              "cancelNormal": 132,
+              "cancelSpec": 2
+            },
+            "1305": {
+              "selectNormal": 452,
+              "readyNormal": 270,
+              "equip": 895,
+              "wornAfterRequest": 842,
+              "selectSpec": 205,
+              "readySpec": 156,
+              "button": 156,
+              "spends": 113,
+              "energyUnits": 28250,
+              "sameFrameDamage": 271,
+              "nextTwoFramesDamage": 292,
+              "cancelNormal": 148,
+              "cancelSpec": 38
+            },
+            "4151": {
+              "selectNormal": 426,
+              "readyNormal": 270,
+              "equip": 1333,
+              "wornAfterRequest": 1322,
+              "selectSpec": 55,
+              "readySpec": 50,
+              "cancelNormal": 143,
+              "button": 50,
+              "spends": 40,
+              "energyUnits": 19900,
+              "sameFrameDamage": 246,
+              "nextTwoFramesDamage": 237,
+              "cancelSpec": 3
+            },
+            "4153": {
+              "selectSpec": 135,
+              "readySpec": 106,
+              "equip": 200,
+              "wornAfterRequest": 188,
+              "button": 106,
+              "spends": 100,
+              "energyUnits": 49900,
+              "sameFrameDamage": 298,
+              "nextTwoFramesDamage": 132,
+              "cancelSpec": 22
+            }
+          }
+        },
+        {
+          "action": 1305,
+          "legal": 232,
+          "wins": 94,
+          "execution": {
+            "1231": {
+              "selectNormal": 532,
+              "readyNormal": 430,
+              "equip": 763,
+              "wornAfterRequest": 749,
+              "selectSpec": 67,
+              "readySpec": 58,
+              "button": 80,
+              "spends": 70,
+              "energyUnits": 17500,
+              "sameFrameDamage": 161,
+              "nextTwoFramesDamage": 342,
+              "cancelNormal": 77,
+              "cancelSpec": 5
+            },
+            "1305": {
+              "selectNormal": 629,
+              "readyNormal": 383,
+              "equip": 999,
+              "wornAfterRequest": 946,
+              "selectSpec": 161,
+              "readySpec": 114,
+              "button": 114,
+              "spends": 78,
+              "energyUnits": 19500,
+              "sameFrameDamage": 165,
+              "nextTwoFramesDamage": 182,
+              "cancelNormal": 198,
+              "cancelSpec": 29
+            },
+            "4151": {
+              "selectNormal": 431,
+              "readyNormal": 273,
+              "equip": 1401,
+              "wornAfterRequest": 1392,
+              "selectSpec": 73,
+              "readySpec": 58,
+              "button": 58,
+              "cancelNormal": 148,
+              "spends": 39,
+              "energyUnits": 19400,
+              "sameFrameDamage": 383,
+              "nextTwoFramesDamage": 250,
+              "cancelSpec": 8
+            },
+            "4153": {
+              "selectSpec": 158,
+              "readySpec": 127,
+              "equip": 229,
+              "wornAfterRequest": 223,
+              "button": 127,
+              "spends": 121,
+              "energyUnits": 60300,
+              "sameFrameDamage": 433,
+              "nextTwoFramesDamage": 183,
+              "cancelSpec": 25
+            }
+          }
+        },
+        {
+          "action": 4151,
+          "legal": 232,
+          "wins": 98,
+          "execution": {
+            "1231": {
+              "selectNormal": 504,
+              "readyNormal": 396,
+              "equip": 800,
+              "wornAfterRequest": 791,
+              "selectSpec": 85,
+              "readySpec": 75,
+              "button": 98,
+              "spends": 92,
+              "energyUnits": 23000,
+              "sameFrameDamage": 162,
+              "nextTwoFramesDamage": 453,
+              "cancelNormal": 84,
+              "cancelSpec": 7
+            },
+            "1305": {
+              "selectNormal": 401,
+              "readyNormal": 230,
+              "equip": 771,
+              "wornAfterRequest": 708,
+              "selectSpec": 176,
+              "readySpec": 130,
+              "button": 130,
+              "spends": 103,
+              "energyUnits": 25750,
+              "sameFrameDamage": 290,
+              "nextTwoFramesDamage": 224,
+              "cancelNormal": 135,
+              "cancelSpec": 29
+            },
+            "4151": {
+              "selectNormal": 642,
+              "readyNormal": 409,
+              "equip": 1491,
+              "wornAfterRequest": 1466,
+              "selectSpec": 60,
+              "readySpec": 53,
+              "button": 53,
+              "spends": 39,
+              "energyUnits": 19500,
+              "sameFrameDamage": 272,
+              "nextTwoFramesDamage": 224,
+              "cancelNormal": 207,
+              "cancelSpec": 4
+            },
+            "4153": {
+              "selectSpec": 143,
+              "readySpec": 106,
+              "equip": 206,
+              "wornAfterRequest": 190,
+              "button": 106,
+              "spends": 100,
+              "energyUnits": 49900,
+              "sameFrameDamage": 344,
+              "nextTwoFramesDamage": 163,
+              "cancelSpec": 27
+            }
+          }
+        },
+        {
+          "action": -1231,
+          "legal": 196,
+          "wins": 83,
+          "execution": {
+            "1231": {
+              "selectSpec": 230,
+              "readySpec": 190,
+              "selectNormal": 426,
+              "readyNormal": 344,
+              "equip": 721,
+              "wornAfterRequest": 711,
+              "button": 216,
+              "spends": 195,
+              "energyUnits": 48750,
+              "sameFrameDamage": 495,
+              "nextTwoFramesDamage": 945,
+              "cancelSpec": 29,
+              "cancelNormal": 59
+            },
+            "1305": {
+              "selectSpec": 228,
+              "cancelSpec": 60,
+              "readySpec": 151,
+              "selectNormal": 374,
+              "readyNormal": 204,
+              "equip": 799,
+              "wornAfterRequest": 656,
+              "button": 151,
+              "spends": 122,
+              "energyUnits": 30500,
+              "sameFrameDamage": 272,
+              "nextTwoFramesDamage": 265,
+              "cancelNormal": 141
+            },
+            "4151": {
+              "selectNormal": 317,
+              "readyNormal": 183,
+              "equip": 1082,
+              "wornAfterRequest": 1075,
+              "selectSpec": 36,
+              "readySpec": 30,
+              "button": 30,
+              "spends": 28,
+              "energyUnits": 14000,
+              "sameFrameDamage": 198,
+              "nextTwoFramesDamage": 199,
+              "cancelNormal": 120,
+              "cancelSpec": 6
+            },
+            "4153": {
+              "selectSpec": 94,
+              "cancelSpec": 34,
+              "equip": 167,
+              "wornAfterRequest": 145,
+              "readySpec": 51,
+              "button": 51,
+              "spends": 48,
+              "energyUnits": 23800,
+              "sameFrameDamage": 114,
+              "nextTwoFramesDamage": 77
+            }
+          }
+        },
+        {
+          "action": -1305,
+          "legal": 196,
+          "wins": 79,
+          "execution": {
+            "1231": {
+              "selectNormal": 497,
+              "readyNormal": 395,
+              "equip": 658,
+              "wornAfterRequest": 648,
+              "selectSpec": 35,
+              "readySpec": 30,
+              "button": 48,
+              "cancelNormal": 73,
+              "spends": 42,
+              "energyUnits": 10500,
+              "sameFrameDamage": 113,
+              "nextTwoFramesDamage": 124,
+              "cancelSpec": 4
+            },
+            "1305": {
+              "selectSpec": 392,
+              "readySpec": 301,
+              "selectNormal": 365,
+              "readyNormal": 224,
+              "equip": 912,
+              "wornAfterRequest": 873,
+              "button": 301,
+              "spends": 221,
+              "energyUnits": 55250,
+              "sameFrameDamage": 647,
+              "nextTwoFramesDamage": 497,
+              "cancelNormal": 120,
+              "cancelSpec": 68
+            },
+            "4151": {
+              "selectNormal": 335,
+              "readyNormal": 205,
+              "equip": 1079,
+              "wornAfterRequest": 1074,
+              "selectSpec": 38,
+              "readySpec": 32,
+              "button": 32,
+              "spends": 25,
+              "energyUnits": 12300,
+              "sameFrameDamage": 246,
+              "nextTwoFramesDamage": 131,
+              "cancelNormal": 116,
+              "cancelSpec": 3
+            },
+            "4153": {
+              "selectSpec": 108,
+              "readySpec": 86,
+              "equip": 172,
+              "wornAfterRequest": 167,
+              "button": 86,
+              "spends": 82,
+              "energyUnits": 40900,
+              "sameFrameDamage": 274,
+              "nextTwoFramesDamage": 130,
+              "cancelSpec": 16
+            }
+          }
+        },
+        {
+          "action": -4151,
+          "legal": 155,
+          "wins": 59,
+          "execution": {
+            "1231": {
+              "selectNormal": 364,
+              "readyNormal": 292,
+              "equip": 517,
+              "wornAfterRequest": 510,
+              "cancelNormal": 57,
+              "selectSpec": 12,
+              "readySpec": 10,
+              "button": 22,
+              "spends": 20,
+              "energyUnits": 5000,
+              "sameFrameDamage": 46,
+              "nextTwoFramesDamage": 90,
+              "cancelSpec": 1
+            },
+            "1305": {
+              "selectNormal": 345,
+              "readyNormal": 187,
+              "equip": 608,
+              "wornAfterRequest": 593,
+              "selectSpec": 104,
+              "readySpec": 92,
+              "button": 92,
+              "spends": 72,
+              "energyUnits": 18000,
+              "sameFrameDamage": 234,
+              "nextTwoFramesDamage": 88,
+              "cancelNormal": 130,
+              "cancelSpec": 9
+            },
+            "4151": {
+              "selectSpec": 176,
+              "readySpec": 141,
+              "selectNormal": 256,
+              "readyNormal": 136,
+              "equip": 897,
+              "wornAfterRequest": 882,
+              "button": 141,
+              "spends": 116,
+              "energyUnits": 57900,
+              "sameFrameDamage": 763,
+              "nextTwoFramesDamage": 553,
+              "cancelNormal": 111,
+              "cancelSpec": 26
+            },
+            "4153": {
+              "selectSpec": 71,
+              "readySpec": 57,
+              "equip": 130,
+              "wornAfterRequest": 129,
+              "button": 57,
+              "spends": 55,
+              "energyUnits": 27500,
+              "sameFrameDamage": 263,
+              "nextTwoFramesDamage": 48,
+              "cancelSpec": 8
+            }
+          }
+        },
+        {
+          "action": -4153,
+          "legal": 155,
+          "wins": 65,
+          "execution": {
+            "1231": {
+              "selectNormal": 455,
+              "readyNormal": 363,
+              "equip": 593,
+              "wornAfterRequest": 584,
+              "cancelNormal": 68,
+              "selectSpec": 25,
+              "button": 32,
+              "spends": 30,
+              "energyUnits": 7500,
+              "sameFrameDamage": 54,
+              "nextTwoFramesDamage": 134,
+              "readySpec": 20,
+              "cancelSpec": 3
+            },
+            "1305": {
+              "selectNormal": 323,
+              "readyNormal": 183,
+              "equip": 632,
+              "wornAfterRequest": 606,
+              "selectSpec": 127,
+              "readySpec": 103,
+              "button": 103,
+              "spends": 65,
+              "energyUnits": 16250,
+              "sameFrameDamage": 112,
+              "nextTwoFramesDamage": 129,
+              "cancelNormal": 114,
+              "cancelSpec": 17
+            },
+            "4151": {
+              "selectNormal": 282,
+              "readyNormal": 147,
+              "equip": 930,
+              "wornAfterRequest": 922,
+              "selectSpec": 62,
+              "readySpec": 56,
+              "button": 56,
+              "cancelNormal": 130,
+              "cancelSpec": 4,
+              "spends": 25,
+              "energyUnits": 12500,
+              "sameFrameDamage": 102,
+              "nextTwoFramesDamage": 131
+            },
+            "4153": {
+              "selectSpec": 220,
+              "readySpec": 153,
+              "equip": 276,
+              "wornAfterRequest": 266,
+              "button": 153,
+              "spends": 143,
+              "energyUnits": 71100,
+              "sameFrameDamage": 432,
+              "nextTwoFramesDamage": 265,
+              "cancelSpec": 51
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "starts": 384,
+      "wins": 191,
+      "timeouts": 1,
+      "decisions": 0,
+      "events": {},
+      "energyUse": {
+        "1231": 323
+      },
+      "byVenue": {
+        "arena": 69,
+        "wilderness": 58,
+        "duel": 64
+      },
+      "execution": {
+        "1231": {
+          "equip": 242,
+          "wornAfterRequest": 239,
+          "rolls": 653,
+          "accurate": 287,
+          "rolledDamage": 2241,
+          "button": 399,
+          "spends": 323,
+          "energyUnits": 80750,
+          "sameFrameDamage": 563,
+          "nextTwoFramesDamage": 1521
+        },
+        "1305": {},
+        "4151": {
+          "equip": 845,
+          "wornAfterRequest": 809
+        },
+        "4153": {
+          "equip": 13,
+          "wornAfterRequest": 12
+        }
+      }
+    },
+    {
+      "starts": 384,
+      "wins": 192,
+      "timeouts": 2,
+      "decisions": 189,
+      "events": {
+        "button6": 99,
+        "button7": 71,
+        "choice1": 3384,
+        "choice6": 351,
+        "choice7": 437,
+        "choice0": 1124,
+        "choice2": 965,
+        "choice3": 1336,
+        "button5": 139,
+        "choice5": 404,
+        "button4": 95,
+        "choice4": 408
+      },
+      "energyUse": {
+        "4151": 77,
+        "4153": 69,
+        "1305": 36,
+        "1231": 93
+      },
+      "byVenue": {
+        "arena": 67,
+        "wilderness": 59,
+        "duel": 66
+      },
+      "execution": {
+        "1231": {
+          "selectNormal": 2639,
+          "equip": 553,
+          "readyNormal": 2567,
+          "wornAfterRequest": 546,
+          "rolls": 186,
+          "accurate": 83,
+          "rolledDamage": 651,
+          "selectSpec": 126,
+          "readySpec": 95,
+          "cancelNormal": 59,
+          "button": 95,
+          "spends": 93,
+          "energyUnits": 23250,
+          "sameFrameDamage": 193,
+          "nextTwoFramesDamage": 462,
+          "cancelSpec": 25
+        },
+        "1305": {
+          "selectNormal": 256,
+          "readyNormal": 128,
+          "equip": 498,
+          "wornAfterRequest": 436,
+          "rolls": 36,
+          "accurate": 21,
+          "rolledDamage": 194,
+          "selectSpec": 160,
+          "readySpec": 139,
+          "button": 139,
+          "spends": 36,
+          "energyUnits": 9000,
+          "sameFrameDamage": 84,
+          "nextTwoFramesDamage": 93,
+          "cancelNormal": 115,
+          "cancelSpec": 18
+        },
+        "4151": {
+          "rolls": 78,
+          "accurate": 53,
+          "rolledDamage": 1001,
+          "selectSpec": 173,
+          "readySpec": 99,
+          "equip": 1047,
+          "wornAfterRequest": 1037,
+          "button": 99,
+          "spends": 77,
+          "energyUnits": 38500,
+          "sameFrameDamage": 639,
+          "nextTwoFramesDamage": 333,
+          "selectNormal": 391,
+          "cancelNormal": 120,
+          "readyNormal": 243,
+          "cancelSpec": 39
+        },
+        "4153": {
+          "rolls": 70,
+          "accurate": 24,
+          "rolledDamage": 280,
+          "selectSpec": 116,
+          "readySpec": 71,
+          "equip": 129,
+          "wornAfterRequest": 112,
+          "button": 71,
+          "spends": 69,
+          "energyUnits": 34500,
+          "sameFrameDamage": 123,
+          "nextTwoFramesDamage": 133,
+          "cancelSpec": 38
+        }
+      }
+    },
+    {
+      "starts": 384,
+      "wins": 186,
+      "timeouts": 0,
+      "decisions": 189,
+      "events": {
+        "choice4": 218,
+        "button5": 170,
+        "button7": 123,
+        "choice1": 337,
+        "choice3": 2951,
+        "choice5": 582,
+        "choice7": 858,
+        "button4": 64,
+        "choice0": 379,
+        "choice2": 184,
+        "choice6": 37,
+        "button6": 5
+      },
+      "energyUse": {
+        "1305": 96,
+        "4153": 120,
+        "1231": 51,
+        "4151": 5
+      },
+      "byVenue": {
+        "arena": 68,
+        "wilderness": 55,
+        "duel": 63
+      },
+      "execution": {
+        "1231": {
+          "selectSpec": 91,
+          "equip": 216,
+          "wornAfterRequest": 211,
+          "selectNormal": 101,
+          "readyNormal": 88,
+          "rolls": 103,
+          "accurate": 39,
+          "rolledDamage": 363,
+          "readySpec": 64,
+          "button": 68,
+          "spends": 51,
+          "energyUnits": 12750,
+          "sameFrameDamage": 51,
+          "nextTwoFramesDamage": 270,
+          "cancelSpec": 11,
+          "cancelNormal": 10
+        },
+        "1305": {
+          "rolls": 96,
+          "accurate": 48,
+          "rolledDamage": 442,
+          "selectSpec": 187,
+          "readySpec": 170,
+          "equip": 277,
+          "wornAfterRequest": 275,
+          "button": 170,
+          "spends": 96,
+          "energyUnits": 24000,
+          "sameFrameDamage": 188,
+          "nextTwoFramesDamage": 238,
+          "selectNormal": 57,
+          "cancelNormal": 18,
+          "cancelSpec": 13,
+          "readyNormal": 36
+        },
+        "4151": {
+          "equip": 1161,
+          "wornAfterRequest": 1139,
+          "selectNormal": 691,
+          "readyNormal": 446,
+          "cancelNormal": 201,
+          "selectSpec": 16,
+          "cancelSpec": 4,
+          "rolls": 5,
+          "accurate": 3,
+          "rolledDamage": 68,
+          "readySpec": 5,
+          "button": 5,
+          "spends": 5,
+          "energyUnits": 2500,
+          "sameFrameDamage": 68,
+          "nextTwoFramesDamage": 0
+        },
+        "4153": {
+          "rolls": 120,
+          "accurate": 67,
+          "rolledDamage": 671,
+          "selectSpec": 300,
+          "readySpec": 123,
+          "equip": 415,
+          "wornAfterRequest": 409,
+          "button": 123,
+          "spends": 120,
+          "energyUnits": 60000,
+          "sameFrameDamage": 412,
+          "nextTwoFramesDamage": 264,
+          "cancelSpec": 115
+        }
+      }
+    },
+    {
+      "starts": 384,
+      "wins": 181,
+      "timeouts": 0,
+      "decisions": 189,
+      "events": {
+        "button4": 64,
+        "button7": 141,
+        "choice0": 559,
+        "choice4": 246,
+        "choice7": 874,
+        "button5": 162,
+        "choice3": 3343,
+        "choice5": 565,
+        "choice1": 105,
+        "choice2": 124,
+        "choice6": 7,
+        "button6": 1
+      },
+      "energyUse": {
+        "1231": 50,
+        "4153": 137,
+        "1305": 92,
+        "4151": 1
+      },
+      "byVenue": {
+        "arena": 66,
+        "wilderness": 53,
+        "duel": 62
+      },
+      "execution": {
+        "1231": {
+          "rolls": 101,
+          "accurate": 40,
+          "rolledDamage": 300,
+          "selectSpec": 99,
+          "readySpec": 64,
+          "equip": 164,
+          "wornAfterRequest": 160,
+          "button": 68,
+          "spends": 50,
+          "energyUnits": 12500,
+          "sameFrameDamage": 76,
+          "nextTwoFramesDamage": 180,
+          "selectNormal": 43,
+          "readyNormal": 39,
+          "cancelSpec": 21,
+          "cancelNormal": 2
+        },
+        "1305": {
+          "rolls": 92,
+          "accurate": 43,
+          "rolledDamage": 368,
+          "selectSpec": 178,
+          "readySpec": 162,
+          "equip": 223,
+          "wornAfterRequest": 221,
+          "button": 162,
+          "spends": 92,
+          "energyUnits": 23000,
+          "sameFrameDamage": 138,
+          "nextTwoFramesDamage": 228,
+          "selectNormal": 42,
+          "readyNormal": 26,
+          "cancelNormal": 13,
+          "cancelSpec": 12
+        },
+        "4151": {
+          "equip": 1151,
+          "selectNormal": 786,
+          "readyNormal": 503,
+          "wornAfterRequest": 1130,
+          "cancelNormal": 232,
+          "selectSpec": 3,
+          "rolls": 1,
+          "accurate": 0,
+          "rolledDamage": 0,
+          "cancelSpec": 1,
+          "readySpec": 1,
+          "button": 1,
+          "spends": 1,
+          "energyUnits": 500,
+          "sameFrameDamage": 0,
+          "nextTwoFramesDamage": 0
+        },
+        "4153": {
+          "rolls": 138,
+          "accurate": 67,
+          "rolledDamage": 689,
+          "selectSpec": 321,
+          "readySpec": 141,
+          "equip": 416,
+          "wornAfterRequest": 415,
+          "button": 141,
+          "spends": 137,
+          "energyUnits": 68500,
+          "sameFrameDamage": 427,
+          "nextTwoFramesDamage": 313,
+          "cancelSpec": 116
+        }
+      }
+    }
+  ],
+  "winner": 2,
+  "sequence": {
+    "policy": [
+      [
+        -0.021193175674819733,
+        -0.009797362792905964,
+        -0.09702647214981693,
+        0.07596777343806743,
+        0.028493612518635105,
+        0.005394105399295133,
+        -0.11534275348306046,
+        0.052853998357174636,
+        0.011835727441003668,
+        -0.036682098307323475,
+        -0.031061695917088177,
+        0.06097664381852996,
+        -0.011939611665495845,
+        -0.0702302078278535,
+        -0.06573162552826432,
+        -0.0402041746988765,
+        -0.03080155496147036,
+        -0.004675207186613033,
+        -0.05071114595544321,
+        -0.021193175674818897,
+        0.018090304356854367,
+        0.0230607882232821,
+        0.03864010295687641,
+        -0.03466079041000946,
+        0.021831566457334087,
+        -0.008711105986973696,
+        0.016491957651552473,
+        -0.04129557945106631,
+        -0.05327630310551204,
+        -0.04020417469887659,
+        -0.05466255731370301,
+        -0.004675207186613059,
+        0.06608449165308591,
+        0.10684144926442987,
+        -0.061945644501020844,
+        0.040822684441776794,
+        0.08830420369071981,
+        -0.04638253011366446,
+        0.12875825189015616
+      ],
+      [
+        0.007751189569585183,
+        0.0787635453616834,
+        -0.06756347051189211,
+        0.07189878008295097,
+        0.017411293012168344,
+        -0.025123892886211426,
+        -0.03643997103463663,
+        -0.020053794639328413,
+        0.019813074186295323,
+        -0.04496513955859992,
+        -0.009402182915272879,
+        0.01365369862092244,
+        0.021670538553607583,
+        -0.027573047604944452,
+        -0.09707270542775155,
+        0.0225096229338955,
+        -0.019108471830679548,
+        -0.026515447606664553,
+        -0.014524961702579447,
+        0.007751189569585688,
+        0.006740742537060919,
+        0.008477071548730584,
+        -0.03830086455103444,
+        -0.10601137113982051,
+        0.0008477255420757945,
+        -0.004102237229941003,
+        0.026177609884841767,
+        -0.06424495524355078,
+        -0.005229919555438266,
+        0.02250962293389548,
+        0.05942906747196147,
+        -0.02651544760666457,
+        0.015078554218442857,
+        0.033850138605917394,
+        0.017765917408417303,
+        0.024146722045804633,
+        0.0342587180307876,
+        -0.01721894497409454,
+        0.023057404137319642
+      ],
+      [
+        -0.00018280240629520113,
+        -0.00017397650974021654,
+        -0.027835651505977662,
+        -0.0016292214651826614,
+        0.023424241801547906,
+        -0.003278199659824445,
+        -0.05822285797672576,
+        0.021453305177330413,
+        0.01583970927021764,
+        -0.07871612053612925,
+        0.04644130315893312,
+        0.05174722722188428,
+        0.014688364625431008,
+        -0.06661839425360976,
+        -0.04534579885891114,
+        -0.01621185728461887,
+        -0.07143381557313522,
+        -0.019990379928368853,
+        0.014745935392516325,
+        -0.0001828024062945481,
+        0.02617821348548245,
+        0.022342399424973736,
+        0.0144275825356192,
+        -0.03379350288352434,
+        0.02699671580189324,
+        -0.010595015610613559,
+        -0.016447060421932478,
+        -0.036586750393100095,
+        -0.014396570406411296,
+        -0.016211857284618922,
+        -0.04386304753225414,
+        -0.019990379928368832,
+        0.08990872933351272,
+        0.02453399362346444,
+        -0.0705225651265909,
+        -0.008292871404055146,
+        0.009476513910949814,
+        -0.007675076341563233,
+        0.02186261847968586
+      ],
+      [
+        0.027412745359408873,
+        0.016592074360426083,
+        -0.10662016463929194,
+        0.01515508870851194,
+        0.011055662204460755,
+        0.035034522903690295,
+        -0.06013692845836535,
+        0.10504991161189307,
+        -0.1163592283356412,
+        -0.010353367990009481,
+        -0.0993701749545754,
+        0.08958134551341684,
+        0.004054493145456691,
+        -0.06622309329946488,
+        0.007890338988423458,
+        -0.07841638178134551,
+        -0.11326417454487286,
+        -0.016681072014301794,
+        -0.041037244826516335,
+        0.027412745359408762,
+        0.0246482177370169,
+        0.020470450142732945,
+        0.030979536962258546,
+        0.0031129851355284894,
+        0.02747009905349628,
+        -0.01102205472830659,
+        0.016506390305915924,
+        0.01750023779411989,
+        -0.051094588233289974,
+        -0.07841638178134558,
+        -0.06450189664204409,
+        -0.01668107201430179,
+        0.02741274535940822,
+        0.16342949313594995,
+        -0.05594631062310176,
+        -0.05108725013942531,
+        -0.07270822269073628,
+        -0.026266415449965327,
+        0.001793924874696411
+      ],
+      [
+        0.0206527796769461,
+        -0.057727313805881704,
+        -0.06470515123722644,
+        0.07652132449678757,
+        0.0729269223706228,
+        0.003522774336927141,
+        -0.09223239301348302,
+        0.09276347183171979,
+        -0.04963181269154542,
+        -0.02064393916031813,
+        0.037382801757283916,
+        0.010819546158588433,
+        0.027919705100755313,
+        -0.018086471582397536,
+        -0.10435508048137467,
+        -0.039286100351489085,
+        -0.06524579399793021,
+        0.06357834631038317,
+        0.01629870732224646,
+        0.020652779676946405,
+        0.015159803289891487,
+        0.00880637943645326,
+        -0.016894062250730132,
+        -0.05136713422920499,
+        0.014341470788387238,
+        -0.02114866929122939,
+        0.0719680388958131,
+        -0.020121700858709565,
+        -0.08434742053018475,
+        -0.039286100351489106,
+        0.08876601672123895,
+        0.06357834631038324,
+        0.020652779676946186,
+        0.05089307128399424,
+        -0.08366624875313354,
+        -0.0320698610603984,
+        0.015441831069522483,
+        -0.09024457652474197,
+        -0.001168685524097554
+      ],
+      [
+        0.029509732733332232,
+        0.015501831615220065,
+        -0.07576744109442633,
+        0.026163407469218095,
+        0.07285275680759097,
+        0.018811227290661123,
+        -0.08115869667604504,
+        0.06543910166143929,
+        -0.01763944093917291,
+        0.009843349165843734,
+        0.09022119101655308,
+        0.07217490880017631,
+        -0.004335842315025938,
+        -0.03832933375181818,
+        -0.058121026791809624,
+        -0.021396254895840537,
+        -0.13703204637697738,
+        -0.012638207176990403,
+        -0.0020846054889137474,
+        0.029509732733332805,
+        0.030854227243964152,
+        0.055559094084518874,
+        0.05498247397591015,
+        -0.05079376580387883,
+        0.035802163943315264,
+        0.003934134534955653,
+        0.03913521581933571,
+        -0.045229327747938204,
+        -0.0364316445263182,
+        -0.02139625489584053,
+        -0.05600038149047799,
+        -0.012638207176990372,
+        0.029509732733332964,
+        0.029509732733332954,
+        0.01992155074734017,
+        0.010453214164115536,
+        -0.07095380984127604,
+        -0.06456990672953673,
+        0.007316784497326031
+      ],
+      [
+        0.03502890069493808,
+        0.11844631737230922,
+        -0.05256678001644329,
+        0.0936475806159958,
+        0.07177982236597004,
+        0.03636537400029255,
+        -0.16124222245005387,
+        0.10973798532367837,
+        -0.08647807749863215,
+        0.05775583927435772,
+        0.17428442710836206,
+        -8.138693641062344e-05,
+        0.04573860713661868,
+        -0.010628319505268716,
+        -0.11990136976764922,
+        -0.0005745092486634079,
+        -0.11345781552852666,
+        0.021138920369350094,
+        0.026673247804062574,
+        0.035028900694938955,
+        0.0072763118353083404,
+        0.027345576971397677,
+        0.04250727280474797,
+        0.00264086282471194,
+        0.012183484657608247,
+        0.03365992285415403,
+        0.010365795889757968,
+        -0.08653313782131361,
+        -0.05487626506798973,
+        -0.0005745092486633667,
+        0.04234423095610232,
+        0.021138920369350153,
+        0.03502890069493918,
+        0.03502890069493918,
+        0.08700048331346157,
+        -0.006221098028594922,
+        -0.10909642120313695,
+        -0.05533590729111543,
+        -0.013777717718326135
+      ]
+    ],
+    "margin": 0
+  },
+  "candidate": "c4717ced10adb270fbb012642f4472edee3096b0a17fde6940bfeac47236decb"
+}
