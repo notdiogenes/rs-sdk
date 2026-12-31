@@ -1,0 +1,24 @@
+{
+  "arena": {
+    "starts": 128,
+    "enabled": 31,
+    "inheritedAttack": 33,
+    "inheritedMovement": 26,
+    "disabled": 29,
+    "gained": 3,
+    "lost": 1,
+    "retained": 139,
+    "changedStarts": 24
+  },
+  "wilderness": {
+    "starts": 128,
+    "enabled": 53,
+    "inheritedAttack": 50,
+    "inheritedMovement": 40,
+    "disabled": 51,
+    "gained": 3,
+    "lost": 1,
+    "retained": 148,
+    "changedStarts": 40
+  }
+}
