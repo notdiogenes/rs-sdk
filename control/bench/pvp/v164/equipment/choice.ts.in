@@ -1,0 +1,138 @@
+// Scores legal equipment alternatives from the local player's view only.
+import { supplies, dagger } from "./combat-loadout.js";
+import { equipment } from "./equipment-data.js";
+import { items } from "./combat-items.js";
+import { weaponStyle, type Style } from "./combat-read.js";
+import type { CombatFrame, Orders } from "./full-combat.js";
+import data from "./combat-data.js";
+
+type Genome = { weights: number[]; metrics: { opportunities: number; revised: number; prep: number; alternatives: number } };
+export function choice(g: Genome) {
+  function score(id: number, style: Style, v: CombatFrame, cool: number, weapon: number, special: boolean, slot: number) {
+    const current = v.worn![slot],
+      row = equipment[id];
+    if (!row) return 0;
+    const [a, b, c, str, m, r, p, d, e, f, h, j, pray] = row[5];
+    const main = slot === 3,
+      speed = items[id]?.[2] ?? 0;
+    const hit = Math.max(a, b, c),
+      defence = (d + e + f) / 3;
+    const spec = id === 1305 || dagger(id);
+    const energy = (v.energy ?? 0) / 100;
+    const close = v.foe.distance <= 1,
+      frozen = (v.freezeLeft ?? 0) > 0;
+    const incoming = v.incomingStyle ?? weaponStyle(v.foe.weapon ?? -1);
+    const x = [
+      1,
+      +(id === current),
+      +(cool > 0),
+      Math.min(5, cool) / 5,
+      +close,
+      +frozen,
+      hit / 80,
+      str / 80,
+      m / 20,
+      r / 40,
+      p / 40,
+      defence / 60,
+      h / 30,
+      j / 60,
+      pray / 5,
+      style === "magic" ? m / 20 : 0,
+      style === "ranged" ? r / 40 : 0,
+      style === "melee" ? hit / 80 : 0,
+      incoming === "magic" ? h / 30 : 0,
+      incoming === "melee" ? defence / 60 : 0,
+      incoming === "ranged" ? j / 60 : 0,
+      +!!row[2],
+      (+(weaponStyle(weapon) === "magic") * m) / 20,
+      (+(weaponStyle(weapon) === "melee") * str) / 80,
+      speed / 5,
+      +spec,
+      +spec * energy,
+      +special,
+      +special * energy,
+      +special * +(v.overhead === 8),
+      (+special * (v.foe.hp ?? 99)) / 99,
+      +special * +frozen,
+      (+special * v.hp) / v.maxHp,
+      +spec * +(cool > 0),
+      +spec * +frozen,
+      +spec * +close,
+      +spec * +(v.overhead === 8),
+      (speed * +(cool > 0)) / 5,
+      (hit * +frozen) / 80,
+      (speed * +(v.overhead === 8)) / 5,
+    ];
+    const offset = main ? 0 : 40;
+    return x.reduce((s, y, i) => s + y * g.weights[offset + i], 0);
+  }
+  function gain(v: CombatFrame, id: number, current: number, style: Style, cool: number, weapon: number, slot: number) {
+    g.metrics.alternatives++;
+    return (
+      score(id, style, v, cool, weapon, false, slot) -
+      score(current, style, v, cool, weapon, false, slot) +
+      g.weights[80] +
+      g.weights[81] * +(cool > 0)
+    );
+  }
+  function select(v: CombatFrame, orders: Orders, cool: number): Orders {
+    const a = orders.primary,
+      held = v.weapon ?? -1;
+    if (v.dead || !v.authorized || v.armed || orders.extras.some((x) => x && !("pray" in x || "equip" in x || "special" in x)))
+      return orders;
+    const prep = !!cool && (!a || "walk" in a);
+    if (!prep && (!a || !("attack" in a || "cast" in a))) return orders;
+    const swap = orders.extras.find((e) => e && "equip" in e && equipment[e.equip]?.[0] === 3);
+    const draft = swap && "equip" in swap ? swap.equip : held;
+    const style = a && "cast" in a ? "magic" : (weaponStyle(draft) ?? "melee");
+    const kit = supplies(v, v);
+    let ids: number[];
+    if (prep) ids = [...kit.melee, ...kit.ranged, ...kit.staff];
+    else if (a && "cast" in a) {
+      const spell = kit.magic.find((x) => x.spell.component === a.component)?.spell;
+      if (!spell) return orders;
+      const cost = data.spells[spell.name].runes;
+      ids = kit.staff.filter((id) =>
+        cost.every(([r, n]) => data.free[id]?.includes(r) || v.pack!.some(([, k, q]) => k === r && q >= n)),
+      );
+    } else ids = style === "melee" ? kit.melee : style === "ranged" ? kit.ranged : [];
+    if (!ids.length) return orders;
+    const extras = orders.extras.filter((e) => e && ("pray" in e || ("equip" in e && equipment[e.equip]?.[0] !== 3)));
+    const orig = orders.extras.some((e) => e && "special" in e);
+    let best = orders,
+      high = score(draft, style, v, cool, draft, orig, 3);
+    g.metrics.opportunities++;
+    for (const id of ids) {
+      const item = v.pack!.find(([, k, n]) => k === id && n > 0);
+      if (id !== held && (!item || !v.canWear(id) || v.rules.noEquipment)) continue;
+      const offer =
+        !prep &&
+        !!a &&
+        "attack" in a &&
+        v.foe.distance === 1 &&
+        id === held &&
+        (id === 1305 || dagger(id)) &&
+        !v.rules.noSpecial &&
+        (v.energy ?? 0) >= 25;
+      for (const spec of offer ? [false, true] : [false]) {
+        if (id === draft && spec === orig) continue;
+        const next = extras.slice();
+        if (id !== held) next.push({ equip: id, slot: item![0] });
+        if (spec) next.push(id === 1305 ? { special: true, cleave: true } : { special: true });
+        if (next.length > 4) continue;
+        const value = score(id, style, v, cool, id, spec, 3) + g.weights[82] + g.weights[83] * +prep;
+        if (value > high) {
+          best = { primary: a, extras: next };
+          high = value;
+        }
+      }
+    }
+    if (best !== orders) {
+      g.metrics.revised++;
+      if (prep) g.metrics.prep++;
+    }
+    return best;
+  }
+  return { select, gain };
+}

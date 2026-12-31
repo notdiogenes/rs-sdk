@@ -1,0 +1,701 @@
+[
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3821010000,
+        8
+      ],
+      [
+        "arena",
+        "deathmatch22",
+        3821011000,
+        4
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 8,
+        "sword": 7,
+        "cleave": 8,
+        "requests": 398,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 6,
+        "policy": "daede927f9efb5a43b48af47dd1e0431602c301cf6bb79ad1598217148e585cf",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 1,
+        "dead": 11,
+        "whip": 12,
+        "sword": 2,
+        "cleave": 3,
+        "requests": 1328,
+        "revised": 635,
+        "prep": 552,
+        "alternatives": 49580
+      },
+      {
+        "index": 4,
+        "policy": "a29b9ea10b7f9b1a1d364d2935a18dc16121ba2bbc91f74de6678b09107f6e52",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 5,
+        "sword": 19,
+        "cleave": 3,
+        "requests": 9665,
+        "revised": 3419,
+        "prep": 3260,
+        "alternatives": 19329
+      },
+      {
+        "index": 2,
+        "policy": "c62e666267c21fe0e6eab985ce2203bdebd071182f07c98ca548875bfbf0456f",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 21,
+        "sword": 2,
+        "cleave": 1,
+        "requests": 3503,
+        "revised": 3301,
+        "prep": 3274,
+        "alternatives": 42271
+      },
+      {
+        "index": 3,
+        "policy": "d92e39819c2a9286d2ef3b1147ab241a7fdec16e00a5fd7b50957be65720b736",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 2,
+        "sword": 2,
+        "cleave": 0,
+        "requests": 653,
+        "revised": 364,
+        "prep": 170,
+        "alternatives": 24796
+      },
+      {
+        "index": 1,
+        "policy": "c4516559363a126b72c959de06b7e2ceccc0d7b5394b6f989de60f1c7bfc944a",
+        "starts": 24,
+        "wins": 6,
+        "timeout": 0,
+        "dead": 18,
+        "whip": 19,
+        "sword": 2,
+        "cleave": 0,
+        "requests": 3827,
+        "revised": 577,
+        "prep": 454,
+        "alternatives": 24364
+      },
+      {
+        "index": 5,
+        "policy": "2a32021d2b4788b3dd23ee87ba7ea6d5d0360c744842a9bb9379cbe73dda346c",
+        "starts": 24,
+        "wins": 5,
+        "timeout": 0,
+        "dead": 19,
+        "whip": 13,
+        "sword": 2,
+        "cleave": 8,
+        "requests": 3092,
+        "revised": 53,
+        "prep": 0,
+        "alternatives": 33604
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3821020000,
+        8
+      ],
+      [
+        "wilderness",
+        "deathmatch22",
+        3821021000,
+        4
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 4,
+        "policy": "b28ddeb324b8da25ebcc4935cd45b3b371217da35f1f32a74cadc19c1d07690e",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 16,
+        "sword": 2,
+        "cleave": 0,
+        "requests": 1689,
+        "revised": 671,
+        "prep": 652,
+        "alternatives": 20490
+      },
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 15,
+        "sword": 5,
+        "cleave": 8,
+        "requests": 769,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 1,
+        "policy": "daede927f9efb5a43b48af47dd1e0431602c301cf6bb79ad1598217148e585cf",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 16,
+        "sword": 2,
+        "cleave": 0,
+        "requests": 1707,
+        "revised": 605,
+        "prep": 583,
+        "alternatives": 21995
+      },
+      {
+        "index": 3,
+        "policy": "a202d0d19ef0a8b2764380f1e04362335d5244ebb0496d31e67a4f4864bc4b8d",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 22,
+        "sword": 18,
+        "cleave": 0,
+        "requests": 8784,
+        "revised": 2841,
+        "prep": 2821,
+        "alternatives": 17121
+      },
+      {
+        "index": 5,
+        "policy": "41ce0e4cc3291d133d08006a4c9230095241556e4d348577cf513c60da92d96b",
+        "starts": 24,
+        "wins": 8,
+        "timeout": 0,
+        "dead": 16,
+        "whip": 6,
+        "sword": 18,
+        "cleave": 4,
+        "requests": 6157,
+        "revised": 1361,
+        "prep": 1256,
+        "alternatives": 20383
+      },
+      {
+        "index": 6,
+        "policy": "c352e1ae55a5d894cfc48cbbfa18bd7453a78a0cc4715740994069accc0bdd96",
+        "starts": 24,
+        "wins": 8,
+        "timeout": 0,
+        "dead": 16,
+        "whip": 15,
+        "sword": 18,
+        "cleave": 21,
+        "requests": 4439,
+        "revised": 689,
+        "prep": 650,
+        "alternatives": 16673
+      },
+      {
+        "index": 2,
+        "policy": "a29b9ea10b7f9b1a1d364d2935a18dc16121ba2bbc91f74de6678b09107f6e52",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 6,
+        "sword": 18,
+        "cleave": 6,
+        "requests": 8561,
+        "revised": 2800,
+        "prep": 2715,
+        "alternatives": 16357
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3821030000,
+        8
+      ],
+      [
+        "arena",
+        "deathmatch30",
+        3821031000,
+        4
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 1,
+        "policy": "b28ddeb324b8da25ebcc4935cd45b3b371217da35f1f32a74cadc19c1d07690e",
+        "starts": 24,
+        "wins": 14,
+        "timeout": 0,
+        "dead": 10,
+        "whip": 13,
+        "sword": 5,
+        "cleave": 0,
+        "requests": 2115,
+        "revised": 750,
+        "prep": 736,
+        "alternatives": 23699
+      },
+      {
+        "index": 3,
+        "policy": "4eaa08923c186c4223f5e90283280e1948d815061fbe81d2139ba7cdcb327647",
+        "starts": 24,
+        "wins": 14,
+        "timeout": 0,
+        "dead": 10,
+        "whip": 17,
+        "sword": 5,
+        "cleave": 1,
+        "requests": 2612,
+        "revised": 1408,
+        "prep": 1406,
+        "alternatives": 23883
+      },
+      {
+        "index": 5,
+        "policy": "3deaa7d59a37c4bb913c0144b675cdfa4180574a248776bb5e911719d75b8d67",
+        "starts": 24,
+        "wins": 14,
+        "timeout": 0,
+        "dead": 10,
+        "whip": 8,
+        "sword": 5,
+        "cleave": 1,
+        "requests": 1264,
+        "revised": 423,
+        "prep": 421,
+        "alternatives": 24475
+      },
+      {
+        "index": 2,
+        "policy": "daede927f9efb5a43b48af47dd1e0431602c301cf6bb79ad1598217148e585cf",
+        "starts": 24,
+        "wins": 13,
+        "timeout": 0,
+        "dead": 11,
+        "whip": 13,
+        "sword": 5,
+        "cleave": 1,
+        "requests": 1502,
+        "revised": 540,
+        "prep": 538,
+        "alternatives": 23592
+      },
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 11,
+        "sword": 8,
+        "cleave": 20,
+        "requests": 809,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 4,
+        "policy": "790b0215534d3bcb8ce76dac37319087ea0b1e43b8a2fd4957f48a0b596e9912",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 17,
+        "sword": 5,
+        "cleave": 0,
+        "requests": 4256,
+        "revised": 2103,
+        "prep": 2085,
+        "alternatives": 21709
+      },
+      {
+        "index": 6,
+        "policy": "59c90da4edb7bd21f595bd42d9937778d3a132cb29ed3b8f32598e258c0a11a6",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 19,
+        "sword": 21,
+        "cleave": 9,
+        "requests": 3610,
+        "revised": 2558,
+        "prep": 2548,
+        "alternatives": 25747
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3821040000,
+        8
+      ],
+      [
+        "wilderness",
+        "deathmatch22",
+        3821041000,
+        4
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 2,
+        "policy": "4eaa08923c186c4223f5e90283280e1948d815061fbe81d2139ba7cdcb327647",
+        "starts": 24,
+        "wins": 13,
+        "timeout": 0,
+        "dead": 11,
+        "whip": 11,
+        "sword": 3,
+        "cleave": 1,
+        "requests": 2190,
+        "revised": 1163,
+        "prep": 992,
+        "alternatives": 18465
+      },
+      {
+        "index": 1,
+        "policy": "b28ddeb324b8da25ebcc4935cd45b3b371217da35f1f32a74cadc19c1d07690e",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 9,
+        "sword": 3,
+        "cleave": 0,
+        "requests": 1949,
+        "revised": 939,
+        "prep": 746,
+        "alternatives": 17798
+      },
+      {
+        "index": 4,
+        "policy": "2f0763653204cd09132f1d53f2a01e2732dda0c9b1eed964d3da5ffc7738eb09",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 9,
+        "sword": 3,
+        "cleave": 0,
+        "requests": 1752,
+        "revised": 874,
+        "prep": 697,
+        "alternatives": 17794
+      },
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 24,
+        "wins": 11,
+        "timeout": 0,
+        "dead": 13,
+        "whip": 7,
+        "sword": 8,
+        "cleave": 9,
+        "requests": 552,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 5,
+        "policy": "83d0ec53016d0b4a0ebe09a4473726341e98aca2102c71e4994b930440b7d404",
+        "starts": 24,
+        "wins": 11,
+        "timeout": 1,
+        "dead": 12,
+        "whip": 9,
+        "sword": 3,
+        "cleave": 1,
+        "requests": 2601,
+        "revised": 622,
+        "prep": 449,
+        "alternatives": 18126
+      },
+      {
+        "index": 3,
+        "policy": "4843e52c47cc11c5e0390751b1b3fc44f33d5a0b3be9f8bd01d1b3c92d861057",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 9,
+        "sword": 3,
+        "cleave": 2,
+        "requests": 729,
+        "revised": 440,
+        "prep": 312,
+        "alternatives": 21748
+      },
+      {
+        "index": 6,
+        "policy": "de917d39ad30632e81f0485ac3ace0f375d356133521cdcdab638b63f8cc4c21",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 20,
+        "sword": 20,
+        "cleave": 6,
+        "requests": 5035,
+        "revised": 2112,
+        "prep": 1937,
+        "alternatives": 18961
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3821050000,
+        8
+      ],
+      [
+        "arena",
+        "deathmatch22",
+        3821051000,
+        4
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 24,
+        "wins": 12,
+        "timeout": 0,
+        "dead": 12,
+        "whip": 5,
+        "sword": 3,
+        "cleave": 8,
+        "requests": 506,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 1,
+        "policy": "4eaa08923c186c4223f5e90283280e1948d815061fbe81d2139ba7cdcb327647",
+        "starts": 24,
+        "wins": 10,
+        "timeout": 0,
+        "dead": 14,
+        "whip": 10,
+        "sword": 2,
+        "cleave": 2,
+        "requests": 2365,
+        "revised": 1454,
+        "prep": 1434,
+        "alternatives": 21009
+      },
+      {
+        "index": 2,
+        "policy": "b28ddeb324b8da25ebcc4935cd45b3b371217da35f1f32a74cadc19c1d07690e",
+        "starts": 24,
+        "wins": 9,
+        "timeout": 0,
+        "dead": 15,
+        "whip": 10,
+        "sword": 2,
+        "cleave": 1,
+        "requests": 1314,
+        "revised": 502,
+        "prep": 487,
+        "alternatives": 19986
+      },
+      {
+        "index": 3,
+        "policy": "43285beb538079a20479c2dbdb38f3c20407c7d6290c476bc540446636585914",
+        "starts": 24,
+        "wins": 9,
+        "timeout": 0,
+        "dead": 15,
+        "whip": 10,
+        "sword": 2,
+        "cleave": 2,
+        "requests": 1330,
+        "revised": 486,
+        "prep": 473,
+        "alternatives": 20521
+      },
+      {
+        "index": 4,
+        "policy": "c8018c95eab4b35a21bb14263fc4ffaba8e6ba2ae20273f8c3ae164619947158",
+        "starts": 24,
+        "wins": 9,
+        "timeout": 0,
+        "dead": 15,
+        "whip": 12,
+        "sword": 2,
+        "cleave": 2,
+        "requests": 3826,
+        "revised": 1145,
+        "prep": 1126,
+        "alternatives": 20196
+      },
+      {
+        "index": 6,
+        "policy": "9f21cdc5cb5af2ee14b6a345f39297919d03237a417de9c10f0d6b981b0d85f7",
+        "starts": 24,
+        "wins": 9,
+        "timeout": 0,
+        "dead": 15,
+        "whip": 7,
+        "sword": 4,
+        "cleave": 11,
+        "requests": 4246,
+        "revised": 8,
+        "prep": 0,
+        "alternatives": 17715
+      },
+      {
+        "index": 5,
+        "policy": "2c3f1a3b41723eff73e5d3cc5d21a4729b2d18babe2ab30adce9c7b775bddea4",
+        "starts": 24,
+        "wins": 7,
+        "timeout": 0,
+        "dead": 17,
+        "whip": 4,
+        "sword": 2,
+        "cleave": 1,
+        "requests": 815,
+        "revised": 545,
+        "prep": 516,
+        "alternatives": 34117
+      }
+    ]
+  },
+  {
+    "blocks": [
+      [
+        "duel",
+        "duel",
+        3822000000,
+        16
+      ],
+      [
+        "arena",
+        "deathmatch22",
+        3822001000,
+        8
+      ],
+      [
+        "wilderness",
+        "deathmatch30",
+        3822002000,
+        8
+      ]
+    ],
+    "ranked": [
+      {
+        "index": 0,
+        "policy": "13458591722bc6a7f4e15139b098340c73bd047519cbe8d93275f233d15f290e",
+        "starts": 64,
+        "wins": 36,
+        "timeout": 0,
+        "dead": 28,
+        "whip": 18,
+        "sword": 11,
+        "cleave": 36,
+        "requests": 1841,
+        "revised": 0,
+        "prep": 0,
+        "alternatives": 0
+      },
+      {
+        "index": 1,
+        "policy": "4eaa08923c186c4223f5e90283280e1948d815061fbe81d2139ba7cdcb327647",
+        "starts": 64,
+        "wins": 33,
+        "timeout": 1,
+        "dead": 30,
+        "whip": 29,
+        "sword": 9,
+        "cleave": 5,
+        "requests": 4479,
+        "revised": 2061,
+        "prep": 1952,
+        "alternatives": 38402
+      },
+      {
+        "index": 2,
+        "policy": "2f0763653204cd09132f1d53f2a01e2732dda0c9b1eed964d3da5ffc7738eb09",
+        "starts": 64,
+        "wins": 32,
+        "timeout": 1,
+        "dead": 31,
+        "whip": 25,
+        "sword": 9,
+        "cleave": 3,
+        "requests": 3477,
+        "revised": 1265,
+        "prep": 1161,
+        "alternatives": 38085
+      },
+      {
+        "index": 3,
+        "policy": "43285beb538079a20479c2dbdb38f3c20407c7d6290c476bc540446636585914",
+        "starts": 64,
+        "wins": 29,
+        "timeout": 1,
+        "dead": 34,
+        "whip": 25,
+        "sword": 9,
+        "cleave": 5,
+        "requests": 3707,
+        "revised": 1253,
+        "prep": 1158,
+        "alternatives": 39563
+      }
+    ]
+  }
+]
