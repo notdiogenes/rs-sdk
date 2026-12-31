@@ -1,0 +1,96 @@
+{
+  "blocks": [
+    [
+      "arena",
+      "deathmatch22",
+      3682000000,
+      8
+    ],
+    [
+      "wilderness",
+      "deathmatch22",
+      3682001000,
+      8
+    ],
+    [
+      "arena",
+      "escape22",
+      3682002000,
+      8
+    ],
+    [
+      "wilderness",
+      "escape22",
+      3682003000,
+      8
+    ],
+    [
+      "duel",
+      "duel",
+      3682004000,
+      8
+    ],
+    [
+      "arena",
+      "deathmatch30",
+      3682010000,
+      8
+    ],
+    [
+      "wilderness",
+      "deathmatch30",
+      3682011000,
+      8
+    ],
+    [
+      "arena",
+      "escape30",
+      3682012000,
+      8
+    ],
+    [
+      "wilderness",
+      "escape30",
+      3682013000,
+      8
+    ],
+    [
+      "duel",
+      "duel",
+      3682014000,
+      8
+    ]
+  ],
+  "results": [
+    {
+      "temperature": 0.3,
+      "starts": 224,
+      "score": 0.5022321428571429,
+      "timeout": 2,
+      "changes": 20,
+      "windows": 12885,
+      "win": 74,
+      "violations": 0
+    },
+    {
+      "temperature": 0.55,
+      "starts": 224,
+      "score": 0.4642857142857143,
+      "timeout": 5,
+      "changes": 264,
+      "windows": 12157,
+      "win": 67,
+      "violations": 0
+    },
+    {
+      "temperature": 1.0,
+      "starts": 224,
+      "score": 0.4486607142857143,
+      "timeout": 4,
+      "changes": 1298,
+      "windows": 12047,
+      "win": 71,
+      "violations": 0
+    }
+  ]
+}

@@ -716,7 +716,7 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
             return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ off: '' }), stop() {} };
         };
         const model = get('pvp-model');
-        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), 'break-contact': factory('v14') });
+        installAssistant(game, { stride: factory('stride'), guided: factory('guided'), loadout: factory('loadout'), switches: factory('switches'), v16: factory('v16'), v161: factory('v161'), 'break-contact': factory('v14') });
         expect(model.hidden).toBe(true);
         expect(get('pvp-preference').hidden).toBe(true);
         mode.value = 'full';
@@ -746,7 +746,10 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         button.onclick();
         model.value = 'v16';
         button.onclick();
-        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50]]);
+        button.onclick();
+        model.value = 'v161';
+        button.onclick();
+        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50], ['guided', 'deathmatch', 50], ['loadout', 'deathmatch', 50], ['switches', 'deathmatch', 50], ['v16', 'deathmatch', 50], ['v161', 'deathmatch', 50]]);
         button.onclick();
     } finally {
         Object.assign(globalThis, globals);

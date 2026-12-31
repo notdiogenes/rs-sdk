@@ -1,3 +1,4 @@
+import { locomotion, movementSize } from '../tools/lockstep/v161.js';
 import { tacticalHead, styles, width, type Sample } from '../tools/lockstep/v16.js';
 import { loadoutArena, guidedArena, switchArena } from '../../webclient/src/bot/guided-candidate.js';
 import { test, expect } from 'bun:test';
@@ -299,4 +300,51 @@ test('v16 rejects malformed checkpoints and leaves recovery movement, eating and
     expect(samples[0].action).toBe(0);
     expect(samples[0].x).toHaveLength(width);
     expect(samples[0].mask).toBe(17);
+});
+
+test('v16.1 revision respects collision, frozen and restricted movement, special attacks and committed actions', () => {
+    const weights = Array(movementSize).fill(0);
+    weights[0] = 100;
+    const map = {
+        ...switchConfig.map,
+        walk: (_l: number, _x: number, _z: number, x: number, z: number) => x === 3108 && z === 3753
+    };
+    const act = locomotion({ ...switchConfig, map }, { weights });
+    const v = kit([]);
+    const idle: Orders = { primary: null, extras: [] };
+    expect(act(v, idle, 3, false).primary).toEqual({ walk: [3108, 3753] });
+    expect(act(v, idle, 3, true)).toBe(idle);
+    expect(act({ ...v, rules: { noMovement: true } }, idle, 3, false)).toBe(idle);
+    expect(act({ ...v, armed: true }, idle, 3, false)).toBe(idle);
+    const protectedOrders: Orders[] = [
+        attack,
+        { primary: { eat: 0 }, extras: [] },
+        { primary: { cast: 23, component: 1582 }, extras: [] }
+    ];
+    for (const order of protectedOrders) expect(act(v, order, 3, false)).toBe(order);
+    const blocked = locomotion({ ...switchConfig, map: { ...map, walk: () => false } }, { weights });
+    expect(blocked(v, idle, 3, false)).toBe(idle);
+});
+
+test('v16.1 validates movement parameters and reproduces independent training streams', () => {
+    const weights = Array(movementSize).fill(0);
+    expect(() => locomotion(switchConfig, { weights: [] })).toThrow();
+    expect(() => locomotion(switchConfig, { weights, temperature: 0 })).toThrow();
+    expect(() => locomotion(switchConfig, { weights, temperature: NaN })).toThrow();
+    const sample = () => {
+        const decisions: boolean[] = [];
+        const act = locomotion(switchConfig, {
+            weights,
+            random: 7,
+            record: (changed, gradient) => {
+                expect(gradient).toHaveLength(movementSize);
+                expect(gradient!.every(Number.isFinite)).toBe(true);
+                decisions.push(changed);
+            }
+        });
+        const orders = Array.from({ length: 16 }, () => act(kit([]), { primary: null, extras: [] }, 3, false));
+        expect(new Set(decisions).size).toBe(2);
+        return orders;
+    };
+    expect(sample()).toEqual(sample());
 });

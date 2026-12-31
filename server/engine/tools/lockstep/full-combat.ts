@@ -1,3 +1,4 @@
+import { locomotion, type Motion } from './v161.js';
 import { tacticalHead, type Strategy } from './v16.js';
 import cues from './combat-data.js';
 import { loadoutManager } from './loadout.js';
@@ -65,6 +66,7 @@ export type CombatConfig = {
     loadout?: boolean;
     switches?: boolean;
     v16?: Strategy;
+    motion?: Motion;
     traceGear?: (note: string) => void;
     guided?: Guidance;
     traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
@@ -117,6 +119,7 @@ export function fullCombat(config: CombatConfig) {
     // Only the distilled controller translates Arena freeze intent. Historical
     // checkpoints retain the interpretation they were evaluated with.
     const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
+    const move = config.motion && locomotion(config, config.motion);
     const tactical = config.v16 && tacticalHead(config, config.v16);
     const gear = config.loadout ? loadoutManager(config.traceGear, config.switches) : undefined;
     const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
@@ -411,10 +414,12 @@ export function fullCombat(config: CombatConfig) {
                 let event: Execution | undefined;
                 const orders = execute(v, result, Math.max(0,ready-t), selfLeft > 0, e => { event = e; });
                 if (event) config.traceExecution?.(event, result, orders);
-                const choice = tactical ? tactical(v, orders) : orders;
+                const strike = tactical ? tactical(v, orders) : orders;
+                const choice = move ? move(v, strike, Math.max(0, ready - t), selfLeft > 0) : strike;
                 return gear ? gear.plan(t, v, choice, calibrated, Math.max(0, ready - t)) : choice;
             }
-            const choice = tactical && !stopped ? tactical(v, result) : result;
+            const strike = tactical && !stopped ? tactical(v, result) : result;
+            const choice = move && !stopped ? move(v, strike, Math.max(0, ready - t), selfLeft > 0) : strike;
             return gear && !stopped ? gear.plan(t, v, choice, calibrated) : choice;
         },
         stop() {
