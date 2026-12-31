@@ -11,7 +11,7 @@ class BreakContactRelease(unittest.TestCase):
         self.assertTrue(ref.read(ref.OUT / "qualification.json")["decision"]["promote"])
         models = {"v14": ref.read(ref.browser.MODEL), "v13": None}
         ladder = arena.fleet_ladder()
-        key = ladder["frontier"]
+        key = "break-contact"
         self.assertEqual(ladder["names"][key], "Tribrid v14 · Break Contact")
         for cell, first, _ in ref.DESIGN:
             dm, mid = cell.startswith("deathmatch"), cell.endswith("22")

@@ -1,3 +1,4 @@
+import { strideStableBrowser } from '../server/webclient/src/bot/stride-stable-candidate.ts';
 import { unifiedBrowser } from '../server/webclient/src/bot/unified-candidate.ts';
 import { Client } from '../server/webclient/src/client/Client.ts';
 
@@ -59,7 +60,7 @@ async function play() {
     status.textContent = 'Switching clients…';
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
-    const assistant = installAssistant(game, unifiedBrowser);
+    const assistant = installAssistant(game, { stride: strideStableBrowser, 'break-contact': unifiedBrowser });
     back.disabled = false;
     back.onclick = async () => {
         assistant.stop();

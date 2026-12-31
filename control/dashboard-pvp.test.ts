@@ -56,7 +56,7 @@ test('archive survives stopped games, with dashboard access and generated fight 
         const last = '1760000001000-' + crypto.randomUUID();
         for (const id of [first, last]) {
             const fighter = { damage: 30, dps: 3, hp: 69, prayer: 44, styles: {} };
-            const summary = {id, start: 1760000000000, human: fighter, bot: fighter, opponent: id === last ? 'break-contact' : 'blue',
+            const summary = {id, start: 1760000000000, human: fighter, bot: fighter, opponent: id === last ? 'stride' : 'blue',
                 mode: id === last ? 'escape' : 'deathmatch', level:22, ticks:25,
                 outcome: id === last ? 'Bot escaped' : 'Double KO', safety:50, valid:true,
                 escapeScore: id === last ? {human:0.5,bot:1} : undefined};
@@ -70,11 +70,11 @@ test('archive survives stopped games, with dashboard access and generated fight 
         expect((await get('export&id='+first)).status).toBe(200);
         const history = await (await get('history')).text();
         expect(history).toContain('Double KO');
-        expect(history).toContain('Tribrid v14 · Break Contact · Frontier');
+        expect(history).toContain('Tribrid v15 · Stride · Frontier');
         expect(history).toContain('Tribrid v13 · Ice Pursuit');
         expect(history).toContain('Escape score · You 0.50 · Bot 1.00');
         expect(history.match(/Frontier/g)).toHaveLength(1);
-        expect((await (await get('export&id='+last)).json()).summary.opponent).toBe('break-contact');
+        expect((await (await get('export&id='+last)).json()).summary.opponent).toBe('stride');
     } finally {
         rmSync(folder, {force:true, recursive:true});
     }

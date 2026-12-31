@@ -172,9 +172,10 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game, createDuel: DuelFactory) {
+export function installAssistant(game: Game, combat: Record<'stride' | 'break-contact', DuelFactory>) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
+    const model = get<HTMLSelectElement>('model');
     const settings = get<HTMLSelectElement>('settings');
     const status = get('status');
     const history = get('history');
@@ -185,6 +186,10 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
     const safety = get<HTMLSelectElement>('safety');
     const syncMode = () => {
         const full = mode.value === 'full';
+        if (model) {
+            model.hidden = !full;
+            model.disabled = mode.disabled || !full;
+        }
         settings.disabled = mode.disabled;
         if (fullHint) fullHint.hidden = !full;
         const showSafety = full && settings.value === 'escape';
@@ -206,7 +211,10 @@ export function installAssistant(game: Game, createDuel: DuelFactory) {
             history.prepend(item);
             if (history.childElementCount > 30) history.lastElementChild?.remove();
         }
-    }, undefined, createDuel);
+    }, undefined, (...args) => {
+        const selected = model?.value === 'break-contact' ? 'break-contact' : 'stride';
+        return combat[selected](...args);
+    });
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {

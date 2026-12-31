@@ -98,7 +98,7 @@ The [importer](human_fights.py) deduplicates fight IDs and includes completed Go
 
 ### Match settings
 
-**Tribrid v14 · Break Contact · Frontier** opens at level 30 with safety 50. Level 22 is also available. The [Arena launcher](arena.py) and [browser Full Combat](../../../server/webclient/src/bot/unified-candidate.ts) use the same [frozen checkpoint](unified/model.json). The [independent qualification](ALIGNED-ARENA-REFEREE.md) found a higher Escape score and fewer total survivals than v13, with a tie in Deathmatch.
+**Tribrid v15 · Stride · Frontier** opens at level 30 with safety 50. Level 22 is also available. The [Arena launcher](arena.py) and [browser Full Combat](../../../server/webclient/src/bot/stride-stable-candidate.ts) use the same [frozen checkpoint](stride-stable/model.json) for Escape and Deathmatch. Select v14 · Break Contact to play against the previous model. See the [qualification results and release decision](STRIDE-NEXT.md).
 
 **Escape.** Cross the southern boundary or, at levels 22 and 30, hold at least 12 tiles of separation for 11 consecutive ticks after combat lock clears. Renewed combat or a shorter gap resets the count. The playable Arena checks each fighter separately and keeps both connected for rematches. The local Referee also checks that the engine accepts the measured fighter’s logout. [Round rules](../../../server/engine/tools/lockstep/manual.ts) · [Qualification runner](../../../server/engine/tools/lockstep/pvp.ts)
 
@@ -108,21 +108,22 @@ At safety 50, survival earns 0.50 and disengagement earns another 0.50. A fighte
 
 **Next opponent**, **Current opponent** and **Fight history** use the same [roster](arena-roster.json).
 Each fighter has a family, a two-digit version and a codename. **Frontier** marks the current
-release, Tribrid v14 · Break Contact. The marker moves with the release. Recorded opponent IDs
+release, Tribrid v15 · Stride. The marker moves with the release. Recorded opponent IDs
 stay the same. Elo depends on the selected rules and safety. The two power ratings below it cover escape and deathmatch
 across both starts. Each pool averages 1500. See [tournament results](RATINGS.md)
 for the matchup counts. Current opponent shows the active round.
 
-**[Tribrid v14 · Break Contact](ALIGNED-ARENA-REFEREE.md)**, **[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)**, **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v09 · Staff Feint** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
+**[Tribrid v15 · Stride](STRIDE-NEXT.md)**, **[Tribrid v14 · Break Contact](ALIGNED-ARENA-REFEREE.md)**, **[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)**, **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)**, **[Tribrid v11 · Frozen Range](FROZEN-RANGE-V11.md)**, **[Tribrid v10 · Interceptor](INTERCEPTOR-V10.md)** and **Tribrid v09 · Staff Feint** use [Goondelf's observed equipment](ADAPTIVE-SARA.md) on both sides.
 Select one of these opponents to unlock Level 22 or choose Level 30. Safety stays at 50 for both Escape and Deathmatch.
 The power fields show dashes because the existing ratings cover level 1 and other safety settings.
-Against Break Contact, Ice Pursuit, Barrage Timing and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
+Against Stride, Break Contact, Ice Pursuit, Barrage Timing and Frozen Range, both fighters switch between an abyssal whip and an Ancient staff. They use Ancient Magicks, identical Ice Barrage rune supplies and two sharks each. See the [equipment replay and Timed qualification](TIMED-V12.md). The other options retain the standard spellbook.
 Switch back to Pursuit to use its original equipment and settings.
 
 Opening Rush, Depth Switch, KO Pressure and Pursuit use the same tribrid kit and Entangle runes as Feint Switch.
 
 | Next opponent | What to try |
 |---|---|
+| **[Tribrid v15 · Stride](STRIDE-NEXT.md)** | Try Escape after making contact, then compare pursuit with Break Contact. |
 | **[Tribrid v14 · Break Contact](ALIGNED-ARENA-REFEREE.md)** | Compare the Escape scores at levels 22 and 30. Switch to Deathmatch for KO-only scoring. |
 | **[Tribrid v13 · Ice Pursuit](ICE-PURSUIT-V13.md)** | Play Escape against Ice Pursuit. Switch to Deathmatch to face the same behavior as Barrage Timing v12. |
 | **[Tribrid v12 · Barrage Timing](TIMED-CLOSE.md)** | Compare Escape against Ice Pursuit and Barrage Timing at the same level. |

@@ -1,6 +1,7 @@
 {
-  "frontier": "break-contact",
+  "frontier": "stride",
   "names": {
+    "stride": "Tribrid v15 · Stride",
     "break-contact": "Tribrid v14 · Break Contact",
     "blue": "Tribrid v13 · Ice Pursuit",
     "timed": "Tribrid v12 · Barrage Timing",

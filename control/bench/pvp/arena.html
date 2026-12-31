@@ -339,7 +339,7 @@
             const drill = byId('drill');
             let ladder;
             const standardKit = byId('kit').textContent;
-            const ancientKit = name => ['frozen-range', 'timed', 'blue', 'break-contact'].includes(name);
+            const ancientKit = name => ['frozen-range', 'timed', 'blue', 'break-contact', 'stride'].includes(name);
             const observedKit = name => name === 'adaptive' || name === 'interceptor' || ancientKit(name);
             function syncSelection() {
                 const observed = observedKit(group.value);
@@ -359,7 +359,8 @@
                 byId('pending').textContent = changed() ? 'Changes apply to the next fight.' : '';
                 const specialty = byId('specialty');
                 specialty.textContent = ({
-                    'break-contact': 'Matched Ancient Goondelf kits · Safety 50 · Levels 22 and 30. One policy for Escape and Deathmatch, also used by browser Full Combat.',
+                    'stride': 'Matched Ancient Goondelf kits · Safety 50 · Levels 22 and 30. One policy for Escape and Deathmatch, also used by browser Full Combat.',
+                    'break-contact': 'Matched Ancient Goondelf kits · Safety 50 · Levels 22 and 30. One policy for Escape and Deathmatch.',
                     blue: 'Goondelf kit · Safety 50 · Levels 22 and 30. Ice Pursuit uses Ice Barrage in Escape and keeps v12’s Barrage Timing in Deathmatch.',
                     'timed': 'Goondelf kit · Safety 50 · Levels 22 and 30. Barrage Timing looks for an Ice Barrage opening when an adjacent opponent switches from magic to melee protection in Deathmatch. Escape uses Frozen Range.',
                     'frozen-range': 'Goondelf kit · Safety 50 · Levels 22 and 30. Frozen Range casts Ice Barrage and can step beyond melee reach while you are frozen.',

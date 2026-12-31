@@ -28,7 +28,11 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <div class="pvp-controls"><b>PvP Assistant</b><small id="pvp-build" title="Loaded browser client">Loading client…</small>
 <select id="pvp-mode" aria-label="Assistant mode">
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option><option value="full">Full Combat</option></select>
-<small id="pvp-full-hint" hidden>v14 · Break Contact · Frontier · Wilderness needs Auto Retaliate · Turn off autocast</small>
+<select id="pvp-model" aria-label="Full Combat model" hidden>
+<option value="stride" selected>v15 · Stride · Frontier</option>
+<option value="break-contact">v14 · Break Contact</option>
+</select>
+<small id="pvp-full-hint" hidden>Wilderness needs Auto Retaliate · Turn off autocast</small>
 <select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>
 <label id="pvp-preference" hidden>Escape safety <select id="pvp-safety" aria-label="Escape safety">
 <option value="0">0 · Disengage</option><option value="25">25</option><option value="50" selected>50 · Balanced</option><option value="75">75</option><option value="100">100 · Survive</option></select></label>

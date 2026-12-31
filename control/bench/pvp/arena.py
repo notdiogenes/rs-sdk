@@ -19,6 +19,7 @@ ENGINE = ROOT / 'server/engine'
 # Player-facing releases are independent of each trainer's generation count.
 RELEASES = {'pursuit': 8, 'reaper': 7, 'depth': 6, 'rush': 5}
 OBSERVED = {
+    'stride': (15, 'stride-stable/model.json'),
     'break-contact': (14, 'unified/model.json'),
     'blue': (13, 'ice-pursuit-v13-model.json'),
     'timed': (12, 'timed-close/policies.json'),
@@ -75,15 +76,16 @@ def fleet_match(group, safety, deep=False, deathmatch=False, mid=False):
         if not deep or safety != 50:
             raise ValueError(f'{group.title()} qualified for level 22 or 30 at safety 50')
         version, filename = OBSERVED[group]
-        if group == 'break-contact':
+        if group in ('break-contact', 'stride'):
             from hashlib import sha256
             from ice_pursuit_v13 import policy
             frozen = (HERE/filename).read_bytes()
             model = json.loads(frozen)
             base = HERE/'ice-pursuit-v13-model.json'
-            if (sha256(frozen).hexdigest() != 'f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0'
+            expected = 'db130208ecd5cad39ad594c14b8a63665b376c6673f4db13aefe683adc0939f4' if group == 'stride' else 'f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0'
+            if (sha256(frozen).hexdigest() != expected
                     or sha256(base.read_bytes()).hexdigest() != model['baseSHA256']):
-                raise ValueError('Break Contact checkpoint changed since Arena qualification')
+                raise ValueError('Unified checkpoint changed since Arena qualification')
             return [dict(ANCIENT_GOONDELF, midReplay=mid)] * 2, dict(
                 selection=group, generation=version, policy=policy(deathmatch, base), weights=model['weights'])
         if group == 'blue':

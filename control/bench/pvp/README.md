@@ -6,7 +6,7 @@
 
 [v15 · Stride, initial revisions](STRIDE.md) · [Arena qualification](stride-referee/second/qualification.json) · [Browser qualification](stride-referee/second/browser/study.json)
 
-**v14 · Break Contact remains Frontier.** The v14 follow-up is v15 · Stride. The autonomous research line is now v16. Its historical filenames and internal replay identifiers retain the original v15 prefix to keep commands and evidence reproducible. [Qualification and version history](STRIDE.md)
+**[v15 · Stride](STRIDE-NEXT.md) is Frontier in Arena and browser Full Combat.** v14 · Break Contact remains selectable in both. The autonomous research line is now v16. Its historical filenames and internal replay identifiers retain the original v15 prefix to keep commands and evidence reproducible. [Qualification and version history](STRIDE.md)
 
 [v16 · Capacity, Observations and Temporal Credit](V15-TRIO.md) · [Referee](v15-trio-referee/qualification.json) · [v14 browser recheck](v14-browser-recheck/study.json)
 

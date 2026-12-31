@@ -32,8 +32,9 @@ def stage(dest):
     timed = Path('timed-close/policies.json')
     (bench/timed).parent.mkdir(parents=True)
     shutil.copyfile(HERE/timed, bench/timed)
-    (bench/'unified').mkdir()
-    shutil.copyfile(HERE/'unified/model.json', bench/'unified/model.json')
+    for model in ('unified', 'stride-stable'):
+        (bench/model).mkdir()
+        shutil.copyfile(HERE/model/'model.json', bench/model/'model.json')
     helpers = bench.parent/'script-project'
     helpers.mkdir()
     for name in ('local_game.py', 'suite.py'):

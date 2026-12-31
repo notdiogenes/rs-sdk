@@ -1,6 +1,8 @@
 # v15 · Stride — continued distillation
 
-**v14 · Break Contact remains Frontier in both venues.** The [final unified v15](stride-stable/model.json) passed browser and Arena qualification. Its Arena Escape interval still included zero, so it missed the [promotion rule](stride_referee.py). [Final Arena result](stride-stable-referee/qualification.json) · [Final browser result](stride-stable-referee/browser/study.json)
+**[v15 · Stride](stride-stable/model.json) is Frontier in PvP Arena and browser Full Combat.** Both default to the same frozen checkpoint. v14 · Break Contact remains selectable in each. Stop the assistant before changing models. [Arena roster](arena-roster.json) · [Browser selection](../../fleet-browser-game.js)
+
+The release uses an approved exception to the [Arena superiority rule](stride_referee.py). The [independent Arena result](stride-stable-referee/qualification.json) passed qualification and pursuit retention. Its adjusted Escape interval included zero. The [browser](stride-stable-referee/browser/study.json) passed all five criteria. The original automated promotion result remains false. The release decision reflects delayed pursuit performance, the timeout results and unchanged Arena Deathmatch wins. No checkpoint or Referee threshold changed for release.
 
 ## Training and development
 
@@ -48,9 +50,9 @@ The first screen winner cleared both new cases but reopened one old timeout. The
 
 ## Final independent qualification
 
-The [Referee](stride_stable_referee.py) used a disjoint schedule of 1,536 seeds and 9,728 starts for the [frozen policy](stride-stable/model.json). Neither venue changed its default. The first and second results are reported separately because the second policy trained on a failure from the first evaluation. [Arena](stride-stable-referee/qualification.json) · [Browser](stride-stable-referee/browser/study.json)
+The [Referee](stride_stable_referee.py) used a disjoint schedule of 1,536 seeds and 9,728 starts for the [frozen policy](stride-stable/model.json). Neither venue changed its default during qualification. The first and second results are reported separately because the second policy trained on a failure from the first evaluation. [Arena](stride-stable-referee/qualification.json) · [Browser](stride-stable-referee/browser/study.json)
 
-### Arena — qualified, promotion withheld
+### Arena — qualified, automatic promotion withheld
 
 | Measure | v14 · Break Contact | v15 · Stride |
 |---|---:|---:|

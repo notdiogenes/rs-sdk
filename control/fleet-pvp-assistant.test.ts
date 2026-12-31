@@ -9,6 +9,7 @@ import {
     type Model,
     type Reading
 } from '../server/engine/tools/lockstep/assistant';
+import type { DuelFactory } from '../server/engine/tools/lockstep/duel-port';
 import { helper, installAssistant } from './fleet-pvp-assistant';
 import models from './bench/pvp/assistant/policies.json';
 import selected from './bench/pvp/breakout/policies.json';
@@ -710,23 +711,30 @@ test('Full Combat locks the Escape preference when armed and resets it for Death
         const mode = get('pvp-mode'), settings = get('pvp-settings'), button = get('pvp-arm'), safety = get('pvp-safety');
         settings.value = 'escape';
         safety.value = '75';
-        installAssistant(game, (_game, _model, _frame, policy, value) => {
-            seen.push([policy, value]);
+        const factory = (name: string): DuelFactory => (_game, _model, _frame, policy, value) => {
+            seen.push([name, policy, value]);
             return { contact: 0, delayed: false, rescue: false, confirmed: false, step: () => ({ off: '' }), stop() {} };
-        });
+        };
+        const model = get('pvp-model');
+        installAssistant(game, { stride: factory('stride'), 'break-contact': factory('v14') });
+        expect(model.hidden).toBe(true);
         expect(get('pvp-preference').hidden).toBe(true);
         mode.value = 'full';
         mode.onchange();
         expect(get('pvp-preference').hidden).toBe(false);
         button.onclick();
+        expect(model.hidden).toBe(false);
+        expect(model.disabled).toBe(true);
         expect(safety.disabled).toBe(true);
         button.onclick();
+        expect(model.disabled).toBe(false);
+        model.value = 'break-contact';
         expect(safety.disabled).toBe(false);
         settings.value = 'deathmatch';
         settings.onchange();
         expect(get('pvp-preference').hidden).toBe(true);
         button.onclick();
-        expect(seen).toEqual([['escape', 75], ['deathmatch', 50]]);
+        expect(seen).toEqual([['stride', 'escape', 75], ['v14', 'deathmatch', 50]]);
         button.onclick();
     } finally {
         Object.assign(globalThis, globals);

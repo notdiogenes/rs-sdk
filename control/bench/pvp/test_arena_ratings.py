@@ -80,7 +80,7 @@ class ArenaRatingsTest(unittest.TestCase):
 
     def test_schedule_uses_both_seats_and_real_policies(self):
         seen = set()
-        self.assertEqual(tuple(FLEET_OPPONENTS), ('break-contact', 'blue', 'timed', 'frozen-range', 'interceptor', 'adaptive', *GROUPS))
+        self.assertEqual(tuple(FLEET_OPPONENTS), ('stride', 'break-contact', 'blue', 'timed', 'frozen-range', 'interceptor', 'adaptive', *GROUPS))
         for s, mode in SETTINGS:
             games, nets = schedule(s, mode)
             self.assertEqual(len(games), len(PAIRS)*COUNT*4)

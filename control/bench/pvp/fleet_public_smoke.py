@@ -89,7 +89,7 @@ def check(browser, origin, capture):
         desk.wait_for_function("document.querySelector('[data-public-online]').textContent==='3 online'", timeout=30000)
         assert desk.locator('[data-public-guests] tbody tr').count() == 3
         assert '127.0.0.1' in desk.locator('[data-public-guests] tbody').inner_text()
-        assert 'Tribrid v14 · Break Contact' in desk.locator('[data-public-guests] tbody').inner_text()
+        assert 'Tribrid v15 · Stride' in desk.locator('[data-public-guests] tbody').inner_text()
         assert a.request.get(private+'public-status').status == 401
         assert browser_request(a, 'history')['status'] == 404
         assert a.request.get(private+'history').status == 401
