@@ -82,7 +82,22 @@ test('in-game wins, losses and interrupted duels survive a restart, separate fro
         invalid.id = invalid.start + '-' + crypto.randomUUID();
         invalid.frames[1]!.tick = 10;
         await expect(uploadDuel(invalid, send)).rejects.toThrow();
-        expect((await (await get('matches')).json()).matches).toHaveLength(3);
+        // A newer Browser may promote a model before the web process restarts.
+        const newer = structuredClone(saved[0]!);
+        newer.id = newer.start + '-' + crypto.randomUUID();
+        for (const frame of newer.frames) frame.model = 'v17.2';
+        for (const label of ['', 'v17.2<script>', 'v17.2 extra', 'v1234567', 'v17..2']) {
+            newer.frames[1]!.model = label;
+            await expect(uploadDuel(newer, send)).rejects.toThrow();
+        }
+        newer.frames.forEach((frame, i) => { frame.model = 'v1234.1234.' + (1000 + i); });
+        await expect(uploadDuel(newer, send)).rejects.toThrow();
+        for (const frame of newer.frames) frame.model = 'v17.2';
+        await uploadDuel(newer, send);
+        const exported = await (await get('export&id=' + newer.id)).json();
+        expect(exported.summary.model).toBe('v17.2');
+        expect(exported.frames[1].model).toBe('v17.2');
+        expect((await (await get('matches')).json()).matches).toHaveLength(4);
     } finally { rmSync(dir, {recursive:true, force:true}); }
 });
 

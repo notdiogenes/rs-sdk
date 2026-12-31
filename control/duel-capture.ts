@@ -1,9 +1,13 @@
 import type { DuelCapture, Snapshot } from '../server/engine/tools/lockstep/duel-port';
 
-export const versions: Record<string, string> = {
+export const versions = {
     stride: 'v15', guided: 'v15.1', loadout: 'v15.2', switches: 'v15.3',
     v16: 'v16', v161: 'v16.1', v164: 'v16.4', 'break-contact': 'v14'
-};
+} as const;
+export type BrowserModel = keyof typeof versions;
+export function browserModel(id: string): BrowserModel {
+    return Object.hasOwn(versions, id) ? id as BrowserModel : 'stride';
+}
 export const maxFrames = 6000;
 export const partBytes = 4000;
 export const maxParts = 512;
@@ -60,7 +64,9 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     }
     return {
         get active() { return !!duel || ended; },
-        settings(mode, model, safety) { settings = { mode, model: versions[model] ?? '', safety }; },
+        settings(mode, model, safety) {
+            settings = { mode, model: mode === 'full' ? versions[browserModel(model)] : '', safety };
+        },
         tick(v) {
             current = undefined;
             // Result packets and the hint reset may straddle a PLAYER_INFO boundary.

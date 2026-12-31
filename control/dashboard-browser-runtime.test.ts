@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { browserHandoffs } from './dashboard-browser-runtime';
+import { versions } from './duel-capture';
 import { handleBrowser } from './dashboard-browser-api';
 import backbone from './bench/pvp/ice-pursuit-v13-model.json';
 import checkpoint from './bench/pvp/stride-stable/model.json';
@@ -109,6 +110,9 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
+    const selector = shell.split('<select id="pvp-model"')[1]!.split('</select>')[0]!;
+    const labels = [...selector.matchAll(/<option value="([^"]+)"[^>]*>([^ ]+)/g)];
+    expect(Object.fromEntries(labels.map(([, id, version]) => [id, version]))).toEqual(versions);
     expect(shell).toContain('<option value="v164" selected>v16.4 · Stride · Frontier</option>');
     expect(shell).toContain('<option value="stride">v15 · Stride · Historical</option>');
     expect(shell).toContain('<option value="guided">v15.1 · Stride · Candidate</option>');

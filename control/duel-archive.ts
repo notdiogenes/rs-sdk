@@ -1,10 +1,13 @@
 import { existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { maxFrames, maxParts, partBytes, versions, type Duel } from './duel-capture';
+import { maxFrames, maxParts, partBytes, type Duel } from './duel-capture';
 
 const name = /^[a-z0-9 _-]{1,12}$/i;
 const identifier = /^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// The Browser bundle can advance independently of the running archive. Validate
+// the wire format, not membership in this process's snapshot of the selector.
+const modelVersion = /^v[1-9]\d{0,3}(?:\.\d{1,4}){0,2}$/;
 const outcomes = { victory: 'Win', resigned: 'Win by resignation', death: 'Loss', timeout: 'Timeout',
     disconnect: 'Interrupted', unknown: 'Unconfirmed' };
 const integer = (x: unknown) => Number.isSafeInteger(x);
@@ -27,7 +30,7 @@ function validate(d: Duel, id: string) {
             integer(f.elapsed) && f.elapsed >= 0 && integer(f.rules) && f.rules >= 0 && f.rules < 16384 &&
             f.rules === first.rules && self.slot === first.self.slot && foe.slot === first.foe.slot && self.slot !== foe.slot &&
             ['manual','observe','defend','retaliate','full'].includes(f.mode) &&
-            (f.mode === 'full' ? Object.values(versions).includes(f.model) : f.model === '') &&
+            (f.mode === 'full' ? typeof f.model === 'string' && modelVersion.test(f.model) : f.model === '') &&
             integer(f.safety) && f.safety >= 0 && f.safety <= 100 &&
             [self.slot, foe.slot, self.x, self.z, foe.x, foe.z, self.hp, self.maxHp, self.weapon, self.prayer, self.energy].every(integer) &&
             (foe.hp === null || integer(foe.hp)) && (foe.maxHp === null || integer(foe.maxHp)) &&
@@ -58,7 +61,11 @@ export function archiveDuel(dir: string, d: Duel, id: string) {
         outcome: outcomes[result], model, rules: first.rules, mode: 'deathmatch', ticks: frames.length,
         sent, blocked, manual, gaps, truncated, valid: !truncated && !gaps && frames.length > 1 && ['victory','death','resigned'].includes(result),
         hp: last.self.hp, prayer: last.self.prayer, foeHp: last.foe.hp };
-    const data = '{"summary":' + JSON.stringify(summary) + ',\n"frames":' + JSON.stringify(frames) + '}\n';
+    // History reads only the first 4 KiB. A different version on every tick
+    // must never push the summary delimiter beyond that prefix.
+    const header = '{"summary":' + JSON.stringify(summary) + ',\n';
+    if (Buffer.byteLength(header) > 4096) throw Error('Oversized duel summary');
+    const data = header + '"frames":' + JSON.stringify(frames) + '}\n';
     mkdirSync(dir, {recursive: true, mode: 0o700});
     const path = join(dir, id + '.json');
     const temp = path + '.' + crypto.randomUUID() + '.tmp';

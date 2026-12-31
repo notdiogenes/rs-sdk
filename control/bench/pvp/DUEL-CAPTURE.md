@@ -4,6 +4,10 @@ Open a fresh Fleet Desk **Browser** window for the player. Recording starts on t
 
 Each completed upload goes to a unique file under the dashboard runtime directory in `pvp-fights/duels`. Both wins and losses are retained, independently of Arena pruning. There is no automatic expiry for in-game records. Monitor disk usage and back up the exports. The Browser queues finished recordings in IndexedDB and retries every 15 seconds or on reopening the same player in that browser. A closed window cannot retry until reopened. Clearing local site data removes pending uploads. If browser storage is unavailable, keep the window open until saved. The recorder limits each fight to 6,000 observations and 64 manual inputs per frame. Excess events mark a recording incomplete. Upload limits are 2,048,000 compressed bytes and 24 MiB decoded.
 
+## Assistant models
+
+Full Combat records the armed model on every duel frame, including Frontier and historical models. Observe, Defend, Retaliate and manual play use their mode labels. The optional decision text download is independent of automatic fight uploads. The archive accepts numeric version labels such as `v16.4` even when the Browser has a newer model list. When adding a controller, update the Browser selector, `versions` and `browserModels` together. The Browser tests check the labels and submit both outcomes for every controller.
+
 ## What the data establishes
 
 - Source `in-game-duel`, schema 1. The private summary includes player and opponent names, date, Browser revision, model, rules, observed frame count, input counts and result. Keep raw exports private. Chat, credentials, unrelated players' names and raw packets are excluded.

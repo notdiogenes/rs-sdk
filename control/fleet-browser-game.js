@@ -1,10 +1,5 @@
 import { browserDuels } from './duel-upload.ts';
-import { v164Browser } from '../server/webclient/src/bot/v164-candidate.ts';
-import { v161Browser } from '../server/webclient/src/bot/v161-candidate.ts';
-import { v16Browser } from '../server/webclient/src/bot/v16-candidate.ts';
-import { guidedBrowser, loadoutBrowser, switchBrowser } from '../server/webclient/src/bot/guided-candidate.ts';
-import { strideStableBrowser } from '../server/webclient/src/bot/stride-stable-candidate.ts';
-import { unifiedBrowser } from '../server/webclient/src/bot/unified-candidate.ts';
+import { browserModels } from '../server/webclient/src/bot/browser-models.ts';
 import { Client } from '../server/webclient/src/client/Client.ts';
 
 import { installAssistant } from './fleet-pvp-assistant.ts';
@@ -66,7 +61,7 @@ async function play() {
     const login = renewal || await post('claim', key);
     sessionStorage.setItem(storage, login.key);
     game.duelCapture = browserDuels(bot, process.env.FLEET_BROWSER_REVISION);
-    const assistant = installAssistant(game, { stride: strideStableBrowser, guided: guidedBrowser, loadout: loadoutBrowser, switches: switchBrowser, v16: v16Browser, v161: v161Browser, v164: v164Browser, 'break-contact': unifiedBrowser });
+    const assistant = installAssistant(game, browserModels);
     back.disabled = false;
     back.onclick = async () => {
         assistant.stop();

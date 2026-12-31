@@ -8,7 +8,7 @@ import {
 } from '../server/engine/tools/lockstep/assistant';
 import { autocastProblem } from '../server/engine/tools/lockstep/combat-read';
 import { iceEffect } from '../server/engine/tools/lockstep/ice-effects';
-import { versions } from './duel-capture';
+import { browserModel, versions, type BrowserModel } from './duel-capture';
 import models from './bench/pvp/breakout/policies.json';
 
 type AssistantMode = Mode | 'full';
@@ -175,7 +175,7 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'loadout' | 'switches' | 'v16' | 'v161' | 'v164' | 'break-contact', DuelFactory>) {
+export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFactory>) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
     const model = get<HTMLSelectElement>('model');
@@ -185,11 +185,10 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
     const button = get<HTMLButtonElement>('arm');
     const saveTrace = get<HTMLButtonElement>('save-trace');
     const trace: string[] = [];
-    let version = 'v15.1';
-    const traceModel = (id: string) => id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161' || id === 'v164';
+    let selected: BrowserModel = 'stride';
     saveTrace.onclick = () => {
         const link = document.createElement('a');
-        link.download = version + '-decisions.txt';
+        link.download = versions[selected] + '-decisions.txt';
         link.href = URL.createObjectURL(new Blob([trace.join('\n') + '\n'], { type: 'text/plain' }));
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -222,7 +221,9 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
-            if (mode.value === 'full' && traceModel(model?.value) && (model.value !== 'v164' || inDuel)) {
+            // Every duel model supports a trace. Outside the ring Frontier runs
+            // the historical Wilderness policy, so don't label that trace v16.4.
+            if (mode.value === 'full' && (inDuel || selected !== 'v164')) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }
@@ -231,21 +232,18 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'guided' 
             history.prepend(item);
             if (history.childElementCount > 30) history.lastElementChild?.remove();
         }
-    }, undefined, (...args) => {
-        const id = model?.value;
-        const selected = id === 'break-contact' || id === 'guided' || id === 'loadout' || id === 'switches' || id === 'v16' || id === 'v161' || id === 'v164' ? id : 'stride';
-        return combat[selected](...args);
-    });
+    }, undefined, (...args) => combat[selected](...args));
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {
-            version = versions[model?.value] ?? 'v15';
+            // Pin one identity for execution, downloaded traces and persisted frames.
+            selected = browserModel(model?.value);
             trace.length = 0;
             saveTrace.hidden = true;
             history.replaceChildren();
             const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
             const value = safety && !safety.disabled ? Number(safety.value) : 50;
-            game.duelCapture?.settings(mode.value, mode.value === 'full' ? model.value : '', value);
+            game.duelCapture?.settings(mode.value, mode.value === 'full' ? selected : '', value);
             controller.arm(mode.value as AssistantMode, models[config] as Model, config, value);
         }
         document.querySelector('canvas')?.focus();

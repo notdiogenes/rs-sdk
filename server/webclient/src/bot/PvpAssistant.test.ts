@@ -51,7 +51,7 @@ function fixture() {
             return true;
         }
     });
-    const states: [string, boolean, string?, string?][] = [];
+    const states: Parameters<Parameters<typeof helper>[1]>[] = [];
     const control = helper(c, (...state) => states.push(state), undefined, duelCombat);
     const plan = { fallback: { eat: 60, overhead: 'close' as const, boost: false, swap: false }, byKit: {} };
     control.arm('retaliate', plan);
@@ -1110,5 +1110,79 @@ for (const outcome of ['victory', 'death'] as const) {
         expect(fight.frames[0]!.manual).toEqual([['fight', 1]]);
         expect(fight.opponent).toBe('Rival');
         expect(JSON.stringify(fight)).not.toContain('Nearby');
+    });
+}
+
+const { browserModels } = await import('./browser-models.js');
+const { versions, duelCapture } = await import('../../../../control/duel-capture.js');
+const { installAssistant } = await import('../../../../control/fleet-pvp-assistant.js');
+
+for (const [id, label] of Object.entries({ ...versions, observe: 'observe', defend: 'defend', retaliate: 'retaliate' })) {
+    test(label + ' · Browser records Duel Arena wins and losses with the armed policy', async () => {
+        const { mkdtempSync, rmSync } = await import('node:fs');
+        const { tmpdir } = await import('node:os');
+        const { join } = await import('node:path');
+        const { duelReceiver } = await import('../../../../control/duel-archive.js');
+        const { uploadDuel } = await import('../../../../control/duel-upload.js');
+        const dir = mkdtempSync(join(tmpdir(), 'browser-duel-'));
+        const receiver = duelReceiver();
+        const full = Object.hasOwn(versions, id);
+        const globals = { document, window };
+        function element() {
+            return { value: '', disabled: false, hidden: false, textContent: '', onclick() {}, setAttribute() {}, replaceChildren() {}, prepend() {} };
+        }
+        const nodes = new Map<string, ReturnType<typeof element>>();
+        function get(key: string) {
+            if (!nodes.has(key)) nodes.set(key, element());
+            return nodes.get(key)!;
+        }
+        try {
+            Object.assign(globalThis, {
+                document: { getElementById: get, querySelector: () => null, createElement: element },
+                window: { addEventListener() {}, setInterval() {} }
+            });
+            for (const result of ['victory', 'death']) {
+                nodes.clear();
+                const { c, control, receive } = await fullRing((1 << 1) | (1 << 6) | (1 << 13));
+                control.stop();
+                if (id === 'retaliate') c.var[172] = 0;
+                c.entityUpdateIds = [];
+                c.localPlayer = c.players[2047] = Object.assign(new ClientPlayer(), c.localPlayer);
+                c.localPlayer.routeX[0] = c.localPlayer.routeZ[0] = 2;
+                const saved: import('../../../../control/duel-capture.js').Duel[] = [];
+                c.duelCapture = duelCapture('Scout', 'local', fight => saved.push(fight));
+                get('pvp-mode').value = full ? 'full' : id;
+                get('pvp-model').value = id;
+                get('pvp-settings').value = 'deathmatch';
+                installAssistant(c, browserModels);
+                get('pvp-arm').onclick();
+                expect(get('pvp-mode').disabled).toBe(true);
+                const update = (...data: number[]) => receive(ServerProt.PLAYER_INFO, [0x80, 0x47, 0xff, ...data]);
+                const bytes = (s: string) => Array.from(new TextEncoder().encode(s + '\n'));
+                await update(PlayerUpdate.SAY, ...bytes('FIGHT!'));
+                await update(PlayerUpdate.HITMARK, 2, 1, 97, 99);
+                if (result === 'victory') {
+                    IfType.list[6825] = {} as any;
+                    await receive(ServerProt.IF_SETTEXT, [26, 169, ...bytes('You are victorious!')]);
+                } else await receive(ServerProt.MESSAGE_GAME, bytes('Oh dear you are dead!'));
+                expect(saved).toHaveLength(1);
+                const fight = saved[0]!;
+                expect(fight.frames.map(f => f.model || f.mode)).toEqual([label, label]);
+                if (full) {
+                    expect(fight.frames[1]!.orders.some(o => o.result === 'sent')).toBe(true);
+                    expect(fight.frames[1]!.record).toBeTruthy();
+                    expect(get('pvp-save-trace').hidden).toBe(false);
+                }
+                await uploadDuel(fight, async (url, init) => {
+                    const status = await receiver(dir, new Request('https://test' + url, init));
+                    return Response.json({ saved: status === 200 }, { status });
+                });
+                const archived = await Bun.file(join(dir, fight.id + '.json')).json();
+                expect(archived.summary).toMatchObject({ source: 'in-game-duel', model: label, result, valid: true, ticks: 2 });
+            }
+        } finally {
+            Object.assign(globalThis, globals);
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 }
