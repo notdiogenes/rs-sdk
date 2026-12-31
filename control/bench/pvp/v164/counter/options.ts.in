@@ -1,0 +1,153 @@
+import { equipment } from "./equipment-data.js";
+import { supplies, dagger } from "./combat-loadout.js";
+import { items } from "./combat-items.js";
+import { weaponStyle } from "./combat-read.js";
+
+export function options(cfg, config) {
+  const { policy, metrics: m } = cfg;
+  let count = 0,
+    prefix = 2166136261;
+  return function decide(t, v, o) {
+    const a = o.primary,
+      held = v.weapon ?? -1;
+    if (policy.probe && !m.fork) {
+      const frame = JSON.stringify([
+        t,
+        v.x,
+        v.z,
+        v.hp,
+        v.foeX,
+        v.foeZ,
+        v.foe,
+        v.worn,
+        v.pack,
+        v.freezeLeft,
+        v.energy,
+        v.overhead,
+        v.signals,
+        o,
+      ]);
+      for (let i = 0; i < frame.length; i++) prefix = Math.imul(prefix ^ frame.charCodeAt(i), 16777619) >>> 0;
+    }
+    if (
+      !a ||
+      !("attack" in a || "cast" in a) ||
+      v.dead ||
+      !v.authorized ||
+      v.armed ||
+      v.rules.noEquipment ||
+      o.extras.some((e) => e && !("equip" in e || "pray" in e || "special" in e || "rapid" in e))
+    )
+      return o;
+    const gap = v.foe.distance;
+    if (gap < 1 || gap > 9 || !config.map.sight(0, v.x, v.z, v.foeX, v.foeZ)) return o;
+    const kit = supplies(v, v);
+    const swap = o.extras.find((e) => e && "equip" in e && equipment[e.equip]?.[0] === 3);
+    const draft = swap?.equip ?? held;
+    const orig = o.extras.some((e) => e && "special" in e);
+    const spell = kit.magic.find((x) => x.spell.component === a.component)?.spell;
+    if ("cast" in a && !spell) return o;
+    const state = [
+      1,
+      +(gap === 1),
+      +(v.freezeLeft > 0),
+      +(v.overhead === 8),
+      +(v.overhead === 16),
+      +(v.overhead === 32),
+      +v.ancient,
+      v.hp / v.maxHp,
+      (v.foe.hp ?? 99) / Math.max(1, v.foe.maxHp ?? 99),
+      (v.energy ?? 0) / 100,
+      +!!config.duel,
+    ];
+    function row(id, magic, special, keep, orders) {
+      const style = magic ? "magic" : weaponStyle(id);
+      const d = items[id],
+        s = equipment[id]?.[5] ?? [];
+      const x = [
+        +keep,
+        +(id === held),
+        +(style === "melee"),
+        +(style === "ranged"),
+        +!!magic,
+        +(magic?.freeze > 0),
+        (magic?.hit ?? 0) / 30,
+        +special,
+        +(id === 1305 || dagger(id)),
+        (d?.[2] ?? 0) / 5,
+        (d?.[5] ?? 0) / 150,
+        (s[3] ?? 0) / 80,
+        (s[4] ?? 0) / 15,
+        (s[5] ?? 0) / 60,
+        +!!equipment[id]?.[4][0],
+      ];
+      return { id, component: magic?.component ?? 0, special, x, orders };
+    }
+    const choices = [row(draft, spell, orig, true, o)];
+    function add(id, magic = null, special = false) {
+      if (choices.some((c) => c.id === id && c.component === (magic?.component ?? 0) && c.special === special)) return;
+      const extras = o.extras.filter((e) => e && ("pray" in e || ("equip" in e && equipment[e.equip]?.[0] !== 3)));
+      if (id !== held) {
+        const item = v.pack.find(([, k, n]) => k === id && n > 0);
+        if (!item || !v.canWear(id)) return;
+        extras.push({ equip: id, slot: item[0] });
+      }
+      if (special) extras.push(id === 1305 ? { special: true, cleave: true } : { special: true });
+      if (extras.length > 4) return;
+      choices.push(
+        row(id, magic, special, false, {
+          extras,
+          primary: magic ? { cast: config.opponent, component: magic.component } : { attack: config.opponent },
+        }),
+      );
+    }
+    if (gap === 1)
+      for (const id of kit.melee) {
+        add(id);
+        if (id === held && !v.rules.noSpecial && v.energy >= 25 && (id === 1305 || dagger(id))) add(id, null, true);
+      }
+    for (const id of kit.ranged) if (gap <= Math.max(1, items[id][3])) add(id);
+    for (const cast of kit.magic) add(cast.weapon, cast.spell);
+    if (choices.length < 2) return o;
+    m.opportunities++;
+    const features = (c) => state.flatMap((z) => c.x.map((y) => y * z));
+    let best = 0,
+      high = -Infinity;
+    if (policy.w)
+      for (let i = 0; i < choices.length; i++) {
+        const value = features(choices[i]).reduce((s, x, k) => s + x * policy.w[k], 0);
+        if (value > high) {
+          high = value;
+          best = i;
+        }
+      }
+    if (policy.probe && !m.fork) {
+      let other = choices.map((_, i) => i).filter((i) => i !== best);
+      if (policy.only) {
+        other = other.filter((i) => choices[i].id !== choices[best].id);
+        const matched = other.filter(
+          (i) => choices[i].component === choices[best].component && choices[i].special === choices[best].special,
+        );
+        if (matched.length) other = matched;
+      }
+      if (policy.focus) {
+        // Paired training arms only. Keep both attacks ordinary and mirror assignment.
+        const targets = policy.focus.map((id) => choices.findIndex((c) => c.id === id && !c.component && !c.special));
+        if (targets.some((i) => i < 0) || count++ !== cfg.at % 3) return choices[best].orders;
+        const ordered = cfg.pick % 2 ? targets.reverse() : targets;
+        best = ordered[0];
+        other = ordered.slice(1);
+      }
+      if (!policy.focus && (!other.length || count++ !== cfg.at)) {
+        if (best) m.revised++;
+        return choices[best].orders;
+      }
+      const alt = other[cfg.pick % other.length];
+      const record = ({ id, component, special, x, orders }) => ({ id, component, special, x, orders });
+      m.fork = { t, prefix, state, control: record(choices[best]), alternative: record(choices[alt]) };
+      if (policy.branch) best = alt;
+    }
+    if (best) m.revised++;
+    return choices[best].orders;
+  };
+}
