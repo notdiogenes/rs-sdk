@@ -78,8 +78,8 @@ def novelty(counts, ids):
     return np.array(scores)
 
 
-def learn(weights, rows, goals):
-    w = np.asarray(weights[290:-2]).reshape(19, 80)
+def learn(weights, rows, goals, temporal=False):
+    w = np.asarray(weights[290:-2]).reshape(19, -1)
     data = [parent.segments(r["audit"].get("trace", [])) for r in rows]
     visits = np.array(goals["visits"])
     added = np.zeros_like(visits)
@@ -87,12 +87,21 @@ def learn(weights, rows, goals):
     manager = np.zeros_like(w[16:])
     worker = []
     matrix = np.zeros((3, 3), dtype=int)
+    if temporal:
+        import v15_temporal
+
+        local, mse = v15_temporal.credit(rows)
     for r, (x, modes, d), adv in zip(rows, data, prev.advantages(rows), strict=True):
         a = r["audit"]
         credit = np.full(a["steps"], adv, dtype=float)
+        if temporal:
+            credit = 0.5 * (credit + local[len(worker)])
         worker.append(credit)
         if not len(x):
             continue
+        if w.shape[1] > 80:
+            extra = [t[83 : 3 + w.shape[1]] for t in a["trace"][::SPAN]]
+            x = np.column_stack((x, extra))
         if not np.array_equal(np.bincount(modes, minlength=3), a["modes"]):
             raise ValueError("Manager trace mismatch")
         z = np.clip(d / goals["scale"], -4, 4)
@@ -101,7 +110,7 @@ def learn(weights, rows, goals):
         bonuses.extend(bonus.tolist())
         added += np.bincount(cells, minlength=len(added))
         r["regions"] = cells.tolist()
-        high = np.full(len(x), adv, dtype=float)
+        high = credit[::SPAN].copy()
         high[: len(bonus)] += bonus
 
         delta = -base.h.base.probs(x @ w[16:].T / base.TEMP)
@@ -132,4 +141,6 @@ def learn(weights, rows, goals):
         "outcomes": Counter(r["ending"] for r in rows),
         "transitions": matrix.tolist(),
     }
+    if temporal:
+        stats["crossFitMSE"] = mse
     return updated[:-1] + [SPAN, updated[-1]], stats, goals

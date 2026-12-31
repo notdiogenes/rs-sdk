@@ -20,15 +20,23 @@ export const V15_AGENCY_SIZE = V15_ROLE_SIZE + 3 * ROLE_WIDTH;
 // Hierarchical checkpoints store the manager period just before temperature.
 export const V15_HIERARCHY_SIZE = V15_AGENCY_SIZE + 1;
 export const GOAL_SPAN = 4 * SPAN;
+export const V15_CAPACITY_SIZE = V15_HIERARCHY_SIZE + 19 * 32;
+export const V15_OBSERVATIONS_SIZE = V15_HIERARCHY_SIZE + 19 * 16;
+// Fixed random features expand the trainable readout without new sensors.
+const basisRandom = randomStream(235);
+const basis = Array.from({ length: 32 }, () =>
+    Array.from({ length: 64 }, () => basisRandom() < 0.5 ? -0.25 : 0.25));
 export function autonomousSize(size?: number) {
-    return size === V15_AGENCY_SIZE || size === V15_HIERARCHY_SIZE;
+    return size === V15_AGENCY_SIZE || size === V15_HIERARCHY_SIZE ||
+        size === V15_CAPACITY_SIZE || size === V15_OBSERVATIONS_SIZE;
 }
 export type Fork = { at: number; seed: number };
 type Choice = { action: MobileAction; id: number; bonus: number; direction?: number[] };
 export type SequenceTrace = { trace?: number[][]; modes?: number[]; switches?: number };
 export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace, fork?: Fork, pursuit = false) {
     const agency = autonomousSize(w.length);
-    const hierarchical = w.length === V15_HIERARCHY_SIZE;
+    const hierarchical = agency && w.length !== V15_AGENCY_SIZE;
+    const frames: number[][] = [];
     if (hierarchical && w[w.length - 2] !== GOAL_SPAN) throw Error('Invalid goal period');
     if (agency && pursuit) throw Error('External role on autonomous policy');
     let mode = -1;
@@ -39,7 +47,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
     const roles = agency || w.length === V15_ROLE_SIZE;
     const intent = roles || w.length === V15_INTENT_SIZE;
     const extended = intent || w.length === V15_FOUR_SIZE;
-    const width = roles ? ROLE_WIDTH : extended ? FOUR_WIDTH : WIDTH;
+    const width = hierarchical ? (w.length - OFFSET - 2) / 19 : roles ? ROLE_WIDTH : extended ? FOUR_WIDTH : WIDTH;
     const temperature = extended ? w[w.length - 1]! : 0;
     if (temperature < 0 || (temperature && seed === undefined)) throw Error('Invalid sampler');
     let random = seed === undefined ? undefined : randomStream(seed);
@@ -109,10 +117,24 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
             const state = [1, clamp(v.foe.distance / 12), clamp((fx - v.x) / 8), clamp((fz - v.z) / 8),
                 clamp((fx - previousFoe[0]) / 2), clamp((fz - previousFoe[1]) / 2), +!!v.caught, v.hp / v.maxHp];
             previousFoe = [fx, fz];
+            let extra: number[] = [];
+            if (w.length === V15_CAPACITY_SIZE) {
+                const input = [...x, ...state];
+                extra = basis.map(row => Math.tanh(row.reduce((s, a, i) => s + a * input[i]!, 0)));
+            } else if (w.length === V15_OBSERVATIONS_SIZE) {
+                const now = [v.x / 16, v.z / 16, fx / 16, fz / 16,
+                    v.hp / v.maxHp, ctx[3]!, v.foe.distance / 12, v.points / 99];
+                for (const lag of [8, GOAL_SPAN]) {
+                    const then = frames[Math.max(0, frames.length - lag)] ?? now;
+                    extra.push(...now.map((n, i) => clamp(n - then[i]!)));
+                }
+                frames.push(now);
+                if (frames.length > GOAL_SPAN) frames.shift();
+            }
             // Autonomous checkpoints select a latent context before scoring the plan.
             // The environment input still describes the map, never an assigned goal.
             if (agency && (hierarchical ? (age - 1) % GOAL_SPAN === 0 : !phase)) {
-                const input = [...x, ...state, ...Array<number>(16).fill(0)];
+                const input = [...x, ...state, ...Array<number>(16).fill(0), ...extra];
                 const next = pick([16, 17, 18].map(i => value(input, i)));
                 if (audit) {
                     audit.modes![next]!++;
@@ -122,6 +144,7 @@ export function sequencePolicy(w: number[], seed?: number, audit?: SequenceTrace
             }
             const role = agency ? mode : pursuit ? 1 : ctx[1]! > 0 ? 0 : 2;
             for (let i = 0; i < 3; i++) for (const n of state) x.push(i === role ? n : 0);
+            x.push(...extra);
         }
         // At a decision boundary, compare renewal with retaining the
         // previous code. The first decision always samples a new code.

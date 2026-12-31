@@ -1,0 +1,87 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        4173000000,
+        128
+      ],
+      [
+        "escape22",
+        4173002000,
+        128
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        4173001000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4173003000,
+        128
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        4173000128,
+        128
+      ],
+      [
+        "duel",
+        4173002128,
+        128
+      ]
+    ]
+  },
+  "scheduleSHA256": "9992e9ac70a5115894469c8f095bfd6f18f7c86de08a60dcbde5bf3b2e076b42",
+  "sha256": {
+    "v14": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958"
+  },
+  "seeds": 768,
+  "starts": 5120,
+  "mainStarts": 3072,
+  "ticks": 652401,
+  "safety": {
+    "values": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "pairedSeeds": 128,
+    "firstPerLevel": 64,
+    "additionalStarts": 2048
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop",
+    "Browser qualification \u00b7 a single movement packet preserves the turn and stops before an unreachable corner",
+    "Browser qualification \u00b7 safety reaches the shared policy at all five settings"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level, equipment group"
+  },
+  "gates": {
+    "safety": false,
+    "venues": false,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": true
+  },
+  "passed": false,
+  "startsSHA256": "dccfa55e999e2b56058691221e6ba3cc934f89a38e9a88a30dbaf27ccbb8ec04",
+  "kitsSHA256": "b6f430a64fb5bc90cc4de26abb4ca536224977274c85ed73e5eb4fec2b652a74"
+}

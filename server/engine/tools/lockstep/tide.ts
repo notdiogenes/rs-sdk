@@ -75,7 +75,7 @@ export function tide(config: CombatConfig, weights: number[]) {
         }
         if (v.rules.noMovement || v.caught || gap < 0) return out;
         // Legal map destinations, selected each tick. No gear or health trigger.
-        const corridor = enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
+        const corridor = v.routeContact !== false && enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
         const direct = corridor ? score(0) : -Infinity;
         const alternate = corridor ? score(1) : -Infinity;
         const local = enabled(4) ? score(2) : -Infinity;

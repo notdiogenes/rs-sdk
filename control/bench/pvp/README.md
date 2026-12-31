@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Capacity, Observations and Temporal Credit](V15-TRIO.md) · [Referee](v15-trio-referee/qualification.json) · [v14 browser recheck](v14-browser-recheck/study.json)
+
 [v15 · Curiosity](V15-CURIOSITY.md) · [Qualification](v15-curiosity-referee/qualification.json) · [Deathmatch retention](v15-curiosity-referee/retention.json)
 
 [v15 · Transition Goals](V15-HIERARCHY.md) · [Qualification](v15-hierarchy-referee/qualification.json) · [Deathmatch retention](v15-hierarchy-referee/retention.json)

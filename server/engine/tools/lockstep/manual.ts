@@ -1,3 +1,4 @@
+import { arenaRouteContact } from './route-progress.js';
 import { fullCombat } from './full-combat.js';
 import type { MobileAction, MobileView } from './tactics.js';
 import { containDeathmatch, EscapeWindow, escapeResult, escapeScores } from './arena-rules.js';
@@ -221,6 +222,7 @@ function referee() {
             pressure.sight = isLineOfSight;
         }
         const unified = group === 'break-contact';
+        const routeContact = arenaRouteContact();
         const read = observe(bot, human, true, gear[1], unified);
         const send = (action: MobileAction) => {
             if (spec.deep && !spec.deathmatch && usesAncients(group) && action && 'walk' in action) {
@@ -242,7 +244,7 @@ function referee() {
             const view = read(tick) as MobileView;
             if (candidate) {
                 const orders = candidate.step(tick++, {
-                    ...view, authorized: true, magic: bot.levels[6], prayerLevel: bot.baseLevels[5],
+                    ...view, authorized: true, routeContact: routeContact(view.hits), magic: bot.levels[6], prayerLevel: bot.baseLevels[5],
                     ancient: bot.getVarBit(357) === 1, allowArea: true, canWear: () => true, rules: {}
                 });
                 orders.extras.forEach(send);

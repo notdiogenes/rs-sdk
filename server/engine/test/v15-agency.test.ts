@@ -57,3 +57,26 @@ test('hierarchical policy holds its own goal across four plan intervals on both 
     v15[v15.length - 2] = 6;
     expect(() => fullCombat({ ...config, v15 })).toThrow('Invalid goal period');
 });
+
+test('zero-initialized capacity and history preserve choices and legal logits', () => {
+    function run(extra: number) {
+        const w = bank.step8;
+        const v15 = w.slice(0, 290);
+        for (let i = 290; i < w.length - 1; i += 80)
+            v15.push(...w.slice(i, i + 80), ...Array<number>(extra).fill(0));
+        v15.push(24, w.at(-1)!);
+        const audit = { ...v15Audit(), trace: [] as number[][] };
+        const policy = fullCombat({ ...config, v15, audit });
+        for (let i = 0; i < 49; i++)
+            policy.step(i, { ...frame, z: frame.z - i, foeZ: frame.foeZ! - i });
+        if (extra === 16) {
+            expect(audit.trace[0]!.slice(83, 99)).toEqual(Array(16).fill(0));
+            expect(audit.trace[24]![84]).toBe(-0.5);
+            expect(audit.trace[24]![92]).toBe(-1);
+        }
+        return audit.trace.map(row => [...row.slice(0, 83), ...row.slice(83 + extra)]);
+    }
+    const baseline = run(0);
+    expect(run(16)).toEqual(baseline);
+    expect(run(32)).toEqual(baseline);
+});

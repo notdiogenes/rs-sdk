@@ -68,6 +68,7 @@ export type CombatConfig = {
 export type CombatFrame = MobileView &
     Capabilities & {
         authorized: boolean;
+        routeContact?: boolean;
         incomingStyle?: Style;
         // An observed swing or spell since the preceding decision, never a server timer.
         usedWeapon?: number;

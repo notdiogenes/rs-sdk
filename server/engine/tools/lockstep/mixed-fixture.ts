@@ -1,3 +1,4 @@
+import { arenaRouteContact } from './route-progress.js';
 import { autonomousSize } from './v15-sequence.js';
 import { v15Audit, type V15Audit } from './v15.js';
 // Isolated local Referee. No server timers, seed or opposing inventory in model input.
@@ -36,6 +37,8 @@ export type Mixed = {
     logoutAudit?: boolean;
     hunter?: boolean;
     pursuing?: boolean;
+    // Local v14 ablation. The browser session already waits for contact.
+    contactRoutes?: boolean;
     southProbe?: 'immediate' | 'short';
     rivalExplore?: number;
     development?: boolean;
@@ -109,6 +112,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
     const fleet = defending && test.fleet ? fleetFighter(mode, p, other, map, test.fleet, candidate, false, test.safety) : undefined;
     const session = defending && test.session ? combatSession({ ...config, ...test.session, opponentKey: 'rival' }) : undefined;
     const fighter = fullCombat(config);
+    const routeContact = arenaRouteContact();
     const helper = defending && test.support ? new Assistant('retaliate', test.support) : undefined;
     helper?.arm();
     let lastFacing = -10;
@@ -230,6 +234,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
             const rapid = p.getVar(43) === 1;
             if (rapid && session) counts.rapidTicks++;
             const frame = {
+                routeContact: defending && test.contactRoutes ? routeContact(v.hits) : undefined,
                 rapid: session ? rapid : undefined,
                 ...v,
                 authorized: true,

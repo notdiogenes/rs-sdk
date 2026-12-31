@@ -61,3 +61,13 @@ export function routeProgress() {
         }
     };
 }
+
+// A manual round has exactly two fighters. A zero-damage hit also counts.
+// This state only scopes Escape routing. It never authorizes combat.
+export function arenaRouteContact() {
+    let engaged = false;
+    return (hits: readonly { type: string }[]) => {
+        engaged ||= hits.some(hit => hit.type === 'damage_taken');
+        return engaged;
+    };
+}

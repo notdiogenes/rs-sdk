@@ -123,7 +123,11 @@ def collect(path, games):
             end, saved, reward = outcome(r, m["verifyEscape"])
             audit = a["v15"]
             trace = audit.get("trace", [])
-            if any(t[83 + t[0]] <= -999 or sum(t[59:76:8]) != 1 for t in trace):
+            # Hierarchical actors have 19 heads, a 290-value base and two scalars.
+            size = len(m.get("v15", []))
+            width = (size - 292) // 19 if size > 1812 else 80
+            logits = 3 + width
+            if any(t[logits + t[0]] <= -999 or sum(t[59:76:8]) != 1 for t in trace):
                 raise ValueError("Bad action or context")
             rows.append(
                 {
@@ -136,7 +140,7 @@ def collect(path, games):
                     "saved": saved,
                     "reward": reward,
                     "audit": audit,
-                    "castChoices": sum(max(t[86:88]) > -999 for t in trace),
+                    "castChoices": sum(max(t[logits + 3 : logits + 5]) > -999 for t in trace),
                     "casts": sum(t[0] in (3, 4) for t in trace),
                 }
             )
