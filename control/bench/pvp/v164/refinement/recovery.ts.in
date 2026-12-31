@@ -1,0 +1,27 @@
+// Private pursuit fixture. Return control to the inherited window selector on every other tick.
+import { DEEP, EDGE_Z } from './arena-map.js';
+import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
+
+export function recovery(config: CombatConfig, policy: { wait?: number; stats: { routes: number } }) {
+    let last = '', duration = 0;
+    return (v: CombatFrame, draft: Orders, rooted: boolean): Orders | undefined => {
+        const action = draft.primary, x = v.foeX!, z = v.foeZ!;
+        if (!policy.wait || !v.authorized || v.dead || v.armed || rooted || v.rules.noMovement ||
+            v.foe.index !== config.opponent || !(v.foe.distance > 0 && v.foe.distance <= 15) ||
+            z < EDGE_Z || Math.max(z, v.z) > DEEP.z + 1 ||
+            !action || !('attack' in action) || action.attack !== config.opponent ||
+            draft.extras.some(a => a && !('equip' in a || 'pray' in a)) ||
+            config.map.sight(0, v.x, v.z, x, z)) {
+            duration = 0;
+            return;
+        }
+        const position = [v.x, v.z, x, z].join(',');
+        duration = last === position ? duration + 1 : 1;
+        last = position;
+        if (duration < policy.wait) return;
+        duration = 0;
+        // A walk request here goes through the existing client pathfinder, including its empty-path check.
+        policy.stats.routes++;
+        return { primary: { walk: [x, z] }, extras: draft.extras.filter(a => a && 'pray' in a) };
+    };
+}

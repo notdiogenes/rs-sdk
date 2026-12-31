@@ -1,0 +1,1345 @@
+[
+  {
+    "panel": "wilderness",
+    "cell": "pursuit22",
+    "seed": 3781013008,
+    "side": 0,
+    "opening": [
+      3099,
+      3689,
+      3102,
+      3689
+    ],
+    "kit": "4b0fdd7af747ea50d31deaa2adaacf6a1231041f1d9add46c9fed615be5c63e8",
+    "ticks": 3000,
+    "timeout": 1,
+    "result": "timeout",
+    "violations": 0,
+    "unconfirmed": 0,
+    "skull": 0,
+    "premature": 0,
+    "rooted": 4,
+    "under": 9,
+    "stacked": 8,
+    "adjacent": 8,
+    "snare": 0,
+    "entangle": 0,
+    "blitz": 67,
+    "barrage": 0,
+    "bind": 0,
+    "adjacentSnare": 0,
+    "arm": "v16.4",
+    "rival": "v15.3",
+    "collect": false,
+    "loadout": "random",
+    "temperature": 1,
+    "stream": 4238103714,
+    "escape": true,
+    "trial": 0,
+    "choices": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "confirmed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": [],
+    "trace": [
+      {
+        "frame": 100,
+        "hunter": [
+          3108,
+          3698
+        ],
+        "runner": [
+          3110,
+          3699
+        ],
+        "sight": true,
+        "requested": {
+          "cast": 1,
+          "component": 12871
+        },
+        "routes": 0
+      },
+      {
+        "frame": 200,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 300,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 400,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 500,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 600,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 700,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 800,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 900,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1000,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1100,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1200,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1300,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1400,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1500,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1600,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1700,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1800,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1900,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2000,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2100,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2200,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2300,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2400,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2500,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2600,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2700,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2800,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2900,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      },
+      {
+        "frame": 3000,
+        "hunter": [
+          3132,
+          3684
+        ],
+        "runner": [
+          3132,
+          3682
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 1
+        },
+        "routes": 0
+      }
+    ],
+    "routes": 0,
+    "decisions": [
+      1,
+      25,
+      0,
+      0,
+      36,
+      36,
+      0
+    ],
+    "retained": 13,
+    "windows": 73,
+    "changes": 0,
+    "walks": 55,
+    "moved": 63,
+    "grad": [],
+    "damage": 100,
+    "hits": 12,
+    "cycles": 33,
+    "cleave": 4,
+    "sword": 1,
+    "chain": 0,
+    "errors": 0,
+    "actions": 1784486413,
+    "win": 0,
+    "dead": 0,
+    "away": 0,
+    "score": 0
+  },
+  {
+    "panel": "wilderness",
+    "cell": "pursuit22",
+    "seed": 3781013008,
+    "side": 1,
+    "opening": [
+      3102,
+      3689,
+      3099,
+      3689
+    ],
+    "kit": "c11137a1dff7781501522fd9892a63dc56ce23a0fc3a40cb045d55edbf4c5cca",
+    "ticks": 3000,
+    "timeout": 1,
+    "result": "timeout",
+    "violations": 0,
+    "unconfirmed": 0,
+    "skull": 0,
+    "premature": 0,
+    "rooted": 3,
+    "under": 11,
+    "stacked": 12,
+    "adjacent": 9,
+    "snare": 0,
+    "entangle": 0,
+    "blitz": 15,
+    "barrage": 0,
+    "bind": 0,
+    "adjacentSnare": 0,
+    "arm": "v16.4",
+    "rival": "v16.3",
+    "collect": false,
+    "loadout": "random",
+    "temperature": 1,
+    "stream": 1888361285,
+    "escape": true,
+    "trial": 0,
+    "choices": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "confirmed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": [],
+    "trace": [
+      {
+        "frame": 100,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 200,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 300,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 400,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 500,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 600,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 700,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 800,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 900,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1000,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1100,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1200,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1300,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1400,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1500,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1600,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1700,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1800,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 1900,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2000,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2100,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2200,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2300,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2400,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2500,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2600,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2700,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2800,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 2900,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      },
+      {
+        "frame": 3000,
+        "hunter": [
+          3128,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": false,
+        "requested": {
+          "attack": 2
+        },
+        "routes": 0
+      }
+    ],
+    "routes": 0,
+    "decisions": [
+      1,
+      6,
+      0,
+      0,
+      0,
+      29,
+      0
+    ],
+    "retained": 10,
+    "windows": 64,
+    "changes": 0,
+    "walks": 43,
+    "moved": 48,
+    "grad": [],
+    "damage": 80,
+    "hits": 9,
+    "cycles": 16,
+    "cleave": 0,
+    "sword": 0,
+    "chain": 1,
+    "errors": 0,
+    "actions": 3805527702,
+    "win": 0,
+    "dead": 0,
+    "away": 0,
+    "score": 0
+  },
+  {
+    "panel": "wilderness",
+    "cell": "pursuit22",
+    "seed": 3781013008,
+    "side": 0,
+    "opening": [
+      3099,
+      3689,
+      3102,
+      3689
+    ],
+    "kit": "4b0fdd7af747ea50d31deaa2adaacf6a1231041f1d9add46c9fed615be5c63e8",
+    "ticks": 224,
+    "timeout": 0,
+    "result": "ko",
+    "violations": 0,
+    "unconfirmed": 0,
+    "skull": 0,
+    "premature": 0,
+    "rooted": 5,
+    "under": 13,
+    "stacked": 13,
+    "adjacent": 9,
+    "snare": 0,
+    "entangle": 0,
+    "blitz": 67,
+    "barrage": 0,
+    "bind": 0,
+    "adjacentSnare": 0,
+    "arm": "v16.4",
+    "rival": "v15.3",
+    "collect": false,
+    "loadout": "random",
+    "temperature": 1,
+    "stream": 4238103714,
+    "escape": true,
+    "trial": 1,
+    "choices": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "confirmed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": [],
+    "trace": [
+      {
+        "frame": 100,
+        "hunter": [
+          3108,
+          3698
+        ],
+        "runner": [
+          3110,
+          3699
+        ],
+        "sight": true,
+        "requested": {
+          "cast": 1,
+          "component": 12871
+        },
+        "routes": 0
+      },
+      {
+        "frame": 200,
+        "hunter": [
+          3131,
+          3686
+        ],
+        "runner": [
+          3131,
+          3686
+        ],
+        "sight": true,
+        "requested": {
+          "walk": [
+            3130,
+            3686
+          ]
+        },
+        "routes": 1
+      }
+    ],
+    "routes": 1,
+    "decisions": [
+      1,
+      28,
+      0,
+      0,
+      36,
+      54,
+      0
+    ],
+    "retained": 24,
+    "windows": 112,
+    "changes": 1,
+    "walks": 84,
+    "moved": 89,
+    "grad": [],
+    "damage": 151,
+    "hits": 16,
+    "cycles": 42,
+    "cleave": 5,
+    "sword": 1,
+    "chain": 0,
+    "errors": 0,
+    "actions": 2801056423,
+    "win": 0,
+    "dead": 1,
+    "away": 0,
+    "score": 0
+  },
+  {
+    "panel": "wilderness",
+    "cell": "pursuit22",
+    "seed": 3781013008,
+    "side": 1,
+    "opening": [
+      3102,
+      3689,
+      3099,
+      3689
+    ],
+    "kit": "c11137a1dff7781501522fd9892a63dc56ce23a0fc3a40cb045d55edbf4c5cca",
+    "ticks": 152,
+    "timeout": 0,
+    "result": "ko",
+    "violations": 0,
+    "unconfirmed": 0,
+    "skull": 0,
+    "premature": 0,
+    "rooted": 4,
+    "under": 19,
+    "stacked": 20,
+    "adjacent": 13,
+    "snare": 0,
+    "entangle": 0,
+    "blitz": 22,
+    "barrage": 0,
+    "bind": 0,
+    "adjacentSnare": 0,
+    "arm": "v16.4",
+    "rival": "v16.3",
+    "collect": false,
+    "loadout": "random",
+    "temperature": 1,
+    "stream": 1888361285,
+    "escape": true,
+    "trial": 1,
+    "choices": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "confirmed": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": [],
+    "trace": [
+      {
+        "frame": 100,
+        "hunter": [
+          3131,
+          3698
+        ],
+        "runner": [
+          3132,
+          3698
+        ],
+        "sight": true,
+        "requested": null,
+        "routes": 1
+      }
+    ],
+    "routes": 2,
+    "decisions": [
+      4,
+      7,
+      0,
+      0,
+      0,
+      45,
+      0
+    ],
+    "retained": 18,
+    "windows": 102,
+    "changes": 1,
+    "walks": 70,
+    "moved": 89,
+    "grad": [],
+    "damage": 154,
+    "hits": 15,
+    "cycles": 26,
+    "cleave": 0,
+    "sword": 0,
+    "chain": 1,
+    "errors": 0,
+    "actions": 2114434274,
+    "win": 1,
+    "dead": 0,
+    "away": 0,
+    "score": 1
+  }
+]
