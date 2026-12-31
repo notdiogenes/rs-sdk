@@ -1,0 +1,60 @@
+{
+  "blocks": [
+    [
+      "arena",
+      "escape22",
+      3702002000,
+      16
+    ],
+    [
+      "wilderness",
+      "escape22",
+      3702003000,
+      16
+    ],
+    [
+      "arena",
+      "escape30",
+      3702012000,
+      16
+    ],
+    [
+      "wilderness",
+      "escape30",
+      3702013000,
+      16
+    ]
+  ],
+  "results": [
+    {
+      "temperature": 0.3,
+      "starts": 128,
+      "score": 0.234375,
+      "win": 30,
+      "away": 89,
+      "timeout": 1,
+      "changes": 0,
+      "windows": 4442
+    },
+    {
+      "temperature": 0.55,
+      "starts": 128,
+      "score": 0.234375,
+      "win": 30,
+      "away": 89,
+      "timeout": 1,
+      "changes": 2,
+      "windows": 4493
+    },
+    {
+      "temperature": 1.0,
+      "starts": 128,
+      "score": 0.2890625,
+      "win": 37,
+      "away": 83,
+      "timeout": 3,
+      "changes": 106,
+      "windows": 4920
+    }
+  ]
+}
