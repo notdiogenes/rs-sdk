@@ -623,9 +623,23 @@ def compare(a, b):
     )
 
 
-def report(ids):
+# Historical verification uses the exact release source. Publishing a new
+# receipt still requires the local working tree to match all reported hashes.
+RELEASED = "cd85ca1805f519365ff3d431f8d6c4f706f74528"
+
+
+def archived_hashes():
+    return {
+        name: hashlib.sha256(subprocess.check_output(
+            ["git", "show", RELEASED + ":" + str(LOCK / (name + ".ts"))], cwd=REPO
+        )).hexdigest()
+        for name in FILES
+    }
+
+
+def report(ids, *, archived=False):
     check_schedule()
-    if ids["updated"] != hashes(REPO) or set(ids["original"]) != set(FILES):
+    if ids["updated"] != (archived_hashes() if archived else hashes(REPO)) or set(ids["original"]) != set(FILES):
         raise ValueError("Controller no longer frozen")
     a, b = map(load, ARMS)
     for rows in (a, b):
@@ -658,7 +672,7 @@ def report(ids):
 
 def verify():
     receipt = read(OUT / "comparison.json")
-    if digest(receipt) != digest(report(receipt["controllerSHA256"])):
+    if digest(receipt) != digest(report(receipt["controllerSHA256"], archived=True)):
         raise ValueError("Changed evidence")
     return receipt
 

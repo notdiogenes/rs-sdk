@@ -53,7 +53,7 @@ function describe(a: Order) {
     return 'charge';
 }
 
-type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
+type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; weights: number[]; guided?: import('./guided-execution.js').Guidance; allowRescue?: boolean } | { v15: number[]; pursuit?: boolean; explore?: number; fork?: import('./v15-sequence.js').Fork; audit?: import('./v15.js').V15Audit; allowRescue: false };
 
 // A separate local entry point lets a frozen candidate exercise the same contact,
 // rules and packet checks. Fleet Desk keeps the released controller by default.
@@ -63,6 +63,8 @@ export function candidateCombat(resolve: Candidate): DuelFactory {
 }
 function createCombat(resolve: Candidate | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     let learnedRoutes = false;
+    let recording = false;
+    let execution = '';
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
     let bound: Snapshot['duel'] = start.duel;
@@ -193,7 +195,15 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
         };
         const candidate = actor ? undefined : resolve?.(wild ? policy : 'deathmatch', safety);
         if (!actor) learnedRoutes = !!wild && policy === 'escape' && candidate?.allowRescue === false && surface;
+        if (candidate) recording = 'guided' in candidate && !!candidate.guided;
+        execution = '';
         actor ??= combatSession({
+            traceExecution(event, original) {
+                const intent = [...original.extras, original.primary].map(a => a ? describe(a) : 'wait').join(', ');
+                execution = 'intent ' + intent + ' · ' + event.reason + ' · cooldown ' + event.readyIn +
+                    ' · hold ' + Math.max(0,event.left) + (event.opportunity ? ' · cast available' : '') +
+                    (event.window ? ' · step available' : '');
+            },
             ...candidate,
             safety,
             mode: wild ? policy : 'deathmatch',
@@ -296,18 +306,19 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                     .filter(n => n >= 12)
                     .map(name)
                     .join(', ') || 'No protection';
+        let reason = '';
         const send = (a: Order) => {
-            const now = game.pvpFrame(wild?.slot);
-            if (wild && (!confirmed || actor?.rescue) && !('walk' in a || 'eat' in a || 'pray' in a)) return false;
-            if (
-                !now ||
-                !authorized(now) ||
-                now.weapon !== v.weapon ||
-                now.autoSpell ||
-                now.combat?.foeX !== c.foeX ||
-                now.combat.foeZ !== c.foeZ
-            )
+            const block = (why: string) => {
+                reason = why;
                 return false;
+            };
+            const now = game.pvpFrame(wild?.slot);
+            if (wild && (!confirmed || actor?.rescue) && !('walk' in a || 'eat' in a || 'pray' in a)) return block('retaliation unconfirmed or disengaging');
+            if (!now || !authorized(now)) return block('authorization lost');
+            if (now.weapon !== v.weapon) return block('weapon changed');
+            if (now.autoSpell) return block('autocast enabled');
+            if (now.combat?.foeX !== c.foeX || now.combat.foeZ !== c.foeZ) return block('target moved');
+            reason = 'client refused command';
             const has = (slot: number, id: number) => now.pack.some(([s, item, n]) => s === slot && item === id && n > 0);
             if ('pray' in a) {
                 if (rules.noPrayer || now.prayer <= 0 || a.pray < 0 || a.pray > 14) return false;
@@ -322,6 +333,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                         ? a.walk[1] >= EDGE_Z - 1 && Math.max(Math.abs(a.walk[0] - c.x), Math.abs(a.walk[1] - c.z)) <= 24
                         : map.walk(0, c.x, c.z, ...a.walk);
                 if (a.via && (!wild || !learnedRoutes || a.via[1] < EDGE_Z || Math.max(Math.abs(a.via[0]-c.x), Math.abs(a.via[1]-c.z)) > 24)) return false;
+                reason = rules.noMovement ? 'movement disabled' : !allowed ? 'outside path limits' : 'no route';
                 return !rules.noMovement && allowed && game.walkTo(...a.walk, true, a.via).moved;
             }
             if ('eat' in a) {
@@ -329,7 +341,9 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 return !rules.noFood && food.has(id) && has(a.eat, id) && game.useInventoryItem(a.eat, 1);
             }
             if ('equip' in a) {
-                if (!canWear(a.equip) || !has(a.slot, a.equip) || !game.useInventoryItem(a.slot, 2)) return false;
+                if (!canWear(a.equip)) return block('equipment unavailable');
+                if (!has(a.slot, a.equip)) return block('inventory changed');
+                if (!game.useInventoryItem(a.slot, 2)) return block('equipment request refused');
                 if (items[a.equip]?.[0] === 3) weapon = a.equip;
                 return true;
             }
@@ -343,20 +357,14 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
                 );
             if ('rapid' in a) return !rules.noRanged && a.rapid === rapidButton(now.weapon) && game.clickComponent(a.rapid);
             if ('cast' in a) {
-                if (
-                    now.combat?.magicTab !== (now.ancient ? 12855 : 1151) ||
-                    now.ancient !== v.ancient ||
-                    rules.noMagic ||
-                    a.cast !== target.slot ||
-                    distance > 9 ||
-                    !map.sight(0, c.x, c.z, c.foeX, c.foeZ)
-                )
-                    return false;
+                if (now.combat.magicTab !== (now.ancient ? 12855 : 1151) || now.ancient !== v.ancient) return block('spellbook changed');
+                if (rules.noMagic) return block('magic disabled');
+                if (a.cast !== target.slot) return block('target changed');
+                if (distance > 9) return block('out of range');
+                if (!map.sight(0, c.x, c.z, c.foeX, c.foeZ)) return block('no line of sight');
                 const kit = supplies({ ...frame, pack: now.pack }, { ...frame, magic: now.magic });
-                return (
-                    kit.magic.some(m => m.spell.component === a.component) &&
-                    !!game.spellOnPlayer?.(target.slot, a.component, false).success
-                );
+                if (!kit.magic.some(m => m.spell.component === a.component)) return block('spell or runes unavailable');
+                return !!game.spellOnPlayer?.(target.slot, a.component, false).success || block('spell packet refused');
             }
             if ('attack' in a) {
                 const ranged = weaponStyle(weapon) === 'ranged';
@@ -370,17 +378,28 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             return false;
         };
         const log: string[] = [];
+        let failed = false;
         for (const order of [...orders.extras, orders.primary]) {
+            if (failed && order) {
+                log.push(describe(order) + ' skipped after blocked prerequisite');
+                continue;
+            }
             if (!order) continue;
             const ok = send(order);
-            log.push(describe(order) + (ok ? '' : ' (blocked)'));
-            if (!ok) break;
+            log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
+            if (!ok && !recording) break;
+            failed = !ok;
         }
         return {
             status:
                 (actor.rescue ? 'Disengaging · ' : 'Full Combat · ') + target.opponent.slice(target.opponent.indexOf('/') + 1),
             decision: 'Opponent · ' + style + ' · ' + prayer,
-            record: log.length ? tick + ' · Requested ' + log.join(', ') : undefined
+            record: recording ? [
+                'Tick ' + tick, execution || 'Stride policy', log.join(', ') || 'wait',
+                'observed gap ' + distance + ' · HP ' + v.hp + ' · weapon ' + v.weapon,
+                foe.castEffect === undefined ? '' : 'target effect ' + foe.castEffect,
+                targetDamage === undefined ? '' : 'target damage ' + targetDamage
+            ].filter(Boolean).join(' · ') : log.length ? tick + ' · Requested ' + log.join(', ') : undefined
         };
     }
     return {

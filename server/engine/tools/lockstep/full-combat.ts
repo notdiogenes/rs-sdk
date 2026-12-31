@@ -1,3 +1,4 @@
+import { guidedExecution, type Guidance, type Execution } from './guided-execution.js';
 import { autonomous, type V15Audit } from './v15.js';
 import { rapidButton, type Efficiency, type EfficiencyTable } from './combat-efficiency.js';
 import { spacingTile } from './reversal.js';
@@ -58,6 +59,8 @@ export type CombatConfig = {
     efficiency?: EfficiencyTable;
     // Benchmark control for isolating translation loss on the trained equipment.
     forceTranslation?: boolean;
+    guided?: Guidance;
+    traceExecution?: (event: Execution, original: Orders, result: Orders) => void;
     backbone?: Backbone;
     weights?: number[];
     routeTrace?: number[][];
@@ -105,6 +108,7 @@ export function fullCombat(config: CombatConfig) {
     // Only the distilled controller translates Arena freeze intent. Historical
     // checkpoints retain the interpretation they were evaluated with.
     const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
+    const execute = config.guided && holds && (config.duel || config.mode === 'deathmatch') ? guidedExecution(config, config.guided) : undefined;
     let selfLeft = 0;
     let model: Decision,
         area = false;
@@ -383,6 +387,12 @@ export function fullCombat(config: CombatConfig) {
             const base = step(t, v);
             const result = !stopped && adjust ? adjust(t, v, base) : base;
             if (selfLeft > 0 && result.primary && 'walk' in result.primary) result.primary = null;
+            if (execute && !calibrated && !stopped) {
+                let event: Execution | undefined;
+                const orders = execute(v, result, Math.max(0,ready-t), selfLeft > 0, e => { event = e; });
+                if (event) config.traceExecution?.(event, result, orders);
+                return orders;
+            }
             return result;
         },
         stop() {

@@ -110,7 +110,9 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
     expect(shell).toContain('<option value="stride" selected>v15 · Stride · Frontier</option>');
+    expect(shell).toContain('<option value="guided">v15.1 · Stride · Candidate</option>');
     expect(shell).toContain('<option value="break-contact">v14 · Break Contact</option>');
+    expect(shell).toContain('id="pvp-save-trace"');
     expect(shell).toContain('id="pvp-safety"');
     expect(shell).toContain('value="50" selected');
     expect(shell).not.toContain('Duel Arena only');

@@ -172,7 +172,7 @@ function label(a: Input) {
     return 'retreat to ' + a.walk.join(', ');
 }
 
-export function installAssistant(game: Game, combat: Record<'stride' | 'break-contact', DuelFactory>) {
+export function installAssistant(game: Game, combat: Record<'stride' | 'guided' | 'break-contact', DuelFactory>) {
     const get = <T extends HTMLElement>(id: string) => document.getElementById('pvp-' + id) as T;
     const mode = get<HTMLSelectElement>('mode');
     const model = get<HTMLSelectElement>('model');
@@ -180,6 +180,15 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'break-co
     const status = get('status');
     const history = get('history');
     const button = get<HTMLButtonElement>('arm');
+    const saveTrace = get<HTMLButtonElement>('save-trace');
+    const trace: string[] = [];
+    saveTrace.onclick = () => {
+        const link = document.createElement('a');
+        link.download = 'v15.1-decisions.txt';
+        link.href = URL.createObjectURL(new Blob([trace.join('\n') + '\n'], { type: 'text/plain' }));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
     const readout = get('decision');
     const fullHint = get('full-hint');
     const preference = get('preference');
@@ -206,18 +215,24 @@ export function installAssistant(game: Game, combat: Record<'stride' | 'break-co
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
+            if (mode.value === 'full' && model?.value === 'guided') {
+                trace.push(record);
+                saveTrace.hidden = false;
+            }
             const item = document.createElement('li');
             item.textContent = record;
             history.prepend(item);
             if (history.childElementCount > 30) history.lastElementChild?.remove();
         }
     }, undefined, (...args) => {
-        const selected = model?.value === 'break-contact' ? 'break-contact' : 'stride';
+        const selected = model?.value === 'break-contact' || model?.value === 'guided' ? model.value : 'stride';
         return combat[selected](...args);
     });
     button.onclick = () => {
         if (mode.disabled) controller.stop();
         else {
+            trace.length = 0;
+            saveTrace.hidden = true;
             history.replaceChildren();
             const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
             const value = safety && !safety.disabled ? Number(safety.value) : 50;

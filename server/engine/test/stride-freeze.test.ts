@@ -164,3 +164,40 @@ test('a confirmed Snare suppresses repeat holds until duration and immunity expi
     }
     expect(actor.step(22, target).primary).toEqual(snare);
 });
+
+import { guidedExecution } from '../tools/lockstep/guided-execution.js';
+
+test('v15.1 counts only eligible opportunities and keeps a resolved hold', () => {
+    const { config, v } = setup();
+    const frame = { ...v, overhead: 0, freezeLeft: -6 };
+    const strike = { extras: [], primary: { attack: 23 } };
+    const cast = { extras: [], primary: { cast: 23, component: 1582 } };
+    const decide = guidedExecution(config, { patience: 1, exit: 1, recovery: true });
+    const observe = () => {};
+    for (const delta of [{ freezeLeft: -5 }, { rules: { noMagic: true } }, { rules: { noMovement: true } }, { pack: [] }, { overhead: 32 }]) {
+        expect(decide({ ...frame, ...delta }, strike, 0, false, observe)).toBe(strike);
+    }
+    expect(decide(frame, strike, 0, true, observe)).toBe(strike);
+    expect(decide(frame, strike, 1, false, observe)).toBe(strike);
+    expect(decide(frame, strike, 0, false, observe)).toBe(strike);
+    expect(decide(frame, strike, 0, false, observe)).toEqual(cast);
+    expect(decide(frame, cast, 0, false, observe)).toBe(cast);
+});
+
+test('v15.1 repairs a missing step only with a hold, cooldown and exit', () => {
+    const { config, v } = setup();
+    const frame = { ...v, freezeLeft: 10 };
+    const idle = { extras: [], primary: null };
+    const decide = guidedExecution(config, { patience: 1, exit: 1, recovery: true });
+    const observe = () => {};
+    expect(decide(frame, idle, 4, true, observe)).toBe(idle);
+    expect(decide(frame, idle, 1, false, observe)).toBe(idle);
+    expect(decide({ ...frame, freezeLeft: 3 }, idle, 4, false, observe)).toBe(idle);
+    config.map.walk = () => false;
+    expect(decide(frame, idle, 4, false, observe)).toBe(idle);
+    config.map.walk = () => true;
+    expect(decide(frame, idle, 4, false, observe).primary).toEqual({ walk: [v.foeX, v.foeZ] });
+    const overlap = { ...frame, x: v.foeX!, foe: { ...v.foe, distance: 0 } };
+    expect(decide(overlap, idle, 2, false, observe).primary).toBeNull();
+    expect(decide(overlap, idle, 1, false, observe).primary).toEqual({ walk: [v.x, v.z] });
+});

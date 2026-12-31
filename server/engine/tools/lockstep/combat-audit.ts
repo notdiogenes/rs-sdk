@@ -7,6 +7,12 @@ import ScriptRunner from '#/engine/script/ScriptRunner.js';
 import World from '#/engine/World.js';
 import type { MobileAction, MobileView } from './tactics.js';
 
+// The pack assigns DB rows independently of spell IDs on each fresh build.
+const ordinarySpells = [
+    ...['strike', 'bolt', 'blast', 'wave'].flatMap(tier => ['wind', 'water', 'earth', 'fire'].map(element => element + '_' + tier)),
+    'bind', 'snare', 'entangle'
+].map(name => 'magic_spell_' + name);
+
 type Roll = {
     tick: number;
     side: number;
@@ -72,14 +78,13 @@ export function combatAudit(players: Player[], side: number, compact = false) {
             if (ancient && !ice) error = 'Unexpected ancient spell row ' + spell.intLocals[0];
             const ordinary = magic && spell.script.info.scriptName === '[proc,pvp_default_spell]';
             // pvp_default_spell receives a spell ID, then resolves its DB row into $spell_data.
-            // Entangle, for example, has ID 48 and row 18.
-            const row = ordinary ? spell.intLocals[1] : -1;
+            const row = ordinary ? ordinarySpells.indexOf(DbRowType.get(spell.intLocals[1])?.debugname ?? '') : -1;
             const wave = row === 15; // Fire Wave, even with a whip
             const elemental = row >= 0 && row < 15;
             const bind = ordinary && row >= 16 && row <= 18;
-            // dbrow.pack 0..15 are Wind Strike through Fire Wave, then the three binds.
+            // Indices 0..15 are Wind Strike through Fire Wave, then the three binds.
             const power = [2,4,6,8,9,10,11,12,13,14,15,16,17,18,19,20,0,2,5][row];
-            if (ordinary && power === undefined) error = 'Unexpected ordinary spell row ' + row;
+            if (ordinary && power === undefined) error = 'Unexpected ordinary spell row ' + spell.intLocals[1];
             const strike = magic && spell.script.info.scriptName === '[proc,pvp_saradomin_strike]';
             const charged = Number(source.getVar(272)) > 0 && source.invGetSlot(94, 1)?.id === (strike ? 2412 : 2414) &&
                 source.invGetSlot(94, 3)?.id === (strike ? 2415 : 2417);

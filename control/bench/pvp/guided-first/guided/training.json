@@ -1,0 +1,210 @@
+{
+  "actions": [
+    {
+      "patience": 0,
+      "exit": 1
+    },
+    {
+      "patience": 0,
+      "exit": 2
+    },
+    {
+      "patience": 1,
+      "exit": 1
+    },
+    {
+      "patience": 1,
+      "exit": 2
+    },
+    {
+      "patience": 3,
+      "exit": 1
+    },
+    {
+      "patience": 3,
+      "exit": 2
+    }
+  ],
+  "rounds": [
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4181000000,
+          24
+        ],
+        [
+          "duel",
+          "duel",
+          4181001000,
+          24
+        ],
+        [
+          "wilderness",
+          "deathmatch22",
+          4181002000,
+          24
+        ]
+      ],
+      "update": [
+        {
+          "action": 0,
+          "starts": 144,
+          "wins": 53,
+          "returnSum": 62.412000000000006,
+          "value": 0.4334166666666665,
+          "visits": 144
+        },
+        {
+          "action": 1,
+          "starts": 144,
+          "wins": 51,
+          "returnSum": 60.31057142857143,
+          "value": 0.41882341269841283,
+          "visits": 144
+        },
+        {
+          "action": 2,
+          "starts": 144,
+          "wins": 54,
+          "returnSum": 63.318285714285715,
+          "value": 0.4397103174603172,
+          "visits": 144
+        },
+        {
+          "action": 3,
+          "starts": 144,
+          "wins": 53,
+          "returnSum": 62.14514285714286,
+          "value": 0.43156349206349226,
+          "visits": 144
+        },
+        {
+          "action": 4,
+          "starts": 144,
+          "wins": 59,
+          "returnSum": 68.05542857142858,
+          "value": 0.47260714285714306,
+          "visits": 144
+        },
+        {
+          "action": 5,
+          "starts": 144,
+          "wins": 55,
+          "returnSum": 64.11028571428572,
+          "value": 0.4452103174603177,
+          "visits": 144
+        }
+      ],
+      "retained": [
+        4,
+        5,
+        2
+      ]
+    },
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4181100000,
+          48
+        ],
+        [
+          "duel",
+          "duel",
+          4181101000,
+          48
+        ],
+        [
+          "wilderness",
+          "deathmatch30",
+          4181102000,
+          48
+        ]
+      ],
+      "update": [
+        {
+          "action": 4,
+          "starts": 288,
+          "wins": 132,
+          "returnSum": 150.57628571428572,
+          "value": 0.5060919312169312,
+          "visits": 432
+        },
+        {
+          "action": 5,
+          "starts": 288,
+          "wins": 128,
+          "returnSum": 146.34342857142857,
+          "value": 0.4871613756613757,
+          "visits": 432
+        },
+        {
+          "action": 2,
+          "starts": 288,
+          "wins": 127,
+          "returnSum": 145.8422857142857,
+          "value": 0.48416798941798955,
+          "visits": 432
+        }
+      ],
+      "retained": [
+        4,
+        5
+      ]
+    },
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4181200000,
+          72
+        ],
+        [
+          "duel",
+          "duel",
+          4181201000,
+          72
+        ],
+        [
+          "wilderness",
+          "deathmatch22",
+          4181202000,
+          72
+        ]
+      ],
+      "update": [
+        {
+          "action": 4,
+          "starts": 432,
+          "wins": 181,
+          "returnSum": 209.1057142857143,
+          "value": 0.495066468253969,
+          "visits": 864
+        },
+        {
+          "action": 5,
+          "starts": 432,
+          "wins": 175,
+          "returnSum": 202.8077142857143,
+          "value": 0.47831183862433846,
+          "visits": 864
+        }
+      ],
+      "retained": [
+        4
+      ]
+    }
+  ],
+  "starts": 2592,
+  "model": {
+    "version": "15.1",
+    "guidance": {
+      "patience": 3,
+      "exit": 1
+    }
+  }
+}

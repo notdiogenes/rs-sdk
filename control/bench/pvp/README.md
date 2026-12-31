@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15.1 · Stride candidate, guided execution and local results](GUIDED.md) · [Final comparison](guided-referee/comparison.json)
+
 [v15 · Stride, shared freeze and walk-under mechanics](FREEZE-PARITY.md) · [Paired Referee benchmark](freeze-parity-referee/comparison.json)
 
 [v15 · Stride, continued distillation](STRIDE-NEXT.md) · [Arena qualification](stride-stable-referee/qualification.json) · [Browser qualification](stride-stable-referee/browser/study.json)

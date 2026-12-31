@@ -863,3 +863,81 @@ test('Stride · a melee-distance protection switch sends Snare to the assigned d
     expect([...out.data.slice(0, out.pos)]).toEqual([138, 0, 1, 6, 46]);
     actor.stop();
 });
+
+const { guidedBrowser } = await import('./guided-candidate');
+for (const hit of [true, false]) {
+    test('Guided Stride decodes a Snare ' + (hit ? 'hit, walks under and exits' : 'miss without stepping under'), async () => {
+        const { c, control, plan, say, tick } = await fullRing(0, 1383);
+        control.stop();
+        c.statEffectiveLevel[6] = 50;
+        const runes = [1, 60, 80];
+        IfType.list[3214] = { linkObjType: [4152, 562, 558], linkObjNumber: runes } as any;
+        const out = c.out = new Packet(new Uint8Array(256));
+        delete c.walkTo;
+        delete c.tryMove;
+        c.localPlayer.routeX = [2];
+        c.localPlayer.routeZ = [2];
+        c.dirMap = new Int32Array(104 * 104);
+        c.distMap = new Int32Array(104 * 104);
+        c.routeX = new Int32Array(4096);
+        c.routeZ = new Int32Array(4096);
+        c.keyHeld = new Int32Array(128);
+        c.projectTileToScreen = () => null;
+        const records: string[] = [];
+        const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, guidedBrowser);
+        actor.arm('full', plan, 'deathmatch');
+        say('FIGHT!');
+        c.players[1].headicons = 32;
+        tick();
+        out.pos = 0;
+        c.players[1].headicons = 8;
+        tick();
+        expect([...out.data.slice(0, out.pos)]).toEqual([138, 0, 1, 6, 46]);
+        expect(records.at(-1)).toContain('cast snare sent');
+        out.pos = 0;
+        runes[1] -= 3;
+        runes[2] -= 4;
+        c.getPlayerPosDecodeExtended(c.players[1], 1, PlayerUpdate.SPOTANIM, new Packet(Uint8Array.of(0, hit ? 180 : 85, 0, 0, 0, 0)));
+        tick(false);
+        c.pvpSignals.clear();
+        if (hit) {
+            expect(records.at(-1)).toContain('walk under');
+            expect(records.at(-1)).toContain('target effect 180');
+            expect(out.data[0]).toBe(234);
+            c.localPlayer.routeX[0] = 3;
+            out.pos = 0;
+            tick(false);
+            tick(false);
+            expect(out.pos).toBe(0);
+            tick(false);
+            expect(records.at(-1)).toContain('step out');
+            expect(out.data[0]).toBe(234);
+        } else {
+            expect(records.at(-1)).not.toContain('walk under');
+            expect(out.pos).toBe(0);
+        }
+        actor.stop();
+    });
+}
+
+test('Guided Stride records a failed staff switch and suppresses the dependent Snare', async () => {
+    const { c, control, plan, say, tick } = await fullRing(0, 4151);
+    control.stop();
+    c.statEffectiveLevel[6] = 50;
+    IfType.list[3214] = { linkObjType: [1384, 562, 558], linkObjNumber: [1, 60, 80] } as any;
+    c.useInventoryItem = () => false;
+    const records: string[] = [];
+    const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, guidedBrowser);
+    const out = c.out = new Packet(new Uint8Array(256));
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    c.players[1].headicons = 32;
+    tick();
+    c.players[1].headicons = 8;
+    out.pos = 0;
+    tick();
+    expect(out.pos).toBe(0);
+    expect(records.at(-1)).toContain('equipment request refused');
+    expect(records.at(-1)).toContain('cast snare skipped after blocked prerequisite');
+    actor.stop();
+});

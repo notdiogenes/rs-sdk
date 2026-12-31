@@ -9,8 +9,12 @@ const base = 'https://example.test/pvp';
 const action = { Origin: 'https://example.test', 'X-Fleet-Action': 'pvp' };
 const request = (op?: string, method = 'GET', token = '', headers = {}) =>
     new Request(base + (op ? '?op=' + op : ''), { method, headers: { ...headers, ...(token ? {Cookie: token} : {}) } });
-const post = (op: string, token = '', headers = action) => request(op, 'POST', token, headers);
-const cookie = (response: Response) => response.headers.get('Set-Cookie')!.split(';')[0];
+const post = (op: string, token = '', headers: Record<string, string> = action) => request(op, 'POST', token, headers);
+const cookie = (response: Response) => {
+    const value = response.headers.get('Set-Cookie')?.split(';')[0];
+    if (!value) throw Error('Expected a PvP guest cookie');
+    return value;
+};
 
 test('guest sessions isolate world operations, protect archives, and expire independently', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'guest-pvp-'));

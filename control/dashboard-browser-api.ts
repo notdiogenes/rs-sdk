@@ -30,6 +30,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <option value="observe">Observe</option><option value="defend">Defend</option><option value="retaliate">Retaliate</option><option value="full">Full Combat</option></select>
 <select id="pvp-model" aria-label="Full Combat model" hidden>
 <option value="stride" selected>v15 · Stride · Frontier</option>
+<option value="guided">v15.1 · Stride · Candidate</option>
 <option value="break-contact">v14 · Break Contact</option>
 </select>
 <small id="pvp-full-hint" hidden>Wilderness needs Auto Retaliate · Turn off autocast</small>
@@ -47,6 +48,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run if supplies are low or your weapon is unrecognized. On the mapped level 22 lane it can turn east through level 23. On the level 30 lane it can turn west. Check logout yourself when you break contact. The assistant never logs you out. Retaliate with Deathmatch and Defend leave movement to you. Retaliate checks single-target autocasts such as Wind Bolt against your staff, spellbook, Magic level and runes. Use Defend for area spells or manual casting.</p>
 <p>Equipped gear suggests a style. A visible cast, attack animation or incoming projectile can override it. Selected shows a choice. Active confirms the prayer in game.</p>
 <p>Stop ends helper requests. Your in-game settings, active prayers and queued movement or attacks stay under game control. The last 30 decisions stay in this window.</p>
+<button type="button" id="pvp-save-trace" hidden>Download v15.1 decision trace</button>
 <ol id="pvp-history" aria-label="Recent assistant decisions"></ol></details></section></main>
 <script type="module" src="/bots/activity?view=browser&amp;file=game"></script></html>`;
 

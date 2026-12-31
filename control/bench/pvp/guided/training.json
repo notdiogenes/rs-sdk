@@ -1,0 +1,217 @@
+{
+  "actions": [
+    {
+      "patience": 1,
+      "exit": 1,
+      "recovery": true
+    },
+    {
+      "patience": 1,
+      "exit": 2,
+      "recovery": true
+    },
+    {
+      "patience": 3,
+      "exit": 1,
+      "recovery": true
+    },
+    {
+      "patience": 3,
+      "exit": 2,
+      "recovery": true
+    },
+    {
+      "patience": 5,
+      "exit": 1,
+      "recovery": true
+    },
+    {
+      "patience": 5,
+      "exit": 2,
+      "recovery": true
+    }
+  ],
+  "rounds": [
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4184000000,
+          16
+        ],
+        [
+          "arena-staff",
+          "deathmatch22",
+          4184001000,
+          16
+        ],
+        [
+          "wilderness",
+          "deathmatch22",
+          4184002000,
+          16
+        ]
+      ],
+      "update": [
+        {
+          "action": 0,
+          "starts": 96,
+          "wins": 43,
+          "returnSum": 52.07571428571429,
+          "value": 0.5424553571428571,
+          "visits": 96
+        },
+        {
+          "action": 1,
+          "starts": 96,
+          "wins": 39,
+          "returnSum": 48.12085714285715,
+          "value": 0.5012589285714286,
+          "visits": 96
+        },
+        {
+          "action": 2,
+          "starts": 96,
+          "wins": 47,
+          "returnSum": 55.99714285714286,
+          "value": 0.5833035714285716,
+          "visits": 96
+        },
+        {
+          "action": 3,
+          "starts": 96,
+          "wins": 45,
+          "returnSum": 53.955714285714286,
+          "value": 0.5620386904761906,
+          "visits": 96
+        },
+        {
+          "action": 4,
+          "starts": 96,
+          "wins": 47,
+          "returnSum": 55.74914285714286,
+          "value": 0.5807202380952381,
+          "visits": 96
+        },
+        {
+          "action": 5,
+          "starts": 96,
+          "wins": 42,
+          "returnSum": 50.764,
+          "value": 0.5287916666666667,
+          "visits": 96
+        }
+      ],
+      "retained": [
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4184100000,
+          32
+        ],
+        [
+          "arena-staff",
+          "deathmatch22",
+          4184101000,
+          32
+        ],
+        [
+          "wilderness",
+          "deathmatch30",
+          4184102000,
+          32
+        ]
+      ],
+      "update": [
+        {
+          "action": 2,
+          "starts": 192,
+          "wins": 97,
+          "returnSum": 114.68400000000001,
+          "value": 0.5926428571428572,
+          "visits": 288
+        },
+        {
+          "action": 4,
+          "starts": 192,
+          "wins": 94,
+          "returnSum": 111.68257142857144,
+          "value": 0.5813601190476189,
+          "visits": 288
+        },
+        {
+          "action": 3,
+          "starts": 192,
+          "wins": 89,
+          "returnSum": 106.682,
+          "value": 0.5577698412698413,
+          "visits": 288
+        }
+      ],
+      "retained": [
+        2,
+        4
+      ]
+    },
+    {
+      "blocks": [
+        [
+          "duel",
+          "staff",
+          4184200000,
+          48
+        ],
+        [
+          "arena-staff",
+          "deathmatch22",
+          4184201000,
+          48
+        ],
+        [
+          "wilderness",
+          "deathmatch22",
+          4184202000,
+          48
+        ]
+      ],
+      "update": [
+        {
+          "action": 2,
+          "starts": 288,
+          "wins": 139,
+          "returnSum": 165.43457142857145,
+          "value": 0.5835342261904775,
+          "visits": 576
+        },
+        {
+          "action": 4,
+          "starts": 288,
+          "wins": 144,
+          "returnSum": 170.01228571428572,
+          "value": 0.5858402777777774,
+          "visits": 576
+        }
+      ],
+      "retained": [
+        4
+      ]
+    }
+  ],
+  "starts": 1728,
+  "model": {
+    "version": "15.1",
+    "guidance": {
+      "patience": 5,
+      "exit": 1,
+      "recovery": true
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "version": "15.1",
+  "guidance": {
+    "patience": 5,
+    "exit": 1,
+    "recovery": true
+  }
+}
