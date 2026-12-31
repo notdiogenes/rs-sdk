@@ -62,7 +62,10 @@ export type Position = {
     duelFloor?: number;
     supplies?: { healing: number; target: number };
     weaponDelay?: number;
-    signals?: { animation?: number; foeAnimation?: number; castEffect?: number };
+    // A translated kit exposes the legal hold and the Arena clock, never a hidden server timer.
+    freezeLeft?: number;
+    binding?: { component?: number };
+    signals?: { impact?: number; animation?: number; foeAnimation?: number; castEffect?: number };
     breakContact?: boolean;
     foeX?: number;
     foeZ?: number;

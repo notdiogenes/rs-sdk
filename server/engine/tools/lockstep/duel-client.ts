@@ -63,6 +63,7 @@ export function observe(self: Player, other: Player, mobile: boolean, kit?: Kit,
                             }
                           : {}),
                       ...(detailed ? { signals: {
+                          impact: self.masks & PlayerInfoProt.SPOT_ANIM ? self.spotanimId : undefined,
                           animation: self.masks & PlayerInfoProt.ANIM ? self.animId : undefined,
                           foeAnimation: other.masks & PlayerInfoProt.ANIM ? other.animId : undefined,
                           castEffect: other.masks & PlayerInfoProt.SPOT_ANIM ? other.spotanimId : undefined

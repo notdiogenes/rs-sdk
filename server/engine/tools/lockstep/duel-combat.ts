@@ -254,7 +254,7 @@ function createCombat(resolve: Candidate | undefined, ...[game, model, start, po
             hits,
             targetDamage,
             overhead: foe.overhead,
-            signals: { animation, foeAnimation: foe.animation, castEffect: foe.castEffect },
+            signals: { animation, impact, foeAnimation: foe.animation, castEffect: foe.castEffect },
             iceCaught: iceEffect(impact ?? -1),
             iceImpact: iceEffect(foe.castEffect ?? -1),
             caught: impact === 179 || !!iceEffect(impact ?? -1),

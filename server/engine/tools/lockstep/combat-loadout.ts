@@ -74,6 +74,9 @@ export function supplies(v: MobileView, cap: Capabilities) {
         for (const spell of spells) {
             const def = costs[spell.name];
             if (spell.ancient !== cap.ancient || !def || cap.magic < def.level || (def.area && !cap.allowArea)) continue;
+            // A Standard hold is illegal during immunity or in a stationary duel.
+            // Ancient ice may still deal damage. Apply the same filter to residual switches.
+            if (v.freezeLeft !== undefined && !spell.ancient && spell.freeze && (rules.noMovement || v.freezeLeft >= -5)) continue;
             const weapon = [...staff, current].find(id =>
                 def.runes.every(([r, n]) => free[id]?.includes(r) || (count.get(r) ?? 0) >= n)
             );

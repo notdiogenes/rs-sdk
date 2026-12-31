@@ -7,3 +7,12 @@ export const ICE = {
 export function iceEffect(effect: number) {
     return effect === ICE.blitz.effect ? ICE.blitz.duration : effect === ICE.barrage.effect ? ICE.barrage.duration : 0;
 }
+
+// IDs are the target animations from the spell rows, not cast or projectile cues.
+// The Burst and Blitz rows use each other's named impact assets.
+export function holdDuration(effect: number | undefined, protectMagic: boolean) {
+    if (effect === undefined) return 0;
+    const standard = effect === 181 ? 8 : effect === 180 ? 16 : effect === 179 ? 24 : 0;
+    if (standard) return protectMagic ? standard / 2 : standard;
+    return effect === 361 ? 8 : effect === 363 ? 16 : iceEffect(effect);
+}

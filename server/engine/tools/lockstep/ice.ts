@@ -75,13 +75,18 @@ export function castWindow(ticks: number) {
 
 // A damage-only hit during a hold or immunity cannot start a fresh clock.
 export function iceClock() {
+    const clock = holdClock();
+    return (t: number, v: MobileView) => clock(t, v.foeX!, v.foeZ!, v.iceImpact);
+}
+
+export function holdClock() {
     let end = -100, x = 0, z = 0;
-    return (t: number, v: MobileView) => {
-        if (end > t && (x !== v.foeX || z !== v.foeZ)) end = t;
-        if (v.iceImpact && t > end + 5) {
-            end = t + v.iceImpact - 1;
-            x = v.foeX!;
-            z = v.foeZ!;
+    return (t: number, tileX: number, tileZ: number, duration?: number) => {
+        if (end > t && (x !== tileX || z !== tileZ)) end = t;
+        if (duration && t > end + 5) {
+            end = t + duration - 1;
+            x = tileX;
+            z = tileZ;
         }
         return end - t;
     };
@@ -91,7 +96,8 @@ export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: n
     chasing: boolean, swap: (id: number) => void, walk?: Line, rooted = false): MobileAction {
     const spell = ICE[plan.spell];
     const count = (id: number) => v.pack!.find(s => s[1] === id)?.[2] ?? 0;
-    const supplied = count(560) >= spell.death && count(555) >= spell.water && count(565) >= 2;
+    // For translated loadouts the resolver already checked staff, book, runes and rules.
+    const supplied = v.binding ? v.binding.component !== undefined : count(560) >= spell.death && count(555) >= spell.water && count(565) >= 2;
     const X = v.foeX!, Z = v.foeZ!, d = v.foe.distance;
     const soon = chasing && left > -5 && left <= 0 && supplied;
     // A four-tick whip swing or five-tick spell must finish by the next legal cast.
@@ -113,6 +119,7 @@ export function iceAction(plan: IcePlan, v: MobileView, left: number, readyIn: n
     const bind = left <= -5 && (chasing || plan.opener);
     const strike = plan.guard === 0 || (v.overhead === 8 && guarded >= plan.guard);
     if (!close && supplied && readyIn <= 0 && d <= 9 && (bind || strike || (d > 1 && plan.range))) {
+        if (v.binding?.component !== undefined) return { cast: v.foe.index, component: v.binding.component };
         swap(4091);
         swap(4093);
         swap(plan.duel?.hide ? 4151 : 2417);

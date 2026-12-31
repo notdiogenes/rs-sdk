@@ -845,3 +845,21 @@ test('Browser qualification · a single movement packet preserves the turn and s
     expect(c.walkTo(3109, 3699, true, [3000, 3689]).moved).toBe(false);
     expect(out.pos).toBe(sent);
 });
+
+test('Stride · a melee-distance protection switch sends Snare to the assigned duelist', async () => {
+    const { c, control, plan, say, tick } = await fullRing(0, 1383);
+    control.stop();
+    c.statEffectiveLevel[6] = 50;
+    IfType.list[3214] = { linkObjType: [4152, 562, 558, 386], linkObjNumber: [1, 3, 4, 1] } as any;
+    const out = c.out = new Packet(new Uint8Array(64));
+    const actor = helper(c, () => {}, undefined, strideCombat(strideStablePolicy));
+    actor.arm('full', plan, 'deathmatch');
+    say('FIGHT!');
+    c.players[1].headicons = 32;
+    tick();
+    out.pos = 0;
+    c.players[1].headicons = 8;
+    tick();
+    expect([...out.data.slice(0, out.pos)]).toEqual([138, 0, 1, 6, 46]);
+    actor.stop();
+});

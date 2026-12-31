@@ -119,7 +119,7 @@ export function fleetFighter(mode: CombatMode, p: Player, other: Player, map: Te
                 foeCycles: foeCycles.slice(),
                 damage: hits,
                 animation: v.signals?.animation,
-                impact: v.iceCaught === 24 ? 367 : v.iceCaught === 32 ? 369 : v.caught ? 179 : undefined,
+                impact: v.signals?.impact ?? (v.iceCaught === 24 ? 367 : v.iceCaught === 32 ? 369 : v.caught ? 179 : undefined),
                 energy: v.energy ?? 0,
                 rapid: p.getVar(43) === 1
             }

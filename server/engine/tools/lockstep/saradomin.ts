@@ -109,7 +109,7 @@ export function pressure(
         const returned = observeTurn?.(t, v.foeZ!);
         const fleeing = observeBreak && observeBreak(t, v);
         if (fleeing) (log.breaks ??= []).push(t);
-        const left = clock?.(t, v);
+        const left = v.freezeLeft ?? clock?.(t, v);
         const choice = controller?.(t, v);
         const switched = opening?.(t, v);
         const reaction = reader?.(t, v, choice?.lead);

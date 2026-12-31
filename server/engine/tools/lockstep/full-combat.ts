@@ -6,6 +6,8 @@ import { dagger, supplies, type Capabilities, type Option, type Table } from './
 import { items } from './combat-items.js';
 import { weaponStyle, protection, type Style } from './combat-read.js';
 import { food } from './assistant.js';
+import { holdDuration } from './ice-effects.js';
+import { holdClock } from './ice.js';
 import { EDGE_Z } from './arena-map.js';
 
 import { arenaOpponent } from './adaptive-opponent.js';
@@ -100,6 +102,10 @@ export function fullCombat(config: CombatConfig) {
     const { map, duel, opponent, weights } = config;
     if (weights && (!config.backbone || ![PARAMETERS, TIDE_PARAMETERS, ADAPTIVE_PARAMETERS, DISTILL_PARAMETERS, STRIDE_PARAMETERS, UNIFIED_PARAMETERS].includes(weights.length) || !weights.every(Number.isFinite)))
         throw Error('Invalid cross-kit policy');
+    // Only the distilled controller translates Arena freeze intent. Historical
+    // checkpoints retain the interpretation they were evaluated with.
+    const holds = weights?.length === DISTILL_PARAMETERS ? { self: holdClock(), target: holdClock() } : undefined;
+    let selfLeft = 0;
     let model: Decision,
         area = false;
     let ready = 0,
@@ -163,6 +169,7 @@ export function fullCombat(config: CombatConfig) {
         }
         // Available stock and legal styles are recalculated after each frame.
         const kit = supplies(v, v);
+        const ice = kit.magic.find(m => m.spell.freeze > 0);
         const policy = config.policy ?? choices[duel ? 'deathmatch' : config.mode];
         selected ??= typeof policy === 'string' ? policy : policy[kit.family];
         opening ??= [v.x, v.z];
@@ -172,7 +179,8 @@ export function fullCombat(config: CombatConfig) {
         const melee = kit.melee[0];
         const ranged = kit.ranged[0];
         const target = v.foe;
-        if (v.iceCaught) frozen = t + v.iceCaught - 1;
+        if (holds) frozen = t + Math.max(0, selfLeft);
+        else if (v.iceCaught) frozen = t + v.iceCaught - 1;
         else if (v.caught) frozen = t + (v.active.includes(12) ? 11 : 23);
 
         const weapon = v.usedWeapon ?? v.swing;
@@ -195,6 +203,7 @@ export function fullCombat(config: CombatConfig) {
         const reserve = remaining + (v.opponentHealing ?? 0);
         const input: MobileView = {
             ...v,
+            binding: holds ? { component: ice?.spell.component } : undefined,
             food: kit.meals.map(m => m[0]),
             weaponDelay: Math.max(0, ready - t),
             supplies: { healing: kit.healing, target: reserve },
@@ -277,6 +286,8 @@ export function fullCombat(config: CombatConfig) {
         }
         const kite = plan.kite && t < ready && ((ranged && items[ranged][3] >= 2) || kit.magic.some(m => m.spell.hit > 0));
         const step = plan.step && !rules.noMelee && t === ready - 2 && v.overhead === 8;
+        // A confirmed Arena hold can generate a walk-under during weapon cooldown.
+        if (v.freezeLeft !== undefined && v.freezeLeft > 0 && primary && 'walk' in primary && walk(...primary.walk)) return orders;
         if (gap === 1 && (step || kite)) {
             const tile = spacingTile(input, map.walk, map.sight);
             // Do not kite indefinitely across the map or advance deeper
@@ -300,9 +311,12 @@ export function fullCombat(config: CombatConfig) {
             walk(approach(v.x, v.foeX!), approach(v.z, v.foeZ!));
             return orders;
         }
-        const ice = spells.find(m => m.spell.freeze > 0);
         const attack = spells.find(m => m.spell.hit > 0 && (m.spell.ancient || !m.spell.freeze));
-        const bind = ice && nextBind <= t && (gap > 1 || selected === 'control' || !!(primary && 'cast' in primary));
+        const requested = !!primary && 'cast' in primary;
+        const available = v.freezeLeft !== undefined ? v.freezeLeft < -5 : nextBind <= t;
+        // Honor the Arena's cast at any distance. Keep the alternate kit's
+        // ranged fallback and the historical controller's cooldown policy.
+        const bind = ice && (holds && requested || available && (gap > 1 || selected === 'control' || requested));
         const magic = gap <= 9 && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!) ? (bind ? ice : attack) : undefined;
         const shot = ranged && gap <= Math.max(1, items[ranged][3]) && map.sight(0, v.x, v.z, v.foeX!, v.foeZ!);
         const atHand = gap === 1 && melee !== undefined;
@@ -311,7 +325,7 @@ export function fullCombat(config: CombatConfig) {
         const wantsSpec = spec && (selected === 'burst' || (target.hp ?? Infinity) <= 38);
         let style: Style;
         if (wantsSpec) style = 'melee';
-        else if (plan.press && atHand && (!ice || nextBind > t || v.overhead === 32)) style = 'melee';
+        else if (plan.press && atHand && (!ice || !available || v.overhead === 32)) style = 'melee';
         else if (atHand && selected === 'contact' && overhead !== 8) style = 'melee';
         else if (magic && (bind || (selected === 'distance' && overhead !== 32))) style = 'magic';
         else if (shot && overhead !== 16 && (selected === 'distance' || !atHand || overhead === 8)) style = 'ranged';
@@ -359,8 +373,17 @@ export function fullCombat(config: CombatConfig) {
     const adjust = weights && weights.length !== PARAMETERS ? tide(config, weights) : undefined;
     return {
         step(t: number, v: CombatFrame) {
+            if (holds && !stopped && v.authorized && v.foe.index === opponent) {
+                const incoming = holdDuration(v.signals?.impact, v.active.includes(12)) || v.iceCaught || (v.caught ? (v.active.includes(12) ? 12 : 24) : 0);
+                const outgoing = holdDuration(v.signals?.castEffect, v.overhead === 32) || v.iceImpact || (v.impact ? (v.overhead === 32 ? 12 : 24) : 0);
+                selfLeft = holds.self(t, v.x, v.z, incoming);
+                const left = holds.target(t, v.foeX!, v.foeZ!, v.rules.noMovement ? 0 : outgoing);
+                v = { ...v, freezeLeft: left, iceCaught: incoming, caught: !!incoming };
+            }
             const base = step(t, v);
-            return !stopped && adjust ? adjust(t, v, base) : base;
+            const result = !stopped && adjust ? adjust(t, v, base) : base;
+            if (selfLeft > 0 && result.primary && 'walk' in result.primary) result.primary = null;
+            return result;
         },
         stop() {
             stopped = true;
