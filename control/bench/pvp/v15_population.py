@@ -33,7 +33,7 @@ def layout(step):
     ]
 
 
-def design(cell, first, n, bank, step):
+def design(cell, first, n, bank, step, *, depths=DEPTHS, masks=(0, 0xAAAAAAAA)):
     games, nets = [], {}
     active = roster(step)
     fixtures = {}
@@ -64,8 +64,8 @@ def design(cell, first, n, bank, step):
                     )
                 if m["verifyEscape"]:
                     m["autonomous"] = True
-                for depth in DEPTHS if m["verifyEscape"] else (None,):
-                    for mask in (0, 0xAAAAAAAA):
+                for depth in depths if m["verifyEscape"] else (None,):
+                    for mask in masks:
                         test = dict(m, explore=stream ^ mask)
                         if depth is not None:
                             test["curriculumDepth"] = depth
@@ -91,7 +91,7 @@ def simulate(folder, step, bank):
     )
 
 
-def collect(path, games):
+def collect(path, games, masks=(0, 0xAAAAAAAA)):
     rows = base.collect(path, games)
     with gzip.open(path) as stream:
         for i, (row, game, r) in enumerate(
@@ -119,7 +119,7 @@ def collect(path, games):
 
             row.update(
                 rival=game["rival"],
-                branch=i % 2,
+                branch=i % len(masks),
                 ticks=r["ticks"],
                 contact=a["contact"],
                 firstOffense=a["firstOffense"],
@@ -129,19 +129,20 @@ def collect(path, games):
                     for t in sorted(set(range(0, len(frames), 12)) | {len(frames) - 1})
                 ],
             )
-            if i % 2:
-                left = games[i - 1]
+            branch = i % len(masks)
+            if branch:
+                left = games[i - branch]
                 if (
                     game
                     != dict(
                         left,
                         mixed=dict(
-                            left["mixed"], explore=left["mixed"]["explore"] ^ 0xAAAAAAAA
+                            left["mixed"], explore=left["mixed"]["explore"] ^ masks[branch]
                         ),
                     )
-                    or row["path"][0] != rows[i - 1]["path"][0]
+                    or row["path"][0] != rows[i - branch]["path"][0]
                 ):
-                    raise ValueError("Unmatched pair")
+                    raise ValueError("Unmatched branch")
     return rows
 
 

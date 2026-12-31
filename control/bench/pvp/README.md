@@ -1,5 +1,7 @@
 # Local PvP melee benchmark
 
+[v15 · Matched Combat](V15-MATCHED.md) · [Matched loadout scorecard](v15-matched-referee/qualification.json)
+
 [v15 · Population Combat, intermediate depths](V15-MIDPOINT.md) · [Matched Arena and browser controls](v15-midpoint-referee/qualification.json)
 
 [v15 · Population Combat](V15-POPULATION.md) · [Matched depth and v14 scorecard](v15-population-referee/qualification.json)

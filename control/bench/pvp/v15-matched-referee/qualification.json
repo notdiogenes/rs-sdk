@@ -1,0 +1,3410 @@
+{
+  "starts": 5120,
+  "seeds": 128,
+  "trials": {
+    "standard": 2304,
+    "open": 768,
+    "depth": 2048
+  },
+  "model": "e01839315b95f4dfba0a710a36a8a396532d9ade111737b0dea22cb5d1c6f2cd",
+  "sha256": "bb009095c96179df7de4f01abd46540752693b6f97b525d97a3cf55b970f96b0",
+  "results": {
+    "fixed": {
+      "panels": {
+        "arena/escape": {
+          "v14": {
+            "win": 0,
+            "death": 29,
+            "double": 0,
+            "escape": 35,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 29,
+            "cast": 183,
+            "attack": 18,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 27,
+            "prayer": 2805,
+            "logout": 19,
+            "west30": 32,
+            "score": 0.546875,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 24,
+            "death": 38,
+            "double": 2,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 40,
+            "cast": 150,
+            "attack": 3477,
+            "noDecisions": 0,
+            "switches": 689,
+            "food": 128,
+            "prayer": 3015,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.1875,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 31,
+            "death": 33,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 33,
+            "cast": 117,
+            "attack": 3386,
+            "noDecisions": 0,
+            "switches": 649,
+            "food": 123,
+            "prayer": 2963,
+            "logout": 0,
+            "west30": 1,
+            "score": 0.2421875,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.3046875,
+                "interval95": [
+                  -0.3828125,
+                  -0.2265625
+                ]
+              },
+              "step0": {
+                "delta": 0.0546875,
+                "interval95": [
+                  -0.0390625,
+                  0.1484375
+                ]
+              }
+            }
+          }
+        },
+        "arena/pursuit": {
+          "v14": {
+            "win": 29,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 35,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 490,
+            "attack": 3602,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 3,
+            "prayer": 2805,
+            "logout": 19,
+            "west30": 32,
+            "score": 0.453125,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 3,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 61,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 61,
+            "attack": 2491,
+            "noDecisions": 0,
+            "switches": 457,
+            "food": 7,
+            "prayer": 1877,
+            "logout": 58,
+            "west30": 21,
+            "score": 0.046875,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 46,
+            "attack": 2305,
+            "noDecisions": 0,
+            "switches": 453,
+            "food": 5,
+            "prayer": 1793,
+            "logout": 62,
+            "west30": 18,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.453125,
+                "interval95": [
+                  -0.5,
+                  -0.40625
+                ]
+              },
+              "step0": {
+                "delta": -0.046875,
+                "interval95": [
+                  -0.09375,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "arena/deathmatch": {
+          "v14": {
+            "win": 32,
+            "death": 32,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 32,
+            "cast": 911,
+            "attack": 841,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 115,
+            "prayer": 3240,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.5,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 25,
+            "death": 38,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 39,
+            "cast": 113,
+            "attack": 3941,
+            "noDecisions": 0,
+            "switches": 652,
+            "food": 125,
+            "prayer": 2970,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.390625,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 25,
+            "death": 39,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 39,
+            "cast": 88,
+            "attack": 3806,
+            "noDecisions": 0,
+            "switches": 628,
+            "food": 127,
+            "prayer": 2948,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.390625,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.109375,
+                "interval95": [
+                  -0.21875,
+                  0.015625
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  -0.15625,
+                  0.171875
+                ]
+              }
+            }
+          }
+        },
+        "legacyArena/wilderness": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 32,
+            "mutual": 0,
+            "opponentEscape": 32,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 0,
+            "prayer": 4256,
+            "logout": 0,
+            "west30": 32,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 1,
+            "death": 0,
+            "double": 0,
+            "escape": 1,
+            "mutual": 4,
+            "opponentEscape": 58,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 68,
+            "attack": 2479,
+            "noDecisions": 0,
+            "switches": 462,
+            "food": 2,
+            "prayer": 1902,
+            "logout": 58,
+            "west30": 23,
+            "score": 0.015625,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 5,
+            "opponentEscape": 59,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 45,
+            "attack": 2619,
+            "noDecisions": 0,
+            "switches": 475,
+            "food": 0,
+            "prayer": 1888,
+            "logout": 55,
+            "west30": 23,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": -0.015625,
+                "interval95": [
+                  -0.046875,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "browser/escape": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 64,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 0,
+            "prayer": 704,
+            "logout": 64,
+            "west30": 32,
+            "score": 1.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 35,
+            "death": 28,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 29,
+            "cast": 169,
+            "attack": 3799,
+            "noDecisions": 0,
+            "switches": 644,
+            "food": 126,
+            "prayer": 3054,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.2734375,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 35,
+            "death": 28,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 29,
+            "cast": 141,
+            "attack": 3550,
+            "noDecisions": 0,
+            "switches": 634,
+            "food": 126,
+            "prayer": 2996,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.2734375,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.7265625,
+                "interval95": [
+                  -0.78125,
+                  -0.671875
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  -0.0859375,
+                  0.0859375
+                ]
+              }
+            }
+          }
+        },
+        "browser/pursuit": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "browser/deathmatch": {
+          "v14": {
+            "win": 34,
+            "death": 29,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 30,
+            "cast": 895,
+            "attack": 824,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 108,
+            "prayer": 3187,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.53125,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 32,
+            "death": 32,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 32,
+            "cast": 119,
+            "attack": 4104,
+            "noDecisions": 0,
+            "switches": 637,
+            "food": 128,
+            "prayer": 3015,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.5,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 34,
+            "death": 29,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 30,
+            "cast": 110,
+            "attack": 3794,
+            "noDecisions": 0,
+            "switches": 611,
+            "food": 126,
+            "prayer": 2865,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.53125,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  -0.1875,
+                  0.1875
+                ]
+              },
+              "step0": {
+                "delta": 0.03125,
+                "interval95": [
+                  -0.125,
+                  0.171875
+                ]
+              }
+            }
+          }
+        },
+        "legacyBrowser/wilderness": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "depths": {
+        "depthArena/8": {
+          "step0": {
+            "win": 14,
+            "dead": 34,
+            "away": 16,
+            "ownExit": 16,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 152,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.734,
+                "hp": 87.578,
+                "gap": 1.234,
+                "food": 1.516
+              },
+              "24": {
+                "observed": 63,
+                "towardEdge": 2.651,
+                "hp": 82.635,
+                "gap": 0.952,
+                "food": 0.952
+              },
+              "48": {
+                "observed": 59,
+                "towardEdge": 3.203,
+                "hp": 66.966,
+                "gap": 1.034,
+                "food": 0.102
+              },
+              "96": {
+                "observed": 27,
+                "towardEdge": 5.111,
+                "hp": 35.148,
+                "gap": 1.037,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 4,
+            "dead": 37,
+            "away": 23,
+            "ownExit": 23,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 98,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 63,
+                "towardEdge": 2.365,
+                "hp": 87.111,
+                "gap": 1.317,
+                "food": 1.635
+              },
+              "24": {
+                "observed": 57,
+                "towardEdge": 2.649,
+                "hp": 79.105,
+                "gap": 0.912,
+                "food": 1.053
+              },
+              "48": {
+                "observed": 53,
+                "towardEdge": 3.566,
+                "hp": 55.717,
+                "gap": 1.094,
+                "food": 0.264
+              },
+              "96": {
+                "observed": 20,
+                "towardEdge": 5.55,
+                "hp": 23.7,
+                "gap": 1.15,
+                "food": 0.0
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.03125,
+              "interval95": [
+                -0.09375,
+                0.15625
+              ]
+            }
+          }
+        },
+        "depthArena/14": {
+          "step0": {
+            "win": 32,
+            "dead": 28,
+            "away": 4,
+            "ownExit": 4,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 158,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.375,
+                "hp": 88.312,
+                "gap": 0.969,
+                "food": 1.594
+              },
+              "24": {
+                "observed": 63,
+                "towardEdge": 3.159,
+                "hp": 87.937,
+                "gap": 0.968,
+                "food": 0.825
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 4.032,
+                "hp": 68.73,
+                "gap": 1.032,
+                "food": 0.286
+              },
+              "96": {
+                "observed": 30,
+                "towardEdge": 5.567,
+                "hp": 35.7,
+                "gap": 0.833,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 18,
+            "dead": 32,
+            "away": 14,
+            "ownExit": 14,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 161,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 3.047,
+                "hp": 88.078,
+                "gap": 1.156,
+                "food": 1.656
+              },
+              "24": {
+                "observed": 63,
+                "towardEdge": 4.19,
+                "hp": 84.222,
+                "gap": 1.095,
+                "food": 1.032
+              },
+              "48": {
+                "observed": 62,
+                "towardEdge": 5.565,
+                "hp": 67.097,
+                "gap": 1.0,
+                "food": 0.339
+              },
+              "96": {
+                "observed": 26,
+                "towardEdge": 7.654,
+                "hp": 38.0,
+                "gap": 1.192,
+                "food": 0.038
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.046875,
+              "interval95": [
+                -0.0390625,
+                0.1328125
+              ]
+            }
+          }
+        },
+        "depthArena/20": {
+          "step0": {
+            "win": 24,
+            "dead": 38,
+            "away": 2,
+            "ownExit": 2,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 139,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.141,
+                "hp": 89.938,
+                "gap": 0.984,
+                "food": 1.562
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.469,
+                "hp": 88.688,
+                "gap": 0.906,
+                "food": 0.859
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 4.828,
+                "hp": 70.312,
+                "gap": 0.828,
+                "food": 0.156
+              },
+              "96": {
+                "observed": 31,
+                "towardEdge": 8.355,
+                "hp": 35.484,
+                "gap": 0.935,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 25,
+            "dead": 36,
+            "away": 3,
+            "ownExit": 3,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 132,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.844,
+                "hp": 89.625,
+                "gap": 1.031,
+                "food": 1.594
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.969,
+                "hp": 85.188,
+                "gap": 0.75,
+                "food": 0.969
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 5.714,
+                "hp": 72.556,
+                "gap": 1.032,
+                "food": 0.302
+              },
+              "96": {
+                "observed": 41,
+                "towardEdge": 10.146,
+                "hp": 36.829,
+                "gap": 1.195,
+                "food": 0.049
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.0234375,
+              "interval95": [
+                -0.0625,
+                0.1015625
+              ]
+            }
+          }
+        },
+        "depthArena/24": {
+          "step0": {
+            "win": 23,
+            "dead": 41,
+            "away": 0,
+            "ownExit": 0,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 162,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.672,
+                "hp": 90.078,
+                "gap": 0.844,
+                "food": 1.594
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.625,
+                "hp": 88.484,
+                "gap": 0.719,
+                "food": 0.719
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 4.906,
+                "hp": 69.25,
+                "gap": 0.984,
+                "food": 0.203
+              },
+              "96": {
+                "observed": 39,
+                "towardEdge": 7.615,
+                "hp": 34.897,
+                "gap": 1.026,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 34,
+            "dead": 30,
+            "away": 0,
+            "ownExit": 0,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 135,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 3.422,
+                "hp": 90.516,
+                "gap": 0.953,
+                "food": 1.594
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 5.016,
+                "hp": 88.484,
+                "gap": 0.734,
+                "food": 0.922
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 7.078,
+                "hp": 73.984,
+                "gap": 0.875,
+                "food": 0.25
+              },
+              "96": {
+                "observed": 45,
+                "towardEdge": 10.822,
+                "hp": 39.6,
+                "gap": 1.133,
+                "food": 0.0
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.0859375,
+              "interval95": [
+                0.0078125,
+                0.15625
+              ]
+            }
+          }
+        },
+        "depthBrowser/8": {
+          "step0": {
+            "win": 19,
+            "dead": 27,
+            "away": 17,
+            "ownExit": 17,
+            "logout": 0,
+            "timeout": 1,
+            "noDecisions": 0,
+            "cast": 146,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.969,
+                "hp": 87.609,
+                "gap": 1.109,
+                "food": 1.547
+              },
+              "24": {
+                "observed": 63,
+                "towardEdge": 2.016,
+                "hp": 87.159,
+                "gap": 0.984,
+                "food": 0.81
+              },
+              "48": {
+                "observed": 62,
+                "towardEdge": 2.984,
+                "hp": 70.29,
+                "gap": 1.065,
+                "food": 0.113
+              },
+              "96": {
+                "observed": 32,
+                "towardEdge": 4.531,
+                "hp": 33.312,
+                "gap": 0.938,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 11,
+            "dead": 26,
+            "away": 27,
+            "ownExit": 27,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 100,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.328,
+                "hp": 86.719,
+                "gap": 1.094,
+                "food": 1.641
+              },
+              "24": {
+                "observed": 62,
+                "towardEdge": 2.548,
+                "hp": 84.242,
+                "gap": 0.984,
+                "food": 0.903
+              },
+              "48": {
+                "observed": 59,
+                "towardEdge": 3.864,
+                "hp": 67.712,
+                "gap": 0.847,
+                "food": 0.22
+              },
+              "96": {
+                "observed": 28,
+                "towardEdge": 4.893,
+                "hp": 29.643,
+                "gap": 0.893,
+                "food": 0.0
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.09375,
+              "interval95": [
+                -0.03125,
+                0.21875
+              ]
+            }
+          }
+        },
+        "depthBrowser/14": {
+          "step0": {
+            "win": 27,
+            "dead": 30,
+            "away": 5,
+            "ownExit": 5,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 158,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.281,
+                "hp": 86.781,
+                "gap": 1.031,
+                "food": 1.531
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.594,
+                "hp": 86.109,
+                "gap": 1.062,
+                "food": 0.688
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 3.937,
+                "hp": 69.159,
+                "gap": 1.048,
+                "food": 0.095
+              },
+              "96": {
+                "observed": 43,
+                "towardEdge": 6.93,
+                "hp": 34.0,
+                "gap": 0.907,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 22,
+            "dead": 30,
+            "away": 12,
+            "ownExit": 12,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 142,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.703,
+                "hp": 85.141,
+                "gap": 1.016,
+                "food": 1.641
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.328,
+                "hp": 85.047,
+                "gap": 0.984,
+                "food": 0.875
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 5.032,
+                "hp": 66.492,
+                "gap": 1.111,
+                "food": 0.143
+              },
+              "96": {
+                "observed": 32,
+                "towardEdge": 7.656,
+                "hp": 35.562,
+                "gap": 0.938,
+                "food": 0.031
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.0546875,
+              "interval95": [
+                -0.046875,
+                0.1484375
+              ]
+            }
+          }
+        },
+        "depthBrowser/20": {
+          "step0": {
+            "win": 33,
+            "dead": 30,
+            "away": 1,
+            "ownExit": 1,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 157,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.312,
+                "hp": 87.031,
+                "gap": 0.906,
+                "food": 1.484
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.328,
+                "hp": 88.094,
+                "gap": 1.109,
+                "food": 0.625
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 3.906,
+                "hp": 71.453,
+                "gap": 1.031,
+                "food": 0.125
+              },
+              "96": {
+                "observed": 43,
+                "towardEdge": 7.093,
+                "hp": 39.442,
+                "gap": 1.093,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 30,
+            "dead": 34,
+            "away": 0,
+            "ownExit": 0,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 159,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.156,
+                "hp": 84.078,
+                "gap": 0.812,
+                "food": 1.625
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.266,
+                "hp": 81.641,
+                "gap": 1.156,
+                "food": 1.078
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 5.438,
+                "hp": 67.078,
+                "gap": 0.984,
+                "food": 0.375
+              },
+              "96": {
+                "observed": 41,
+                "towardEdge": 8.78,
+                "hp": 35.122,
+                "gap": 1.049,
+                "food": 0.024
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": -0.0390625,
+              "interval95": [
+                -0.1171875,
+                0.0390625
+              ]
+            }
+          }
+        },
+        "depthBrowser/24": {
+          "step0": {
+            "win": 28,
+            "dead": 36,
+            "away": 0,
+            "ownExit": 0,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 147,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.75,
+                "hp": 86.016,
+                "gap": 0.875,
+                "food": 1.484
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.984,
+                "hp": 84.25,
+                "gap": 1.047,
+                "food": 0.859
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 4.266,
+                "hp": 69.781,
+                "gap": 0.922,
+                "food": 0.062
+              },
+              "96": {
+                "observed": 46,
+                "towardEdge": 8.13,
+                "hp": 32.674,
+                "gap": 1.065,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 28,
+            "dead": 34,
+            "away": 2,
+            "ownExit": 2,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 154,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 2.406,
+                "hp": 85.234,
+                "gap": 0.953,
+                "food": 1.562
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 3.875,
+                "hp": 82.875,
+                "gap": 1.078,
+                "food": 0.953
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 6.109,
+                "hp": 67.266,
+                "gap": 1.172,
+                "food": 0.281
+              },
+              "96": {
+                "observed": 42,
+                "towardEdge": 11.357,
+                "hp": 38.381,
+                "gap": 0.976,
+                "food": 0.0
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.03125,
+              "interval95": [
+                -0.0546875,
+                0.1328125
+              ]
+            }
+          }
+        }
+      },
+      "differences": {
+        "arena/standard": {
+          "away": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dead": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.296875,
+              0.078125
+            ]
+          },
+          "win": {
+            "delta": 0.109375,
+            "interval95": [
+              -0.078125,
+              0.296875
+            ]
+          }
+        },
+        "browser/standard": {
+          "away": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dead": {
+            "delta": 0.0,
+            "interval95": [
+              -0.171875,
+              0.171875
+            ]
+          },
+          "win": {
+            "delta": 0.0,
+            "interval95": [
+              -0.171875,
+              0.171875
+            ]
+          }
+        },
+        "arena/8": {
+          "away": {
+            "delta": 0.109375,
+            "interval95": [
+              -0.03125,
+              0.234375
+            ]
+          },
+          "dead": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.09375,
+              0.1875
+            ]
+          },
+          "win": {
+            "delta": -0.15625,
+            "interval95": [
+              -0.265625,
+              -0.03125
+            ]
+          }
+        },
+        "arena/14": {
+          "away": {
+            "delta": 0.15625,
+            "interval95": [
+              0.046875,
+              0.265625
+            ]
+          },
+          "dead": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.0625,
+              0.1875
+            ]
+          },
+          "win": {
+            "delta": -0.21875,
+            "interval95": [
+              -0.375,
+              -0.0625
+            ]
+          }
+        },
+        "arena/20": {
+          "away": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.046875,
+              0.078125
+            ]
+          },
+          "dead": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.15625,
+              0.09375
+            ]
+          },
+          "win": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.09375,
+              0.125
+            ]
+          }
+        },
+        "arena/24": {
+          "away": {
+            "delta": 0.0,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "dead": {
+            "delta": -0.171875,
+            "interval95": [
+              -0.3125,
+              -0.015625
+            ]
+          },
+          "win": {
+            "delta": 0.171875,
+            "interval95": [
+              0.015625,
+              0.3125
+            ]
+          }
+        },
+        "browser/8": {
+          "away": {
+            "delta": 0.15625,
+            "interval95": [
+              0.015625,
+              0.296875
+            ]
+          },
+          "dead": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.15625,
+              0.125
+            ]
+          },
+          "win": {
+            "delta": -0.125,
+            "interval95": [
+              -0.265625,
+              0.015625
+            ]
+          }
+        },
+        "browser/14": {
+          "away": {
+            "delta": 0.109375,
+            "interval95": [
+              0.015625,
+              0.203125
+            ]
+          },
+          "dead": {
+            "delta": 0.0,
+            "interval95": [
+              -0.125,
+              0.140625
+            ]
+          },
+          "win": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.203125,
+              0.046875
+            ]
+          }
+        },
+        "browser/20": {
+          "away": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.046875,
+              0.0
+            ]
+          },
+          "dead": {
+            "delta": 0.0625,
+            "interval95": [
+              -0.09375,
+              0.21875
+            ]
+          },
+          "win": {
+            "delta": -0.046875,
+            "interval95": [
+              -0.203125,
+              0.109375
+            ]
+          }
+        },
+        "browser/24": {
+          "away": {
+            "delta": 0.03125,
+            "interval95": [
+              0.0,
+              0.078125
+            ]
+          },
+          "dead": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.203125,
+              0.125
+            ]
+          },
+          "win": {
+            "delta": 0.0,
+            "interval95": [
+              -0.15625,
+              0.171875
+            ]
+          }
+        }
+      }
+    },
+    "varied": {
+      "panels": {
+        "arena/escape": {
+          "v14": {
+            "win": 0,
+            "death": 7,
+            "double": 0,
+            "escape": 57,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 7,
+            "cast": 75,
+            "attack": 10,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 7,
+            "prayer": 1588,
+            "logout": 49,
+            "west30": 20,
+            "score": 0.890625,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 20,
+            "death": 43,
+            "double": 0,
+            "escape": 1,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 43,
+            "cast": 886,
+            "attack": 5170,
+            "noDecisions": 0,
+            "switches": 1130,
+            "food": 134,
+            "prayer": 2378,
+            "logout": 1,
+            "west30": 0,
+            "score": 0.171875,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 26,
+            "death": 35,
+            "double": 1,
+            "escape": 2,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 36,
+            "cast": 804,
+            "attack": 5267,
+            "noDecisions": 0,
+            "switches": 1126,
+            "food": 132,
+            "prayer": 2346,
+            "logout": 2,
+            "west30": 0,
+            "score": 0.234375,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.65625,
+                "interval95": [
+                  -0.7578125,
+                  -0.546875
+                ]
+              },
+              "step0": {
+                "delta": 0.0625,
+                "interval95": [
+                  0.0,
+                  0.125
+                ]
+              }
+            }
+          }
+        },
+        "arena/pursuit": {
+          "v14": {
+            "win": 7,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 57,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 325,
+            "attack": 2534,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 3,
+            "prayer": 1588,
+            "logout": 49,
+            "west30": 0,
+            "score": 0.109375,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 139,
+            "attack": 1699,
+            "noDecisions": 0,
+            "switches": 408,
+            "food": 0,
+            "prayer": 1710,
+            "logout": 59,
+            "west30": 16,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 136,
+            "attack": 1654,
+            "noDecisions": 0,
+            "switches": 386,
+            "food": 3,
+            "prayer": 1681,
+            "logout": 60,
+            "west30": 15,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.109375,
+                "interval95": [
+                  -0.203125,
+                  -0.03125
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "arena/deathmatch": {
+          "v14": {
+            "win": 30,
+            "death": 30,
+            "double": 4,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 34,
+            "cast": 1235,
+            "attack": 2343,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 120,
+            "prayer": 2682,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.46875,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 12,
+            "death": 52,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 52,
+            "cast": 909,
+            "attack": 6099,
+            "noDecisions": 0,
+            "switches": 1113,
+            "food": 123,
+            "prayer": 2583,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.1875,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 12,
+            "death": 51,
+            "double": 1,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 52,
+            "cast": 916,
+            "attack": 5962,
+            "noDecisions": 0,
+            "switches": 1097,
+            "food": 119,
+            "prayer": 2580,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.1875,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.28125,
+                "interval95": [
+                  -0.375,
+                  -0.171875
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  -0.125,
+                  0.109375
+                ]
+              }
+            }
+          }
+        },
+        "legacyArena/wilderness": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 32,
+            "mutual": 0,
+            "opponentEscape": 32,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 0,
+            "prayer": 2798,
+            "logout": 0,
+            "west30": 32,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 2,
+            "death": 0,
+            "double": 0,
+            "escape": 2,
+            "mutual": 11,
+            "opponentEscape": 49,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 161,
+            "attack": 2363,
+            "noDecisions": 0,
+            "switches": 452,
+            "food": 2,
+            "prayer": 1967,
+            "logout": 59,
+            "west30": 18,
+            "score": 0.03125,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 11,
+            "opponentEscape": 53,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 136,
+            "attack": 2423,
+            "noDecisions": 0,
+            "switches": 464,
+            "food": 3,
+            "prayer": 2028,
+            "logout": 60,
+            "west30": 18,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 63,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": -0.03125,
+                "interval95": [
+                  -0.078125,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "browser/escape": {
+          "v14": {
+            "win": 2,
+            "death": 13,
+            "double": 0,
+            "escape": 49,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 13,
+            "cast": 43,
+            "attack": 3,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 1,
+            "prayer": 1389,
+            "logout": 49,
+            "west30": 6,
+            "score": 0.78125,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 23,
+            "death": 36,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 5,
+            "dead": 36,
+            "cast": 738,
+            "attack": 4097,
+            "noDecisions": 0,
+            "switches": 824,
+            "food": 131,
+            "prayer": 2338,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.1796875,
+            "starts": 64,
+            "switchingFights": 63
+          },
+          "step8": {
+            "win": 19,
+            "death": 35,
+            "double": 1,
+            "escape": 2,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 7,
+            "dead": 36,
+            "cast": 731,
+            "attack": 3669,
+            "noDecisions": 0,
+            "switches": 820,
+            "food": 126,
+            "prayer": 2378,
+            "logout": 2,
+            "west30": 0,
+            "score": 0.1796875,
+            "starts": 64,
+            "switchingFights": 63,
+            "paired": {
+              "v14": {
+                "delta": -0.6015625,
+                "interval95": [
+                  -0.7109375,
+                  -0.484375
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  -0.0703125,
+                  0.078125
+                ]
+              }
+            }
+          }
+        },
+        "browser/pursuit": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "browser/deathmatch": {
+          "v14": {
+            "win": 28,
+            "death": 36,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 0,
+            "dead": 36,
+            "cast": 1720,
+            "attack": 2079,
+            "noDecisions": 0,
+            "switches": 0,
+            "food": 112,
+            "prayer": 2577,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.4375,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 14,
+            "death": 45,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 5,
+            "dead": 45,
+            "cast": 668,
+            "attack": 5185,
+            "noDecisions": 0,
+            "switches": 868,
+            "food": 127,
+            "prayer": 2527,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.21875,
+            "starts": 64,
+            "switchingFights": 64
+          },
+          "step8": {
+            "win": 8,
+            "death": 47,
+            "double": 2,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 0,
+            "timeout": 7,
+            "dead": 49,
+            "cast": 597,
+            "attack": 4841,
+            "noDecisions": 0,
+            "switches": 847,
+            "food": 126,
+            "prayer": 2516,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.125,
+            "starts": 64,
+            "switchingFights": 64,
+            "paired": {
+              "v14": {
+                "delta": -0.3125,
+                "interval95": [
+                  -0.484375,
+                  -0.140625
+                ]
+              },
+              "step0": {
+                "delta": -0.09375,
+                "interval95": [
+                  -0.203125,
+                  0.015625
+                ]
+              }
+            }
+          }
+        },
+        "legacyBrowser/wilderness": {
+          "v14": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step0": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0
+          },
+          "step8": {
+            "win": 0,
+            "death": 0,
+            "double": 0,
+            "escape": 0,
+            "mutual": 0,
+            "opponentEscape": 64,
+            "timeout": 0,
+            "dead": 0,
+            "cast": 0,
+            "attack": 0,
+            "noDecisions": 64,
+            "switches": 0,
+            "food": 0,
+            "prayer": 0,
+            "logout": 0,
+            "west30": 0,
+            "score": 0.0,
+            "starts": 64,
+            "switchingFights": 0,
+            "paired": {
+              "v14": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "step0": {
+                "delta": 0.0,
+                "interval95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "depths": {
+        "depthArena/14": {
+          "step0": {
+            "win": 9,
+            "dead": 31,
+            "away": 22,
+            "ownExit": 22,
+            "logout": 0,
+            "timeout": 1,
+            "noDecisions": 0,
+            "cast": 841,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.734,
+                "hp": 92.312,
+                "gap": 2.062,
+                "food": 1.391
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.266,
+                "hp": 89.625,
+                "gap": 2.156,
+                "food": 0.953
+              },
+              "48": {
+                "observed": 62,
+                "towardEdge": 3.903,
+                "hp": 77.21,
+                "gap": 1.484,
+                "food": 0.419
+              },
+              "96": {
+                "observed": 40,
+                "towardEdge": 8.175,
+                "hp": 52.375,
+                "gap": 1.425,
+                "food": 0.05
+              }
+            }
+          },
+          "step8": {
+            "win": 5,
+            "dead": 24,
+            "away": 35,
+            "ownExit": 35,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 795,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.188,
+                "hp": 92.25,
+                "gap": 2.125,
+                "food": 1.422
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.047,
+                "hp": 88.5,
+                "gap": 2.156,
+                "food": 1.0
+              },
+              "48": {
+                "observed": 60,
+                "towardEdge": 5.283,
+                "hp": 76.567,
+                "gap": 1.583,
+                "food": 0.45
+              },
+              "96": {
+                "observed": 31,
+                "towardEdge": 8.194,
+                "hp": 54.032,
+                "gap": 1.677,
+                "food": 0.065
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.1640625,
+              "interval95": [
+                0.0625,
+                0.265625
+              ]
+            }
+          }
+        },
+        "depthArena/24": {
+          "step0": {
+            "win": 12,
+            "dead": 35,
+            "away": 17,
+            "ownExit": 17,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 964,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.875,
+                "hp": 92.016,
+                "gap": 2.219,
+                "food": 1.453
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.844,
+                "hp": 88.422,
+                "gap": 2.141,
+                "food": 0.953
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 5.625,
+                "hp": 74.062,
+                "gap": 1.453,
+                "food": 0.359
+              },
+              "96": {
+                "observed": 46,
+                "towardEdge": 11.935,
+                "hp": 52.13,
+                "gap": 1.348,
+                "food": 0.0
+              }
+            }
+          },
+          "step8": {
+            "win": 8,
+            "dead": 30,
+            "away": 26,
+            "ownExit": 26,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 849,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.109,
+                "hp": 92.0,
+                "gap": 2.234,
+                "food": 1.422
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.219,
+                "hp": 86.719,
+                "gap": 2.219,
+                "food": 1.047
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 6.562,
+                "hp": 72.172,
+                "gap": 1.516,
+                "food": 0.453
+              },
+              "96": {
+                "observed": 43,
+                "towardEdge": 13.767,
+                "hp": 50.512,
+                "gap": 1.674,
+                "food": 0.163
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.109375,
+              "interval95": [
+                0.03125,
+                0.1953125
+              ]
+            }
+          }
+        },
+        "depthArena/32": {
+          "step0": {
+            "win": 13,
+            "dead": 40,
+            "away": 11,
+            "ownExit": 11,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 1021,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.125,
+                "hp": 93.234,
+                "gap": 1.969,
+                "food": 1.344
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.016,
+                "hp": 88.609,
+                "gap": 1.875,
+                "food": 0.891
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 5.54,
+                "hp": 78.0,
+                "gap": 1.587,
+                "food": 0.302
+              },
+              "96": {
+                "observed": 53,
+                "towardEdge": 13.755,
+                "hp": 52.623,
+                "gap": 1.434,
+                "food": 0.038
+              }
+            }
+          },
+          "step8": {
+            "win": 12,
+            "dead": 34,
+            "away": 18,
+            "ownExit": 18,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 855,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.453,
+                "hp": 92.516,
+                "gap": 2.188,
+                "food": 1.438
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.641,
+                "hp": 85.734,
+                "gap": 1.922,
+                "food": 1.109
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 7.095,
+                "hp": 74.476,
+                "gap": 1.603,
+                "food": 0.46
+              },
+              "96": {
+                "observed": 49,
+                "towardEdge": 15.735,
+                "hp": 49.898,
+                "gap": 1.551,
+                "food": 0.041
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.1015625,
+              "interval95": [
+                0.0,
+                0.203125
+              ]
+            }
+          }
+        },
+        "depthArena/40": {
+          "step0": {
+            "win": 9,
+            "dead": 44,
+            "away": 11,
+            "ownExit": 11,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 1075,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.922,
+                "hp": 93.688,
+                "gap": 1.969,
+                "food": 1.25
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.734,
+                "hp": 89.062,
+                "gap": 2.031,
+                "food": 0.859
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 5.922,
+                "hp": 74.828,
+                "gap": 1.641,
+                "food": 0.375
+              },
+              "96": {
+                "observed": 55,
+                "towardEdge": 13.745,
+                "hp": 50.382,
+                "gap": 1.636,
+                "food": 0.055
+              }
+            }
+          },
+          "step8": {
+            "win": 12,
+            "dead": 40,
+            "away": 12,
+            "ownExit": 12,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 1061,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 1.188,
+                "hp": 92.953,
+                "gap": 2.188,
+                "food": 1.422
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 2.312,
+                "hp": 88.281,
+                "gap": 2.359,
+                "food": 1.062
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 7.143,
+                "hp": 77.873,
+                "gap": 1.873,
+                "food": 0.476
+              },
+              "96": {
+                "observed": 53,
+                "towardEdge": 16.698,
+                "hp": 55.849,
+                "gap": 1.755,
+                "food": 0.094
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.0390625,
+              "interval95": [
+                -0.0390625,
+                0.1171875
+              ]
+            }
+          }
+        },
+        "depthBrowser/14": {
+          "step0": {
+            "win": 9,
+            "dead": 22,
+            "away": 31,
+            "ownExit": 31,
+            "logout": 0,
+            "timeout": 2,
+            "noDecisions": 0,
+            "cast": 751,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.641,
+                "hp": 93.312,
+                "gap": 2.531,
+                "food": 1.422
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.078,
+                "hp": 89.609,
+                "gap": 2.5,
+                "food": 1.094
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 3.492,
+                "hp": 77.794,
+                "gap": 1.714,
+                "food": 0.524
+              },
+              "96": {
+                "observed": 45,
+                "towardEdge": 7.8,
+                "hp": 57.311,
+                "gap": 1.533,
+                "food": 0.089
+              }
+            }
+          },
+          "step8": {
+            "win": 7,
+            "dead": 24,
+            "away": 33,
+            "ownExit": 32,
+            "logout": 1,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 639,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.531,
+                "hp": 93.484,
+                "gap": 2.578,
+                "food": 1.438
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.203,
+                "hp": 89.656,
+                "gap": 2.562,
+                "food": 1.172
+              },
+              "48": {
+                "observed": 62,
+                "towardEdge": 4.629,
+                "hp": 75.242,
+                "gap": 1.677,
+                "food": 0.726
+              },
+              "96": {
+                "observed": 43,
+                "towardEdge": 7.674,
+                "hp": 55.093,
+                "gap": 1.837,
+                "food": 0.256
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.015625,
+              "interval95": [
+                -0.1015625,
+                0.140625
+              ]
+            }
+          }
+        },
+        "depthBrowser/24": {
+          "step0": {
+            "win": 17,
+            "dead": 33,
+            "away": 11,
+            "ownExit": 11,
+            "logout": 0,
+            "timeout": 3,
+            "noDecisions": 0,
+            "cast": 932,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.609,
+                "hp": 93.641,
+                "gap": 2.5,
+                "food": 1.438
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.391,
+                "hp": 89.672,
+                "gap": 2.391,
+                "food": 1.125
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 5.688,
+                "hp": 77.422,
+                "gap": 1.688,
+                "food": 0.547
+              },
+              "96": {
+                "observed": 53,
+                "towardEdge": 9.17,
+                "hp": 55.925,
+                "gap": 1.642,
+                "food": 0.17
+              }
+            }
+          },
+          "step8": {
+            "win": 10,
+            "dead": 29,
+            "away": 24,
+            "ownExit": 24,
+            "logout": 0,
+            "timeout": 1,
+            "noDecisions": 0,
+            "cast": 786,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.766,
+                "hp": 93.031,
+                "gap": 2.516,
+                "food": 1.484
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.703,
+                "hp": 88.328,
+                "gap": 2.328,
+                "food": 1.203
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 5.683,
+                "hp": 77.206,
+                "gap": 1.698,
+                "food": 0.587
+              },
+              "96": {
+                "observed": 53,
+                "towardEdge": 11.66,
+                "hp": 56.811,
+                "gap": 1.566,
+                "food": 0.113
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.1484375,
+              "interval95": [
+                0.015625,
+                0.2890625
+              ]
+            }
+          }
+        },
+        "depthBrowser/32": {
+          "step0": {
+            "win": 18,
+            "dead": 37,
+            "away": 9,
+            "ownExit": 9,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 867,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.75,
+                "hp": 93.312,
+                "gap": 2.5,
+                "food": 1.453
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.5,
+                "hp": 88.625,
+                "gap": 2.484,
+                "food": 1.141
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 4.778,
+                "hp": 77.476,
+                "gap": 1.714,
+                "food": 0.476
+              },
+              "96": {
+                "observed": 53,
+                "towardEdge": 11.849,
+                "hp": 54.094,
+                "gap": 1.396,
+                "food": 0.151
+              }
+            }
+          },
+          "step8": {
+            "win": 13,
+            "dead": 33,
+            "away": 18,
+            "ownExit": 18,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 781,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.812,
+                "hp": 92.641,
+                "gap": 2.469,
+                "food": 1.484
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.703,
+                "hp": 87.828,
+                "gap": 2.422,
+                "food": 1.219
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 5.641,
+                "hp": 75.625,
+                "gap": 1.531,
+                "food": 0.641
+              },
+              "96": {
+                "observed": 51,
+                "towardEdge": 14.863,
+                "hp": 54.471,
+                "gap": 1.373,
+                "food": 0.255
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.1015625,
+              "interval95": [
+                0.0078125,
+                0.1953125
+              ]
+            }
+          }
+        },
+        "depthBrowser/40": {
+          "step0": {
+            "win": 18,
+            "dead": 40,
+            "away": 6,
+            "ownExit": 6,
+            "logout": 0,
+            "timeout": 0,
+            "noDecisions": 0,
+            "cast": 852,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.578,
+                "hp": 93.016,
+                "gap": 2.5,
+                "food": 1.469
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.141,
+                "hp": 89.625,
+                "gap": 2.438,
+                "food": 1.125
+              },
+              "48": {
+                "observed": 64,
+                "towardEdge": 4.812,
+                "hp": 77.594,
+                "gap": 1.266,
+                "food": 0.531
+              },
+              "96": {
+                "observed": 55,
+                "towardEdge": 13.309,
+                "hp": 56.855,
+                "gap": 1.491,
+                "food": 0.073
+              }
+            }
+          },
+          "step8": {
+            "win": 14,
+            "dead": 33,
+            "away": 15,
+            "ownExit": 14,
+            "logout": 1,
+            "timeout": 2,
+            "noDecisions": 0,
+            "cast": 789,
+            "starts": 64,
+            "trajectory": {
+              "12": {
+                "observed": 64,
+                "towardEdge": 0.656,
+                "hp": 92.875,
+                "gap": 2.516,
+                "food": 1.469
+              },
+              "24": {
+                "observed": 64,
+                "towardEdge": 1.641,
+                "hp": 89.188,
+                "gap": 2.422,
+                "food": 1.188
+              },
+              "48": {
+                "observed": 63,
+                "towardEdge": 7.0,
+                "hp": 79.222,
+                "gap": 1.905,
+                "food": 0.571
+              },
+              "96": {
+                "observed": 49,
+                "towardEdge": 13.939,
+                "hp": 60.163,
+                "gap": 1.469,
+                "food": 0.102
+              }
+            }
+          },
+          "paired": {
+            "step0": {
+              "delta": 0.109375,
+              "interval95": [
+                0.015625,
+                0.2109375
+              ]
+            }
+          }
+        }
+      },
+      "differences": {
+        "arena/standard": {
+          "away": {
+            "delta": 0.015625,
+            "interval95": [
+              0.0,
+              0.046875
+            ]
+          },
+          "dead": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.234375,
+              0.0
+            ]
+          },
+          "win": {
+            "delta": 0.09375,
+            "interval95": [
+              -0.03125,
+              0.21875
+            ]
+          }
+        },
+        "browser/standard": {
+          "away": {
+            "delta": 0.03125,
+            "interval95": [
+              0.0,
+              0.078125
+            ]
+          },
+          "dead": {
+            "delta": 0.0,
+            "interval95": [
+              -0.125,
+              0.125
+            ]
+          },
+          "win": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.1875,
+              0.078125
+            ]
+          }
+        },
+        "arena/14": {
+          "away": {
+            "delta": 0.203125,
+            "interval95": [
+              0.09375,
+              0.3125
+            ]
+          },
+          "dead": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.21875,
+              0.0
+            ]
+          },
+          "win": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.140625,
+              0.015625
+            ]
+          }
+        },
+        "arena/24": {
+          "away": {
+            "delta": 0.140625,
+            "interval95": [
+              0.0625,
+              0.234375
+            ]
+          },
+          "dead": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.171875,
+              0.015625
+            ]
+          },
+          "win": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.15625,
+              0.03125
+            ]
+          }
+        },
+        "arena/32": {
+          "away": {
+            "delta": 0.109375,
+            "interval95": [
+              0.015625,
+              0.21875
+            ]
+          },
+          "dead": {
+            "delta": -0.09375,
+            "interval95": [
+              -0.21875,
+              0.03125
+            ]
+          },
+          "win": {
+            "delta": -0.015625,
+            "interval95": [
+              -0.125,
+              0.09375
+            ]
+          }
+        },
+        "arena/40": {
+          "away": {
+            "delta": 0.015625,
+            "interval95": [
+              -0.046875,
+              0.078125
+            ]
+          },
+          "dead": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.171875,
+              0.0625
+            ]
+          },
+          "win": {
+            "delta": 0.046875,
+            "interval95": [
+              -0.0625,
+              0.15625
+            ]
+          }
+        },
+        "browser/14": {
+          "away": {
+            "delta": 0.03125,
+            "interval95": [
+              -0.109375,
+              0.171875
+            ]
+          },
+          "dead": {
+            "delta": 0.03125,
+            "interval95": [
+              -0.09375,
+              0.15625
+            ]
+          },
+          "win": {
+            "delta": -0.03125,
+            "interval95": [
+              -0.125,
+              0.0625
+            ]
+          }
+        },
+        "browser/24": {
+          "away": {
+            "delta": 0.203125,
+            "interval95": [
+              0.078125,
+              0.34375
+            ]
+          },
+          "dead": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.203125,
+              0.078125
+            ]
+          },
+          "win": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.203125,
+              -0.015625
+            ]
+          }
+        },
+        "browser/32": {
+          "away": {
+            "delta": 0.140625,
+            "interval95": [
+              0.03125,
+              0.25
+            ]
+          },
+          "dead": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.1875,
+              0.0625
+            ]
+          },
+          "win": {
+            "delta": -0.078125,
+            "interval95": [
+              -0.203125,
+              0.046875
+            ]
+          }
+        },
+        "browser/40": {
+          "away": {
+            "delta": 0.140625,
+            "interval95": [
+              0.046875,
+              0.234375
+            ]
+          },
+          "dead": {
+            "delta": -0.109375,
+            "interval95": [
+              -0.234375,
+              0.00039062499999431566
+            ]
+          },
+          "win": {
+            "delta": -0.0625,
+            "interval95": [
+              -0.171875,
+              0.03125
+            ]
+          }
+        }
+      }
+    }
+  },
+  "pooled": {
+    "trainingDistances": {
+      "step0": {
+        "starts": 768,
+        "away": 110,
+        "ownExit": 110,
+        "logout": 0,
+        "win": 236,
+        "dead": 416,
+        "timeout": 4
+      },
+      "step8": {
+        "starts": 768,
+        "away": 192,
+        "ownExit": 191,
+        "logout": 1,
+        "win": 179,
+        "dead": 394,
+        "timeout": 3
+      },
+      "interval95": {
+        "away": [
+          0.078125,
+          0.13671875
+        ],
+        "ownExit": [
+          0.07682291666666666,
+          0.13541666666666669
+        ],
+        "logout": [
+          0.0,
+          0.00390625
+        ],
+        "win": [
+          -0.10677083333333331,
+          -0.04036458333333333
+        ],
+        "dead": [
+          -0.06640625,
+          0.0078124999999999965
+        ],
+        "timeout": [
+          -0.006510416666666666,
+          0.00390625
+        ]
+      }
+    },
+    "standard": {
+      "v14": {
+        "starts": 256,
+        "away": 205,
+        "ownExit": 24,
+        "logout": 181,
+        "win": 2,
+        "dead": 49,
+        "timeout": 0
+      },
+      "step0": {
+        "starts": 256,
+        "away": 1,
+        "ownExit": 0,
+        "logout": 1,
+        "win": 102,
+        "dead": 148,
+        "timeout": 5
+      },
+      "step8": {
+        "starts": 256,
+        "away": 4,
+        "ownExit": 0,
+        "logout": 4,
+        "win": 111,
+        "dead": 134,
+        "timeout": 7
+      },
+      "interval95": {
+        "away": [
+          0.0,
+          0.02734375
+        ],
+        "ownExit": [
+          0.0,
+          0.0
+        ],
+        "logout": [
+          0.0,
+          0.02734375
+        ],
+        "win": [
+          -0.03125,
+          0.1015625
+        ],
+        "dead": [
+          -0.1171875,
+          0.0078125
+        ],
+        "timeout": [
+          -0.0078125,
+          0.0234375
+        ]
+      }
+    },
+    "deathmatch": {
+      "v14": {
+        "starts": 256,
+        "win": 124,
+        "dead": 132,
+        "timeout": 0
+      },
+      "step0": {
+        "starts": 256,
+        "win": 83,
+        "dead": 168,
+        "timeout": 5
+      },
+      "step8": {
+        "starts": 256,
+        "win": 79,
+        "dead": 170,
+        "timeout": 7
+      },
+      "interval95": {
+        "win": [
+          -0.09375,
+          0.0625
+        ],
+        "dead": [
+          -0.0703125,
+          0.08984375
+        ],
+        "timeout": [
+          -0.01171875,
+          0.03125
+        ]
+      }
+    }
+  }
+}

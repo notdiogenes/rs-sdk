@@ -144,13 +144,18 @@ def collect(path, games):
 
 
 def update(weights, rows):
-    w = np.array(weights[290:-1]).reshape(19, 80)
     credit = []
     for a, b in zip(rows[::2], rows[1::2], strict=True):
         if any(a[k] != b[k] for k in ("seed", "side", "cell", "venue", "depth")):
             raise ValueError("Mismatched pair")
         gap = a["reward"] - b["reward"]
         credit.extend([gap, -gap])
+    return apply_credit(weights, rows, credit)
+
+
+def apply_credit(weights, rows, credit):
+    """Shared normalized update for externally validated trajectory advantages."""
+    w = np.array(weights[290:-1]).reshape(19, 80)
     g = np.zeros_like(w)
     g[:16] = h.gradient(rows, w[:16], credit, temperature=TEMP)
     for row, adv in zip(rows, credit, strict=True):
