@@ -1,6 +1,6 @@
-# Independent Referee · v15 · Steady Combat
+# Independent Referee · v16 · Steady Combat
 
-**Keep v14 · Break Contact as Frontier.** Step 4 trailed the v14 control in all six pooled tests. Across 1,280 Escape starts, the frozen v15 baseline and four updates never crossed the boundary or logged out. Every point they earned came from knockout wins. [Scorecard](v15-retention-referee/qualification.json) · [Starts](v15-retention-referee/starts.json.gz)
+**Keep v14 · Break Contact as Frontier.** Step 4 trailed the v14 control in all six pooled tests. Across 1,280 Escape starts, the frozen v16 baseline and four updates never crossed the boundary or logged out. Every point they earned came from knockout wins. [Scorecard](v15-retention-referee/qualification.json) · [Starts](v15-retention-referee/starts.json.gz)
 
 **The four updates changed which fights the policy won.** Step 4 retained 44 of the baseline’s 55 Arena Deathmatch wins and added seven. In browser Deathmatch it kept 26 of 32 and added nine. All 16 paired Wilderness intervals comparing updates with the baseline include zero. These results leave room for both improvement and regression. [Scorecard](v15-retention-referee/qualification.json)
 

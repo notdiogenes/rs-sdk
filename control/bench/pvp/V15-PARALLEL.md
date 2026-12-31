@@ -1,4 +1,4 @@
-# v15 · Parallel Starts
+# v16 · Parallel Starts
 
 [Independent Referee](V15-PARALLEL-REFEREE.md) · [Training results](v15-parallel/training.json) · [All checkpoints](v15-parallel/model.json) · [Fight records](v15-parallel/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
@@ -10,9 +10,9 @@ At a given distance, six consecutive misses signal a stall if the latest three b
 
 ## Matched comparison
 
-Both runs start from v15 · Lasting Intent update 4 at temperature 0.15 with identical development seeds, opponent assignments, starting equipment and update code. The first batch produced identical records apart from the study name, and identical weights. The first difference in training fixtures occurs in batch two when the browser moves to 2–3 tiles. [Starting weights](v15-horizon/model.json) · [Equivalence tests](test_v15_parallel.py) · [Pooled run](v15-sustain/training.json)
+Both runs start from v16 · Lasting Intent update 4 at temperature 0.15 with identical development seeds, opponent assignments, starting equipment and update code. The first batch produced identical records apart from the study name, and identical weights. The first difference in training fixtures occurs in batch two when the browser moves to 2–3 tiles. [Starting weights](v15-horizon/model.json) · [Equivalence tests](test_v15_parallel.py) · [Pooled run](v15-sustain/training.json)
 
-Every update uses one vector across Arena and randomized browser equipment, both seats, levels 22 and 30, safety 50, and three opponents (v14 · Break Contact, v15 · Independent Combat and v15 · Sequence Combat). Each venue supplies 96 Escape starts and 96 standard Deathmatches. Deathmatch rewards sole knockouts. Escape splits credit between survival and verified disengagement. Timeouts earn zero. No action, movement direction, spell or plan duration earns reward. A batch uses the preceding weights and produces the checkpoint bearing its number. [Trainer](v15_parallel.py) · [Joint update](v15_horizon.py) · [Fixtures](v15_four.py) · [Scoring](tide_study.py)
+Every update uses one vector across Arena and randomized browser equipment, both seats, levels 22 and 30, safety 50, and three opponents (v14 · Break Contact, v16 · Independent Combat and v16 · Sequence Combat). Each venue supplies 96 Escape starts and 96 standard Deathmatches. Deathmatch rewards sole knockouts. Escape splits credit between survival and verified disengagement. Timeouts earn zero. No action, movement direction, spell or plan duration earns reward. A batch uses the preceding weights and produces the checkpoint bearing its number. [Trainer](v15_parallel.py) · [Joint update](v15_horizon.py) · [Fixtures](v15_four.py) · [Scoring](tide_study.py)
 
 ## Where training stopped
 

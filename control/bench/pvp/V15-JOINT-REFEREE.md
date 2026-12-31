@@ -1,14 +1,14 @@
-# Independent Referee · Unified v15 follow-up
+# Independent Referee · Unified v16 follow-up
 
 **Keep v14 · Break Contact as Frontier.** The strongest of the four candidates in browser Escape, Full Distance, scored 21.9% against v14’s 87.2% on the same openings and opponents. It won none of its 192 Arena Deathmatches. All four candidates trailed v14 in both Deathmatch tests and both Duel tests. [Scorecard](v15-joint-referee/qualification.json) · [Release](UNIFIED-BROWSER.md)
 
-**The pursuer matters.** Sampled Starts scored 71.9% in Arena Escape overall. It scored 98.4% against each v15 pursuer and 18.8% against v14. Its pooled lead over v14 was 2.1 percentage points, with a paired 95% interval from −2.6 to +6.3. [Scorecard](v15-joint-referee/qualification.json)
+**The pursuer matters.** Sampled Starts scored 71.9% in Arena Escape overall. It scored 98.4% against each v16 pursuer and 18.8% against v14. Its pooled lead over v14 was 2.1 percentage points, with a paired 95% interval from −2.6 to +6.3. [Scorecard](v15-joint-referee/qualification.json)
 
 **The new policies can choose Snare at melee distance.** Paired Paths chose Snare on 74 of 81 eligible adjacent decisions and won zero of 96 matched staff Duels. Sampled Starts chose it on 64 of 108 and won nine. The earlier Sequence model at temperature 0.15 won 33. [Scorecard](v15-joint-referee/qualification.json) · [Starts](v15-joint-referee/starts.json.gz)
 
 ## Same opponents and openings
 
-Each row covers 960 starts against the same three opponents in equal proportions. The opponents were v14 · Break Contact, v15 · Independent Combat (Original) and v15 · Sequence Combat (Sequence). The other two controls were the previous Temperature Sampling checkpoint (Sequence 0.15) and Expanding Starts (Curriculum). Each new policy used the same vector across all scenarios. The four new candidates are v15 · Sampled Starts, v15 · Full Distance, v15 · Balanced Updates and v15 · Paired Paths. The matched gradient control is v15 · Mean Update. [Referee](v15_joint_referee.py) · [Scorecard](v15-joint-referee/qualification.json) · [Previous models](V15-FOUR.md)
+Each row covers 960 starts against the same three opponents in equal proportions. The opponents were v14 · Break Contact, v16 · Independent Combat (Original) and v16 · Sequence Combat (Sequence). The other two controls were the previous Temperature Sampling checkpoint (Sequence 0.15) and Expanding Starts (Curriculum). Each new policy used the same vector across all scenarios. The four new candidates are v16 · Sampled Starts, v16 · Full Distance, v16 · Balanced Updates and v16 · Paired Paths. The matched gradient control is v16 · Mean Update. [Referee](v15_joint_referee.py) · [Scorecard](v15-joint-referee/qualification.json) · [Previous models](V15-FOUR.md)
 
 Each Wilderness score includes 192 starts, evenly split between levels 22 and 30. Each Duel score includes 96 starts. Escape gives half credit for survival and half for a verified logout or crossing the boundary yourself. Deathmatch and Duel count sole knockouts. A timeout earns zero. [Scorecard](v15-joint-referee/qualification.json) · [Scoring](tide_referee.py) · [Duel scoring](browser_qualifier.py)
 
@@ -95,7 +95,7 @@ Each row covers 192 Escape starts per venue. Survival counts knockout wins and s
 
 ## Water staff at melee distance
 
-Both players started with the standard spellbook and identical staff, whip, runes and food. Each fighter had 96 starts. The v15 action audit counts decisions when Snare was available at one tile. The shared probe counts dispatched Snare requests. A dispatch alone cannot establish whether the spell landed or affected the outcome. [Kit](v15_duel.py) · [Choices](../../../server/engine/tools/lockstep/v15.ts) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Scorecard](v15-joint-referee/qualification.json)
+Both players started with the standard spellbook and identical staff, whip, runes and food. Each fighter had 96 starts. The v16 action audit counts decisions when Snare was available at one tile. The shared probe counts dispatched Snare requests. A dispatch alone cannot establish whether the spell landed or affected the outcome. [Kit](v15_duel.py) · [Choices](../../../server/engine/tools/lockstep/v15.ts) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Scorecard](v15-joint-referee/qualification.json)
 
 | Fighter | Wins | Eligible starts | Selected / eligible at one tile | Adjacent requests | Total requests | Starts with requests |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -114,7 +114,7 @@ Both players started with the standard spellbook and identical staff, whip, rune
 
 ## Which decisions changed?
 
-The following counts are primary choices by v15 before game execution. The attack group counts melee and ranged requests. Spell choices have a separate cast column. Movement decisions do not establish that the player moved, and repeated attack or cast requests do not establish hits. [Audit](../../../server/engine/tools/lockstep/v15.ts) · [Scorecard](v15-joint-referee/qualification.json)
+The following counts are primary choices by v16 before game execution. The attack group counts melee and ranged requests. Spell choices have a separate cast column. Movement decisions do not establish that the player moved, and repeated attack or cast requests do not establish hits. [Audit](../../../server/engine/tools/lockstep/v15.ts) · [Scorecard](v15-joint-referee/qualification.json)
 
 | Scenario | Fighter | Attack | Cast | Eat | Walk | Wait |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

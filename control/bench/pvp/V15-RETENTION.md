@@ -1,4 +1,4 @@
-# v15 · Steady Combat
+# v16 · Steady Combat
 
 [Independent Referee](V15-RETENTION-REFEREE.md) · [Checkpoints](v15-retention/model.json) · [Run summary](v15-retention/training.json) · [Starts](v15-retention/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
@@ -6,7 +6,7 @@ Step 0 is the exact [Sequence Combat vector at 0.15](v15-four/model.json) from t
 
 ## What the learner experienced
 
-Each batch uses the preceding checkpoint. The four batches total 1,536 starts on 384 seeds. Each includes 192 Escape and 192 Deathmatch starts, evenly distributed across Arena and randomized browser equipment, levels 22 and 30, both seats and three opponents (v14, original v15 and Sequence Combat). Wilderness training stops at 320 ticks. Duels and the dedicated water-staff fixture are reserved for evaluation. [Schedule](v15_retention.py) · [Opponents](v15_four.py) · [Simulator](../../../server/engine/tools/lockstep/pvp.ts)
+Each batch uses the preceding checkpoint. The four batches total 1,536 starts on 384 seeds. Each includes 192 Escape and 192 Deathmatch starts, evenly distributed across Arena and randomized browser equipment, levels 22 and 30, both seats and three opponents (v14, original v16 and Sequence Combat). Wilderness training stops at 320 ticks. Duels and the dedicated water-staff fixture are reserved for evaluation. [Schedule](v15_retention.py) · [Opponents](v15_four.py) · [Simulator](../../../server/engine/tools/lockstep/pvp.ts)
 
 Half of the Escape starts use standard positions. The remaining half draw a depth uniformly from zero to the stated maximum, measured from the Wilderness boundary. Each row describes the fights **before** its update. The gradient conflict count is the number of output rows with opposing Escape and Deathmatch gradients out of 15. [Starts](v15-retention/starts.json.gz) · [Update statistics](v15-retention/training.json)
 

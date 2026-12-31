@@ -1,40 +1,44 @@
 # Local PvP melee benchmark
 
-[v15 · Capacity, Observations and Temporal Credit](V15-TRIO.md) · [Referee](v15-trio-referee/qualification.json) · [v14 browser recheck](v14-browser-recheck/study.json)
+[v15 · Stride](STRIDE.md) · [Arena qualification](stride-referee/second/qualification.json) · [Browser qualification](stride-referee/second/browser/study.json)
 
-[v15 · Curiosity](V15-CURIOSITY.md) · [Qualification](v15-curiosity-referee/qualification.json) · [Deathmatch retention](v15-curiosity-referee/retention.json)
+**v14 · Break Contact remains Frontier.** The v14 follow-up is v15 · Stride. The autonomous research line is now v16. Its historical filenames and internal replay identifiers retain the original v15 prefix to keep commands and evidence reproducible. [Qualification and version history](STRIDE.md)
 
-[v15 · Transition Goals](V15-HIERARCHY.md) · [Qualification](v15-hierarchy-referee/qualification.json) · [Deathmatch retention](v15-hierarchy-referee/retention.json)
+[v16 · Capacity, Observations and Temporal Credit](V15-TRIO.md) · [Referee](v15-trio-referee/qualification.json) · [v14 browser recheck](v14-browser-recheck/study.json)
 
-[v15 · Contrastive Replay](V15-REPLAY.md) · [Uniform comparison](v15-replay-referee/qualification.json) · [Deathmatch retention](v15-replay-referee/retention.json)
+[v16 · Curiosity](V15-CURIOSITY.md) · [Qualification](v15-curiosity-referee/qualification.json) · [Deathmatch retention](v15-curiosity-referee/retention.json)
 
-[v15 · Clear Window](V15-LOGOUT.md) · [Logout contrasts](v15-logout-referee/contrasts.json) · [Deathmatch retention](v15-logout-referee/retention.json)
+[v16 · Transition Goals](V15-HIERARCHY.md) · [Qualification](v15-hierarchy-referee/qualification.json) · [Deathmatch retention](v15-hierarchy-referee/retention.json)
 
-[v15 · Matched Combat](V15-MATCHED.md) · [Matched loadout scorecard](v15-matched-referee/qualification.json)
+[v16 · Contrastive Replay](V15-REPLAY.md) · [Uniform comparison](v15-replay-referee/qualification.json) · [Deathmatch retention](v15-replay-referee/retention.json)
 
-[v15 · Population Combat, intermediate depths](V15-MIDPOINT.md) · [Matched Arena and browser controls](v15-midpoint-referee/qualification.json)
+[v16 · Clear Window](V15-LOGOUT.md) · [Logout contrasts](v15-logout-referee/contrasts.json) · [Deathmatch retention](v15-logout-referee/retention.json)
 
-[v15 · Population Combat](V15-POPULATION.md) · [Matched depth and v14 scorecard](v15-population-referee/qualification.json)
+[v16 · Matched Combat](V15-MATCHED.md) · [Matched loadout scorecard](v15-matched-referee/qualification.json)
 
-[v15 · Open Combat](V15-AGENCY.md) · [Autonomous Wilderness and Deathmatch scorecard](v15-agency-referee/qualification.json)
+[v16 · Population Combat, intermediate depths](V15-MIDPOINT.md) · [Matched Arena and browser controls](v15-midpoint-referee/qualification.json)
 
-[v15 · Role Conditioning](V15-ROLES.md) · [Escape, Pursuit and Deathmatch scorecard](v15-roles-referee/qualification.json)
+[v16 · Population Combat](V15-POPULATION.md) · [Matched depth and v14 scorecard](v15-population-referee/qualification.json)
 
-[v15 · Parallel Starts by venue](V15-PARALLEL.md) · [Independent retention and comparison against v14 and pooled training](V15-PARALLEL-REFEREE.md)
+[v16 · Open Combat](V15-AGENCY.md) · [Autonomous Wilderness and Deathmatch scorecard](v15-agency-referee/qualification.json)
 
-[v15 · Sustained Intent curriculum](V15-SUSTAIN.md) · [Independent combat retention and full-distance Escape](V15-SUSTAIN-REFEREE.md)
+[v16 · Role Conditioning](V15-ROLES.md) · [Escape, Pursuit and Deathmatch scorecard](v15-roles-referee/qualification.json)
 
-[v15 · Four approaches to learning Escape](V15-HORIZON.md) · [Every update against v14](V15-HORIZON-REFEREE.md)
+[v16 · Parallel Starts by venue](V15-PARALLEL.md) · [Independent retention and comparison against v14 and pooled training](V15-PARALLEL-REFEREE.md)
 
-[v15 · Steady Combat training](V15-RETENTION.md) · [Combat retention at each update against v14](V15-RETENTION-REFEREE.md)
+[v16 · Sustained Intent curriculum](V15-SUSTAIN.md) · [Independent combat retention and full-distance Escape](V15-SUSTAIN-REFEREE.md)
 
-[v15 · Unified training from Expanding Starts](V15-JOINT.md) · [Referee comparisons and matched controls](V15-JOINT-REFEREE.md)
+[v16 · Four approaches to learning Escape](V15-HORIZON.md) · [Every update against v14](V15-HORIZON-REFEREE.md)
 
-[v15 · Four local experiments](V15-FOUR.md) · [Independent comparison and water-staff test](V15-FOUR-REFEREE.md)
+[v16 · Steady Combat training](V15-RETENTION.md) · [Combat retention at each update against v14](V15-RETENTION-REFEREE.md)
 
-[v15 · Sequence Combat candidate](V15-SEQUENCE.md) · [Paired Referee results and water-staff test](V15-SEQUENCE-REFEREE.md)
+[v16 · Unified training from Expanding Starts](V15-JOINT.md) · [Referee comparisons and matched controls](V15-JOINT-REFEREE.md)
 
-[v15 · Independent Combat candidate](V15.md) · [Independent decision audit and benchmarks](V15-REFEREE.md)
+[v16 · Four local experiments](V15-FOUR.md) · [Independent comparison and water-staff test](V15-FOUR-REFEREE.md)
+
+[v16 · Sequence Combat candidate](V15-SEQUENCE.md) · [Paired Referee results and water-staff test](V15-SEQUENCE-REFEREE.md)
+
+[v16 · Independent Combat candidate](V15.md) · [Independent decision audit and benchmarks](V15-REFEREE.md)
 
 [Unified v14 · Break Contact](UNIFIED-BROWSER.md) · [Independent browser qualification](UNIFIED-REFEREE.md) · [PvP Arena Frontier qualification](ALIGNED-ARENA-REFEREE.md) · [Previous Arena scoring](UNIFIED-ARENA-REFEREE.md)
 

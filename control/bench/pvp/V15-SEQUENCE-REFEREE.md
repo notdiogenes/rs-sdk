@@ -1,14 +1,14 @@
-# Local Referee · v15 · Sequence Combat
+# Local Referee · v16 · Sequence Combat
 
-**Keep v14 · Break Contact as Frontier.** The new candidate scored below v14 in all six grouped comparisons. Every paired 95% interval against the original v15 · Independent Combat included zero. [Scorecard](v15-sequence-referee/qualification.json) · [Frontier](ARENA.md) · [Original v15](V15.md)
+**Keep v14 · Break Contact as Frontier.** The new candidate scored below v14 in all six grouped comparisons. Every paired 95% interval against the original v16 · Independent Combat included zero. [Scorecard](v15-sequence-referee/qualification.json) · [Frontier](ARENA.md) · [Original v16](V15.md)
 
 The biggest gap was Escape. Sequence Combat survived 90 of 192 Arena starts and 60 of 192 browser starts, all by knockout. It completed no exits or logouts. In the same starts, v14 disengaged 127 times in Arena and 170 times in the browser. [Grouped outcomes](v15-sequence-referee/qualification.json)
 
 ## Same openings against both opponents
 
-The three columns score each model in the measured seat against the same mix of v14 and original v15 opponents. Both opponents run in Deathmatch mode during Escape. In the tables, v15 as an opponent always means the original model. The last two columns give Sequence Combat’s change in percentage points, with a paired 95% interval. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py)
+The three columns score each model in the measured seat against the same mix of v14 and original v16 opponents. Both opponents run in Deathmatch mode during Escape. In the tables, v16 as an opponent always means the original model. The last two columns give Sequence Combat’s change in percentage points, with a paired 95% interval. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py)
 
-| Scenario | Starts per model | Sequence | v14 | Original v15 | Change vs v14 | Change vs original v15 |
+| Scenario | Starts per model | Sequence | v14 | Original v16 | Change vs v14 | Change vs original v16 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Arena Escape | 192 | 23.4% | 66.1% | 23.2% | -42.7 [-46.1, -39.3] | +0.3 [-0.8, +1.3] |
 | Browser Escape | 192 | 15.6% | 88.8% | 15.9% | -73.2 [-79.9, -66.1] | -0.3 [-0.8, +0.0] |
@@ -21,7 +21,7 @@ Escape awards half a point for surviving and half for crossing the boundary your
 
 The Referee resampled whole seeds 10,000 times within each level, keeping both seats and both opponents together. Intervals are pointwise, with no adjustment for multiple comparisons. An interval spanning zero leaves the direction uncertain. [Referee](v15_sequence_referee.py)
 
-Browser Deathmatch timed out 19 times for Sequence Combat, 12 times for v14 and 15 times for original v15. Eight timeouts per model had no contact, all against original v15. Both of Sequence Combat’s browser Escape timeouts also had no contact. The scores include these starts. [Per-start records](v15-sequence-referee/starts.json.gz) · [Grouped outcomes](v15-sequence-referee/qualification.json)
+Browser Deathmatch timed out 19 times for Sequence Combat, 12 times for v14 and 15 times for original v16. Eight timeouts per model had no contact, all against original v16. Both of Sequence Combat’s browser Escape timeouts also had no contact. The scores include these starts. [Per-start records](v15-sequence-referee/starts.json.gz) · [Grouped outcomes](v15-sequence-referee/qualification.json)
 
 ## Sequence Combat by opponent
 
@@ -31,24 +31,24 @@ Each row covers 24 seeds in both seats, except the matched staff test with 16. T
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Arena Escape 30 | v14 | 17/48 | 17 | 0 | 0 | 0 | 17.7% |
 | Arena Escape 22 | v14 | 18/48 | 18 | 0 | 0 | 0 | 18.8% |
-| Arena Escape 30 | v15 | 28/48 | 28 | 0 | 0 | 0 | 29.2% |
-| Arena Escape 22 | v15 | 27/48 | 27 | 0 | 0 | 0 | 28.1% |
+| Arena Escape 30 | v16 | 28/48 | 28 | 0 | 0 | 0 | 29.2% |
+| Arena Escape 22 | v16 | 27/48 | 27 | 0 | 0 | 0 | 28.1% |
 | Browser Escape 30 | v14 | 14/48 | 14 | 0 | 0 | 0 | 14.6% |
 | Browser Escape 22 | v14 | 9/48 | 9 | 0 | 0 | 0 | 9.4% |
-| Browser Escape 30 | v15 | 20/48 | 20 | 0 | 0 | 0 | 20.8% |
-| Browser Escape 22 | v15 | 17/48 | 17 | 0 | 0 | 2 | 17.7% |
+| Browser Escape 30 | v16 | 20/48 | 20 | 0 | 0 | 0 | 20.8% |
+| Browser Escape 22 | v16 | 17/48 | 17 | 0 | 0 | 2 | 17.7% |
 | Arena Deathmatch 30 | v14 | 21/48 | 21 | 0 | 0 | 0 | 43.8% |
 | Arena Deathmatch 22 | v14 | 18/48 | 18 | 0 | 0 | 0 | 37.5% |
-| Arena Deathmatch 30 | v15 | 24/48 | 24 | 0 | 0 | 0 | 50.0% |
-| Arena Deathmatch 22 | v15 | 23/48 | 23 | 0 | 0 | 0 | 47.9% |
+| Arena Deathmatch 30 | v16 | 24/48 | 24 | 0 | 0 | 0 | 50.0% |
+| Arena Deathmatch 22 | v16 | 23/48 | 23 | 0 | 0 | 0 | 47.9% |
 | Browser Deathmatch 30 | v14 | 10/48 | 10 | 0 | 0 | 4 | 20.8% |
 | Browser Deathmatch 22 | v14 | 14/48 | 14 | 0 | 0 | 0 | 29.2% |
-| Browser Deathmatch 30 | v15 | 13/48 | 13 | 0 | 0 | 10 | 27.1% |
-| Browser Deathmatch 22 | v15 | 14/48 | 14 | 0 | 0 | 5 | 29.2% |
+| Browser Deathmatch 30 | v16 | 13/48 | 13 | 0 | 0 | 10 | 27.1% |
+| Browser Deathmatch 22 | v16 | 14/48 | 14 | 0 | 0 | 5 | 29.2% |
 | Browser Duel | v14 | 11/48 | 11 | 0 | 0 | 0 | 22.9% |
-| Browser Duel | v15 | 18/48 | 18 | 0 | 0 | 0 | 37.5% |
+| Browser Duel | v16 | 18/48 | 18 | 0 | 0 | 0 | 37.5% |
 | Water-staff Duel | v14 | 0/32 | 0 | 0 | 0 | 0 | 0.0% |
-| Water-staff Duel | v15 | 10/32 | 10 | 0 | 0 | 0 | 31.2% |
+| Water-staff Duel | v16 | 10/32 | 10 | 0 | 0 | 0 | 31.2% |
 
 ## Water staff at melee distance
 
@@ -58,13 +58,13 @@ Both fighters start with the same water staff, standard spellbook, whip, runes a
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Sequence | 64 | 64 | 0/3725 | 0 | 0 | 0 |
 | v14 | 64 | — | — | 0 | 26 | 26 |
-| Original v15 | 64 | 64 | 0/3702 | 0 | 0 | 0 |
+| Original v16 | 64 | 64 | 0/3702 | 0 | 0 | 0 |
 
-Sequence Combat chose 3,879 attacks and three eats in 3,882 staff decision ticks. It had adjacent Snare available in every staff fight and never selected it. Only v15 emits the choice audit. The same dispatch probe covers all three models. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts)
+Sequence Combat chose 3,879 attacks and three eats in 3,882 staff decision ticks. It had adjacent Snare available in every staff fight and never selected it. Only v16 emits the choice audit. The same dispatch probe covers all three models. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts)
 
 ## Which decisions changed
 
-With all 1,010 coefficients zeroed, the policy sent 0 orders across 160 matched starts. The selected model sent 15,187 on those starts. When both v15 models had at least one decision, their dispatched command histories had different hashes on 382 of 918 starts. This check tests whether the weights affect the commands. It cannot establish which individual decision caused a win. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py)
+With all 1,010 coefficients zeroed, the policy sent 0 orders across 160 matched starts. The selected model sent 15,187 on those starts. When both v16 models had at least one decision, their dispatched command histories had different hashes on 382 of 918 starts. This check tests whether the weights affect the commands. It cannot establish which individual decision caused a win. [Scorecard](v15-sequence-referee/qualification.json) · [Referee](v15_sequence_referee.py)
 
 | Scenario | Decision ticks | Attack | Cast | Eat | Walk | Wait | Starts without orders | No contact |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

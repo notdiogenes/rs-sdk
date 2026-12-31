@@ -1,12 +1,12 @@
-# v15 · Sustained Intent
+# v16 · Sustained Intent
 
 [Independent Referee](V15-SUSTAIN-REFEREE.md) · [Checkpoints](v15-sustain/model.json) · [Training summary](v15-sustain/training.json) · [Per-fight records](v15-sustain/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## Training design
 
-Step zero is the exact [v15 · Lasting Intent update 4](v15-horizon/model.json) at temperature 0.15, including its learned continuation head. Every six decisions the same policy can retain or resample a latent plan. Adaptive Starts controls the initial distance of training fights. No models are switched at inference. The first 290 equipment and support coefficients stay frozen. The run leaves production defaults unchanged. [Trainer](v15_sustain.py) · [Decision policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Prior run](V15-HORIZON.md)
+Step zero is the exact [v16 · Lasting Intent update 4](v15-horizon/model.json) at temperature 0.15, including its learned continuation head. Every six decisions the same policy can retain or resample a latent plan. Adaptive Starts controls the initial distance of training fights. No models are switched at inference. The first 290 equipment and support coefficients stay frozen. The run leaves production defaults unchanged. [Trainer](v15_sustain.py) · [Decision policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Prior run](V15-HORIZON.md)
 
-Each update uses 384 local Wilderness starts with a 320-tick training limit. Half are Escape and half are standard Deathmatch, split evenly across Arena and randomized browser equipment, both seats, the level 22 and 30 fixtures and three opponents (v14 · Break Contact, v15 · Independent Combat and v15 · Sequence Combat). Deathmatch rewards a sole knockout. Escape gives half credit for survival and half for a verified disengagement. Timeouts earn zero. No action, spell, route, position or plan duration earns a reward. The trainer projects conflicting gradient components before combining the objectives with the same step size of 0.035 as the previous run. [Schedules and updates](v15_horizon.py) · [Simulation](../../../server/engine/tools/lockstep/pvp.ts) · [Terminal scoring](tide_study.py)
+Each update uses 384 local Wilderness starts with a 320-tick training limit. Half are Escape and half are standard Deathmatch, split evenly across Arena and randomized browser equipment, both seats, the level 22 and 30 fixtures and three opponents (v14 · Break Contact, v16 · Independent Combat and v16 · Sequence Combat). Deathmatch rewards a sole knockout. Escape gives half credit for survival and half for a verified disengagement. Timeouts earn zero. No action, spell, route, position or plan duration earns a reward. The trainer projects conflicting gradient components before combining the objectives with the same step size of 0.035 as the previous run. [Schedules and updates](v15_horizon.py) · [Simulation](../../../server/engine/tools/lockstep/pvp.ts) · [Terminal scoring](tide_study.py)
 
 ## Progression and stopping rule
 
@@ -71,7 +71,7 @@ After training, the starting and final policies replayed the same 192 Escape ope
 | 16–31 | Arena | 0 | 0 | 0 | 0 |
 | 16–31 | Browser | 0 | 6 | 0 | 2 |
 
-Step 18 recorded 26 browser exits and one logout at 8–15 tiles, then five browser exits and one logout at 16–31. The two deeper exits against v14 came from 18 and 19 tiles. The two 31-tile exits were against v15 · Independent Combat. [Per-fight outcomes](v15-sustain/depth.json.gz) · [Opponent assignments](v15_joint.py)
+Step 18 recorded 26 browser exits and one logout at 8–15 tiles, then five browser exits and one logout at 16–31. The two deeper exits against v14 came from 18 and 19 tiles. The two 31-tile exits were against v16 · Independent Combat. [Per-fight outcomes](v15-sustain/depth.json.gz) · [Opponent assignments](v15_joint.py)
 
 ## Reproduction
 

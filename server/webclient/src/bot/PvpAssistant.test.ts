@@ -650,11 +650,19 @@ test('Corrected v14 waits for browser authorization, leaves logout manual and ho
     }
 });
 
+const originalStride = process.env.STRIDE_ARCHIVE === '1';
+const { stridePolicy } = await import('./stride-candidate');
+const { candidateCombat: strideCombat } = await import('../../../engine/tools/lockstep/duel-combat');
+const archivedStride = (await import('../../../../control/bench/pvp/stride/model.json')).default;
+const testedPolicy = (mode: 'escape' | 'deathmatch', safety?: number) =>
+    stridePolicy(mode, safety, originalStride ? archivedStride : undefined);
+
 // Run identical byte-level checks on the archived and current checkpoints.
 for (const [prefix, browserCandidate] of [
     ['Archived Break Contact', (await import('./tide-candidate')).browserCandidate],
     ['Archived adaptive', (await import('./adaptive-candidate')).adaptiveBrowser],
-    ['Browser qualification', (await import('./unified-candidate')).unifiedBrowser]
+    ['Archived unified v14', (await import('./unified-candidate')).unifiedBrowser],
+    ['Browser qualification', strideCombat(testedPolicy)]
 ] as const) {
     // Capture bytes from Client's packet writer, without a socket or a live account.
     test(prefix + ' · Duel Arena gates Fight on countdown and incoming contact and honors stop', async () => {
@@ -696,7 +704,7 @@ for (const [prefix, browserCandidate] of [
         expect(out.pos).toBe(3);
     });
 
-    test(prefix + ' · Wilderness Escape writes a routed movement packet and leaves logout manual', async () => {
+    async function wildernessPacket(preference: number, attack: boolean, wait = 1) {
         const { c, plan, control, tick, actions } = await wild('escape', -1);
         control.stop();
         const bytes = new Uint8Array(128);
@@ -717,20 +725,35 @@ for (const [prefix, browserCandidate] of [
         c.keyHeld = new Int32Array(128);
         c.projectTileToScreen = () => null;
         const candidate = helper(c, () => {}, undefined, browserCandidate);
-        candidate.arm('full', plan, 'escape');
-        tick(false);
+        candidate.arm('full', plan, 'escape', preference);
+        for (let i = 0; i < wait; i++) tick(false);
         expect(out.pos).toBe(0);
         c.localPlayer.faceEntity = 32769;
         tick();
-        expect(bytes[0]).toBe(234);
-        expect(bytes[1]).toBe(out.pos - 2);
-        expect(bytes[2]).toBe(1);
+        if (attack) {
+            expect([...bytes.slice(0, out.pos)]).toEqual([51, 0, 1]);
+        } else {
+            expect(bytes[0]).toBe(234);
+            expect(bytes[1]).toBe(out.pos - 2);
+            expect(bytes[2]).toBe(1);
+        }
         expect(actions).not.toContain(2458);
         candidate.stop();
         const sent = out.pos;
         tick();
         expect(out.pos).toBe(sent);
+    }
+
+    test(prefix + ' · Wilderness Escape writes a routed movement packet and leaves logout manual', async () => {
+        const stride = prefix === 'Browser qualification';
+        await wildernessPacket(stride && originalStride ? 100 : 50, false, stride && !originalStride ? 5 : 1);
     });
+    if (prefix === 'Browser qualification') {
+        test('Browser qualification · Stride at neutral safety attacks the assigned target in the same opening', async () => {
+            await wildernessPacket(50, true);
+            if (!originalStride) await wildernessPacket(100, true);
+        });
+    }
 
     test(prefix + ' · Duel Arena serializes Standard spell on the assigned opponent', async () => {
         const { c, plan, control, tick, say } = await fullRing((1 << 1) | (1 << 5));
@@ -752,7 +775,7 @@ for (const [prefix, browserCandidate] of [
 
 test('Browser qualification · safety reaches the shared policy at all five settings', async () => {
     const { candidateCombat } = await import('../../../engine/tools/lockstep/duel-combat');
-    const { unifiedPolicy } = await import('./unified-candidate');
+    const unifiedPolicy = testedPolicy;
     const seen: number[] = [];
     const observe = candidateCombat((mode, safety) => {
         const policy = unifiedPolicy(mode, safety);

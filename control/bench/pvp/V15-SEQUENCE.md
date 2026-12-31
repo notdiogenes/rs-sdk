@@ -1,10 +1,10 @@
-# v15 · Sequence Combat
+# v16 · Sequence Combat
 
-**Keep v14 · Break Contact as Frontier.** Sequence Combat changed which commands the model issued, but none of the six paired comparisons established an improvement over [v15 · Independent Combat](V15.md). See the [independent Referee report](V15-SEQUENCE-REFEREE.md) for per-opponent scores and uncertainty.
+**Keep v14 · Break Contact as Frontier.** Sequence Combat changed which commands the model issued, but none of the six paired comparisons established an improvement over [v16 · Independent Combat](V15.md). See the [independent Referee report](V15-SEQUENCE-REFEREE.md) for per-opponent scores and uncertainty.
 
 ## What changed
 
-One [checkpoint](v15-sequence/model.json) serves both [Arena and browser research entry points](../../../server/webclient/src/bot/sequence-candidate.ts). The original v15 weights supplied the starting point. The first 290 coefficients retain the original layout, including learned gear and support preferences. The trainer updates 720 additional coefficients. [Initialization](v15_sequence_train.py) · [Action selection](../../../server/engine/tools/lockstep/v15.ts)
+One [checkpoint](v15-sequence/model.json) serves both [Arena and browser research entry points](../../../server/webclient/src/bot/sequence-candidate.ts). The original v16 weights supplied the starting point. The first 290 coefficients retain the original layout, including learned gear and support preferences. The trainer updates 720 additional coefficients. [Initialization](v15_sequence_train.py) · [Action selection](../../../server/engine/tools/lockstep/v15.ts)
 
 1. **Exploration.** During training the policy samples legal actions, movement and a latent code. Entropy regularization encourages a spread of action and code probabilities. Validation and qualification take the highest-scoring choice. [Policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Training](v15_sequence_train.py)
 2. **Temporal credit assignment.** A linear value estimate and TD(λ) with λ = 0.97 propagate terminal outcomes back through each fight. Deathmatch rewards a sole knockout. Escape splits the reward between survival and verified disengagement. Timeouts score zero. No reward names a spell, distance, attack or sequence. [Training](v15_sequence_train.py) · [Scoring](tide_referee.py)
@@ -28,7 +28,7 @@ Across training, the policy sampled Snare 6,339 times, including 4,811 at melee 
 
 Across all six training policies, removing the code contribution changed the top-ranked action family at 2,875 recorded decisions. Removing the history contribution changed it at 4,253. These are one-decision comparisons at fixed observations. They do not replay the consequences or measure wins. [Replay](v15-sequence/replay.json) · [Procedure](v15_sequence_replay.py)
 
-The independent check found different command histories on 382 of 918 starts where both v15 versions acted. Neither completed a disengagement in 384 Escape starts. My next experiment would compare sampled and greedy play on identical development openings with the weights fixed, tracking successful disengagements and completed fights. That would test whether selection discards useful sequences before increasing the training budget. [Referee evidence](V15-SEQUENCE-REFEREE.md)
+The independent check found different command histories on 382 of 918 starts where both v16 versions acted. Neither completed a disengagement in 384 Escape starts. My next experiment would compare sampled and greedy play on identical development openings with the weights fixed, tracking successful disengagements and completed fights. That would test whether selection discards useful sequences before increasing the training budget. [Referee evidence](V15-SEQUENCE-REFEREE.md)
 
 ## Reproduce locally
 

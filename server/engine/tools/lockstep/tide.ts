@@ -16,8 +16,12 @@ export const ADAPTIVE_PARAMETERS = TIDE_PARAMETERS + 7 * CONTEXT;
 // Seven globally shared, outcome-trained residual switches. A disabled
 // adjustment leaves the inherited legal order in place for every objective.
 export const UNIFIED_PARAMETERS = ADAPTIVE_PARAMETERS + 7;
+export const STRIDE_PARAMETERS = UNIFIED_PARAMETERS + 16;
 export function tide(config: CombatConfig, weights: number[]) {
-    const unified = weights.length === UNIFIED_PARAMETERS;
+    const stride = weights.length === STRIDE_PARAMETERS;
+    const unified = stride || weights.length === UNIFIED_PARAMETERS;
+    const history: [number, number, number][] = [];
+    let first: number | undefined;
     const adaptive = weights.length === ADAPTIVE_PARAMETERS || unified;
     const enabled = (index: number) => !unified || weights[ADAPTIVE_PARAMETERS + index]! > 0;
     const navigation = routeProgress();
@@ -52,6 +56,24 @@ export function tide(config: CombatConfig, weights: number[]) {
             +(v.overhead === 16)
         ];
         const context = [1, +escape, +!!config.duel, preference, preference * features[3]!, preference * features[7]!, Math.min(1, gap / 12), +v.ancient];
+        // Shared contextual score. No contact gate, selected role or venue ID.
+        let margin = 0;
+        if (stride && escape) {
+            first ??= t;
+            const fx = v.foeX!, fz = v.foeZ!;
+            const [x, z, d] = history[0] ?? [fx, fz, gap];
+            const clamp = (a: number) => Math.max(-1, Math.min(1, a));
+            const inputs = [
+                1, preference, features[3]!, features[4]!, features[5]!, features[7]!,
+                features[8]!, Math.min(first / 4, 1), Math.min((t - first) / 32, 1),
+                clamp((fx - x) / 8), clamp((fz - z) / 8), clamp((gap - d) / 8),
+                preference * features[3]!, preference * features[7]!, features[14]!,
+                +!!v.caught
+            ];
+            for (const [i, a] of inputs.entries()) margin += weights[UNIFIED_PARAMETERS + i]! * a;
+            history.push([fx, fz, gap]);
+            if (history.length > 8) history.shift();
+        }
         const residual = (head: number) => {
             let value = 0;
             if (adaptive) for (let i = 0; i < CONTEXT; i++) value += weights[TIDE_PARAMETERS + head * CONTEXT + i]! * context[i]!;
@@ -75,9 +97,9 @@ export function tide(config: CombatConfig, weights: number[]) {
         }
         if (v.rules.noMovement || v.caught || gap < 0) return out;
         // Legal map destinations, selected each tick. No gear or health trigger.
-        const corridor = v.routeContact !== false && enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
-        const direct = corridor ? score(0) : -Infinity;
-        const alternate = corridor ? score(1) : -Infinity;
+        const corridor = (stride || v.routeContact !== false) && enabled(6) && escape && v.z >= EDGE_Z && v.z <= DEEP.z + 6 && v.x >= 3060 && v.x <= 3133;
+        const direct = corridor ? score(0) + margin : -Infinity;
+        const alternate = corridor ? score(1) + margin : -Infinity;
         const local = enabled(4) ? score(2) : -Infinity;
         const best = Math.max(direct, alternate, local);
         if (best <= 0) return out;

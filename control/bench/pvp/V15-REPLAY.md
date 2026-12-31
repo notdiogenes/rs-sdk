@@ -1,6 +1,6 @@
-# v15 · Contrastive Replay
+# v16 · Contrastive Replay
 
-**Keep v14 · Break Contact as Frontier.** This study compares two unified v15 policies, Contrastive Replay and Uniform Replay, starting from [v15 · Clear Window](V15-LOGOUT.md). Each uses one set of weights in Arena and the browser across Wilderness and Deathmatch. [Contrastive checkpoints](v15-replay-contrast/model.json) · [Uniform checkpoints](v15-replay-uniform/model.json) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** This study compares two unified v16 policies, Contrastive Replay and Uniform Replay, starting from [v16 · Clear Window](V15-LOGOUT.md). Each uses one set of weights in Arena and the browser across Wilderness and Deathmatch. [Contrastive checkpoints](v15-replay-contrast/model.json) · [Uniform checkpoints](v15-replay-uniform/model.json) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## Controlled replay experiment
 

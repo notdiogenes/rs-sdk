@@ -1,4 +1,4 @@
-# Independent Referee · v15 · Sustained Intent
+# Independent Referee · v16 · Sustained Intent
 
 **Keep v14 · Break Contact as Frontier.** Training stalled after update 18 at depths 16–31. The first three batches in this band produced 27 verified disengagements and the next three produced 20. No individual batch reached the 20-of-192 threshold. The run stopped before a standard-distance training batch. [Training ledger](v15-sustain/training.json) · [Independent stopping check](v15_sustain_referee.py)
 
@@ -8,7 +8,7 @@
 
 ## Training distance and stopping decision
 
-Training started from v15 · Lasting Intent update 4. Each row describes the preceding policy’s 192 Escape training starts, split evenly between venues. Training also included 192 Deathmatches per update. A band advances at 20 verified disengagements. Six consecutive batches below 20 in the same band trigger a stall if the last three counts total no more than the previous three. Reaching the standard opening calls for one full batch. The Referee independently reconstructed each decision. [Training](v15_sustain.py) · [Training ledger](v15-sustain/training.json) · [Referee](v15_sustain_referee.py)
+Training started from v16 · Lasting Intent update 4. Each row describes the preceding policy’s 192 Escape training starts, split evenly between venues. Training also included 192 Deathmatches per update. A band advances at 20 verified disengagements. Six consecutive batches below 20 in the same band trigger a stall if the last three counts total no more than the previous three. Reaching the standard opening calls for one full batch. The Referee independently reconstructed each decision. [Training](v15_sustain.py) · [Training ledger](v15-sustain/training.json) · [Referee](v15_sustain_referee.py)
 
 | Update | Depth band | Arena / 96 | Browser / 96 | Combined / 192 | Decision |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -33,7 +33,7 @@ Training started from v15 · Lasting Intent update 4. Each row describes the pre
 
 ## Standard openings against v14 · Break Contact
 
-Step 0 is the frozen Lasting Intent checkpoint. Steps 1–18 are successive updates of Sustained Intent. Each v15 fighter uses the same vector across scenarios and samples at temperature 0.15. Every row faced v14, including the v14 control. The Referee used standard starting distances at every update, independently of training depth. [Referee](v15_sustain_referee.py) · [Baseline](v15-horizon/model.json) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
+Step 0 is the frozen Lasting Intent checkpoint. Steps 1–18 are successive updates of Sustained Intent. Each v16 fighter uses the same vector across scenarios and samples at temperature 0.15. Every row faced v14, including the v14 control. The Referee used standard starting distances at every update, independently of training depth. [Referee](v15_sustain_referee.py) · [Baseline](v15-horizon/model.json) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
 
 Each Wilderness score covers 128 starts in both seats, split evenly between levels 22 and 30. Each Duel score covers 64 starts. In browser trials the measured role used the combat assistant with the defender equipment in each seat. The rival used the simulator’s policy directly and pursued in Deathmatch mode during Escape. [Controller roles](../../../server/engine/tools/lockstep/mixed-fixture.ts) · [Loadouts](browser_qualifier.py) · [Browser Duel](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Referee](v15_sustain_referee.py)
 

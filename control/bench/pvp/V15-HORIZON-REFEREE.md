@@ -1,4 +1,4 @@
-# Independent Referee · Four unified v15 continuations
+# Independent Referee · Four unified v16 continuations
 
 **Keep v14 · Break Contact as Frontier.** Across 4,096 Escape starts, the 16 trained checkpoints recorded zero boundary crossings by the measured player and zero verified logouts. Every checkpoint trailed v14 in both Escape tests and matched staff Duel. None of the 96 pooled comparisons with v14 had a paired interval entirely above zero. [Scorecard](v15-horizon-referee/qualification.json) · [Starts](v15-horizon-referee/starts.json.gz)
 
@@ -8,9 +8,9 @@
 
 ## Direct scores against v14 · Break Contact
 
-Every row faced v14, including the v14 control. Both seats were tested. In browser trials the measured fighter kept the defender equipment and used the combat assistant in each seat. The opponent used the simulator’s combat policy directly. This makes v14 in the measured role the relevant control. The rival pursued in Deathmatch mode during Escape. Each fighter used one model across all scenarios. The v15 rows identify each model by codename and update number. [Referee](v15_horizon_referee.py) · [Browser Duel](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Controller roles](../../../server/engine/tools/lockstep/mixed-fixture.ts) · [Loadouts](browser_qualifier.py)
+Every row faced v14, including the v14 control. Both seats were tested. In browser trials the measured fighter kept the defender equipment and used the combat assistant in each seat. The opponent used the simulator’s combat policy directly. This makes v14 in the measured role the relevant control. The rival pursued in Deathmatch mode during Escape. Each fighter used one model across all scenarios. The v16 rows identify each model by codename and update number. [Referee](v15_horizon_referee.py) · [Browser Duel](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Controller roles](../../../server/engine/tools/lockstep/mixed-fixture.ts) · [Loadouts](browser_qualifier.py)
 
-Sequence 0.15 is the frozen v15 · Sequence Combat baseline with sampling at temperature 0.15. The four studies are v15 · Adaptive Starts, v15 · Lasting Intent, v15 · Future Value and v15 · Shared Experience. Lasting Intent 0 adds the new untrained decision to the baseline. All v15 rows use temperature 0.15. [Referee](v15_horizon_referee.py) · [Training ledger](v15-horizon/training.json) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
+Sequence 0.15 is the frozen v16 · Sequence Combat baseline with sampling at temperature 0.15. The four studies are v16 · Adaptive Starts, v16 · Lasting Intent, v16 · Future Value and v16 · Shared Experience. Lasting Intent 0 adds the new untrained decision to the baseline. All v16 rows use temperature 0.15. [Referee](v15_horizon_referee.py) · [Training ledger](v15-horizon/training.json) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
 
 Each Wilderness score covers 128 starts, split evenly between levels 22 and 30. Each Duel score covers 64 starts. Escape awards half credit for survival and half for verified disengagement by the measured fighter. Deathmatch and Duel count sole knockouts. Timeouts score zero. The 7 delayed double knockouts in Duel scored zero for both fighters. [Escape scoring](aligned_arena_referee.py) · [Browser Duel](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Scorecard](v15-horizon-referee/qualification.json)
 

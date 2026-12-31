@@ -1,4 +1,4 @@
-# Independent Referee · Four unified v15 experiments
+# Independent Referee · Four unified v16 experiments
 
 **Retain v14 · Break Contact as Frontier.** Curriculum disengaged 207 times in Arena, all by verified logout. The v14 control disengaged 200 times through 120 exits and 80 logouts. The paired score difference of +2.4 percentage points had a 95% interval from −2.1 to +6.9. Curriculum’s browser Escape score was 71.9 points behind v14. [Scorecard](v15-four-referee/qualification.json) · [Frontier](UNIFIED-BROWSER.md)
 
@@ -6,7 +6,7 @@ Sampling at temperature 0.15 improved on greedy Sequence by 10.1 points in Arena
 
 ## Results against the same three opponents
 
-Each column is the measured fighter. All seven faced the same mix of v14 · Break Contact, v15 · Independent Combat (Original) and v15 · Sequence Combat (Sequence). The two Escape rows give half credit for survival and half for crossing the boundary yourself or completing a verified logout. Deathmatch and Duel count sole knockout wins. Timeouts score zero. [Scorecard](v15-four-referee/qualification.json) · [Scoring](tide_referee.py) · [Duel scoring](browser_qualifier.py)
+Each column is the measured fighter. All seven faced the same mix of v14 · Break Contact, v16 · Independent Combat (Original) and v16 · Sequence Combat (Sequence). The two Escape rows give half credit for survival and half for crossing the boundary yourself or completing a verified logout. Deathmatch and Duel count sole knockout wins. Timeouts score zero. [Scorecard](v15-four-referee/qualification.json) · [Scoring](tide_referee.py) · [Duel scoring](browser_qualifier.py)
 
 | Scenario | Starts each | v14 | Original | Sequence | Sampling | Contrast | Curriculum | Diversity |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -42,7 +42,7 @@ Each cell combines 24 seeds and both seats per level against one opponent. Wilde
 | Water-staff Duel | Original | 41.7% | 20.8% | 0.0% | 20.8% |
 | Water-staff Duel | Sequence | 41.7% | 20.8% | 0.0% | 20.8% |
 
-The pooled Arena Escape result conceals an opponent split. Curriculum scored 38.5% when v14 pursued it and 88.5% against each v15 pursuer. [Opponent results](v15-four-referee/qualification.json)
+The pooled Arena Escape result conceals an opponent split. Curriculum scored 38.5% when v14 pursued it and 88.5% against each v16 pursuer. [Opponent results](v15-four-referee/qualification.json)
 
 ## Survival and disengagement
 
@@ -60,7 +60,7 @@ Each row covers 288 starts in each venue. Survival excludes timeouts and include
 
 ## Water staff at melee distance
 
-Both sides received the same standard spellbook, water staff, whip, runes and food in all 144 starts per measured fighter. Only v15 reports the eligible choices, so v14 has no selection denominator. The dispatch probe counts Snare orders sent to the game, irrespective of whether they landed. [Kit](v15_duel.py) · [Choices](../../../server/engine/tools/lockstep/v15.ts) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Scorecard](v15-four-referee/qualification.json)
+Both sides received the same standard spellbook, water staff, whip, runes and food in all 144 starts per measured fighter. Only v16 reports the eligible choices, so v14 has no selection denominator. The dispatch probe counts Snare orders sent to the game, irrespective of whether they landed. [Kit](v15_duel.py) · [Choices](../../../server/engine/tools/lockstep/v15.ts) · [Duel simulator](../../../server/engine/test/sim/browser-qualification.sim.ts) · [Scorecard](v15-four-referee/qualification.json)
 
 | Fighter | Wins | Eligible starts | Selected / eligible adjacent decisions | Adjacent requests | All Snare requests | Starts requesting Snare |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

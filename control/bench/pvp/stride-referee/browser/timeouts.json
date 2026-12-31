@@ -1,0 +1,186 @@
+[
+  {
+    "seed": 4160002042,
+    "side": 0,
+    "safety": 50,
+    "arm": "v14",
+    "actionDigest": 3349182986,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 73,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        96,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "seed": 4160002020,
+    "side": 1,
+    "safety": 25,
+    "arm": "v14",
+    "actionDigest": 895654990,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 75,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        94,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "seed": 4160000035,
+    "side": 1,
+    "safety": 75,
+    "arm": "v14",
+    "actionDigest": 1339472668,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 64,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        80,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "seed": 4160000051,
+    "side": 0,
+    "safety": 75,
+    "arm": "v14",
+    "actionDigest": 1990399299,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 119,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        139,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "seed": 4160000043,
+    "side": 0,
+    "safety": 100,
+    "arm": "v14",
+    "actionDigest": 3132101249,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 121,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        126,
+        true,
+        true
+      ],
+      [
+        133,
+        true,
+        false
+      ],
+      [
+        138,
+        false,
+        false
+      ]
+    ]
+  },
+  {
+    "seed": 4160000051,
+    "side": 0,
+    "safety": 100,
+    "arm": "v14",
+    "actionDigest": 1990399299,
+    "ticks": 3000,
+    "expired": 1,
+    "lost": 0,
+    "lastRoll": 119,
+    "maxClearTicks": 0,
+    "tickLockedSeparated": [
+      [
+        0,
+        false,
+        false
+      ],
+      [
+        1,
+        true,
+        false
+      ],
+      [
+        139,
+        false,
+        false
+      ]
+    ]
+  }
+]

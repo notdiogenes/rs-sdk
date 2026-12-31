@@ -1,6 +1,6 @@
-# v15 · Transition Goals
+# v16 · Transition Goals
 
-**Keep v14 · Break Contact as Frontier.** One unified checkpoint serves Arena and browser simulations in Wilderness and Deathmatch. The flat parent is [v15 · Contrastive Replay](V15-REPLAY.md). The initial hierarchy preserves its weights and changes the manager period from 6 to 24 decisions. Update eight was the planned endpoint. [Checkpoints](v15-hierarchy/model.json) · [Policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** One unified checkpoint serves Arena and browser simulations in Wilderness and Deathmatch. The flat parent is [v16 · Contrastive Replay](V15-REPLAY.md). The initial hierarchy preserves its weights and changes the manager period from 6 to 24 decisions. Update eight was the planned endpoint. [Checkpoints](v15-hierarchy/model.json) · [Policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## What the hierarchy learned
 
@@ -45,7 +45,7 @@ The Referee scored 7,168 local fights on 128 fresh seeds, disjoint from the trai
 | Arena pursuit wins | 33 | 1 | 0 | 0 |
 | Browser pursuit wins | 0 | 0 | 0 | 0 |
 
-At standard depth, v15 reached no post-combat separation in 251 of 256 fights. Three had gaps only while locked, two qualified for logout. The four escapes comprised two exits and two logouts, compared with 19 exits and 188 logouts for v14. Deathmatch wins changed from 101 to 98 against the flat parent, with a paired 95% interval of −7.8 to +5.5 percentage points. [Results](v15-hierarchy-referee/qualification.json) · [Eligibility](v15-hierarchy-referee/contrasts.json)
+At standard depth, v16 reached no post-combat separation in 251 of 256 fights. Three had gaps only while locked, two qualified for logout. The four escapes comprised two exits and two logouts, compared with 19 exits and 188 logouts for v14. Deathmatch wins changed from 101 to 98 against the flat parent, with a paired 95% interval of −7.8 to +5.5 percentage points. [Results](v15-hierarchy-referee/qualification.json) · [Eligibility](v15-hierarchy-referee/contrasts.json)
 
 The six shorter training distances yielded 519 escapes in 768 starts, up from 395 for the parent and 402 for the timing-only control. The increase versus the parent was 16.1 points with a paired 95% interval of +12.4 to +19.8 points. Boundary exits accounted for 518 of the 519 escapes. Deaths fell from 258 to 186 and KO wins from 108 to 56. In separate role-free browser tests the opponent escaped before the trained assistant made a decision in all 128 starts. [Scorecard](v15-hierarchy-referee/qualification.json) · [Fight records](v15-hierarchy-referee/starts.json.gz)
 

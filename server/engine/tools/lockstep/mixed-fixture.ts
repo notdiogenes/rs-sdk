@@ -39,6 +39,7 @@ export type Mixed = {
     pursuing?: boolean;
     // Local v14 ablation. The browser session already waits for contact.
     contactRoutes?: boolean;
+    rivalContactRoutes?: boolean;
     southProbe?: 'immediate' | 'short';
     rivalExplore?: number;
     development?: boolean;
@@ -234,7 +235,7 @@ export function mixedFighter(mode: CombatMode, seat: 0 | 1, p: Player, other: Pl
             const rapid = p.getVar(43) === 1;
             if (rapid && session) counts.rapidTicks++;
             const frame = {
-                routeContact: defending && test.contactRoutes ? routeContact(v.hits) : undefined,
+                routeContact: (defending ? test.contactRoutes : test.rivalContactRoutes) ? routeContact(v.hits) : undefined,
                 rapid: session ? rapid : undefined,
                 ...v,
                 authorized: true,

@@ -1,10 +1,10 @@
-# v15 · Capacity, Observations and Temporal Credit
+# v16 · Capacity, Observations and Temporal Credit
 
-**Keep v14 · Break Contact as Frontier.** No v15 arm won a pursuit or reached the parent’s standard Escape count. Results support pausing v15 and addressing [v14’s Arena opening](#v14--break-contact-in-playable-arena) and [browser qualification](#v14-browser-requalification). The new browser run passed three of five gates. [Qualification](v15-trio-referee/qualification.json) · [Browser decision](v14-browser-recheck/study.json)
+**Keep v14 · Break Contact as Frontier.** No v16 arm won a pursuit or reached the parent’s standard Escape count. Results support pausing v16 and addressing [v14’s Arena opening](#v14--break-contact-in-playable-arena) and [browser qualification](#v14-browser-requalification). The new browser run passed three of five gates. [Qualification](v15-trio-referee/qualification.json) · [Browser decision](v14-browser-recheck/study.json)
 
 ## Fresh qualification
 
-Each row measures one frozen policy against v14 on matched seeds, seats and equipment. Escape counts personal disengagements, separately from knockout wins. A v14 row is the v14 control in the measured seat. No v15 checkpoint was selected using these results. The Referee scored 5,888 fights on 80 seeds across all panels. Four invalid Deathmatch exits were confined to reserve seed 4294603017. [Scored starts](v15-trio-referee/starts.json.gz) · [Unscored](v15-trio-referee/unscored.json.gz) · [Seed-level intervals](v15-trio-referee/qualification.json)
+Each row measures one frozen policy against v14 on matched seeds, seats and equipment. Escape counts personal disengagements, separately from knockout wins. A v14 row is the v14 control in the measured seat. No v16 checkpoint was selected using these results. The Referee scored 5,888 fights on 80 seeds across all panels. Four invalid Deathmatch exits were confined to reserve seed 4294603017. [Scored starts](v15-trio-referee/starts.json.gz) · [Unscored](v15-trio-referee/unscored.json.gz) · [Seed-level intervals](v15-trio-referee/qualification.json)
 
 | Policy | Venue | Escaped | Pursuit wins | Deathmatch wins | Deathmatch timeouts |
 |---|---|---:|---:|---:|---:|
@@ -47,7 +47,7 @@ The gains from history and temporal credit were confined to shorter starts. The 
 
 All arms start from [Curiosity step 8](v15-curiosity/model.json), retain the 24-decision manager period and sample at temperature 0.45. Each uses one vector across both venues and objectives. The trainer shares the opponent population, archived openings, exploration streams, intrinsic rewards and eight updates of 512 accepted fights. No new label, action target or path reward enters training. The scripted runner appears only in the separate v14 evaluation. [Trainer](v15_trio.py) · [Shared update](v15_novelty.py) · [Referee audit](v15_trio_referee.py)
 
-| v15 study | Change from Curiosity | Width per head |
+| v16 study | Change from Curiosity | Width per head |
 |---|---|---:|
 | [Capacity](v15-trio-capacity/model.json) | 32 fixed nonlinear projections of existing features with trainable readouts | 112 |
 | [Observations](v15-trio-observations/model.json) | Changes over 8 and 24 decisions in player and opponent positions, health, distance and prayer | 96 |

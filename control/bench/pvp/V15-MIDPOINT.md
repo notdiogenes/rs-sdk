@@ -1,4 +1,4 @@
-# v15 · Population Combat at intermediate depths
+# v16 · Population Combat at intermediate depths
 
 **Equipment explains most of the observed 24-tile escape gap.** With the same fixed Arena loadouts, the direct controller and browser assistant each escaped twice in 256 starts. With the same varied browser loadouts, the counts rose to 47 and 43. The gain was specific to escaping. Browser recorded 154 deaths against Arena’s 133 in the original venue configurations. [Scorecard](v15-midpoint-referee/qualification.json) · [Individual fights](v15-midpoint-referee/starts.json.gz)
 
@@ -6,7 +6,7 @@
 
 These 24-tile comparisons hold the checkpoint, v14 hunter, starting lane, seat and random streams fixed. Each row contains 256 starts. Varied kits cover weapons, spellbooks, runes, armour, food and prayer. The interventions change a fighter’s whole kit. They cannot identify a specific item as the cause. [Browser loadouts](browser_qualifier.py) · [Arena loadout](v14_study.py) · [Controls](v15_midpoint_referee.py) · [Scores](v15-midpoint-referee/qualification.json)
 
-| Controller | v15 kit | v14 kit | Personal escapes | KO wins | Deaths | Timeouts | Hunter alone exited |
+| Controller | v16 kit | v14 kit | Personal escapes | KO wins | Deaths | Timeouts | Hunter alone exited |
 |---|---|---|---:|---:|---:|---:|---:|
 | Arena | Fixed | Fixed | 2 | 121 | 133 | 0 | 0 |
 | Arena | Varied | Fixed | 2 | 5 | 249 | 0 | 0 |
@@ -49,7 +49,7 @@ At 48 tiles and beyond the 19 browser escapes came from just four seeds. Both 96
 
 ## Reproduction
 
-The local Referee used the frozen [v15 · Population Combat update 8](v15-population/model.json) against the same v14 hunter at safety 50. It ran 4,096 primary fights and 4,096 controls capped at 320 ticks. There was no training or checkpoint selection. The number of independent seeds is 16. The paired bootstrap resamples whole seeds within each level, retaining all seats and branches. Each browser equipment group has two seeds. These tests cover Wilderness Escape against a hunter. They do not establish the cause of Deathmatch differences. [Referee](v15_midpoint_referee.py) · [Checks](test_v15_midpoint_referee.py)
+The local Referee used the frozen [v16 · Population Combat update 8](v15-population/model.json) against the same v14 hunter at safety 50. It ran 4,096 primary fights and 4,096 controls capped at 320 ticks. There was no training or checkpoint selection. The number of independent seeds is 16. The paired bootstrap resamples whole seeds within each level, retaining all seats and branches. Each browser equipment group has two seeds. These tests cover Wilderness Escape against a hunter. They do not establish the cause of Deathmatch differences. [Referee](v15_midpoint_referee.py) · [Checks](test_v15_midpoint_referee.py)
 
 Run from this directory with a scratch folder for the local engine. The archived path columns are tick, own X, own depth, opponent X, opponent depth, own HP, opponent HP, own food and own prayer. The kit field names the seed’s browser equipment group even in the fixed-kit controls. [Archive](v15-midpoint-referee/starts.json.gz) · [Path extraction](v15_population_referee.py)
 

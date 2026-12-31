@@ -1,0 +1,89 @@
+{
+  "blocks": {
+    "escape": [
+      [
+        "escape30",
+        4160100000,
+        128
+      ],
+      [
+        "escape22",
+        4160102000,
+        128
+      ]
+    ],
+    "deathmatch": [
+      [
+        "deathmatch30",
+        4160101000,
+        128
+      ],
+      [
+        "deathmatch22",
+        4160103000,
+        128
+      ]
+    ],
+    "duel": [
+      [
+        "duel",
+        4160100128,
+        128
+      ],
+      [
+        "duel",
+        4160102128,
+        128
+      ]
+    ]
+  },
+  "scheduleSHA256": "24bac0f175d56c977c53bc9bfb21c438b7052baaf060ba5b66d663c7c80e70a9",
+  "sha256": {
+    "v14": "57cfb7fac4838999a91f0ce86c2b3b1b6a064f2b531e985b4fa6ade002056ccb",
+    "v13": "c0bcadec198baa0f7a52506ec5b86fb614104acfa5546b2cb5f3b19dc06f6d2f",
+    "reversal": "30b174b9d5ec38009f370abde8a0567211d67ca1bc0f76caad13540712f9b958",
+    "incumbent": "f56fba1375c477c11f36c981f15f0cebb4c6f06c0df1f7c462ab8c8084b446e0"
+  },
+  "seeds": 768,
+  "starts": 5120,
+  "mainStarts": 3072,
+  "ticks": 702841,
+  "safety": {
+    "values": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "pairedSeeds": 128,
+    "firstPerLevel": 64,
+    "additionalStarts": 2048
+  },
+  "packets": [
+    "Browser qualification \u00b7 Duel Arena gates Fight on countdown and incoming contact and honors stop",
+    "Browser qualification \u00b7 Duel Arena serializes Standard spell on the assigned opponent",
+    "Browser qualification \u00b7 Stride at neutral safety attacks the assigned target in the same opening",
+    "Browser qualification \u00b7 Wilderness Escape writes a routed movement packet and leaves logout manual",
+    "Browser qualification \u00b7 Wilderness requires native authorization before attack and honors stop",
+    "Browser qualification \u00b7 a single movement packet preserves the turn and stops before an unreachable corner",
+    "Browser qualification \u00b7 safety reaches the shared policy at all five settings"
+  ],
+  "noninferiority": {
+    "threshold": -0.05,
+    "confidence": 0.95,
+    "draws": 50000,
+    "unit": "seed",
+    "strata": "level, equipment group"
+  },
+  "gates": {
+    "safety": false,
+    "venues": false,
+    "equipment": true,
+    "packets": true,
+    "deathmatch": true
+  },
+  "passed": false,
+  "startsSHA256": "f040f18aab954e066f2ccb9325024f9a8c1b9543719b6cb89ea4c1fefd8d0af4",
+  "kitsSHA256": "7f456f60d37e0a7a773b4ddfb21ca3cfaec875bccd4f7ca963dadf129cdfe525"
+}

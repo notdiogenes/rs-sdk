@@ -21,7 +21,7 @@ import type { FreezeLog } from './freeze.js';
 import { combatAudit } from './combat-audit.js';
 import { profile as opponentProfile } from './opponent.js';
 import { stepLog } from './walk-under.js';
-import { UNIFIED_PARAMETERS } from './tide.js';
+import { STRIDE_PARAMETERS, UNIFIED_PARAMETERS } from './tide.js';
 import { arenaMap, EDGE_Z, DEEP, ESCAPE_ROUTES, SOUTH_ROUTE } from './arena-map.js';
 import type { MobileView } from './tactics.js';
 import { isLineOfSight, isLineOfWalk } from '#/engine/GameMap.js';
@@ -111,7 +111,7 @@ export async function trainBench(spec: {
     const deep = !!spec.gear?.[0]?.deep || !!schedule?.some(m => m.gear?.[0].deep);
     const release = !!schedule?.some(m => m.mixed?.arenaRelease || m.mixed?.v15 || m.mixed?.rivalV15 || m.mixed?.rivalWeights);
     const west = release || !!schedule?.some(m => m.mixed?.verifyEscape || m.assistant?.verifyEscape && m.assistant.wideMap);
-    const east = release || !!schedule?.some(m => m.mixed?.verifyEscape && m.mixed.weights?.length === UNIFIED_PARAMETERS);
+    const east = release || !!schedule?.some(m => m.mixed?.verifyEscape && [UNIFIED_PARAMETERS, STRIDE_PARAMETERS].includes(m.mixed.weights?.length ?? 0));
     World.benchClock = {
         arena: { ...arenaMap(!!spec.mobile, deep), west, east },
         begin() {},

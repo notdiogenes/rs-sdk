@@ -1,4 +1,4 @@
-# Independent Referee · v15 · Parallel Starts
+# Independent Referee · v16 · Parallel Starts
 
 **Keep v14 · Break Contact as Frontier.** Against the same v14 pursuer, step 26 of Parallel Starts scored 18.75% in Arena Escape and 10.94% in browser Escape. The v14 control scored 60.16% and 82.42%. Step 26 had no Arena disengagements. In browser trials it logged out four times and never crossed the boundary in 128 starts. [Scorecard](v15-parallel-referee/qualification.json)
 
@@ -47,7 +47,7 @@ Each venue compares the last three counts to the preceding three in the same ban
 
 ## Standard openings against v14 · Break Contact
 
-Step 0 is v15 · Lasting Intent update 4. Steps 1–26 are successive updates of v15 · Parallel Starts. Pooled 18 is v15 · Sustained Intent update 18 from the earlier run that combined the venues’ disengagement counts. Every row faced v14, including the v14 control. Each v15 fighter used one vector across all scenarios with sampling temperature 0.15. [Referee](v15_parallel_referee.py) · [Starting bank](v15-horizon/model.json) · [Pooled training](v15_sustain.py) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
+Step 0 is v16 · Lasting Intent update 4. Steps 1–26 are successive updates of v16 · Parallel Starts. Pooled 18 is v16 · Sustained Intent update 18 from the earlier run that combined the venues’ disengagement counts. Every row faced v14, including the v14 control. Each v16 fighter used one vector across all scenarios with sampling temperature 0.15. [Referee](v15_parallel_referee.py) · [Starting bank](v15-horizon/model.json) · [Pooled training](v15_sustain.py) · [Decision model](../../../server/engine/tools/lockstep/v15-sequence.ts)
 
 The two training runs deliberately shared development seeds. Their first updates produced identical weights. The pooled comparison uses the earlier run’s final checkpoint, so the update counts may differ. The Referee used fresh common openings at standard distances for all rows. [Parallel weights](v15-parallel/model.json) · [Pooled weights](v15-sustain/model.json) · [Referee](v15_parallel_referee.py)
 

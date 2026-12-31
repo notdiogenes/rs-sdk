@@ -1,10 +1,10 @@
-# v15 · Role Conditioning
+# v16 · Role Conditioning
 
-**Keep v14 · Break Contact as Frontier.** No v15 checkpoint stopped the v14 runner in the standard Arena or browser trials. The final checkpoint also failed all 64 immediate southbound chases. This study leaves the released Arena and browser selections unchanged. [Referee scorecard](v15-roles-referee/qualification.json) · [All starts](v15-roles-referee/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** No v16 checkpoint stopped the v14 runner in the standard Arena or browser trials. The final checkpoint also failed all 64 immediate southbound chases. This study leaves the released Arena and browser selections unchanged. [Referee scorecard](v15-roles-referee/qualification.json) · [All starts](v15-roles-referee/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## What the policy learned from
 
-One vector covers Escape, Pursuit and Deathmatch in both venues. Step 0 expands [Parallel Starts update 18](v15-parallel/model.json) with zero-initialized role features. Each of the 16 decision heads sees the same 56 prior inputs plus three groups of eight features. Only the current role’s group is active. It includes relative position, distance, observed opponent displacement, health and movement restriction. The first 290 equipment and support coefficients stay fixed. Movement comes from the policy’s legal directional choices. The v14 route tables are absent from v15 action selection. [Inputs](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Actions](../../../server/engine/tools/lockstep/v15.ts) · [Parity tests](../../../server/engine/test/v15-roles.test.ts)
+One vector covers Escape, Pursuit and Deathmatch in both venues. Step 0 expands [Parallel Starts update 18](v15-parallel/model.json) with zero-initialized role features. Each of the 16 decision heads sees the same 56 prior inputs plus three groups of eight features. Only the current role’s group is active. It includes relative position, distance, observed opponent displacement, health and movement restriction. The first 290 equipment and support coefficients stay fixed. Movement comes from the policy’s legal directional choices. The v14 route tables are absent from v16 action selection. [Inputs](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Actions](../../../server/engine/tools/lockstep/v15.ts) · [Parity tests](../../../server/engine/test/v15-roles.test.ts)
 
 Each of eight local updates used 288 starts, split equally between objectives, venues and seats. The Red/Blue pairs reversed the measured role against the same opponent on the same seed. Half of the opponents were frozen copies of the policy entering that update and half were v14. Half of the asymmetric starts used standard depths, with the other half split across 4–7, 16–31 and 64–127 tiles. Deathmatches used standard starts. Training was limited to 320 ticks. Gradients from all three roles were averaged with a step size of 0.035 and sampling temperature of 0.15. [Trainer](v15_roles.py) · [Ledger](v15-roles/training.json) · [Checkpoints](v15-roles/model.json)
 
@@ -23,7 +23,7 @@ Each row covers 192 starts. Decisions with spells counts decisions where at leas
 
 ## Independent Referee
 
-The local Referee simulated 4,288 fights on 192 fresh seeds across levels 22 and 30, safety 50, with both seats and a 3,000-tick cap. Each standard cell below has 64 starts. Escape and Pursuit share openings and reverse roles. The v14 Pursuit control uses the Deathmatch policy previously used by the Referee. Every v15 checkpoint faces v14. Scores are mean Escape credit or sole knockout rates. Parentheses show how many of step 0’s Deathmatch wins were retained on the same seed and seat. The scorecard includes paired bootstrap intervals. [Fixture design](v15_roles_referee.py) · [Results](v15-roles-referee/qualification.json)
+The local Referee simulated 4,288 fights on 192 fresh seeds across levels 22 and 30, safety 50, with both seats and a 3,000-tick cap. Each standard cell below has 64 starts. Escape and Pursuit share openings and reverse roles. The v14 Pursuit control uses the Deathmatch policy previously used by the Referee. Every v16 checkpoint faces v14. Scores are mean Escape credit or sole knockout rates. Parentheses show how many of step 0’s Deathmatch wins were retained on the same seed and seat. The scorecard includes paired bootstrap intervals. [Fixture design](v15_roles_referee.py) · [Results](v15-roles-referee/qualification.json)
 
 | Model | Arena Escape | Pursuit | DM | Browser Escape | Pursuit | DM |
 |---|---:|---:|---:|---:|---:|---:|
@@ -46,8 +46,8 @@ The immediate runner uses the [existing evaluation fixture](../../../server/engi
 |---|---:|---:|---:|---:|---:|
 | v14 Escape | 32 | 0 | 64 | 0 | 0 |
 | v14 Deathmatch | 0 | 64 | 0 | 0 | 413 |
-| v15 step 0 | 0 | 0 | 17 | 47 | 0 |
-| v15 step 8 | 0 | 0 | 23 | 41 | 0 |
+| v16 step 0 | 0 | 0 | 17 | 47 | 0 |
+| v16 step 8 | 0 | 0 | 23 | 41 | 0 |
 
 In the standard browser pursuit trials all three comparison policies issued zero orders against the v14 runner. In a separate fixture the opponent engaged before starting its run at tick 12. All three policies issued orders in all 64 starts. Knockouts totaled four for v14, two for step 0 and three for step 8. The browser contact checks remained enabled. [Browser controller](../../../server/engine/tools/lockstep/fleet-fixture.ts) · [Scorecard](v15-roles-referee/qualification.json)
 

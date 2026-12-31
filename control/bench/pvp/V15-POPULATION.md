@@ -1,6 +1,6 @@
-# v15 · Population Combat
+# v16 · Population Combat
 
-**Keep v14 · Break Contact as Frontier.** With a persistent opponent pool, the unified v15 still made zero personal escapes in 128 standard-depth fights against a v14 hunter across Arena and browser. All three personal escapes during training from 96 tiles or farther were verified logouts. [Referee](v15-population-referee/qualification.json) · [Training depth breakdown](v15-population/depth.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** With a persistent opponent pool, the unified v16 still made zero personal escapes in 128 standard-depth fights against a v14 hunter across Arena and browser. All three personal escapes during training from 96 tiles or farther were verified logouts. [Referee](v15-population-referee/qualification.json) · [Training depth breakdown](v15-population/depth.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## What the learner could compare
 
@@ -32,17 +32,17 @@ From 96 tiles, mean net progress toward the edge by tick 24 was 3.81 tiles in Ar
 
 ## Standard Referee results
 
-The Referee scored 1,984 standard and replay fights with a 3,000-tick limit, plus 1,024 depth diagnostics, on 320 fresh seeds. Each entry below covers 64 starts. Escape counts personal escapes against a v14 hunter. Pursuit and Deathmatch count sole KOs against v14. The v14 pursuit control uses Deathmatch behavior. The v15 candidate receives the Wilderness map input in both diagnostics and chooses its own context. [Referee](v15_population_referee.py) · [Results](v15-population-referee/qualification.json)
+The Referee scored 1,984 standard and replay fights with a 3,000-tick limit, plus 1,024 depth diagnostics, on 320 fresh seeds. Each entry below covers 64 starts. Escape counts personal escapes against a v14 hunter. Pursuit and Deathmatch count sole KOs against v14. The v14 pursuit control uses Deathmatch behavior. The v16 candidate receives the Wilderness map input in both diagnostics and chooses its own context. [Referee](v15_population_referee.py) · [Results](v15-population-referee/qualification.json)
 
 | Model | Arena escape | Arena pursuit | Arena DM | Browser escape | Browser pursuit | Browser DM |
 |---|---:|---:|---:|---:|---:|---:|
 | v14 · Break Contact | 36 | 28 | 32 | 53 | 0 | 23 |
-| v15 · Open Combat | 0 | 0 | 19 | 1 | 0 | 14 |
-| v15 · Population Combat | 0 | 0 | 22 | 0 | 0 | 17 |
+| v16 · Open Combat | 0 | 0 | 19 | 1 | 0 | 14 |
+| v16 · Population Combat | 0 | 0 | 22 | 0 | 0 | 17 |
 
-Both Deathmatch gains were 4.69 percentage points. The paired 95% intervals span −9.38 to +18.75 points in Arena and −6.25 to +17.19 in browser. Against the hunter, final v15 had 23 wins and 41 deaths in Arena, plus 13 wins, 49 deaths and two timeouts in browser. The separate browser pursuit test recorded zero decisions for every arm. After initial contact with a scripted runner, v15 stopped seven of 64, up from five. [Scorecard](v15-population-referee/qualification.json)
+Both Deathmatch gains were 4.69 percentage points. The paired 95% intervals span −9.38 to +18.75 points in Arena and −6.25 to +17.19 in browser. Against the hunter, final v16 had 23 wins and 41 deaths in Arena, plus 13 wins, 49 deaths and two timeouts in browser. The separate browser pursuit test recorded zero decisions for every arm. After initial contact with a scripted runner, v16 stopped seven of 64, up from five. [Scorecard](v15-population-referee/qualification.json)
 
-In role-free Arena Wilderness against v14, final v15 had one win, one personal escape, five mutual separations and 57 opponent escapes. In browser, v14 left all 64 times before the assistant made a decision. Against the immediate southbound replay, final v15 stopped one of 64, while the playable v14 Escape control stopped zero and the v14 Deathmatch control stopped 64. [Replay ledger](v15-population-referee/starts.json.gz)
+In role-free Arena Wilderness against v14, final v16 had one win, one personal escape, five mutual separations and 57 opponent escapes. In browser, v14 left all 64 times before the assistant made a decision. Against the immediate southbound replay, final v16 stopped one of 64, while the playable v14 Escape control stopped zero and the v14 Deathmatch control stopped 64. [Replay ledger](v15-population-referee/starts.json.gz)
 
 ## Training and reproduction
 

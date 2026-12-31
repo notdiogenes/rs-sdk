@@ -1,0 +1,39 @@
+{
+  "columns": [
+    "actionDigest",
+    "result",
+    "ticks"
+  ],
+  "reversal": [
+    {
+      "seed": 4160102015,
+      "side": 0,
+      "safety": 50,
+      "batch": [
+        1662222118,
+        "ko",
+        500
+      ],
+      "isolated": [
+        1662222118,
+        "ko",
+        500
+      ]
+    },
+    {
+      "seed": 4160102015,
+      "side": 0,
+      "safety": 75,
+      "batch": [
+        1936428425,
+        "ko",
+        500
+      ],
+      "isolated": [
+        1662222118,
+        "ko",
+        500
+      ]
+    }
+  ]
+}

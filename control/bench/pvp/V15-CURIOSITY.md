@@ -1,6 +1,6 @@
-# v15 · Curiosity
+# v16 · Curiosity
 
-**Keep v14 · Break Contact as Frontier.** Both local runs started at [v15 · Transition Goals](V15-HIERARCHY.md). Each used one policy across Arena, the browser, Deathmatch and Wilderness. The control continued training with the original subgoals. The experiment changed discovery and exploration together. Their individual effects remain unknown. [Curiosity checkpoints](v15-curiosity/model.json) · [Control checkpoints](v15-curiosity-control/model.json) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** Both local runs started at [v16 · Transition Goals](V15-HIERARCHY.md). Each used one policy across Arena, the browser, Deathmatch and Wilderness. The control continued training with the original subgoals. The experiment changed discovery and exploration together. Their individual effects remain unknown. [Curiosity checkpoints](v15-curiosity/model.json) · [Control checkpoints](v15-curiosity-control/model.json) · [#235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## Design
 

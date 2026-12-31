@@ -1,4 +1,4 @@
-# v15 · Unified training from Expanding Starts
+# v16 · Unified training from Expanding Starts
 
 [Independent local Referee](V15-JOINT-REFEREE.md) · [Training ledger](v15-joint/training.json) · [Frozen candidates](v15-joint/model.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
@@ -6,10 +6,10 @@ The four studies start with the selected [Expanding Starts](V15-FOUR.md) checkpo
 
 ## Four local workstreams
 
-- **v15 · Sampled Starts** keeps the Expanding Starts weights frozen and varies only the sampling temperature. Greedy play is the temperature-zero control. The highest scoring positive temperature advances. [Initialization and selection](v15_joint.py)
-- **v15 · Full Distance** continues joint training as randomized starts extend to full Wilderness depth. The update uses the terminal score relative to the other starts in the same cell and venue. [Update](v15_joint.py) · [Gradient](v15_four.py)
-- **v15 · Balanced Updates** computes separate gradients for Escape and Deathmatch. Within each of 15 output rows, if the gradients oppose one another, each loses its component along the other before averaging. A second learner, **v15 · Mean Update**, simply averages the two gradients. Both use the same openings and policy random streams. The Referee compares the two learners at the update chosen for Balanced Updates. [Projection and training](v15_joint.py) · [Independent selection](v15_joint_referee.py)
-- **v15 · Paired Paths** replays each opening up to decision 6, 12, 18 or 24, then switches the policy random stream in the second copy. Identical prefixes and matching observations at the fork are checked before the difference in terminal returns weights the remaining sequences. [Replay checks](v15_four.py) · [Matched decisions](v15-joint/branches.json)
+- **v16 · Sampled Starts** keeps the Expanding Starts weights frozen and varies only the sampling temperature. Greedy play is the temperature-zero control. The highest scoring positive temperature advances. [Initialization and selection](v15_joint.py)
+- **v16 · Full Distance** continues joint training as randomized starts extend to full Wilderness depth. The update uses the terminal score relative to the other starts in the same cell and venue. [Update](v15_joint.py) · [Gradient](v15_four.py)
+- **v16 · Balanced Updates** computes separate gradients for Escape and Deathmatch. Within each of 15 output rows, if the gradients oppose one another, each loses its component along the other before averaging. A second learner, **v16 · Mean Update**, simply averages the two gradients. Both use the same openings and policy random streams. The Referee compares the two learners at the update chosen for Balanced Updates. [Projection and training](v15_joint.py) · [Independent selection](v15_joint_referee.py)
+- **v16 · Paired Paths** replays each opening up to decision 6, 12, 18 or 24, then switches the policy random stream in the second copy. Identical prefixes and matching observations at the fork are checked before the difference in terminal returns weights the remaining sequences. [Replay checks](v15_four.py) · [Matched decisions](v15-joint/branches.json)
 
 All learning runs use the same terminal score. Escape gives half credit for survival and half for a verified disengagement. Deathmatch rewards a sole knockout. A timeout scores zero. No action, particular spell, movement direction, route or intermediate position earns credit. The prior equipment and support preferences are frozen. [Scoring](tide_study.py) · [Policy](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Parameter layout](v15_four.py)
 

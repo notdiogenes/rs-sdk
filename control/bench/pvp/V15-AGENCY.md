@@ -1,10 +1,10 @@
-# v15 · Open Combat
+# v16 · Open Combat
 
-**Keep v14 · Break Contact as Frontier.** The final v15 checkpoint stopped one of 64 v14 runners in Arena and none of 64 immediate southbound runners. It made no solo escape in either venue against the v14 hunter. No released behavior or player controls changed. [Scorecard](v15-agency-referee/qualification.json) · [Replay ledger](v15-agency-referee/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** The final v16 checkpoint stopped one of 64 v14 runners in Arena and none of 64 immediate southbound runners. It made no solo escape in either venue against the v14 hunter. No released behavior or player controls changed. [Scorecard](v15-agency-referee/qualification.json) · [Replay ledger](v15-agency-referee/starts.json.gz) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## What happened when neither fighter had an assigned role?
 
-The same v15 vector plays Wilderness and Deathmatch in Arena and the browser assistant fixture. Each row has 64 fights across levels 22 and 30 and both seats. The fixed opponent is the untrained selector on top of the previous v15 weights. Each fighter can change its own context every six decisions. A win requires a sole knockout. Deaths include double knockouts. Personal escapes, mutual separations and opponent escapes are separate outcomes. Food and prayer are total net units spent over 64 starts. [Referee](v15_agency_referee.py) · [Per-fight records](v15-agency-referee/starts.json.gz)
+The same v16 vector plays Wilderness and Deathmatch in Arena and the browser assistant fixture. Each row has 64 fights across levels 22 and 30 and both seats. The fixed opponent is the untrained selector on top of the previous v16 weights. Each fighter can change its own context every six decisions. A win requires a sole knockout. Deaths include double knockouts. Personal escapes, mutual separations and opponent escapes are separate outcomes. Food and prayer are total net units spent over 64 starts. [Referee](v15_agency_referee.py) · [Per-fight records](v15-agency-referee/starts.json.gz)
 
 | Venue and mode | Update | Wins | Deaths | Escaped | Mutual | Opponent escaped | Timeouts | Food | Prayer |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -21,15 +21,15 @@ The paired 95% intervals for the Wilderness win-rate change span −7.8 to +20.3
 
 ## Separate diagnostics against v14
 
-Each entry covers 64 starts. Escape shows personal escapes against a hunter, pursuit shows sole KOs against a runner and Deathmatch shows sole KOs. The earlier Referee’s Escape utility remains in the scorecard for comparison. The v14 pursuit control uses Deathmatch behavior. Autonomous v15 keeps its Wilderness input on both sides of the diagnostic. [Fixture definitions](v15_agency_referee.py) · [Legacy validation](v15_roles_referee.py) · [Results](v15-agency-referee/qualification.json)
+Each entry covers 64 starts. Escape shows personal escapes against a hunter, pursuit shows sole KOs against a runner and Deathmatch shows sole KOs. The earlier Referee’s Escape utility remains in the scorecard for comparison. The v14 pursuit control uses Deathmatch behavior. Autonomous v16 keeps its Wilderness input on both sides of the diagnostic. [Fixture definitions](v15_agency_referee.py) · [Legacy validation](v15_roles_referee.py) · [Results](v15-agency-referee/qualification.json)
 
 | Policy | Arena escape | Arena pursuit | Arena DM | Browser escape | Browser pursuit | Browser DM |
 |---|---:|---:|---:|---:|---:|---:|
 | v14 · Break Contact | 36 | 28 | 32 | 48 | 0 | 21 |
-| v15 · Open Combat, initial | 0 | 0 | 25 | 1 | 0 | 16 |
-| v15 · Open Combat, final | 0 | 1 | 28 | 0 | 0 | 18 |
+| v16 · Open Combat, initial | 0 | 0 | 25 | 1 | 0 | 16 |
+| v16 · Open Combat, final | 0 | 1 | 28 | 0 | 0 | 18 |
 
-The playable v14 Escape control moved more than eight tiles west by tick 12 on all 32 level 30 immediate southbound trials. Final v15 did so on zero. Both let all 64 runners get away across levels. The v14 Deathmatch control stopped 63. The final v15 made 41 casts on these trials. Against a v14 runner in browser all three models made zero decisions across 64 starts each. In the separate browser probe with initial contact, final v15 stopped six of 64 runners, down from eight. [South and contact replays](v15-agency-referee/starts.json.gz) · [Runner fixture](../../../server/engine/tools/lockstep/breakaway.ts)
+The playable v14 Escape control moved more than eight tiles west by tick 12 on all 32 level 30 immediate southbound trials. Final v16 did so on zero. Both let all 64 runners get away across levels. The v14 Deathmatch control stopped 63. The final v16 made 41 casts on these trials. Against a v14 runner in browser all three models made zero decisions across 64 starts each. In the separate browser probe with initial contact, final v16 stopped six of 64 runners, down from eight. [South and contact replays](v15-agency-referee/starts.json.gz) · [Runner fixture](../../../server/engine/tools/lockstep/breakaway.ts)
 
 ## Learning and exploration
 

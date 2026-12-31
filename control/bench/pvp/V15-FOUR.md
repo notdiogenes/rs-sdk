@@ -1,8 +1,8 @@
-# v15 · Four local PvP experiments
+# v16 · Four local PvP experiments
 
 [Independent Referee results](V15-FOUR-REFEREE.md) · [Selected vectors](v15-four/model.json) · [Validation ledger](v15-four/training.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
-Each candidate uses one vector for both venues and both objectives. The [research adapter](../../../server/webclient/src/bot/four-candidate.ts) exposes each separately. No live selection or promotion is part of the experiment. The baseline checkpoints are [v14 · Break Contact](UNIFIED-BROWSER.md), [v15 · Independent Combat](V15.md) and [v15 · Sequence Combat](V15-SEQUENCE.md).
+Each candidate uses one vector for both venues and both objectives. The [research adapter](../../../server/webclient/src/bot/four-candidate.ts) exposes each separately. No live selection or promotion is part of the experiment. The baseline checkpoints are [v14 · Break Contact](UNIFIED-BROWSER.md), [v16 · Independent Combat](V15.md) and [v16 · Sequence Combat](V15-SEQUENCE.md).
 
 ## What the models learned from
 
@@ -10,7 +10,7 @@ The four studies started from the same Sequence Combat vector. Eight new inputs 
 
 The trainer rewards only terminal outcomes. Escape awards half credit for survival and half for a verified disengagement. Deathmatch and Duel count sole knockout wins. Timeouts score zero. The water-staff probe is reserved for independent evaluation. Neither a specific spell nor a route, action sequence or distance earns training credit. [Scoring](tide_study.py) · [Trainer](v15_four.py) · [Referee](v15_four_referee.py)
 
-### A. v15 · Temperature Sampling
+### A. v16 · Temperature Sampling
 
 The weights stayed frozen. A separate seeded random stream samples the code, action family and movement. The temperature scales the random term. Zero reproduces greedy Sequence Combat. The best positive temperature advances to the paired test against greedy Sequence. [Sampling code](../../../server/engine/tools/lockstep/v15-sequence.ts) · [Validation](v15-four/training.json)
 
@@ -21,13 +21,13 @@ The weights stayed frozen. A separate seeded random stream samples the code, act
 | 0.40 | 28.89% | 466 | 0 | 14 |
 | 1.00 | 22.50% | 651 | 0 | 10 |
 
-### B. v15 · Branch Learning
+### B. v16 · Branch Learning
 
 A pair replays the same opening with identical combat randomness. After 6, 12, 18 or 24 decisions, the second copy switches its policy random stream. The trainer checks the shared decision prefix and matching observations at the fork. The difference in final scores weights the two remaining sequences in opposite directions. Each sequence's contribution is averaged over its length. [Branch implementation](v15_four.py) · [Simulator](../../../server/engine/tools/lockstep/mixed-fixture.ts)
 
 Of 1,152 training pairs, 1,131 reached the fork and 295 had different terminal scores. There was one disengagement across 1,152 exploratory Escape starts. [Training ledger](v15-four/training.json)
 
-### C. v15 · Expanding Starts
+### C. v16 · Expanding Starts
 
 Only the training fixture changes the initial position. The simulator chooses a clear lane for both players with a three-tile gap. Escape depth is sampled uniformly from zero to the current limit. The limit grows when at least 10% of the round's Escape starts disengage. The learner compares each terminal return with the other returns for that venue and scenario. [Spawn checks](../../../server/engine/tools/lockstep/pvp.ts) · [Trainer](v15_four.py)
 
@@ -37,7 +37,7 @@ Only the training fixture changes the initial position. The simulator chooses a 
 
 The selected fourth update had trained at depths up to 15 tiles. Standard validation returned to Wilderness levels 22 and 30. It recorded 59 disengagements in 144 Escape starts, plus 55 timeouts across all 336 validation starts. [Ledger](v15-four/training.json) · [Development outcomes](v15-four/starts.json.gz)
 
-### D. v15 · Diverse Search
+### D. v16 · Diverse Search
 
 Each generation tests eight vectors. The archive groups policies by their observed fractions of attacks, casts, meals, walks and waits, then keeps the highest-scoring policy in each group. New vectors mix a sampled parent with the top policy and add noise. The consolidation step averages the best three distinct policies in the shared parameter space. [Trainer](v15_four.py)
 

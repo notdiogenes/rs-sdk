@@ -1,6 +1,6 @@
-# v15 · Matched Combat
+# v16 · Matched Combat
 
-**Keep v14 · Break Contact as Frontier.** This study continues [v15 · Population Combat](V15-POPULATION.md) with one checkpoint for Arena, the browser assistant, Wilderness and Deathmatch. The released models and player controls are unchanged. [Checkpoints](v15-matched/model.json) · [Referee scorecard](v15-matched-referee/qualification.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
+**Keep v14 · Break Contact as Frontier.** This study continues [v16 · Population Combat](V15-POPULATION.md) with one checkpoint for Arena, the browser assistant, Wilderness and Deathmatch. The released models and player controls are unchanged. [Checkpoints](v15-matched/model.json) · [Referee scorecard](v15-matched-referee/qualification.json) · [Issue #235](https://github.com/notdiogenes/rs-sdk/issues/235)
 
 ## Training design
 
@@ -12,7 +12,7 @@ An opening counts as a contrast if at least one branch ended in a personal escap
 
 ## Independent qualification
 
-The local Referee ran 5,120 fights at safety 50 on 128 fresh seeds covering levels 22 and 30. Both fighters received identical loadouts in each test. Fixed kits used the Arena setup. Varied kits used one randomized outfit per seed, copied to both fighters. Both venues shared the kit, seat, opening and v15 sampling stream. The Referee checked 2,560 matched venue pairs. The browser retained its contact requirements. [Referee](v15_matched_referee.py) · [Equipment](v14_study.py) · [Fight records](v15-matched-referee/starts.json.gz)
+The local Referee ran 5,120 fights at safety 50 on 128 fresh seeds covering levels 22 and 30. Both fighters received identical loadouts in each test. Fixed kits used the Arena setup. Varied kits used one randomized outfit per seed, copied to both fighters. Both venues shared the kit, seat, opening and v16 sampling stream. The Referee checked 2,560 matched venue pairs. The browser retained its contact requirements. [Referee](v15_matched_referee.py) · [Equipment](v14_study.py) · [Fight records](v15-matched-referee/starts.json.gz)
 
 ### Starting distances used in training
 
@@ -36,21 +36,21 @@ The Referee ran 2,304 standard fights with a 3,000-tick cap. Each cell has 64 st
 | Venue | Kit | Model | Escapes | Pursuit KOs | Deathmatch KOs |
 |---|---|---|---:|---:|---:|
 | Arena | Fixed | v14 · Break Contact | 35 | 29 | 32 |
-| Arena | Fixed | v15 · Population Combat | 0 | 3 | 25 |
-| Arena | Fixed | v15 · Matched Combat | 0 | 0 | 25 |
+| Arena | Fixed | v16 · Population Combat | 0 | 3 | 25 |
+| Arena | Fixed | v16 · Matched Combat | 0 | 0 | 25 |
 | Browser | Fixed | v14 · Break Contact | 64 | 0 | 34 |
-| Browser | Fixed | v15 · Population Combat | 0 | 0 | 32 |
-| Browser | Fixed | v15 · Matched Combat | 0 | 0 | 34 |
+| Browser | Fixed | v16 · Population Combat | 0 | 0 | 32 |
+| Browser | Fixed | v16 · Matched Combat | 0 | 0 | 34 |
 | Arena | Varied | v14 · Break Contact | 57 | 7 | 30 |
-| Arena | Varied | v15 · Population Combat | 1 | 0 | 12 |
-| Arena | Varied | v15 · Matched Combat | 2 | 0 | 12 |
+| Arena | Varied | v16 · Population Combat | 1 | 0 | 12 |
+| Arena | Varied | v16 · Matched Combat | 2 | 0 | 12 |
 | Browser | Varied | v14 · Break Contact | 49 | 0 | 28 |
-| Browser | Varied | v15 · Population Combat | 0 | 0 | 14 |
-| Browser | Varied | v15 · Matched Combat | 2 | 0 | 8 |
+| Browser | Varied | v16 · Population Combat | 0 | 0 | 14 |
+| Browser | Varied | v16 · Matched Combat | 2 | 0 | 8 |
 
-At standard depth, final v15 managed four escapes in 256 starts, all logouts. The v14 control managed 205, including 181 logouts. Deathmatch fell from 83 to 79 wins in 256 starts, with a paired 95% interval of −9.4 to +6.3 percentage points. Browser Deathmatch with varied kits fell from 14 to eight wins, with an interval of −20.3 to +1.6 points. [Scorecard](v15-matched-referee/qualification.json)
+At standard depth, final v16 managed four escapes in 256 starts, all logouts. The v14 control managed 205, including 181 logouts. Deathmatch fell from 83 to 79 wins in 256 starts, with a paired 95% interval of −9.4 to +6.3 percentage points. Browser Deathmatch with varied kits fell from 14 to eight wins, with an interval of −20.3 to +1.6 points. [Scorecard](v15-matched-referee/qualification.json)
 
-In the 768 separate Wilderness fights where neither fighter had an assigned role, final v15 had no personal escapes or wins. Across both Arena kits, 112 opponents escaped alone and 16 fights ended in mutual separation. All 128 browser opponents escaped before the assistant made a decision. [Role-free records](v15-matched-referee/starts.json.gz)
+In the 768 separate Wilderness fights where neither fighter had an assigned role, final v16 had no personal escapes or wins. Across both Arena kits, 112 opponents escaped alone and 16 fights ended in mutual separation. All 128 browser opponents escaped before the assistant made a decision. [Role-free records](v15-matched-referee/starts.json.gz)
 
 For the next study, compare trajectories that do and do not reach verified logout eligibility, holding the same kit, opponent and seat. Track Deathmatch retention on the same seeds at every update. Preserve the terminal objective and avoid action targets. [Logout rules](../../../server/engine/tools/lockstep/arena-rules.ts) · [Training objective](v15_agency.py)
 
