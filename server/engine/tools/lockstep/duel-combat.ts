@@ -103,48 +103,56 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
         stopped = true;
         actor?.stop();
     }
-    function authorized(v: Snapshot | null) {
-        const c = v?.combat,
-            ring = v?.duel,
-            target = bound ?? wild;
-        if (!v || !c || !target) return false;
+    function mutual(v: Snapshot) {
         const w = v.wilderness;
-        const valid = wild
-            ? !ring &&
-              v.surface === surface &&
-              (v.surface || !!v.underground) &&
-              v.native &&
-              w?.presence === wild.presence &&
-              w.slot === wild.slot &&
-              w.opponent === wild.opponent &&
-              (manualTarget || v.selfFace === -1 || v.selfFace === 32768 + w.slot) &&
-              c.z >= EDGE_Z &&
-              c.foeZ >= EDGE_Z &&
-              Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) <= 15
-            : ring?.started &&
-              ring.slot === bound?.slot &&
-              ring.opponent === bound.opponent &&
-              arena?.inside(c.x, c.z) &&
-              arena.inside(c.foeX, c.foeZ);
-        return (
-            !stopped &&
-            game.ingame &&
-            valid &&
-            !v.blocked &&
-            !v.npc &&
-            c.level === 0 &&
-            c.selfSlot === selfSlot &&
-            c.rules === bits &&
-            v.hp > 0 &&
-            c.animation !== 836 &&
-            c.foeHp !== 0 &&
-            v.visible.has(target.opponent) &&
-            !!v.nearby?.some(p => p.key === target.opponent) &&
-            (manualTarget || (v.threats.length <= 1 && v.threats.every(p => p.key === target.opponent)))
-        );
+        return !!w && v.selfFace === 32768 + w.slot && v.threats.some(p => p.key === w.opponent);
+    }
+
+    // Use the same checks when reading a frame and again before each command.
+    function interruption(v: Snapshot | null): string | undefined {
+        const c = v?.combat, target = bound ?? wild;
+        if (!v || !c || !target) return 'Missing combat snapshot';
+        if (stopped || !game.ingame) return 'Session stopped';
+        if (v.blocked) return 'Interface blocked or combat unavailable';
+        if (v.npc) return 'NPC targeting player';
+        if (c.level !== 0 || c.selfSlot !== selfSlot || c.rules !== bits) return 'Plane, player slot or rules changed';
+        if (v.hp <= 0 || c.animation === 836) return 'Player died';
+        if (c.foeHp === 0) return 'Opponent died';
+        if (wild) {
+            const w = v.wilderness;
+            if (v.duel || v.surface !== surface || !(v.surface || v.underground)) return 'Wilderness area changed';
+            if (!v.native) return 'Auto Retaliate disabled';
+            if (!w || w.slot !== wild.slot || w.opponent !== wild.opponent) return 'Opponent identity changed';
+            if (w.presence !== wild.presence) return 'Opponent instance replaced';
+            const contested = confirmed && v.threats.length > 1 && v.threats.some(p => p.key === w.opponent);
+            if (!manualTarget && !contested && v.selfFace !== -1 && v.selfFace !== 32768 + w.slot)
+                return 'Facing a different target';
+            if (c.z < EDGE_Z || c.foeZ < EDGE_Z) return 'Outside Wilderness';
+            if (Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) > 15) return 'Opponent out of range';
+        } else if (!v.duel?.started || v.duel.slot !== bound?.slot || v.duel.opponent !== bound?.opponent ||
+            !arena?.inside(c.x, c.z) || !arena.inside(c.foeX, c.foeZ)) return 'Duel opponent or arena changed';
+        if (!v.visible.has(target.opponent) || !v.nearby?.some(p => p.key === target.opponent)) return 'Opponent no longer visible';
+        if (!(wild && (confirmed || mutual(v))) &&
+            (v.threats.length > 1 || v.threats.some(p => p.key !== target.opponent))) return 'Conflicting player targets';
     }
 
     function step(v: Snapshot): DuelResult {
+        // A tentative watch can precede the first real exchange. Keep our hit baseline,
+        // but never carry the other player's combat state into a new engagement.
+        const facing = (v.selfFace ?? -1) - 32768;
+        if (wild && !confirmed && actor && actor.contact < 0 && !v.duel && facing >= 0 && facing !== wild.slot &&
+            v.threats.some(p => p.key.startsWith(facing + '/'))) {
+            const next = game.pvpFrame(facing);
+            if (next && mutual(next) && next.surface === surface && !next.duel && !next.blocked && !next.npc) {
+                actor.stop();
+                actor = undefined;
+                wild = undefined;
+                turned = lastHit = lastAttack = -Infinity;
+                other = [];
+                tick = 0;
+                v = next;
+            }
+        }
         const c = v.combat,
             ring = v.duel;
         const before = cycles,
@@ -153,7 +161,8 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
         cycles = v.cycles.slice();
         const prior = other;
         other = c?.foeCycles.slice() ?? [];
-        if (stopped || !game.ingame || v.hp <= 0) return { off: 'Stopped' };
+        if (stopped || !game.ingame || v.hp <= 0)
+            return { off: stopped ? 'Session stopped' : !game.ingame ? 'Disconnected' : 'Player died' };
         if (bound && (!ring || ring.slot !== bound.slot || (bound.started && !ring.started))) return { off: 'Duel ended' };
         const gone = !v.wilderness || c?.foeHp === 0 || (c && (c.foeZ < EDGE_Z ||
             Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) > 15));
@@ -161,7 +170,12 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             const rearm = (!!v.wilderness || !v.visible.has(wild.opponent)) &&
                 !ring && v.surface === surface && (surface || !!v.underground) &&
                 v.native && !v.autoSpell && !v.blocked && !v.npc;
-            return { off: 'Wilderness contact lost · check logout manually', rearm };
+            const why = ring || v.surface !== surface || !(surface || v.underground) ? 'area changed' :
+                !v.native ? 'Auto Retaliate disabled' : v.autoSpell ? 'autocast enabled' :
+                v.blocked ? 'interface blocked' : v.npc ? 'NPC targeting player' :
+                !v.wilderness ? (v.visible.has(wild.opponent) ? 'Attack unavailable' : 'opponent left view') :
+                c?.foeHp === 0 ? 'opponent died' : c && c.foeZ < EDGE_Z ? 'opponent left Wilderness' : 'opponent out of range';
+            return { off: 'Wilderness contact lost · ' + why + ' · check logout manually', rearm };
         }
         if (ring) {
             if (wild || (bound?.opponent && bound.opponent !== ring.opponent)) return { off: 'Duel opponent lost or changed' };
@@ -173,9 +187,11 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             if (!v.native) return { off: 'Enable Auto Retaliate for Wilderness Full Combat' };
             if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
             if (!wild) {
-                if (v.blocked || v.npc || v.threats.length !== 1 || !v.wilderness || v.wilderness.opponent !== v.threats[0].key ||
-                    !c || gone || (v.selfFace !== undefined && v.selfFace !== -1 && v.selfFace !== 32768 + v.wilderness.slot))
-                    return { status: 'Full Combat · watching for a single attacker' };
+                const single = v.threats.length === 1 && v.wilderness?.opponent === v.threats[0].key;
+                if (v.blocked || v.npc || !v.wilderness || !(single || mutual(v)) || !c || gone ||
+                    (lastFace !== -1 && lastFace !== 32768 + v.wilderness.slot))
+                    return { status: v.threats.length > 1 ? 'Full Combat · waiting for a matching target' :
+                        'Full Combat · watching for a single attacker' };
                 wild = v.wilderness;
                 surface = v.surface;
             }
@@ -203,7 +219,9 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
         if (ring) arena ??= ringAt(c.x, c.z);
         bits ??= c.rules;
         selfSlot ??= c.selfSlot;
-        if (!authorized(v)) return { off: 'Combat interrupted or target uncertain' };
+        const issue = interruption(v);
+        if (issue === 'Conflicting player targets' && wild) return { off: issue, rearm: true };
+        if (issue) return { off: issue };
         if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
@@ -317,14 +335,14 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             incoming: foe.animation === 710 || foe.animation === 1161,
             elementalCast: [711, 727, 1162, 1167].includes(foe.animation ?? -1)
         };
-        // A manual click identifies the opponent even while a previous attacker still faces us.
-        const threats = manualTarget ? v.threats.filter(p => p.key === target.opponent) : v.threats;
+        // An onlooker must never supply attack cues to the bound opponent's policy.
+        const threats = wild ? v.threats.filter(p => p.key === target.opponent) : v.threats;
         if (wild && v.wilderness) {
             const hit = hits.some(h => h.type === 'damage_taken');
-            // An existing lock needs a fresh hit from the single matching threat after Arm.
-            const matchedHit = hit && threats.length === 1 && v.threats.length === 1;
+            // A hitmark does not name its source. Require mutual targeting in a crowd.
+            const matchedHit = hit && threats.length === 1 && (v.threats.length === 1 || mutual(v));
             if (lastFace === 32768 + wild.slot && (matchedHit || priorFace !== lastFace || turned === tick - 1)) turned = tick;
-            if (manualTarget ? matchedHit : hit) lastHit = tick;
+            if (hit && (matchedHit || (!manualTarget && v.threats.length === 0))) lastHit = tick;
             if (confirmed && threats.length === 1 && attackCue(foe)) lastAttack = tick;
             // Auto-attacks can continue without another order while the opponent flees.
             if (confirmed && lastFace === 32768 + wild.slot && animation !== undefined && animation in cues.animations)
@@ -361,7 +379,9 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             };
             const now = game.pvpFrame(wild?.slot);
             if (wild && (!confirmed || actor?.rescue) && !('walk' in a || 'eat' in a || 'pray' in a)) return block('retaliation unconfirmed or disengaging');
-            if (!now || !authorized(now)) return block('authorization lost');
+            if (!now) return block('Missing combat snapshot');
+            const lost = interruption(now);
+            if (lost) return block(lost);
             if (now.weapon !== v.weapon) return block('weapon changed');
             if (now.autoSpell) return block('autocast enabled');
             if (now.combat?.foeX !== c.foeX || now.combat.foeZ !== c.foeZ) return block('target moved');

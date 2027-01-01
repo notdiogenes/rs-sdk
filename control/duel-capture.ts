@@ -1,4 +1,4 @@
-import type { DuelCapture, Snapshot } from '../server/engine/tools/lockstep/duel-port';
+import type { CombatEvent, DuelCapture, Snapshot } from '../server/engine/tools/lockstep/duel-port';
 
 export const versions = {
     stride: 'v15', guided: 'v15.1', loadout: 'v15.2', switches: 'v15.3',
@@ -21,7 +21,14 @@ type Frame = ReturnType<typeof observe> & {
     record?: string;
     readout?: string;
 };
+export type Diagnostic = {
+    kind: CombatEvent; reason: string; at: number; tick: number | null;
+    slot?: number; facing?: number; threats?: number; targeting?: boolean;
+    blocked?: boolean; npc?: boolean; native?: boolean; gapMs?: number;
+};
+export const maxDiagnostics = 256;
 export type Duel = {
+    diagnostics?: Diagnostic[];
     id: string; start: number; player: string; opponent: string; revision: string;
     wilderness?: true;
     result: Result; gaps: number; truncated: boolean; frames: Frame[];
@@ -73,17 +80,35 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     let key = '', missing = 0, index = 0, openingGaps = 0;
     let ended = false;
     let fieldTarget: Snapshot['wilderness'];
-    let selected = false;
     let released = false;
     let previous: Snapshot | null = null;
     let policy: Role | undefined;
     let idle = 0;
-    function finish() {
+    // Preserve events between encounters, especially a stop before the next manual recording.
+    const pending: Diagnostic[] = [];
+    function event(kind: CombatEvent, reason: string, v?: Snapshot, slot = fieldTarget?.slot, gapMs?: number) {
+        if (v?.duel || (duel && !duel.wilderness)) return;
+        const item: Diagnostic = {
+            kind, reason: reason.slice(0, 128), at: Date.now(), tick: duel ? current?.tick ?? (index + missing) : null,
+            slot, gapMs, facing: v?.selfFace, threats: v?.threats.length, npc: v?.npc, blocked: v?.blocked,
+            native: v?.native, targeting: v && slot !== undefined ? v.threats.some(t => t.key.startsWith(slot + '/')) : undefined
+        };
+        if (!duel) {
+            if (pending.length === 8) pending.shift();
+            pending.push(item);
+            return;
+        }
+        const events = duel.diagnostics ??= [];
+        if (events.length >= maxDiagnostics) events.splice(8, 1);
+        events.push(item);
+    }
+    function finish(reason?: string) {
+        if (duel?.wilderness) event('recording', reason ?? duel.result);
         const completed = duel;
         duel = current = undefined;
         ended = !completed?.wilderness;
         fieldTarget = undefined;
-        selected = released = false;
+        released = false;
         previous = null;
         idle = missing = 0;
         if (completed?.frames.length) save(completed);
@@ -102,7 +127,7 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         const c = v?.combat;
         if (!v || !target || !c || !target.opponent || target.slot === c.selfSlot) {
             // Leave time for the server's delayed death and kill messages.
-            if (duel && ++missing >= 8) finish();
+            if (duel && ++missing >= 8) finish('Eight missing updates');
             return;
         }
         const same = prior?.wilderness?.presence === target.presence && prior?.wilderness?.opponent === target.opponent;
@@ -111,12 +136,13 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         const dealt = same && c.foeCycles.some((n, i) => n > (prior?.combat?.foeCycles[i] ?? 0) &&
             (c.foeTypes?.[i] === 0 || c.foeTypes?.[i] === 1));
         const attacking = v.selfFace === 32768 + target.slot;
-        const threatened = v.threats.length === 1 && v.threats[0]!.key === target.opponent;
-        const ambiguous = v.npc || (!selected && !manualStart && v.threats.some(t => t.key !== target.opponent));
+        const threatened = v.threats.some(t => t.key === target.opponent);
+        const ambiguous = v.npc || (!manualStart && !attacking && v.threats.some(t => t.key !== target.opponent));
+        // Keep recording the same identity when new players face us. The controller runs after capture.
         if (fieldTarget && (fieldTarget.presence !== target.presence || key !== target.opponent ||
-            fieldTarget.slot !== target.slot || ambiguous)) {
+            fieldTarget.slot !== target.slot)) {
             if (!released) duel!.gaps++;
-            finish();
+            finish(key !== target.opponent ? 'Opponent changed' : 'Opponent instance replaced');
         }
         if (!duel) {
             if (ambiguous || !(manualStart || (hit && threatened) || (dealt && attacking))) return;
@@ -126,11 +152,13 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
             const start = Date.now();
             index = idle = missing = 0;
             duel = { id: start + '-' + crypto.randomUUID(), start, player, revision, wilderness: true,
-                opponent: key.slice(key.indexOf('/') + 1), frames: [], gaps: 0, truncated: false, result: 'unknown' };
+                opponent: key.slice(key.indexOf('/') + 1), frames: [], gaps: 0, truncated: false, result: 'unknown',
+                diagnostics: pending.splice(0) };
+            event('recording', manualStart ? 'Manual selection' : hit && threatened ? 'Incoming hit' : 'Outgoing hit', v);
             status('Recording Wilderness fight');
         }
         if (hit || dealt) idle = 0;
-        else if (++idle >= 18) return finish();
+        else if (++idle >= 18) return finish('18 updates without hitmarks');
         // The selector names the Duel policy. Record the controller actually used in the field.
         const model = settings.model === 'v16.4' || (settings.model === 'v16.5' && policy === 'escape')
             ? 'v15' : settings.model;
@@ -139,7 +167,8 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     return {
         get active() { return !!duel || ended; },
         // Keep the previous result eligible for a delayed kill message until the next fight.
-        releaseTarget() { released = true; selected = false; },
+        event,
+        releaseTarget() { released = true; },
         get watchSlot() { return released ? undefined : fieldTarget?.slot; },
         settings(mode, model, safety, role) {
             settings = { mode, model: mode === 'full' ? versions[browserModel(model)] : '', safety };
@@ -153,7 +182,8 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         },
         tick(v, before) {
             current = undefined;
-            if (duel?.wilderness && v?.duel) finish();
+            if (duel?.wilderness && v?.duel) finish('Entered Duel Arena');
+            if (v?.duel) pending.length = 0;
             if (!v?.duel && (!duel || duel.wilderness)) {
                 ended = false;
                 openingGaps = 0;
@@ -204,11 +234,14 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         selectTarget(v, component) {
             const target = v.wilderness;
             if (!target || !v.combat || v.duel || (duel && !duel.wilderness)) return;
-            if (duel && (released || fieldTarget?.presence !== target.presence || key !== target.opponent)) finish();
+            if (duel && (released || fieldTarget?.presence !== target.presence || key !== target.opponent)) {
+                event('switched', 'Manual selection', v, target.slot);
+                finish('Manual target change');
+            }
             idle = 0;
             if (!current) field(v, undefined, true);
             if (!fieldTarget) return;
-            selected = true;
+            event('selected', component === undefined ? 'Manual attack' : 'Manual cast', v);
             if (component === undefined) this.manual('fight', target.slot);
             else this.manual('cast', target.slot, component);
         },

@@ -408,7 +408,7 @@ type RoundStats = {
 type DuelSummary = {
     source: 'in-game-duel' | 'in-game-wilderness'; mode: string; player: string; opponent: string; result: string; outcome: string;
     start: number; id: string; model: string; ticks: number; hp: number; prayer: number;
-    manual: number; sent: number; blocked: number;
+    manual: number; sent: number; blocked: number; highlights?: string[];
     foeHp: number | null; valid: boolean; rules: number;
 };
 type MatchSummary = {
@@ -437,7 +437,9 @@ function historyPage(matches: (MatchSummary | DuelSummary)[]) {
                 safe(m.model) + ' · ' + m.ticks + ' frames' + (field ? '' : ' · Rules ' + m.rules) + (!m.valid ? '<br>Review only' : '') +
                 '</td><td><strong>' + safe(m.player) + '</strong><br>Last observed ' + m.hp + ' HP · ' + m.prayer +
                 ' Prayer<br>' + m.sent + ' sent · ' + m.blocked + ' blocked or skipped · ' + m.manual +
-                ' manual</td><td><strong>' + safe(m.opponent) + '</strong><br>' +
+                ' manual' + (field && m.highlights?.length ? '<details><summary>Target diagnostics</summary>' +
+                    m.highlights.map(line => safe(line)).join('<br>') + '</details>' : '') +
+                '</td><td><strong>' + safe(m.opponent) + '</strong><br>' +
                 (m.foeHp === null ? 'HP unknown' : 'Last observed ' + m.foeHp + ' HP') +
                 '</td><td><a href="' + endpoint + '&amp;op=export&amp;id=' + safe(m.id) + '">Download</a></td></tr>';
         }

@@ -49,7 +49,10 @@ export type MobileAction =
     | { equip: number; slot: number }
     | null;
 
+export type CombatEvent = 'armed' | 'waiting' | 'locked' | 'selected' | 'switched' | 'retained' |
+    'rearmed' | 'disarmed' | 'recording';
 export type DuelCapture = {
+    event?(kind: CombatEvent, reason: string, frame?: Snapshot, slot?: number, gapMs?: number): void;
     readonly active: boolean;
     readonly watchSlot?: number;
     tick(frame: Snapshot | null, before?: number[]): void;
@@ -69,7 +72,7 @@ export type Game = {
     spellOnPlayer?(slot: number, component: number, approach: boolean): { success: boolean };
     setSpecialAttack?(on: boolean): { success: boolean };
     ingame: boolean;
-    pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean; selectTarget?(slot: number, component?: number): boolean };
+    pvpAssistant?: { tick(): void; stop(reason?: string): void; draft(text: string): boolean; selectTarget?(slot: number, component?: number): boolean };
     pvpFrame(watchSlot?: number): Snapshot | null;
     clickComponent(id: number): boolean;
     clickEquipmentSlot?(slot: number): boolean;

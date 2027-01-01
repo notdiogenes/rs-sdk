@@ -894,7 +894,10 @@ export class Client extends GameShell {
         } : undefined;
         // Only inspect a visible slot. Keep tracking the same player through a
         // brief face clear, never substitute another player at the same index.
-        const watched = watchSlot ?? (threats.length === 1 ? facingSlot : undefined);
+        // Resolve a contested opening only when we are facing one of the players targeting us.
+        const mutual = (self.faceEntity ?? -1) - 32768;
+        const watched = watchSlot ?? (threats.length === 1 ? facingSlot :
+            threats.some(p => p.key.startsWith(mutual + '/')) ? mutual : undefined);
         const underground = this.mainOverlayId === 197 && this.minusedlevel === 0;
         const candidate = (surface || underground) && this.playerOp?.[1] === 'Attack' && watched !== undefined ? this.players[watched] : undefined;
         const key = watched + '/' + candidate?.name;
@@ -5209,8 +5212,8 @@ export class Client extends GameShell {
         }
 
         this.stream = null;
+        this.pvpAssistant?.stop('Off · disconnected');
         this.duelCapture?.result('disconnect');
-        this.pvpAssistant?.stop();
         this.pvpSignals?.clear();
         this.ingame = false;
         this.loginscreen = 0;
@@ -5260,8 +5263,8 @@ export class Client extends GameShell {
 
         const oldStream = this.stream;
 
+        this.pvpAssistant?.stop('Off · disconnected');
         this.duelCapture?.result('disconnect');
-        this.pvpAssistant?.stop();
         this.pvpSignals?.clear();
         this.ingame = false;
         await this.login(this.loginUser, this.loginPass, true);
@@ -9327,7 +9330,7 @@ export class Client extends GameShell {
                     } catch { recorder.result('disconnect'); }
                 }
                 this.assistantTick = true;
-                try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop(); }
+                try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop('Off · assistant tick failed'); }
                 finally { this.assistantTick = false; this.pvpSignals?.clear(); }
                 // Publish this tick only after its player update is fully decoded.
                 if (this.onGameTickCallback) {

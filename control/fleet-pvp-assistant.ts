@@ -44,7 +44,11 @@ export function helper(
     let tick = 0;
     let lostKey = '';
     let lostUntil = 0;
-    function stop(reason = 'Off') {
+    let lastState = '';
+    function stop(reason = 'Off', frame?: Snapshot, gapMs?: number) {
+        if (full) game.duelCapture?.event?.('disarmed', reason === 'Off' ? 'Stop button' : reason.replace(/^Off · /, ''),
+            frame, full.watchSlot, gapMs);
+        lastState = '';
         full?.stop();
         full = undefined;
         encounter = undefined;
@@ -55,10 +59,13 @@ export function helper(
         render(reason, false);
     }
     function check() {
-        if ((policy || full) && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
+        if (!policy && !full) return;
+        const gap = clock() - last;
+        if (!game.ingame) stop('Off · disconnected');
+        else if (gap > 2000) stop('Off · no player updates', undefined, Math.round(gap));
     }
     function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' | 'pursuit' = 'escape', safety = 50) {
-        if (policy || full) stop();
+        if (policy || full) stop('Off · reconfigured');
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
         if (mode === 'full') {
@@ -68,6 +75,7 @@ export function helper(
             if (!Number.isFinite(safety) || safety < 0 || safety > 100) throw Error('Invalid safety');
             encounter = (v, manual) => createDuel(game, model, v, policyMode, safety, manual);
             full = encounter(start);
+            game.duelCapture?.event?.('armed', policyMode, start);
             render('Full Combat · watching for Wilderness or a duel', true);
             return;
         }
@@ -85,7 +93,7 @@ export function helper(
         render('Armed · watching for PvP', true);
     }
     game.pvpAssistant = {
-        stop: () => stop(),
+        stop: reason => stop(reason ?? 'Off · client stopped'),
         selectTarget(slot, component) {
             check();
             if (!full || !encounter || (component !== undefined && !spells.some(s => s.component === component))) return false;
@@ -99,6 +107,7 @@ export function helper(
                 full.stop();
                 full = encounter(v, true);
             }
+            lastState = '';
             game.duelCapture?.selectTarget?.(v, component);
             render('Full Combat · selected ' + v.wilderness.opponent.slice(String(slot).length + 1), true);
             return true;
@@ -118,13 +127,27 @@ export function helper(
                 const result = session.step(frame);
                 if (full !== session) return;
                 if (result.off !== undefined) {
-                    if (!result.rearm || !encounter) return stop('Off · ' + result.off);
+                    if (!result.rearm || !encounter) return stop('Off · ' + result.off, frame);
+                    game.duelCapture?.event?.('rearmed', result.off, frame, session.watchSlot);
+                    lastState = '';
                     session.stop();
                     game.duelCapture?.releaseTarget?.();
                     // Keep our damage baseline but never compare a new opponent's hitmarks with the old one's.
                     full = encounter({ ...frame, combat: undefined, wilderness: undefined });
                     render('Armed · ' + result.off + ' · watching for PvP', true);
                     return;
+                }
+                if (!frame.duel && (frame.surface || frame.underground)) {
+                    const slot = session.watchSlot;
+                    const crowded = frame.threats.some(p => !p.key.startsWith(slot + '/'));
+                    const state = session.confirmed ? (crowded ? 'retained' : 'locked') : 'waiting';
+                    const reason = session.confirmed ? (crowded ? 'Kept engaged opponent' : 'Contact confirmed') :
+                        session.rescue ? 'Disengaging' : result.status;
+                    const key = [state, slot, reason, frame.threats.length].join('/');
+                    if (lastState !== key) {
+                        game.duelCapture?.event?.(state, reason, frame, slot);
+                        lastState = key;
+                    }
                 }
                 render(result.status, true, result.record, result.decision, !!frame.duel);
                 return;
@@ -284,7 +307,7 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
         }
         document.querySelector('canvas')?.focus();
     };
-    window.addEventListener('pagehide', () => controller.stop());
+    window.addEventListener('pagehide', () => controller.stop('Off · Browser closed or navigated'));
     window.setInterval(controller.check, 500);
     button.disabled = false;
     return controller;

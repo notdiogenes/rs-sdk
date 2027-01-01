@@ -584,9 +584,56 @@ test('A fresh native lock through a delayed hit is valid, a stale cleared one is
     }
 });
 
-test('Full Combat disarms on ambiguous threats, target replacement, loss of PvP permission, or a map transition', async () => {
+test('Wilderness retains a confirmed opponent while another player faces us', async () => {
+    const { c, tick, packets, states } = await wild();
+    const events: any[] = [];
+    c.duelCapture = { event: (kind: string, reason: string, frame: any, slot: number) =>
+        events.push([kind, slot, frame?.threats.length]), order() {} };
+    c.localPlayer.faceEntity = 32769;
+    tick();
+    c.players[0].faceEntity = 32777;
+    tick(false);
+    expect(events).toContainEqual(['retained', 1, 2]);
+    c.localPlayer.faceEntity = -1;
+    c.players[1].faceEntity = -1;
+    for (let i = 0; i < 6; i++) tick(false);
+    expect(states.at(-1)?.[1]).toBe(true);
+    expect(packets.every(p => p[1] === 1)).toBe(true);
+    c.players[1] = { ...c.players[1] };
+    tick(false);
+    expect(states.at(-1)?.[1]).toBe(false);
+    expect(events.at(-1)?.[0]).toBe('disarmed');
+});
+
+test('A tentative observer cannot take priority over the first mutual engagement', async () => {
+    const { c, tick, packets, states } = await wild();
+    c.players[1].faceEntity = -1;
+    c.players[0] = { ...c.players[1], faceEntity: 32777, name: 'Observer' };
+    tick(false);
+    c.players[1].faceEntity = 32777;
+    c.localPlayer.faceEntity = 32769;
+    tick();
+    expect(packets).toEqual([[51, 1]]);
+    expect(states.at(-1)?.[0]).toContain('Rival');
+});
+
+test('A contested opening waits for mutual targeting and a fresh hit, independent of player order', async () => {
+    for (const ids of [[0, 1], [1, 0]]) {
+        const { c, tick, packets } = await wild();
+        c.playerIds = ids;
+        c.players[0].faceEntity = 32777;
+        tick();
+        expect(packets).toEqual([]);
+        c.localPlayer.faceEntity = 32769;
+        tick(false);
+        expect(packets).toEqual([]);
+        tick();
+        expect(packets).toEqual([[51, 1]]);
+    }
+});
+
+test('Full Combat disarms on target replacement, loss of PvP permission, or a map transition', async () => {
     for (const change of [
-        (c: any) => c.players[0].faceEntity = 32777,
         (c: any) => c.players[1] = { ...c.players[1] },
         (c: any) => c.players[1].name = 'Other',
         (c: any) => c.localPlayer.faceEntity = 32768,

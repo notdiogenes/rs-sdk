@@ -137,6 +137,49 @@ test('a manual Wilderness switch attributes the click and orders to the new oppo
     expect(saved[1]!.result).toBe('victory');
 });
 
+test('Wilderness retains a crowded fight and exports the reason and timing of a disarm', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'field-diagnostics-'));
+    try {
+        const saved: Duel[] = [];
+        const recorder = duelCapture('Scout', 'local', fight => saved.push(fight));
+        const v = snapshot();
+        v.duel = undefined;
+        v.surface = v.native = true;
+        v.selfFace = 32769;
+        v.wilderness = { slot: 1, opponent: '1/Rival', presence: {} };
+        v.threats = [v.nearby![0]!, { ...v.nearby![0]!, key: '3/Bystander' }];
+        recorder.settings('full', 'v165', 50, 'deathmatch');
+        recorder.event!('armed', 'deathmatch', v);
+        v.cycles = [1];
+        recorder.tick(v, [0]);
+        recorder.event!('retained', 'Kept engaged opponent', v, 1);
+        v.selfFace = -1;
+        recorder.tick(v);
+        recorder.event!('disarmed', 'connection interrupted', undefined, 1, 2310);
+        recorder.settings('manual', '', 50);
+        recorder.tick(v);
+        recorder.result('death');
+        expect(saved).toHaveLength(1);
+        expect(saved[0]!.frames.map(f => f.mode)).toEqual(['full', 'full', 'manual']);
+        const handle = pvpHandler(async () => 'session', dir);
+        await uploadDuel(saved[0]!, async (url, init) => {
+            const request = new Request('https://test' + url, init);
+            request.headers.set('origin', 'https://test');
+            return handle(request);
+        });
+        const get = (op: string) => handle(new Request('https://test/bots/activity?view=pvp&op=' + op));
+        const history = await (await get('history')).text();
+        expect(history).toContain('Target diagnostics');
+        expect(history).toContain('connection interrupted · 2310 ms');
+        const data = await (await get('export&source=wilderness')).text();
+        expect(data).not.toContain('Bystander');
+        const { diagnostics } = JSON.parse(data);
+        expect(diagnostics[0].tick).toBeNull();
+        expect(diagnostics).toContainEqual(expect.objectContaining({ kind: 'retained', threats: 2, tick: 0, slot: 1 }));
+        expect(diagnostics).toContainEqual(expect.objectContaining({ kind: 'disarmed', tick: 1, gapMs: 2310 }));
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('missing observations, a new target and rematches keep distinct quality and result labels', () => {
     const saved: Duel[] = [];
     const recorder = duelCapture('Scout', 'local', d => saved.push(d));

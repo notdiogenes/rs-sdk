@@ -1,7 +1,7 @@
 import { existsSync, linkSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { maxFrames, maxParts, partBytes, type Duel } from './duel-capture';
+import { maxDiagnostics, maxFrames, maxParts, partBytes, type Diagnostic, type Duel } from './duel-capture';
 
 const name = /^[a-z0-9 _-]{1,12}$/i;
 const identifier = /^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -15,7 +15,31 @@ const vector = (x: unknown, length = 32) => Array.isArray(x) && x.length <= leng
 const text = (s: unknown) => s === undefined || (typeof s === 'string' && s.length <= 4096);
 const keys = (obj: object, allowed: string) => Object.keys(obj).every(k => allowed.split(' ').includes(k));
 
+function diagnostic(e: Diagnostic) {
+    return e && typeof e === 'object' && keys(e, 'kind reason at tick slot facing threats targeting blocked npc native gapMs') &&
+        ['armed','waiting','locked','selected','switched','retained','rearmed','disarmed','recording'].includes(e.kind) &&
+        typeof e.reason === 'string' && e.reason.length <= 128 && integer(e.at) && e.at >= 0 &&
+        (e.tick === null || (integer(e.tick) && e.tick >= 0)) &&
+        [e.slot, e.facing, e.threats, e.gapMs].every(n => n === undefined || integer(n)) &&
+        [e.targeting, e.blocked, e.npc, e.native].every(b => b === undefined || typeof b === 'boolean');
+}
+
+function highlights(events: Diagnostic[]) {
+    const lastStop = events.findLast(e => e.kind === 'disarmed');
+    const changes = events.filter(e => ['selected','locked','retained','switched','rearmed','disarmed','armed'].includes(e.kind));
+    // Include the last stop even if several transitions followed it.
+    const keep = new Set([lastStop, ...changes.slice(-4), events.at(-1)]);
+    return events.filter(e => keep.has(e)).map(e => {
+        const when = e.tick === null ? 'Before fight' : 'Tick ' + e.tick;
+        const gap = e.gapMs === undefined ? '' : ' · ' + e.gapMs + ' ms';
+        const count = e.threats === undefined ? '' : ' · ' + e.threats + ' targeting you';
+        return when + ' · ' + e.kind + ' · ' + e.reason + count + gap;
+    });
+}
+
 function validate(d: Duel, id: string) {
+    if (d.diagnostics !== undefined && (!d.wilderness || !Array.isArray(d.diagnostics) ||
+        d.diagnostics.length > maxDiagnostics || !d.diagnostics.every(diagnostic))) return false;
     if (d.wilderness !== undefined && (d.wilderness !== true || !['victory', 'death', 'disconnect', 'unknown'].includes(d.result))) return false;
     if (d.id !== id || d.start !== Number(id.slice(0, 13)) || !name.test(d.player) || !name.test(d.opponent) ||
         typeof d.player !== 'string' || typeof d.opponent !== 'string' ||
@@ -63,13 +87,19 @@ export function archiveDuel(dir: string, d: Duel, id: string) {
     const mode = d.wilderness ? roles.join(' / ') || first.mode : 'deathmatch';
     const summary = { source: d.wilderness ? 'in-game-wilderness' : 'in-game-duel', schema: 1, id, start, player, opponent, revision, result,
         outcome: outcomes[result], model, rules: first.rules, mode, ticks: frames.length,
+        highlights: d.diagnostics?.length ? highlights(d.diagnostics) : undefined,
         sent, blocked, manual, gaps, truncated, valid: !truncated && !gaps && frames.length > 1 && ['victory','death','resigned'].includes(result),
         hp: last.self.hp, prayer: last.self.prayer, foeHp: last.foe.hp };
     // History reads only the first 4 KiB. A different version on every tick
     // must never push the summary delimiter beyond that prefix.
-    const header = '{"summary":' + JSON.stringify(summary) + ',\n';
+    let header = '{"summary":' + JSON.stringify(summary) + ',\n';
+    if (Buffer.byteLength(header) > 4096 && summary.highlights) {
+        summary.highlights = ['Full diagnostics in download'];
+        header = '{"summary":' + JSON.stringify(summary) + ',\n';
+    }
     if (Buffer.byteLength(header) > 4096) throw Error('Oversized duel summary');
-    const data = header + '"frames":' + JSON.stringify(frames) + '}\n';
+    const events = d.diagnostics ? '"diagnostics":' + JSON.stringify(d.diagnostics) + ',' : '';
+    const data = header + events + '"frames":' + JSON.stringify(frames) + '}\n';
     mkdirSync(dir, {recursive: true, mode: 0o700});
     const path = join(dir, id + '.json');
     const temp = path + '.' + crypto.randomUUID() + '.tmp';
