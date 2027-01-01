@@ -518,7 +518,39 @@ def research_snapshot(root, now):
     reports = sorted(root.glob("study-???/review.json"))
     if not reports:
         return None
-    path = reports[-1]
+    items = load(root / "queue.json") or []
+    paths = {p.parent.name: p for p in reports}
+    active = [
+        i["number"]
+        for i in items
+        if i["status"] == "running" and f"study-{i['number']:03d}" in paths
+    ]
+    if not active:
+        return study_snapshot(root, reports[-1], now)
+    pool = load(root / "pool.json") or {}
+    counts = pool.get("active", {}) if now - pool.get("updated", 0) < 30 else {}
+    studies = [study_snapshot(root, paths[f"study-{n:03d}"], now) for n in active]
+    first = studies[0]
+    if counts:
+        first["pool"] = dict(
+            limit=pool["limit"],
+            active=counts,
+            fps=sum(s["fps"] for s in studies),
+            studies={
+                str(n): dict(
+                    phase=s["phase"],
+                    fights=s["fights"],
+                    generation=s.get("generation"),
+                    stage=s.get("stage"),
+                    equipment=s.get("equipment"),
+                )
+                for n, s in zip(active, studies)
+            },
+        )
+    return first
+
+
+def study_snapshot(root, path, now):
     data = load(path)
     total = recent = 0
     phases = {

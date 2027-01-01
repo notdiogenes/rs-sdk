@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 
-def bounds():
+def bounds(*, signed=False):
     cpus = len(os.sched_getaffinity(0))
     free = (
         int(Path("/proc/meminfo").read_text().split("MemAvailable:")[1].split()[0])
@@ -33,7 +33,8 @@ def bounds():
                 pass
             group = group.parent
     # At most 64 independent openings. Reserve 2 GiB and budget 2 GiB per engine.
-    return dict(cpus=cpus, memory_slots=max(0, free // (2 << 30) - 1))
+    slots = free // (2 << 30) - 1
+    return dict(cpus=cpus, memory_slots=slots if signed else max(0, slots))
 
 
 def capacity():

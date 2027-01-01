@@ -158,7 +158,7 @@ def activity():
             args = (proc / "cmdline").read_bytes().split(b"\0")
         except OSError:
             continue
-        if any(x.endswith(b"/research.py") for x in args):
+        if any(x.endswith((b"/research.py", b"/elastic.py")) for x in args):
             return "research"
         if (
             any(x.endswith((b"/wilderness.py", b"/run_wilderness.py")) for x in args)

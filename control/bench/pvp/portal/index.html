@@ -100,22 +100,28 @@ function drawQueue(d){
   $('enqueue').disabled=!select.options.length||pending||upgrading||remaining.length>=12
   $('research').disabled=$('mode').disabled||!d.tuning||!remaining.length
   $('research').textContent=remaining.length&&remaining[0].status!=='waiting'?'Resume queue':'Start queue'
+  const pool=active&&d.research?.pool
   const list=$('studyList')
   list.replaceChildren()
   const total=items.length
   $('queueStatus').textContent=(total?(total-remaining.length)+' of '+total+' queue tasks finished. ':'')+
-    (active?'Studies run in order until the queue is empty.':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
+    (pool?Object.keys(pool.active).length+' running · '+Object.values(pool.active).reduce((a,b)=>a+b,0)+' busy workers · shared limit '+pool.limit+' · '+pool.fps.toFixed(2)+' fights/s over 5 min':active?'Benchmarks run alone. Studies share workers until the queue is empty. ':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
   for(const item of [...remaining,...items.filter(t=>t.status==='done').reverse()]){
     const row=element(list,'div','','flex taskLine')
     const state=item.status==='running'&&!active?'interrupted':item.status
     const label=state==='done'?({benchmarked:'Benchmark complete',qualified:'Passed independent checks',rejected:'Rejected by Referee','screened-out':'No candidate advanced'})[item.outcome]:state
     element(row,'b','Study '+item.number+' · '+label,state==='running'?'good':'')
     element(row,'span',d.presets[item.preset]+' · '+budgetLabel(item.preset,item.generations))
+    const info=pool?.studies?.[item.number]
+    if(state==='running'&&info){
+      const part=info.phase==='practice'&&info.generation?'Generation '+info.generation+' of '+item.generations+' · '+info.equipment+' equipment':info.phase
+      element(row,'span',part+' · '+fmt(info.fights)+' fights saved · '+(pool.active[item.number]??0)+' workers','good')
+    }
     if(state==='waiting'){
       const remove=element(row,'button','Remove')
       remove.setAttribute('aria-label','Remove study '+item.number)
       remove.onclick=()=>changeQueue({action:'remove',number:item.number})
-    }else if(state==='done'){
+    }else if(state==='done'||info){
       const link=element(row,'a','Report')
       link.href='/api/research/'+String(item.number).padStart(3,'0')
       link.download='study-'+item.number+'.json'
@@ -196,7 +202,7 @@ function researchReport(d){
   element(box,'h2',title)
   element(box,'p',study.plan.question)
   studyProgress(box,study,active)
-  element(box,'p',fmt(study.fights)+' saved fights · '+completed+'/'+study.plan.generations+(transfer?' panels complete · ':' generations complete · ')+study.workers+' workers · up to '+study.size+' seeds per task')
+  element(box,'p',fmt(study.fights)+' saved fights · '+completed+'/'+study.plan.generations+(transfer?' panels complete · ':' generations complete · ')+(active&&study.pool?(study.pool.active[study.plan.number]??0)+' workers now':study.workers+' workers at launch'))
   if(study.error)element(box,'p',study.error,'bad')
   if(study.phase==='review')element(box,'p','Report ready. Champion and deployment unchanged.','good')
   if(study.history){
@@ -232,7 +238,7 @@ function researchReport(d){
     cards[1].querySelector('p').textContent=study.phase==='review'?'Study finished':transfer?'Panels complete':'Generations complete'
     $('phase').textContent=title+(active&&study.stop_requested?' · stopping':'')
     $('throughput').textContent=''
-    $('batch').textContent='Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review before promotion'
+    $('batch').textContent=active&&study.pool?'Shared pool · '+study.pool.fps.toFixed(2)+' fights/s over 5 min · See Research queue for each study':'Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review before promotion'
     $('cards').firstElementChild.querySelector('small').textContent='Study fights saved'
     $('cards').firstElementChild.querySelectorAll('p').forEach(p=>p.remove())
     $('cards').children[1].querySelector('small').textContent='Practice progress'
@@ -677,7 +683,7 @@ $('login').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
 for(const id of ['pause','resume','tune','update','research'])$(id).onclick=async()=>{
-  const prompt=id==='research'?'Run queued studies in order until the queue is empty? This disables automatic recovery.':id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  const prompt=id==='research'?'Share workers across queued studies until the queue is empty? Benchmark trials run alone. This disables automatic recovery.':id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{
