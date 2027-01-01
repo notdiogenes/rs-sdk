@@ -4,7 +4,7 @@
 
 ## Dedicated training VPS
 
-Save [install-pvp-training.sh](../../install-pvp-training.sh) to disk on a Debian or Ubuntu host with system Python 3.8+ and a systemd user session. Run as a regular user with sudo and GitHub read access.
+Save [install-pvp-training.sh](../../install-pvp-training.sh) to disk on Oracle Linux 8–10 or a Debian or Ubuntu host with system Python 3.8+. Automatic sync uses a systemd user session. Run as a regular user with sudo and GitHub read access.
 
 ```sh
 bash install-pvp-training.sh
@@ -13,7 +13,9 @@ rs-pvp status
 rs-pvp run --cycles 1
 ```
 
-Setup installs system prerequisites through apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. The launcher accepts the same run options as Python. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
+Setup installs system prerequisites through DNF or apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. The launcher accepts the same run options as Python. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
+
+On Oracle Linux 8 and 9 (including 9.8), setup installs Git, `python3.12` and `python3.12-pip` through DNF before cloning. On Oracle Linux 10 it requests `python3` and `python3-pip`. If Git was missing during an earlier attempt, download the updated installer and rerun setup as the same user.
 
 If the default Python is incompatible, setup looks for Python 3.11–3.14 with virtual environment support. If none is available, it uses a private copy of `uv` to install Python 3.12 under `~/.local/share/rs-pvp/python`. The system Python stays in place. If an older installer stopped at `Need Python 3.11+`, download the current script and rerun it with your original options.
 

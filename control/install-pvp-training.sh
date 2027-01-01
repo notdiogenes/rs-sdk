@@ -7,7 +7,7 @@ die() { echo "$*" >&2; exit 1; }
 usage() {
     cat <<'EOF'
 bash install-pvp-training.sh [setup] [--manual] [--ssh]
-  Set up a Debian/Ubuntu training host with automatic Python setup.
+  Set up an Oracle Linux 8–10, Debian or Ubuntu training host with automatic Python setup.
   --manual skips automatic polling. --ssh uses git@github.com.
 rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
@@ -35,6 +35,27 @@ ssh=git@github.com:notdiogenes/rs-sdk.git
 unit=rs-pvp-sync
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 
+install_prerequisites() {
+    local tool
+    if command -v dnf >/dev/null; then
+        local major python_pkg=python3.12
+        major=$(source /etc/os-release && printf '%s' "${VERSION_ID%%.*}")
+        # Oracle Linux 10 ships Python 3.12 as python3.
+        if [[ $major == 10 ]]; then python_pkg=python3; fi
+        local packages=(ca-certificates git openssh-clients unzip util-linux "$python_pkg" "$python_pkg-pip")
+        # Keep an existing curl-minimal installation on cloud images.
+        if ! command -v curl >/dev/null; then packages+=(curl); fi
+        sudo dnf install -y "${packages[@]}"
+        command -v "$python_pkg" >/dev/null || die "DNF did not provide $python_pkg."
+    elif command -v apt-get >/dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y ca-certificates curl git openssh-client python3 python3-venv unzip util-linux
+    fi
+    for tool in git curl unzip flock; do
+        command -v "$tool" >/dev/null || die "Missing $tool. Install it and rerun setup."
+    done
+}
+
 repo_git() { git -c core.hooksPath=/dev/null -C "$mirror" "$@"; }
 
 pull_main() {
@@ -47,7 +68,7 @@ pull_main() {
     [[ "$url" == "$https" || "$url" == "$ssh" ]] || die "Unexpected origin at $mirror"
     [[ -z ${origin:-} || "$origin" == "$url" ]] || die "Existing checkout uses a different remote."
     changes=$(repo_git status --porcelain)
-    [[ $(repo_git branch --show-current) == main && -z "$changes" ]] || die "Expected clean main at $mirror"
+    [[ $(repo_git symbolic-ref --short HEAD) == main && -z "$changes" ]] || die "Expected clean main at $mirror"
     repo_git fetch --no-tags origin refs/heads/main
     repo_git merge-base --is-ancestor HEAD FETCH_HEAD || die "Local main has diverged. Inspect $mirror"
     repo_git merge --ff-only FETCH_HEAD
@@ -189,10 +210,7 @@ if [[ $action == setup ]]; then
             *) usage >&2; exit 2 ;;
         esac
     done
-    if command -v apt-get >/dev/null; then
-        sudo apt-get update
-        sudo apt-get install -y ca-certificates curl git openssh-client python3 python3-venv unzip util-linux
-    fi
+    install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
     [[ -f $0 ]] || die "Save this script to disk before running setup."
     if [[ ! "$0" -ef "$launcher" ]]; then

@@ -120,4 +120,32 @@ HOME="$tmp/versioned" COMPATIBLE=python3.12 bash "$installer" --manual
 grep -q '^python3.12 -m venv .*/venv$' "$tmp/versioned/python.log"
 HOME="$tmp/older" COMPATIBLE=none bash "$installer" --manual
 grep -q '^managed -m venv .*/venv$' "$tmp/older/python.log"
+# Simulate Oracle Linux images. Git must be installed before the first clone.
+real_git=$(command -v git)
+export real_git
+touch "$tmp/bin/dnf"
+chmod +x "$tmp/bin/dnf"
+cat > "$tmp/bin/git" <<'GIT'
+#!/bin/bash
+[[ -f "$HOME/git-installed" ]] || exit 127
+exec "$real_git" "$@"
+GIT
+chmod +x "$tmp/bin/git"
+cat > "$tmp/bin/sudo" <<'SUDO'
+#!/bin/bash
+[[ $* == "dnf install -y "*" git "* ]] || exit 1
+echo "$*" >> "$HOME/packages"
+touch "$HOME/git-installed"
+SUDO
+sed 's|source /etc/os-release|source "$HOME/os-release"|' "$installer" > "$tmp/ol.sh"
+for version in 8.10 9.8 10.0; do
+    host="$tmp/ol-$version"
+    mkdir "$host"
+    printf 'ID=ol\nVERSION_ID="%s"\n' "$version" > "$host/os-release"
+    python_pkg=python3.12
+    if [[ $version == 10.0 ]]; then python_pkg=python3; fi
+    HOME="$host" COMPATIBLE="$python_pkg" bash "$tmp/ol.sh" --manual
+    grep -Fq "git openssh-clients unzip util-linux $python_pkg $python_pkg-pip" "$host/packages"
+    grep -Fq "$python_pkg -m venv " "$host/python.log"
+done
 echo "Training installer tests passed"
