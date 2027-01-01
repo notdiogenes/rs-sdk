@@ -655,9 +655,18 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
         let tick: number | undefined;
         const started = Date.now();
         let reported = false;
+        let reconnects = 0;
         for (;;) {
             signal.throwIfAborted();
-            if (!backend.status().client) throw new Error('The game client exited before it became ready.');
+            if (!backend.status().client) {
+                if (reconnects++ >= 3) throw new Error('The game client repeatedly exited before it became ready.');
+                // The old managed session may have been displaced by a browser
+                // during Resume. Re-enter client selection rather than block.
+                tick = undefined;
+                if (!reported) backend.recordStateLoss?.(Date.now() - started);
+                reported = true;
+                await backend.prepare(signal);
+            }
             const state = await backend.observe().catch(() => null);
             if (state?.player) {
                 if (tick !== undefined && state.tick !== tick) {

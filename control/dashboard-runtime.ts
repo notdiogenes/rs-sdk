@@ -87,6 +87,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     });
     const runtime: DashboardRuntimePlacement = {
         browserAttached: bot => browsers.attached(bot),
+        browserOpening: bot => browsers.opening(bot),
         browserDetached: bot => browsers.cancel(bot),
         pools, assignment: groupStore.assignment, controlMode: controlModes.current,
         monitorSample: () => monitor.latest(),
@@ -155,7 +156,11 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
 
     function readBotState(profile: ManagedProfile, primary: PrimaryFleet | null, local = profile.worker?.fleetState()) {
         const frame = local ?? (primary?.status.bot === profile.name ? primary.frame : undefined);
-        return readState(profile.name, profile.directory, frame, profile.worker?.isBrowser());
+        const managed = profile.worker?.status(profile.name).client ||
+            (primary?.status.bot === profile.name && primary.status.client);
+        // An abandoned local gateway route must not hide an external browser
+        // from discovery when no managed client owns the account.
+        return readState(profile.name, profile.directory, frame, profile.worker?.isBrowser() || (!managed && !frame));
     }
 
     function controlActivity({ bot, task, starting, startError, lastTask, startingAgentRun, agentStartError }:

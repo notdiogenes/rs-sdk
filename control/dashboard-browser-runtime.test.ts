@@ -16,6 +16,7 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
     set: (status: string, advance?: number) => void;
     restart: () => ReturnType<typeof browserHandoffs>;
     detached: () => void;
+    managed: () => void;
     block: (value: boolean) => void;
     readings: (...values: string[]) => void;
     replaceExternal: boolean[];
@@ -60,7 +61,7 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
     try {
         await run({ manager, events, replaceExternal, set(value, advance = 0) { status = value; now += advance; },
             restart() { manager.dispose(); client = ''; return manager = create(); },
-            detached() { client = ''; }, block(value) { blocked = value; },
+            detached() { client = ''; }, managed() { client = 'vps'; }, block(value) { blocked = value; },
             readings(...values) { readings.push(...values); },
         });
     } finally { manager.dispose(); clock.mockRestore(); rmSync(directory, { recursive: true }); }
@@ -332,4 +333,36 @@ test('a recovered browser wins the final automatic fallback decision', () =>
         expect(manager.location('Scout')).toBe('VPS');
         expect(events).toEqual(['pause', 'detach', 'vps', 'resume']);
         expect(replaceExternal).toEqual([false]);
+    }));
+
+test('work requested while a browser is opening waits for its SDK without returning to VPS', () =>
+    fixture('paused', async ({ manager, events, set, readings, replaceExternal }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        const login = await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key }) as { key: string };
+        expect(manager.opening('Scout')).toBe(true);
+        await manager.request('Scout', 'owner', { action: 'pulse', key: login.key, ready: true });
+        set('active', 5000);
+        readings('dead', 'stale', 'error', 'empty', 'stale', 'active');
+        await manager.prepareForWork('Scout');
+        expect(manager.opening('Scout')).toBe(false);
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual(['detach', 'browser']);
+        expect(replaceExternal).toEqual([]);
+        expect(await manager.request('Scout', 'owner', { action: 'pulse', key: login.key })).toEqual({ close: false, pending: false });
+    }));
+
+test('a competing managed handle cannot invalidate an opening browser during its login grace', () =>
+    fixture('paused', async ({ manager, events, set, managed, detached }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        const login = await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key }) as { key: string };
+        managed();
+        set('dead', 5000);
+        await manager.check();
+        expect(manager.location('Scout')).toBe('Opening');
+        expect(await manager.request('Scout', 'owner', { action: 'pulse', key: login.key })).toEqual({ close: false, pending: true });
+        detached();
+        set('active');
+        await manager.check();
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual(['detach', 'browser']);
     }));

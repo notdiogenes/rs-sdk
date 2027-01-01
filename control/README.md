@@ -1041,8 +1041,12 @@ its step and credited time. A standalone script restarts from current game
 state. Paused plans stay paused.
 
 Starting or resuming a plan, launching an activity, or issuing a command
-checks for a fresh, in-game SDK player on the hosted gateway, with a brief
-retry for an unavailable reading. A usable Browser SDK always takes priority;
+checks for a fresh, in-game SDK player on the hosted gateway, with a bounded
+retry for an unavailable reading. Resuming a plan also checks for a newly
+active browser before reusing an idle local client. If an opening window is
+still logging in or the server has just logged out the managed client,
+Fleet Desk gives the Browser SDK a 15-second login grace before
+starting a VPS login. A usable Browser SDK always takes priority;
 if none is available, Fleet Desk runs the work on the VPS automatically. Queued idle commands check again
 when they acquire the bot and wait for the VPS login before acting.
 

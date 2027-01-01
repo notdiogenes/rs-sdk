@@ -1032,3 +1032,19 @@ test('reports a stalled initial game-state check and launches only after fresh t
         await run.close();
     }
 }, 16_000);
+
+test('Resume retries client selection if the managed client exits while waiting for browser state', async () => {
+    const run = fixture();
+    try {
+        run.settings.fresh = false;
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await until(() => !!run.manager.get(bot)?.evidenceWait);
+        run.status.client = null;
+        await until(() => run.stateEvents.includes('lost') && !!run.status.client);
+        expect(run.started).toHaveLength(0);
+        run.settings.fresh = true;
+        await until(() => run.started.length === 1);
+        expect(run.manager.get(bot)?.status).toBe('running');
+        expect(run.stateEvents).toEqual(['lost', 'recovered']);
+    } finally { await run.close(); }
+}, 16_000);

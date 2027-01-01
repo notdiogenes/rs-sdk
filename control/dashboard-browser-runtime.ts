@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { botCredentials, hostedBotState } from './hosted-bot';
-import { fleetAvailability, preferBrowserState } from './dashboard-live-state';
+import { browserLoginGraceMs, fleetAvailability, newerBrowserState, preferBrowserState } from './dashboard-live-state';
 import type { ManagedProfile } from './dashboard-runtime';
 import type { dashboardDemo } from './dashboard-demo';
 import type { createPlanManager } from './dashboard-plan-runner';
@@ -185,17 +185,28 @@ export function browserHandoffs(deps: {
         const worker = deps.worker(profile);
         if (!entry.pending && !worker.isBrowser()) { forget(bot); return; }
         if (entry.pending && !worker.isBrowser() && worker.status(bot).client && !entry.returning) {
-            // An independent managed launch already won the race with restart recovery.
-            await resume(bot, worker, entry.pending);
-            forget(bot);
-            return;
+            // An independent launch must not close an opening browser window.
+            // Wait out its bounded login grace before accepting the managed fallback.
+            if (entry.openingAt !== undefined && Date.now() - entry.openingAt < browserLoginGraceMs) return;
+            // A live browser still wins: the server may be in the process of
+            // disconnecting the managed client. Preserve the window identity.
+            const external = await sampleState(bot, profile.directory, !!profile.created).catch(() => undefined);
+            if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
+            const managed = worker.status(bot).client;
+            if (managed && worker.activeGroupId?.() && process.env.RS_FLEET_GATEWAY !== 'hosted' &&
+                newerBrowserState(external, managed.startedAt)) return;
+            if (!worker.isBrowser() && worker.status(bot).client && entry.pending) {
+                await resume(bot, worker, entry.pending);
+                forget(bot);
+                return;
+            }
         }
         const explicit = entry.requestedAt !== undefined;
         const replaceExternal = explicit && (!entry.keyHash || Date.now() - entry.requestedAt! >= 8_000);
         const recovering = entry.returning && !explicit && !!entry.pending;
         const sampleBrowser = () => sampleState(bot, profile.directory, !!profile.created);
         const sample = replaceExternal || recovering ? null : forWork
-            ? await preferBrowserState(sampleBrowser, deps.retryDelay)
+            ? await preferBrowserState(sampleBrowser, deps.retryDelay, browserLoginGraceMs)
             : await sampleBrowser().catch(() => undefined);
         if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
         const live = fleetAvailability(sample) === 'live';
@@ -235,7 +246,7 @@ export function browserHandoffs(deps: {
         // and a longer login grace for a deliberately opened/refreshed window.
         const fallback = !live && !explicit && (forWork || (entry.unavailable !== undefined &&
             Date.now() - entry.unavailable >= 8_000 && (!entry.deadline || timedOut ||
-                Date.now() - (entry.openingAt ?? Date.now()) >= 15_000)));
+                Date.now() - (entry.openingAt ?? Date.now()) >= browserLoginGraceMs)));
         if (!entry.returning && timedOut && closed) entry.returning = true;
         if (!fallback && !replaceExternal && (!closed || !entry.returning && (entry.deadline || Date.now() - entry.missing! < 8_000))) return;
         await commit(async () => {
@@ -332,6 +343,10 @@ export function browserHandoffs(deps: {
     const timer = setInterval(check, 1500);
     timer.unref();
     return { request, attached, discover, switching, check, prepareForWork, withCommand,
+        opening: (bot: string) => {
+            const entry = windows.get(bot);
+            return !!entry && !entry.returning && !!entry.deadline && Date.now() < entry.deadline;
+        },
         problem: (bot: string) => windows.get(bot)?.problem,
         location: (bot: string) => {
             const entry = windows.get(bot);

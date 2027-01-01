@@ -41,11 +41,26 @@ export function dashboardClientFeed(recordBank: (items: BankItem[], at: number) 
 // A requesting activity should prefer a usable external SDK, including one
 // that publishes during a brief gateway interruption. Never wait for proof of
 // closure: after a bounded retry the caller may use its normal VPS fallback.
+export const browserLoginGraceMs = 15_000;
+export const browserWorkGraceMs = 5000;
+
+// The hosted frame must have been published after this managed client
+// started: a recent frame from a previously closed browser is not a takeover.
+export function newerBrowserState(reading: FleetStateReading | null | undefined, startedAt: string, now = Date.now()) {
+    return fleetAvailability(reading) === 'live' && now - reading!.stateAge > Date.parse(startedAt);
+}
+
 export async function preferBrowserState(sample: () => ReturnType<typeof hostedBotState>,
-    delay: (ms: number) => Promise<unknown> = Bun.sleep) {
+    delay: (ms: number) => Promise<unknown> = Bun.sleep, graceMs = 1000) {
+    const deadline = Date.now() + graceMs;
     let reading = await sample().catch(() => undefined);
-    for (let retry = 0; retry < 2 && fleetAvailability(reading) !== 'live'; retry++) {
-        await delay(500);
+    for (let waited = 0; waited < graceMs && fleetAvailability(reading) !== 'live';) {
+        // Keep the original quick retry for ordinary reads, but let a login
+        // that displaced a VPS or an opening window register its SDK first.
+        const interval = Math.min(waited < 1000 ? 500 : 1000, graceMs - waited);
+        if (waited >= 1000 && Date.now() >= deadline) break;
+        await delay(interval);
+        waited += interval;
         reading = await sample().catch(() => undefined);
     }
     return reading;

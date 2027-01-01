@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { inventoryControls } from './dashboard-inventory';
-import { dashboardClientFeed, fleetAvailability, preferBrowserState, localGatewayActive } from './dashboard-live-state';
+import { browserLoginGraceMs, browserWorkGraceMs, dashboardClientFeed, fleetAvailability, newerBrowserState, preferBrowserState, localGatewayActive } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
 import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
@@ -120,6 +120,7 @@ export type DashboardRuntimePlacement = {
     assignment(bot: string): RuntimeGroup | null;
     controlMode?(bot: string): ControlMode;
     browserAttached?(bot: string): void;
+    browserOpening?(bot: string): boolean;
     browserDetached?(bot: string): void;
     monitorSample?(): MonitorSample | undefined;
     gameServer?: DashboardGameServer;
@@ -142,6 +143,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
     let client: ManagedClient | undefined;
     let task: Task | undefined;
     let clientExit: Exit | null = null;
+    let browserTakeoverUntil = 0;
+    let explicitVpsStartedAt = 0;
     let taskExit: (Exit & { name: DemoTaskName; runId: string; completion?: Task['completion']; proof?: Task['proof'];
         updateId?: string; agentRun?: boolean; browserTask?: boolean; pendingFoodReserve?: number }) | null = null;
     let busy = false;
@@ -412,6 +415,11 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         running.settled = child.exited.then(async exitCode => {
             inventory.disconnect();
             clientExit = { exitCode, at: new Date().toISOString() };
+            // A server logout can be the player's browser taking over the account.
+            // Do not immediately fight its login with another VPS client.
+            if (client === running && !running.stopping && child.exitDetail?.includes('logged-out')) {
+                browserTakeoverUntil = Date.now() + browserLoginGraceMs;
+            }
             workerEvent('client-exited', { exitCode, detail: child.exitDetail, ...clientEvidence(running) });
             try { if (client === running) await stopTask('client exit'); }
             finally { if (client === running) client = undefined; }
@@ -655,6 +663,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         };
     }
 
+    const currentBrowser = () => !!client?.browser;
+
     async function handle(request: Request, route: string, forDashboard = false, agentRun = false, stopSource = 'operator request') {
         const reading = route === 'status' || route === 'state' || route === 'events';
         if (!reading && !['client/start', 'client/stop', 'task/start', 'task/stop'].includes(route)) {
@@ -690,19 +700,34 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 const bot = await provisionBot();
                 if (!canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 await botCredentials(bot, workingDir);
-                const live = !agentRun && runtime?.browserAttached
-                    ? fleetAvailability(await preferBrowserState(() => hostedBotState(bot, workingDir, !!roster?.created))) === 'live'
+                const browserFirst = !agentRun && !!runtime?.browserAttached;
+                const grace = runtime?.browserOpening?.(bot) ? browserLoginGraceMs
+                    : Math.max(browserWorkGraceMs, browserTakeoverUntil - Date.now());
+                const browserState = browserFirst
+                    ? await abortable(preferBrowserState(() => hostedBotState(bot, workingDir, !!roster?.created), Bun.sleep, grace), request.signal)
+                    : undefined;
+                request.signal.throwIfAborted();
+                if (currentBrowser() && !offlining && epoch === clientEpoch && canLaunch(bot, agentRun)) return json({ bot, phase: 'browser' }, 202);
+                if (client || task || offlining || epoch !== clientEpoch) return json({ error: 'The bot changed clients during startup.' }, 409);
+                const live = browserFirst ? fleetAvailability(browserState) === 'live'
                     : roster && (await state(bot, roster.created)).availability === 'live';
                 if (live) {
                     if (!agentRun && runtime?.browserAttached && !offlining && epoch === clientEpoch) {
-                        await attachBrowser(bot);
+                        try { await attachBrowser(bot); }
+                        catch (error) {
+                            if (!currentBrowser() || offlining || epoch !== clientEpoch) throw error;
+                        }
+                        event('client-selection', { bot, selected: 'browser', gateway: fleetAvailability(browserState), graceMs: grace });
                         return json({ bot, phase: 'browser' }, 202);
                     }
                     return json({ error: 'This bot already has a live game client outside Fleet desk.' }, 409);
                 }
                 await mkdir(writableDir, { recursive: true, mode: 0o700 });
-                if (offlining || epoch !== clientEpoch) return json({ error: 'The bot is being taken offline.' }, 409);
+                request.signal.throwIfAborted();
+                if (currentBrowser() && !offlining && epoch === clientEpoch && canLaunch(bot, agentRun)) return json({ bot, phase: 'browser' }, 202);
+                if (client || task || offlining || epoch !== clientEpoch) return json({ error: 'The bot changed clients during startup.' }, 409);
                 startClient(bot, undefined, agentRun);
+                if (browserFirst) event('client-selection', { bot, selected: 'VPS', gateway: fleetAvailability(browserState), graceMs: grace });
                 return json({ bot, phase: 'starting' }, 202);
             }
             if (route === 'task/start') {
@@ -742,10 +767,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         }
     }
 
-    async function planCommand(bot: string, route: 'client/start' | 'task/stop', allowOffline = false, stopSource = 'plan transition') {
+    async function planCommand(bot: string, route: 'client/start' | 'task/stop', allowOffline = false, stopSource = 'plan transition', signal?: AbortSignal) {
         if (allowOffline && !client) return;
         const request = new Request('http://127.0.0.1/' + route, {
-            headers: { Authorization: `Bearer ${token}` }, method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }, method: 'POST', signal,
         });
         const response = await handle(request, route, true, false, stopSource);
         if (!response.ok) {
@@ -1014,6 +1039,35 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         });
     }
 
+    async function preferBrowserOverIdleManaged(bot: string, signal: AbortSignal) {
+        const previous = client;
+        if (!runtime?.browserAttached || !previous?.process?.groupId || process.env.RS_FLEET_GATEWAY === 'hosted' ||
+            previous.stopping || task || busy || offlining ||
+            Date.now() - explicitVpsStartedAt < browserLoginGraceMs) return;
+        const epoch = clientEpoch;
+        const { password } = await botCredentials(bot, workingDir);
+        if (!readFleetGateway(runtimeDir, bot, password)) return;
+        const sample = () => hostedBotState(bot, workingDir, !!roster?.created).catch(() => undefined);
+        const first = await abortable(sample(), signal);
+        if (!newerBrowserState(first, previous.startedAt)) return;
+        // Require an advancing hosted tick when replacing a known local client.
+        // This avoids mistaking a fading frame from the previous window for a takeover.
+        await abortable(Bun.sleep(1000), signal);
+        const next = await abortable(sample(), signal);
+        signal.throwIfAborted();
+        if (!newerBrowserState(next, previous.startedAt) || next?.state?.tick === first?.state?.tick ||
+            client !== previous || task || busy || offlining || epoch !== clientEpoch || !canLaunch(bot)) return;
+        busy = true;
+        try {
+            await stopProcess(previous, 'SIGINT');
+            await previous.settled;
+            signal.throwIfAborted();
+            if (offlining || epoch !== clientEpoch || !canLaunch(bot)) throw new Error('The bot changed during browser takeover.');
+            if (!client) await attachBrowser(bot);
+            if (client?.browser) event('client-selection', { bot, selected: 'browser', gateway: 'live', source: 'idle managed takeover' });
+        } finally { busy = false; }
+    }
+
     function planBackend(bot: string, readJournal?: () => BotWorldState['questJournal']) {
         let observation: { state: BotWorldState; at: number } | undefined;
         let gatewayEvidence: { gateway: string; gatewayRoute?: string; gatewayTick?: number; gatewayAgeMs?: number } = { gateway: 'not sampled' };
@@ -1021,10 +1075,18 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             status: () => status(bot),
             readJournal,
             async prepare(signal: AbortSignal) {
+                const previous = client;
+                if (previous?.process && previous.process.exitCode !== null) {
+                    await abortable(previous.settled ?? Promise.resolve(), signal);
+                } else {
+                    await preferBrowserOverIdleManaged(bot, signal);
+                }
                 for (let attempt = 0; !client; attempt++) {
                     signal.throwIfAborted();
-                    try { await planCommand(bot, 'client/start'); }
+                    try { await planCommand(bot, 'client/start', false, 'plan transition', signal); }
                     catch (error) {
+                        signal.throwIfAborted();
+                        if (currentBrowser()) return;
                         // A service reload can leave one last fresh gateway sample.
                         if (attempt >= 3 || !(error instanceof Error) || !error.message.includes('outside Fleet desk')) throw error;
                         await Bun.sleep(4000);
@@ -1172,6 +1234,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 message = 'Quest stopped · ' + entry.error.slice(0, 320);
             } else if (stage === 'quest-ingredient' && typeof entry.item === 'string') {
                 message = 'Collected ' + entry.item;
+            } else if (stage === 'client-selection') {
+                message = 'Client selected · ' + entry.selected + ' · hosted SDK: ' + entry.gateway;
             } else if (stage.endsWith('-exited') && typeof entry.exitCode === 'number') {
                 message += ` · code ${entry.exitCode}`;
                 if (typeof entry.detail === 'string') message += ` · ${entry.detail}`;
@@ -1242,6 +1306,8 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             if (!replaceExternal) return planCommand(bot, 'client/start');
             checkIdleCommand(bot);
             if (client) throw new Error('Another game client is already active.');
+            browserTakeoverUntil = 0;
+            explicitVpsStartedAt = Date.now();
             startClient(bot);
         },
         handle, profile, status, allowed, recentEvents, planBackend, inventoryClient, fleetState, packetEvidence,
