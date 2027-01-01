@@ -537,6 +537,15 @@ def main():
                 report["lineup"] = load(folder / "lineup.json")
                 report["protocol"] = load(folder / "search.json")
                 report["batch"] = telemetry(folder, report["status"], now)
+                batch = report["batch"]
+                if (
+                    task == "wilderness"
+                    and batch
+                    and batch["stage"].startswith("round-")
+                ):
+                    batch["optimized"] = (
+                        folder / batch["stage"] / "practice-optimized"
+                    ).is_file()
                 record = load(folder.parent / "running.json")
                 if record:
                     try:

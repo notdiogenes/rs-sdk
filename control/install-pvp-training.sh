@@ -223,7 +223,7 @@ install_launcher() (
     install -m 0600 "$(dirname "$source")/wilderness_handoff.py" "$staging/rs-pvp-pursuit.py"
     git -C "$(dirname "$source")" rev-parse --short=12 HEAD > "$staging/rs-pvp-revision"
     install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
-    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
+    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
         install -m 0600 "$(dirname "$source")/$helper" "$staging/$helper"
         mv -Tf "$staging/$helper" "$HOME/.local/bin/$helper"
     done

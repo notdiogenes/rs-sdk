@@ -28,6 +28,12 @@ Use **Sync & update** once. An existing rotation finishes the active cycle under
 
 The first launch reads the last saved combat and pursuit champions, verifies their hashes and saves the starting policy in `runs/wilderness/state.json`. The older ledgers stay separate. Subsequent launches resume from the Wilderness state. Each stage pins inputs and validates completed record hashes. The portal shows Wilderness saves, decisions, terminal outcomes, validation and independent results. The archived weapon history remains available separately. A score screen and a rejected qualification are both completed research outcomes.
 
+### Faster self-play
+
+The [practice worker](wilderness_speed.py) reuses supply calculations for the same view and capabilities within one fighter decision. In a disposable engine copy, 15 integer and branch instructions use the bodies of the pinned server handlers directly. All other instructions keep the original dispatcher. If the pinned handlers or dispatcher change, the worker skips both optimizations. Validation, independent qualification and tuning use their original paths.
+
+**Sync & update** installs the helper for new practice workers. A running coordinator can keep its original revision while its next self-play pool loads the update. The portal reports the optimizations after an optimized worker completes a batch in the displayed generation. The indicator is independent of the saved-fight count. No training restart, retune or checkpoint conversion is required.
+
 ### Local verification
 
 A shortened simulator run used one generation with 16 practice seeds starting at 3300700000, then 16 validation seeds starting at 3300700208. The 576 practice fights recorded 79 personal escapes, 11 opponent escapes and 876 switches from withdrawal to combat or pursuit. The winner recorded 46 kills and three escapes in 96 validation starts. The baseline recorded 43 kills and zero escapes in its 96 matched starts. The winner failed the paired standard error threshold and lost points against the runner and on the competing kit. The screen retained the incumbent.

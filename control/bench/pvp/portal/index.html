@@ -277,10 +277,11 @@ function draw(d){
   const u=d.update||{}, stages={queued:'Update queued…',sync:'Syncing main…',launcher:'Installing launcher…',portal:'Restarting portal…'}
   const batch=view.batch
   $('batch').textContent=batch&&['training','pursuit','wilderness'].includes(a)?'Protocol '+(view.protocol?.version??1)+' · '+batch.stage+' · '+batch.batches+'/'+batch.total+' batches saved'+(batch.age==null?' · Waiting for first save':' · Last save '+duration(batch.age)+' ago')+(batch.eta==null?'':' · Estimated remaining '+duration(batch.eta)):''
+  if(wild&&a==='wilderness'&&batch?.optimized)$('batch').textContent+=' · Supply cache and fast dispatch verified'
   $('events').replaceChildren()
   $('watchEvents').hidden=!watch.events?.length
   for(const item of [...(watch.events||[])].reverse())element($('events'),'p',new Date(item.time*1000).toLocaleString()+' · '+item.result)
-  const worker=['training','pursuit','wilderness'].includes(a)?' · Running '+(view.running||'revision unknown')+(view.running&&view.running!==u.revision?(rotating?' · Update loads at the next handoff':' · Restart to load the installed revision'):''):''
+  const worker=wild&&a==='wilderness'?' · Coordinator '+(view.running||'revision unknown'):['training','pursuit'].includes(a)?' · Running '+(view.running||'revision unknown')+(view.running&&view.running!==u.revision?(rotating?' · Update loads at the next handoff':' · Restart to load the installed revision'):''):''
   const wasUpdating=upgrading
   upgrading=Object.hasOwn(stages,u.stage)
   $('update').disabled=upgrading||pending

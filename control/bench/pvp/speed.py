@@ -66,6 +66,14 @@ def enable_streams(root):
                }""",
     )
 
+    # Keep calibration, held-out validation and independent qualification on
+    # their original paths. New pools import this module at stage boundaries.
+    if root.parent.match("round-[0-9][0-9]") and (lock / "wilderness.ts").is_file():
+        from wilderness_speed import prepare
+
+        if prepare(root, lock):
+            (root / "practice-ready").touch()
+
 
 class Engine:
     def __init__(self):
@@ -121,6 +129,13 @@ def field_spawn(game, command, cwd, env, log):
         dict(os.environ, **env),
         spec,
     )
+    # send() has now received BATCH_DONE from the disposable simulator.
+    # A worker publishes this marker once. It never enters the fight ledger.
+    if venue == "wilderness":
+        root = Path(cwd).parents[1]
+        ready = root / "practice-ready"
+        if ready.is_file():
+            ready.replace(root.parent / "practice-optimized")
     return Completed()
 
 
