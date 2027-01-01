@@ -49,6 +49,7 @@ class Portal(unittest.TestCase):
         res = conn.getresponse()
         data = json.loads(res.read())
         cookie = res.getheader("Set-Cookie")
+        self.last_cookie = cookie
         if cookie:
             for part in ["Secure", "HttpOnly", "SameSite=Strict"]:
                 self.assertIn(part, cookie)
@@ -81,12 +82,28 @@ class Portal(unittest.TestCase):
         self.cookie = old
         self.assertEqual(self.call("control", pause)[0], 401)
 
-    def test_expire_rotate_and_limit(self):
+    def test_persistent_sessions(self):
         self.csrf = self.login()
+        db = self.root / "sessions.sqlite"
+        self.assertEqual(db.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(self.cookie.split("=", 1)[1].encode(), db.read_bytes())
+        self.server.access = s.Access()
+        self.last_cookie = None
         with patch.object(
-            s.time, "monotonic", return_value=s.time.monotonic() + s.TTL + 1
-        ):
-            self.assertEqual(self.call("control", dict(action="tune"))[0], 401)
+            s.time, "monotonic", return_value=s.time.monotonic() + 500 * 86400
+        ), patch.object(s, "snapshot", return_value={}):
+            code, data = self.call("progress")
+            self.assertEqual(code, 200)
+            self.assertEqual(data["csrf"], self.csrf)
+            self.assertIn("Max-Age=34560000", self.last_cookie)
+        old = self.cookie
+        self.assertEqual(self.call("logout", {})[0], 200)
+        self.assertIn("Max-Age=0", self.last_cookie)
+        self.server.access = s.Access()
+        self.cookie = old
+        self.assertEqual(self.call("progress")[0], 401)
+
+    def test_rotate_and_limit(self):
         self.csrf = self.login()
         self.credential.write_bytes(os.urandom(80))
         self.assertEqual(self.call("control", dict(action="tune"))[0], 401)

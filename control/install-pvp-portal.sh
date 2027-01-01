@@ -15,7 +15,33 @@ if [[ ${1:-} == password ]]; then
     "$python" -I -B "$app/server.py" password
     exit
 fi
-[[ $# == 0 ]] || die "Usage: bash install-pvp-portal.sh [password]"
+check_private() {
+    [[ $(curl -s --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' "$@") == 401 ]]
+}
+portal_ready() {
+    for attempt in {1..10}; do
+        check_private -H "Host: $host" http://127.0.0.1:8765/api/progress && return 0
+        sleep 1
+    done
+    return 1
+}
+if [[ ${1:-} == update ]]; then
+    [[ -f "$app/server.py" && -s "$config/hostname" && -s "$config/credential" ]] ||
+        die "Run rs-pvp portal first."
+    host=$(cat "$config/hostname")
+    scratch=$(mktemp -d)
+    trap 'rm -rf -- "$scratch"' EXIT
+    cp "$app"/{server.py,index.html} "$scratch/"
+    install -m 0600 "$src"/{server.py,index.html} "$app/"
+    if ! systemctl --user restart rs-pvp-portal.service || ! portal_ready; then
+        install -m 0600 "$scratch"/{server.py,index.html} "$app/"
+        systemctl --user restart rs-pvp-portal.service
+        die "Portal update failed. Restored previous version."
+    fi
+    echo "Updated training portal at https://$host/"
+    exit
+fi
+[[ $# == 0 ]] || die "Usage: bash install-pvp-portal.sh [password|update]"
 mkdir -p "$config" "$units" "$app"
 chmod 0700 "$config" "$app"
 if [[ -s "$config/hostname" ]]; then
@@ -122,14 +148,7 @@ EOF
 systemctl --user daemon-reload
 systemctl --user enable rs-pvp-portal.service
 systemctl --user restart rs-pvp-portal.service
-check_private() {
-    [[ $(curl -s --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code}' "$@") == 401 ]]
-}
-for attempt in {1..10}; do
-    check_private -H "Host: $host" http://127.0.0.1:8765/api/progress && break
-    sleep 1
-done
-check_private -H "Host: $host" http://127.0.0.1:8765/api/progress || die "Check journalctl --user -u rs-pvp-portal"
+portal_ready || die "Check journalctl --user -u rs-pvp-portal"
 cat >> "$scratch/site" <<EOF
 limit_req_zone \$binary_remote_addr zone=rs_pvp_requests:1m rate=3r/s;
 server {

@@ -1,6 +1,8 @@
 """Local-only control plane for the training account. HTTPS terminates at Nginx."""
 
 from collections import deque
+from contextlib import closing
+import sqlite3
 import fcntl
 import getpass
 import hashlib
@@ -20,7 +22,7 @@ DATA = HOME / ".local/share/rs-pvp"
 CONFIG = HOME / ".config/rs-pvp-portal"
 CLI = HOME / ".local/bin/rs-pvp"
 COOKIE = "__Host-rspvp"
-TTL = 3600
+COOKIE_LIFETIME = 400 * 24 * 60 * 60
 JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
@@ -48,12 +50,25 @@ def password_prompt():
     os.replace(f.name, CONFIG / "credential")
 
 
+def digest(token):
+    return hashlib.sha256(token.encode()).digest()
+
+
+def sessions():
+    return closing(sqlite3.connect(CONFIG / "sessions.sqlite"))
+
+
 class Access:
     def __init__(self):
-        self.sessions = {}
+        path = CONFIG / "sessions.sqlite"
+        path.touch(mode=0o600, exist_ok=True)
+        with sessions() as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS sessions (id BLOB PRIMARY KEY, version BLOB NOT NULL)"
+            )
         self.failures = deque()
 
-    def login(self, password):
+    def login(self, password, previous):
         now = time.monotonic()
         while self.failures and now - self.failures[0] >= 60:
             self.failures.popleft()
@@ -69,20 +84,31 @@ class Access:
             self.failures.append(now)
             return 401, None
         token = secrets.token_urlsafe(32)
-        while len(self.sessions) >= 16:
-            self.sessions.pop(next(iter(self.sessions)))
-        self.sessions[token] = (now + TTL, saved[:16], secrets.token_urlsafe(24))
+        version = hashlib.sha256(saved).digest()
+        with sessions() as db, db:
+            db.execute(
+                "DELETE FROM sessions WHERE id = ? OR version != ?",
+                (digest(previous), version),
+            )
+            db.execute("INSERT INTO sessions VALUES (?, ?)", (digest(token), version))
         return 200, token
 
     def csrf(self, token):
-        expiry, salt, csrf = self.sessions.get(token, (0, None, None))
-        if (
-            expiry <= time.monotonic()
-            or salt != (CONFIG / "credential").read_bytes()[:16]
-        ):
-            self.sessions.pop(token, None)
+        if not token:
             return None
-        return csrf
+        version = hashlib.sha256((CONFIG / "credential").read_bytes()).digest()
+        with sessions() as db:
+            row = db.execute(
+                "SELECT 1 FROM sessions WHERE id = ? AND version = ?",
+                (digest(token), version),
+            ).fetchone()
+        if row:
+            return hashlib.sha256(b"csrf:" + token.encode()).hexdigest()
+        return None
+
+    def logout(self, token):
+        with sessions() as db, db:
+            db.execute("DELETE FROM sessions WHERE id = ?", (digest(token),))
 
 
 def busy():
@@ -171,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
         if cookie is not None:
             self.send_header(
                 "Set-Cookie",
-                f"{COOKIE}={cookie}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={TTL if cookie else 0}",
+                f"{COOKIE}={cookie}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={COOKIE_LIFETIME if cookie else 0}",
             )
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -190,6 +216,8 @@ class Handler(BaseHTTPRequestHandler):
             if not post and self.path == "/":
                 return self.send(200, self.server.page)
             access = self.server.access
+            cookies = SimpleCookie(self.headers.get("Cookie", ""))
+            token = cookies[COOKIE].value if COOKIE in cookies else ""
             body = {}
             if post:
                 if (
@@ -204,30 +232,28 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(body, dict):
                     return self.send(400, {})
                 if self.path == "/api/login":
-                    code, cookie = access.login(body.get("password"))
+                    code, cookie = access.login(body.get("password"), token)
                     return self.send(code, {}, cookie)
-            cookies = SimpleCookie(self.headers.get("Cookie", ""))
-            token = cookies[COOKIE].value if COOKIE in cookies else ""
             csrf = access.csrf(token)
             if not csrf:
                 return self.send(401, {})
             if not post and self.path == "/api/progress":
-                return self.send(200, dict(csrf=csrf, progress=snapshot()))
+                return self.send(200, dict(csrf=csrf, progress=snapshot()), token)
             if post:
                 if not secrets.compare_digest(
                     self.headers.get("X-CSRF", "").encode(), csrf.encode()
                 ):
                     return self.send(403, {})
                 if self.path == "/api/logout":
-                    access.sessions.pop(token, None)
+                    access.logout(token)
                     return self.send(200, {}, "")
                 if self.path == "/api/control" and isinstance(body.get("action"), str):
                     code, message = control(body["action"])
-                    return self.send(code, dict(message=message))
+                    return self.send(code, dict(message=message), token)
             self.send(404, {})
         except (ValueError, CookieError):
             self.send(400, {})
-        except (OSError, subprocess.SubprocessError, KeyError):
+        except (OSError, subprocess.SubprocessError, KeyError, sqlite3.Error):
             self.send(503, dict(message="Operation failed. Check the trainer service."))
 
 
