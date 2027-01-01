@@ -25,7 +25,7 @@ def count(stage, result, now):
     # replaces these counts. Never sum overlapping Referee comparison groups.
     if result is None:
         total = 0
-    elif stage.name == "referee":
+    elif stage.name == "referee" and "fights" in result:
         total = result["fights"]
     elif stage.name == "validation" and "games" not in result:
         total = sum(score["games"] for score in result["scores"])
@@ -584,6 +584,9 @@ def study_snapshot(root, path, now):
                 else:
                     # 384 matched seeds x 12 fights plus 256 direct x 4.
                     row["goal"] = 5632
+    if data.get("plan", {}).get("preset") == "architecture":
+        for key, goal in data["goals"].items():
+            phases[key]["goal"] = goal
     if "panelLimit" in data:
         # Identical branches reuse panels, so the final fight count is adaptive.
         row = phases["practice"]

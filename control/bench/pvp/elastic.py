@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
 import opponents
+import architecture
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -33,6 +34,9 @@ class Inline:
 
 
 def perform(folder, block, pool, history, size, scratch):
+    if history["held"] and any("arch" in p for p in pool):
+        architecture.worker(folder, block, pool, history)
+        return
     if history["held"]:
         # Fixed-policy engines never cross panel boundaries.
         r.w.sim.worker(folder, block, pool, history, None)
@@ -115,6 +119,8 @@ def study(pipe, home, source, plan, workers, size):
             execute = (
                 opponents.run if plan["preset"].endswith(opponents.SUFFIX) else r.run
             )
+            if plan["preset"] == architecture.KEY:
+                execute = architecture.run
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         report = a.read(root / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
@@ -125,11 +131,13 @@ def study(pipe, home, source, plan, workers, size):
 def next_plan(home, running):
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
+        if any(job["number"] in running and job["preset"] == architecture.KEY for job in items):
+            return
         for task in items:
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
-            if key == "benchmark" and running:
+            if key in ("benchmark", architecture.KEY) and running:
                 return
             task["status"] = "running"
             return {

@@ -7,6 +7,7 @@ import os
 import tempfile
 
 PRESETS = {
+    "architecture": "Architecture · six decisions, every tick, learned persistence and monolith",
     "balanced": "Compare specialist and intent changes at levels 22 and 30",
     "benchmark": "Wilderness replay benchmark · 3 matched trials and 1 capacity trial",
     "combat-chains": "Combat · compare four equipment selection rules",
@@ -50,7 +51,7 @@ def add(root, key, generations):
         or generations not in (2, 4, 8)
     ):
         raise ValueError("Invalid study configuration")
-    if key == "benchmark":
+    if key in ("benchmark", "architecture"):
         generations = 4
     with edit(root) as items:
         if sum(i["status"] != "done" for i in items) >= 12:
@@ -59,9 +60,13 @@ def add(root, key, generations):
         number = max([1, *existing, *(i["number"] for i in items)]) + 1
         if number > 990:
             raise ValueError("Reserved study seeds exhausted")
-        items.append(
-            dict(number=number, preset=key, generations=generations, status="waiting")
-        )
+        task = dict(number=number, preset=key, generations=generations, status="waiting")
+        if key == "architecture":
+            # Prioritize the comparison without deleting or preempting any study.
+            index = next((i for i, job in enumerate(items) if job["status"] in ("paused", "waiting")), len(items))
+            items.insert(index, task)
+        else:
+            items.append(task)
     return number
 
 
@@ -83,7 +88,7 @@ def drain(root, execute, stop):
                 return
             task["status"] = "running"
             key = task["preset"]
-            if key.endswith("-opponents-chains"):
+            if key == "architecture" or key.endswith("-opponents-chains"):
                 raise ValueError("Opponent studies require the elastic dispatcher")
             plan = dict(
                 number=task["number"],

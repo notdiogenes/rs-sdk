@@ -98,7 +98,7 @@ function drawQueue(d){
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
   select.onchange=()=>{
-    $('budget').disabled=select.value==='benchmark'
+    $('budget').disabled=['benchmark','architecture'].includes(select.value)
     if($('budget').disabled)$('budget').value='4'
     for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
   }
@@ -120,7 +120,7 @@ function drawQueue(d){
     element(row,'span',d.presets[item.preset]+' · '+budgetLabel(item.preset,item.generations))
     const info=pool?.studies?.[item.number]
     if(state==='running'&&info){
-      const part=info.phase==='practice'&&info.generation?'Generation '+info.generation+' of '+item.generations+' · '+info.equipment+' equipment':info.phase
+      const part=info.phase==='practice'&&info.generation?'Generation '+info.generation+' of '+item.generations+' · '+(info.equipment||'diverse')+' equipment':info.phase
       element(row,'span',part+' · '+fmt(info.fights)+' fights saved · '+(pool.active[item.number]??0)+(pool.active[item.number]===1?' worker':' workers'),'good')
     }
     if(state==='waiting'){
@@ -169,7 +169,8 @@ function studyProgress(box,study,active){
     step==='practice'?'Next up is validation of distinct generation winners.':
     step==='validation'?'Only a candidate that passes validation goes to the Referee.':
     step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
-  element(box,'p',summary)
+  element(box,'p',study.plan.preset==='architecture'?
+    (done?'All four finalists scored. No promotion.':'Four matched branches · independent panel and direct fights after training'):summary)
 }
 function researchReport(d){
   const study=d.research, active=d.activity==='research'
@@ -216,7 +217,12 @@ function researchReport(d){
     for(const h of study.history)for(const c of h.screen||[])for(const key of c.failed)missed[key]=(missed[key]||0)+1
     element(box,'p','Prior validation · '+study.history.length+' cycles · missed checks by candidate (overlap possible) · '+Object.entries(missed).map(([k,n])=>k+' '+n).join(' · '))
   }
-  if(chains){
+  if(study.plan.preset==='architecture'){
+    for(const [i,g] of rounds.entries())element(box,'p','Generation '+(i+1)+' · '+Object.entries(g.selection).map(([k,v])=>k+' '+v.score).join(' · '))
+    for(const [k,v] of Object.entries(study.evaluation||{})){
+      element(box,'p',k+' · '+(v.candidate.points-v.baseline.points)+' points vs current · '+v.directDelta+' head to head · '+Object.values(v.checks).filter(Boolean).length+'/6 checks')
+    }
+  }else if(chains){
     for(const [i,decisions] of study.branches.entries()){
       element(box,'p','Generation '+(i+1)+' · '+Object.entries(decisions).map(([rule,d])=>rule+' '+(d.winner?'#'+d.winner+' ('+d.deltas.join(' / ')+')':'kept parent')).join(' · '))
     }
@@ -232,7 +238,7 @@ function researchReport(d){
   const details=element(box,'details','')
   element(details,'summary','Inspect matched comparisons and validation results')
   details.open=!!opened
-  element(details,'pre',JSON.stringify({branches:study.branches,rounds:chains?undefined:rounds.map(g=>g.panel?{replicate:g.replicate,panel:g.panel,labels:g.labels,scores:g.scores,effects:g.effects,transfer:g.transfer}:g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
+  element(details,'pre',JSON.stringify(study.plan.preset==='architecture'?{rounds,evaluation:study.evaluation}:{branches:study.branches,rounds:chains?undefined:rounds.map(g=>g.panel?{replicate:g.replicate,panel:g.panel,labels:g.labels,scores:g.scores,effects:g.effects,transfer:g.transfer}:g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
   const link=element(box,'a','Download study JSON')
   link.href='/api/research/'+String(study.plan.number).padStart(3,'0')
   link.download='study-'+study.plan.number+'.json'
