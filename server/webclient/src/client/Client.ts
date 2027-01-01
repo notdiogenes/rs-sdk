@@ -913,7 +913,7 @@ export class Client extends GameShell {
             foeHp: rival.combatCycle > Client.loopCycle ? rival.health : null,
             foeMax: rival.combatCycle > Client.loopCycle ? rival.totalHealth : null,
             foeWorn: Array.from(rival.appearance ?? [], id => id >= 512 ? id - 512 : -1),
-            ...(duel && this.duelCapture ? {
+            ...(this.duelCapture ? {
                 foeTypes: Array.from(rival.damageTypes ?? []),
                 effective: Array.from(levels)
             } : {}),
@@ -9313,12 +9313,18 @@ export class Client extends GameShell {
                 }
                 this.lastTickTime = now;
 
+                const recorder = this.duelCapture;
+                const field = recorder && (this.mainOverlayId === 193 || this.mainOverlayId === 197);
+                const before = field && this.localPlayer ? Array.from(this.localPlayer.damageCycles) : undefined;
                 this.getPlayerPos(this.in, this.psize);
                 this.awaitingPlayerInfo = false;
 
-                if (this.duelCapture && (this.duelStarted || this.duelCapture.active)) {
-                    try { this.duelCapture.tick(this.pvpFrame()); }
-                    catch { this.duelCapture.result('disconnect'); }
+                if (recorder && (field || this.duelStarted || recorder.active)) {
+                    try {
+                        const facing = this.localPlayer?.faceEntity ?? -1;
+                        const slot = recorder.watchSlot ?? (field && facing >= 32768 ? facing - 32768 : undefined);
+                        recorder.tick(this.pvpFrame(slot), before);
+                    } catch { recorder.result('disconnect'); }
                 }
                 this.assistantTick = true;
                 try { this.pvpAssistant?.tick(); } catch { this.pvpAssistant?.stop(); }
@@ -9335,6 +9341,7 @@ export class Client extends GameShell {
             if (this.ptype === ServerProt.MESSAGE_GAME) {
                 const message: string = this.in.gjstr();
 
+                this.duelCapture?.message?.(message);
                 if (message === 'Oh dear you are dead!') this.duelCapture?.result('death');
                 if (message === 'Your opponent timed out, there was no winner!') this.duelCapture?.result('timeout');
                 if (message.endsWith(':tradereq:')) {

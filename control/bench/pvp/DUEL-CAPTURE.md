@@ -1,8 +1,16 @@
-# In-game Duel Arena recordings
+# In-game Duel Arena and Wilderness recordings
 
-Open a fresh Fleet Desk **Browser** window for the player. Recording starts on the local scripted **FIGHT!** update, including manual duels and all PvP Assistant modes. The assistant still needs to be armed separately. The capture remains active after Stop. Look for **In-game duel saved** before leaving. The [private fight history](https://35-174-14-23.sslip.io/bots/activity?view=pvp&op=history) identifies **In-game Duel Arena** and **PvP Arena** separately.
+Open a fresh Fleet Desk **Browser** window for the player. Duel recording starts on the local scripted **FIGHT!** update, including manual duels and all PvP Assistant modes. The assistant still needs to be armed separately. The capture remains active after Stop. Look for **In-game duel saved** before leaving. The [private fight history](https://35-174-14-23.sslip.io/bots/activity?view=pvp&op=history) identifies **In-game Duel Arena**, **In-game Wilderness** and **PvP Arena** separately.
 
-Each completed upload goes to a unique file under the dashboard runtime directory in `pvp-fights/duels`. Both wins and losses are retained, independently of Arena pruning. There is no automatic expiry for in-game records. Monitor disk usage and back up the exports. The Browser queues finished recordings in IndexedDB and retries every 15 seconds or on reopening the same player in that browser. A closed window cannot retry until reopened. Clearing local site data removes pending uploads. If browser storage is unavailable, keep the window open until saved. The recorder limits each fight to 6,000 observations and 64 manual inputs per frame. Excess events mark a recording incomplete. Upload limits are 2,048,000 compressed bytes and 24 MiB decoded.
+Each completed upload goes to a unique file under the dashboard runtime directory in `pvp-fights/duels` or `pvp-fights/wilderness`. Both wins and losses are retained, independently of Arena pruning. There is no automatic expiry for in-game records. Monitor disk usage and back up the exports. The Browser queues finished recordings in IndexedDB and retries every 15 seconds or on reopening the same player in that browser. A closed window cannot retry until reopened. Clearing local site data removes pending uploads. If browser storage is unavailable, keep the window open until saved. The recorder limits each fight to 6,000 observations and 64 manual inputs per frame. Excess events mark a recording incomplete. Upload limits are 2,048,000 compressed bytes and 24 MiB decoded.
+
+## Wilderness
+
+The [Browser recorder](../../duel-capture.ts) starts on a fresh incoming hitmark from a single visible attacker or a fresh hitmark on the player you are targeting. It binds to one opponent, including their slot and visible character instance. It skips ambiguous starts involving NPCs or multiple attackers. Recording continues after disarming. It ends on a result, disconnect, changed opponent, conflicting threats, eight missing updates or eighteen updates without another hitmark. Look for **Wilderness fight saved**.
+
+The [server kill message](../../../server/content/scripts/skill_combat/scripts/pvp/pvp_combat.rs2#L232-L250) must name the recorded opponent for a win. A [local death message](../../../server/content/scripts/player/scripts/death.rs2#L36) records a loss. Lost contact alone leaves the result unconfirmed. Interrupted or incomplete fights remain available for review. Each frame includes the active assistant mode and model, plus the selected fight policy where applicable. Frontier Escape records v15. Frontier Deathmatch and Pursuit record v16.5.
+
+Download individual fights or use **Wilderness only** for JSONL. The [private archive](../../duel-archive.ts) marks this source as `in-game-wilderness`, schema 1. The Arena and duel importers skip these records.
 
 ## Assistant models
 

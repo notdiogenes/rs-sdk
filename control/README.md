@@ -248,7 +248,7 @@ confirmation.
 
 ### PvP Assistant in Browser
 
-[In-game duel recording](bench/pvp/DUEL-CAPTURE.md) saves wins, losses and incomplete encounters to private Fight history automatically, including manual play.
+[In-game fight recording](bench/pvp/DUEL-CAPTURE.md) automatically saves Duel Arena and Wilderness encounters to private Fight history, including manual play. Use **Wilderness only** to download the Wilderness records.
 
 The **Client** label shows the first eight characters of the game revision loaded in that window. After an update, choose **Return to VPS** and reopen **Browser** to load the new client. [Browser releases](dashboard-browser-bundle.ts)
 

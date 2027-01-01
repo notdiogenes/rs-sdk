@@ -51,10 +51,12 @@ export type MobileAction =
 
 export type DuelCapture = {
     readonly active: boolean;
-    tick(frame: Snapshot | null): void;
+    readonly watchSlot?: number;
+    tick(frame: Snapshot | null, before?: number[]): void;
+    message?(message: string): void;
     result(kind: 'victory' | 'death' | 'timeout' | 'disconnect' | 'resigned'): void;
     manual(kind: string, ...args: number[]): void;
-    settings(mode: string, model: string, safety: number): void;
+    settings(mode: string, model: string, safety: number, policy?: 'escape' | 'deathmatch' | 'pursuit'): void;
     decision(record?: string, readout?: string): void;
     order(action: NonNullable<MobileAction>, result: 'sent' | 'blocked' | 'skipped' | 'proposed', reason?: string): void;
 };

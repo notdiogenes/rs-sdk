@@ -45,7 +45,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <option value="0">0 · Disengage</option><option value="25">25</option><option value="50" selected>50 · Balanced</option><option value="75">75</option><option value="100">100 · Survive</option></select></label>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
 <output id="pvp-status" aria-live="polite">Off</output></div>
-<small><span id="duel-save" role="status">In-game duels save automatically</span> · <a style="color:#91e2c2" href="/bots/activity?view=pvp&amp;op=history" target="_blank" rel="noopener">Fight history</a></small>
+<small><span id="duel-save" role="status">Duel Arena and Wilderness fights save automatically</span> · <a style="color:#91e2c2" href="/bots/activity?view=pvp&amp;op=history" target="_blank" rel="noopener">Fight history</a></small>
 <div id="pvp-decision" aria-live="polite" aria-atomic="true"></div>
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
 <p>Escape safety weights survival against disengagement. In qualification, changing it from 0 to 100 changed commands in 2 of 256 starts and left survival and disengagement counts unchanged.</p>

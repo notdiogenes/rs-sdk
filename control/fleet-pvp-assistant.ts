@@ -249,7 +249,7 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
             const hunter = mode.value === 'full' && selected === 'v165' && settings.value === 'pursuit';
             const config = hunter || settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
             const value = safety && !safety.disabled ? Number(safety.value) : 50;
-            game.duelCapture?.settings(mode.value, mode.value === 'full' ? selected : '', value);
+            game.duelCapture?.settings(mode.value, mode.value === 'full' ? selected : '', value, hunter ? 'pursuit' : config);
             controller.arm(mode.value as AssistantMode, models[config] as Model, hunter ? 'pursuit' : config, value);
         }
         document.querySelector('canvas')?.focus();

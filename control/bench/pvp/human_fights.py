@@ -62,8 +62,8 @@ def build(exports, output):
         with file.open() as stream:
             for record in stream:
                 fight = json.loads(record)
-                if fight['summary'].get('source') == 'in-game-duel':
-                    continue  # Separate observation schema, handled by duel_fights.py.
+                if fight['summary'].get('source') in ('in-game-duel', 'in-game-wilderness'):
+                    continue  # In-game Browser captures use a separate observation schema.
                 key = fight['summary']['id']
                 if key not in seen:
                     seen.add(key)

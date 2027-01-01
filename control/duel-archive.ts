@@ -16,6 +16,7 @@ const text = (s: unknown) => s === undefined || (typeof s === 'string' && s.leng
 const keys = (obj: object, allowed: string) => Object.keys(obj).every(k => allowed.split(' ').includes(k));
 
 function validate(d: Duel, id: string) {
+    if (d.wilderness !== undefined && (d.wilderness !== true || !['victory', 'death', 'disconnect', 'unknown'].includes(d.result))) return false;
     if (d.id !== id || d.start !== Number(id.slice(0, 13)) || !name.test(d.player) || !name.test(d.opponent) ||
         typeof d.player !== 'string' || typeof d.opponent !== 'string' ||
         typeof d.revision !== 'string' || !/^(local|[a-f0-9]{8,40})$/.test(d.revision) ||
@@ -24,7 +25,8 @@ function validate(d: Duel, id: string) {
     const first = d.frames[0]!;
     return d.frames.every((f,i) => {
         const {self, foe} = f;
-        return keys(f, 'tick elapsed mode model safety rules blocked npc self foe orders manual record readout') &&
+        return keys(f, 'tick elapsed mode model policy safety rules blocked npc self foe orders manual record readout') &&
+            (f.policy === undefined || d.wilderness && ['escape','deathmatch','pursuit'].includes(f.policy)) &&
             typeof f.blocked === 'boolean' && typeof f.npc === 'boolean' &&
             integer(f.tick) && f.tick >= i && f.tick <= i + d.gaps && (!i || f.tick > d.frames[i-1]!.tick) &&
             integer(f.elapsed) && f.elapsed >= 0 && integer(f.rules) && f.rules >= 0 && f.rules < 16384 &&
@@ -43,7 +45,7 @@ function validate(d: Duel, id: string) {
             f.manual.every(m => Array.isArray(m) && ['fight','move','cast','item','inventory','component'].includes(m[0]) && vector(m.slice(1),4)) &&
             Array.isArray(f.orders) && f.orders.length <= 32 && f.orders.every(o =>
                 keys(o,'action result reason') && ['sent','blocked','skipped','proposed'].includes(o.result) && text(o.reason) &&
-                keys(o.action,'rapid charge cast component attack eat id walk via special cleave pray remove slot equip') &&
+                keys(o.action,'rapid charge cast component attack eat id walk via special cleave whip maul pray remove slot equip') &&
                 Object.values(o.action).every(v => v === true || integer(v) || vector(v,2)));
     });
 }
@@ -57,8 +59,10 @@ export function archiveDuel(dir: string, d: Duel, id: string) {
     const sent = orders.filter(o => o.result === 'sent').length;
     const blocked = orders.filter(o => o.result === 'blocked' || o.result === 'skipped').length;
     const manual = frames.reduce((n, f) => n + f.manual.length, 0);
-    const summary = { source: 'in-game-duel', schema: 1, id, start, player, opponent, revision, result,
-        outcome: outcomes[result], model, rules: first.rules, mode: 'deathmatch', ticks: frames.length,
+    const roles = [...new Set(frames.map(f => f.policy).filter(Boolean))];
+    const mode = d.wilderness ? roles.join(' / ') || first.mode : 'deathmatch';
+    const summary = { source: d.wilderness ? 'in-game-wilderness' : 'in-game-duel', schema: 1, id, start, player, opponent, revision, result,
+        outcome: outcomes[result], model, rules: first.rules, mode, ticks: frames.length,
         sent, blocked, manual, gaps, truncated, valid: !truncated && !gaps && frames.length > 1 && ['victory','death','resigned'].includes(result),
         hp: last.self.hp, prayer: last.self.prayer, foeHp: last.foe.hp };
     // History reads only the first 4 KiB. A different version on every tick
@@ -79,7 +83,7 @@ export function archiveDuel(dir: string, d: Duel, id: string) {
 // One bounded upload per ID. Nothing is published until the final part passes validation.
 export function duelReceiver() {
     const pending = new Map<string, { at: number; chunks: Buffer[]; count: number }>();
-    return async (dir: string, req: Request) => {
+    return async (dir: string, req: Request, wilderness = false) => {
         const query = new URL(req.url).searchParams;
         const id = query.get('id') ?? '', part = Number(query.get('part') ?? -1), count = Number(query.get('count'));
         if (!identifier.test(id) || !integer(part) || !integer(count) || part < 0 || part >= count ||
@@ -87,21 +91,24 @@ export function duelReceiver() {
         const bytes = Buffer.from(await req.arrayBuffer());
         if (!bytes.length || bytes.length > partBytes || (part + 1 < count && bytes.length !== partBytes)) return 400;
         if (existsSync(join(dir, id + '.json'))) return 200;
+        const upload = dir + '/' + id;
         const now = Date.now();
         for (const [key, row] of pending) if (now - row.at > 120000) pending.delete(key);
         if (!part) {
-            if (pending.size >= 16 && !pending.has(id)) return 429;
-            pending.set(id, { at: now, chunks: [], count });
+            if (pending.size >= 16 && !pending.has(upload)) return 429;
+            pending.set(upload, { at: now, chunks: [], count });
         }
-        const row = pending.get(id);
+        const row = pending.get(upload);
         if (!row || row.chunks.length !== part || row.count !== count) return 409;
         row.chunks.push(bytes);
         row.at = now;
         if (part + 1 < count) return 202;
-        pending.delete(id);
+        pending.delete(upload);
         try {
             const json = gunzipSync(Buffer.concat(row.chunks), {maxOutputLength: 24 * 1024 * 1024}).toString('utf8');
-            archiveDuel(dir, JSON.parse(json), id);
+            const fight: Duel = JSON.parse(json);
+            if ((fight.wilderness === true) !== wilderness) return 400;
+            archiveDuel(dir, fight, id);
             return 200;
         } catch (e) { return (e as NodeJS.ErrnoException).code?.startsWith('E') ? 503 : 400; }
     };

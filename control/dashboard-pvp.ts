@@ -162,11 +162,11 @@ export function pvpHandler(authenticate: (req: Request) => Promise<string | unde
         const post = req.method === 'POST';
         if (post && (!req.headers.get('origin') || req.headers.get('x-fleet-action') !== 'pvp'))
             return error('Invalid action', 403);
-        if (op === 'duel') {
+        if (op === 'duel' || op === 'wilderness') {
             if (guest) return error('Not found', 404);
             if (!post) return error('Method not allowed', 405);
             if (!archive) return error('Recording unavailable', 503);
-            const code = await receiveDuel(join(archive, 'duels'), req);
+            const code = await receiveDuel(join(archive, op === 'duel' ? 'duels' : 'wilderness'), req, op === 'wilderness');
             return reply({ saved: code === 200 }, code);
         }
         if (post && op === 'start') {
@@ -357,13 +357,17 @@ export function pruneGuestFights(archive: string, active: ReadonlySet<string>) {
 }
 async function review(dir: string, op: string, id: string | null, source: string | null) {
     const duelDir = join(dir, 'duels');
-    const duels = source === 'arena' ? [] : records(duelDir);
-    const onlyDuels = source === 'duel';
-    const privateFights = onlyDuels ? [] : records(dir).sort(newest);
-    const guestFights = onlyDuels ? [] : guestDirectories(dir).flatMap(records).sort(newest);
-    const all = [...privateFights, ...guestFights, ...duels];
+    const wildernessDir = join(dir, 'wilderness');
+    const inGame = [
+        ...(source === 'arena' || source === 'wilderness' ? [] : records(duelDir)),
+        ...(source === 'arena' || source === 'duel' ? [] : records(wildernessDir))
+    ];
+    const onlyInGame = source === 'duel' || source === 'wilderness';
+    const privateFights = onlyInGame ? [] : records(dir).sort(newest);
+    const guestFights = onlyInGame ? [] : guestDirectories(dir).flatMap(records).sort(newest);
+    const all = [...privateFights, ...guestFights, ...inGame];
     const entries = id === null
-        ? [...privateFights.slice(0, 64), ...guestFights.slice(0, 64), ...duels].sort(newest)
+        ? [...privateFights.slice(0, 64), ...guestFights.slice(0, 64), ...inGame].sort(newest)
         : all.filter(f => f.name === id + '.json');
     if (id !== null && !entries.length) return error('Unknown fight', 404);
     if (op === 'export') {
@@ -386,7 +390,7 @@ async function review(dir: string, op: string, id: string | null, source: string
         const { summary } = JSON.parse(header + '}');
         if (summary.id + '.json' !== entry.name) throw Error('Mismatched Arena record');
         const sessionDir = dirname(entry.path);
-        if (sessionDir === dir || sessionDir === duelDir) matches.push(summary);
+        if (sessionDir === dir || sessionDir === duelDir || sessionDir === wildernessDir) matches.push(summary);
         else {
             if (!observations.has(sessionDir)) observations.set(sessionDir, guestIpObservations(sessionDir));
             const ip = observations.get(sessionDir)!.findLast(row => row.at <= summary.start)?.ip;
@@ -402,7 +406,7 @@ type RoundStats = {
     styles: Record<string, { attacks: number; accurate: number; protected: number }>;
 };
 type DuelSummary = {
-    source: 'in-game-duel'; player: string; opponent: string; result: string; outcome: string;
+    source: 'in-game-duel' | 'in-game-wilderness'; mode: string; player: string; opponent: string; result: string; outcome: string;
     start: number; id: string; model: string; ticks: number; hp: number; prayer: number;
     manual: number; sent: number; blocked: number;
     foeHp: number | null; valid: boolean; rules: number;
@@ -426,9 +430,11 @@ function historyPage(matches: (MatchSummary | DuelSummary)[]) {
         const date = new Date(m.start).toLocaleString('en-US', {
             dateStyle: 'medium', timeStyle: 'medium', timeZone: 'America/New_York'
         });
-        if (m.source === 'in-game-duel') {
-            return '<tr><td><strong>' + safe(m.outcome) + '</strong> · In-game Duel Arena<br>' + date + ' ET<br>' +
-                safe(m.model) + ' · ' + m.ticks + ' frames · Rules ' + m.rules + (!m.valid ? '<br>Review only' : '') +
+        if ('player' in m) {
+            const field = m.source === 'in-game-wilderness';
+            const venue = field ? 'In-game Wilderness · ' + safe(m.mode) : 'In-game Duel Arena';
+            return '<tr><td><strong>' + safe(m.outcome) + '</strong> · ' + venue + '<br>' + date + ' ET<br>' +
+                safe(m.model) + ' · ' + m.ticks + ' frames' + (field ? '' : ' · Rules ' + m.rules) + (!m.valid ? '<br>Review only' : '') +
                 '</td><td><strong>' + safe(m.player) + '</strong><br>Last observed ' + m.hp + ' HP · ' + m.prayer +
                 ' Prayer<br>' + m.sent + ' sent · ' + m.blocked + ' blocked or skipped · ' + m.manual +
                 ' manual</td><td><strong>' + safe(m.opponent) + '</strong><br>' +
@@ -451,9 +457,10 @@ a{color:#91e2c2}h1,strong,th{color:#f4eee3}table{width:100%;border-collapse:coll
 td,th{border-bottom:1px solid #38434a;vertical-align:top;padding:14px 12px 14px 0}th{white-space:nowrap}
 div{overflow:auto}small{color:#91e2c2;font-weight:bold;letter-spacing:.12em}</style>
 <small>FLEET DESK · PVP</small><h1>Fight history</h1>
-<p>In-game duels show the last observed stats. PvP Arena rounds include damage, accuracy and protection counts.
+<p>In-game duels and Wilderness fights show the last observed stats. PvP Arena rounds include damage, accuracy and protection counts.
 Private Arena and completed guest archives each retain up to 64 fights within 32 MiB; active guest recordings are also available.</p>
 ${rows ? '<a href="' + endpoint + '&amp;op=export">Download all fights · JSONL</a>' +
+(matches.some(m => m.source === 'in-game-wilderness') ? ' · <a href="' + endpoint + '&amp;op=export&amp;source=wilderness">Wilderness only</a>' : '') +
 (matches.some(m => m.source === 'in-game-duel') ? ' · <a href="' + endpoint + '&amp;op=export&amp;source=duel">In-game duels only</a>' : '') + '<div><table><thead><tr><th>Result</th><th>You</th><th>Opponent</th><th>Replay data</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>No completed fights yet.</p>'}</html>`,
         { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
 }

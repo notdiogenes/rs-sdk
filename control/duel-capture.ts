@@ -13,7 +13,8 @@ export const partBytes = 4000;
 export const maxParts = 512;
 
 type Result = Parameters<DuelCapture['result']>[0] | 'unknown';
-type Settings = { mode: string; model: string; safety: number };
+type Role = 'escape' | 'deathmatch' | 'pursuit';
+type Settings = { mode: string; model: string; safety: number; policy?: Role };
 type Frame = ReturnType<typeof observe> & {
     orders: { action: Parameters<DuelCapture['order']>[0]; result: string; reason?: string }[];
     manual: [string, ...number[]][];
@@ -22,13 +23,15 @@ type Frame = ReturnType<typeof observe> & {
 };
 export type Duel = {
     id: string; start: number; player: string; opponent: string; revision: string;
+    wilderness?: true;
     result: Result; gaps: number; truncated: boolean; frames: Frame[];
 };
 
 // Only copy combat fields. Snapshot may also contain bystanders, functions and live entities.
 function observe(v: Snapshot, tick: number, elapsed: number, settings: Settings) {
     const c = v.combat!;
-    const foe = v.nearby?.find(p => p.key === v.duel!.opponent);
+    const target = v.duel ?? v.wilderness!;
+    const foe = v.nearby?.find(p => p.key === target.opponent);
     return {
         tick, elapsed, ...settings, rules: c.rules, blocked: v.blocked, npc: v.npc,
         self: {
@@ -40,13 +43,26 @@ function observe(v: Snapshot, tick: number, elapsed: number, settings: Settings)
             animation: c.animation, impact: c.impact, effect: v.effect, cycles: v.cycles, types: v.types, damage: c.damage
         },
         foe: {
-            slot: v.duel!.slot, x: c.foeX, z: c.foeZ, hp: c.foeHp, maxHp: c.foeMax,
-            targeting: v.threats.some(t => t.key === v.duel!.opponent), weapon: foe?.weapon,
+            slot: target.slot, x: c.foeX, z: c.foeZ, hp: c.foeHp, maxHp: c.foeMax,
+            targeting: v.threats.some(t => t.key === target.opponent), weapon: foe?.weapon,
             worn: c.foeWorn, overhead: foe?.overhead, animation: foe?.animation,
             castEffect: foe?.castEffect, projectile: foe?.projectile, distance: foe?.distance,
             cycles: c.foeCycles, types: c.foeTypes, damage: c.foeDamage
         }
     };
+}
+
+// Exact server messages from skill_combat/scripts/pvp/pvp_combat.rs2.
+// Never store game chat or infer a win from a vanished opponent.
+function victory(message: string, name: string) {
+    return [
+        `You have defeated ${name}.`, `${name} was no match for you.`,
+        `With a crushing blow you finish ${name}.`, `Can anyone defeat you? Certainly not ${name}.`,
+        `${name} regrets the day they met you in combat.`, `It's all over for ${name}.`,
+        `${name} didn't stand a chance against you.`, `A humiliating defeat for ${name}.`,
+        `${name} falls before your might.`, `${name} has won a free ticket to Lumbridge.`,
+        `You were clearly a better fighter than ${name}.`
+    ].some(line => line.toLowerCase() === message.toLowerCase());
 }
 
 export function duelCapture(player: string, revision: string, save: (fight: Duel) => void,
@@ -56,19 +72,88 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     let current: Frame | undefined;
     let key = '', missing = 0, index = 0, openingGaps = 0;
     let ended = false;
+    let fieldTarget: Snapshot['wilderness'];
+    let previous: Snapshot | null = null;
+    let policy: Role | undefined;
+    let idle = 0;
     function finish() {
         const completed = duel;
         duel = current = undefined;
-        ended = true;
+        ended = !completed?.wilderness;
+        fieldTarget = undefined;
+        previous = null;
+        idle = missing = 0;
         if (completed?.frames.length) save(completed);
+    }
+    function append(v: Snapshot, options: Settings) {
+        if (!duel) return;
+        if (missing) { duel.gaps += missing; index += missing; missing = 0; }
+        if (duel.frames.length >= maxFrames) { duel.truncated = true; return; }
+        current = { ...observe(v, index++, Math.max(0, Date.now() - duel.start), options), manual: [], orders: [] };
+        duel.frames.push(current);
+    }
+    function field(v: Snapshot | null, before?: number[]) {
+        const prior = previous;
+        previous = v;
+        const target = v?.wilderness;
+        const c = v?.combat;
+        if (!v || !target || !c || !target.opponent || target.slot === c.selfSlot) {
+            // Leave time for the server's delayed death and kill messages.
+            if (duel && ++missing >= 8) finish();
+            return;
+        }
+        const same = prior?.wilderness?.presence === target.presence && prior?.wilderness?.opponent === target.opponent;
+        const incoming = before ?? prior?.cycles;
+        const hit = incoming && v.cycles.some((n, i) => n > (incoming[i] ?? 0) && (v.types[i] === 0 || v.types[i] === 1));
+        const dealt = same && c.foeCycles.some((n, i) => n > (prior?.combat?.foeCycles[i] ?? 0) &&
+            (c.foeTypes?.[i] === 0 || c.foeTypes?.[i] === 1));
+        const attacking = v.selfFace === 32768 + target.slot;
+        const threatened = v.threats.length === 1 && v.threats[0]!.key === target.opponent;
+        const ambiguous = v.npc || v.threats.some(t => t.key !== target.opponent);
+        if (fieldTarget && (fieldTarget.presence !== target.presence || key !== target.opponent ||
+            fieldTarget.slot !== target.slot || ambiguous)) {
+            duel!.gaps++;
+            finish();
+        }
+        if (!duel) {
+            if (ambiguous || !((hit && threatened) || (dealt && attacking))) return;
+            key = target.opponent;
+            fieldTarget = target;
+            const start = Date.now();
+            index = idle = missing = 0;
+            duel = { id: start + '-' + crypto.randomUUID(), start, player, revision, wilderness: true,
+                opponent: key.slice(key.indexOf('/') + 1), frames: [], gaps: 0, truncated: false, result: 'unknown' };
+            status('Recording Wilderness fight');
+        }
+        if (hit || dealt) idle = 0;
+        else if (++idle >= 18) return finish();
+        // The selector names the Duel policy. Record the controller actually used in the field.
+        const model = settings.model === 'v16.4' || (settings.model === 'v16.5' && policy === 'escape')
+            ? 'v15' : settings.model;
+        append(v, { ...settings, model, policy });
     }
     return {
         get active() { return !!duel || ended; },
-        settings(mode, model, safety) {
+        get watchSlot() { return fieldTarget?.slot; },
+        settings(mode, model, safety, role) {
             settings = { mode, model: mode === 'full' ? versions[browserModel(model)] : '', safety };
+            policy = mode === 'full' || mode === 'retaliate' ? role ?? 'escape' : undefined;
         },
-        tick(v) {
+        message(message) {
+            if (duel?.wilderness && victory(message, duel.opponent)) {
+                duel.result = 'victory';
+                finish();
+            }
+        },
+        tick(v, before) {
             current = undefined;
+            if (duel?.wilderness && v?.duel) finish();
+            if (!v?.duel && (!duel || duel.wilderness)) {
+                ended = false;
+                openingGaps = 0;
+                return field(v, before);
+            }
+            previous = null;
             // Result packets and the hint reset may straddle a PLAYER_INFO boundary.
             if (!v?.duel?.started) {
                 ended = false;
@@ -102,13 +187,10 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
                 finish();
                 return;
             }
-            if (missing) { duel.gaps += missing; index += missing; missing = 0; }
-            if (duel.frames.length >= maxFrames) { duel.truncated = true; return; }
-            current = { ...observe(v, index++, Math.max(0, Date.now() - duel.start), settings), manual: [], orders: [] };
-            duel.frames.push(current);
+            append(v, settings);
         },
         result(kind) {
-            if (!duel) return;
+            if (!duel || (duel.wilderness && kind !== 'death' && kind !== 'disconnect')) return;
             if (duel.result === 'unknown') duel.result = kind;
             // Game result messages follow the last combat update. Never sample restored lobby stats.
             finish();
