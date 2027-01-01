@@ -59,6 +59,31 @@ class Expanded(TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid autonomous champion"):
             ref.roster(self.root, 9)
 
+    def test_worker_publishes_each_panel_and_restores_opponents(self):
+        models = ref.roster(self.root, 14)
+        with patch.object(a.archived, "DIRECT", ref.DIRECT):
+            design = a.schedule(14, 8)[2]
+        pool = [a.PARENT, a.initial()]
+        original = a.b.RIVALS
+        for panel in design:
+            block = panel[0]
+            target = a.destination(self.root, block)
+            expected = (*ref.BUILTIN, *models) if panel is design[0] else original
+
+            def evaluate(blocks, actors):
+                self.assertEqual(blocks, [block])
+                self.assertEqual(actors, pool)
+                self.assertEqual(a.b.RIVALS, expected)
+                staged = a.observer.path(block)
+                self.assertNotEqual(staged.parent, self.root)
+                self.assertFalse(target.exists())
+                staged.write_bytes(b"complete")
+
+            with patch.object(a.observer, "evaluate", evaluate):
+                ref.worker(models, self.root, block, pool, None, design)
+            self.assertEqual(target.read_bytes(), b"complete")
+            self.assertEqual(a.b.RIVALS, original)
+
     def test_plan_and_upgrade(self):
         old = a.schedule(9, 8)
 
