@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { statfs } from 'node:fs/promises';
 import type { BotWorldState } from '../sdk/types';
@@ -104,6 +104,64 @@ async function waitForPlan(condition: () => boolean) {
         await Bun.sleep(20);
     }
 }
+
+test('startup and periodic cleanup protect task, planner and warm adapter pins with ample space', async () => {
+    const repo = snapshotFixture();
+    let stop: (() => void) | undefined;
+    try {
+        const [task, warm, planner] = await Promise.all([
+            repo.revisions.pinTask(repo.commits[0]!, 'work.ts'),
+            repo.revisions.pinTask(repo.commits[1]!, 'work.ts'),
+            repo.revisions.pinToolkitPlanner(repo.commits[2]!),
+        ]);
+        const releaseWarm = warm.retain!();
+        await warm.release();
+        const duplicate = join(repo.cache, '.fleet-tasks-' + task.revision + '-Old123');
+        const later = join(repo.cache, '.fleet-tasks-' + 'b'.repeat(64) + '-Next12');
+        const unrelated = join(repo.cache, 'unrelated');
+        const link = join(repo.cache, '.fleet-tasks-' + task.revision + '-Link12');
+        const file = join(repo.cache, '.fleet-tasks-' + task.revision + '-File12');
+        mkdirSync(duplicate);
+        mkdirSync(unrelated);
+        symlinkSync(unrelated, link);
+        symlinkSync(unrelated, join(duplicate, 'node_modules'));
+        writeFileSync(file, 'keep');
+        stop = repo.revisions.startSnapshotCleanup(50);
+        await waitForPlan(() => !existsSync(duplicate));
+        mkdirSync(later);
+        const concurrent = await repo.revisions.pinTask(repo.commits[3]!, 'work.ts');
+        await waitForPlan(() => !existsSync(later));
+        stop();
+        for (const path of [task.path, warm.path, concurrent.path, join(dirname(dirname(planner.path)), 'input.ts'),
+            unrelated, link, file]) expect(existsSync(path)).toBe(true);
+        await Promise.all([task.release(), releaseWarm(), planner.release(), concurrent.release()]);
+        expect(readdirSync(repo.cache)).toHaveLength(3);
+    } finally {
+        stop?.();
+        repo.close();
+    }
+});
+
+test('cleanup ignores a missing or symlinked cache root and retries after the cache appears', async () => {
+    const repo = fixture();
+    const outside = join(repo.runtime, '.fleet-tasks-' + 'c'.repeat(40) + '-ABC123');
+    mkdirSync(outside);
+    const stop = repo.revisions.startSnapshotCleanup(20);
+    try {
+        await Bun.sleep(30);
+        expect(existsSync(repo.cache)).toBe(false);
+        symlinkSync(repo.runtime, repo.cache);
+        await Bun.sleep(80);
+        expect(existsSync(outside)).toBe(true);
+        unlinkSync(repo.cache);
+        const stale = join(repo.cache, '.fleet-tasks-' + 'c'.repeat(40) + '-DEF456');
+        mkdirSync(stale, { recursive: true });
+        await waitForPlan(() => !existsSync(stale));
+    } finally {
+        stop();
+        repo.close();
+    }
+});
 
 test('starts a fifth revision with four running tasks on a separate cache when /run is constrained', async () => {
     const repo = snapshotFixture(constrainedMounts ? { runtime: join(constrainedMounts, 'run'), cache: join(constrainedMounts, 'disk') } : undefined);

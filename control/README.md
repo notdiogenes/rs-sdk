@@ -1657,8 +1657,15 @@ The worker stores task snapshots in the disk-backed `task-snapshots` cache
 under `~/.config/rs-sdk-public-status`. Runtime, pathfinding, and toolkit
 sockets still use the runtime directory under `/run`. Tasks and toolkit
 planners share one pinned snapshot per revision. The last user releases the
-snapshot. Under storage pressure, the worker checks the archive's estimated
-allocated size and removes only its unused snapshot directories. If there
+snapshot. The worker checks for abandoned snapshot directories at startup
+and one hour after each sweep finishes. It checks each directory against
+current task, shared adapter and planner references in the same queue used
+for extraction and release. It skips symlinks, files and unrelated directory
+names. The worker logs removals and failures under `[fleet-snapshots]`.
+Monitor's visible tasks alone cannot establish which snapshots are unused.
+
+Before extraction the worker checks the archive's estimated allocated size
+and reclaims unused snapshots immediately if space is low. If there
 is still too little space, Fleet Desk shows the affected mount, available
 space, and required space. Free space and resume the blocked plan to retry.
 The cache rollout requires one bot runtime restart on existing split hosts.

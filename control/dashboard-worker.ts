@@ -137,3 +137,5 @@ Bun.serve({
         return handle(request);
     },
 });
+// Start only after the worker owns its socket and has restored the runtime.
+revisions.startSnapshotCleanup();

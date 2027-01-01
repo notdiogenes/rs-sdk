@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, statfs, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, statfs, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -235,6 +235,53 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         return new Error(`Fleet Desk task snapshot cache on mount ${mountPath} (${snapshotCache}) has ${available} bytes available. ${required.toLocaleString('en-US')} bytes are required. Free space and retry the launch.`);
     }
 
+    // Only the worker owns the cache. Its pins include adapter and planner
+    // references that are invisible to the Monitor task list.
+    async function reclaimSnapshots(background: boolean) {
+        const root = await lstat(snapshotCache).catch((error: NodeJS.ErrnoException) => {
+            if (error.code !== 'ENOENT') throw error;
+        });
+        if (!root?.isDirectory()) return 0;
+        let removed = 0;
+        for (const entry of await readdir(snapshotCache, { withFileTypes: true })) {
+            if (!entry.isDirectory() || !snapshotDirectoryName.test(entry.name)) continue;
+            const path = join(snapshotCache, entry.name);
+            const reclaim = async () => {
+                if (activeDirectories.has(path)) return;
+                await rm(path, { recursive: true, force: true });
+                removed++;
+            };
+            // Extraction already holds the queue when it needs space. Background
+            // work takes one turn per directory so launches can run between them.
+            if (!background) await reclaim();
+            else await serializeSnapshotOperation(reclaim).catch(error =>
+                console.error('[fleet-snapshots] Could not reclaim', entry.name, error));
+        }
+        return removed;
+    }
+
+    function startSnapshotCleanup(intervalMs = 60 * 60 * 1000) {
+        let stopped = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        async function sweep() {
+            try {
+                const count = await reclaimSnapshots(true);
+                if (count) console.log('[fleet-snapshots] Removed unused snapshot directories:', count);
+            } catch (error) {
+                console.error('[fleet-snapshots] Cache scan failed.', error);
+            }
+            if (!stopped) {
+                timer = setTimeout(sweep, intervalMs);
+                timer.unref();
+            }
+        }
+        void sweep();
+        return () => {
+            stopped = true;
+            clearTimeout(timer);
+        };
+    }
+
     async function ensureSnapshotSpace(revision: string) {
         try {
             await mkdir(snapshotCache, { recursive: true, mode: 0o700 });
@@ -247,13 +294,7 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         const required = await snapshotBytes(revision, space.bsize);
         if (space.bavail * space.bsize >= required) return required;
 
-        // One worker owns this cache. Untracked directories with this name
-        // belong to a previous worker that exited before releasing its pins.
-        for (const entry of await readdir(snapshotCache, { withFileTypes: true })) {
-            if (!entry.isDirectory() || !snapshotDirectoryName.test(entry.name)) continue;
-            const path = join(snapshotCache, entry.name);
-            if (!activeDirectories.has(path)) await rm(path, { recursive: true, force: true });
-        }
+        await reclaimSnapshots(false);
         const afterCleanup = await readSpace(snapshotCache);
         if (afterCleanup.bavail * afterCleanup.bsize < required) throw await snapshotShortage(snapshotCache, required);
         return required;
@@ -341,6 +382,6 @@ export function dashboardRevisions(sourceDirectory: string, runtimeDirectory: st
         catch (error) { await pin.release(); throw error; }
     }
 
-    return { head, load, pinTask, changedPaths, toolkitTransportCatalog,
+    return { head, load, pinTask, startSnapshotCleanup, changedPaths, toolkitTransportCatalog,
         pinToolkitPlanner: (revision: string) => pinSnapshot(revision, 'sdk/navgrid/planner-service.ts') };
 }
