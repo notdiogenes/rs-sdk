@@ -87,7 +87,7 @@ cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
 cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses,rs_pvp_referee,training_lineup,rotation}.py control/bench/pvp/
-cp "$(dirname "$installer")/bench/pvp/"{pursuit_search.py,pursuit_spells.ts.in} control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{pursuit_search.py,pursuit_entry.py,search_protocol.py,pursuit_spells.ts.in} control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -132,12 +132,12 @@ rm "$tmp/fail"
     reject "$cli" run --auto
     reject "$cli" pursuit
     reject "$cli" rotate
-    for helper in training_lineup.py rotation.py; do
+    for helper in training_lineup.py rotation.py search_protocol.py pursuit_search.py; do
         cmp "$HOME/.local/bin/$helper" "$data/main/control/bench/pvp/$helper"
     done
     [[ $("$cli" pursuit stop) == 'chase stop' ]]
     cmp "$HOME/.local/bin/pursuit_spells.ts.in" "$data/main/control/bench/pvp/pursuit_spells.ts.in"
-    cmp "$HOME/.local/bin/rs-pvp-pursuit.py" "$data/main/control/bench/pvp/pursuit_search.py"
+    cmp "$HOME/.local/bin/rs-pvp-pursuit.py" "$data/main/control/bench/pvp/pursuit_entry.py"
     [[ $("$cli" status) == 'autonomous.py status' ]]
     [[ $("$cli" stop) == 'autonomous.py stop' ]]
 ) 8>"$data/trainer.lock"

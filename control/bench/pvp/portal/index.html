@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <section><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="rotate">Weapons + pursuit rotation</option><option value="pursuit">Pursuit + spells</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
-<p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
+<p id="batch"></p><details id="watchEvents"><summary>Watchdog history</summary><div id="events"></div></details><p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
 <section><div class="flex"><h2>Breakthroughs &amp; cycle history</h2><button id="loadHistory">Load history</button></div>
 <div id="evidence" class="scroll" style="overflow-wrap:anywhere"></div><div class="scroll" id="cycles" style="max-height:26rem;white-space:nowrap"></div></section>
 <section id="hunt"></section>
@@ -227,12 +227,18 @@ function draw(d){
     $('parents').textContent=n?'Near misses · '+n+' parent'+(n===1?'':'s')+source+wins:'Near misses · waiting for a validation winner'
   }
   const u=d.update||{}, stages={queued:'Update queued…',sync:'Syncing main…',launcher:'Installing launcher…',portal:'Restarting portal…'}
+  const batch=view.batch
+  $('batch').textContent=batch&&['training','pursuit'].includes(a)?'Protocol '+(view.protocol?.version??1)+' · '+batch.stage+' · '+batch.batches+'/'+batch.total+' batches saved'+(batch.age==null?' · Waiting for first save':' · Last save '+duration(batch.age)+' ago')+(batch.eta==null?'':' · Estimated remaining '+duration(batch.eta)):''
+  $('events').replaceChildren()
+  $('watchEvents').hidden=!watch.events?.length
+  for(const item of [...(watch.events||[])].reverse())element($('events'),'p',new Date(item.time*1000).toLocaleString()+' · '+item.result)
+  const worker=['training','pursuit'].includes(a)?' · Running '+(view.running||'revision unknown')+(view.running&&view.running!==u.revision?(rotating?' · Update loads at the next handoff':' · Restart to load the installed revision'):''):''
   const wasUpdating=upgrading
   upgrading=Object.hasOwn(stages,u.stage)
   $('update').disabled=upgrading||pending
   $('updateState').hidden=!u.stage
   $('updateState').className=upgrading?'late':u.stage==='complete'?'good':'bad'
-  $('updateState').textContent=stages[u.stage]??(u.stage==='complete'?'Installed '+u.revision+' · Simulator '+d.release+' · '+d.free_gib+' GiB free':u.stage==='failed'?'Update failed at '+u.failed+'. Check the update job log.':'Update interrupted. Check the update job log.')
+  $('updateState').textContent=stages[u.stage]??(u.stage==='complete'?'Installed '+u.revision+' · Simulator '+d.release+' · '+d.free_gib+' GiB free'+worker:u.stage==='failed'?'Update failed at '+u.failed+'. Check the update job log.':'Update interrupted. Check the update job log.')
   if(wasUpdating&&u.stage==='complete'){location.reload();return}
   if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
@@ -268,6 +274,15 @@ function draw(d){
     if(r.opponents&&Object.keys(r.opponents).length)rates('Matched opponents',r.opponents,'Challenger')
   }
   element($('checks'),'h2','Referee checks'+(r?' · '+Object.values(r.checks).filter(Boolean).length+'/6':''))
+  if(r){
+    element($('checks'),'p','Cycle '+r.cycle+' · '+(Object.values(r.checks).every(Boolean)?'Qualified':'Did not qualify')+' · Job status shown above')
+    const details=element($('scores'),'details','')
+    element(details,'summary','Kits, paired intervals and timeouts')
+    for(const [name,d] of Object.entries(r.diagnostics||{})){
+      const ci=d.ci?' · 97.5% interval '+d.ci.map(x=>(100*x).toFixed(2)).join(' to ')+' pp':''
+      element(details,'p',name+' · '+d.wins.join(' → ')+' wins / '+d.starts+ci+' · Timeouts '+d.timeouts.join(' → '))
+    }
+  }
   if(r)for(const [k,ok] of Object.entries(r.checks))element($('checks'),'p',(ok?'PASS  ':'FAIL  ')+k,ok?'good':'bad')
   else element($('checks'),'p','No evaluation yet.')
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
@@ -282,6 +297,35 @@ async function api(route,data){
   const body=await res.json()
   if(!res.ok)throw Error(body.message||(res.status===401?'Incorrect password.':'Request failed. Try signing in again.'))
   return body
+}
+function trend(box,rows){
+  const recent=rows.filter(r=>r.validation?.[0]?.games).slice(0,24)
+  if(!recent.length)return
+  const stats=element(box,'details','')
+  element(stats,'summary','Validation and mutation results · last '+recent.length+' cycles')
+  const bins=new Map(), table=element(stats,'table',''),head=element(table,'tr','')
+  for(const title of ['Cycle','Best challenger vs champion','Baseline','Champion','Best challenger','Timeouts','Kit wins'])element(head,'th',title)
+  for(const r of recent){
+    for(const [i,pick] of r.selections.entries()){
+      const group=['Champion','Broad','Broad',r.protocol===2&&r.parents.length?'Crossover':'Narrow',r.protocol===2&&r.parents.length?'Crossover':'Narrow','Single option','Single option','Parent','Parent'][pick]
+      const name=group==='Parent'?(r.parents.length?'Parent '+r.parents[i%r.parents.length]:'Broad'):group
+      bins.set(name,(bins.get(name)||0)+1)
+    }
+    const [base,champ,...pool]=r.validation
+    const best=pool.sort((a,b)=>b.wins-a.wins)[0]
+    if(!best)continue
+    const diff=100*(best.wins-champ.wins)/best.games
+    const row=element(table,'tr','')
+    element(row,'td',r.cycle)
+    const bar=element(row,'td',(diff>0?'+':'')+diff.toFixed(2)+' pp')
+    const line=element(bar,'div','')
+    line.style.cssText='height:4px;width:'+Math.min(100,Math.abs(diff)*10)+'%;background:'+(diff>=0?'var(--green)':'#facb76')
+    for(const d of [base,champ,best])element(row,'td',d.wins+'/'+d.games)
+    element(row,'td',best.timeouts)
+    element(row,'td',Object.entries(best.byKit||{}).map(([k,v])=>k+' '+v).join(' · ')||'—')
+  }
+  element(stats,'p','Generation wins · '+Array.from(bins,([name,n])=>name+' × '+n).join(' · '))
+  element(stats,'p','Highest raw win count before screening. Bar length shows absolute change up to 10 pp.')
 }
 async function inspectCycle(n){
   const box=$('evidence')
@@ -298,11 +342,11 @@ async function inspectCycle(n){
     element(box,'p',fmt(referee.fights)+' fights · '+fmt(referee.seeds)+' seeds · Original qualification only')
     const table=element(box,'table','')
     const tr=element(table,'tr','')
-    for(const h of ['Panel','Baseline','Candidate','Change'])element(tr,'th',h)
-    for(const [key,{incumbent:a,challenger:b}] of Object.entries(referee.comparison)){
+    for(const h of ['Panel','Baseline','Candidate','Change','97.5% interval (pp)','Timeouts'])element(tr,'th',h)
+    for(const [key,{incumbent:a,challenger:b,success}] of Object.entries(referee.comparison)){
       const row=element(table,'tr','')
       const change=100*(b.success/b.starts-a.success/a.starts)
-      for(const v of [key,a.success+'/'+a.starts,b.success+'/'+b.starts,(change>0?'+':'')+change.toFixed(2)+' pp'])element(row,'td',v)
+      for(const v of [key,a.success+'/'+a.starts,b.success+'/'+b.starts,(change>0?'+':'')+change.toFixed(2)+' pp',success?.interval975?.map(x=>(100*x).toFixed(2)).join(' to ')||'—',a.timeout+' → '+b.timeout])element(row,'td',v)
     }
     element(box,'p','Bundle SHA-256 · '+hash)
     element(box,'button','Download JSON').onclick=()=>{
@@ -326,6 +370,7 @@ $('loadHistory').onclick=async()=>{
     for(const r of data.rows.filter(r=>r.outcome==='breakthrough')){
       element(box,'button','Inspect cycle '+r.cycle+' · '+r.candidate.slice(0,12)).onclick=()=>inspectCycle(r.cycle)
     }
+    trend(box,data.rows)
     const table=element(box,'table',''),head=element(table,'tr','')
     for(const h of ['Cycle','Outcome','Missed checks','Combat wins Δ','Duel wins Δ','Lineup','Parents','Round picks','Validation pick'])element(head,'th',h)
     for(const r of data.rows){

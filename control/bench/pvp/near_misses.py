@@ -16,6 +16,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rs_pvp_referee as expanded
 import training_lineup as lineup
+import search_protocol as protocol
 from contextlib import nullcontext
 
 LIMIT = 4
@@ -40,14 +41,15 @@ def parents(root, state):
         if saved is None:
             raise ValueError(f"Missing validation for cycle {n}")
         scores = saved["scores"]
-        winner = a.promising(scores)
+        winner = protocol.promising(scores)
+        expected = 768 if (folder / "search.json").exists() else 384
         actors = [s["digest"] for s in scores]
         if (
             winner is None
             or saved["winner"] != winner
             or actors[0] != state["baseline"]
             or actors != a.read(path / "inputs.json")["actors"]
-            or any(s["games"] != 384 for s in scores)
+            or any(s["games"] != expected for s in scores)
         ):
             raise ValueError(f"Invalid validation winner in cycle {n}")
         model = a.read(candidate)
@@ -199,6 +201,8 @@ def advance(i, history, pool, n, workers, stop):
 
 
 def cycle(root, state, workers, stop):
+    protocol.running(root)
+    modern = protocol.begin(root / f"cycle-{state['next']:06d}", protocol.WEAPONS)
     members = plan(root, state)
     fresh = lineup.enabled(root / f"cycle-{state['next']:06d}")
 
@@ -208,7 +212,9 @@ def cycle(root, state, workers, stop):
         if center is not None:
             pool[-2:] = original_population([center], seed, i, rounds)[-2:]
         if fresh:
-            return lineup.focus(pool, history, state["next"], i, rounds, center)
+            pool = lineup.focus(pool, history, state["next"], i, rounds, center)
+            if modern:
+                return protocol.diversify(pool, history, center, i)
         return pool
 
     def checked_advance(i, history, pool):
@@ -222,7 +228,7 @@ def cycle(root, state, workers, stop):
         )
     with patch.object(a.train, "advance", checked_advance), (
         lineup.lineup() if fresh else nullcontext()
-    ):
+    ), (protocol.weapons() if modern else nullcontext()):
         if not members and not fresh:
             return expanded.run_cycle(original_cycle, root, state, workers, stop)
         with patch.object(a, "population", population):

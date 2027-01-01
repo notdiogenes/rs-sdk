@@ -103,6 +103,29 @@ def referee(data):
         rates=rates,
         checks=data["checks"],
         opponents=opponents,
+        diagnostics={
+            k: dict(
+                ci=r.get("success", {}).get("interval975"),
+                timeouts=[
+                    r[side].get("timeout") for side in ("incumbent", "challenger")
+                ],
+                wins=[r[side]["success"] for side in ("incumbent", "challenger")],
+                starts=r["challenger"]["starts"],
+            )
+            for k, r in data["comparison"].items()
+            if k
+            in (
+                "combat",
+                "duel",
+                "arena",
+                "wilderness",
+                "competing",
+                "unseen",
+                "reconstructed",
+                "native",
+                "direct",
+            )
+        },
     )
 
 
@@ -384,6 +407,46 @@ def display(data, full):
         print(f"  cycle {item['cycle']}  {item['candidate'][:12]}")
 
 
+def telemetry(folder, status, now):
+    phase = status["phase"]
+    stage = {
+        "self-play": "round",
+        "search": "round",
+        "validation": "validation",
+        "referee": "referee",
+        "pursuit referee": "matched",
+    }.get(phase)
+    if stage is None:
+        return None
+    if stage == "round":
+        stage = f"round-{status['generation']:02d}"
+    if stage == "matched" and (folder / "matched/result.json").exists():
+        stage = "runner"
+    path = folder / stage
+    manifest = load(path / "inputs.json")
+    if not manifest:
+        return None
+    times = [f.stat().st_mtime for f in path.glob("*.json.gz")]
+    total = len(manifest["blocks"])
+    started = (path / "inputs.json").stat().st_mtime
+    # Suppress estimates on resume and for unequal Referee batch sizes.
+    eta = None
+    if (
+        len(times) >= 2
+        and min(times) > started
+        and "referee" not in phase
+        and len(times) < total
+    ):
+        eta = round((max(times) - started) * (total - len(times)) / len(times))
+    return dict(
+        stage=stage,
+        batches=len(times),
+        total=total,
+        age=round(max(0, now - max(times))) if times else None,
+        eta=eta,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(prog="rs-pvp progress", description=__doc__)
     parser.add_argument("--json", action="store_true", help="print a JSON snapshot")
@@ -400,6 +463,25 @@ def main():
             if report and (n := report["status"].get("cycle")) is not None:
                 folder = ROOT.parent / task / f"cycle-{n:06d}"
                 report["lineup"] = load(folder / "lineup.json")
+                report["protocol"] = load(folder / "search.json")
+                report["batch"] = telemetry(folder, report["status"], now)
+                record = load(folder.parent / "running.json")
+                if record:
+                    try:
+                        args = (
+                            (Path("/proc") / str(int(record["pid"])) / "cmdline")
+                            .read_bytes()
+                            .split(b"\0")
+                        )
+                        launcher = (
+                            b"rs-pvp-pursuit.py"
+                            if task == "pursuit"
+                            else b"rs-pvp-near-misses.py"
+                        )
+                        if b"run" in args and any(x.endswith(launcher) for x in args):
+                            report["running"] = record["revision"]
+                    except OSError:
+                        pass
     except (OSError, ValueError, KeyError, EOFError) as exc:
         parser.error(f"Cannot read training results ({exc})")
     try:

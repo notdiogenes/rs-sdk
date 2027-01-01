@@ -302,6 +302,24 @@ def archive(number=None):
                         cycle=n,
                         outcome=report["outcome"],
                         chosen=report["selected"],
+                        protocol=(evidence(folder, "search.json", True) or {}).get(
+                            "version", 1
+                        ),
+                        validation=[
+                            {
+                                k: s[k]
+                                for k in (
+                                    "wins",
+                                    "games",
+                                    "byVenue",
+                                    "byKit",
+                                    "paired",
+                                    "timeouts",
+                                )
+                                if k in s
+                            }
+                            for s in report["validation"]
+                        ],
                         candidate=report.get("candidate"),
                         checks=report.get("checks", {}),
                         wins=report.get("wins", {}),
@@ -372,6 +390,16 @@ def watchdog_state():
 
 
 def record_watch(**info):
+    prior = watchdog_state()
+    events = prior.get("events", [])
+    if info.get("result") != prior.get("result"):
+        events = [
+            *events,
+            dict(
+                time=int(info.get("checked") or time.time()), result=info.get("result")
+            ),
+        ][-12:]
+    info["events"] = events
     with tempfile.NamedTemporaryFile(dir=DATA, delete=False, mode="w") as f:
         json.dump(info, f)
     os.replace(f.name, DATA / "watchdog.json")
