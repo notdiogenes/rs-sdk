@@ -316,9 +316,9 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             if (hits.some(h => h.type === 'damage_taken')) lastHit = tick;
             if (confirmed && v.threats.length === 1 && attackCue(foe)) lastAttack = tick;
             // Auto-attacks can continue without another order while the opponent flees.
-            if (requested === 'pursuit' && confirmed && lastFace === 32768 + wild.slot &&
-                animation !== undefined && animation in cues.animations) lastAttack = tick;
-            if (actor.contact >= 0 && (actor.rescue ? tick - lastHit > 180 : tick - Math.max(lastAttack, lastHit) > 10))
+            if (confirmed && lastFace === 32768 + wild.slot && animation !== undefined && animation in cues.animations)
+                lastAttack = tick;
+            if (actor.contact >= 0 && tick - Math.max(lastAttack, lastHit) > (actor.rescue ? 180 : 10))
                 return { off: 'Contact expired · check logout manually' };
         }
         const orders = actor.step(tick++, frame, { ...v, nearby: v.nearby! });
@@ -435,7 +435,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             if (!order) continue;
             const ok = send(order);
             // send checks retaliation, identity and target slot. step already advanced the tick.
-            if (ok && wild && requested === 'pursuit' && ('attack' in order || 'cast' in order)) lastAttack = tick - 1;
+            if (ok && wild && ('attack' in order || 'cast' in order)) lastAttack = tick - 1;
             game.duelCapture?.order(order, ok ? 'sent' : 'blocked', ok ? undefined : reason);
             log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
             if (!ok && !recording) break;

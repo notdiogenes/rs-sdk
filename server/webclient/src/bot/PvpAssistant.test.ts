@@ -600,16 +600,26 @@ test('Full Combat honors Escape for an unarmed surface opening and leaves logout
     }
 });
 
-test('Wilderness disarms when both damage and new hostile cues go quiet', async () => {
-    const { c, tick, states, packets } = await wild();
-    c.localPlayer.faceEntity = 32769;
-    tick();
-    for (let i = 0; i < 11; i++) tick(false);
-    expect(states.at(-1)?.[0]).toContain('Contact expired');
-    const sent = packets.length;
-    tick();
-    expect(packets).toHaveLength(sent);
-});
+for (const mode of ['deathmatch', 'escape'] as const) {
+    test('Wilderness ' + mode + ' stays armed through auto-attacks and expires after real inactivity', async () => {
+        const { c, tick, states, packets } = await wild(mode);
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        // Isolate the automatic swing from any further attack requests.
+        c.interactPlayer = () => ({ success: false });
+        for (let i = 0; i < 9; i++) tick(false);
+        c.pvpSignal(c.localPlayer, 'animation', 376);
+        tick(false);
+        c.pvpSignals.clear();
+        for (let i = 0; i < 10; i++) tick(false);
+        expect(states.at(-1)?.[1]).toBe(true);
+        tick(false);
+        expect(states.at(-1)?.[0]).toContain('Contact expired');
+        const sent = packets.length;
+        tick();
+        expect(packets).toHaveLength(sent);
+    });
+}
 
 test('Cross-Kit research candidate waits for contact and dispatches a single-target standard spell', async () => {
     const { browserCandidate } = await import('./cross-kit-candidate');
