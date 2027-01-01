@@ -156,10 +156,24 @@ class Research(TestCase):
         def play(folder, design, pool, pairs, workers, stop, *, held=False):
             observed.append((folder.name, design, pool, held))
             return [
-                dict(seed=seed, side=side, rival=k, trial=i, level=int(cell[-2:]),
-                     kit="native" if held else "competing", opening=[], loadout="fixture",
-                     end="win" if folder.name != "validation" and ((i == 1 and not held) or (i == 2 and held)) else "death",
-                     intent=[1, 0, 0], changes=0, returns=0, ticks=1)
+                dict(
+                    seed=seed,
+                    side=side,
+                    rival=k,
+                    trial=i,
+                    level=int(cell[-2:]),
+                    kit="native" if held else "competing",
+                    opening=[],
+                    loadout="fixture",
+                    end="win"
+                    if folder.name != "validation"
+                    and ((i == 1 and not held) or (i == 2 and held))
+                    else "death",
+                    intent=[1, 0, 0],
+                    changes=0,
+                    returns=0,
+                    ticks=1,
+                )
                 for _, cell, start, count in design
                 for seed in range(start, start + count)
                 for side in (0, 1)
@@ -179,3 +193,33 @@ class Research(TestCase):
         self.assertFalse(result["sameWinner"])
         self.assertEqual(len(result["practiceDeltas"]), 9)
         self.assertEqual(a.read(self.source / "state.json"), self.state)
+
+    def test_benchmark_resumes_and_checks_receipts(self):
+        plan = dict(self.plan, preset="benchmark", generations=4)
+        with (
+            patch.object(r.runner, "capacity", return_value=8),
+            patch.object(
+                r.runner, "trial", return_value=dict(digest="same", fights=2304)
+            ) as trial,
+        ):
+            r.run(self.root, self.source, plan, 8, 4, lambda: trial.call_count == 1)
+            self.assertEqual(a.read(self.root / "review.json")["phase"], "paused")
+            r.run(self.root, self.source, plan, 8, 4, lambda: False)
+            self.assertEqual(
+                [c.args[0] for c in trial.call_args_list], [(3, 1, 8)] * 3 + [(8, 1, 8)]
+            )
+            self.assertTrue(all(c.args[1] == self.parent for c in trial.call_args_list))
+            self.assertEqual(
+                a.read(self.root / "review.json")["outcome"], "benchmarked"
+            )
+            self.assertEqual(a.read(self.source / "state.json"), self.state)
+            trial.side_effect = [dict(digest="first"), dict(digest="different")]
+            with self.assertRaisesRegex(ValueError, "replay mismatch"):
+                r.run(
+                    self.root.parent / "study-996",
+                    self.source,
+                    dict(plan, number=996),
+                    8,
+                    4,
+                    lambda: False,
+                )

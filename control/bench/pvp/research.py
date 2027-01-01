@@ -1,6 +1,8 @@
 """Run a bounded queue of independent Wilderness studies."""
 
 import gzip
+import platform
+import tempfile
 import json
 from itertools import combinations
 from pathlib import Path
@@ -309,6 +311,58 @@ def study(root, state, plan, workers, stop, report):
     report["outcome"] = "qualified" if verdict["passed"] else "rejected"
 
 
+def benchmark(root, plan, workers, stop):
+    """Replay a clean initial policy without reading or replacing the trained profile."""
+    review = root / "review.json"
+    with tempfile.TemporaryDirectory() as tmp:
+        parent = w.initial(Path(tmp))
+    configs = [[3, 1, 8]] * 3 + [[workers, 1, 8]]
+    manifest = dict(
+        plan=plan,
+        parent=a.checkpoint_id(parent),
+        seed=runner.SEED,
+        source=w.version(),
+        trialSource=w.sim.P.sha(Path(runner.__file__)),
+        configs=configs,
+        python=platform.python_version(),
+        numpy=w.np.__version__,
+        warmSeeds=16,
+    )
+    w.frozen(root / "manifest.json", manifest)
+    report = (
+        a.read(review)
+        if review.exists()
+        else dict(
+            plan=plan,
+            manifest=manifest,
+            trials=[],
+            phase="benchmark",
+            stage=None,
+        )
+    )
+    report.pop("error", None)
+    try:
+        for cfg in configs[len(report["trials"]) :]:
+            if stop():
+                report["phase"] = "paused"
+                return
+            report.update(phase="benchmark", workers=cfg[0], size=cfg[2])
+            a.write(review, report)
+            if runner.capacity() < cfg[0]:
+                raise RuntimeError("Not enough capacity for the requested trial")
+            result = runner.trial(tuple(cfg), parent, 16)
+            if report["trials"] and report["trials"][0]["digest"] != result["digest"]:
+                raise ValueError("Benchmark replay mismatch")
+            report["trials"].append(result)
+            a.write(review, report)
+        report.update(phase="review", outcome="benchmarked")
+    except Exception as exc:
+        report.update(phase="failed", error=str(exc)[:300])
+        raise
+    finally:
+        a.write(review, report)
+
+
 def run(root, source, plan, workers, size, stop):
     # A compact request must fit in one team_study batch (384 games).
     size = min(size, 4)  # 21 policies x 2 opponents x 2 seats x 4 openings
@@ -316,6 +370,8 @@ def run(root, source, plan, workers, size, stop):
         review = root / "review.json"
         if review.exists() and a.read(review)["phase"] == "review":
             return
+        if plan.get("preset") == "benchmark":
+            return benchmark(root, plan, workers, stop)
         report = dict(plan=plan, phase="audit", workers=workers, size=size)
         try:
             state = a.read(source / "state.json")

@@ -85,14 +85,18 @@ async function changeQueue(body){
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
-function budgetLabel(preset,n){return transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+function budgetLabel(preset,n){return preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function drawQueue(d){
   const items=d.queue||[],remaining=items.filter(t=>t.status!=='done')
   const active=d.activity==='research'
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
-  for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
-  select.onchange=()=>{for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))}
+  select.onchange=()=>{
+    $('budget').disabled=select.value==='benchmark'
+    if($('budget').disabled)$('budget').value='4'
+    for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
+  }
+  select.onchange()
   $('enqueue').disabled=!select.options.length||pending||upgrading||remaining.length>=12
   $('research').disabled=$('mode').disabled||!d.tuning||!remaining.length
   $('research').textContent=remaining.length&&remaining[0].status!=='waiting'?'Resume queue':'Start queue'
@@ -104,7 +108,7 @@ function drawQueue(d){
   for(const item of [...remaining,...items.filter(t=>t.status==='done').reverse()]){
     const row=element(list,'div','','flex taskLine')
     const state=item.status==='running'&&!active?'interrupted':item.status
-    const label=state==='done'?({qualified:'Passed independent checks',rejected:'Rejected by Referee','screened-out':'No candidate advanced'})[item.outcome]:state
+    const label=state==='done'?({benchmarked:'Benchmark complete',qualified:'Passed independent checks',rejected:'Rejected by Referee','screened-out':'No candidate advanced'})[item.outcome]:state
     element(row,'b','Study '+item.number+' · '+label,state==='running'?'good':'')
     element(row,'span',d.presets[item.preset]+' · '+budgetLabel(item.preset,item.generations))
     if(state==='waiting'){
@@ -159,6 +163,28 @@ function researchReport(d){
   box.replaceChildren()
   box.hidden=!study
   if(!study)return
+  if(study.plan.preset==='benchmark'){
+    const trials=study.trials||[],done=study.phase==='review'
+    const title='Benchmark '+study.plan.number+' · '+(done?'Complete':study.phase==='benchmark'?'Trial '+Math.min(trials.length+1,4)+' of 4 · '+study.workers+' workers':study.phase)
+    element(box,'h2',title)
+    element(box,'p',study.plan.question)
+    for(const [i,t] of trials.entries())element(box,'p','Trial '+(i+1)+' · '+t.config[0]+' workers · '+fmt(t.fights)+' timed fights · '+t.seconds.toFixed(2)+' s · '+t.fps.toFixed(2)+' fights/s · '+fmt(Math.round(t.tps))+' ticks/s')
+    if(study.error)element(box,'p',study.error,'bad')
+    const link=element(box,'a','Download benchmark JSON')
+    link.href='/api/research/'+String(study.plan.number).padStart(3,'0')
+    link.style.color='inherit'
+    if(active||d.activity==='idle'){
+      $('phase').textContent=title
+      $('batch').textContent='Benchmark only · Warm-up excluded · Pause takes effect after the current trial'
+      for(const [i,name,value] of [[0,'Timed fights',fmt(trials.reduce((a,t)=>a+t.fights,0))],[1,'Completed trials',trials.length+' / 4']]){
+        const card=$('cards').children[i]
+        card.querySelector('small').textContent=name
+        card.querySelector('strong').textContent=value
+        card.querySelectorAll('p').forEach(p=>p.remove())
+      }
+    }
+    return
+  }
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
   const transfer=transferPreset(study.plan.preset), step=Number(study.stage?.slice(6))
   const practiceTitle=transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations

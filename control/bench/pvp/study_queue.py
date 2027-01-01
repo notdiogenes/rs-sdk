@@ -7,6 +7,7 @@ import os
 import tempfile
 
 PRESETS = {
+    "benchmark": "Wilderness replay benchmark · 3 matched trials and 1 capacity trial",
     "balanced": "Compare specialist and intent changes at levels 22 and 30",
     "intent": "Isolate intent changes at levels 22 and 30",
     "combat": "Isolate combat changes at levels 22 and 30",
@@ -43,6 +44,8 @@ def add(root, key, generations):
         or generations not in (2, 4, 8)
     ):
         raise ValueError("Invalid study configuration")
+    if key == "benchmark":
+        generations = 4
     with edit(root) as items:
         if sum(i["status"] != "done" for i in items) >= 12:
             raise ValueError("Queue already has 12 unfinished studies")
