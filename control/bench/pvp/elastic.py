@@ -17,6 +17,7 @@ import opponents
 import architecture
 import learning
 import continuation
+import rewards
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -38,6 +39,8 @@ class Inline:
 def perform(folder, block, pool, history, size, scratch):
     if history["held"] and any("arch" in p for p in pool):
         use = learning if any(p.get("arch", {}).get("learning") for p in pool) else architecture
+        if folder.name.startswith(("round-reward-", "validation-reward-", "referee-reward-")):
+            use = rewards
         use.worker(folder, block, pool, history)
         return
     if history["held"]:
@@ -128,6 +131,8 @@ def study(pipe, home, source, plan, workers, size):
                 execute = learning.run
             if plan["preset"] == continuation.KEY:
                 execute = continuation.run
+            if plan["preset"] == rewards.KEY:
+                execute = rewards.run
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         report = a.read(root / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
@@ -138,13 +143,13 @@ def study(pipe, home, source, plan, workers, size):
 def next_plan(home, running):
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY) for job in items):
+        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY) for job in items):
             return
         for task in items:
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
-            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY) and running:
+            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY) and running:
                 return
             task["status"] = "running"
             return {
