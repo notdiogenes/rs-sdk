@@ -8,6 +8,7 @@ import { browserLoginGraceMs, browserWorkGraceMs, dashboardClientFeed, fleetAvai
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
 import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
+import { encodeQuestCompletions } from './quest-prerequisite';
 import type { BotProfile } from './dashboard-roster';
 import { auditPrefix } from '../sdk/audit-trace';
 import type { DashboardAudit } from './dashboard-audit';
@@ -121,6 +122,7 @@ export type DashboardRuntimePlacement = {
     controlMode?(bot: string): ControlMode;
     browserAttached?(bot: string): void;
     browserOpening?(bot: string): boolean;
+    readJournal?(bot: string): BotWorldState['questJournal'];
     browserDetached?(bot: string): void;
     monitorSample?(): MonitorSample | undefined;
     gameServer?: DashboardGameServer;
@@ -563,6 +565,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 SERVER: 'rs-sdk.maxbittker.com', SHOW_CHAT: 'false', GATEWAY_DIRECT: 'false',
                 ...(pathfinding && { RS_PATHFINDING_SOCKET: pathfinding.socket }),
                 ...(pathfinding?.toolkit && { RS_TOOLKIT_PLANNER_SOCKET: toolkitSocket, RS_FLEET_SHARED_PLANNER: '1' }),
+                RS_FLEET_COMPLETED_QUESTS: encodeQuestCompletions(runtime?.readJournal?.(bot)),
                 RS_BARROWS_PRIEST_COMPLETED: planned && name === 'barrows' && priestComplete ? '1' : '0',
                 RS_ACTIVITY: name, RS_FLEET_LOADOUT: agentRun ? '0' : '1', RS_ACTIVITY_AUDIT: auditId ? '1' : '0', RS_PLANNED: planned ? '1' : '0',
             };

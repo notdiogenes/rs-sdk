@@ -1058,6 +1058,10 @@ during background recovery. An idle browser with stale data stays attached
 until work is requested or the socket disconnects. Closing the window
 normally returns the client after eight seconds of confirmed disconnection.
 
+Managed mining tasks also receive the account's saved completed quest entries
+for prerequisite checks when an external SDK omits its journal. Explicit live
+quest progress takes precedence; saved evidence does not complete a quest task.
+
 Fleet Desk can also recognize a live SDK browser opened outside the dashboard.
 It checks fresh hosted state again before attaching a managed account with no
 other client or task. Manual and Agent accounts are excluded. A one-off command

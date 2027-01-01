@@ -14,13 +14,16 @@ test('browser diagnostics bypass local frames and local gateway routes; managed 
         routes.push(runtime);
         return sample(runtime ? 10 : 20);
     });
+    const frame = { state: sample(30).state, at: Date.now() } as unknown as Parameters<typeof reader>[2];
     const [managed, browser] = await Promise.all([
         reader('Scout', '/bot'),
-        reader('Scout', '/bot', undefined, true),
+        reader('Scout', '/bot', frame, true),
     ]);
     expect(routes).toEqual(['/runtime', undefined]);
     expect(managed?.state?.tick).toBe(10);
     expect(browser?.state?.tick).toBe(20);
+    expect((await reader('Scout', '/bot', frame))?.state?.tick).toBe(30);
+    expect(routes).toEqual(['/runtime', undefined]);
 });
 
 test('browser selection retries transient errors, then allows VPS when no SDK is available', async () => {

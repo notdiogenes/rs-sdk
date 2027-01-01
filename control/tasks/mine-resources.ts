@@ -1,4 +1,5 @@
 import { taskEnv, taskDirectory } from '../fleet-task';
+import { hasQuestPrerequisite, readQuestCompletions } from '../quest-prerequisite';
 import { runScript } from '../../sdk/runner';
 import { explainTool, type ActivityExplanation } from '../activity-explanations';
 import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
@@ -91,10 +92,16 @@ export async function mineResources({ bot, sdk }: ScriptContext, task = taskEnv(
     const isProduct = (item: InventoryItem) => products.includes(item.id);
     const quantity = (state: BotWorldState) => state.inventory.filter(isProduct).reduce((sum, item) => sum + item.count, 0);
     if (level === undefined || level < settings.level) throw new Error(`${settings.label} requires Mining level ${settings.level}.`);
-    if (resource === 'essence' && current().questJournal?.[7335] !== 'complete' && !insideEssenceMine(tile(current()))) {
+    const savedCompletions = readQuestCompletions(taskEnv().RS_FLEET_COMPLETED_QUESTS);
+    const prerequisiteJournal = current().questJournal;
+    const requiredQuest = resource === 'essence' ? 7335 : resource === 'gems' ? 7376 : undefined;
+    if (requiredQuest !== undefined && prerequisiteJournal?.[requiredQuest] === undefined && savedCompletions.has(requiredQuest)) {
+        auditEvent('decision', 'mining-quest-prerequisite', { journalId: requiredQuest, source: 'saved-completion' });
+    }
+    if (resource === 'essence' && !hasQuestPrerequisite(prerequisiteJournal, 7335, savedCompletions) && !insideEssenceMine(tile(current()))) {
         throw new Error('Rune Mysteries must be complete to access the rune essence mine.');
     }
-    if (resource === 'gems' && current().questJournal?.[7376] !== 'complete' &&
+    if (resource === 'gems' && !hasQuestPrerequisite(prerequisiteJournal, 7376, savedCompletions) &&
         miningDistance(tile(current()), miningBanks.shilo) > 45) {
         throw new Error('Shilo Village must be complete to travel to its gem mine.');
     }

@@ -88,6 +88,10 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     const runtime: DashboardRuntimePlacement = {
         browserAttached: bot => browsers.attached(bot),
         browserOpening: bot => browsers.opening(bot),
+        readJournal: bot => {
+            try { return recordStats(bot).journal?.progress; }
+            catch { return undefined; }
+        },
         browserDetached: bot => browsers.cancel(bot),
         pools, assignment: groupStore.assignment, controlMode: controlModes.current,
         monitorSample: () => monitor.latest(),
