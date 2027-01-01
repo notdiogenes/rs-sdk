@@ -44,6 +44,7 @@ JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
     "rotate": ["rotate"],
+    "research": ["research"],
     **{str(n): ["run", "--workers", str(n)] for n in range(1, 65)},
 }
 
@@ -156,6 +157,8 @@ def activity():
             args = (proc / "cmdline").read_bytes().split(b"\0")
         except OSError:
             continue
+        if any(x.endswith(b"/research.py") for x in args):
+            return "research"
         if (
             any(x.endswith((b"/wilderness.py", b"/run_wilderness.py")) for x in args)
             and b"run" in args
@@ -552,7 +555,7 @@ def locked_control(action):
         if job == "pursuit":
             invoke(CLI, "pursuit", "stop")
             return 202, "Pursuit pause requested. Active blocks will finish."
-        if job not in ("training", "wilderness"):
+        if job not in ("training", "wilderness", "research"):
             return 409, "No active trainer to pause."
         invoke(CLI, "stop")
         return 202, "Pause requested. Active blocks will finish."
@@ -572,7 +575,7 @@ def locked_control(action):
         return 409, "Training, tuning or a build is already active."
     if action.isdecimal() and int(action) > capacity():
         return 409, "Insufficient CPU or memory for this worker count."
-    if action in ("auto", "rotate") and not (DATA / "current/tuning.json").is_file():
+    if action in ("auto", "rotate", "research") and not (DATA / "current/tuning.json").is_file():
         return 409, "Tune this release first."
     if action == "rotate":
         release = str((DATA / "current").resolve(strict=True))
@@ -655,6 +658,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(401, {})
             if not post and self.path == "/api/resources":
                 return self.send(200, resources.history(DATA))
+            if not post and self.path == "/api/research":
+                reports = sorted((run_directory() / "research").glob("study-???/review.json"))
+                if not reports:
+                    return self.send(404, {})
+                return self.send(200, json.loads(reports[-1].read_bytes()))
             if not post and self.path == "/api/history":
                 return self.send(200, archive())
             match = re.fullmatch(r"/api/breakthrough/([0-9]{1,6})", self.path)

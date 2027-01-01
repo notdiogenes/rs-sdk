@@ -28,6 +28,22 @@ class Watchdog(TestCase):
         )
         self.invoke.reset_mock()
 
+    def test_manual_study(self):
+        self.busy.return_value = True
+        self.assertEqual(portal.control("research")[0], 409)
+        self.busy.return_value = False
+        self.assertEqual(portal.control("research")[0], 202)
+        self.invoke.assert_called_once_with(
+            "systemctl", "--user", "start", "rs-pvp-job@research.service"
+        )
+        self.assertFalse(portal.watchdog_state()["enabled"])
+        self.invoke.reset_mock()
+        portal.watchdog()
+        self.invoke.assert_not_called()
+        with patch.object(portal, "activity", return_value="research"):
+            self.assertEqual(portal.control("pause")[0], 202)
+            self.invoke.assert_called_once_with(portal.CLI, "stop")
+
     def test_reload_recovers_only_idle_rotation(self):
         portal.watchdog()
         self.invoke.assert_called_once_with(

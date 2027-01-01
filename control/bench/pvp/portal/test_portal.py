@@ -10,6 +10,16 @@ import server as s
 
 
 class Portal(unittest.TestCase):
+    def test_study_export(self):
+        self.assertEqual(self.call("research")[0], 401)
+        self.login()
+        self.assertEqual(self.call("research")[0], 404)
+        folder = s.run_directory() / "research/study-001"
+        folder.mkdir(parents=True)
+        (folder / "review.json").write_text('{"phase":"review"}')
+        (folder / "parent.json").write_text('{"private":true}')
+        self.assertEqual(self.call("research"), (200, {"phase": "review"}))
+
     def test_archive(self):
         path = "breakthrough/19"
         self.assertEqual(self.call(path)[0], 401)

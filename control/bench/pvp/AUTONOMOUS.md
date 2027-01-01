@@ -1,5 +1,17 @@
 # Autonomous PvP combat training
 
+## Agent-led studies with manual review
+
+Pause continuous training and wait for idle. Sync & update installs the [study](research.py) without changing the pinned engine. **Launch study** submits only the plan installed from main, under the trainer lock, with watchdog recovery disarmed. It runs to one review point. Pause drains started batches. Launch study resumes the same plan. A completed plan is a no-op on relaunch. Standard Resume remains the separate continuous job.
+
+Study 001 asks whether jointly perturbing intent hides improvements. It verifies the existing Wilderness checkpoint, audits completed validation and Referee records, then runs eight generations of 64 openings at depth 30 against the parent and a distinct prior winner or frozen exploratory opponent. For both signs, compare all nonempty subsets of the original combat and intent proposal and the pursuit, spells and intent proposal. This yields 21 policies including the parent, 5,376 fights per generation and 43,008 practice fights. Tasks use at most four seeds to fit the 384-game simulator request limit. Saves still use eight. No tactical rewards or action targets.
+
+Use **Download study JSON** or inspect matched comparisons in the signed-in portal. Each round lists scores and intent counts. Labels give the proposal family, sign and changed fields after the slash. `w` means pursuit. Each contrast measures the point change from adding the matching intent perturbation, paired by seed, seat and opponent. Improved and worse count whole seeds. Repeated signs, generations and subsets share data. Treat these as exploratory. Check for inactive specialists using intent counts. Historical failed checks can overlap.
+
+Distinct generation winners face the unchanged protocol 4 screen against hunter, runner and incumbent in that order. At most one frozen candidate enters the [independent Referee](wilderness_combat_referee.py) on disjoint seeds. A pass saves evidence only. Study files stay under `runs/research/study-001`. No study writes to the champion, deployment or other ledgers. The prior run remains resumable.
+
+Wait for the operator's nudge. Review the results and record the decision in [#235](https://github.com/notdiogenes/rs-sdk/issues/235) before designing another study. Use a new plan number and unused seed block. There is no timed review or automatic successor.
+
 ## Wilderness combat · protocol 4
 
 The dedicated runner uses [Wilderness self-play](wilderness.py). Both seats enter combat before a learned [selector](wilderness.ts.in) chooses how to continue. Each fighter can keep fighting, pursue, withdraw or re-engage. It chooses independently every six decisions after the initial exchange. Combat actions still respond every tick. Neither fighter sees the opponent's inventory, the simulator seed or the server logout clock.

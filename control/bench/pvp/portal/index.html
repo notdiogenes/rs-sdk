@@ -42,8 +42,9 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div class="grid" id="cards"></div>
 <section id="controls"><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="rotate">Wilderness · tuned + watchdog</option><option value="auto">Wilderness · tuned</option></select>
-<button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
+<button id="research" disabled>Launch study</button><button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="batch"></p><details id="watchEvents"><summary>Watchdog history</summary><div id="events"></div></details><p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
+<section id="study" hidden></section>
 <section><div class="flex"><h2>Resource usage</h2><a href="/api/resources" download="wilderness-resources.json" style="color:inherit">Download 24h JSON</a></div>
 <p id="usage"></p><p id="capacity"></p><p id="throughput"></p></section>
 <section><div class="flex"><h2>Archived weapon breakthroughs and cycles</h2><button id="loadHistory">Load history</button></div>
@@ -56,6 +57,53 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
 let upgrading=false,csrf='',pending=false,loading=false,interval=30000,next=0
+function researchReport(d){
+  const study=d.research, active=d.activity==='research'
+  const box=$('study')
+  const opened=box.querySelector('details')?.open
+  box.replaceChildren()
+  box.hidden=!study
+  if(!study)return
+  const rounds=study.rounds||[],v=study.validation,r=study.verdict
+  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':study.stage||study.phase)
+  element(box,'h2',title)
+  element(box,'p',study.plan.question)
+  element(box,'p',fmt(study.fights)+' saved fights · '+rounds.length+'/'+study.plan.generations+' generations complete · '+study.workers+' workers · up to '+study.size+' seeds per task')
+  if(study.error)element(box,'p',study.error,'bad')
+  if(study.phase==='paused')element(box,'p','Paused · Launch study to continue')
+  if(study.phase==='review')element(box,'p',study.outcome+' · No further job queued. Champion and deployment unchanged.','good')
+  if(study.history){
+    const missed={}
+    for(const h of study.history)for(const c of h.screen||[])for(const key of c.failed)missed[key]=(missed[key]||0)+1
+    element(box,'p','Prior validation · '+study.history.length+' cycles · missed checks by candidate (overlap possible) · '+Object.entries(missed).map(([k,n])=>k+' '+n).join(' · '))
+  }
+  for(const [i,g] of rounds.entries()){
+    const best=g.scores[g.winner]
+    element(box,'p','Generation '+(i+1)+' · '+g.labels[g.winner]+' · '+(best.points-g.scores[0].points)+' points vs parent · '+best.games+' starts each')
+  }
+  if(v)for(const c of v.screen)element(box,'p','Validation · generation '+v.generations[c.index]+' · '+(c.failed.length?'missed '+c.failed.join(', '):'eligible'))
+  if(r)element(box,'p','Study Referee · '+Object.values(r.checks).filter(Boolean).length+'/6 · '+fmt(r.fights)+' fights')
+  const details=element(box,'details','')
+  element(details,'summary','Inspect matched comparisons and validation results')
+  details.open=!!opened
+  element(details,'pre',JSON.stringify({rounds:rounds.map(g=>g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
+  const link=element(box,'a','Download study JSON')
+  link.href='/api/research'
+  link.download='study-'+study.plan.number+'.json'
+  link.style.color='inherit'
+  if(active||d.activity==='idle'){
+    $('phase').textContent=title+(active&&study.stop_requested?' · stopping':'')
+    $('throughput').textContent=''
+    $('batch').textContent='Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review only'
+    $('cards').firstElementChild.querySelector('small').textContent='Prior Wilderness fights'
+    $('cards').firstElementChild.querySelectorAll('p').forEach(p=>p.remove())
+    $('cards').children[1].querySelector('small').textContent='Prior cycles'
+    for(const id of ['checks','history','scores']){
+      const h=$(id).querySelector('h2')
+      if(h)h.textContent='Prior run · '+h.textContent
+    }
+  }
+}
 function resources(d){
   const select=$('mode'),limit=d.max_workers??0
   while(select.options.length>limit+2)select.remove(select.options.length-1)
@@ -359,7 +407,10 @@ function draw(d){
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
   for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
   }
-  interval=upgrading?3000:a==='tuning'?5000:30000
+  $('research').disabled=$('mode').disabled||!t
+  if(a==='research')$('pause').disabled=pending||!!d.research?.stop_requested
+  researchReport(d)
+  interval=upgrading?3000:['research','tuning'].includes(a)?5000:30000
   $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every '+interval/1000+'s'
 }
 async function api(route,data){
@@ -486,8 +537,8 @@ $('login').onsubmit=async e=>{
   finally{$('password').value=''}
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
-for(const id of ['pause','resume','tune','update'])$(id).onclick=async()=>{
-  const prompt=id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+for(const id of ['pause','resume','tune','update','research'])$(id).onclick=async()=>{
+  const prompt=id==='research'?'Run or resume the installed study once, then stop for manual review? This disables automatic recovery.':id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{

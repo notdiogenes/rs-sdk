@@ -1,0 +1,150 @@
+import gzip
+import json
+import os
+from pathlib import Path
+import tempfile
+from unittest import TestCase, skipUnless
+from unittest.mock import patch
+import progress
+import research as r
+
+w, a = r.w, r.a
+
+
+class Research(TestCase):
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.source = self.home / "wilderness"
+        self.root = self.home / "research/study-995"
+        self.plan = dict(r.PLAN, number=995, generations=1, openings=16)
+        self.parent = w.initial(self.home)
+        key = a.checkpoint_id(self.parent)
+        self.state = dict(
+            source=w.version(),
+            champion=self.parent,
+            origin=self.parent,
+            initial=key,
+            digest=key,
+            next=0,
+        )
+        a.write(self.source / "state.json", self.state)
+
+    def test_projections(self):
+        variants = r.population(self.parent, 3350002048, 0, 8)
+        self.assertEqual(len(variants), 21)
+        for label, p in list(variants.items())[1:]:
+            group, fields = label.split("/")
+            expected = set(fields.split("+"))
+            self.assertEqual({k for k in p if p[k] != self.parent[k]}, expected)
+            for key in expected:
+                self.assertEqual(p[key], variants[group + "/" + key][key])
+        self.assertEqual(self.parent, w.initial(self.home))
+
+    def test_fresh_seeds(self):
+        training, *rest = r.schedule(r.PLAN)
+        seeds = [
+            s
+            for design in training + rest
+            for _, _, start, n in design
+            for s in range(start, start + n)
+        ]
+        self.assertEqual(len(seeds), 1280)
+        self.assertEqual(len(set(seeds)), 1280)
+        self.assertGreater(min(seeds), w.BASE + 24000 * w.STRIDE)
+        self.assertLess(max(seeds), r.schedule(dict(r.PLAN, number=2))[0][0][0][2])
+
+    def test_audit_and_contrasts(self):
+        folder = self.source / "cycle-000000"
+        a.write(folder / "summary.json", dict(cycle=0, outcome="screened-out"))
+        stage = folder / "validation"
+        a.write(stage / "inputs.json", {})
+        rows = [
+            dict(
+                seed=s,
+                side=d,
+                rival=k,
+                trial=i,
+                level=22,
+                kit="a",
+                opening=[],
+                loadout="b",
+                end="death" if i else "win",
+                intent=[1, 0, 0],
+                changes=0,
+                returns=0,
+            )
+            for s in (0, 1)
+            for d in (0, 1)
+            for k in (2, 3, 4)
+            for i in (0, 1)
+        ]
+        path = stage / "batch.json.gz"
+        path.write_bytes(gzip.compress(json.dumps(rows).encode()))
+        w.finish(stage, dict(games=len(rows), winner=None, scores=w.board(rows, 2)))
+        screen = r.audit(self.source)[0]["screen"][0]
+        self.assertEqual(set(screen["failed"]), {"margin", "kit", "rival", "level"})
+        name = "combat+/combat+intent"
+        delta = r.contrasts(rows, ["combat+/combat", name], [2, 3, 4])[name]
+        self.assertEqual(delta["points"], -2400)
+        self.assertEqual(delta["worse"], 2)
+        path.write_bytes(b"broken")
+        with self.assertRaises(ValueError):
+            r.audit(self.source)
+
+    def test_pause_resume_and_review(self):
+        def run(stopped):
+            r.run(self.root, self.source, self.plan, 1, 8, lambda: stopped)
+            return a.read(self.root / "review.json")
+
+        self.assertEqual(run(True)["phase"], "paused")
+        with (
+            patch.object(w, "play", return_value=[]),
+            patch.object(w, "finish"),
+            patch.object(r, "contrasts", return_value={}),
+            patch.object(w, "qualify") as referee,
+        ):
+            final = run(False)
+            self.assertEqual(final["phase"], "review")
+            self.assertEqual(final["outcome"], "screened-out")
+            self.assertEqual(final["size"], 4)
+            self.assertEqual(final, run(False))
+            referee.assert_not_called()
+        self.assertEqual(a.read(self.source / "state.json"), self.state)
+        self.assertEqual(
+            progress.research_snapshot(self.root.parent, 0)["phase"], "review"
+        )
+
+    @skipUnless(os.environ.get("PVP_RESEARCH_SMOKE"), "requires built simulator")
+    def test_live_practice(self):
+        # Use non-study seeds. Verify compact transport against the ordinary worker.
+        parent = self.parent
+        with r.runner.Scheduler(1) as scheduler:
+            for j in range(2):
+                seed = 3353000000 + 64 * j
+                pool = list(r.population(parent, seed, j, 8).values())
+                design = [("wilderness", "escape30", seed, 1)]
+                pairs = [(k, m) for k in range(21) for m in (21, 22)]
+                models = pool + [parent, pool[1]]
+                with patch.object(a, "simulate", scheduler.simulate):
+                    rows = w.play(
+                        self.home / f"round-{j + 1:02d}",
+                        design,
+                        models,
+                        pairs,
+                        1,
+                        lambda: False,
+                    )
+                self.assertEqual(len(rows), 84)
+                self.assertEqual(
+                    len(
+                        r.contrasts(
+                            rows, list(r.population(parent, seed, j, 8)), (21, 22)
+                        )
+                    ),
+                    8,
+                )
+                control = w.play(
+                    self.home / f"control-{j}", design, models, pairs, 1, lambda: False
+                )
+                self.assertEqual(a.checkpoint_id(rows), a.checkpoint_id(control))
+                parent = pool[3]

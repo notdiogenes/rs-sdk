@@ -514,6 +514,22 @@ def wilderness_snapshot(root, now):
     )
 
 
+def research_snapshot(root, now):
+    reports = sorted(root.glob("study-???/review.json"))
+    if not reports:
+        return None
+    path = reports[-1]
+    data = load(path)
+    total = recent = 0
+    for stage in path.parent.iterdir():
+        if stage.name in ("validation", "referee") or stage.name.startswith("round-"):
+            games, fresh, _ = count(stage, load(stage / "result.json"), now)
+            total += games
+            recent += fresh
+    data.update(fights=total, fps=recent / WINDOW, stop_requested=(root / "STOP").exists())
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(prog="rs-pvp progress", description=__doc__)
     parser.add_argument("--json", action="store_true", help="print a JSON snapshot")
@@ -526,6 +542,7 @@ def main():
         data = snapshot(ROOT, now)
         data["pursuit"] = pursuit_snapshot(ROOT.parent / "pursuit", now)
         data["wilderness"] = wilderness_snapshot(ROOT.parent / "wilderness", now)
+        data["research"] = research_snapshot(ROOT.parent / "research", now)
         data["rotation"] = load(ROOT.parent / "rotation.json")
         for task, report in (
             ("autonomous", data),

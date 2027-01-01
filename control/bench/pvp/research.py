@@ -1,0 +1,285 @@
+"""One versioned, manually launched Wilderness study per review."""
+
+import gzip
+import json
+from itertools import combinations
+from pathlib import Path
+import signal
+import sys
+from unittest.mock import patch
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
+import run_wilderness as runner
+
+w, a = runner.w, runner.a
+BASE = 3350000000
+PLAN = dict(
+    number=1,
+    generations=8,
+    openings=64,
+    question="Does changing intent mask improvements in individual specialists?",
+)
+ROOT = Path("runs/research")
+
+
+def schedule(plan):
+    number, n, m = (plan[k] for k in ("number", "generations", "openings"))
+    if not (1 <= number <= 999 and 1 <= n <= 8 and m in (16, 32, 64)):
+        raise ValueError("Invalid study budget")
+    seed = BASE + 2048 * number
+    return (
+        [w.blocks(seed + i * 64, m, practice=True) for i in range(n)],
+        w.blocks(seed + 512, 128),
+        w.blocks(seed + 640, 384),
+        w.blocks(seed + 1024, 256),
+    )
+
+
+def population(parent, seed, generation, rounds):
+    # Project the same signed perturbation onto every nonempty subset.
+    raw = w.population(parent, seed, generation, rounds)
+    pool = {"parent": parent}
+    for start, keys in ((5, ("combat", "intent")), (7, ("w", "spells", "intent"))):
+        for idx, sign in enumerate(("+", "-")):
+            proposal = raw[start + idx]
+            for size in range(1, len(keys) + 1):
+                for fields in combinations(keys, size):
+                    name = keys[0] + sign + "/" + "+".join(fields)
+                    pool[name] = dict(parent, **{k: proposal[k] for k in fields})
+    return pool
+
+
+def contrasts(rows, labels, ids):
+    """Matched effect of adding intent to an otherwise identical proposal."""
+    result = {}
+    for trial, label in enumerate(labels):
+        if not label.endswith("+intent"):
+            continue
+        control = labels.index(label.removesuffix("+intent"))
+        pair = [
+            dict(r, trial=int(r["trial"] == trial))
+            for r in rows
+            if r["trial"] in (control, trial)
+        ]
+        values, groups = w.ref.matched(pair, ids)
+        diff = list(values.values())
+        result[label] = dict(
+            points=sum(diff),
+            improved=sum(x > 0 for x in diff),
+            worse=sum(x < 0 for x in diff),
+            seeds=len(diff),
+            delta=groups,
+        )
+    return result
+
+
+def comparisons(rows, scores, ids):
+    """Protocol 4 validation, with an explanation for every screened policy."""
+    out = []
+    for i in range(1, len(scores)):
+        subset = [
+            dict(r, trial=int(r["trial"] == i)) for r in rows if r["trial"] in (0, i)
+        ]
+        paired, groups = w.ref.matched(subset, ids)
+        values = w.np.array(list(paired.values()))
+        se = float(values.std(ddof=1) / w.np.sqrt(len(values)))
+        checks = {k: min(v.values()) >= 0 for k, v in groups.items()}
+        checks.update(
+            margin=float(values.mean()) > se,
+            timeouts=scores[i]["outcomes"].get("timeout", 0)
+            <= scores[0]["outcomes"].get("timeout", 0),
+        )
+        out.append(
+            dict(
+                index=i,
+                mean=float(values.mean()),
+                se=se,
+                failed=[k for k, v in checks.items() if not v],
+                delta=groups,
+            )
+        )
+    return out
+
+
+def audit(source):
+    """Reconstruct prior screens using completed, hash-checked stages only."""
+    history = []
+    for folder in sorted(source.glob("cycle-*")):
+        if not (folder / "summary.json").exists():
+            continue
+        item = a.read(folder / "summary.json")
+        stage = folder / "validation"
+        val = a.load_stage(stage)
+        if val:
+            rows = []
+            for name in val["records"]:
+                with gzip.open(stage / name) as f:
+                    rows.extend(json.load(f))
+            n = len(val["scores"])
+            item["screen"] = comparisons(rows, val["scores"], range(n, n + 3))
+            item["winner"] = val["winner"]
+        verdict = a.load_stage(folder / "referee")
+        if verdict:
+            item["verdict"] = {
+                k: verdict[k] for k in ("lower", "delta", "directDelta", "checks")
+            }
+        history.append(item)
+    return history
+
+
+def study(root, state, plan, workers, stop, report):
+    training, validation, matched, direct = schedule(plan)
+    champion = state["champion"]
+    history = [champion]
+    report["rounds"] = []
+
+    def begin(phase, stage):
+        if stop():
+            raise a.Paused
+        report.update(phase=phase, stage=stage.name)
+        a.write(root / "review.json", report)
+
+    for j, design in enumerate(training):
+        folder = root / f"round-{j + 1:02d}"
+        parent = history[-1]
+        seed = design[0][2]
+        variants = population(parent, seed, j, len(training))
+        pool = list(variants.values())
+        # Same two opponents for every comparison. Avoid duplicate opponents.
+        rival = next(
+            (p for p in reversed(history) if p != parent),
+            w.population(parent, seed, j, len(training))[1],
+        )
+        n = len(pool)
+        pairs = [(i, k) for i in range(n) for k in (n, n + 1)]
+        begin("practice", folder)
+        rows = w.play(folder, design, pool + [parent, rival], pairs, workers, stop)
+        scores = w.board(rows, n)
+        best = w.ranking(scores, range(n))
+        result = dict(
+            games=len(rows),
+            scores=scores,
+            labels=list(variants),
+            winner=best,
+            contrasts=contrasts(rows, list(variants), (n, n + 1)),
+            ticks=sum(r["ticks"] for r in rows),
+        )
+        w.finish(folder, result.copy())
+        w.frozen(folder / "winner.json", pool[best])
+        report["rounds"].append(result)
+        history.append(pool[best])
+
+    contenders = []
+    for p in history:
+        if p not in contenders:
+            contenders.append(p)
+    if len(contenders) == 1:
+        report["outcome"] = "screened-out"
+        report["reason"] = "Incumbent won all generations"
+        return
+    folder = root / "validation"
+    begin("validation", folder)
+    rivals = [w.specialist(state["origin"], k) for k in (1, 2)] + [champion]
+    count = len(contenders)
+    ids = list(range(count, count + 3))
+    pairs = [(i, k) for i in range(count) for k in ids]
+    rows = w.play(
+        folder, validation, contenders + rivals, pairs, workers, stop, held=True
+    )
+    scores = w.board(rows, count)
+    screen = comparisons(rows, scores, ids)
+    eligible = [x["index"] for x in screen if not x["failed"]]
+    selected = w.ranking(scores, eligible) if eligible else None
+    result = dict(
+        games=len(rows),
+        scores=scores,
+        screen=screen,
+        winner=selected,
+        generations=[history.index(p) for p in contenders],
+    )
+    w.finish(folder, result.copy())
+    report["validation"] = result
+    if selected is None:
+        report["outcome"] = "screened-out"
+        return
+
+    candidate = contenders[selected]
+    w.frozen(root / "candidate.json", candidate)
+    report["candidate"] = a.checkpoint_id(candidate)
+    folder = root / "referee"
+    begin("referee", folder)
+    verdict = w.qualify(
+        folder, champion, candidate, rivals, matched, direct, workers, stop
+    )
+    report["verdict"] = {
+        k: v for k, v in verdict.items() if k not in ("inputs", "records")
+    }
+    report["outcome"] = "qualified" if verdict["passed"] else "rejected"
+
+
+def run(root, source, plan, workers, size, stop):
+    # A compact request must fit in one team_study batch (384 games).
+    size = min(size, 4)  # 21 policies x 2 opponents x 2 seats x 4 openings
+    with a.exclusive(root):
+        review = root / "review.json"
+        if review.exists() and a.read(review)["phase"] == "review":
+            return
+        report = dict(plan=plan, phase="audit", workers=workers, size=size)
+        try:
+            state = a.read(source / "state.json")
+            for key, digest in (("champion", "digest"), ("origin", "initial")):
+                if a.checkpoint_id(state[key]) != state[digest]:
+                    raise ValueError("Invalid source checkpoint")
+            if state["source"] != w.version():
+                raise ValueError("Wilderness version mismatch")
+            manifest = dict(
+                plan=plan,
+                parent=state["digest"],
+                initial=state["initial"],
+                source=state["source"],
+                runner=w.sim.P.sha(Path(__file__)),
+                completed=state["next"],
+            )
+            w.frozen(root / "manifest.json", manifest)
+            w.frozen(root / "parent.json", state["champion"])
+            report["manifest"] = manifest
+            a.write(review, report)
+            report["history"] = audit(source)
+            with (
+                runner.Scheduler(size) as scheduler,
+                patch.object(a, "simulate", scheduler.simulate),
+            ):
+                study(root, state, plan, workers, stop, report)
+            report.update(phase="review", stage=None)
+        except a.Paused:
+            report["phase"] = "paused"
+        except Exception as exc:
+            report.update(phase="failed", error=str(exc)[:300])
+            raise
+        finally:
+            a.write(review, report)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:]:
+        raise SystemExit("Research uses the installed plan only")
+    marker = ROOT / "STOP"
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: marker.touch())
+    profile = a.read(Path.cwd().parents[3] / "tuning.json")
+    config = profile["winner"]["config"]
+    workers = min(runner.capacity(), config[0] * config[1])
+    if (
+        workers < 1
+        or profile.get("workload") != "wilderness"
+        or config[2] not in (1, 2, 4, 8)
+    ):
+        raise SystemExit("Need a valid Wilderness profile and available workers")
+    run(
+        ROOT / f"study-{PLAN['number']:03d}",
+        w.ROOT,
+        PLAN,
+        workers,
+        config[2],
+        marker.exists,
+    )

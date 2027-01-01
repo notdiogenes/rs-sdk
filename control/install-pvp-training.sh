@@ -13,6 +13,7 @@ rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
+rs-pvp research       Run the installed study once, then wait for review
 rs-pvp rotate         Resume tuned Wilderness under the watchdog lock
 rs-pvp run --auto     Resume with the winning profile from tune
 rs-pvp run [options]  Train Wilderness [--workers N] [--cycles N]
@@ -30,7 +31,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|portal|check|tune|run|rotate|pursuit|status|stop|progress|update-launcher) ;;
+    setup|sync|prepare|portal|check|tune|run|research|rotate|pursuit|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -223,7 +224,7 @@ install_launcher() (
     install -m 0600 "$(dirname "$source")/wilderness_handoff.py" "$staging/rs-pvp-pursuit.py"
     git -C "$(dirname "$source")" rev-parse --short=12 HEAD > "$staging/rs-pvp-revision"
     install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
-    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_capacity.py run_wilderness.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
+    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_capacity.py run_wilderness.py research.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
         install -m 0600 "$(dirname "$source")/$helper" "$staging/$helper"
         mv -Tf "$staging/$helper" "$HOME/.local/bin/$helper"
     done
@@ -264,12 +265,18 @@ if [[ $action == setup ]]; then
     done
     install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
-elif [[ $action == rotate ]]; then
+elif [[ $action == rotate || $action == research ]]; then
     exec 8>"$home/trainer.lock"
     flock -n 8 || die "A run or build is already active."
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
     [[ -s "$selected/tuning.json" ]] || die "Run rs-pvp tune first."
+    if [[ $action == research ]]; then
+        [[ $# == 0 ]] || die "Use the installed research plan."
+        mkdir -p runs/research
+        rm -f runs/research/STOP
+        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/research.py"
+    fi
     rm -f runs/rotation.stop runs/wilderness/STOP
     exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/run_wilderness.py" run
 elif [[ $action == pursuit ]]; then
@@ -291,6 +298,7 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     if [[ $action == stop ]]; then
         mkdir -p runs
         touch runs/rotation.stop
+        if [[ -d runs/research ]]; then touch runs/research/STOP; fi
         if [[ -d runs/wilderness ]]; then touch runs/wilderness/STOP; fi
         if [[ -d runs/autonomous ]]; then touch runs/autonomous/STOP; fi
         if [[ -d runs/pursuit ]]; then touch runs/pursuit/STOP; fi
