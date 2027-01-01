@@ -1,0 +1,581 @@
+{
+  "cycle": 19,
+  "release": "34f3407372f6185d16fed5efa7099b6bf969aa43",
+  "bundleSha256": "d7d96a0cb4822f2a43d76e96b35ce4942f093967efa4ffc8460d585baf80bf7b",
+  "candidate": "96e9af809fd70fe440d5c1c081e927a99f0455607f3874747d65aef570974ab9",
+  "baseline": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "parent": "30802fcb15c4220af311667bc5b9df42a2563e627da79831729792ea490a1705",
+  "lineup": {
+    "version": 1,
+    "weapons": [
+      1231,
+      4151,
+      4153
+    ],
+    "excluded": [
+      1305
+    ],
+    "energy": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ]
+  },
+  "roundSelections": [
+    6,
+    8,
+    3,
+    0,
+    0,
+    5,
+    8,
+    0
+  ],
+  "parentCycles": [
+    8,
+    17,
+    14,
+    9
+  ],
+  "selected": 4,
+  "validationWins": {
+    "gamesEach": 384,
+    "baseline": 188,
+    "champion": 194,
+    "candidate": 200
+  },
+  "checks": {
+    "allCombat": true,
+    "duel": true,
+    "headToHead": true,
+    "noExtraTimeouts": true,
+    "noKitLoss": true,
+    "noVenueLoss": true
+  },
+  "fights": 7808,
+  "seeds": 704,
+  "comparison": {
+    "against/patched v16.5": {
+      "incumbent": {
+        "success": 277,
+        "starts": 576,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 290,
+        "starts": 576,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.022569444444444444,
+        "interval975": [
+          -0.001736111111111111,
+          0.046875
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "against/v15.3": {
+      "incumbent": {
+        "success": 302,
+        "starts": 576,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 316,
+        "starts": 576,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.024305555555555556,
+        "interval975": [
+          0.001736111111111111,
+          0.04861111111111111
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "against/v16": {
+      "incumbent": {
+        "success": 302,
+        "starts": 576,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 309,
+        "starts": 576,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.012152777777777778,
+        "interval975": [
+          -0.012152777777777778,
+          0.036458333333333336
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "against/v16.3": {
+      "incumbent": {
+        "success": 295,
+        "starts": 576,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 305,
+        "starts": 576,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.017361111111111112,
+        "interval975": [
+          -0.008680555555555556,
+          0.043402777777777776
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "against/v16.4": {
+      "incumbent": {
+        "success": 298,
+        "starts": 576,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 312,
+        "starts": 576,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.024305555555555556,
+        "interval975": [
+          -0.001736111111111111,
+          0.052083333333333336
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "arena": {
+      "incumbent": {
+        "success": 493,
+        "starts": 960,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 513,
+        "starts": 960,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.020833333333333332,
+        "interval975": [
+          0,
+          0.04375
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "combat": {
+      "incumbent": {
+        "success": 1474,
+        "starts": 2880,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 1532,
+        "starts": 2880,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.02013888888888889,
+        "interval975": [
+          0.004509548611111114,
+          0.03611111111111111
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "competing": {
+      "incumbent": {
+        "success": 688,
+        "starts": 1440,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 715,
+        "starts": 1440,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.01875,
+        "interval975": [
+          -0.005555555555555556,
+          0.043055555555555555
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "direct": {
+      "incumbent": {
+        "success": 375,
+        "starts": 768,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 397,
+        "starts": 768,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.028645833333333332,
+        "interval975": [
+          -0.0026041666666666665,
+          0.061197916666666664
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "direct/arena": {
+      "incumbent": {
+        "success": 124,
+        "starts": 256,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 132,
+        "starts": 256,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.03125,
+        "interval975": [
+          -0.0234375,
+          0.0859375
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "direct/duel": {
+      "incumbent": {
+        "success": 139,
+        "starts": 256,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 144,
+        "starts": 256,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.01953125,
+        "interval975": [
+          -0.01171875,
+          0.05078125
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "direct/wilderness": {
+      "incumbent": {
+        "success": 112,
+        "starts": 256,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 121,
+        "starts": 256,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.03515625,
+        "interval975": [
+          -0.03515625,
+          0.10546875
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "duel": {
+      "incumbent": {
+        "success": 517,
+        "starts": 960,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 542,
+        "starts": 960,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.026041666666666668,
+        "interval975": [
+          0.005208333333333333,
+          0.05
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "escape": {
+      "incumbent": {
+        "success": 70,
+        "starts": 128,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 70,
+        "starts": 128,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.0,
+        "interval975": [
+          0,
+          0
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "maul": {
+      "incumbent": {
+        "success": 342,
+        "starts": 720,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 365,
+        "starts": 720,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.03194444444444444,
+        "interval975": [
+          -0.001388888888888889,
+          0.06388888888888888
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "native": {
+      "incumbent": {
+        "success": 280,
+        "starts": 360,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 290,
+        "starts": 360,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.027777777777777776,
+        "interval975": [
+          -0.011111111111111112,
+          0.058333333333333334
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "pursuit": {
+      "incumbent": {
+        "success": 76,
+        "starts": 128,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 76,
+        "starts": 128,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.0,
+        "interval975": [
+          0,
+          0
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "reconstructed": {
+      "incumbent": {
+        "success": 172,
+        "starts": 360,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 192,
+        "starts": 360,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.05555555555555555,
+        "interval975": [
+          0.002777777777777778,
+          0.1111111111111111
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "unseen": {
+      "incumbent": {
+        "success": 334,
+        "starts": 720,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 335,
+        "starts": 720,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.001388888888888889,
+        "interval975": [
+          -0.015277777777777777,
+          0.018055555555555554
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    },
+    "wilderness": {
+      "incumbent": {
+        "success": 464,
+        "starts": 960,
+        "timeout": 0
+      },
+      "challenger": {
+        "success": 477,
+        "starts": 960,
+        "timeout": 0
+      },
+      "success": {
+        "delta": 0.013541666666666667,
+        "interval975": [
+          -0.021875,
+          0.04895833333333333
+        ]
+      },
+      "timeout": {
+        "delta": 0,
+        "interval975": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -348,7 +348,20 @@ async function inspectCycle(n){
       const change=100*(b.success/b.starts-a.success/a.starts)
       for(const v of [key,a.success+'/'+a.starts,b.success+'/'+b.starts,(change>0?'+':'')+change.toFixed(2)+' pp',success?.interval975?.map(x=>(100*x).toFixed(2)).join(' to ')||'—',a.timeout+' → '+b.timeout])element(row,'td',v)
     }
-    element(box,'p','Bundle SHA-256 · '+hash)
+    const archived=result.archive
+    if(archived?.checks){
+      const missed=Object.keys(archived.checks).filter(k=>!archived.checks[k])
+      element(box,'h3','GitHub archive · Independent confirmation · '+(6-missed.length)+'/6')
+      element(box,'p',fmt(archived.fights)+' fights · '+fmt(archived.seeds)+' fresh seeds · '+(missed.length?'Research only · Missed '+missed.join(', '):'Passed · Release review required'),missed.length?'late':'good')
+      const follow=table.cloneNode(false)
+      box.append(follow)
+      follow.append(tr.cloneNode(true))
+      for(const [key,{incumbent:a,challenger:b,success}] of Object.entries(archived.comparison)){
+        const row=element(follow,'tr','')
+        for(const v of [key,a.success+'/'+a.starts,b.success+'/'+b.starts,(100*success.delta).toFixed(2)+' pp',success.interval975.map(x=>(100*x).toFixed(2)).join(' to '),a.timeout+' → '+b.timeout])element(row,'td',v)
+      }
+    }else element(box,'p',archived?.error||'No confirmation in the synced GitHub archive')
+    element(box,'p','Original bundle SHA-256 · '+hash)
     element(box,'button','Download JSON').onclick=()=>{
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/json'}))

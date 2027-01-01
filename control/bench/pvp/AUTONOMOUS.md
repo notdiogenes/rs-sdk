@@ -80,17 +80,23 @@ Throughput is completed fights divided by seconds in this trial. Estimated time 
 
 The leaderboard ranks timings, shows percentage throughput change from the original scheduler, and compares each trial's ordered fight digest to the baseline. A failed comparison stops tuning without replacing the saved profile. The tuning test uses temporary fights and never adds to training totals. Portal-launched tuning returns to idle. Choose **Tuned settings** and **Resume** to train with the saved winner.
 
-## Upgrade an existing search to use near misses
+## Cycle history and release review
 
-On the training VPS, use a second SSH session as the training account. Keep any original training terminal open. Install the helpers, refresh the portal, then request a graceful pause.
+**Sync & update** installs the launcher and refreshes the portal. A running rotation starts a fresh child after each completed cycle. Leave healthy rotation running. The portal shows the installed revision, active worker revision when available and pinned simulator separately. Older workers can report an unknown revision. For a standalone run, **Pause** drains active batches. Once idle, resume the same mode and worker settings to load the installation. A deliberate pause disarms recovery. [Launcher](../../install-pvp-training.sh) · [Rotation](rotation.py) · [Portal](portal/server.py)
+
+Open **Load history → Inspect cycle → Download JSON** while signed in. Record the displayed original bundle SHA-256. The [export](portal/server.py) checks the summary, model digest, validation winner and six original checks. The synced repository contributes a separate confirmation table. Sync pulls from GitHub. It never publishes a checkpoint or changes a deployment.
+
+Run the [offline checker](confirm_breakthrough.py) from this directory with the simulator built, using the exact downloaded file and checksum. Include each prior champion in roster order with an additional `--earlier EXPORT SHA256` argument.
 
 ```sh
-rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update && rs-pvp stop
+python3 confirm_breakthrough.py "$export_file" "$bundle_sha256" --workers 2
 ```
 
-Wait for the [portal](portal/index.html) to report **Idle** and check `rs-pvp status` for **paused**. Reload the tab, select **Tuned settings** and click **Resume**. Alternatively run `rs-pvp run --auto` in the terminal. Use one start method. Without a tuning profile, use the previous worker count. For a CLI-only install, omit the portal update and use the terminal.
+The checker reserves one fixed 704-seed panel per cycle from 19 through 115 within the range 4131500000–4131599999. It resumes its own ledger under `runs/confirmation`. The same candidate and roster must pass all six checks again before version review. Keep research evidence under `breakthroughs/cycle-NNNNNN/`. Preserve the original bundle separately. [Cycle 19](breakthroughs/cycle-000019/README.md) documents the first confirmation.
 
-The running process needs one restart to load the new search code. The stop request drains active blocks. This update keeps the release, tuner fingerprint, champion, completed batches and next seed reservation. Skip `prepare` and `tune`. Any cycle already started with the previous launcher finishes under the original sampling rules. The first new cycle writes `population.json` before starting self-play.
+## Search protocol 2
+
+[New cycles](search_protocol.py) freeze `search.json` before the first input. Older partial cycles retain their schedule. Each 10-block energy rotation covers all five energy settings for each weapon omission and both opponent assignments. A mirrored pair crosses active rows from a validation winner with the current policy. Two unchanged generations double that pair's step. The original dragon-longsword exclusion, pinned release, tuning profile and independent Referee stay in effect. [Weapons](near_misses.py) · [Pursuit](pursuit_entry.py)
 
 ## Upgrade a pinned search
 
@@ -155,8 +161,8 @@ The [search](pursuit_search.py) starts with the patched v16.5 hunter. Only its 9
 
 Every generation compares the incumbent with three pairs of opposing random changes, covering spells, pursuit and both. Selection maximizes terminal knockouts with fewer timeouts breaking ties. First casts, freeze timing, routes, damage and gear choices earn no reward. The portal measures opening requests on the first observed frame and records the first server-observed immobilization separately. Mean timings include only fights that reached the corresponding event. A request during immunity can still deal damage.
 
-- Four generations rotate frozen v15.3 and v16.3 runners across both seats, PvP Arena and Wilderness at levels 22 and 30. Each hunter gets 64 starts per generation. Duel has no escape objective.
-- Fresh validation compares distinct winners with both the current specialist and the initial hunter, using 256 starts per entry. A candidate must beat both in total knockouts, match or improve each venue and level, and add no timeouts.
+- Eight generations in protocol 2 (four in the original schedule) rotate frozen v15.3 and v16.3 runners across both seats, PvP Arena and Wilderness at levels 22 and 30. Each hunter gets 64 starts per generation. Duel has no escape objective.
+- Fresh validation compares distinct winners with both the current specialist and the initial hunter, using 512 starts per entry in protocol 2 and 256 in the original schedule. A candidate must beat both in total knockouts, match or improve each venue and level, and add no timeouts.
 - Freeze the selected weights before independent testing. Each hunter gets 512 matched starts against v15.3 and v16.3 plus 768 separate starts against the v15 Escape policy used by Browser. Both hunters chase the same runners. The six **pursuit retention** checks require a positive lower bound on the paired 97.5% knockout difference, no venue or level decline, no opponent decline, no kit category decline, an advantage against the v15 runner, and no additional timeouts on either panel. Apply them against both the original and retained hunters when distinct.
 - A pass updates only the research checkpoint. [All six combat promotion checks](v164_equipment_referee.py#L215-L229), [expanded opponent coverage](rs_pvp_referee.py) and the weapon champion stay independent. No specialist changes Frontier, Browser or the weapon breakthrough counter.
 
@@ -202,7 +208,7 @@ The default run repeats until stopped. A subsequent run resumes the same search.
 ## Decisions
 
 1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation starts with 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
-2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 384 matched starts across all three venues. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
+2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 768 matched starts across all three venues in protocol 2 and 384 in the original schedule. Protocol 2 also requires a positive improvement exceeding one paired standard error against each control and no decline in any kit group. The paired unit is the seed. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
 3. The [expanded Referee](rs_pvp_referee.py) uses 704 fresh seeds and at least 7,808 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
 4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
 

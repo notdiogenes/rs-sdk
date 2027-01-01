@@ -64,6 +64,26 @@ class Portal(unittest.TestCase):
             s.hashlib.sha256(data["bundle"].encode()).hexdigest(), data["sha256"]
         )
         self.assertEqual(json.loads(data["bundle"])["model"], model)
+        self.assertIsNone(data["archive"])
+        folder = self.root / "main/control/bench/pvp/breakthroughs/cycle-000019"
+        folder.mkdir(parents=True)
+        (folder / "model.json").write_text(json.dumps(model))
+        (folder / "original-summary.json").write_text(json.dumps(report))
+        fresh = dict(
+            checks=dict(checks, duel=False),
+            candidate=key,
+            baseline="b",
+            passed=False,
+            comparison={},
+            fights=7808,
+            seeds=704,
+        )
+        (folder / "confirmation.json").write_text(json.dumps(fresh))
+        second = self.call(path)[1]
+        self.assertFalse(second["archive"]["checks"]["duel"])
+        self.assertEqual(second["sha256"], data["sha256"])
+        (folder / "model.json").write_text("{}")
+        self.assertIn("error", self.call(path)[1]["archive"])
         save("candidate.json", {})
         self.assertEqual(self.call(path)[0], 409)
         (root / "candidate.json").unlink()

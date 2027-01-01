@@ -282,6 +282,36 @@ def evidence(folder, name, optional=False):
     return json.loads(path.read_bytes())
 
 
+def repository_evidence(number, key):
+    folder = DATA / "main/control/bench/pvp/breakthroughs" / f"cycle-{number:06d}"
+    try:
+        if not folder.exists():
+            return None
+        original = evidence(folder, "original-summary.json")
+        result = evidence(folder, "confirmation.json")
+        model = evidence(folder, "model.json")
+        checks = result["checks"]
+        if (
+            hashlib.sha256(canonical(model).encode()).hexdigest() != key
+            or original["cycle"] != number
+            or original["candidate"] != key
+            or result["candidate"] != key
+            or result["baseline"] != original["baseline"]
+            or set(checks) != GATES
+            or any(type(v) is not bool for v in checks.values())
+            or result["passed"] != all(checks.values())
+        ):
+            raise ValueError()
+        return dict(
+            checks=checks,
+            comparison=result["comparison"],
+            fights=result["fights"],
+            seeds=result["seeds"],
+        )
+    except (KeyError, OSError, ValueError, TypeError):
+        return dict(error="Archive could not be verified")
+
+
 def archive(number=None):
     root = run_directory() / "autonomous"
     if root.is_symlink() or root.parent.is_symlink():
@@ -381,7 +411,11 @@ def archive(number=None):
         },
     )
     raw = canonical(bundle)
-    return dict(sha256=hashlib.sha256(raw.encode()).hexdigest(), bundle=raw)
+    return dict(
+        sha256=hashlib.sha256(raw.encode()).hexdigest(),
+        bundle=raw,
+        archive=repository_evidence(number, key),
+    )
 
 
 def watchdog_state():
