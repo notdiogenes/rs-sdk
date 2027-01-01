@@ -33,6 +33,7 @@ sys.path.insert(
     ),
 )
 from wilderness_capacity import bounds, capacity
+import study_queue
 
 HOME = Path.home()
 DATA = HOME / ".local/share/rs-pvp"
@@ -249,6 +250,8 @@ def snapshot():
         resources=resources.summary(DATA),
         update=update_state(),
         watchdog=watchdog_state(),
+        queue=study_queue.read(run_directory() / "research"),
+        presets=study_queue.PRESETS,
     )
     try:
         info["practice"] = json.loads(
@@ -575,7 +578,10 @@ def locked_control(action):
         return 409, "Training, tuning or a build is already active."
     if action.isdecimal() and int(action) > capacity():
         return 409, "Insufficient CPU or memory for this worker count."
-    if action in ("auto", "rotate", "research") and not (DATA / "current/tuning.json").is_file():
+    if (
+        action in ("auto", "rotate", "research")
+        and not (DATA / "current/tuning.json").is_file()
+    ):
         return 409, "Tune this release first."
     if action == "rotate":
         release = str((DATA / "current").resolve(strict=True))
@@ -658,8 +664,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(401, {})
             if not post and self.path == "/api/resources":
                 return self.send(200, resources.history(DATA))
+            study = re.fullmatch(r"/api/research/([0-9]{3})", self.path)
+            if not post and study:
+                path = (
+                    run_directory() / "research" / ("study-" + study[1]) / "review.json"
+                )
+                if not path.is_file():
+                    return self.send(404, {})
+                return self.send(200, json.loads(path.read_bytes()))
             if not post and self.path == "/api/research":
-                reports = sorted((run_directory() / "research").glob("study-???/review.json"))
+                reports = sorted(
+                    (run_directory() / "research").glob("study-???/review.json")
+                )
                 if not reports:
                     return self.send(404, {})
                 return self.send(200, json.loads(reports[-1].read_bytes()))
@@ -687,6 +703,25 @@ class Handler(BaseHTTPRequestHandler):
                     self.headers.get("X-CSRF", "").encode(), csrf.encode()
                 ):
                     return self.send(403, {})
+                if self.path == "/api/queue":
+                    root = run_directory() / "research"
+                    try:
+                        if body.get("action") == "add":
+                            number = study_queue.add(
+                                root, body.get("preset"), body.get("generations")
+                            )
+                            msg = f"Added study {number}."
+                        elif (
+                            body.get("action") == "remove"
+                            and type(body.get("number")) is int
+                        ):
+                            study_queue.remove(root, body["number"])
+                            msg = "Removed waiting study."
+                        else:
+                            return self.send(400, {})
+                    except ValueError as exc:
+                        return self.send(409, dict(message=str(exc)))
+                    return self.send(200, dict(message=msg), token)
                 if self.path == "/api/logout":
                     access.logout(token)
                     return self.send(200, {}, "")

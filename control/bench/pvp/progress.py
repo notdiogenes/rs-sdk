@@ -521,12 +521,38 @@ def research_snapshot(root, now):
     path = reports[-1]
     data = load(path)
     total = recent = 0
+    phases = {
+        key: dict(saved=0, goal=None) for key in ("practice", "validation", "referee")
+    }
     for stage in path.parent.iterdir():
         if stage.name in ("validation", "referee") or stage.name.startswith("round-"):
             games, fresh, _ = count(stage, load(stage / "result.json"), now)
             total += games
             recent += fresh
-    data.update(fights=total, fps=recent / WINDOW, stop_requested=(root / "STOP").exists())
+            key = "practice" if stage.name.startswith("round-") else stage.name
+            row = phases[key]
+            row["saved"] += games
+            manifest = load(stage / "inputs.json")
+            if manifest:
+                # Study 001 plays both seats against every rival. Validation
+                # includes only distinct winners, so use the actual roster.
+                seeds = sum(block[3] for block in manifest["blocks"])
+                actors = len(manifest["actors"])
+                if key == "practice":
+                    row["goal"] = (
+                        2 * seeds * (actors - 2) * 2 * data["plan"]["generations"]
+                    )
+                elif key == "validation":
+                    row["goal"] = 2 * seeds * (actors - 3) * 3
+                else:
+                    # 384 matched seeds x 12 fights plus 256 direct x 4.
+                    row["goal"] = 5632
+    data.update(
+        phases=phases,
+        fights=total,
+        fps=recent / WINDOW,
+        stop_requested=(root / "STOP").exists(),
+    )
     return data
 
 

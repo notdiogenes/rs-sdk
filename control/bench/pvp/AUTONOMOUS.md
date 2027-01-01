@@ -2,7 +2,9 @@
 
 ## Agent-led studies with manual review
 
-Pause continuous training and wait for idle. Sync & update installs the [study](research.py) without changing the pinned engine. **Launch study** submits only the plan installed from main, under the trainer lock, with watchdog recovery disarmed. It runs to one review point. Pause drains started batches. Launch study resumes the same plan. A completed plan is a no-op on relaunch. Standard Resume remains the separate continuous job.
+Pause continuous training and wait for idle. Sync & update installs the [runner](research.py) and [queue](study_queue.py) without changing the pinned engine. Pick the study type and two, four or eight generations. Add up to twelve unfinished studies in execution order, then choose **Start queue**. The trainer runs one study at a time under its existing lock, with automatic recovery disarmed. You can add more while running or remove waiting studies. Pause drains started batches. **Resume queue** continues interrupted work. A failure stops the queue for investigation. Standard Resume remains the separate continuous job.
+
+The portal shows saved fights and percentages separately for practice, validation and independent evaluation. The validation count depends on how many distinct winners advance. A skipped stage has no planned fights. Use each completed task's Report link for its original results. The queue stores task order in `runs/research/queue.json` and each study keeps a separate directory. Consecutive tasks start from the unchanged Wilderness champion, each with its own seed reservation. Combat-only and intent-only studies use nine policies. The combined study uses 21. Practice is split evenly between levels 22 and 30 except in the level 30 repeat.
 
 Study 001 asks whether jointly perturbing intent hides improvements. It verifies the existing Wilderness checkpoint, audits completed validation and Referee records, then runs eight generations of 64 openings at depth 30 against the parent and a distinct prior winner or frozen exploratory opponent. For both signs, compare all nonempty subsets of the original combat and intent proposal and the pursuit, spells and intent proposal. This yields 21 policies including the parent, 5,376 fights per generation and 43,008 practice fights. Tasks use at most four seeds to fit the 384-game simulator request limit. Saves still use eight. No tactical rewards or action targets.
 
@@ -10,7 +12,7 @@ Use **Download study JSON** or inspect matched comparisons in the signed-in port
 
 Distinct generation winners face the unchanged protocol 4 screen against hunter, runner and incumbent in that order. At most one frozen candidate enters the [independent Referee](wilderness_combat_referee.py) on disjoint seeds. A pass saves evidence only. Study files stay under `runs/research/study-001`. No study writes to the champion, deployment or other ledgers. The prior run remains resumable.
 
-Wait for the operator's nudge. Review the results and record the decision in [#235](https://github.com/notdiogenes/rs-sdk/issues/235) before designing another study. Use a new plan number and unused seed block. There is no timed review or automatic successor.
+Wait for the operator's nudge. Review the results and record the decision in [#235](https://github.com/notdiogenes/rs-sdk/issues/235) before designing another study. Use a new plan number and unused seed block. Already queued studies run between nudges. When the queue empties the worker exits. No timed review or promotion is scheduled.
 
 ## Wilderness combat · protocol 4
 

@@ -1,4 +1,4 @@
-"""One versioned, manually launched Wilderness study per review."""
+"""Run a bounded queue of independent Wilderness studies."""
 
 import gzip
 import json
@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
 import run_wilderness as runner
+import study_queue
 
 w, a = runner.w, runner.a
 BASE = 3350000000
@@ -28,7 +29,12 @@ def schedule(plan):
         raise ValueError("Invalid study budget")
     seed = BASE + 2048 * number
     return (
-        [w.blocks(seed + i * 64, m, practice=True) for i in range(n)],
+        [
+            w.blocks(
+                seed + i * 64, m, practice=plan.get("preset", "repeat") == "repeat"
+            )
+            for i in range(n)
+        ],
         w.blocks(seed + 512, 128),
         w.blocks(seed + 640, 384),
         w.blocks(seed + 1024, 256),
@@ -47,6 +53,30 @@ def population(parent, seed, generation, rounds):
                     name = keys[0] + sign + "/" + "+".join(fields)
                     pool[name] = dict(parent, **{k: proposal[k] for k in fields})
     return pool
+
+
+def proposals(parent, seed, generation, plan):
+    n = plan["generations"]
+    mode = plan.get("preset", "repeat")
+    if mode == "intent":
+        raw = w.population(parent, seed, generation, n)
+        return {
+            "parent": parent,
+            **{
+                f"Intent {i}": dict(parent, intent=p["intent"])
+                for i, p in enumerate(raw[1:], 1)
+            },
+        }
+    if mode == "combat":
+        raw = w.mechanics.population([parent["combat"]], seed, generation, n, None)
+        return {
+            "parent": parent,
+            **{
+                f"Combat {i}": dict(parent, combat=a.weights(p))
+                for i, p in enumerate(raw[1:], 1)
+            },
+        }
+    return population(parent, seed, generation, n)
 
 
 def contrasts(rows, labels, ids):
@@ -143,12 +173,17 @@ def study(root, state, plan, workers, stop, report):
         folder = root / f"round-{j + 1:02d}"
         parent = history[-1]
         seed = design[0][2]
-        variants = population(parent, seed, j, len(training))
+        variants = proposals(parent, seed, j, plan)
         pool = list(variants.values())
         # Same two opponents for every comparison. Avoid duplicate opponents.
         rival = next(
             (p for p in reversed(history) if p != parent),
-            w.population(parent, seed, j, len(training))[1],
+            w.population(
+                parent,
+                seed + (10000000 if plan.get("preset") == "intent" else 0),
+                j,
+                len(training),
+            )[1],
         )
         n = len(pool)
         pairs = [(i, k) for i in range(n) for k in (n, n + 1)]
@@ -262,7 +297,7 @@ def run(root, source, plan, workers, size, stop):
 
 if __name__ == "__main__":
     if sys.argv[1:]:
-        raise SystemExit("Research uses the installed plan only")
+        raise SystemExit("Research accepts only portal plans")
     marker = ROOT / "STOP"
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: marker.touch())
@@ -275,11 +310,10 @@ if __name__ == "__main__":
         or config[2] not in (1, 2, 4, 8)
     ):
         raise SystemExit("Need a valid Wilderness profile and available workers")
-    run(
-        ROOT / f"study-{PLAN['number']:03d}",
-        w.ROOT,
-        PLAN,
-        workers,
-        config[2],
-        marker.exists,
-    )
+
+    def execute(plan):
+        root = ROOT / f"study-{plan['number']:03d}"
+        run(root, w.ROOT, plan, workers, config[2], marker.exists)
+        return a.read(root / "review.json")
+
+    study_queue.drain(ROOT, execute, marker.exists)

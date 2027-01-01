@@ -23,6 +23,12 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 #hunt table{min-width:295px}#hunt td:first-child{text-align:left}
 #hunt details{margin-top:12px}#hunt summary{cursor:pointer;color:var(--green)}#benchmarks h2{margin:0}#benchmarks h3{font-size:16px;margin:18px 0 6px}
 #benchmarks strong{font-size:clamp(18px,3vw,24px)}#benchmarks table{white-space:nowrap}#benchmarks :is(td,th){padding:9px 6px}
+#queuePanel select{max-width:100%}#queuePanel a{color:var(--green)}
+.taskLine{padding:12px 0;border-top:1px solid var(--stroke)}.taskLine span{flex:1 1 320px}
+#study pre{max-height:22rem;overflow:auto}
+.studySteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:18px 0}
+.studySteps>div{padding:14px;background:var(--bg);border-radius:10px;font-variant-numeric:tabular-nums}
+.studySteps progress{display:block;margin-top:10px;width:100%;height:12px;accent-color:var(--green)}
 #benchmarks progress{width:100%;height:10px;accent-color:var(--green);margin:12px 0 16px}
 .scroll{overflow:auto}.late{color:#facb76}
 @media(max-width:760px){
@@ -42,9 +48,19 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div class="grid" id="cards"></div>
 <section id="controls"><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="rotate">Wilderness · tuned + watchdog</option><option value="auto">Wilderness · tuned</option></select>
-<button id="research" disabled>Launch study</button><button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
+<button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="batch"></p><details id="watchEvents"><summary>Watchdog history</summary><div id="events"></div></details><p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
 <section id="study" hidden></section>
+<section id="queuePanel">
+<div class="flex"><h2>Research queue</h2><button id="research" class="primary" disabled>Start queue</button></div>
+<p id="queueStatus"></p>
+<div class="flex"><select id="preset" aria-label="Study type"></select>
+<select id="budget" aria-label="Study length"><option value="2">2 generations</option><option value="4">4 generations</option><option value="8" selected>8 generations</option></select>
+<button id="enqueue" disabled>Add to queue</button></div>
+<p id="queueNote" role="status"></p>
+<div id="studyList"></div>
+<a id="firstReport" href="/api/research/001" download="study-001.json" hidden>Original study report</a>
+</section>
 <section><div class="flex"><h2>Resource usage</h2><a href="/api/resources" download="wilderness-resources.json" style="color:inherit">Download 24h JSON</a></div>
 <p id="usage"></p><p id="capacity"></p><p id="throughput"></p></section>
 <section><div class="flex"><h2>Archived weapon breakthroughs and cycles</h2><button id="loadHistory">Load history</button></div>
@@ -57,6 +73,80 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
 let upgrading=false,csrf='',pending=false,loading=false,interval=30000,next=0
+async function changeQueue(body){
+  if(pending)return
+  pending=true
+  try{
+    const reply=await api('queue',body)
+    if(reply)$('queueNote').textContent=reply.message
+  }catch(e){$('queueNote').textContent=e.message}
+  finally{pending=false;await refresh()}
+}
+$('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
+function drawQueue(d){
+  const items=d.queue||[],remaining=items.filter(t=>t.status!=='done')
+  const active=d.activity==='research'
+  const select=$('preset')
+  if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
+  $('enqueue').disabled=!select.options.length||pending||upgrading||remaining.length>=12
+  $('research').disabled=$('mode').disabled||!d.tuning||!remaining.length
+  $('research').textContent=remaining.length&&remaining[0].status!=='waiting'?'Resume queue':'Start queue'
+  const list=$('studyList')
+  list.replaceChildren()
+  const total=items.length
+  $('queueStatus').textContent=(total?(total-remaining.length)+' of '+total+' queue tasks finished. ':'')+
+    (active?'Studies run in order until the queue is empty.':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
+  for(const item of [...remaining,...items.filter(t=>t.status==='done').reverse()]){
+    const row=element(list,'div','','flex taskLine')
+    const state=item.status==='running'&&!active?'interrupted':item.status
+    const label=state==='done'?({qualified:'Passed independent checks',rejected:'Rejected by Referee','screened-out':'No candidate advanced'})[item.outcome]:state
+    element(row,'b','Study '+item.number+' · '+label,state==='running'?'good':'')
+    element(row,'span',d.presets[item.preset]+' · '+item.generations+' generations')
+    if(state==='waiting'){
+      const remove=element(row,'button','Remove')
+      remove.setAttribute('aria-label','Remove study '+item.number)
+      remove.onclick=()=>changeQueue({action:'remove',number:item.number})
+    }else if(state==='done'){
+      const link=element(row,'a','Report')
+      link.href='/api/research/'+String(item.number).padStart(3,'0')
+      link.download='study-'+item.number+'.json'
+    }
+  }
+}
+function studyProgress(box,study,active){
+  const phases=study.phases
+  if(!phases)return
+  const done=study.phase==='review', paused=study.phase==='paused',failed=study.phase==='failed'
+  const step=study.stage?.startsWith('round-')?'practice':study.stage
+  const grid=element(box,'div','','studySteps')
+  for(const [key,label] of [['practice','Practice'],['validation','Validation'],['referee','Independent Referee']]){
+    const part=element(grid,'div','')
+    const {saved,goal}=phases[key]
+    const current=step===key
+    const complete=goal>0&&saved===goal
+    const skipped=done&&!goal
+    const state=skipped?'Skipped':current&&failed?'Failed':current&&paused?'Paused':
+      current&&!active?'Stopped':current&&complete?'Scoring':complete?'Complete':
+      current?'Running':key==='referee'?'If eligible':'Waiting'
+    element(part,'b',label)
+    const meter=element(part,'progress','')
+    meter.setAttribute('aria-label',label+' fights saved')
+    meter.max=goal||1
+    meter.value=saved
+    const percent=goal?Math.floor(1000*saved/goal)/10+'% · ':''
+    element(part,'p',percent+state,complete?'good':current&&failed?'bad':'')
+    if(goal)element(part,'span',fmt(saved)+' of '+fmt(goal)+' fights')
+  }
+  const outcome=study.outcome
+  const summary=done?(outcome==='screened-out'?(study.validation?
+    'No candidate passed validation. The Referee was skipped.':'The parent won every generation. No challenger advanced.'):
+    outcome==='qualified'?'The candidate passed all six independent checks.':'The candidate failed independent evaluation.'):
+    failed?'The study stopped with an error.':paused||!active?'Study stopped. Resume the queue to continue.':
+    step==='practice'?'Next up is validation of distinct generation winners.':
+    step==='validation'?'Only a candidate that passes validation goes to the Referee.':
+    step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
+  element(box,'p',summary)
+}
 function researchReport(d){
   const study=d.research, active=d.activity==='research'
   const box=$('study')
@@ -65,13 +155,13 @@ function researchReport(d){
   box.hidden=!study
   if(!study)return
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
-  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':study.stage||study.phase)
+  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':study.stage?.startsWith('round-')?'Practice · generation '+Number(study.stage.slice(6))+' of '+study.plan.generations:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)
   element(box,'p',study.plan.question)
+  studyProgress(box,study,active)
   element(box,'p',fmt(study.fights)+' saved fights · '+rounds.length+'/'+study.plan.generations+' generations complete · '+study.workers+' workers · up to '+study.size+' seeds per task')
   if(study.error)element(box,'p',study.error,'bad')
-  if(study.phase==='paused')element(box,'p','Paused · Launch study to continue')
-  if(study.phase==='review')element(box,'p',study.outcome+' · No further job queued. Champion and deployment unchanged.','good')
+  if(study.phase==='review')element(box,'p','Report ready. Champion and deployment unchanged.','good')
   if(study.history){
     const missed={}
     for(const h of study.history)for(const c of h.screen||[])for(const key of c.failed)missed[key]=(missed[key]||0)+1
@@ -88,16 +178,20 @@ function researchReport(d){
   details.open=!!opened
   element(details,'pre',JSON.stringify({rounds:rounds.map(g=>g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
   const link=element(box,'a','Download study JSON')
-  link.href='/api/research'
+  link.href='/api/research/'+String(study.plan.number).padStart(3,'0')
   link.download='study-'+study.plan.number+'.json'
   link.style.color='inherit'
   if(active||d.activity==='idle'){
+    const cards=$('cards').children
+    cards[0].querySelector('strong').textContent=fmt(study.fights)
+    cards[1].querySelector('strong').textContent=rounds.length+' / '+study.plan.generations
+    cards[1].querySelector('p').textContent=study.phase==='review'?'Study finished':'Generations complete'
     $('phase').textContent=title+(active&&study.stop_requested?' · stopping':'')
     $('throughput').textContent=''
-    $('batch').textContent='Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review only'
-    $('cards').firstElementChild.querySelector('small').textContent='Prior Wilderness fights'
+    $('batch').textContent='Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review before promotion'
+    $('cards').firstElementChild.querySelector('small').textContent='Study fights saved'
     $('cards').firstElementChild.querySelectorAll('p').forEach(p=>p.remove())
-    $('cards').children[1].querySelector('small').textContent='Prior cycles'
+    $('cards').children[1].querySelector('small').textContent='Practice progress'
     for(const id of ['checks','history','scores']){
       const h=$(id).querySelector('h2')
       if(h)h.textContent='Prior run · '+h.textContent
@@ -407,7 +501,8 @@ function draw(d){
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
   for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
   }
-  $('research').disabled=$('mode').disabled||!t
+  drawQueue(d)
+  $('firstReport').hidden=!(d.research?.plan.number>1)
   if(a==='research')$('pause').disabled=pending||!!d.research?.stop_requested
   researchReport(d)
   interval=upgrading?3000:['research','tuning'].includes(a)?5000:30000
@@ -538,7 +633,7 @@ $('login').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
 for(const id of ['pause','resume','tune','update','research'])$(id).onclick=async()=>{
-  const prompt=id==='research'?'Run or resume the installed study once, then stop for manual review? This disables automatic recovery.':id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  const prompt=id==='research'?'Run queued studies in order until the queue is empty? This disables automatic recovery.':id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{

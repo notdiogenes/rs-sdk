@@ -10,6 +10,15 @@ import server as s
 
 
 class Portal(unittest.TestCase):
+    def test_queue(self):
+        body = dict(action="add", preset="intent", generations=4)
+        self.assertEqual(self.call("queue", body)[0], 401)
+        self.csrf = self.login()
+        self.assertEqual(self.call("queue", dict(body, preset="invalid"))[0], 409)
+        self.assertEqual(self.call("queue", dict(body, generations=0))[0], 409)
+        self.assertEqual(self.call("queue", body)[0], 200)
+        self.assertEqual(self.call("queue", dict(action="remove", number=2))[0], 200)
+
     def test_study_export(self):
         self.assertEqual(self.call("research")[0], 401)
         self.login()
@@ -19,6 +28,8 @@ class Portal(unittest.TestCase):
         (folder / "review.json").write_text('{"phase":"review"}')
         (folder / "parent.json").write_text('{"private":true}')
         self.assertEqual(self.call("research"), (200, {"phase": "review"}))
+        self.assertEqual(self.call("research/001"), (200, {"phase": "review"}))
+        self.assertEqual(self.call("research/001/parent.json")[0], 404)
 
     def test_archive(self):
         path = "breakthrough/19"
@@ -107,8 +118,9 @@ class Portal(unittest.TestCase):
         self.enterContext(patch.multiple(s, CONFIG=self.root, DATA=self.root))
         self.password = "private test account"
         self.credential = self.root / "credential"
-        with patch.object(s.sys.stdin, "isatty", return_value=True), patch.object(
-            s.getpass, "getpass", return_value=self.password
+        with (
+            patch.object(s.sys.stdin, "isatty", return_value=True),
+            patch.object(s.getpass, "getpass", return_value=self.password),
         ):
             s.password_prompt()
         self.assertNotIn(self.password.encode(), self.credential.read_bytes())
@@ -196,9 +208,12 @@ class Portal(unittest.TestCase):
         self.assertNotIn(self.cookie.split("=", 1)[1].encode(), db.read_bytes())
         self.server.access = s.Access()
         self.last_cookie = None
-        with patch.object(
-            s.time, "monotonic", return_value=s.time.monotonic() + 500 * 86400
-        ), patch.object(s, "snapshot", return_value={}):
+        with (
+            patch.object(
+                s.time, "monotonic", return_value=s.time.monotonic() + 500 * 86400
+            ),
+            patch.object(s, "snapshot", return_value={}),
+        ):
             code, data = self.call("progress")
             self.assertEqual(code, 200)
             self.assertEqual(data["csrf"], self.csrf)
@@ -222,9 +237,10 @@ class Portal(unittest.TestCase):
         self.assertEqual(self.call("resources")[0], 401)
         self.csrf = self.login()
         self.assertEqual(self.call("resources"), (200, []))
-        with patch.object(s, "capacity", return_value=12), patch.object(
-            s, "invoke"
-        ) as invoke:
+        with (
+            patch.object(s, "capacity", return_value=12),
+            patch.object(s, "invoke") as invoke,
+        ):
             self.assertEqual(s.control("13")[0], 409)
             invoke.assert_not_called()
             self.assertEqual(s.control("12")[0], 202)
@@ -254,8 +270,9 @@ class Portal(unittest.TestCase):
             config=None, seconds=100, fps=17.28, fights=1728, digest="f" * 64
         )
         profile.write_text(json.dumps(dict(winner=baseline, trials=[baseline])))
-        with patch.object(s, "invoke", return_value='{"fights":43008}'), patch.object(
-            s.tuning, "journal", return_value=[]
+        with (
+            patch.object(s, "invoke", return_value='{"fights":43008}'),
+            patch.object(s.tuning, "journal", return_value=[]),
         ):
             report = self.call("progress")[1]["progress"]
             self.assertEqual(report["benchmarks"]["status"], "complete")
@@ -271,8 +288,9 @@ class Portal(unittest.TestCase):
         token = self.login()
         self.assertEqual(self.call("control", cmd)[0], 403)
         self.csrf = token
-        with patch.object(s, "invoke") as invoke, patch.object(
-            s, "busy", return_value=True
+        with (
+            patch.object(s, "invoke") as invoke,
+            patch.object(s, "busy", return_value=True),
         ):
             self.assertEqual(
                 self.call("control", cmd, "https://elsewhere.invalid")[0], 403
@@ -287,9 +305,10 @@ class Portal(unittest.TestCase):
             self.assertEqual(invoke.call_count, 1)
 
     def test_update_commands_and_error(self):
-        with patch.object(s, "invoke", return_value="a" * 40), patch.object(
-            s.subprocess, "run"
-        ) as run:
+        with (
+            patch.object(s, "invoke", return_value="a" * 40),
+            patch.object(s.subprocess, "run") as run,
+        ):
             s.update()
             self.assertEqual(
                 [c.args[0] for c in run.call_args_list],

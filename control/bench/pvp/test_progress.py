@@ -27,9 +27,12 @@ class Progress(TestCase):
             return original(path)
 
         output = StringIO()
-        with patch.object(p, "ROOT", self.root), patch.object(
-            sys, "argv", ["progress", "--json"]
-        ), patch.object(Path, "read_bytes", read), redirect_stdout(output):
+        with (
+            patch.object(p, "ROOT", self.root),
+            patch.object(sys, "argv", ["progress", "--json"]),
+            patch.object(Path, "read_bytes", read),
+            redirect_stdout(output),
+        ):
             p.main()
         self.assertEqual(json.loads(output.getvalue())["running"], "abc123")
 
@@ -45,6 +48,36 @@ class Progress(TestCase):
         raw = json.dumps(data).encode()
         path.write_bytes(gzip.compress(raw) if path.suffix == ".gz" else raw)
         os.utime(path, (timestamp, timestamp))
+
+    def test_study_phases(self):
+        self.cycle = self.root / "study-001"
+        self.save("review.json", dict(plan=dict(generations=8)))
+
+        def manifest(stage, actors, seeds):
+            self.save(
+                stage + "/inputs.json",
+                dict(
+                    actors=["a"] * actors,
+                    blocks=[
+                        ["wilderness", "escape30", i, 8] for i in range(0, seeds, 8)
+                    ],
+                ),
+            )
+
+        manifest("round-01", 23, 64)
+        self.save("round-01/result.json", dict(games=5376))
+        manifest("round-02", 23, 64)
+        self.save("round-02/batch.json.gz", [0] * 672)
+        phases = p.research_snapshot(self.root, 1000)["phases"]
+        self.assertEqual(phases["practice"], dict(goal=43008, saved=6048))
+        self.assertIsNone(phases["validation"]["goal"])
+        manifest("validation", 10, 128)
+        self.save("validation/result.json", dict(games=5376))
+        manifest("referee", 5, 640)
+        self.save("referee/result.json", dict(fights=5632))
+        phases = p.research_snapshot(self.root, 1000)["phases"]
+        self.assertEqual(phases["validation"], dict(goal=5376, saved=5376))
+        self.assertEqual(phases["referee"], dict(goal=5632, saved=5632))
 
     def test_empty(self):
         root = self.root / "missing"
