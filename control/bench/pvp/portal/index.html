@@ -22,6 +22,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 #hunt h2{margin:0}#hunt h3{font-size:15px;margin:16px 0 6px}
 #hunt table{min-width:295px}#hunt td:first-child{text-align:left}
 #hunt details{margin-top:12px}#hunt summary{cursor:pointer;color:var(--green)}#benchmarks h2{margin:0}#benchmarks h3{font-size:16px;margin:18px 0 6px}
+#benchmarks summary{cursor:pointer;font-size:18px;font-weight:700;color:var(--green)}#benchmarks details[open]>summary{margin-bottom:12px}
 #benchmarks strong{font-size:clamp(18px,3vw,24px)}#benchmarks table{white-space:nowrap}#benchmarks :is(td,th){padding:9px 6px}
 #queuePanel select{max-width:100%}#queuePanel a{color:var(--green)}
 .taskLine{padding:12px 0;border-top:1px solid var(--stroke)}.taskLine span{flex:1 1 320px}
@@ -66,7 +67,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <section><div class="flex"><h2>Archived weapon breakthroughs and cycles</h2><button id="loadHistory">Load history</button></div>
 <div id="evidence" class="scroll" style="overflow-wrap:anywhere"></div><div class="scroll" id="cycles" style="max-height:26rem;white-space:nowrap"></div></section>
 <section id="hunt"></section>
-<section id="benchmarks" hidden></section>
+<section id="benchmarks" hidden><details><summary id="benchmarksTitle">Tuning Results</summary><div id="benchmarksBody"></div></details></section>
 <div class="grid split"><section id="scores"></section>
 <div><section id="checks"></section><br><section id="history"></section></div></div>
 <p id="foot"></p></div></main>
@@ -240,14 +241,14 @@ function duration(seconds){
   return Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s'
 }
 function benchmarks(b){
-  const panel=$('benchmarks')
+  const panel=$('benchmarksBody')
   const scrollLeft=panel.querySelector('.scroll')?.scrollLeft||0
   panel.replaceChildren()
-  panel.hidden=!b
+  $('benchmarks').hidden=!b
   if(!b)return
   const running=b.status==='running',done=b.status==='complete'
+  $('benchmarksTitle').textContent=running?'Live tuning':'Tuning Results'
   const title=element(panel,'div','','flex')
-  element(title,'h2',running?'Live tuning':'Tuning results')
   if(b.status==='unavailable')return element(panel,'p','Diagnostics unavailable. Check the tuning log.','bad')
   const rows=b.rows,stock=rows[0],board=rows.map((row,i)=>({...row,n:i+1}))
   board.sort((a,b)=>a.seconds-b.seconds)
