@@ -1,0 +1,263 @@
+"""Read an autonomous search without importing or locking the trainer."""
+
+import argparse
+import gzip
+import json
+from pathlib import Path
+import time
+
+WINDOW = 300
+VENUES = ("arena", "duel", "wilderness")
+ROOT = Path("runs/autonomous")
+
+
+def load(path):
+    try:
+        return json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return None
+
+
+def count(stage, result, cutoff):
+    # Each worker atomically publishes one gzip array. A committed result
+    # replaces these counts. Never sum overlapping Referee comparison groups.
+    if result is None:
+        total = 0
+    elif stage.name == "referee":
+        total = result["fights"]
+    elif stage.name == "validation":
+        total = sum(score["games"] for score in result["scores"])
+    else:
+        total = result["games"]
+
+    recent = 0
+    if result is None or (stage / "result.json").stat().st_mtime >= cutoff:
+        for batch in stage.glob("*.json.gz"):
+            fresh = batch.stat().st_mtime >= cutoff
+            if fresh or result is None:
+                with gzip.open(batch) as f:
+                    size = len(json.load(f))
+                if result is None:
+                    total += size
+                if fresh:
+                    recent += size
+    return total, recent
+
+
+def compare(base, candidate, games):
+    return dict(
+        games=games,
+        baseline=base,
+        candidate=candidate,
+        baseline_pct=100 * base / games,
+        candidate_pct=100 * candidate / games,
+        delta_pp=100 * (candidate - base) / games,
+    )
+
+
+def validation(data):
+    scores = data["scores"]
+    base, champion = scores[:2]
+
+    # Include the standing champion even when every challenger screens out.
+    def rates(other):
+        games = base["games"]
+        if games != other["games"] or games % len(VENUES):
+            raise ValueError("Unequal validation coverage")
+        return {
+            "combat": compare(base["wins"], other["wins"], games),
+            **{
+                v: compare(base["byVenue"][v], other["byVenue"][v], games // 3)
+                for v in VENUES
+            },
+        }
+
+    winner = data["winner"]
+    return dict(
+        champion=rates(champion),
+        selected=rates(scores[winner]) if winner is not None else None,
+    )
+
+
+def referee(data):
+    rates = {}
+    for key in ("combat", *VENUES, "direct"):
+        row = data["comparison"][key]
+        a, b = row["incumbent"], row["challenger"]
+        if a["starts"] != b["starts"]:
+            raise ValueError("Unequal Referee coverage")
+        rates[key] = compare(a["success"], b["success"], a["starts"])
+    return dict(candidate=data["candidate"], rates=rates, checks=data["checks"])
+
+
+def snapshot(root, now):
+    status = load(root / "status.json") or {"phase": "No run yet"}
+    state = load(root / "state.json") or {}
+    counts = {"self-play": 0, "validation": 0, "referee": 0}
+    outcomes = {"screened-out": 0, "rejected": 0, "breakthrough": 0}
+    recent = 0
+    history = []
+    latest_val = latest_ref = last = None
+    for cycle in sorted(root.glob("cycle-[0-9]*")):
+        number = int(cycle.name.split("-")[1])
+        summary = load(cycle / "summary.json")
+        if summary:
+            outcome = summary["outcome"]
+            outcomes[outcome] += 1
+            last = dict(cycle=number, outcome=outcome)
+            if outcome == "breakthrough":
+                history.append(dict(cycle=number, candidate=summary["candidate"]))
+        for stage in cycle.iterdir():
+            kind = "self-play" if stage.name.startswith("round-") else stage.name
+            if kind not in counts or not stage.is_dir():
+                continue
+            result = load(stage / "result.json")
+            total, new = count(stage, result, now - WINDOW)
+            counts[kind] += total
+            recent += new
+            if result and kind == "validation":
+                latest_val = dict(cycle=number, **validation(result))
+            if result and kind == "referee":
+                latest_ref = dict(cycle=number, **referee(result))
+
+    return dict(
+        status=status,
+        rounds=state.get("rounds"),
+        champion=state.get("digest"),
+        stop_requested=(root / "STOP").exists(),
+        fights=sum(counts.values()),
+        stages=counts,
+        cycles=sum(outcomes.values()),
+        outcomes=outcomes,
+        last=last,
+        fps=recent / WINDOW,
+        window_seconds=WINDOW,
+        validation=latest_val,
+        referee=latest_ref,
+        breakthroughs=history,
+    )
+
+
+def cpu():
+    with open("/proc/stat") as f:
+        ticks = list(map(int, f.readline().split()[1:9]))
+    return sum(ticks), ticks[3] + ticks[4]
+
+
+def system_usage(before, after, meminfo):
+    total, idle = (b - a for a, b in zip(before, after))
+    mem = {
+        line.split(":")[0]: int(line.split()[1])
+        for line in meminfo.splitlines()
+        if line.startswith(("MemTotal:", "MemAvailable:"))
+    }
+    used = mem["MemTotal"] - mem["MemAvailable"]
+    return dict(
+        cpu_pct=100 * (total - idle) / total if total > 0 else None,
+        ram_pct=100 * used / mem["MemTotal"],
+        used_gib=used / 2**20,
+        total_gib=mem["MemTotal"] / 2**20,
+    )
+
+
+def table(title, rates, label):
+    print(f"\n{title}")
+    print(
+        f"{'Win rate':15} {'Patched v16.5':>14} {label:>14} {'Change':>11} {'Starts/arm':>11}"
+    )
+    for key, row in rates.items():
+        games = row["games"]
+        a, b = (row[k] / games for k in ("baseline", "candidate"))
+        name = {"combat": "All combat", "direct": "Head-to-head"}.get(key, key.title())
+        print(f"{name:15} {a:14.2%} {b:14.2%} {row['delta_pp']:+8.2f} pp {games:11,}")
+
+
+def display(data, full):
+    status = data["status"]
+    fields = [status["phase"]]
+    if "cycle" in status:
+        fields.append(f"cycle {status['cycle']}")
+    if "generation" in status:
+        fields.append(f"generation {status['generation']}/{data['rounds']}")
+    if data["stop_requested"] and status["phase"] != "paused":
+        fields.append("stop requested")
+    if "updated" in status:
+        fields.append(status["updated"][:19] + "Z")
+    print("PvP training  |  " + "  |  ".join(fields))
+    if status.get("error"):
+        print(status["error"])
+    counts = data["stages"]
+    print(f"Fights saved  {data['fights']:,}  |  {data['fps']:.2f} fights/s over 5 min")
+    print("              " + "  ·  ".join(f"{v:,} {k}" for k, v in counts.items()))
+    print(
+        f"Cycles done   {data['cycles']:,}  |  "
+        + "  ·  ".join(f"{k} {v}" for k, v in data["outcomes"].items())
+    )
+    if data["last"]:
+        print("Last result   cycle {cycle}  ·  {outcome}".format(**data["last"]))
+    host = data["host"]
+    if host:
+        pct = host["cpu_pct"]
+        busy = "n/a" if pct is None else f"{pct:.1f}%"
+        print(
+            f"VPS usage     CPU {busy}  |  RAM {host['ram_pct']:.1f}% "
+            f"({host['used_gib']:.1f} / {host['total_gib']:.1f} GiB)"
+        )
+    else:
+        print("VPS usage     unavailable")
+
+    val = data["validation"]
+    if val:
+        title = f"Validation · cycle {val['cycle']} · matched starts"
+        table(title, val["champion"], "Champion")
+        if val["selected"]:
+            table(title, val["selected"], "Selected")
+    else:
+        print("\nValidation pending")
+    ref = data["referee"]
+    if ref:
+        table(
+            f"Referee · cycle {ref['cycle']} · {ref['candidate'][:12]}",
+            ref["rates"],
+            "Challenger",
+        )
+        checks = ref["checks"]
+        print(f"Checks passed {sum(checks.values())}/{len(checks)}")
+        for passed, label in [(True, "Passed"), (False, "Failed")]:
+            print(label, ", ".join(k for k, v in checks.items() if v == passed) or "—")
+    else:
+        print("No Referee result yet")
+
+    history = data["breakthroughs"]
+    print(f"\nBreakthroughs  {len(history)}")
+    if len(history) > 5 and not full:
+        print("Latest five shown. Use --history for all.")
+    for item in history if full else history[-5:]:
+        print(f"  cycle {item['cycle']}  {item['candidate'][:12]}")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="rs-pvp progress", description=__doc__)
+    parser.add_argument("--json", action="store_true", help="print a JSON snapshot")
+    parser.add_argument(
+        "--history", action="store_true", help="show every breakthrough"
+    )
+    args = parser.parse_args()
+    try:
+        data = snapshot(ROOT, time.time())
+    except (OSError, ValueError, KeyError, EOFError) as exc:
+        parser.error(f"Cannot read training results ({exc})")
+    try:
+        before = cpu()
+        time.sleep(0.25)
+        data["host"] = system_usage(before, cpu(), Path("/proc/meminfo").read_text())
+    except (OSError, KeyError, ValueError, IndexError):
+        data["host"] = None
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        display(data, args.history)
+
+
+if __name__ == "__main__":
+    main()

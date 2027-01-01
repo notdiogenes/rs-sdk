@@ -29,6 +29,27 @@ cd "$release/src/control/bench/pvp"
 PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" autonomous.py run
 ```
 
+## Monitor a running search
+
+On a VPS with the older launcher, open a second SSH session as the training user. Leave the trainer running. Update only the launcher and its reader from the synced checkout.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+rs-pvp sync &&
+  bash "$HOME/.local/share/rs-pvp/main/control/install-pvp-training.sh" update-launcher &&
+  rs-pvp progress
+```
+
+This leaves the selected release, training process and checkpoints in place. Skip `prepare` for this update. Subsequent launcher updates can use `rs-pvp sync && rs-pvp update-launcher`.
+
+- `rs-pvp progress` reads the selected search. Use `watch -n 30 rs-pvp progress` to refresh. Ctrl+C in the monitoring session exits the viewer.
+- `rs-pvp progress --history` lists every breakthrough cycle and candidate ID. The default shows the latest five.
+- `rs-pvp progress --json` includes full IDs, win counts, percentages, six check results when available and all breakthroughs.
+
+The [reader](progress.py) counts completed cycles from summaries and saved fights from completed stages and published batches. The five-minute rate divides fights in batches saved during the last 300 seconds by 300, including idle time. It can show zero before a batch lands. CPU and RAM cover the entire Linux host. The phase timestamp is the trainer's last update.
+
+Validation shows the cycle's starting champion and any selected challenger against patched v16.5 on matched starts. The latest Referee panel may come from an earlier cycle. Its head-to-head row compares direct play. Each change is the right-hand rate minus patched v16.5 in percentage points. A positive change alone does not pass qualification. Check all six verdicts and the breakthrough history.
+
 ## Commands
 
 From this directory on a prepared Linux machine with the repository's Python, NumPy, Bun and lockstep simulator dependencies available, run one trainer per checkout.

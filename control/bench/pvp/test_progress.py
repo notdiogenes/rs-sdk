@@ -1,0 +1,91 @@
+import gzip
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+import progress as p
+
+
+class Progress(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.cycle = self.root / "cycle-000000"
+
+    def save(self, path, data, timestamp=990):
+        path = self.cycle / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = json.dumps(data).encode()
+        path.write_bytes(gzip.compress(raw) if path.suffix == ".gz" else raw)
+        os.utime(path, (timestamp, timestamp))
+
+    def test_empty(self):
+        root = self.root / "missing"
+        self.assertEqual(p.snapshot(root, 1000)["cycles"], 0)
+        self.assertFalse(root.exists())
+
+    def test_partial_and_resumed_batches(self):
+        self.save("round-01/a.json.gz", [1, 2], 500)
+        self.save("round-01/b.json.gz", [1])
+        self.save("round-01/tmp/b.json.gz", [1])
+        self.save("round-01/result.tmp", {})
+        self.save("round-02/c.json.gz", [1, 2])
+        for _ in range(2):
+            data = p.snapshot(self.root, 1000)
+            self.assertEqual(data["fights"], 5)
+            self.assertEqual(data["fps"], 3 / 300)
+            self.assertEqual(data["cycles"], 0)
+            self.save("round-01/result.json", {"games": 3})
+        self.assertEqual(p.snapshot(self.root, 2000)["fps"], 0)
+
+    def test_results(self):
+        base = dict(games=12, wins=6, byVenue={v: 2 for v in p.VENUES})
+        winner = dict(games=12, wins=7, byVenue=dict(base["byVenue"], duel=3))
+        self.save("validation/result.json", dict(scores=[base, base, winner], winner=2))
+        row = dict(
+            incumbent=dict(starts=8, success=3), challenger=dict(starts=8, success=5)
+        )
+        direct = dict(
+            incumbent=dict(starts=4, success=3), challenger=dict(starts=4, success=1)
+        )
+        comparison = {v: row for v in (*p.VENUES, "combat")}
+        checks = {"duel": True, "headToHead": False}
+        self.save(
+            "referee/result.json",
+            dict(
+                fights=3200,
+                candidate="abc",
+                checks=checks,
+                comparison=dict(comparison, direct=direct),
+            ),
+        )
+        self.save("summary.json", dict(outcome="rejected"))
+        self.save("../cycle-000001/summary.json", dict(outcome="screened-out"))
+        snap = p.snapshot(self.root, 1000)
+        self.assertEqual(snap["cycles"], 2)
+        self.assertEqual(snap["fights"], 3236)
+        self.assertEqual(snap["validation"]["selected"]["duel"]["delta_pp"], 25)
+        self.assertEqual(snap["referee"]["rates"]["direct"]["delta_pp"], -50)
+        self.assertEqual(snap["referee"]["checks"], checks)
+        self.assertEqual(snap["referee"]["cycle"], 0)
+        self.assertFalse(snap["breakthroughs"])
+
+    def test_breakthroughs(self):
+        for n in (0, 3):
+            self.save(
+                f"../cycle-{n:06d}/summary.json",
+                dict(outcome="breakthrough", candidate=str(n)),
+            )
+        self.assertEqual(
+            [x["cycle"] for x in p.snapshot(self.root, 1000)["breakthroughs"]], [0, 3]
+        )
+
+    def test_cpu_memory(self):
+        usage = p.system_usage(
+            (20, 10), (120, 30), "MemTotal: 100 kB\nMemAvailable: 40 kB"
+        )
+        self.assertEqual(usage["cpu_pct"], 80)
+        self.assertEqual(usage["ram_pct"], 60)

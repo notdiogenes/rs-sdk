@@ -13,6 +13,8 @@ rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
 rs-pvp run [options]  Start or resume autonomous.py
+rs-pvp progress       Show training results and VPS usage [--json | --history]
+rs-pvp update-launcher  Install the launcher from the synced main checkout
 rs-pvp status | stop  Inspect or stop the selected trainer
 EOF
 }
@@ -22,7 +24,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|check|run|status|stop) ;;
+    setup|sync|prepare|check|run|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -200,6 +202,30 @@ EOF
     systemctl --user enable --now "$unit.timer"
 }
 
+# Publish the reader first, then atomically replace the shell entry point.
+# Neither file lives in the selected release or its training directory.
+install_launcher() (
+    local source=$1 staging
+    [[ -f "$0" && -f "$source" ]] || die "Run the installer from a saved file and sync main first."
+    staging=$(mktemp -d "$HOME/.local/bin/.rs-pvp.XXXXXXXX")
+    trap 'rm -rf -- "$staging"' EXIT
+    install -m 0600 "$source" "$staging/rs-pvp-progress.py"
+    install -m 0700 "$0" "$staging/rs-pvp"
+    mv -Tf "$staging/rs-pvp-progress.py" "$launcher-progress.py"
+    mv -Tf "$staging/rs-pvp" "$launcher"
+)
+
+if [[ $action == update-launcher ]]; then
+    [[ -x "$launcher" && -L $home/current ]] || die "Run setup first."
+    if [[ "$0" -ef "$launcher" ]]; then
+        exec bash "$mirror/control/install-pvp-training.sh" update-launcher
+    fi
+    source_dir=$(dirname "$(realpath "$0")")
+    install_launcher "$source_dir/bench/pvp/progress.py"
+    echo "Updated the launcher. Run $launcher progress"
+    exit
+fi
+
 if [[ $action == setup ]]; then
     [[ $EUID != 0 ]] || die "Run as your regular user with sudo."
     manual=false
@@ -212,18 +238,16 @@ if [[ $action == setup ]]; then
     done
     install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
-    [[ -f $0 ]] || die "Save this script to disk before running setup."
-    if [[ ! "$0" -ef "$launcher" ]]; then
-        install -m 0700 "$0" "$launcher.new"
-        mv -Tf "$launcher.new" "$launcher"
-    fi
-elif [[ $action == run || $action == status || $action == stop || $action == check ]]; then
+elif [[ $action == progress || $action == run || $action == status || $action == stop || $action == check ]]; then
     if [[ $action == run ]]; then
         exec 8>"$home/trainer.lock"
         flock -n 8 || die "A run or build is already active."
     fi
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
+    if [[ $action == progress ]]; then
+        exec "$selected/venv/bin/python" -I -B "$launcher-progress.py" "$@"
+    fi
     if [[ $action == check ]]; then
         check "$selected"
         exit
@@ -234,6 +258,9 @@ fi
 exec 9>"$home/sync.lock"
 flock -w 90 9 || die "Another sync is in progress."
 pull_main
+if [[ $action == setup ]]; then
+    install_launcher "$mirror/control/bench/pvp/progress.py"
+fi
 if [[ $action == sync ]]; then exit; fi
 
 exec 8>"$home/trainer.lock"

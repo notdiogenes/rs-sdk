@@ -5,6 +5,7 @@ installer=$(realpath "$(dirname "$0")/../../install-pvp-training.sh")
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$tmp/.gitconfig"
+export real_python=$(command -v python3)
 export PATH="$tmp/bin:$PATH"
 mkdir "$tmp/bin"
 git init -q -b main "$tmp/upstream"
@@ -64,6 +65,9 @@ PIP
 fi
 cat > "$3/bin/python" <<'PY'
 #!/bin/bash
+if [[ $1 == -I && $2 == -B && $3 == */rs-pvp-progress.py ]]; then
+    exec "$real_python" "$@"
+fi
 if [[ $1 == autonomous.py ]]; then echo "$*"; fi
 PY
 chmod +x "$3/bin/python"
@@ -72,6 +76,8 @@ chmod +x "$tmp/bin/"*
 for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
+cp "$installer" control/
+cp "$(dirname "$installer")/bench/pvp/progress.py" control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -94,6 +100,10 @@ reject "$cli" prepare
 rm "$tmp/fail"
 (
     flock 8
+    bash "$data/main/control/install-pvp-training.sh" update-launcher
+    "$cli" progress --json | grep -q '"cycles": 0'
+    [[ $(readlink "$data/current") == "$first" ]]
+    [[ ! -e "$first/src/control/bench/pvp/runs" ]]
     reject "$cli" prepare
     reject "$cli" run
     [[ $("$cli" status) == 'autonomous.py status' ]]
