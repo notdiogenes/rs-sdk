@@ -339,3 +339,26 @@ The ignored `runs/autonomous/` directory holds the entire search. Keep it with i
 A stop request allows active batches to finish and pauses before scheduling more work. A failed batch exits with an error. After fixing the cause, use the same run command to reuse completed batches. The runner checks the starting model, source fingerprints, manifests and completed stage records. Restore the matching revision if a source check fails. Run history is retained locally and will grow with each cycle. Keep the state and evidence together when archiving.
 
 Run `python -m unittest test_autonomous test_near_misses test_search_protocol test_mechanics` for the pipeline tests.
+
+
+### Paired equipment transfer studies
+
+Studies 004/005 use the combat-transfer and intent-transfer queue presets. Each
+two-round replicate freezes the original incumbent, the identical nine policies,
+two identical opponents (incumbent and a seeded exploratory rival), and the
+same 64 depth-balanced starts and both seats. The first round uses the normal
+practice generator; the second uses the existing diverse equipment generator
+on those **training seeds only**. No validation or Referee seeds are used in
+either panel. The proposals are not chained across replicates. Each replicate
+records all eight candidate-versus-parent effects, scores, outcomes, intent
+counts, policy/opponent hashes, winner agreement, and reversed gains. A
+four-pair study has 18,432 practice fights. In this diagnostic, a generation
+counts one panel, not one evolutionary step. Each panel winner independently
+enters the existing fresh validation if distinct from the incumbent; the
+Referee and all six checks are unchanged. Equipment family labels such as
+`unseen` are generator names, not proof that a kit is unknown to the learner.
+No actions or intent choices are prescribed. Even a study with no candidate
+passing validation answers whether the observed practice gains transfer to
+diverse equipment conditional on the sampled opponents. Do not claim that
+this isolates changes in opponent distribution or proves causality beyond
+the paired simulated conditions.

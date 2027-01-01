@@ -84,11 +84,15 @@ async function changeQueue(body){
   finally{pending=false;await refresh()}
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
+function transferPreset(preset){return preset?.endsWith('-transfer')}
+function budgetLabel(preset,n){return transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function drawQueue(d){
   const items=d.queue||[],remaining=items.filter(t=>t.status!=='done')
   const active=d.activity==='research'
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
+  for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
+  select.onchange=()=>{for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))}
   $('enqueue').disabled=!select.options.length||pending||upgrading||remaining.length>=12
   $('research').disabled=$('mode').disabled||!d.tuning||!remaining.length
   $('research').textContent=remaining.length&&remaining[0].status!=='waiting'?'Resume queue':'Start queue'
@@ -102,7 +106,7 @@ function drawQueue(d){
     const state=item.status==='running'&&!active?'interrupted':item.status
     const label=state==='done'?({qualified:'Passed independent checks',rejected:'Rejected by Referee','screened-out':'No candidate advanced'})[item.outcome]:state
     element(row,'b','Study '+item.number+' · '+label,state==='running'?'good':'')
-    element(row,'span',d.presets[item.preset]+' · '+item.generations+' generations')
+    element(row,'span',d.presets[item.preset]+' · '+budgetLabel(item.preset,item.generations))
     if(state==='waiting'){
       const remove=element(row,'button','Remove')
       remove.setAttribute('aria-label','Remove study '+item.number)
@@ -156,11 +160,13 @@ function researchReport(d){
   box.hidden=!study
   if(!study)return
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
-  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':study.stage?.startsWith('round-')?'Practice · generation '+Number(study.stage.slice(6))+' of '+study.plan.generations:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
+  const transfer=transferPreset(study.plan.preset), step=Number(study.stage?.slice(6))
+  const practiceTitle=transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations
+  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)
   element(box,'p',study.plan.question)
   studyProgress(box,study,active)
-  element(box,'p',fmt(study.fights)+' saved fights · '+rounds.length+'/'+study.plan.generations+' generations complete · '+study.workers+' workers · up to '+study.size+' seeds per task')
+  element(box,'p',fmt(study.fights)+' saved fights · '+rounds.length+'/'+study.plan.generations+(transfer?' panels complete · ':' generations complete · ')+study.workers+' workers · up to '+study.size+' seeds per task')
   if(study.error)element(box,'p',study.error,'bad')
   if(study.phase==='review')element(box,'p','Report ready. Champion and deployment unchanged.','good')
   if(study.history){
@@ -170,14 +176,15 @@ function researchReport(d){
   }
   for(const [i,g] of rounds.entries()){
     const best=g.scores[g.winner]
-    element(box,'p','Generation '+(i+1)+' · '+g.labels[g.winner]+' · '+(best.points-g.scores[0].points)+' points vs parent · '+best.games+' starts each')
+    element(box,'p',(g.panel?'Replicate '+g.replicate+' · '+g.panel:'Generation '+(i+1))+' · '+g.labels[g.winner]+' · '+(best.points-g.scores[0].points)+' points vs parent · '+best.games+' starts each')
+    if(g.transfer)element(box,'p','Equipment transfer · '+g.transfer.positiveBoth+' improved in both panels · '+g.transfer.practicePositiveDiverseNegative+' practice gains reversed · '+(g.transfer.sameWinner?'same winner':'different winners'))
   }
-  if(v)for(const c of v.screen)element(box,'p','Validation · generation '+v.generations[c.index]+' · '+(c.failed.length?'missed '+c.failed.join(', '):'eligible'))
+  if(v)for(const c of v.screen)element(box,'p','Validation · '+(transfer?'panel ':'generation ')+v.generations[c.index]+' · '+(c.failed.length?'missed '+c.failed.join(', '):'eligible'))
   if(r)element(box,'p','Study Referee · '+Object.values(r.checks).filter(Boolean).length+'/6 · '+fmt(r.fights)+' fights')
   const details=element(box,'details','')
   element(details,'summary','Inspect matched comparisons and validation results')
   details.open=!!opened
-  element(details,'pre',JSON.stringify({rounds:rounds.map(g=>g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
+  element(details,'pre',JSON.stringify({rounds:rounds.map(g=>g.panel?{replicate:g.replicate,panel:g.panel,labels:g.labels,scores:g.scores,effects:g.effects,transfer:g.transfer}:g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
   const link=element(box,'a','Download study JSON')
   link.href='/api/research/'+String(study.plan.number).padStart(3,'0')
   link.download='study-'+study.plan.number+'.json'

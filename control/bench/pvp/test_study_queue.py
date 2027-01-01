@@ -57,3 +57,26 @@ class Queue(TestCase):
             self.assertEqual(len(policies), 9)
             for p in list(policies.values())[1:]:
                 self.assertEqual({k for k in p if p[k] != parent[k]}, {changed})
+
+    def test_transfer_pairs_and_seed_isolation(self):
+        parent = r.w.initial(self.home)
+        for mode, changed in (("intent-transfer", "intent"), ("combat-transfer", "combat")):
+            plan = dict(r.PLAN, preset=mode, number=4)
+            training, *evaluation = r.schedule(plan)
+            self.assertEqual(training[::2], training[1::2])
+            partitions = training[::2] + evaluation
+            seeds = [
+                seed
+                for design in partitions
+                for _, _, first, count in design
+                for seed in range(first, first + count)
+            ]
+            self.assertEqual(len(seeds), len(set(seeds)))
+            for j, design in enumerate(training[::2]):
+                seed = design[0][2]
+                policies = r.proposals(parent, seed, j, plan)
+                self.assertEqual(len(policies), 9)
+                for p in list(policies.values())[1:]:
+                    self.assertEqual({k for k in p if p[k] != parent[k]}, {changed})
+            task = q.add(self.root, mode, 8)
+            self.assertEqual(q.read(self.root)[-1]["number"], task)

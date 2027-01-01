@@ -148,3 +148,34 @@ class Research(TestCase):
                 )
                 self.assertEqual(a.checkpoint_id(rows), a.checkpoint_id(control))
                 parent = pool[3]
+
+    def test_paired_transfer_report(self):
+        plan = dict(self.plan, preset="combat-transfer", generations=2)
+        observed = []
+
+        def play(folder, design, pool, pairs, workers, stop, *, held=False):
+            observed.append((folder.name, design, pool, held))
+            return [
+                dict(seed=seed, side=side, rival=k, trial=i, level=int(cell[-2:]),
+                     kit="native" if held else "competing", opening=[], loadout="fixture",
+                     end="win" if folder.name != "validation" and ((i == 1 and not held) or (i == 2 and held)) else "death",
+                     intent=[1, 0, 0], changes=0, returns=0, ticks=1)
+                for _, cell, start, count in design
+                for seed in range(start, start + count)
+                for side in (0, 1)
+                for i, k in pairs
+            ]
+
+        with patch.object(w, "play", side_effect=play), patch.object(w, "finish"):
+            r.run(self.root, self.source, plan, 1, 4, lambda: False)
+        final = a.read(self.root / "review.json")
+        self.assertEqual(final["phase"], "review")
+        self.assertEqual(observed[0][1:3], observed[1][1:3])
+        self.assertEqual([x[3] for x in observed], [False, True, True])
+        self.assertEqual(final["rounds"][0]["panel"], "practice")
+        result = final["rounds"][1]["transfer"]
+        self.assertEqual(result["practiceWinner"], 1)
+        self.assertEqual(result["diverseWinner"], 2)
+        self.assertFalse(result["sameWinner"])
+        self.assertEqual(len(result["practiceDeltas"]), 9)
+        self.assertEqual(a.read(self.source / "state.json"), self.state)

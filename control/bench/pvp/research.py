@@ -21,6 +21,7 @@ PLAN = dict(
     question="Does changing intent mask improvements in individual specialists?",
 )
 ROOT = Path("runs/research")
+TRANSFER = {"combat-transfer", "intent-transfer"}
 
 
 def schedule(plan):
@@ -28,10 +29,15 @@ def schedule(plan):
     if not (1 <= number <= 999 and 1 <= n <= 8 and m in (16, 32, 64)):
         raise ValueError("Invalid study budget")
     seed = BASE + 2048 * number
+    transfer = plan.get("preset") in TRANSFER
+    if transfer and n % 2:
+        raise ValueError("Transfer requires paired rounds")
     return (
         [
             w.blocks(
-                seed + i * 64, m, practice=plan.get("preset", "repeat") == "repeat"
+                seed + (i // 2 if transfer else i) * 64,
+                m,
+                practice=plan.get("preset", "repeat") == "repeat",
             )
             for i in range(n)
         ],
@@ -58,6 +64,9 @@ def population(parent, seed, generation, rounds):
 def proposals(parent, seed, generation, plan):
     n = plan["generations"]
     mode = plan.get("preset", "repeat")
+    if mode in TRANSFER:
+        mode = mode.removesuffix("-transfer")
+        n //= 2
     if mode == "intent":
         raw = w.population(parent, seed, generation, n)
         return {
@@ -161,6 +170,7 @@ def study(root, state, plan, workers, stop, report):
     training, validation, matched, direct = schedule(plan)
     champion = state["champion"]
     history = [champion]
+    transfer = plan.get("preset") in TRANSFER
     report["rounds"] = []
 
     def begin(phase, stage):
@@ -171,24 +181,36 @@ def study(root, state, plan, workers, stop, report):
 
     for j, design in enumerate(training):
         folder = root / f"round-{j + 1:02d}"
-        parent = history[-1]
+        # Each transfer pair is an independent perturbation batch of the incumbent.
+        # Only the fixture equipment differs between the two matched panels.
+        parent = champion if transfer else history[-1]
+        generation = j // 2 if transfer else j
+        diverse = transfer and j % 2 == 1
         seed = design[0][2]
-        variants = proposals(parent, seed, j, plan)
+        variants = proposals(parent, seed, generation, plan)
         pool = list(variants.values())
         # Same two opponents for every comparison. Avoid duplicate opponents.
-        rival = next(
-            (p for p in reversed(history) if p != parent),
-            w.population(
-                parent,
-                seed + (10000000 if plan.get("preset") == "intent" else 0),
-                j,
-                len(training),
-            )[1],
-        )
+        if transfer:
+            # A frozen exploratory rival, not a validation/Referee specialist.
+            rival = w.population(
+                parent, seed + 10000000, generation, len(training) // 2
+            )[1]
+        else:
+            rival = next(
+                (p for p in reversed(history) if p != parent),
+                w.population(
+                    parent,
+                    seed + (10000000 if plan.get("preset") == "intent" else 0),
+                    j,
+                    len(training),
+                )[1],
+            )
         n = len(pool)
         pairs = [(i, k) for i in range(n) for k in (n, n + 1)]
         begin("practice", folder)
-        rows = w.play(folder, design, pool + [parent, rival], pairs, workers, stop)
+        rows = w.play(
+            folder, design, pool + [parent, rival], pairs, workers, stop, held=diverse
+        )
         scores = w.board(rows, n)
         best = w.ranking(scores, range(n))
         result = dict(
@@ -199,6 +221,41 @@ def study(root, state, plan, workers, stop, report):
             contrasts=contrasts(rows, list(variants), (n, n + 1)),
             ticks=sum(r["ticks"] for r in rows),
         )
+        if transfer:
+            result.update(
+                replicate=generation + 1,
+                panel="diverse" if diverse else "practice",
+                policyDigests=[a.checkpoint_id(p) for p in pool],
+                rivalDigests=[a.checkpoint_id(p) for p in (parent, rival)],
+                effects=comparisons(rows, scores, (n, n + 1)),
+            )
+            if diverse:
+                control = report["rounds"][-1]
+                if any(
+                    control[k] != result[k]
+                    for k in ("policyDigests", "rivalDigests", "labels", "replicate")
+                ):
+                    raise ValueError("Transfer comparison changed policies")
+                practice = [
+                    x["points"] - control["scores"][0]["points"]
+                    for x in control["scores"]
+                ]
+                diverse_points = [x["points"] - scores[0]["points"] for x in scores]
+                result["transfer"] = dict(
+                    practiceWinner=control["winner"],
+                    diverseWinner=best,
+                    practiceDeltas=practice,
+                    diverseDeltas=diverse_points,
+                    positiveBoth=sum(
+                        p > 0 and d > 0
+                        for p, d in zip(practice[1:], diverse_points[1:])
+                    ),
+                    practicePositiveDiverseNegative=sum(
+                        p > 0 and d < 0
+                        for p, d in zip(practice[1:], diverse_points[1:])
+                    ),
+                    sameWinner=control["winner"] == best,
+                )
         w.finish(folder, result.copy())
         w.frozen(folder / "winner.json", pool[best])
         report["rounds"].append(result)

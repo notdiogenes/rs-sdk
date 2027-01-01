@@ -11,6 +11,8 @@ PRESETS = {
     "intent": "Isolate intent changes at levels 22 and 30",
     "combat": "Isolate combat changes at levels 22 and 30",
     "repeat": "Repeat the level 30 study on fresh starts",
+    "combat-transfer": "Combat transfer: paired practice vs diverse equipment",
+    "intent-transfer": "Intent transfer: paired practice vs diverse equipment",
 }
 
 
