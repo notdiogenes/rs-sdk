@@ -33,9 +33,35 @@ esac
 EOF
 cat > "$tmp/bin/python3" <<'EOF'
 #!/bin/bash
-if [[ $1 == -c ]]; then exit 0; fi
+if [[ $1 == -c ]]; then
+    [[ ${0##*/} == "${COMPATIBLE:-python3}" ]]
+    exit
+fi
 set -eu
+echo "${0##*/} $*" >> "$HOME/python.log"
 mkdir -p "$3/bin"
+if [[ $3 == */bootstrap ]]; then
+    cat > "$3/bin/python" <<'PIP'
+#!/bin/bash
+set -eu
+[[ $* == '-m pip install --only-binary=:all: uv==0.13.15' ]]
+cat > "$(dirname "$0")/uv" <<'UV'
+#!/bin/bash
+set -eu
+case "$*" in
+    "python install --no-bin 3.12")
+        mkdir -p "$UV_PYTHON_INSTALL_DIR"
+        cp "$(command -v python3)" "$UV_PYTHON_INSTALL_DIR/managed" ;;
+    "python find --managed-python --no-project 3.12")
+        echo "$UV_PYTHON_INSTALL_DIR/managed" ;;
+    *) exit 1 ;;
+esac
+UV
+chmod +x "$(dirname "$0")/uv"
+PIP
+    chmod +x "$3/bin/python"
+    exit
+fi
 cat > "$3/bin/python" <<'PY'
 #!/bin/bash
 if [[ $1 == autonomous.py ]]; then echo "$*"; fi
@@ -43,6 +69,7 @@ PY
 chmod +x "$3/bin/python"
 EOF
 chmod +x "$tmp/bin/"*
+for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
@@ -88,4 +115,9 @@ mkdir "$tmp/ssh"
 HOME="$tmp/ssh" bash "$installer" --manual --ssh
 [[ $(git -C "$tmp/ssh/.local/share/rs-pvp/main" config remote.origin.url) == git@github.com:notdiogenes/rs-sdk.git ]]
 [[ ! -e "$tmp/ssh/systemctl.log" ]]
+mkdir "$tmp/versioned" "$tmp/older"
+HOME="$tmp/versioned" COMPATIBLE=python3.12 bash "$installer" --manual
+grep -q '^python3.12 -m venv .*/venv$' "$tmp/versioned/python.log"
+HOME="$tmp/older" COMPATIBLE=none bash "$installer" --manual
+grep -q '^managed -m venv .*/venv$' "$tmp/older/python.log"
 echo "Training installer tests passed"

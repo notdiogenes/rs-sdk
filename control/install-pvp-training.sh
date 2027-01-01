@@ -7,7 +7,7 @@ die() { echo "$*" >&2; exit 1; }
 usage() {
     cat <<'EOF'
 bash install-pvp-training.sh [setup] [--manual] [--ssh]
-  Set up a Debian/Ubuntu training host with Python 3.11+.
+  Set up a Debian/Ubuntu training host with automatic Python setup.
   --manual skips automatic polling. --ssh uses git@github.com.
 rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
@@ -97,6 +97,29 @@ install_bun() {
     [[ $("$dest/bin/bun" --version) == "$version" ]] || die "Unexpected Bun version."
 }
 
+# Use a supported interpreter with venv support, even if python3 is older.
+create_venv() {
+    local target=$1 candidate managed
+    local bootstrap="$home/bootstrap"
+    for candidate in python3 python3.12 python3.13 python3.11 python3.14; do
+        if command -v "$candidate" >/dev/null &&
+            "$candidate" -c 'import ensurepip, sys, venv; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 14))' 2>/dev/null; then
+            echo "Creating trainer environment with $candidate"
+            "$candidate" -m venv "$target"
+            return
+        fi
+    done
+
+    echo "Installing private Python 3.12 for training in $home"
+    python3 -m venv "$bootstrap"
+    "$bootstrap/bin/python" -m pip install --only-binary=:all: uv==0.13.15
+    local uv="$bootstrap/bin/uv"
+    export UV_PYTHON_INSTALL_DIR="$home/python"
+    "$uv" python install --no-bin 3.12
+    managed=$("$uv" python find --managed-python --no-project 3.12)
+    "$managed" -m venv "$target"
+}
+
 prepare() {
     local rev release dir
     rev=$(repo_git rev-parse HEAD)
@@ -109,7 +132,7 @@ prepare() {
         fi
         [[ $(git -C "$release/src" rev-parse HEAD) == "$rev" ]] || die "Wrong revision in $release"
         install_bun "$release"
-        python3 -m venv "$release/venv"
+        create_venv "$release/venv"
         "$release/venv/bin/python" -m pip install --only-binary=:all: numpy==2.3.5
         export PATH="$release/bin:$PATH" PUPPETEER_SKIP_DOWNLOAD=true
         for dir in . server/webclient server/engine; do
@@ -170,7 +193,6 @@ if [[ $action == setup ]]; then
         sudo apt-get update
         sudo apt-get install -y ca-certificates curl git openssh-client python3 python3-venv unzip util-linux
     fi
-    python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || die "Need Python 3.11+."
     mkdir -p "$home/releases" "$HOME/.local/bin"
     [[ -f $0 ]] || die "Save this script to disk before running setup."
     if [[ ! "$0" -ef "$launcher" ]]; then

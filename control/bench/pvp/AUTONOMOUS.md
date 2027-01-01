@@ -4,7 +4,7 @@
 
 ## Dedicated training VPS
 
-Save [install-pvp-training.sh](../../install-pvp-training.sh) to disk on a Debian or Ubuntu host with Python 3.11+ and a systemd user session. Run as a regular user with sudo and GitHub read access.
+Save [install-pvp-training.sh](../../install-pvp-training.sh) to disk on a Debian or Ubuntu host with system Python 3.8+ and a systemd user session. Run as a regular user with sudo and GitHub read access.
 
 ```sh
 bash install-pvp-training.sh
@@ -14,6 +14,8 @@ rs-pvp run --cycles 1
 ```
 
 Setup installs system prerequisites through apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. The launcher accepts the same run options as Python. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
+
+If the default Python is incompatible, setup looks for Python 3.11–3.14 with virtual environment support. If none is available, it uses a private copy of `uv` to install Python 3.12 under `~/.local/share/rs-pvp/python`. The system Python stays in place. If an older installer stopped at `Need Python 3.11+`, download the current script and rerun it with your original options.
 
 Use `--ssh` on first setup for an SSH remote. The default is HTTPS. Configure unattended Git access for the timer. Setup enables user lingering so polling continues after logout. Check polling with `systemctl --user status rs-pvp-sync.timer` and `journalctl --user -u rs-pvp-sync.service`. For a manual installation, pass `--manual` and use `rs-pvp sync`. To disable an existing timer, run `systemctl --user disable --now rs-pvp-sync.timer`.
 
