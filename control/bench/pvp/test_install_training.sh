@@ -68,6 +68,10 @@ cat > "$3/bin/python" <<'PY'
 if [[ $1 == -I && $2 == -B && $3 == */rs-pvp-progress.py ]]; then
     exec "$real_python" "$@"
 fi
+if [[ $3 == */rs-pvp-near-misses.py ]]; then
+    echo "population ${*:4}"
+    exit
+fi
 if [[ $3 == */rs-pvp-speed.py ]]; then
     echo "${*:4}"
     exit
@@ -81,7 +85,7 @@ for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
-cp "$(dirname "$installer")/bench/pvp/"{progress,speed}.py control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses}.py control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -91,12 +95,12 @@ cli="$HOME/.local/bin/rs-pvp"
 data="$HOME/.local/share/rs-pvp"
 grep -q 'enable --now rs-pvp-sync.timer' "$HOME/systemctl.log"
 first=$(readlink "$data/current")
-[[ $("$cli" run --cycles 1) == 'autonomous.py run --cycles 1' ]]
+[[ $("$cli" run --cycles 1) == 'population run --cycles 1' ]]
 [[ $("$cli" tune) == tune ]]
 [[ $(stat -c %a "$first/tuning.log") == 600 ]]
 grep -q '^Started [0-9]' "$first/tuning.log"
 grep -qx 'tune' "$first/tuning.log"
-[[ $("$cli" run --auto --cycles 1) == 'run --cycles 1' ]]
+[[ $("$cli" run --auto --cycles 1) == 'population run --auto --cycles 1' ]]
 reject() { if "$@"; then echo "Unexpected success $*" >&2; exit 1; fi; }
 
 commit second
@@ -109,7 +113,9 @@ reject "$cli" prepare
 rm "$tmp/fail"
 (
     flock 8
-    bash "$data/main/control/install-pvp-training.sh" update-launcher
+    rm "$HOME/.local/bin/rs-pvp-near-misses.py"
+    "$cli" update-launcher
+    cmp "$HOME/.local/bin/rs-pvp-near-misses.py" "$data/main/control/bench/pvp/near_misses.py"
     report=$("$cli" progress --json)
     grep -q '"cycles": 0' <<<"$report"
     grep -q '"fps_60s": 0.0' <<<"$report"

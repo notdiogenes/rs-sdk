@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
 <label>Portal password<input type="password" autocomplete="current-password" required id="password" maxlength="128"></label><button class="primary">Sign in</button><p class="bad" id="error" role="alert"></p></form>
 <div id="panel" hidden>
-<div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p></div><b id="activity"></b></div>
+<div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="parents"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option></select>
@@ -144,6 +144,14 @@ function draw(d){
   benchmarks(d.benchmarks)
   const {status:s,activity:a,tuning:t,validation:v,referee:r,host:h}=d
   $('phase').textContent='Last report · '+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+d.rounds:'')+(d.stop_requested&&a==='training'?' · pause requested':'')
+  const pop=d.population
+  $('parents').hidden=!pop
+  if(pop){
+    const n=pop.sources.length
+    const source=pop.active==null?'':' · parent from cycle '+pop.active
+    const wins=pop.generations?' · variants won '+pop.wins+'/'+pop.generations+' generations':''
+    $('parents').textContent=n?'Near misses · '+n+' parent'+(n===1?'':'s')+source+wins:'Near misses · waiting for a validation winner'
+  }
   $('activity').textContent=a
   $('mode').disabled=$('tune').disabled=pending||a!=='idle'
   $('pause').disabled=pending||a!=='training'||d.stop_requested

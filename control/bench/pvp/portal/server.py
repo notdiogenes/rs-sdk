@@ -145,7 +145,12 @@ def activity():
         if any(x.endswith(b"rs-pvp-speed.py") for x in args) and b"tune" in args:
             return "tuning"
         if (
-            any(x.endswith((b"autonomous.py", b"rs-pvp-speed.py")) for x in args)
+            any(
+                x.endswith(
+                    (b"autonomous.py", b"rs-pvp-speed.py", b"rs-pvp-near-misses.py")
+                )
+                for x in args
+            )
             and b"run" in args
         ):
             return "training"

@@ -95,6 +95,34 @@ def referee(data):
     return dict(candidate=data["candidate"], rates=rates, checks=data["checks"])
 
 
+def population_status(root, status, state):
+    number = status.get("cycle", state.get("next"))
+    if number is None:
+        return None
+    cycle = root / f"cycle-{number:06d}"
+    plan = load(cycle / "population.json")
+    if not plan:
+        return None
+    sources = [entry["cycle"] for entry in plan["parents"]]
+    generation = status.get("generation") if status["phase"] == "self-play" else None
+    selected = completed = 0
+    if sources:
+        for i in range(1, plan["rounds"] + 1):
+            result = load(cycle / f"round-{i:02d}" / "result.json")
+            if result:
+                completed += 1
+                selected += result["selected"] in (7, 8)
+    return dict(
+        cycle=number,
+        sources=sources,
+        active=(
+            sources[(generation - 1) % len(sources)] if generation and sources else None
+        ),
+        wins=selected,
+        generations=completed,
+    )
+
+
 def snapshot(root, now):
     status = load(root / "status.json") or {"phase": "No run yet"}
     state = load(root / "state.json") or {}
@@ -130,6 +158,7 @@ def snapshot(root, now):
         status=status,
         rounds=state.get("rounds"),
         champion=state.get("digest"),
+        population=population_status(root, status, state),
         stop_requested=(root / "STOP").exists(),
         fights=sum(counts.values()),
         stages=counts,
@@ -203,6 +232,19 @@ def display(data, full):
         f"Cycles done   {data['cycles']:,}  |  "
         + "  ·  ".join(f"{k} {v}" for k, v in data["outcomes"].items())
     )
+    pop = data["population"]
+    if pop:
+        n = len(pop["sources"])
+        label = (
+            f"{n} parent" + ("s" if n != 1 else "")
+            if n
+            else "waiting for a validation winner"
+        )
+        if pop["active"] is not None:
+            label += f"  ·  parent cycle {pop['active']}"
+        if pop["generations"]:
+            label += f"  ·  variants won {pop['wins']}/{pop['generations']} generations"
+        print(f"Near misses   {label}")
     if data["last"]:
         print("Last result   cycle {cycle}  ·  {outcome}".format(**data["last"]))
     host = data["host"]

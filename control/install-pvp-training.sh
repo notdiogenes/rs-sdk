@@ -14,7 +14,7 @@ rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
 rs-pvp run --auto     Resume with the winning profile from tune
-rs-pvp run [options]  Start or resume autonomous.py
+rs-pvp run [options]  Resume the search with past validation winners
 rs-pvp portal         Install the training HTTPS portal on Oracle Linux 9
 rs-pvp portal password  Change the portal password and invalidate sessions
 rs-pvp progress       Show training results and VPS usage [--json | --history]
@@ -207,7 +207,7 @@ EOF
 }
 
 # Publish the reader first, then atomically replace the shell entry point.
-# Neither file lives in the selected release or its training directory.
+# The installed helpers live outside the selected release and training directory.
 install_launcher() (
     local source=$1 staging
     [[ -f "$0" && -f "$source" ]] || die "Run the installer from a saved file and sync main first."
@@ -216,6 +216,8 @@ install_launcher() (
     install -m 0600 "$source" "$staging/rs-pvp-progress.py"
     install -m 0700 "$0" "$staging/rs-pvp"
     install -m 0600 "$(dirname "$source")/speed.py" "$staging/rs-pvp-speed.py"
+    install -m 0600 "$(dirname "$source")/near_misses.py" "$staging/rs-pvp-near-misses.py"
+    mv -Tf "$staging/rs-pvp-near-misses.py" "$launcher-near-misses.py"
     mv -Tf "$staging/rs-pvp-speed.py" "$launcher-speed.py"
     mv -Tf "$staging/rs-pvp-progress.py" "$launcher-progress.py"
     mv -Tf "$staging/rs-pvp" "$launcher"
@@ -255,15 +257,13 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     fi
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
-    if [[ $action == tune || ( $action == run && ${1:-} == --auto ) ]]; then
-        if [[ $action == run ]]; then
-            shift
-        else
-            # Keep the runner and its fingerprint unchanged. Mirror one run for
-            # the portal even when tuning from a terminal without a user journal.
-            printf 'Started %s\n' "$(date +%s.%N)" >"$selected/tuning.log"
-            exec > >(exec 8>&-; tee -a "$selected/tuning.log") 2>&1
-        fi
+    if [[ $action == run ]]; then
+        exec "$selected/venv/bin/python" -I -B "$launcher-near-misses.py" run "$@"
+    fi
+    if [[ $action == tune ]]; then
+        # Mirror one run even for terminal launches without a user journal.
+        printf 'Started %s\n' "$(date +%s.%N)" >"$selected/tuning.log"
+        exec > >(exec 8>&-; tee -a "$selected/tuning.log") 2>&1
         exec "$selected/venv/bin/python" -I -B "$launcher-speed.py" "$action" "$@"
     fi
     if [[ $action == progress ]]; then

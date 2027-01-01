@@ -26,7 +26,7 @@ Every five minutes the timer fast-forwards only `~/.local/share/rs-pvp/main`. It
 ```sh
 release="$HOME/.local/share/rs-pvp/releases/RELEASE"
 cd "$release/src/control/bench/pvp"
-PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" autonomous.py run
+PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" -I -B "$HOME/.local/bin/rs-pvp-near-misses.py" run
 ```
 
 ## Private training portal on Oracle Linux 9
@@ -65,6 +65,18 @@ The panel reads the current trial number and configuration from that log or the 
 Throughput is completed fights divided by seconds in this trial. Estimated time remaining uses current throughput for unfinished fights and average completed trial time for future trials, assuming the full nine trials. The first trial supplies the initial estimate. Low memory can reduce the number of trials. Two minutes without a completed batch or new trial triggers an advisory. Check the launch terminal or `journalctl --user -u rs-pvp-job@tune.service -n 50` for details.
 
 The leaderboard ranks timings, shows percentage throughput change from the original scheduler, and compares each trial's ordered fight digest to the baseline. A failed comparison stops tuning without replacing the saved profile. The tuning test uses temporary fights and never adds to training totals. Portal-launched tuning returns to idle. Choose **Tuned settings** and **Resume** to train with the saved winner.
+
+## Upgrade an existing search to use near misses
+
+On the training VPS, use a second SSH session as the training account. Keep any original training terminal open. Install the helpers, refresh the portal, then request a graceful pause.
+
+```sh
+rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update && rs-pvp stop
+```
+
+Wait for the [portal](portal/index.html) to report **Idle** and check `rs-pvp status` for **paused**. Reload the tab, select **Tuned settings** and click **Resume**. Alternatively run `rs-pvp run --auto` in the terminal. Use one start method. Without a tuning profile, use the previous worker count. For a CLI-only install, omit the portal update and use the terminal.
+
+The running process needs one restart to load the new search code. The stop request drains active blocks. This update keeps the release, tuner fingerprint, champion, completed batches and next seed reservation. Skip `prepare` and `tune`. Any cycle already started with the previous launcher finishes under the original sampling rules. The first new cycle writes `population.json` before starting self-play.
 
 ## Upgrade a pinned search
 
@@ -121,7 +133,7 @@ Validation shows the cycle's starting champion and any selected challenger again
 From this directory on a prepared Linux machine with the repository's Python, NumPy, Bun and lockstep simulator dependencies available, run one trainer per checkout.
 
 ```sh
-python autonomous.py run
+python near_misses.py run
 python autonomous.py status
 python autonomous.py stop
 ```
@@ -130,15 +142,24 @@ The default run repeats until stopped. A subsequent run resumes the same search.
 
 ## Decisions
 
-1. The [existing trainer](selfplay_train.py) compares the champion with four pairs of opposing random weight changes. Each generation plays 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
+1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation plays 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
 2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 384 matched starts across all three venues. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
 3. The [Referee](v164_equipment_referee.py) uses 416 fresh seeds and 3,200 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
 4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
+
+### Near-miss population
+
+The launcher looks back 16 completed cycles and keeps the four most recent distinct validation winners, excluding the current champion and patched v16.5. It verifies the validation files, policy digests and eligibility before reuse. Only validation winners qualify as parents. A screened-out policy cannot enter. The code reads the candidate written before independent testing and ignores Referee records, verdicts and per-check results.
+
+Each generation still contains nine policies. The current policy and three mutation pairs keep their existing slots. The fourth pair uses the same seeded changes around one rotating parent. With no eligible parents, the original four pairs run unchanged. No weapon, action, opponent, loadout or venue receives an added reward. A variant has to win self-play, win fresh validation against both controls and pass all six independent checks to replace the local champion.
+
+The **Near misses** line on the portal and in `rs-pvp progress` reports the number of available parents, the active source cycle during self-play and how often either of the two variants won a completed generation this cycle. These counts measure self-play selection only. The JSON `population` object also lists source cycles. A legacy cycle has no population line. Use the launcher or `python near_misses.py run` to resume a population cycle.
 
 ## State and recovery
 
 The ignored `runs/autonomous/` directory holds the entire search. Keep it with its checkout. `status.json` records the last reported phase and UTC time. `state.json` holds the current local champion, the next cycle index and the last breakthrough index when available. Each numbered cycle contains:
 
+- `population.json` with the parent rotation and digests for cycles started by the population launcher.
 - `round-*/result.json` with the winner, weights and decisions, plus compressed fights and an input manifest.
 - `validation/result.json` with the scores. `summary.json` records the outcome as `screened-out`, `rejected` or `breakthrough`.
 - For promising candidates, `candidate.json` and `referee/result.json` with qualification checks and execution data.
@@ -146,4 +167,4 @@ The ignored `runs/autonomous/` directory holds the entire search. Keep it with i
 
 A stop request allows active batches to finish and pauses before scheduling more work. A failed batch exits with an error. After fixing the cause, use the same run command to reuse completed batches. The runner checks the starting model, source fingerprints, manifests and completed stage records. Restore the matching revision if a source check fails. Run history is retained locally and will grow with each cycle. Keep the state and evidence together when archiving.
 
-Run `python -m unittest test_autonomous` for the pipeline tests.
+Run `python -m unittest test_autonomous test_near_misses` for the pipeline tests.
