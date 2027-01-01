@@ -629,7 +629,13 @@ class Handler(BaseHTTPRequestHandler):
                         dict(message="Missing or inconsistent breakthrough evidence."),
                     )
             if not post and self.path == "/api/progress":
-                return self.send(200, dict(csrf=csrf, progress=snapshot()), token)
+                try:
+                    progress = snapshot()
+                except (subprocess.SubprocessError, OSError, ValueError, KeyError):
+                    # Authenticated operators must still be able to install a
+                    # reporting fix. Do not fabricate a job state or fight count.
+                    progress = dict(unavailable=True, update=update_state())
+                return self.send(200, dict(csrf=csrf, progress=progress), token)
             if post:
                 if not secrets.compare_digest(
                     self.headers.get("X-CSRF", "").encode(), csrf.encode()

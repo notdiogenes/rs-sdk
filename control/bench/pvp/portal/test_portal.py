@@ -142,6 +142,23 @@ class Portal(unittest.TestCase):
         with patch.object(s, "snapshot", return_value={}):
             return self.call("progress")[1]["csrf"]
 
+    def test_reporting_failure_keeps_authenticated_update_available(self):
+        with patch.object(
+            s, "snapshot", side_effect=s.subprocess.CalledProcessError(1, "progress")
+        ):
+            self.assertEqual(self.call("progress")[0], 401)
+            self.login()
+            response = self.call("progress")[1]
+            self.assertTrue(response["progress"]["unavailable"])
+            self.assertNotIn("fights", response["progress"])
+            self.assertEqual(self.call("control", dict(action="update"))[0], 403)
+            self.csrf = response["csrf"]
+            with patch.object(s, "invoke") as invoke:
+                self.assertEqual(self.call("control", dict(action="update"))[0], 202)
+                invoke.assert_called_once_with(
+                    "systemctl", "--user", "start", "rs-pvp-job@update.service"
+                )
+
     def test_boundary(self):
         pause = dict(action="pause")
         self.assertEqual(self.call("progress")[0], 401)

@@ -9,6 +9,30 @@ import progress as p
 
 
 class Progress(TestCase):
+    def test_active_revision_json(self):
+        self.root = self.root / "autonomous"
+        self.cycle = self.root / "cycle-000000"
+        import sys
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        self.save("../status.json", dict(phase="self-play", cycle=0, generation=1))
+        self.save("../running.json", dict(pid=os.getpid(), revision="abc123"))
+        original = Path.read_bytes
+
+        def read(path):
+            if path == Path(f"/proc/{os.getpid()}/cmdline"):
+                return b"python\x00/bin/rs-pvp-near-misses.py\x00run\x00"
+            return original(path)
+
+        output = StringIO()
+        with patch.object(p, "ROOT", self.root), patch.object(
+            sys, "argv", ["progress", "--json"]
+        ), patch.object(Path, "read_bytes", read), redirect_stdout(output):
+            p.main()
+        self.assertEqual(json.loads(output.getvalue())["running"], "abc123")
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

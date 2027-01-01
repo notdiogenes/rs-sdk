@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 #benchmarks table td:first-child{grid-column:1/-1;font-weight:600}
 #benchmarks table td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px}
 .grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}main{padding:16px}section{padding:12px}strong{font-size:23px}table{font-size:13px}h1{font-size:26px}}
+#panel.recovery>:not(#controls),#panel.recovery #controls>:not(.flex,#notice,#updateState),#panel.recovery #controls :is(select,button:not(#update)){display:none}
 </style><main>
 <header><span class="brand">RS SDK &nbsp; / &nbsp; Training</span><button hidden id="logout">Sign out</button></header>
 <form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
@@ -39,7 +40,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div id="panel" hidden>
 <div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
-<section><div class="flex"><h2>Training controls</h2><div class="flex">
+<section id="controls"><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="rotate">Weapons + pursuit rotation</option><option value="pursuit">Pursuit + spells</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="batch"></p><details id="watchEvents"><summary>Watchdog history</summary><div id="events"></div></details><p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
@@ -194,6 +195,18 @@ function pursuit(h,active){
   element(target,'p','Ticks start at the first observed frame. Freeze counts are diagnostics only. Pursuit research cannot promote a combat release.')
 }
 function draw(d){
+  $('panel').classList.toggle('recovery',!!d.unavailable)
+  if(d.unavailable){
+    const u=d.update||{},wasUpdating=upgrading
+    upgrading=['queued','sync','launcher','portal'].includes(u.stage)
+    $('update').disabled=upgrading||pending
+    $('updateState').hidden=false
+    $('updateState').className='late'
+    $('updateState').textContent='Progress unavailable · Trainer state unknown · '+(u.stage?'Last update '+u.stage:'Sync available')
+    interval=upgrading?3000:15000
+    if(wasUpdating&&u.stage==='complete')location.reload()
+    return
+  }
   benchmarks(d.benchmarks)
   const {activity:a,tuning:t,validation:v,referee:r,host:h}=d
   const watch=d.watchdog||{}, rotation=d.rotation||{}

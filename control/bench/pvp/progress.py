@@ -468,7 +468,7 @@ def main():
                 record = load(folder.parent / "running.json")
                 if record:
                     try:
-                        args = (
+                        process_args = (
                             (Path("/proc") / str(int(record["pid"])) / "cmdline")
                             .read_bytes()
                             .split(b"\0")
@@ -478,7 +478,9 @@ def main():
                             if task == "pursuit"
                             else b"rs-pvp-near-misses.py"
                         )
-                        if b"run" in args and any(x.endswith(launcher) for x in args):
+                        if b"run" in process_args and any(
+                            x.endswith(launcher) for x in process_args
+                        ):
                             report["running"] = record["revision"]
                     except OSError:
                         pass
