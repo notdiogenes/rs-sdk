@@ -1,0 +1,2010 @@
+{
+  "seeds": 384,
+  "fights": 3584,
+  "matched": [
+    [
+      "wilderness",
+      "deathmatch22",
+      4138100000,
+      32
+    ],
+    [
+      "wilderness",
+      "deathmatch22",
+      4138100032,
+      32
+    ],
+    [
+      "wilderness",
+      "deathmatch30",
+      4138110000,
+      32
+    ],
+    [
+      "wilderness",
+      "deathmatch30",
+      4138110032,
+      32
+    ],
+    [
+      "wilderness",
+      "escape22",
+      4138120000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape22",
+      4138120032,
+      32
+    ],
+    [
+      "wilderness",
+      "escape30",
+      4138130000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape30",
+      4138130032,
+      32
+    ]
+  ],
+  "direct": [
+    [
+      "wilderness",
+      "deathmatch22",
+      4138200000,
+      32
+    ],
+    [
+      "wilderness",
+      "deathmatch30",
+      4138210000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape22",
+      4138220000,
+      32
+    ],
+    [
+      "wilderness",
+      "escape30",
+      4138230000,
+      32
+    ]
+  ],
+  "incumbent": "v15",
+  "challenger": "patched v16.5",
+  "fixtureSlot": "v16.4",
+  "policy": "281587ccfd49708def068fa7b85d74f1d6182f9be101b7becc6b0ec8f4f12949",
+  "fieldRetry": {
+    "limit": 1,
+    "wait": 2
+  },
+  "results": {
+    "deathmatch": {
+      "checks": {
+        "positivePairedLowerBound": true,
+        "noLevelLoss": true,
+        "noOpponentLoss": true,
+        "noKitLoss": false,
+        "headToHead": true,
+        "noExtraTimeouts": true
+      },
+      "passed": false,
+      "comparison": {
+        "matched": {
+          "incumbent": {
+            "starts": 512,
+            "success": 192,
+            "snareStarts": 2,
+            "underStarts": 353,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1478,
+            "snare": 2,
+            "entangle": 3320,
+            "bind": 1,
+            "blitz": 3448,
+            "barrage": 0,
+            "damage": 46726,
+            "away": 0,
+            "dead": 320,
+            "walks": 4826,
+            "rooted": 1441,
+            "stacked": 1367
+          },
+          "challenger": {
+            "starts": 512,
+            "success": 250,
+            "snareStarts": 0,
+            "underStarts": 343,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1683,
+            "snare": 0,
+            "entangle": 2689,
+            "bind": 2,
+            "blitz": 3672,
+            "barrage": 0,
+            "damage": 50964,
+            "away": 0,
+            "dead": 262,
+            "walks": 5260,
+            "rooted": 1400,
+            "stacked": 1428
+          },
+          "success": {
+            "delta": 0.11328125,
+            "interval975": [
+              0.060546875,
+              0.166015625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "22": {
+          "incumbent": {
+            "starts": 256,
+            "success": 85,
+            "snareStarts": 0,
+            "underStarts": 176,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 727,
+            "snare": 0,
+            "entangle": 1839,
+            "bind": 0,
+            "blitz": 1764,
+            "barrage": 0,
+            "damage": 22422,
+            "away": 0,
+            "dead": 171,
+            "walks": 2354,
+            "rooted": 722,
+            "stacked": 654
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 116,
+            "snareStarts": 0,
+            "underStarts": 180,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 901,
+            "snare": 0,
+            "entangle": 1389,
+            "bind": 2,
+            "blitz": 1951,
+            "barrage": 0,
+            "damage": 24791,
+            "away": 0,
+            "dead": 140,
+            "walks": 2694,
+            "rooted": 713,
+            "stacked": 749
+          },
+          "success": {
+            "delta": 0.12109375,
+            "interval975": [
+              0.04296875,
+              0.203125
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "v15.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 88,
+            "snareStarts": 0,
+            "underStarts": 172,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 677,
+            "snare": 0,
+            "entangle": 1614,
+            "bind": 0,
+            "blitz": 1695,
+            "barrage": 0,
+            "damage": 22582,
+            "away": 0,
+            "dead": 168,
+            "walks": 2189,
+            "rooted": 715,
+            "stacked": 633
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 128,
+            "snareStarts": 0,
+            "underStarts": 167,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 776,
+            "snare": 0,
+            "entangle": 1209,
+            "bind": 1,
+            "blitz": 1742,
+            "barrage": 0,
+            "damage": 25077,
+            "away": 0,
+            "dead": 128,
+            "walks": 2404,
+            "rooted": 681,
+            "stacked": 640
+          },
+          "success": {
+            "delta": 0.15625,
+            "interval975": [
+              0.08984375,
+              0.22265625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "competing": {
+          "incumbent": {
+            "starts": 256,
+            "success": 89,
+            "snareStarts": 2,
+            "underStarts": 186,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 800,
+            "snare": 2,
+            "entangle": 2049,
+            "bind": 1,
+            "blitz": 1698,
+            "barrage": 0,
+            "damage": 24146,
+            "away": 0,
+            "dead": 167,
+            "walks": 2597,
+            "rooted": 758,
+            "stacked": 778
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 113,
+            "snareStarts": 0,
+            "underStarts": 173,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 823,
+            "snare": 0,
+            "entangle": 1994,
+            "bind": 0,
+            "blitz": 1808,
+            "barrage": 0,
+            "damage": 25348,
+            "away": 0,
+            "dead": 143,
+            "walks": 2671,
+            "rooted": 815,
+            "stacked": 796
+          },
+          "success": {
+            "delta": 0.09375,
+            "interval975": [
+              0.0234375,
+              0.16796875
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "v16.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 104,
+            "snareStarts": 2,
+            "underStarts": 181,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 801,
+            "snare": 2,
+            "entangle": 1706,
+            "bind": 1,
+            "blitz": 1753,
+            "barrage": 0,
+            "damage": 24144,
+            "away": 0,
+            "dead": 152,
+            "walks": 2637,
+            "rooted": 726,
+            "stacked": 734
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 122,
+            "snareStarts": 0,
+            "underStarts": 176,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 907,
+            "snare": 0,
+            "entangle": 1480,
+            "bind": 1,
+            "blitz": 1930,
+            "barrage": 0,
+            "damage": 25887,
+            "away": 0,
+            "dead": 134,
+            "walks": 2856,
+            "rooted": 719,
+            "stacked": 788
+          },
+          "success": {
+            "delta": 0.0703125,
+            "interval975": [
+              0.00390625,
+              0.140625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "unseen": {
+          "incumbent": {
+            "starts": 128,
+            "success": 43,
+            "snareStarts": 0,
+            "underStarts": 90,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 355,
+            "snare": 0,
+            "entangle": 667,
+            "bind": 0,
+            "blitz": 1462,
+            "barrage": 0,
+            "damage": 12789,
+            "away": 0,
+            "dead": 85,
+            "walks": 1194,
+            "rooted": 413,
+            "stacked": 342
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 53,
+            "snareStarts": 0,
+            "underStarts": 89,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 440,
+            "snare": 0,
+            "entangle": 381,
+            "bind": 0,
+            "blitz": 1570,
+            "barrage": 0,
+            "damage": 13571,
+            "away": 0,
+            "dead": 75,
+            "walks": 1418,
+            "rooted": 377,
+            "stacked": 423
+          },
+          "success": {
+            "delta": 0.078125,
+            "interval975": [
+              -0.0234375,
+              0.171875
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "reconstructed": {
+          "incumbent": {
+            "starts": 64,
+            "success": 1,
+            "snareStarts": 0,
+            "underStarts": 52,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 240,
+            "snare": 0,
+            "entangle": 446,
+            "bind": 0,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 2754,
+            "away": 0,
+            "dead": 63,
+            "walks": 616,
+            "rooted": 156,
+            "stacked": 164
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 26,
+            "snareStarts": 0,
+            "underStarts": 56,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 336,
+            "snare": 0,
+            "entangle": 148,
+            "bind": 2,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 5032,
+            "away": 0,
+            "dead": 38,
+            "walks": 694,
+            "rooted": 93,
+            "stacked": 123
+          },
+          "success": {
+            "delta": 0.390625,
+            "interval975": [
+              0.25,
+              0.53125
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "native": {
+          "incumbent": {
+            "starts": 64,
+            "success": 59,
+            "snareStarts": 0,
+            "underStarts": 25,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 83,
+            "snare": 0,
+            "entangle": 158,
+            "bind": 0,
+            "blitz": 288,
+            "barrage": 0,
+            "damage": 7037,
+            "away": 0,
+            "dead": 5,
+            "walks": 419,
+            "rooted": 114,
+            "stacked": 83
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 58,
+            "snareStarts": 0,
+            "underStarts": 25,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 84,
+            "snare": 0,
+            "entangle": 166,
+            "bind": 0,
+            "blitz": 294,
+            "barrage": 0,
+            "damage": 7013,
+            "away": 0,
+            "dead": 6,
+            "walks": 477,
+            "rooted": 115,
+            "stacked": 86
+          },
+          "success": {
+            "delta": -0.015625,
+            "interval975": [
+              -0.046875,
+              0.0
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "30": {
+          "incumbent": {
+            "starts": 256,
+            "success": 107,
+            "snareStarts": 2,
+            "underStarts": 177,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 751,
+            "snare": 2,
+            "entangle": 1481,
+            "bind": 1,
+            "blitz": 1684,
+            "barrage": 0,
+            "damage": 24304,
+            "away": 0,
+            "dead": 149,
+            "walks": 2472,
+            "rooted": 719,
+            "stacked": 713
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 134,
+            "snareStarts": 0,
+            "underStarts": 163,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 782,
+            "snare": 0,
+            "entangle": 1300,
+            "bind": 0,
+            "blitz": 1721,
+            "barrage": 0,
+            "damage": 26173,
+            "away": 0,
+            "dead": 122,
+            "walks": 2566,
+            "rooted": 687,
+            "stacked": 679
+          },
+          "success": {
+            "delta": 0.10546875,
+            "interval975": [
+              0.0390625,
+              0.171875
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "direct": {
+          "incumbent": {
+            "starts": 128,
+            "success": 47,
+            "snareStarts": 0,
+            "underStarts": 82,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 376,
+            "snare": 0,
+            "entangle": 653,
+            "bind": 0,
+            "blitz": 1085,
+            "barrage": 0,
+            "damage": 10678,
+            "away": 0,
+            "dead": 81,
+            "walks": 1316,
+            "rooted": 358,
+            "stacked": 361
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 84,
+            "snareStarts": 0,
+            "underStarts": 91,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 422,
+            "snare": 0,
+            "entangle": 548,
+            "bind": 0,
+            "blitz": 1098,
+            "barrage": 0,
+            "damage": 13378,
+            "away": 0,
+            "dead": 44,
+            "walks": 1354,
+            "rooted": 345,
+            "stacked": 315
+          },
+          "success": {
+            "delta": 0.2890625,
+            "interval975": [
+              0.1640625,
+              0.4140625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "escape": {
+      "checks": {
+        "positivePairedLowerBound": false,
+        "noLevelLoss": false,
+        "noOpponentLoss": false,
+        "noKitLoss": false,
+        "headToHead": true,
+        "noExtraTimeouts": false
+      },
+      "passed": false,
+      "comparison": {
+        "matched": {
+          "incumbent": {
+            "starts": 512,
+            "success": 328,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 6,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 422,
+            "bind": 0,
+            "blitz": 580,
+            "barrage": 0,
+            "damage": 7683,
+            "away": 328,
+            "dead": 170,
+            "walks": 10349,
+            "rooted": 366,
+            "stacked": 42
+          },
+          "challenger": {
+            "starts": 512,
+            "success": 301,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 7,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 427,
+            "bind": 0,
+            "blitz": 585,
+            "barrage": 0,
+            "damage": 8624,
+            "away": 301,
+            "dead": 194,
+            "walks": 10656,
+            "rooted": 385,
+            "stacked": 30
+          },
+          "success": {
+            "delta": -0.052734375,
+            "interval975": [
+              -0.0859375,
+              -0.01953125
+            ]
+          },
+          "timeout": {
+            "delta": 0.001953125,
+            "interval975": [
+              -0.009765625,
+              0.013671875
+            ]
+          }
+        },
+        "22": {
+          "incumbent": {
+            "starts": 256,
+            "success": 118,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 6,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 238,
+            "bind": 0,
+            "blitz": 283,
+            "barrage": 0,
+            "damage": 4661,
+            "away": 118,
+            "dead": 127,
+            "walks": 5930,
+            "rooted": 206,
+            "stacked": 24
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 112,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 5,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 207,
+            "bind": 0,
+            "blitz": 268,
+            "barrage": 0,
+            "damage": 4831,
+            "away": 112,
+            "dead": 134,
+            "walks": 5820,
+            "rooted": 202,
+            "stacked": 13
+          },
+          "success": {
+            "delta": -0.0234375,
+            "interval975": [
+              -0.0625,
+              0.015625
+            ]
+          },
+          "timeout": {
+            "delta": -0.00390625,
+            "interval975": [
+              -0.02734375,
+              0.01171875
+            ]
+          }
+        },
+        "v15.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 173,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 3,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 192,
+            "bind": 0,
+            "blitz": 239,
+            "barrage": 0,
+            "damage": 3344,
+            "away": 173,
+            "dead": 76,
+            "walks": 5061,
+            "rooted": 166,
+            "stacked": 23
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 161,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 2,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 201,
+            "bind": 0,
+            "blitz": 268,
+            "barrage": 0,
+            "damage": 3767,
+            "away": 161,
+            "dead": 88,
+            "walks": 5390,
+            "rooted": 183,
+            "stacked": 17
+          },
+          "success": {
+            "delta": -0.046875,
+            "interval975": [
+              -0.08203125,
+              -0.01171875
+            ]
+          },
+          "timeout": {
+            "delta": -0.00390625,
+            "interval975": [
+              -0.015625,
+              0.0
+            ]
+          }
+        },
+        "competing": {
+          "incumbent": {
+            "starts": 256,
+            "success": 164,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 222,
+            "bind": 0,
+            "blitz": 353,
+            "barrage": 0,
+            "damage": 3520,
+            "away": 164,
+            "dead": 91,
+            "walks": 4982,
+            "rooted": 216,
+            "stacked": 28
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 153,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 246,
+            "bind": 0,
+            "blitz": 344,
+            "barrage": 0,
+            "damage": 3806,
+            "away": 153,
+            "dead": 102,
+            "walks": 5106,
+            "rooted": 230,
+            "stacked": 18
+          },
+          "success": {
+            "delta": -0.04296875,
+            "interval975": [
+              -0.08984375,
+              0.00390625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "v16.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 155,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 3,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 230,
+            "bind": 0,
+            "blitz": 341,
+            "barrage": 0,
+            "damage": 4339,
+            "away": 155,
+            "dead": 94,
+            "walks": 5288,
+            "rooted": 200,
+            "stacked": 19
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 140,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 5,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 226,
+            "bind": 0,
+            "blitz": 317,
+            "barrage": 0,
+            "damage": 4857,
+            "away": 140,
+            "dead": 106,
+            "walks": 5266,
+            "rooted": 202,
+            "stacked": 13
+          },
+          "success": {
+            "delta": -0.05859375,
+            "interval975": [
+              -0.1015625,
+              -0.015625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0078125,
+            "interval975": [
+              -0.0078125,
+              0.02734375
+            ]
+          }
+        },
+        "unseen": {
+          "incumbent": {
+            "starts": 128,
+            "success": 78,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 124,
+            "bind": 0,
+            "blitz": 194,
+            "barrage": 0,
+            "damage": 2124,
+            "away": 78,
+            "dead": 50,
+            "walks": 2568,
+            "rooted": 107,
+            "stacked": 11
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 68,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 2,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 118,
+            "bind": 0,
+            "blitz": 205,
+            "barrage": 0,
+            "damage": 2445,
+            "away": 68,
+            "dead": 56,
+            "walks": 2566,
+            "rooted": 110,
+            "stacked": 9
+          },
+          "success": {
+            "delta": -0.078125,
+            "interval975": [
+              -0.1484375,
+              0.0
+            ]
+          },
+          "timeout": {
+            "delta": 0.015625,
+            "interval975": [
+              0.0,
+              0.0390625
+            ]
+          }
+        },
+        "reconstructed": {
+          "incumbent": {
+            "starts": 64,
+            "success": 33,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 6,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 70,
+            "bind": 0,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 325,
+            "away": 33,
+            "dead": 25,
+            "walks": 1624,
+            "rooted": 28,
+            "stacked": 0
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 31,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 5,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 56,
+            "bind": 0,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 454,
+            "away": 31,
+            "dead": 28,
+            "walks": 1548,
+            "rooted": 30,
+            "stacked": 0
+          },
+          "success": {
+            "delta": -0.03125,
+            "interval975": [
+              -0.125,
+              0.046875
+            ]
+          },
+          "timeout": {
+            "delta": -0.015625,
+            "interval975": [
+              -0.09375,
+              0.046875
+            ]
+          }
+        },
+        "native": {
+          "incumbent": {
+            "starts": 64,
+            "success": 53,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 6,
+            "bind": 0,
+            "blitz": 33,
+            "barrage": 0,
+            "damage": 1714,
+            "away": 53,
+            "dead": 4,
+            "walks": 1175,
+            "rooted": 15,
+            "stacked": 3
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 49,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 7,
+            "bind": 0,
+            "blitz": 36,
+            "barrage": 0,
+            "damage": 1919,
+            "away": 49,
+            "dead": 8,
+            "walks": 1436,
+            "rooted": 15,
+            "stacked": 3
+          },
+          "success": {
+            "delta": -0.0625,
+            "interval975": [
+              -0.140625,
+              0.0
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "30": {
+          "incumbent": {
+            "starts": 256,
+            "success": 210,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 184,
+            "bind": 0,
+            "blitz": 297,
+            "barrage": 0,
+            "damage": 3022,
+            "away": 210,
+            "dead": 43,
+            "walks": 4419,
+            "rooted": 160,
+            "stacked": 18
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 189,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 2,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 220,
+            "bind": 0,
+            "blitz": 317,
+            "barrage": 0,
+            "damage": 3793,
+            "away": 189,
+            "dead": 60,
+            "walks": 4836,
+            "rooted": 183,
+            "stacked": 17
+          },
+          "success": {
+            "delta": -0.08203125,
+            "interval975": [
+              -0.13671875,
+              -0.02734375
+            ]
+          },
+          "timeout": {
+            "delta": 0.0078125,
+            "interval975": [
+              0.0,
+              0.0234375
+            ]
+          }
+        },
+        "direct": {
+          "incumbent": {
+            "starts": 128,
+            "success": 36,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 1,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 231,
+            "bind": 0,
+            "blitz": 189,
+            "barrage": 0,
+            "damage": 3358,
+            "away": 36,
+            "dead": 82,
+            "walks": 4962,
+            "rooted": 113,
+            "stacked": 1
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 85,
+            "snareStarts": 0,
+            "underStarts": 0,
+            "timeout": 4,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 0,
+            "snare": 0,
+            "entangle": 83,
+            "bind": 0,
+            "blitz": 140,
+            "barrage": 0,
+            "damage": 2153,
+            "away": 85,
+            "dead": 34,
+            "walks": 2808,
+            "rooted": 79,
+            "stacked": 12
+          },
+          "success": {
+            "delta": 0.3828125,
+            "interval975": [
+              0.2734375,
+              0.4921875
+            ]
+          },
+          "timeout": {
+            "delta": 0.0234375,
+            "interval975": [
+              0.0,
+              0.0703125
+            ]
+          }
+        }
+      }
+    },
+    "pursuit": {
+      "checks": {
+        "positivePairedLowerBound": true,
+        "noLevelLoss": true,
+        "noOpponentLoss": true,
+        "noKitLoss": true,
+        "headToHead": true,
+        "noExtraTimeouts": true
+      },
+      "passed": true,
+      "comparison": {
+        "matched": {
+          "incumbent": {
+            "starts": 512,
+            "success": 137,
+            "snareStarts": 0,
+            "underStarts": 76,
+            "timeout": 8,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 286,
+            "snare": 0,
+            "entangle": 757,
+            "bind": 0,
+            "blitz": 2343,
+            "barrage": 0,
+            "damage": 25365,
+            "away": 355,
+            "dead": 12,
+            "walks": 917,
+            "rooted": 782,
+            "stacked": 300
+          },
+          "challenger": {
+            "starts": 512,
+            "success": 341,
+            "snareStarts": 0,
+            "underStarts": 449,
+            "timeout": 1,
+            "routes": 39,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 3699,
+            "snare": 0,
+            "entangle": 1382,
+            "bind": 0,
+            "blitz": 4171,
+            "barrage": 0,
+            "damage": 44369,
+            "away": 133,
+            "dead": 37,
+            "walks": 19410,
+            "rooted": 1194,
+            "stacked": 3816
+          },
+          "success": {
+            "delta": 0.3984375,
+            "interval975": [
+              0.3125,
+              0.478515625
+            ]
+          },
+          "timeout": {
+            "delta": -0.013671875,
+            "interval975": [
+              -0.03515625,
+              0.001953125
+            ]
+          }
+        },
+        "22": {
+          "incumbent": {
+            "starts": 256,
+            "success": 99,
+            "snareStarts": 0,
+            "underStarts": 45,
+            "timeout": 8,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 151,
+            "snare": 0,
+            "entangle": 453,
+            "bind": 0,
+            "blitz": 1318,
+            "barrage": 0,
+            "damage": 14521,
+            "away": 143,
+            "dead": 6,
+            "walks": 373,
+            "rooted": 446,
+            "stacked": 164
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 144,
+            "snareStarts": 0,
+            "underStarts": 216,
+            "timeout": 1,
+            "routes": 38,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1791,
+            "snare": 0,
+            "entangle": 636,
+            "bind": 0,
+            "blitz": 1838,
+            "barrage": 0,
+            "damage": 20322,
+            "away": 95,
+            "dead": 16,
+            "walks": 9356,
+            "rooted": 532,
+            "stacked": 1845
+          },
+          "success": {
+            "delta": 0.17578125,
+            "interval975": [
+              0.04296875,
+              0.3046875
+            ]
+          },
+          "timeout": {
+            "delta": -0.02734375,
+            "interval975": [
+              -0.0703125,
+              0.00390625
+            ]
+          }
+        },
+        "v15.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 60,
+            "snareStarts": 0,
+            "underStarts": 36,
+            "timeout": 3,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 126,
+            "snare": 0,
+            "entangle": 352,
+            "bind": 0,
+            "blitz": 1145,
+            "barrage": 0,
+            "damage": 12225,
+            "away": 188,
+            "dead": 5,
+            "walks": 294,
+            "rooted": 372,
+            "stacked": 133
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 170,
+            "snareStarts": 0,
+            "underStarts": 223,
+            "timeout": 0,
+            "routes": 19,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1827,
+            "snare": 0,
+            "entangle": 671,
+            "bind": 0,
+            "blitz": 2034,
+            "barrage": 0,
+            "damage": 21927,
+            "away": 68,
+            "dead": 18,
+            "walks": 9438,
+            "rooted": 579,
+            "stacked": 1879
+          },
+          "success": {
+            "delta": 0.4296875,
+            "interval975": [
+              0.33984375,
+              0.515625
+            ]
+          },
+          "timeout": {
+            "delta": -0.01171875,
+            "interval975": [
+              -0.02734375,
+              0.0
+            ]
+          }
+        },
+        "competing": {
+          "incumbent": {
+            "starts": 256,
+            "success": 65,
+            "snareStarts": 0,
+            "underStarts": 11,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 19,
+            "snare": 0,
+            "entangle": 311,
+            "bind": 0,
+            "blitz": 1391,
+            "barrage": 0,
+            "damage": 12716,
+            "away": 191,
+            "dead": 0,
+            "walks": 117,
+            "rooted": 393,
+            "stacked": 26
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 169,
+            "snareStarts": 0,
+            "underStarts": 227,
+            "timeout": 0,
+            "routes": 19,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1636,
+            "snare": 0,
+            "entangle": 493,
+            "bind": 0,
+            "blitz": 2321,
+            "barrage": 0,
+            "damage": 22338,
+            "away": 81,
+            "dead": 6,
+            "walks": 8004,
+            "rooted": 549,
+            "stacked": 1653
+          },
+          "success": {
+            "delta": 0.40625,
+            "interval975": [
+              0.28515625,
+              0.5234375
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "v16.3": {
+          "incumbent": {
+            "starts": 256,
+            "success": 77,
+            "snareStarts": 0,
+            "underStarts": 40,
+            "timeout": 5,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 160,
+            "snare": 0,
+            "entangle": 405,
+            "bind": 0,
+            "blitz": 1198,
+            "barrage": 0,
+            "damage": 13140,
+            "away": 167,
+            "dead": 7,
+            "walks": 623,
+            "rooted": 410,
+            "stacked": 167
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 171,
+            "snareStarts": 0,
+            "underStarts": 226,
+            "timeout": 1,
+            "routes": 20,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1872,
+            "snare": 0,
+            "entangle": 711,
+            "bind": 0,
+            "blitz": 2137,
+            "barrage": 0,
+            "damage": 22442,
+            "away": 65,
+            "dead": 19,
+            "walks": 9972,
+            "rooted": 615,
+            "stacked": 1937
+          },
+          "success": {
+            "delta": 0.3671875,
+            "interval975": [
+              0.2734375,
+              0.45703125
+            ]
+          },
+          "timeout": {
+            "delta": -0.015625,
+            "interval975": [
+              -0.04296875,
+              0.00390625
+            ]
+          }
+        },
+        "unseen": {
+          "incumbent": {
+            "starts": 128,
+            "success": 41,
+            "snareStarts": 0,
+            "underStarts": 7,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 24,
+            "snare": 0,
+            "entangle": 172,
+            "bind": 0,
+            "blitz": 724,
+            "barrage": 0,
+            "damage": 6979,
+            "away": 86,
+            "dead": 1,
+            "walks": 83,
+            "rooted": 215,
+            "stacked": 28
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 96,
+            "snareStarts": 0,
+            "underStarts": 112,
+            "timeout": 1,
+            "routes": 6,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 983,
+            "snare": 0,
+            "entangle": 316,
+            "bind": 0,
+            "blitz": 1404,
+            "barrage": 0,
+            "damage": 12070,
+            "away": 27,
+            "dead": 4,
+            "walks": 4494,
+            "rooted": 339,
+            "stacked": 1026
+          },
+          "success": {
+            "delta": 0.4296875,
+            "interval975": [
+              0.2890625,
+              0.5625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0078125,
+            "interval975": [
+              0.0,
+              0.03125
+            ]
+          }
+        },
+        "reconstructed": {
+          "incumbent": {
+            "starts": 64,
+            "success": 26,
+            "snareStarts": 0,
+            "underStarts": 52,
+            "timeout": 8,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 231,
+            "snare": 0,
+            "entangle": 220,
+            "bind": 0,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 3838,
+            "away": 29,
+            "dead": 1,
+            "walks": 530,
+            "rooted": 121,
+            "stacked": 232
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 54,
+            "snareStarts": 0,
+            "underStarts": 63,
+            "timeout": 0,
+            "routes": 4,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 700,
+            "snare": 0,
+            "entangle": 420,
+            "bind": 0,
+            "blitz": 0,
+            "barrage": 0,
+            "damage": 5802,
+            "away": 9,
+            "dead": 1,
+            "walks": 3343,
+            "rooted": 209,
+            "stacked": 755
+          },
+          "success": {
+            "delta": 0.4375,
+            "interval975": [
+              0.203125,
+              0.6564453125000114
+            ]
+          },
+          "timeout": {
+            "delta": -0.125,
+            "interval975": [
+              -0.234375,
+              -0.03125
+            ]
+          }
+        },
+        "native": {
+          "incumbent": {
+            "starts": 64,
+            "success": 5,
+            "snareStarts": 0,
+            "underStarts": 6,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 12,
+            "snare": 0,
+            "entangle": 54,
+            "bind": 0,
+            "blitz": 228,
+            "barrage": 0,
+            "damage": 1832,
+            "away": 49,
+            "dead": 10,
+            "walks": 187,
+            "rooted": 53,
+            "stacked": 14
+          },
+          "challenger": {
+            "starts": 64,
+            "success": 22,
+            "snareStarts": 0,
+            "underStarts": 47,
+            "timeout": 0,
+            "routes": 10,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 380,
+            "snare": 0,
+            "entangle": 153,
+            "bind": 0,
+            "blitz": 446,
+            "barrage": 0,
+            "damage": 4159,
+            "away": 16,
+            "dead": 26,
+            "walks": 3569,
+            "rooted": 97,
+            "stacked": 382
+          },
+          "success": {
+            "delta": 0.265625,
+            "interval975": [
+              0.109375,
+              0.453125
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "30": {
+          "incumbent": {
+            "starts": 256,
+            "success": 38,
+            "snareStarts": 0,
+            "underStarts": 31,
+            "timeout": 0,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 135,
+            "snare": 0,
+            "entangle": 304,
+            "bind": 0,
+            "blitz": 1025,
+            "barrage": 0,
+            "damage": 10844,
+            "away": 212,
+            "dead": 6,
+            "walks": 544,
+            "rooted": 336,
+            "stacked": 136
+          },
+          "challenger": {
+            "starts": 256,
+            "success": 197,
+            "snareStarts": 0,
+            "underStarts": 233,
+            "timeout": 0,
+            "routes": 1,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 1908,
+            "snare": 0,
+            "entangle": 746,
+            "bind": 0,
+            "blitz": 2333,
+            "barrage": 0,
+            "damage": 24047,
+            "away": 38,
+            "dead": 21,
+            "walks": 10054,
+            "rooted": 662,
+            "stacked": 1971
+          },
+          "success": {
+            "delta": 0.62109375,
+            "interval975": [
+              0.515625,
+              0.72265625
+            ]
+          },
+          "timeout": {
+            "delta": 0.0,
+            "interval975": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "direct": {
+          "incumbent": {
+            "starts": 128,
+            "success": 34,
+            "snareStarts": 0,
+            "underStarts": 19,
+            "timeout": 4,
+            "routes": 0,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 84,
+            "snare": 0,
+            "entangle": 233,
+            "bind": 0,
+            "blitz": 596,
+            "barrage": 0,
+            "damage": 6226,
+            "away": 85,
+            "dead": 5,
+            "walks": 297,
+            "rooted": 203,
+            "stacked": 88
+          },
+          "challenger": {
+            "starts": 128,
+            "success": 82,
+            "snareStarts": 0,
+            "underStarts": 110,
+            "timeout": 1,
+            "routes": 11,
+            "errors": 0,
+            "violations": 0,
+            "premature": 0,
+            "under": 941,
+            "snare": 0,
+            "entangle": 301,
+            "bind": 0,
+            "blitz": 1290,
+            "barrage": 0,
+            "damage": 11032,
+            "away": 36,
+            "dead": 9,
+            "walks": 4973,
+            "rooted": 304,
+            "stacked": 985
+          },
+          "success": {
+            "delta": 0.375,
+            "interval975": [
+              0.25,
+              0.4921875
+            ]
+          },
+          "timeout": {
+            "delta": -0.0234375,
+            "interval975": [
+              -0.0703125,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "hashes": {
+    "control/bench/pvp/v165/wilderness/deathmatch22-4138100000.json.gz": "90544670d67e277c4836068347c7ba1890ac1b3abb3b3c21e4bc46274a2d3fe8",
+    "control/bench/pvp/v165/wilderness/deathmatch22-4138100032.json.gz": "f6c5bb29a6bc348a3c8a6119595f32367dbd4027885eded65fbe2530edb9a8e2",
+    "control/bench/pvp/v165/wilderness/deathmatch30-4138110000.json.gz": "3734611a89ebd7127334a82307c0237616be9d5e34e7d4615dfb6d8e4c791e44",
+    "control/bench/pvp/v165/wilderness/deathmatch30-4138110032.json.gz": "063345ad71e458ed11560dfdf03bb3cdb8da27835da9cfe7cf793340d3587f63",
+    "control/bench/pvp/v165/wilderness/escape22-4138120000.json.gz": "0cc58f2a641e41e8ab7bb3a2ba00714c56f5a5567ff7fec80dabdc855c427349",
+    "control/bench/pvp/v165/wilderness/escape22-4138120032.json.gz": "afc03cedabf6fd44c75505da38f97fa8ff9e6c1493680060cda0ccbdf86109d7",
+    "control/bench/pvp/v165/wilderness/escape30-4138130000.json.gz": "a5f04559effd448541e1ce748b3e239e9ce394f96d77d35e59cd4063184f7a7d",
+    "control/bench/pvp/v165/wilderness/escape30-4138130032.json.gz": "73b21f4e9858649c33db19f3ce9e71fe167d9e17bbf37f491b2c2ad38c919a41",
+    "control/bench/pvp/v165/wilderness/deathmatch22-4138200000.json.gz": "7013a766b111372495a03273e67b2de1ccec0c44e9794b93d9ff7e97aba2e7c7",
+    "control/bench/pvp/v165/wilderness/deathmatch30-4138210000.json.gz": "3c7f40b73abcb99052f9ab81745e407d8fe8967563c8d16c7d615a4af232d663",
+    "control/bench/pvp/v165/wilderness/escape22-4138220000.json.gz": "f5bf5dac0ea3ab93ad9191e83472865878aaafd2fecab7173fe787379c219a8f",
+    "control/bench/pvp/v165/wilderness/escape30-4138230000.json.gz": "ad969a139638686e60efcaea47e2045b9f6177605663baa13afcf9b053ba787b",
+    "control/bench/pvp/v165_wilderness_referee.py": "d9818cd143437e840e8acdf34c32d784a18cd6a013945c1ec061a3cf92cabbca",
+    "control/bench/pvp/stride-stable/model.json": "db130208ecd5cad39ad594c14b8a63665b376c6673f4db13aefe683adc0939f4",
+    "control/bench/pvp/v165/model.json": "3c5ee185a65d41c45d8154358c0c53a37db041ca17bed0ac694a5739db4229cd",
+    "control/bench/pvp/v165/retry/training.json": "48228b26a16012f55f29019421594d40080f5152daed4b38140de1cdea37bb3f",
+    "control/bench/pvp/v165_retry.py": "9291efb4e2e02957107d25dd0cef76096626b29df1a75e17df183af063d44dc1",
+    "control/bench/pvp/v164_recheck.py": "1a89dbf398577623ff708c536d5cd11a48f2e8fc41550cc6b4eb1a3412a7fd7b",
+    "control/bench/pvp/v161_bench.py": "2a16bd78580c3a77b0e17a595a6e9d5af8421ba67f8291ea7f0d8921772f9436"
+  }
+}

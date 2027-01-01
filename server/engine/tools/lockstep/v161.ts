@@ -1,4 +1,5 @@
 import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
+import { pursuitPolicy, type Pursuit } from './v165-pursuit.js';
 import { EDGE_Z } from './arena-map.js';
 import { weaponStyle } from './combat-read.js';
 import { supplies } from './combat-loadout.js';
@@ -11,12 +12,21 @@ export const movementSize = contextSize * (1 + geometrySize);
 export type Motion = {
     version?: 'v16.1' | 'v16.4' | 'v16.5';
     weights: number[];
+    pursuit?: Pursuit;
     random?: number;
     temperature?: number;
     record?: (revised: boolean, gradient?: number[]) => void;
 };
 const clip = (x: number) => Math.max(-1, Math.min(1, x));
 export function locomotion(config: CombatConfig, policy: Motion) {
+    const move = baseMovement(config, policy);
+    if (!policy.pursuit) return move;
+    const pursue = pursuitPolicy(config, policy.pursuit);
+    return (v: CombatFrame, orders: Orders, delay: number, rooted: boolean) =>
+        pursue(v, move(v, orders, delay, rooted), delay, rooted);
+}
+
+function baseMovement(config: CombatConfig, policy: Motion) {
     const w = policy.weights;
     if (w.length !== movementSize || !w.every(Number.isFinite)) throw Error('Invalid movement checkpoint');
     // Training supplies a private stream. In production seed once from

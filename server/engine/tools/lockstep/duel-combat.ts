@@ -63,10 +63,14 @@ type Candidate = (mode: CombatMode, safety: number) => { backbone: Backbone; wei
 // rules and packet checks. Fleet Desk keeps the released controller by default.
 export const duelCombat: DuelFactory = (...args) => createCombat(undefined, ...args);
 // Resolve the venue when contact is established. Full Combat may arm before entering a ring.
-export function candidateCombat(wilderness: Candidate, duel: Candidate = wilderness): DuelFactory {
-    return (...args) => createCombat({ wilderness, duel }, ...args);
+export function candidateCombat(wilderness: Candidate, duel: Candidate = wilderness, pursuit?: Candidate): DuelFactory {
+    return (...args) => createCombat({ wilderness, duel, pursuit }, ...args);
 }
-function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | undefined, ...[game, model, start, policy = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
+function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit?: Candidate } | undefined, ...[game, model, start, requested = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
+    // The hunter has a Deathmatch objective. Only the Wilderness policy changes.
+    const policy = requested === 'pursuit' ? 'deathmatch' : requested;
+    const field = requested === 'pursuit' ? resolve?.pursuit : resolve?.wilderness;
+    if (requested === 'pursuit' && !field) throw Error('Pursuit requires Frontier');
     let learnedRoutes = false;
     let recording = false;
     let loadout = false;
@@ -192,7 +196,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate } | unde
         if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
         const limits = duelLimits(bits);
         if (limits.fun) return { off: 'Fun weapons duel unsupported' };
-        const candidate = actor || !resolve ? undefined : wild ? resolve.wilderness(policy, safety) : resolve.duel('deathmatch', safety);
+        const candidate = actor || !resolve ? undefined : wild ? field!(policy, safety) : resolve.duel('deathmatch', safety);
         if (candidate) switches = 'switches' in candidate && !!candidate.switches;
         if (candidate) loadout = 'loadout' in candidate && !!candidate.loadout;
         gear = '';

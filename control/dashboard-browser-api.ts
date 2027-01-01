@@ -39,8 +39,8 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <option value="guided">v15.1 · Stride · Candidate</option>
 <option value="break-contact">v14 · Break Contact</option>
 </select>
-<small id="pvp-full-hint" hidden>Frontier uses v15 in Wilderness · Wilderness needs Auto Retaliate · Turn off autocast</small>
-<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option></select>
+<small id="pvp-full-hint" hidden>Frontier · Wilderness Escape and Deathmatch use v15 · Pursuit and Duel Arena use v16.5 · Wilderness needs Auto Retaliate · Turn off autocast</small>
+<select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option><option id="pvp-pursuit" value="pursuit" disabled hidden>Pursuit · follow a fleeing opponent</option></select>
 <label id="pvp-preference" hidden>Escape safety <select id="pvp-safety" aria-label="Escape safety">
 <option value="0">0 · Disengage</option><option value="25">25</option><option value="50" selected>50 · Balanced</option><option value="75">75</option><option value="100">100 · Survive</option></select></label>
 <button id="pvp-arm" type="button" aria-pressed="false" disabled>Arm</button>
@@ -50,7 +50,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <details><summary>Type <b>stop</b> in public chat without Enter to disarm · Activity and limits</summary>
 <p>Escape safety weights survival against disengagement. In qualification, changing it from 0 to 100 changed commands in 2 of 256 starts and left survival and disengagement counts unchanged.</p>
 <p>Full Combat uses your carried gear. It can move, switch gear, eat, pray, use Rapid and dragon dagger specials, cast single-target spells and attack. Arm before contact with autocast off.</p>
-<p>In the Wilderness, turn on Auto Retaliate. Full Combat waits for a hit and a matching retaliation target before attacking. Escape can withdraw on mapped surface routes. Deathmatch keeps fighting. Losing the target or changing areas ends the encounter. Check logout manually.</p>
+<p>In the Wilderness, turn on Auto Retaliate. Full Combat waits for a hit and a matching retaliation target before attacking. Escape can withdraw on mapped surface routes. Deathmatch keeps fighting. With Frontier, choose Pursuit to chase a fleeing opponent after contact. Pursuit can take you deeper into the Wilderness. Losing the target or changing areas ends the encounter. Check logout manually.</p>
 <p>In the Duel Arena, Full Combat uses Deathmatch. Native Auto Retaliate is optional there. One player must open manually after FIGHT! Arm again for each match. The three support modes check the marked player's recent facing direction, respect No food and No prayer, and leave movement to you in duels.</p>
 <p>Observe previews decisions. Defend uses carried food and protection prayers. Retaliate adds combat prayers and relies on in-game Auto Retaliate for all attacks. In the Wilderness, Retaliate with Escape can run if supplies are low or your weapon is unrecognized. On the mapped level 22 lane it can turn east through level 23. On the level 30 lane it can turn west. Check logout yourself when you break contact. The assistant never logs you out. Retaliate with Deathmatch and Defend leave movement to you. Retaliate checks single-target autocasts such as Wind Bolt against your staff, spellbook, Magic level and runes. Use Defend for area spells or manual casting.</p>
 <p>Equipped gear suggests a style. A visible cast, attack animation or incoming projectile can override it. Selected shows a choice. Active confirms the prayer in game.</p>

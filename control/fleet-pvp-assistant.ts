@@ -53,7 +53,7 @@ export function helper(
     function check() {
         if ((policy || full) && (!game.ingame || clock() - last > 2000)) stop('Off · connection interrupted');
     }
-    function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' = 'escape', safety = 50) {
+    function arm(mode: AssistantMode, model: Model, policyMode: 'escape' | 'deathmatch' | 'pursuit' = 'escape', safety = 50) {
         if (policy || full) stop();
         const start = game.pvpFrame();
         if (!game.ingame || !start || start.hp <= 0) return stop('Wait for your player to load');
@@ -197,12 +197,16 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
     const fullHint = get('full-hint');
     const preference = get('preference');
     const safety = get<HTMLSelectElement>('safety');
+    const pursuit = get<HTMLOptionElement>('pursuit');
     const syncMode = () => {
         const full = mode.value === 'full';
         if (model) {
             model.hidden = !full;
             model.disabled = mode.disabled || !full;
         }
+        const canPursue = full && model?.value === 'v165';
+        if (pursuit) pursuit.disabled = pursuit.hidden = !canPursue;
+        if (!canPursue && settings.value === 'pursuit') settings.value = 'escape';
         settings.disabled = mode.disabled;
         if (fullHint) fullHint.hidden = !full;
         const showSafety = full && settings.value === 'escape';
@@ -210,6 +214,7 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
         if (safety) safety.disabled = mode.disabled || !showSafety;
     };
     mode.onchange = settings.onchange = syncMode;
+    if (model) model.onchange = syncMode;
     syncMode();
     const controller = helper(game, (text, active, record, decision, inDuel) => {
         if (!active) game.duelCapture?.settings('manual', '', 50);
@@ -221,9 +226,9 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
         button.textContent = active ? 'Stop' : 'Arm';
         button.setAttribute('aria-pressed', String(active));
         if (record) {
-            // Every duel model supports a trace. Outside the ring Frontier runs
-            // the historical Wilderness policy, so don't label that trace as a Duel policy.
-            if (mode.value === 'full' && (inDuel || selected !== 'v164' && selected !== 'v165')) {
+            // Avoid labeling a v15 Wilderness trace with a newer Duel version.
+            const hunter = selected === 'v165' && settings.value === 'pursuit';
+            if (mode.value === 'full' && (inDuel || hunter || selected !== 'v164' && selected !== 'v165')) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }
@@ -241,10 +246,11 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
             trace.length = 0;
             saveTrace.hidden = true;
             history.replaceChildren();
-            const config = settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
+            const hunter = mode.value === 'full' && selected === 'v165' && settings.value === 'pursuit';
+            const config = hunter || settings.value === 'deathmatch' ? 'deathmatch' : 'escape';
             const value = safety && !safety.disabled ? Number(safety.value) : 50;
             game.duelCapture?.settings(mode.value, mode.value === 'full' ? selected : '', value);
-            controller.arm(mode.value as AssistantMode, models[config] as Model, config, value);
+            controller.arm(mode.value as AssistantMode, models[config] as Model, hunter ? 'pursuit' : config, value);
         }
         document.querySelector('canvas')?.focus();
     };

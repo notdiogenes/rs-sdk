@@ -78,7 +78,7 @@ export type DuelFactory = (
     game: Game,
     model: Model,
     start: Snapshot,
-    policy?: 'deathmatch' | 'escape',
+    policy?: 'deathmatch' | 'escape' | 'pursuit',
     safety?: number
 ) => {
     readonly policySafety?: number;

@@ -1130,7 +1130,7 @@ for (const [id, label] of Object.entries({ ...versions, observe: 'observe', defe
         const full = Object.hasOwn(versions, id);
         const globals = { document, window };
         function element() {
-            return { value: '', disabled: false, hidden: false, textContent: '', onclick() {}, setAttribute() {}, replaceChildren() {}, prepend() {} };
+            return { value: '', disabled: false, hidden: false, textContent: '', onclick() {}, onchange() {}, setAttribute() {}, replaceChildren() {}, prepend() {} };
         }
         const nodes = new Map<string, ReturnType<typeof element>>();
         function get(key: string) {
@@ -1156,6 +1156,20 @@ for (const [id, label] of Object.entries({ ...versions, observe: 'observe', defe
                 get('pvp-model').value = id;
                 get('pvp-settings').value = 'deathmatch';
                 installAssistant(c, browserModels);
+                expect(get('pvp-pursuit').disabled).toBe(id !== 'v165');
+                if (id === 'v165') {
+                    get('pvp-settings').value = 'pursuit';
+                    get('pvp-model').value = 'stride';
+                    get('pvp-model').onchange();
+                    expect(get('pvp-pursuit').hidden).toBe(true);
+                    expect(get('pvp-settings').value).toBe('escape');
+                    get('pvp-model').value = id;
+                    get('pvp-model').onchange();
+                    expect(get('pvp-pursuit').disabled).toBe(false);
+                    get('pvp-settings').value = 'pursuit';
+                    get('pvp-settings').onchange();
+                    expect(get('pvp-safety').disabled).toBe(true);
+                }
                 get('pvp-arm').onclick();
                 expect(get('pvp-mode').disabled).toBe(true);
                 const update = (...data: number[]) => receive(ServerProt.PLAYER_INFO, [0x80, 0x47, 0xff, ...data]);
@@ -1229,3 +1243,35 @@ for (const [version, factory] of [
         });
     }
 }
+
+test('Frontier Pursuit requires native retaliation, targets the assigned slot and stops', async () => {
+    const { c, tick, control, plan, packets, actions } = await wild();
+    control.stop();
+    const records: string[] = [];
+    const hunter = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, browserModels.v165);
+    hunter.arm('full', plan, 'pursuit');
+    tick(false);
+    tick();
+    expect([packets, actions]).toEqual([[], []]);
+    c.localPlayer.faceEntity = 32769;
+    tick(false);
+    expect(packets).toEqual([[51, 1]]);
+    expect(records.join(' ')).toContain('observed gap');
+    hunter.stop();
+    tick();
+    expect(packets).toHaveLength(1);
+});
+
+test('Pursuit selection still uses Duel Arena restrictions in the ring', async () => {
+    const { c, control, plan, say, tick, packets, actions } = await fullRing((1 << 1) | (1 << 6) | (1 << 13));
+    control.stop();
+    const actor = helper(c, () => {}, undefined, browserModels.v165);
+    actor.arm('full', plan, 'pursuit');
+    tick();
+    expect(packets).toEqual([]);
+    say('FIGHT!');
+    tick();
+    expect(packets).toEqual([[51, 1]]);
+    expect(actions).toEqual([]);
+    actor.stop();
+});

@@ -110,6 +110,8 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
+    expect(shell).toContain('Wilderness Escape and Deathmatch use v15 · Pursuit and Duel Arena use v16.5');
+    expect(shell).toContain('id="pvp-pursuit" value="pursuit" disabled hidden');
     const selector = shell.split('<select id="pvp-model"')[1]!.split('</select>')[0]!;
     const labels = [...selector.matchAll(/<option value="([^"]+)"[^>]*>([^ ]+)/g)];
     expect(Object.fromEntries(labels.map(([, id, version]) => [id, version]))).toEqual(versions);
