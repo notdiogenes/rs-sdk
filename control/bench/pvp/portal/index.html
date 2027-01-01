@@ -85,7 +85,7 @@ async function changeQueue(body){
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
-function budgetLabel(preset,n){return preset==='learning'?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+function budgetLabel(preset,n){return preset==='continuation'?'12 generations':preset==='learning'?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function poolRates(pool){
   if(pool.tps==null)return pool.fps.toFixed(2)+' fights/s over 5 min'
   if(!pool.fights)return 'Waiting for the first saved batch'
@@ -98,7 +98,7 @@ function drawQueue(d){
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
   select.onchange=()=>{
-    $('budget').disabled=['benchmark','architecture','learning'].includes(select.value)
+    $('budget').disabled=['benchmark','architecture','learning','continuation'].includes(select.value)
     if($('budget').disabled)$('budget').value='4'
     for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
   }
@@ -138,7 +138,7 @@ function studyProgress(box,study,active){
   const phases=study.phases
   if(!phases)return
   const done=study.phase==='review', paused=study.phase==='paused',failed=study.phase==='failed'
-  const step=study.plan.preset==='learning'?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
+  const step=['learning','continuation'].includes(study.plan.preset)?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
   const grid=element(box,'div','','studySteps')
   for(const [key,label] of [['practice','Practice'],['validation','Validation'],['referee','Independent Referee']]){
     const part=element(grid,'div','')
@@ -169,7 +169,8 @@ function studyProgress(box,study,active){
     step==='practice'?'Next up is validation of distinct generation winners.':
     step==='validation'?'Only a candidate that passes validation goes to the Referee.':
     step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
-  element(box,'p',study.plan.preset==='learning'?
+  element(box,'p',study.plan.preset==='continuation'?
+    (done?'Both selectors scored. No promotion.':'Wins ranked under a death limit vs original scoring · fresh tests after 4, 8 and 12 generations'):study.plan.preset==='learning'?
     (done?'Both seeds scored. No promotion.':'Fresh matched and direct fights at generations 0, 4, 8 and 12.'):study.plan.preset==='architecture'?
     (done?'All four finalists scored. No promotion.':'Four matched branches · independent panel and direct fights after training'):summary)
 }
@@ -205,9 +206,9 @@ function researchReport(d){
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
   const transfer=transferPreset(study.plan.preset), step=Number(study.stage?.slice(6))
   const chains=!!study.branches, completed=chains?study.branches.length:rounds.length
-  const learning=study.plan.preset==='learning', total=study.plan.generations*(learning?2:1)
+  const continuation=study.plan.preset==='continuation', learning=study.plan.preset==='learning', total=study.plan.generations*(learning?2:1)
   const practiceTitle=chains?'Generation '+study.generation+' of '+study.plan.generations+' · '+study.branch+' branch · '+study.equipment+' equipment':transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations
-  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
+  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':continuation?'Generation '+study.generation+' of 12 · '+study.phase:learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)
   element(box,'p',study.plan.question)
   studyProgress(box,study,active)
@@ -219,7 +220,12 @@ function researchReport(d){
     for(const h of study.history)for(const c of h.screen||[])for(const key of c.failed)missed[key]=(missed[key]||0)+1
     element(box,'p','Prior validation · '+study.history.length+' cycles · missed checks by candidate (overlap possible) · '+Object.entries(missed).map(([k,n])=>k+' '+n).join(' · '))
   }
-  if(learning){
+  if(continuation){
+    for(const c of study.checkpoints){
+      const record=s=>[s.outcomes.win||0,(s.outcomes.death||0)+(s.outcomes.double||0),s.outcomes.escape||0].join('/')
+      element(box,'p','Generation '+c.design.generation+' · wins/deaths/escapes · '+['incumbent',...study.arms].map((arm,i)=>arm+' '+record(c.scores[i])).join(' · '))
+    }
+  }else if(learning){
     for(const c of study.checkpoints)element(box,'p','Seed '+c.label.split('-')[0]+' · generation '+c.design.generation+' · '+c.scores[0].games+' fights each · '+Object.entries(c.evaluation).map(([arm,v])=>arm+' '+(v.candidate.points-v.baseline.points)).join(' · ')+' vs current')
   }else if(study.plan.preset==='architecture'){
     for(const [i,g] of rounds.entries())element(box,'p','Generation '+(i+1)+' · '+Object.entries(g.selection).map(([k,v])=>k+' '+v.score).join(' · '))
@@ -242,7 +248,7 @@ function researchReport(d){
   const details=element(box,'details','')
   element(details,'summary','Inspect matched comparisons and validation results')
   details.open=!!opened
-  element(details,'pre',JSON.stringify(learning?{rounds,teachers:study.teachers,checkpoints:study.checkpoints}:study.plan.preset==='architecture'?{rounds,evaluation:study.evaluation}:{branches:study.branches,rounds:chains?undefined:rounds.map(g=>g.panel?{replicate:g.replicate,panel:g.panel,labels:g.labels,scores:g.scores,effects:g.effects,transfer:g.transfer}:g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
+  element(details,'pre',JSON.stringify(learning||continuation?{rounds,teachers:study.teachers,checkpoints:study.checkpoints}:study.plan.preset==='architecture'?{rounds,evaluation:study.evaluation}:{branches:study.branches,rounds:chains?undefined:rounds.map(g=>g.panel?{replicate:g.replicate,panel:g.panel,labels:g.labels,scores:g.scores,effects:g.effects,transfer:g.transfer}:g.contrasts),validation:v,referee:r,prior:study.history?.filter(h=>h.verdict).map(h=>({cycle:h.cycle,...h.verdict}))},null,2))
   const link=element(box,'a','Download study JSON')
   link.href='/api/research/'+String(study.plan.number).padStart(3,'0')
   link.download='study-'+study.plan.number+'.json'

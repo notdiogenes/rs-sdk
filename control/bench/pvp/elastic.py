@@ -16,6 +16,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
 import opponents
 import architecture
 import learning
+import continuation
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -125,6 +126,8 @@ def study(pipe, home, source, plan, workers, size):
                 execute = architecture.run
             if plan["preset"] == learning.KEY:
                 execute = learning.run
+            if plan["preset"] == continuation.KEY:
+                execute = continuation.run
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         report = a.read(root / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
@@ -135,13 +138,13 @@ def study(pipe, home, source, plan, workers, size):
 def next_plan(home, running):
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY) for job in items):
+        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY) for job in items):
             return
         for task in items:
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
-            if key in ("benchmark", architecture.KEY, learning.KEY) and running:
+            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY) and running:
                 return
             task["status"] = "running"
             return {
