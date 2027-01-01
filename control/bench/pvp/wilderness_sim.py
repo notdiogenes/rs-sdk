@@ -61,6 +61,13 @@ def stage(root, pool):
     a.b.bench.edit(
         lock / "pvp.ts",
         [
+            # GameMap.init loads the entire 64-row northern square. Stacked
+            # fighters can step past DEEP + 6 without leaving that square.
+            # Keep all other visibility, plane and map guards intact.
+            (
+                "p.z > DEEP.z + 6",
+                "p.z > (mixed?.autonomous && mixed.verifyEscape ? (DEEP.z | 63) : DEEP.z + 6)",
+            ),
             (
                 "const windows = mixed?.autonomous",
                 "let leaving: number[] | undefined; const windows = mixed?.autonomous",

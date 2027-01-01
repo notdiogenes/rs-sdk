@@ -182,3 +182,52 @@ class Wilderness(TestCase):
             self.assertTrue(r["logout"]["accepted"])
             self.assertTrue(r["logout"]["combatLocked"])
             self.assertEqual(r["logout"]["clearTicks"], 11)
+
+    @skipUnless(
+        os.environ.get("PVP_WILDERNESS_REPLAY"), "requires the built local simulator"
+    )
+    def test_north_square_contact(self):
+        # Recreate the positions at the cycle 59 failure, without depending on
+        # the private trainer checkpoint or changing the map/visibility guard.
+        root = self.root / "sim"
+        root.mkdir(parents=True)
+        parent = w.initial(self.root.parent)
+        sim.stage(
+            root,
+            [
+                dict(
+                    a.seq.policy(parent["combat"]),
+                    w=parent["w"],
+                    spells=parent["spells"],
+                )
+            ],
+        )
+        a.b.bench.edit(
+            root / sim.P.LOCK / "pvp.ts",
+            [
+                ("p.members = true;", "p.x = 3113; p.z = 3759 + i; p.members = true;"),
+                (
+                    "p.x !== (lane ? lane.x + 3 * i : spec.mobile ? spawn(gear?.[i], i).x : 3100 + i)",
+                    "p.x !== 3113",
+                ),
+                (
+                    "p.z !== (lane ? lane.z : spec.mobile ? spawn(gear?.[i], i).z : 3540)",
+                    "p.z !== 3759 + i",
+                ),
+            ],
+        )
+        folder = self.root / "contact"
+        folder.mkdir()
+        rows = sim.simulate(
+            root,
+            folder,
+            ("escape30", 4140241819, 1),
+            [parent["intent"]],
+            [(0, 0)],
+            False,
+        )
+        self.assertEqual(
+            sorted(r["opening"] for r in rows),
+            [[3113, 3759, 3113, 3760], [3113, 3760, 3113, 3759]],
+        )
+        self.assertTrue(all(r["ticks"] > 0 for r in rows))

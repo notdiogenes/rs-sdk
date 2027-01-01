@@ -34,7 +34,11 @@ A shortened simulator run used one generation with 16 practice seeds starting at
 
 A separate Referee exercise used frozen variant 1, with 16 matched seeds starting at 3300700400 and 16 direct seeds starting at 3300700608. It passed only the timeout check across 256 fights. The 1,024 fights above tested the simulator and scoring. They do not establish a policy improvement. In a separate handoff test the legacy pursuit launcher drained two 288-fight batches on pause and reported 576 saved fights.
 
-The [trainer tests](test_wilderness.py) include an optional 64-fight replay. From this directory with the simulator built, run `PVP_WILDERNESS_REPLAY=1 python3 -m unittest test_wilderness`. The replay checks all three decisions on both sides, returns from withdrawal and server-accepted logout evidence. Local checks passed for 78 trainer tests including both simulator replays, 23 portal tests, the installer and 55 progression tests run with explicit file paths.
+The [trainer tests](test_wilderness.py) include an optional 64-fight replay. From this directory with the simulator built, run `PVP_WILDERNESS_REPLAY=1 python3 -m unittest test_wilderness`. The replay checks all three decisions on both sides, returns from withdrawal and server-accepted logout evidence. Local checks passed for 79 trainer tests including both simulator replays, 23 portal tests, the installer and 55 progression tests run with explicit file paths.
+
+### Northern map regression
+
+The [server](../../../server/engine/src/engine/GameMap.ts) loads the entire northern map square selected by [DEEP](../../../server/engine/tools/lockstep/arena-map.ts). The original guard stopped at row 3759 inside that square. A simulator replay starting at the cycle 59 failure positions (3113, 3759) and (3113, 3760) on seed 4140241819 reproduced the error. With the [Wilderness-only guard](wilderness_sim.py), the two seats completed in 159 and 225 ticks. A separate probe at rows 3775 and 3776 still raised the map error. The regression test starts from the reported positions, without recreating the earlier actions or the VPS weights. Legacy records and the pinned server remain unchanged.
 
 ## Dedicated training VPS
 
