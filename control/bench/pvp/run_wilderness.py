@@ -44,6 +44,42 @@ def practice(root, models):
                    delete spec.practicePolicies;""",
     )
 
+    # Expand before map selection or any combat decisions. Every match still
+    # receives private arrays, just as if it had parsed the original JSON.
+    anchor = "if (schedule && (schedule.length !== rounds || spec.food !== 2))"
+    speed.replace(
+        lock / "pvp.ts",
+        anchor,
+        """if (schedule) {
+        for (const entry of schedule) {
+            const mixed = entry.mixed as any;
+            if (!mixed?.practiceShared) continue;
+            for (const key of mixed.practiceShared) {
+                const value = (schedule[0].mixed as any)[key];
+                if (!Array.isArray(value) || key in mixed) throw Error('Invalid practice inputs');
+                mixed[key] = structuredClone(value);
+            }
+            delete mixed.practiceShared;
+        }
+    }
+    """ + anchor,
+    )
+
+
+def compact(games):
+    first = games[0]["mixed"]
+    for game in games[1:]:
+        mixed = game["mixed"]
+        shared = [
+            key
+            for key in ("weights", "rivalWeights", "policies")
+            if isinstance(first.get(key), list) and mixed.get(key) is first[key]
+        ]
+        if shared:
+            for key in shared:
+                del mixed[key]
+            mixed["practiceShared"] = shared
+
 
 def piece(folder, block, pool, history):
     import speed
@@ -51,6 +87,13 @@ def piece(folder, block, pool, history):
     models = [
         dict(a.seq.policy(p["combat"]), w=p["w"], spells=p["spells"]) for p in pool
     ]
+    fixtures = w.sim.fixtures
+
+    def packed(*args, **kwargs):
+        games, nets = fixtures(*args, **kwargs)
+        compact(games)
+        return games, nets
+
     enable = speed.enable_streams
     send = speed.Engine.send
 
@@ -63,12 +106,33 @@ def piece(folder, block, pool, history):
             engine, kind, command, cwd, env, dict(data, practicePolicies=models)
         )
 
-    with patch.object(speed, "enable_streams", install), patch.object(
-        speed.Engine, "send", submit
-    ):
+    with patch.object(w.sim, "fixtures", packed), patch.object(
+        speed, "enable_streams", install
+    ), patch.object(speed.Engine, "send", submit):
         w.sim.worker(folder, block, pool, history, None)
     with gzip.open(a.destination(folder, block)) as f:
         return json.load(f)
+
+
+def distribute(blocks, size, workers):
+    """Keep the original batch order and split late work to fill the last wave."""
+    import speed
+
+    parts = {b: speed.split(b, size) for b in blocks}
+    if size in (2, 4):
+        total = sum(map(len, parts.values()))
+        extra = (-total) % workers
+        for b in reversed(blocks):
+            if not extra:
+                break
+            for k in reversed(range(len(parts[b]))):
+                unit = parts[b][k]
+                if unit[3] >= 2:
+                    parts[b][k : k + 1] = speed.split(unit, unit[3] // 2)
+                    extra -= 1
+                    if not extra:
+                        break
+    return parts
 
 
 class Scheduler:
@@ -122,9 +186,7 @@ class Scheduler:
         )
 
     def queue(self, executor, folder, scratch, blocks, pool, history, workers, stop):
-        import speed
-
-        parts = {b: speed.split(b, self.size) for b in blocks}
+        parts = distribute(blocks, self.size, workers)
         todo = [(b, p) for b in blocks for p in parts[b]]
         pending, started, received = {}, set(), {}
         while pending or todo:
@@ -164,56 +226,85 @@ class Scheduler:
 
 
 def candidates(limit):
-    # Always measure the old six-worker layout on the very same openings.
-    base = min(limit, 6)
-    yield (base, 1, 8)
-    for count in sorted({8, 10, limit}):
-        if base < count <= limit:
-            yield (count, 1, 8 if count == 8 else 2 if count <= 32 else 1)
-    if limit <= 16:
-        yield (limit, 1, 4)
-    if limit <= 32:
-        yield (limit, 1, 1)
+    # Include the previous 8x8 winner. Do not allocate more workers than tasks.
+    base = min(8, limit)
+    yield base, 1, 8
+    counts = sorted(set(range(base, min(12, limit) + 1)) | {limit})
+    for size in (4, 2):
+        for n in (counts if size == 4 else reversed(counts)):
+            if n * size <= 64:
+                yield n, 1, size
+    yield base, 1, 1
+    if limit > 12:
+        yield limit, 1, 1
 
 
-def trial(config, parent):
+def trial(config, parent, count=16):
     workers, _, size = config
-    pool = w.population(parent, SEED, 0)
-    pairs = [(i, j) for i in range(len(pool)) for j in (len(pool), len(pool) + 1)]
-    pool += [parent, pool[1]]
-    blocks = w.blocks(SEED, 64, practice=True)
-    start = time.monotonic()
-    with tempfile.TemporaryDirectory() as temp:
-        folder = Path(temp) / "round-01"
-        # Baseline uses the actual unsplit scheduler, including worker startup.
-        with Scheduler(size) as scheduler, patch.object(
-            a, "simulate", original if size == 8 else scheduler.simulate
-        ):
-            rows = w.play(folder, blocks, pool, pairs, workers, lambda: False)
-        if len(rows) != 2304:
-            raise ValueError("Incomplete Wilderness calibration")
-        digest = a.checkpoint_id(rows)
-    elapsed = time.monotonic() - start
+    measured = []
+    with tempfile.TemporaryDirectory() as temp, Scheduler(1) as scheduler, patch.object(
+        a, "simulate", scheduler.simulate
+    ):
+        root = Path(temp)
+        start = time.monotonic()
+        # The same warm-up and pool changes for every candidate. Use one task
+        # per opening to load the workers before starting the clock.
+        warm_pool = w.population(parent, SEED + 128, 0)
+        warm = w.play(
+            root / "round-00",
+            w.blocks(SEED + 128, count, practice=True),
+            warm_pool + [parent, warm_pool[1]],
+            [(i, 9) for i in (0, 2, 4, 6)],
+            workers,
+            lambda: False,
+        )
+        warmup = time.monotonic() - start
+        scheduler.size = size
+        seconds = 0
+        for j in range(2):
+            seed = SEED + 64 * j
+            pool = w.population(parent, seed, j)
+            # Cover all nine policies in both seats. Alternate the opponent
+            # on the second pass over the same number of independent starts.
+            pairs = [(i, 9 + j) for i in range(9)]
+            blocks = w.blocks(seed, 64, practice=True)
+            then = time.monotonic()
+            rows = w.play(
+                root / f"round-{j+1:02d}",
+                blocks,
+                pool + [parent, pool[1]],
+                pairs,
+                workers,
+                lambda: False,
+            )
+            seconds += time.monotonic() - then
+            if len(rows) != 1152:
+                raise ValueError("Incomplete Wilderness calibration")
+            measured.extend(rows)
+    ticks = sum(r["ticks"] for r in measured)
     return dict(
         config=config,
-        seconds=elapsed,
-        fights=len(rows),
-        fps=len(rows) / elapsed,
-        digest=digest,
-        ticks=sum(r["ticks"] for r in rows),
+        seconds=seconds,
+        fights=len(measured),
+        fps=len(measured) / seconds,
+        digest=a.checkpoint_id([warm, measured]),
+        ticks=ticks,
+        tps=ticks / seconds,
+        warmup=warmup,
+        rounds=2,
     )
 
 
 def tune(path, limit):
     configs = list(candidates(limit))
-    print("Wilderness trials", len(configs), flush=True)
+    print("Warm Wilderness trials", len(configs), flush=True)
     parent = w.checked(w.ROOT / "state.json", w.initial(w.ROOT.parent))
     trials = []
     for config in configs:
         print("Benchmark", config, flush=True)
         if config[0] > capacity():
             raise RuntimeError("Available worker capacity fell during calibration")
-        result = trial(config, parent)
+        result = trial(config, parent, max(16, ((limit + 15) // 16) * 16))
         if trials and result["digest"] != trials[0]["digest"]:
             raise ValueError(f"Combat replay mismatch for {config}. No change applied.")
         trials.append(result)
@@ -223,6 +314,7 @@ def tune(path, limit):
         path,
         dict(
             workload="wilderness",
+            warm_rounds=2,
             source=w.version(),
             trials=trials,
             reference_workers=configs[0][0],

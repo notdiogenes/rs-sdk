@@ -18,7 +18,7 @@ class Runner(TestCase):
             self.assertEqual(caps.capacity(), 12)
         with patch.object(caps, "bounds", return_value=dict(cpus=12, memory_slots=5)):
             self.assertEqual(caps.capacity(), 5)
-        self.assertEqual({c[0] for c in r.candidates(12)}, {6, 8, 10, 12})
+        self.assertEqual({c[0] for c in r.candidates(12)}, {8, 9, 10, 11, 12})
         self.assertTrue(all(w <= 3 for w, _, _ in r.candidates(3)))
 
     def test_calibration(self):
@@ -35,12 +35,12 @@ class Runner(TestCase):
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 r.tune(path, 12)
             self.assertEqual(json.loads(path.read_text()), dict(old=True))
-            trial.side_effect = lambda cfg, parent: dict(
+            trial.side_effect = lambda cfg, parent, count: dict(
                 config=cfg, digest="a", fps=cfg[0] - cfg[2] * 0.01
             )
             r.tune(path, 12)
             self.assertEqual(
-                json.loads(path.read_text())["winner"]["config"], [12, 1, 1]
+                json.loads(path.read_text())["winner"]["config"], [12, 1, 2]
             )
 
     def test_resume_and_order(self):
@@ -119,3 +119,54 @@ class Runner(TestCase):
                     self.root / name, [block], pool, pairs, 1, lambda: False
                 )
                 self.assertEqual(warm, cold)
+
+    def test_distribution(self):
+        configs = list(r.candidates(12))
+        self.assertEqual(len(configs), len(set(configs)))
+        self.assertEqual(configs[0], (8, 1, 8))
+        for n in range(8, 13):
+            for size in (2, 4):
+                self.assertIn((n, 1, size), configs)
+                blocks = r.w.blocks(r.SEED, 64, practice=True)
+                pieces = r.distribute(blocks, size, n)
+                self.assertEqual(sum(map(len, pieces.values())) % n, 0)
+                for b, parts in pieces.items():
+                    self.assertEqual(
+                        [s for p in parts for s in range(p[2], p[2] + p[3])],
+                        list(range(b[2], b[2] + 8)),
+                    )
+                    self.assertTrue(all(1 <= p[3] <= size for p in parts))
+
+    def test_compact(self):
+        same = [1, 2]
+        games = [
+            dict(mixed=dict(weights=same, rivalWeights=[2, 3], policies=same))
+            for _ in range(3)
+        ]
+        games[-1]["mixed"]["weights"] = [1, 3]
+        r.compact(games)
+        self.assertEqual(games[1]["mixed"]["practiceShared"], ["weights", "policies"])
+        self.assertEqual(games[2]["mixed"]["weights"], [1, 3])
+        self.assertEqual(games[1]["mixed"]["rivalWeights"], [2, 3])
+        self.assertEqual(games[0]["mixed"]["weights"], same)
+
+    def test_warm_timing(self):
+        calls = []
+
+        def play(folder, design, pool, pairs, workers, stop):
+            calls.append(
+                (folder.name, r.a.simulate.__self__, r.a.simulate.__self__.size)
+            )
+            return [dict(ticks=5)] * (sum(b[3] for b in design) * len(pairs) * 2)
+
+        p = r.w.initial(self.root)
+        with patch.object(r.w, "play", play), patch.object(
+            r.time, "monotonic", side_effect=[0, 50, 51, 61, 65, 75]
+        ):
+            report = r.trial((8, 1, 4), p)
+        self.assertEqual([c[2] for c in calls], [1, 4, 4])
+        self.assertEqual(len({c[1] for c in calls}), 1)
+        self.assertEqual(report["warmup"], 50)
+        self.assertEqual(report["seconds"], 20)
+        self.assertEqual(report["fights"], 2304)
+        self.assertEqual(report["tps"], 576)

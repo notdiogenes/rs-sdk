@@ -58,7 +58,11 @@ class Watchdog(TestCase):
         self.invoke.assert_not_called()
         self.assertFalse(portal.watchdog_state()["enabled"])
         portal.control("rotate")
-        portal.control("2")
+        with patch.object(portal, "capacity", return_value=1):
+            self.assertEqual(portal.control("2")[0], 409)
+            self.assertTrue(portal.watchdog_state()["enabled"])
+        with patch.object(portal, "capacity", return_value=2):
+            self.assertEqual(portal.control("2")[0], 202)
         self.assertFalse(portal.watchdog_state()["enabled"])
 
     def test_active_and_stalled(self):

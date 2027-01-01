@@ -64,7 +64,7 @@ function resources(d){
   $('usage').textContent=r?('Last '+r.seconds+'s · Host CPU '+pct(r.host)+' · I/O wait '+pct(r.wait)+' · Steal '+pct(r.steal)):'Collecting samples…'
   $('capacity').textContent=r?.cpus!=null?'Job average '+r.cpus.toFixed(2)+' of '+r.threads+' vCPUs · '+r.memory.toFixed(1)+' GiB · '+r.busy+' busy Bun processes now':'No active simulator samples'
   const perf=d.practice
-  $('throughput').textContent=perf?'Last complete self-play round · cycle '+perf.cycle+' · generation '+perf.generation+' · '+perf.workers+' workers · '+perf.size+' seeds per task · '+perf.fps.toFixed(2)+' fights/s · '+fmt(Math.round(perf.tps))+' ticks/s':''
+  $('throughput').textContent=perf?'Last complete self-play round · cycle '+perf.cycle+' · generation '+perf.generation+' · '+perf.workers+' workers · up to '+perf.size+(perf.size===1?' seed':' seeds')+' per task · '+perf.fps.toFixed(2)+' fights/s · '+fmt(Math.round(perf.tps))+' ticks/s':''
 }
 function showLogin(on){
   $('login').hidden=!on
@@ -110,11 +110,12 @@ function benchmarks(b){
   const rows=b.rows,stock=rows[0],board=rows.map((row,i)=>({...row,n:i+1}))
   board.sort((a,b)=>a.seconds-b.seconds)
   const wilderness=b.workload==='wilderness',goal=wilderness?2304:1728
-  const label=c=>wilderness&&c?c[0]+' workers · '+c[2]+' seeds per task':c?c[0]+' workers · '+c[1]+' field job'+(c[1]>1?'s':'')+' · '+c[2]+' seeds':'Original scheduler'+(b.reference?' · '+b.reference+' workers':'')
+  const label=c=>wilderness&&c?c[0]+' workers · '+(b.warm?'up to ':'')+c[2]+(c[2]===1?' seed':' seeds')+' per task':c?c[0]+' workers · '+c[1]+' field job'+(c[1]>1?'s':'')+' · '+c[2]+' seeds':'Original scheduler'+(b.reference?' · '+b.reference+' workers':'')
   const relative=row=>((row.fps/stock.fps-1)*100)
   const change=row=>(relative(row)>0?'+':'')+pct(relative(row))
   const age=Math.max(0,b.now-b.last)
   element(title,'b',running?(b.number?'Trial '+b.number+' of up to '+b.total:'In progress'):done?rows.length+' trials completed':'Stopped',b.error?'bad':'good')
+  if(b.warm)element(panel,'p','Two timed Wilderness rounds per trial · 1,152 fights each · Worker warm-up excluded from rates')
   if(running){
     element(panel,'p',b.number?label(b.current):'Waiting for benchmark details. Older terminal runs may only show batch counts until completion.')
     const bar=element(panel,'progress','')
@@ -123,7 +124,7 @@ function benchmarks(b){
     if(b.fights!=null)bar.value=b.fights
     const metrics=element(panel,'div','','grid')
     for(const [k,v,note] of [
-      ['Trial fights',b.fights==null?'—':fmt(b.fights)+' / '+fmt(goal),'Completed batches'],
+      ['Trial fights',b.fights==null?'—':fmt(b.fights)+' / '+fmt(goal),b.warm&&b.fights==null?'Warming workers':'Completed batches'],
       ['Fights/s',b.fps?.toFixed(2)??'—','Trial average'],
       ['Elapsed',duration(b.elapsed),'This trial '+duration(b.trialElapsed)],
       ['Est. remaining',duration(b.eta),b.eta==null?'Collecting timings':'Assumes '+b.total+' trials']
@@ -148,10 +149,12 @@ function benchmarks(b){
   const table=element(wrap,'table','')
   const head=element(table,'tr','')
   const columns=['Configuration','Trial','Fights','Time','Fights/s',wilderness?'vs baseline':'vs original','Parity']
+  if(b.warm)columns.splice(5,0,'Ticks/s','Warm-up')
   for(const name of columns)element(head,'th',name)
   for(const row of board){
     const tr=element(table,'tr','')
     for(const v of [label(row.config),row.n,fmt(row.fights),row.seconds.toFixed(1)+'s',row.fps.toFixed(2)])element(tr,'td',v)
+    if(b.warm){element(tr,'td',fmt(Math.round(row.tps)));element(tr,'td',row.warmup.toFixed(1)+'s')}
     element(tr,'td',change(row),relative(row)>0?'good':relative(row)<0?'bad':'')
     const ok=row.digest===stock.digest
     element(tr,'td',row.n===1?'Baseline':ok?'Pass':'Fail',row.n===1?'':ok?'good':'bad')
@@ -312,7 +315,7 @@ function draw(d){
   $('resume').disabled=$('mode').disabled
   $('profile').textContent=hunting?'Pursuit uses its own worker settings. The saved weapon profile is unchanged.':t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
   if(t&&d.benchmarks?.workload==='wilderness'&&d.benchmarks.status==='complete')
-    $('profile').textContent='Wilderness winner · '+t.config[0]+' workers · '+t.config[2]+' seeds per task · '+t.fps.toFixed(2)+' fights/s'
+    $('profile').textContent='Wilderness winner · '+t.config[0]+' workers · '+(d.benchmarks.warm?'up to ':'')+t.config[2]+(t.config[2]===1?' seed':' seeds')+' per task · '+t.fps.toFixed(2)+' fights/s'
   $('cards').replaceChildren()
   for(const [key,value,...notes] of [
     [wild?'Saved Wilderness fights':hunting?'Pursuit fights':'Saved fights',fmt(view.fights),

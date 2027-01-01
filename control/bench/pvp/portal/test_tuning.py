@@ -162,3 +162,44 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(t.live_folder(495), (None, None))
         self.folder.chmod(0o755)
         self.assertEqual(t.live_folder(300), (None, None))
+
+    def test_warm_progress(self):
+        d = self.folder
+        (d / "inputs.json").unlink()
+        for j in range(2):
+            folder = d / f"round-{j+1:02d}"
+            folder.mkdir()
+            seed = 4098000000 + j * 64
+            self.save(
+                folder / "inputs.json",
+                dict(
+                    actors=["x"] * 11, blocks=[["wilderness", "escape30", seed, 8]] * 8
+                ),
+                460 + j * 20,
+            )
+            for i in range(8 if j == 0 else 3):
+                self.batch(folder, "wilderness-" + str(seed + 8 * i), 144)
+        self.log.write_text(
+            "Started 300.2\nWarm Wilderness trials 12\nBenchmark (8, 1, 8)\n"
+        )
+        report = t.diagnostics(self.root, True, {})
+        self.assertTrue(report["warm"])
+        self.assertEqual(report["fights"], 1584)
+        self.assertEqual(report["total"], 12)
+        row = dict(
+            config=[8, 1, 8],
+            rounds=2,
+            fights=2304,
+            seconds=48,
+            warmup=9,
+            ticks=360000,
+            fps=48,
+            digest="a" * 64,
+        )
+        self.assertEqual(t.trial(row)["tps"], 7500)
+        self.assertIsNone(t.trial(dict(row, warmup=-1)))
+        saved = dict(workload="wilderness", warm_rounds=2, trials=[row], winner=row)
+        self.save(self.root / "tuning.json", saved, 490)
+        done = t.diagnostics(self.root, False, saved)
+        self.assertTrue(done["warm"])
+        self.assertEqual(done["elapsed"], 57)

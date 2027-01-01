@@ -67,7 +67,15 @@ def trial(row):
         return None
     if not re.fullmatch("[0-9a-f]{64}", str(row.get("digest"))):
         return None
-    return {k: row[k] for k in ("config", "seconds", "fps", "fights", "digest")}
+    result = {k: row[k] for k in ("config", "seconds", "fps", "fights", "digest")}
+    if row.get("rounds") == 2:
+        if not all(
+            type(row.get(k)) in (float, int) and math.isfinite(row[k]) and row[k] > 0
+            for k in ("ticks", "warmup")
+        ):
+            return None
+        result.update(rounds=2, warmup=row["warmup"], tps=row["ticks"] / row["seconds"])
+    return result
 
 
 def parse(lines):
@@ -80,7 +88,7 @@ def parse(lines):
                 error="Insufficient available RAM for two simulator jobs.",
                 rows=[],
             )
-        if re.fullmatch(r"Wilderness trials [1-9][0-9]?", line):
+        if re.fullmatch(r"(?:Warm )?Wilderness trials [1-9][0-9]?", line):
             state = dict(
                 start=stamp,
                 last=stamp,
@@ -89,6 +97,7 @@ def parse(lines):
                 error=None,
                 total=int(line.split()[-1]),
                 workload="wilderness",
+                warm=line.startswith("Warm "),
             )
         if line == "Benchmark original":
             state = dict(
@@ -223,6 +232,25 @@ def completed(folder):
     return total, last
 
 
+def timed_progress(folder, start):
+    # The first timed round remains available while the second is playing.
+    fights, updated = completed(folder)
+    other = folder.parent / "round-02"
+    try:
+        owned(other, True)
+        marker = other / "inputs.json"
+        meta = owned(marker)
+        if meta.st_size <= 4096 and meta.st_mtime >= start:
+            spec = json.loads(marker.read_bytes())
+            if len(spec["blocks"]) == 8 and spec["blocks"][0][2:] == [4098000064, 8]:
+                more, stamp = completed(other)
+                fights += more
+                updated = max(updated, stamp, meta.st_mtime)
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        pass
+    return fights, updated
+
+
 def tune_start():
     # Oldest matching process is the parent, not a forked simulation worker.
     starts = []
@@ -288,7 +316,8 @@ def diagnostics(current, active, profile, selected=0):
             total=len(rows),
             reference=profile.get("reference_workers"),
             workload=profile.get("workload"),
-            elapsed=sum(x["seconds"] for x in rows),
+            elapsed=sum(x["seconds"] + x.get("warmup", 0) for x in rows),
+            warm=profile.get("warm_rounds") == 2,
             last=saved,
             now=now,
         )
@@ -301,7 +330,11 @@ def diagnostics(current, active, profile, selected=0):
             state.get("error") or "Tuning stopped before saving a new profile."
         )
     folder, ts = live_folder(start) if active else (None, None)
-    fights, updated = completed(folder) if folder else (None, 0)
+    warm = state.get("warm", False)
+    if folder and warm:
+        fights, updated = timed_progress(folder, start)
+    else:
+        fights, updated = completed(folder) if folder else (None, 0)
     last = max(state.get("last", start), ts or 0, updated)
     age = max(0, now - ts) if ts else None
     elapsed = max(0, (now if active else last) - state.get("start", start))
@@ -310,7 +343,7 @@ def diagnostics(current, active, profile, selected=0):
     target = 2304 if state.get("workload") else FIGHTS
     total = state.get("total", 9)
     if active and state and not state.get("error"):
-        seconds = sum(r["seconds"] for r in rows)
+        seconds = sum(r["seconds"] + r.get("warmup", 0) for r in rows)
         if seconds or fps:
             pace = seconds / len(rows) if seconds else target / fps
             remain = max(0, total - len(rows))
@@ -328,6 +361,7 @@ def diagnostics(current, active, profile, selected=0):
         total=total,
         workload=state.get("workload"),
         current=state.get("current"),
+        warm=warm,
         last=last,
         now=now,
         elapsed=elapsed,
