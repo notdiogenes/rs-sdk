@@ -25,6 +25,23 @@ portal_ready() {
     done
     return 1
 }
+install_watch_timer() {
+    mkdir -p "$units"
+    cat > "$units/rs-pvp-watch.timer" <<'EOF'
+[Unit]
+Description=Check the RS PvP training rotation
+
+[Timer]
+OnActiveSec=45s
+OnUnitActiveSec=30min
+AccuracySec=1s
+Unit=rs-pvp-job@watch.service
+
+[Install]
+WantedBy=timers.target
+EOF
+    systemctl --user daemon-reload
+}
 if [[ ${1:-} == update ]]; then
     [[ -f "$app/server.py" && -s "$config/hostname" && -s "$config/credential" ]] ||
         die "Run rs-pvp portal first."
@@ -33,6 +50,7 @@ if [[ ${1:-} == update ]]; then
     trap 'rm -rf -- "$scratch"' EXIT
     cp "$app"/{server.py,index.html} "$scratch/"
     if [[ -f "$app/tuning.py" ]]; then cp "$app/tuning.py" "$scratch/"; fi
+    install_watch_timer
     install -m 0600 "$src"/{tuning.py,server.py,index.html} "$app/"
     if ! systemctl --user restart rs-pvp-portal.service || ! portal_ready; then
         install -m 0600 "$scratch"/{server.py,index.html} "$app/"
@@ -151,7 +169,7 @@ ExecStart=/usr/bin/python3.12 -I -B %h/.local/share/rs-pvp/portal/server.py job 
 UMask=0077
 NoNewPrivileges=true
 EOF
-systemctl --user daemon-reload
+install_watch_timer
 systemctl --user enable rs-pvp-portal.service
 systemctl --user restart rs-pvp-portal.service
 portal_ready || die "Check journalctl --user -u rs-pvp-portal"

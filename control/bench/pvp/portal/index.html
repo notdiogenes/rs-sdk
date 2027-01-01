@@ -40,9 +40,9 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section><div class="flex"><h2>Training controls</h2><div class="flex">
-<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="pursuit">Pursuit + spells</option></select>
+<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="rotate">Weapons + pursuit rotation</option><option value="pursuit">Pursuit + spells</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
-<p id="profile"></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
+<p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
 <section id="hunt"></section>
 <section id="benchmarks" hidden></section>
 <div class="grid split"><section id="scores"></section>
@@ -194,15 +194,25 @@ function pursuit(h,active){
 function draw(d){
   benchmarks(d.benchmarks)
   const {activity:a,tuning:t,validation:v,referee:r,host:h}=d
-  const hunting=a==='pursuit', view=hunting&&d.pursuit?d.pursuit:d, s=view.status
+  const watch=d.watchdog||{}, rotation=d.rotation||{}
+  const rotating=!!watch.enabled
+  $('rotation').hidden=!rotating
+  if(rotating){
+    const checked=watch.checked?' · Last check '+new Date(watch.checked*1000).toLocaleTimeString():''
+    $('rotation').textContent='Weapons + pursuit rotation · 30 min watchdog · '+watch.result+checked+' · Recovery attempts '+(watch.attempts||0)
+  }
+  const hunting=a==='pursuit'||(rotating&&a!=='training'&&rotation.task==='pursuit'), view=hunting&&d.pursuit?d.pursuit:d, s=view.status
   pursuit(d.pursuit,hunting)
+  $('lineup').hidden=!view.lineup&&!rotating
+  $('lineup').textContent=view.lineup?.excluded?.includes(1305)?'Dragon longsword excluded · Poisoned dragon dagger, abyssal whip and granite maul':'Existing checkpoint · New lineup starts with the next fresh cycle'
   $('phase').textContent=(hunting?'Pursuit · ':'Weapons · ')+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+(s.rounds??d.rounds):'')+(view.stop_requested&&(a==='training'||hunting)?' · pause requested':'')
   if(s.extension){
     const missing=Object.entries(s.decisions).filter(([,pair])=>pair.includes(0)).map(([venue])=>venue)
     $('phase').textContent+=' · extra starts '+s.extension+' · missing selections in '+missing.join(', ')
   }
-  $('runError').hidden=!s.error
-  $('runError').textContent=s.error||''
+  const error=s.error||(rotating&&rotation.error)
+  $('runError').hidden=!error
+  $('runError').textContent=error||''
   const plan=!hunting&&d.referee_plan
   $('plan').hidden=!plan
   if(plan)$('plan').textContent='Referee plan · '+plan.opponents.length+' opponents · '+plan.direct+' head-to-head starts per model'
@@ -224,10 +234,11 @@ function draw(d){
   if(wasUpdating&&u.stage==='complete'){location.reload();return}
   if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
-  if(hunting)$('mode').value='pursuit'
+  if(rotating)$('mode').value='rotate'
+  else if(hunting)$('mode').value='pursuit'
   $('mode').disabled=$('tune').disabled=pending||upgrading||a!=='idle'
-  $('pause').disabled=pending||(!hunting&&a!=='training')||view.stop_requested
-  $('mode').options[0].disabled=!t
+  $('pause').disabled=pending||(!rotating&&((!hunting&&a!=='training')||view.stop_requested))
+  $('mode').options[0].disabled=$('mode').options[1].disabled=!t
   if(!t&&$('mode').value==='auto')$('mode').value='2'
   $('resume').disabled=$('mode').disabled
   $('profile').textContent=hunting?'Pursuit uses its own worker settings. The saved weapon profile is unchanged.':t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
@@ -291,7 +302,7 @@ $('login').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
 for(const id of ['pause','resume','tune','update'])$(id).onclick=async()=>{
-  const prompt=id==='resume'&&$('mode').value==='pursuit'?'Start continuous pursuit and spell research with its own checkpoints?':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  const prompt=id==='resume'&&$('mode').value==='rotate'?'Alternate tuned weapons and pursuit cycles with 30-minute automatic recovery? Pause disables recovery.':id==='resume'&&$('mode').value==='pursuit'?'Start continuous pursuit and spell research with its own checkpoints?':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{

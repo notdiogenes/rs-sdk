@@ -80,7 +80,15 @@ class NearMiss(TestCase):
                 stock = original(self.history, 100 + i, i, 8)
                 pool = a.population(self.history, 100 + i, i, 8)
                 self.assertEqual(len(pool), 9)
-                self.assertEqual(pool[:7], stock[:7])
+                self.assertEqual(pool[0], stock[0])
+                for j in (1, 2):
+                    for row in search.lineup.ACTIVE:
+                        self.assertEqual(
+                            a.weights(pool[j])[row], a.weights(stock[j])[row]
+                        )
+                for j in range(1, 7):
+                    for row in (1, 4):
+                        self.assertEqual(a.weights(pool[j])[row], self.history[0][row])
                 self.assertNotEqual(pool[-2:], stock[-2:])
                 center = np.mean([a.weights(p) for p in pool[-2:]], axis=0)
                 np.testing.assert_allclose(

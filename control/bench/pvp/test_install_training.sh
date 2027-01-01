@@ -86,7 +86,7 @@ for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
-cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses,rs_pvp_referee}.py control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses,rs_pvp_referee,training_lineup,rotation}.py control/bench/pvp/
 cp "$(dirname "$installer")/bench/pvp/"{pursuit_search.py,pursuit_spells.ts.in} control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
@@ -131,6 +131,10 @@ rm "$tmp/fail"
     reject "$cli" tune
     reject "$cli" run --auto
     reject "$cli" pursuit
+    reject "$cli" rotate
+    for helper in training_lineup.py rotation.py; do
+        cmp "$HOME/.local/bin/$helper" "$data/main/control/bench/pvp/$helper"
+    done
     [[ $("$cli" pursuit stop) == 'chase stop' ]]
     cmp "$HOME/.local/bin/pursuit_spells.ts.in" "$data/main/control/bench/pvp/pursuit_spells.ts.in"
     cmp "$HOME/.local/bin/rs-pvp-pursuit.py" "$data/main/control/bench/pvp/pursuit_search.py"

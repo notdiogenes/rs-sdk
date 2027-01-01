@@ -15,6 +15,8 @@ import autonomous as a
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rs_pvp_referee as expanded
+import training_lineup as lineup
+from contextlib import nullcontext
 
 LIMIT = 4
 LOOKBACK = 16
@@ -198,13 +200,15 @@ def advance(i, history, pool, n, workers, stop):
 
 def cycle(root, state, workers, stop):
     members = plan(root, state)
+    fresh = lineup.enabled(root / f"cycle-{state['next']:06d}")
 
     def population(history, seed, i, rounds):
         pool = original_population(history, seed, i, rounds)
-        parent = members[i % len(members)]
-        # Reuse the same random direction, scale and signs as the fourth
-        # mutation pair, moving only its center. Never replay a parent as-is.
-        pool[-2:] = original_population([parent["weights"]], seed, i, rounds)[-2:]
+        center = members[i % len(members)]["weights"] if members else None
+        if center is not None:
+            pool[-2:] = original_population([center], seed, i, rounds)[-2:]
+        if fresh:
+            return lineup.focus(pool, history, state["next"], i, rounds, center)
         return pool
 
     def checked_advance(i, history, pool):
@@ -216,8 +220,10 @@ def cycle(root, state, workers, stop):
             [m["cycle"] for m in members],
             flush=True,
         )
-    with patch.object(a.train, "advance", checked_advance):
-        if not members:
+    with patch.object(a.train, "advance", checked_advance), (
+        lineup.lineup() if fresh else nullcontext()
+    ):
+        if not members and not fresh:
             return expanded.run_cycle(original_cycle, root, state, workers, stop)
         with patch.object(a, "population", population):
             return expanded.run_cycle(original_cycle, root, state, workers, stop)

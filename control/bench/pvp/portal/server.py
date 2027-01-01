@@ -30,6 +30,7 @@ COOKIE_LIFETIME = 400 * 24 * 60 * 60
 JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
+    "rotate": ["rotate"],
     "pursuit": ["pursuit"],
     **{str(n): ["run", "--workers", str(n)] for n in range(1, 7)},
 }
@@ -221,6 +222,7 @@ def snapshot():
         release=current.name[:12],
         tuning=None,
         update=update_state(),
+        watchdog=watchdog_state(),
     )
     try:
         report = json.loads(profile.read_bytes()) if profile.exists() else {}
@@ -247,9 +249,102 @@ def snapshot():
     return info
 
 
+def run_directory():
+    return DATA / "current/src/control/bench/pvp/runs"
+
+
+def watchdog_state():
+    path = DATA / "watchdog.json"
+    return json.loads(path.read_bytes()) if path.exists() else {}
+
+
+def record_watch(**info):
+    with tempfile.NamedTemporaryFile(dir=DATA, delete=False, mode="w") as f:
+        json.dump(info, f)
+    os.replace(f.name, DATA / "watchdog.json")
+
+
+def watchdog():
+    # Serialize with the portal's pause/start actions. The launcher also
+    # holds the existing trainer lock across both jobs and their handoffs.
+    with (DATA / "watchdog.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = watchdog_state()
+        if not state.get("enabled"):
+            return
+        last_check = state.get("checked", 0)
+        state["checked"] = time.time()
+        root = run_directory()
+        if state["release"] != str((DATA / "current").resolve(strict=True)):
+            state.update(enabled=False, result="Release changed")
+        elif (root / "rotation.stop").exists():
+            state.update(enabled=False, result="Paused")
+        elif update_state().get("stage") in ("queued", *UPDATE_STEPS):
+            state.update(result="Updating")
+        elif busy():
+            info = json.loads(invoke(CLI, "progress", "--json"))
+            total = info["fights"] + (info.get("pursuit") or {}).get("fights", 0)
+            # Require two observations of the same run and both ledgers.
+            # A long evaluation or one empty throughput window is normal.
+            fingerprint = [
+                total,
+                info["status"].get("updated"),
+                (info.get("pursuit") or {}).get("status", {}).get("updated"),
+            ]
+            same = state.get("sample") == fingerprint
+            state.update(sample=fingerprint, saved=total, result="Active")
+            if same and state["checked"] - last_check >= 1790:
+                state.update(result="No new batches")
+                unit = "rs-pvp-job@rotate.service"
+                started = invoke(
+                    "systemctl",
+                    "--user",
+                    "show",
+                    unit,
+                    "--property=ActiveEnterTimestampMonotonic",
+                    "--value",
+                ).strip()
+                uptime = float(Path("/proc/uptime").read_text().split()[0])
+                if (
+                    started.isdigit()
+                    and int(started) > 0
+                    and uptime - int(started) / 1e6 >= 1800
+                    and invoke("systemctl", "--user", "is-active", unit).strip()
+                    == "active"
+                    and not (root / "rotation.stop").exists()
+                ):
+                    invoke("systemctl", "--user", "--no-block", "restart", unit)
+                    state.pop("sample", None)
+                    state.update(
+                        result="Stalled rotation restart requested",
+                        attempts=state.get("attempts", 0) + 1,
+                    )
+        else:
+            try:
+                invoke("systemctl", "--user", "start", "rs-pvp-job@rotate.service")
+            except (OSError, subprocess.SubprocessError):
+                record_watch(**dict(state, result="Recovery failed"))
+                raise
+            state.pop("sample", None)
+            state.update(
+                result="Resume requested", attempts=state.get("attempts", 0) + 1
+            )
+        record_watch(**state)
+
+
 def control(action):
+    with (DATA / "watchdog.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return locked_control(action)
+
+
+def locked_control(action):
     if action == "pause":
         job = activity()
+        if watchdog_state().get("enabled"):
+            record_watch(enabled=False, result="Paused")
+            invoke(CLI, "stop")
+            return 202, "Rotation pause requested. Recovery disabled."
         if job == "pursuit":
             invoke(CLI, "pursuit", "stop")
             return 202, "Pursuit pause requested. Active blocks will finish."
@@ -271,8 +366,14 @@ def control(action):
         return 400, "Unknown control."
     if busy():
         return 409, "Training, tuning or a build is already active."
-    if action == "auto" and not (DATA / "current/tuning.json").is_file():
+    if action in ("auto", "rotate") and not (DATA / "current/tuning.json").is_file():
         return 409, "Tune this release first."
+    if action == "rotate":
+        release = str((DATA / "current").resolve(strict=True))
+        invoke("systemctl", "--user", "enable", "--now", "rs-pvp-watch.timer")
+        record_watch(enabled=True, release=release, started=time.time(), result="Armed")
+    elif watchdog_state().get("enabled"):
+        record_watch(enabled=False, result="Mode changed")
     invoke("systemctl", "--user", "start", f"rs-pvp-job@{action}.service")
     return 202, "Job submitted."
 
@@ -381,6 +482,8 @@ if __name__ == "__main__":
         password_prompt()
     elif sys.argv[1:] == ["job", "update"]:
         update()
+    elif sys.argv[1:] == ["job", "watch"]:
+        watchdog()
     elif sys.argv[1] == "job":
         os.execv(CLI, [str(CLI), *JOBS[sys.argv[2]]])
     else:

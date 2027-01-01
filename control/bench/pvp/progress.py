@@ -395,6 +395,11 @@ def main():
         now = time.time()
         data = snapshot(ROOT, now)
         data["pursuit"] = pursuit_snapshot(ROOT.parent / "pursuit", now)
+        data["rotation"] = load(ROOT.parent / "rotation.json")
+        for task, report in (("autonomous", data), ("pursuit", data["pursuit"])):
+            if report and (n := report["status"].get("cycle")) is not None:
+                folder = ROOT.parent / task / f"cycle-{n:06d}"
+                report["lineup"] = load(folder / "lineup.json")
     except (OSError, ValueError, KeyError, EOFError) as exc:
         parser.error(f"Cannot read training results ({exc})")
     try:

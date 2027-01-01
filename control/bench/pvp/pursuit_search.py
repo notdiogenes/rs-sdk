@@ -15,6 +15,10 @@ import numpy as np
 if __name__ == "__main__":
     sys.path.insert(0, str(Path.cwd()))
 import autonomous as a
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import training_lineup as lineup
 import v164_recheck as judge
 import v164_equipment as gear
 
@@ -429,12 +433,18 @@ def cycle(root, n, champion, workers, stop, *, benchmark=False):
 
 def version():
     return a.checkpoint_id(
-        [a.versions(), a.PARENT, b.parity.sha(Path(__file__)), b.parity.sha(SOURCE)]
+        [
+            a.versions(),
+            a.PARENT,
+            b.parity.sha(Path(__file__)),
+            b.parity.sha(SOURCE),
+            b.parity.sha(Path(lineup.__file__)),
+        ]
     )
 
 
 def run(root, workers, cycles, stop):
-    with a.exclusive(root):
+    with a.exclusive(root), lineup.lineup():
         (root / "STOP").unlink(missing_ok=True)
         file = root / "state.json"
         source = version()
@@ -459,6 +469,8 @@ def run(root, workers, cycles, stop):
         try:
             while not stop() and (not cycles or completed < cycles):
                 n = state["next"]
+                if not lineup.enabled(root / f"cycle-{n:06d}"):
+                    raise ValueError("Unversioned pursuit lineup")
                 report, new = cycle(root, n, state["champion"], workers, stop)
                 if version() != source:
                     raise ValueError("Pursuit code changed")
@@ -518,7 +530,8 @@ def main():
     if args.cycles < 0:
         parser.error("Invalid cycle limit")
     if args.command == "benchmark":
-        benchmark(ROOT.parent / "pursuit-benchmark", args.workers)
+        with lineup.lineup():
+            benchmark(ROOT.parent / "pursuit-benchmark", args.workers)
         return
     flag = ROOT / "STOP"
     if args.command == "stop":

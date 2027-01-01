@@ -13,6 +13,7 @@ rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
+rs-pvp rotate         Alternate tuned weapons and pursuit under one lock
 rs-pvp run --auto     Resume with the winning profile from tune
 rs-pvp run [options]  Resume the search with past validation winners
 rs-pvp pursuit [options]   Train pursuit and spells separately [--workers N] [--cycles N]
@@ -30,7 +31,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|portal|check|tune|run|pursuit|status|stop|progress|update-launcher) ;;
+    setup|sync|prepare|portal|check|tune|run|rotate|pursuit|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -222,6 +223,10 @@ install_launcher() (
     install -m 0600 "$(dirname "$source")/rs_pvp_referee.py" "$staging/rs_pvp_referee.py"
     install -m 0600 "$(dirname "$source")/pursuit_search.py" "$staging/rs-pvp-pursuit.py"
     install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
+    for helper in training_lineup.py rotation.py; do
+        install -m 0600 "$(dirname "$source")/$helper" "$staging/$helper"
+        mv -Tf "$staging/$helper" "$HOME/.local/bin/$helper"
+    done
     mv -Tf "$staging/pursuit_spells.ts.in" "$HOME/.local/bin/pursuit_spells.ts.in"
     mv -Tf "$staging/rs-pvp-pursuit.py" "$launcher-pursuit.py"
     mv -Tf "$staging/rs_pvp_referee.py" "$HOME/.local/bin/rs_pvp_referee.py"
@@ -258,6 +263,13 @@ if [[ $action == setup ]]; then
     done
     install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
+elif [[ $action == rotate ]]; then
+    exec 8>"$home/trainer.lock"
+    flock -n 8 || die "A run or build is already active."
+    selected=$(readlink -e "$home/current") || die "Run setup first."
+    activate "$selected"
+    [[ -s "$selected/tuning.json" ]] || die "Run rs-pvp tune first."
+    exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/rotation.py"
 elif [[ $action == pursuit ]]; then
     cmd=run
     case ${1:-} in
@@ -275,6 +287,9 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     fi
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
+    if [[ $action == stop && -f runs/rotation.json ]]; then
+        touch runs/rotation.stop
+    fi
     if [[ $action == run ]]; then
         exec "$selected/venv/bin/python" -I -B "$launcher-near-misses.py" run "$@"
     fi

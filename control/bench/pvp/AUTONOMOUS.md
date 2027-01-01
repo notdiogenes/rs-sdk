@@ -117,9 +117,35 @@ Subsequent resumes need only `rs-pvp run --auto`. Options such as `--cycles 1` a
 
 The queue initially prioritizes Duel and updates venue costs from observed time per seed for later stages. Each worker retains a staged engine and reuses Bun for consecutive compatible requests within a stage. A new venue, map type or policy stage starts a fresh simulator. The existing player cleanup runs between fights. The runner publishes complete original-size blocks in original trial order. A graceful pause finishes started blocks. Interrupted unpublished fragments may need replay. The independent Referee retains the stock execution path. Training selection, qualification criteria and release weights are unchanged.
 
+## Combined training and automatic recovery
+
+Choose **Weapons + pursuit rotation** and **Resume** on the portal after a graceful pause. [Rotation](rotation.py) runs one complete tuned weapon cycle, then one pursuit and spell cycle. The two jobs share one trainer lock. They keep separate seed reservations, champions, progress and qualification results. Pursuit uses up to three workers with two field processes apiece, based on the saved scheduler profile. The coordinator records the active cycle in `runs/rotation.json`. It uses each learner's committed cycle number to recover even if the process exits during a handoff.
+
+**Pause** disables automatic recovery and lets active batches finish. The CLI equivalent for alternating cycles is `rs-pvp rotate`, with `rs-pvp stop` to drain. Only starting rotation in the portal arms the [systemd user timer](../../install-pvp-portal.sh). Its first check runs after 45 seconds and subsequent checks run every 30 minutes. The [watchdog](portal/server.py) can resume an idle rotation. It checks both fight totals and stage timestamps before restarting an active rotation. That requires unchanged readings about 30 minutes apart and an active rotation service at least 30 minutes old. Updates defer checks, and release changes, other portal modes and explicit pauses disarm recovery. It never changes the release or the Referee rules. Inspect the last check and recovery attempts in the portal or run `systemctl --user list-timers rs-pvp-watch.timer`.
+
+### Three-weapon lineup
+
+The [launcher](training_lineup.py) removes dragon longsword (1305) from inventories and worn equipment for both seats. It checks the final fixtures, including native kits, before simulation. The old ordinary and special policy rows stay in place for checkpoint compatibility and receive no mutations. In reconstructed kits where the longsword supplied the only melee option, the replacement alternates between poisoned dragon dagger and abyssal whip. Historical replay files and Browser policies stay unchanged.
+
+- Fresh weapon cycles and pursuit cycles write `lineup.json`. A weapon cycle already in progress finishes under its original rules to preserve identical starts and checkpoint hashes. The new lineup applies to every fresh cycle, including validation and independent qualification.
+- In each 16-seed weapon practice block, ten seeds include poisoned dragon dagger (1231), abyssal whip (4151) and granite maul (4153), and two include each possible pair. Half the seeds vary starting special energy across 0, 25, 50, 75 and 100 over successive blocks. The other half retain their original energy. Held-out starts keep their own distribution.
+- Each generation compares the incumbent with four opposing pairs of variations. One explores all active choices, one takes smaller steps, one varies a single rotating option and one explores around a previous validation winner when available. Wins and timeouts determine selection. No weapon, special or spell earns a bonus. All [six combat checks](v164_equipment_referee.py#L215-L229) and [opponent and head-to-head coverage](rs_pvp_referee.py) remain in force.
+
+### Local rotation test
+
+A fresh one-generation weapon cycle with the installed two-worker launcher ran 1,728 self-play fights and 1,152 validation fights. There were zero longsword equip requests, special requests or observed longsword ticks across those 2,880 records. Self-play logged 804 whip, 306 maul and 105 poisoned dagger special button requests. These count attempts across all policies and can include multiple requests in one fight.
+
+| Validation wins | PvP Arena | Duel | Wilderness | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Patched v16.5 | 67 | 71 | 66 | 204/384 |
+| Starting champion | 70 | 73 | 66 | 209/384 |
+| Challenger | 68 | 76 | 67 | 211/384 |
+
+The challenger screened out on Arena. The coordinator moved to pursuit automatically. A pause and resume preserved the first completed pursuit batch and the weapon state byte for byte. To repeat the smoke test, use an isolated prepared release with a fresh ledger and saved tuning. Initialize a one-round ledger by calling `autonomous.run(autonomous.ROOT, 1, 1, 0, lambda: True)` from the benchmark directory, then run `rs-pvp rotate`. The earlier [pursuit benchmark](PURSUIT-SEARCH.md) predates the loadout change and used the original kits.
+
 ## Autonomous pursuit and spell selection
 
-**Pursuit + spells** is a separate, continuous research mode. Sync & update installs it without switching jobs, changing the release, or resetting the tuned weapon search. No job is queued by the update. When the trainer is idle, select **Pursuit + spells → Resume**. The portal launches two simulation workers, each with two field jobs. Weapon tuning is specific to the weapon scheduler. The shared launcher lock allows just one active trainer or tuner. Pause drains active pursuit batches. To return to the weapon search, wait for idle and select **Tuned settings → Resume**.
+**Pursuit + spells** is a separate, continuous research mode. Sync & update installs it without switching jobs, changing the release, or resetting the tuned weapon search. No job is queued by the update. When the trainer is idle, select **Pursuit + spells → Resume**. Standalone pursuit launches two simulation workers, each with two field jobs. Weapon tuning is specific to the weapon scheduler. The shared launcher lock allows just one active trainer or tuner. Pause drains active pursuit batches. To return to the weapon search, wait for idle and select **Tuned settings → Resume**.
 
 The equivalent CLI commands are `rs-pvp pursuit`, `rs-pvp pursuit status`, and `rs-pvp pursuit stop`. Add `--workers 1` through `--workers 6` or `--cycles N` to the pursuit launch to change concurrency or bound the run. `rs-pvp progress --json` reports both searches. The `pursuit` field is null until the first pursuit run. Its fight totals, validation, retained specialists and Referee checks are separate. The resumable ledger lives in `runs/pursuit` in the selected release.
 
