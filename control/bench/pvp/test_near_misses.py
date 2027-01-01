@@ -170,3 +170,125 @@ class NearMiss(TestCase):
             checks = a.observer.gate(stats)
             self.assertEqual(len(checks), 6)
             self.assertEqual([k for k, passed in checks.items() if not passed], [check])
+
+    def test_coverage_reservation(self):
+        for rounds in (1, 8, 32):
+            train, val, design = a.schedule(7, rounds)
+            used = {
+                seed
+                for group in (*train, val, *design)
+                for _, _, start, size in group
+                for seed in range(start, start + size)
+            }
+            for slot in range(10 if rounds == 32 else rounds * 3):
+                extra = search.extra_blocks(7, rounds, slot)
+                self.assertEqual(
+                    [(v, c) for v, c, *_ in train[0]], [(v, c) for v, c, *_ in extra]
+                )
+                for v, c, start, size in extra:
+                    self.assertEqual(size, 8)
+                    self.assertEqual(start % 8, 0)
+                    self.assertLessEqual(
+                        start + size, a.schedule(8, rounds)[0][0][0][2]
+                    )
+                    seeds = set(range(start, start + size))
+                    self.assertFalse(seeds & used)
+                    used.update(seeds)
+        with self.assertRaisesRegex(ValueError, "No spare"):
+            search.extra_blocks(7, 32, 10)
+
+    def test_no_recovery_for_other_errors_or_healthy_generation(self):
+        with (
+            patch.object(search, "original_advance") as advance,
+            patch.object(a, "simulate") as sim,
+        ):
+            advance.return_value = self.history[0], dict(selected=0)
+            self.assertEqual(
+                search.advance(0, self.history, [], 7, 2, lambda: False),
+                advance.return_value,
+            )
+            advance.side_effect = ValueError("Wrong self-play controller")
+            with self.assertRaisesRegex(ValueError, "Wrong self-play controller"):
+                search.advance(0, self.history, [], 7, 2, lambda: False)
+            sim.assert_not_called()
+
+    def test_inactive_side_still_blocks(self):
+        folder = self.root / "cycle-000007/round-01"
+        base = a.schedule(7, 8)[0]
+        inactive = [
+            [dict(panel=v, optionCounts=[1, int(v != "arena")]) for v in a.VENUES]
+        ]
+        with (
+            patch.multiple(a.train, OUT=folder, TRAIN=base),
+            patch.object(a.train, "ledger", return_value=inactive),
+            patch.object(search, "extend") as extend,
+        ):
+            with self.assertRaises(a.Paused):
+                search.advance(0, self.history, [], 7, 1, lambda: True)
+            extend.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "Inactive side after 3"):
+                search.advance(0, self.history, [], 7, 1, lambda: False)
+            self.assertEqual(extend.call_count, 3)
+            self.assertEqual(len(base[0]), 6)
+            self.assertEqual(
+                a.read(self.root / "status.json")["decisions"]["arena"], [1, 0]
+            )
+            inactive[0][0]["optionCounts"] = [1, -1]
+            with self.assertRaisesRegex(ValueError, "Invalid self-play decision"):
+                search.advance(0, self.history, [], 7, 1, lambda: False)
+            self.assertEqual(extend.call_count, 3)
+
+    def test_paused_recovery_preserves_original_and_scores_all(self):
+        folder = self.root / "cycle-000007/round-01"
+        folder.mkdir(parents=True)
+        base = a.schedule(7, 8)[0]
+        extra = search.extra_blocks(7, 8, 0)
+        pool = a.population(self.history, base[0][0][2], 0, 8)
+
+        def ledger(blocks, *_):
+            active = len(blocks) > 6
+            return [
+                [
+                    dict(
+                        panel=v,
+                        optionCounts=[1, int(active or v != "arena")],
+                        win=0,
+                        timeout=0,
+                    )
+                    for v, _, _, _ in blocks
+                ]
+                for _ in pool
+            ]
+
+        def run():
+            return search.advance(0, self.history, pool, 7, 2, lambda: False)
+
+        with (
+            patch.multiple(a.train, OUT=folder, TRAIN=base),
+            patch.object(a.train, "ledger", side_effect=ledger),
+            patch.object(a, "simulate", side_effect=a.Paused) as sim,
+        ):
+            for block in base[0]:
+                a.train.path(block).write_bytes(b"original")
+            with self.assertRaises(a.Paused):
+                run()
+            first = a.train.path(base[0][0])
+            first.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Changed fights"):
+                run()
+            first.write_bytes(b"original")
+            for block in extra:
+                a.destination(folder / "coverage-1", block).write_bytes(b"partial")
+            sim.side_effect = None
+            _, report = run()
+            self.assertEqual(sim.call_args.args[1], extra)
+            self.assertEqual(report["games"], 12 * 9)
+            self.assertEqual(report["coverage"][0]["before"]["arena"], [18, 0])
+            self.assertEqual(report["decisions"]["arena"], [36, 36])
+            self.assertEqual(first.read_bytes(), b"original")
+            a.write(folder / "inputs.json", {})
+            a.save_stage(folder, report)
+            self.assertEqual(len(a.load_stage(folder)["records"]), 12)
+            a.train.path(extra[0]).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Changed simulation data"):
+                a.load_stage(folder)

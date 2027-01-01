@@ -142,7 +142,7 @@ The default run repeats until stopped. A subsequent run resumes the same search.
 
 ## Decisions
 
-1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation plays 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
+1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation starts with 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
 2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 384 matched starts across all three venues. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
 3. The [Referee](v164_equipment_referee.py) uses 416 fresh seeds and 3,200 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
 4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
@@ -154,6 +154,20 @@ The launcher looks back 16 completed cycles and keeps the four most recent disti
 Each generation still contains nine policies. The current policy and three mutation pairs keep their existing slots. The fourth pair uses the same seeded changes around one rotating parent. With no eligible parents, the original four pairs run unchanged. No weapon, action, opponent, loadout or venue receives an added reward. A variant has to win self-play, win fresh validation against both controls and pass all six independent checks to replace the local champion.
 
 The **Near misses** line on the portal and in `rs-pvp progress` reports the number of available parents, the active source cycle during self-play and how often either of the two variants won a completed generation this cycle. These counts measure self-play selection only. The JSON `population` object also lists source cycles. A legacy cycle has no population line. Use the launcher or `python near_misses.py run` to resume a population cycle.
+
+### Recover a failed Inactive side generation
+
+If training is **Idle** with `Inactive side`, update the launcher and portal as the training account. Keep the pinned release and saved rounds. Skip `prepare`, `tune` and deleting batches.
+
+```sh
+rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update
+```
+
+Refresh the portal and choose **Tuned settings → Resume** once, or use `rs-pvp run --auto` from SSH. Check `rs-pvp progress`. An active recovery shows **extra starts** and the venue missing decisions. The next generation indicates that scoring completed. The portal also displays the trainer's last error on failure.
+
+The [self-play check](selfplay_train.py) requires positive weapon sequence selection counts on both sides in each venue. Fights can finish without reaching the [weapon selection conditions](../../../server/engine/tools/lockstep/context-weapons.ts). If the validated generation has a zero count, the [launcher](near_misses.py) keeps every fight, adds eight seeds to each of the six self-play blocks and retries the original check and scoring on the combined sample. Each extension adds 864 fights across the same nine policies and both sides, balanced across the three venues. No action is forced. Validation and the independent Referee retain their original seeds and checks.
+
+Extra starts come from the unused end of the current cycle's reservation. A generation stops with an error after three unsuccessful extensions or if the reservation has insufficient room. Other errors propagate immediately. Each `coverage-N` directory keeps the prior batch hashes and its own simulation manifest for resuming. Completed batches are hard-linked into the round for normal scoring, counting and checkpoint verification. The round result records the pre-extension counts and added seeds under `coverage`.
 
 ## State and recovery
 

@@ -215,6 +215,11 @@ def display(data, full):
         fields.append(f"cycle {status['cycle']}")
     if "generation" in status:
         fields.append(f"generation {status['generation']}/{data['rounds']}")
+    if status.get("extension"):
+        missing = ", ".join(k for k, pair in status["decisions"].items() if 0 in pair)
+        fields.append(
+            f"extra starts {status['extension']} · missing selections in {missing}"
+        )
     if data["stop_requested"] and status["phase"] != "paused":
         fields.append("stop requested")
     if "updated" in status:
