@@ -73,6 +73,8 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     let key = '', missing = 0, index = 0, openingGaps = 0;
     let ended = false;
     let fieldTarget: Snapshot['wilderness'];
+    let selected = false;
+    let released = false;
     let previous: Snapshot | null = null;
     let policy: Role | undefined;
     let idle = 0;
@@ -81,6 +83,7 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         duel = current = undefined;
         ended = !completed?.wilderness;
         fieldTarget = undefined;
+        selected = released = false;
         previous = null;
         idle = missing = 0;
         if (completed?.frames.length) save(completed);
@@ -92,7 +95,7 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
         current = { ...observe(v, index++, Math.max(0, Date.now() - duel.start), options), manual: [], orders: [] };
         duel.frames.push(current);
     }
-    function field(v: Snapshot | null, before?: number[]) {
+    function field(v: Snapshot | null, before?: number[], manualStart = false) {
         const prior = previous;
         previous = v;
         const target = v?.wilderness;
@@ -109,16 +112,17 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
             (c.foeTypes?.[i] === 0 || c.foeTypes?.[i] === 1));
         const attacking = v.selfFace === 32768 + target.slot;
         const threatened = v.threats.length === 1 && v.threats[0]!.key === target.opponent;
-        const ambiguous = v.npc || v.threats.some(t => t.key !== target.opponent);
+        const ambiguous = v.npc || (!selected && !manualStart && v.threats.some(t => t.key !== target.opponent));
         if (fieldTarget && (fieldTarget.presence !== target.presence || key !== target.opponent ||
             fieldTarget.slot !== target.slot || ambiguous)) {
-            duel!.gaps++;
+            if (!released) duel!.gaps++;
             finish();
         }
         if (!duel) {
-            if (ambiguous || !((hit && threatened) || (dealt && attacking))) return;
+            if (ambiguous || !(manualStart || (hit && threatened) || (dealt && attacking))) return;
             key = target.opponent;
             fieldTarget = target;
+            released = false;
             const start = Date.now();
             index = idle = missing = 0;
             duel = { id: start + '-' + crypto.randomUUID(), start, player, revision, wilderness: true,
@@ -134,7 +138,9 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
     }
     return {
         get active() { return !!duel || ended; },
-        get watchSlot() { return fieldTarget?.slot; },
+        // Keep the previous result eligible for a delayed kill message until the next fight.
+        releaseTarget() { released = true; selected = false; },
+        get watchSlot() { return released ? undefined : fieldTarget?.slot; },
         settings(mode, model, safety, role) {
             settings = { mode, model: mode === 'full' ? versions[browserModel(model)] : '', safety };
             policy = mode === 'full' || mode === 'retaliate' ? role ?? 'escape' : undefined;
@@ -194,6 +200,17 @@ export function duelCapture(player: string, revision: string, save: (fight: Duel
             if (duel.result === 'unknown') duel.result = kind;
             // Game result messages follow the last combat update. Never sample restored lobby stats.
             finish();
+        },
+        selectTarget(v, component) {
+            const target = v.wilderness;
+            if (!target || !v.combat || v.duel || (duel && !duel.wilderness)) return;
+            if (duel && (released || fieldTarget?.presence !== target.presence || key !== target.opponent)) finish();
+            idle = 0;
+            if (!current) field(v, undefined, true);
+            if (!fieldTarget) return;
+            selected = true;
+            if (component === undefined) this.manual('fight', target.slot);
+            else this.manual('cast', target.slot, component);
         },
         manual(kind, ...args) {
             if (!current || !duel) return;

@@ -517,7 +517,7 @@ for (const underground of [false, true]) {
     });
 }
 
-test('A stale target, a poison splat or a native turn alone cannot start Wilderness offense', async () => {
+test('Mid-fight Arm accepts an existing lock only after a fresh ordinary hit', async () => {
     const { c, tick, control, plan, packets } = await wild();
     c.localPlayer.faceEntity = 32769;
     tick(false);
@@ -526,8 +526,49 @@ test('A stale target, a poison splat or a native turn alone cannot start Wildern
     expect(packets).toEqual([]);
     c.localPlayer.damageTypes[0] = 1;
     control.arm('full', plan, 'deathmatch');
-    tick();
+    tick(false);
     expect(packets).toEqual([]);
+    tick();
+    expect(packets).toEqual([[51, 1]]);
+});
+
+test('Manual Wilderness selection changes opponents without accepting another attacker as the target', async () => {
+    for (const spell of [undefined, 12871]) {
+        const { c, tick, packets, states } = await wild();
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        expect(packets).toEqual([[51, 1]]);
+        c.players[0] = { ...c.players[1], name: 'Second', faceEntity: -1 };
+        expect(c.pvpAssistant.selectTarget(0, spell)).toBe(true);
+        tick(false);
+        expect(packets).toEqual([[51, 1], [51, 0]]);
+        expect(states.at(-1)?.[0]).toContain('Second');
+        c.players[0].faceEntity = 32777;
+        c.localPlayer.faceEntity = 32768;
+        tick();
+        expect(states.at(-1)?.[1]).toBe(true);
+        expect(packets.slice(1).every(p => p[1] === 0)).toBe(true);
+        c.players[0] = { ...c.players[0] };
+        tick(false);
+        expect(states.at(-1)?.[1]).toBe(false);
+    }
+});
+
+test('Wilderness re-arms after a kill or disappearance and accepts a new attacker', async () => {
+    for (const kill of [false, true]) {
+        const { c, tick, packets, states } = await wild();
+        c.localPlayer.faceEntity = 32769;
+        tick();
+        if (kill) Object.assign(c.players[1], { health: 0, combatCycle: Number.MAX_SAFE_INTEGER });
+        else c.playerCount = 1;
+        tick(false);
+        expect(states.at(-1)?.[0]).toContain('Armed');
+        c.playerCount = 1;
+        c.players[0] = { name: 'Next', x: 384, z: 256, faceEntity: 32777, headicons: 8, appearance: c.players[1].appearance };
+        c.localPlayer.faceEntity = 32768;
+        tick();
+        expect(packets).toEqual([[51, 1], [51, 0]]);
+    }
 });
 
 test('A fresh native lock through a delayed hit is valid, a stale cleared one is not', async () => {
@@ -548,7 +589,6 @@ test('Full Combat disarms on ambiguous threats, target replacement, loss of PvP 
         (c: any) => c.players[0].faceEntity = 32777,
         (c: any) => c.players[1] = { ...c.players[1] },
         (c: any) => c.players[1].name = 'Other',
-        (c: any) => c.playerCount = 1,
         (c: any) => c.localPlayer.faceEntity = 32768,
         (c: any) => c.playerOp[1] = null,
         (c: any) => c.mainOverlayId = 197,
@@ -615,9 +655,9 @@ for (const mode of ['deathmatch', 'escape'] as const) {
         expect(states.at(-1)?.[1]).toBe(true);
         tick(false);
         expect(states.at(-1)?.[0]).toContain('Contact expired');
-        const sent = packets.length;
-        tick();
-        expect(packets).toHaveLength(sent);
+        expect(states.at(-1)?.[1]).toBe(true);
+        tick(false);
+        expect(states.at(-1)?.[0]).toContain('waiting for incoming hit');
     });
 }
 

@@ -67,7 +67,7 @@ export const duelCombat: DuelFactory = (...args) => createCombat(undefined, ...a
 export function candidateCombat(wilderness: Candidate, duel: Candidate = wilderness, pursuit?: Candidate): DuelFactory {
     return (...args) => createCombat({ wilderness, duel, pursuit }, ...args);
 }
-function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit?: Candidate } | undefined, ...[game, model, start, requested = 'escape', safety = 50]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
+function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit?: Candidate } | undefined, ...[game, model, start, requested = 'escape', safety = 50, manualTarget = false]: Parameters<DuelFactory>): ReturnType<DuelFactory> {
     // The hunter has a Deathmatch objective. Only the Wilderness policy changes.
     const policy = requested === 'pursuit' ? 'deathmatch' : requested;
     const field = requested === 'pursuit' ? resolve?.pursuit : resolve?.wilderness;
@@ -82,13 +82,13 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
     let actor: ReturnType<typeof combatSession> | undefined;
     let arena: ReturnType<typeof ringAt>;
     let bound: Snapshot['duel'] = start.duel;
-    let wild: Snapshot['wilderness'];
+    let wild = manualTarget ? start.wilderness : undefined;
     let lastFace = start.selfFace ?? -1,
-        surface = false;
+        surface = start.surface;
     let turned = -Infinity,
         lastHit = -Infinity,
-        lastAttack = -Infinity,
-        confirmed = false;
+        lastAttack = manualTarget ? 0 : -Infinity,
+        confirmed = manualTarget;
     let bits: number | undefined;
     let selfSlot: number | undefined;
     let cycles = start.cycles.slice(),
@@ -117,7 +117,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
               w?.presence === wild.presence &&
               w.slot === wild.slot &&
               w.opponent === wild.opponent &&
-              (v.selfFace === -1 || v.selfFace === 32768 + w.slot) &&
+              (manualTarget || v.selfFace === -1 || v.selfFace === 32768 + w.slot) &&
               c.z >= EDGE_Z &&
               c.foeZ >= EDGE_Z &&
               Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) <= 15
@@ -140,8 +140,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             c.foeHp !== 0 &&
             v.visible.has(target.opponent) &&
             !!v.nearby?.some(p => p.key === target.opponent) &&
-            v.threats.length <= 1 &&
-            v.threats.every(p => p.key === target.opponent)
+            (manualTarget || (v.threats.length <= 1 && v.threats.every(p => p.key === target.opponent)))
         );
     }
 
@@ -156,7 +155,14 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
         other = c?.foeCycles.slice() ?? [];
         if (stopped || !game.ingame || v.hp <= 0) return { off: 'Stopped' };
         if (bound && (!ring || ring.slot !== bound.slot || (bound.started && !ring.started))) return { off: 'Duel ended' };
-        if (wild && !v.wilderness) return { off: 'Wilderness contact lost · check logout manually' };
+        const gone = !v.wilderness || c?.foeHp === 0 || (c && (c.foeZ < EDGE_Z ||
+            Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) > 15));
+        if (wild && gone) {
+            const rearm = (!!v.wilderness || !v.visible.has(wild.opponent)) &&
+                !ring && v.surface === surface && (surface || !!v.underground) &&
+                v.native && !v.autoSpell && !v.blocked && !v.npc;
+            return { off: 'Wilderness contact lost · check logout manually', rearm };
+        }
         if (ring) {
             if (wild || (bound?.opponent && bound.opponent !== ring.opponent)) return { off: 'Duel opponent lost or changed' };
             bound = ring;
@@ -167,12 +173,16 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             if (!v.native) return { off: 'Enable Auto Retaliate for Wilderness Full Combat' };
             if (v.autoSpell) return { off: 'Turn off autocast for Full Combat' };
             if (!wild) {
-                if (v.blocked || v.npc || v.threats.length !== 1 || !v.wilderness || v.wilderness.opponent !== v.threats[0].key)
+                if (v.blocked || v.npc || v.threats.length !== 1 || !v.wilderness || v.wilderness.opponent !== v.threats[0].key ||
+                    !c || gone || (v.selfFace !== undefined && v.selfFace !== -1 && v.selfFace !== 32768 + v.wilderness.slot))
                     return { status: 'Full Combat · watching for a single attacker' };
                 wild = v.wilderness;
                 surface = v.surface;
             }
         }
+        // A player looking at us without contact must not monopolize the next encounter.
+        if (wild && !manualTarget && actor && actor.contact < 0 && v.threats.length === 1 &&
+            v.threats[0].key !== wild.opponent) return { off: 'Attacker changed', rearm: true };
         const target = ring ?? wild!;
         const foe = v.nearby?.find(p => p.key === target.opponent);
         if (
@@ -307,21 +317,22 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             incoming: foe.animation === 710 || foe.animation === 1161,
             elementalCast: [711, 727, 1162, 1167].includes(foe.animation ?? -1)
         };
-        // A player's face target alone is not proof of aggression. Require a
-        // fresh native turn toward that same player near the incoming hit.
+        // A manual click identifies the opponent even while a previous attacker still faces us.
+        const threats = manualTarget ? v.threats.filter(p => p.key === target.opponent) : v.threats;
         if (wild && v.wilderness) {
-            // A splash can trigger retaliation before the first visible splat.
-            // A continuous lock counts only if we observed its start after Arm.
-            if (lastFace === 32768 + wild.slot && (priorFace !== lastFace || turned === tick - 1)) turned = tick;
-            if (hits.some(h => h.type === 'damage_taken')) lastHit = tick;
-            if (confirmed && v.threats.length === 1 && attackCue(foe)) lastAttack = tick;
+            const hit = hits.some(h => h.type === 'damage_taken');
+            // An existing lock needs a fresh hit from the single matching threat after Arm.
+            const matchedHit = hit && threats.length === 1 && v.threats.length === 1;
+            if (lastFace === 32768 + wild.slot && (matchedHit || priorFace !== lastFace || turned === tick - 1)) turned = tick;
+            if (manualTarget ? matchedHit : hit) lastHit = tick;
+            if (confirmed && threats.length === 1 && attackCue(foe)) lastAttack = tick;
             // Auto-attacks can continue without another order while the opponent flees.
             if (confirmed && lastFace === 32768 + wild.slot && animation !== undefined && animation in cues.animations)
                 lastAttack = tick;
             if (actor.contact >= 0 && tick - Math.max(lastAttack, lastHit) > (actor.rescue ? 180 : 10))
-                return { off: 'Contact expired · check logout manually' };
+                return { off: 'Contact expired · check logout manually', rearm: true };
         }
-        const orders = actor.step(tick++, frame, { ...v, nearby: v.nearby! });
+        const orders = actor.step(tick++, frame, { ...v, threats, nearby: v.nearby! }, manualTarget);
         if (actor.stopped) return { off: 'Combat interrupted' };
         if (wild && actor.contact >= 0 && !confirmed && Math.abs(turned - lastHit) <= 3 && tick - 1 - lastHit <= 3)
             confirmed = true;
@@ -434,7 +445,7 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             }
             if (!order) continue;
             const ok = send(order);
-            // send checks retaliation, identity and target slot. step already advanced the tick.
+            // send checks authorization, identity and target slot. step already advanced the tick.
             if (ok && wild && ('attack' in order || 'cast' in order)) lastAttack = tick - 1;
             game.duelCapture?.order(order, ok ? 'sent' : 'blocked', ok ? undefined : reason);
             log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
@@ -462,6 +473,14 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
         step,
         stop,
         policySafety: resolve ? safety : undefined,
+        pinTarget(v) {
+            const w = v.wilderness;
+            if (!wild || !w || wild.presence !== w.presence || wild.opponent !== w.opponent || wild.slot !== w.slot ||
+                surface !== v.surface || stopped) return false;
+            manualTarget = confirmed = true;
+            lastAttack = tick;
+            return true;
+        },
         get watchSlot() {
             return wild?.slot;
         },

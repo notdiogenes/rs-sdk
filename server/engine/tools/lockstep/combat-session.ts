@@ -52,7 +52,7 @@ export function combatSession(config: SessionConfig) {
         fighter.stop();
         return emptyOrders();
     }
-    function step(t: number, v: CombatFrame, ctx: Context): Orders {
+    function step(t: number, v: CombatFrame, ctx: Context, manualTarget = false): Orders {
         const foe = ctx.nearby.find(p => p.key === key);
         const ring = ctx.duel;
         if (
@@ -104,6 +104,8 @@ export function combatSession(config: SessionConfig) {
             swing = seen;
             swingAt = t;
         }
+        // An explicit player attack authorizes this encounter without inventing a hit.
+        if (contact < 0 && manualTarget && !duel) contact = t;
         if (contact < 0 && hit) {
             // In a started duel the server assigns the opponent. Both the
             // slot and the visible identity must still match on the hit tick.

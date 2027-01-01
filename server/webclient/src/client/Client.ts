@@ -678,7 +678,7 @@ export class Client extends GameShell {
     // Separate from the SDK callback. Only the Fleet Desk game window installs this.
     duelCapture?: import('../../../engine/tools/lockstep/duel-port.js').DuelCapture;
     private assistantTick = false;
-    pvpAssistant?: { tick(): void; draft(text: string): boolean; stop(): void };
+    pvpAssistant?: import('../../../engine/tools/lockstep/duel-port.js').Game['pvpAssistant'];
     private onGameTickCallback: (() => void) | null = null;
 
     // rs-sdk: Adaptive tick speed: measures real server tick interval to scale client movement
@@ -11830,7 +11830,6 @@ export class Client extends GameShell {
                 }
 
                 if (action === MiniMenuAction.OP_PLAYER2) {
-                    this.duelCapture?.manual('fight', a);
                     this.out.p1Enc(ClientProt.OPPLAYER2);
                 }
 
@@ -11853,6 +11852,8 @@ export class Client extends GameShell {
                 }
 
                 this.out.p2(a);
+                if (action === MiniMenuAction.OP_PLAYER2 && !this.pvpAssistant?.selectTarget?.(a))
+                    this.duelCapture?.manual('fight', a);
             }
         }
 
@@ -11914,10 +11915,11 @@ export class Client extends GameShell {
                 this.crossMode = 2;
                 this.crossCycle = 0;
 
-                this.duelCapture?.manual('cast', a, this.targetComId);
                 this.out.p1Enc(ClientProt.OPPLAYERT);
                 this.out.p2(a);
                 this.out.p2(this.targetComId);
+                if (!this.pvpAssistant?.selectTarget?.(a, this.targetComId))
+                    this.duelCapture?.manual('cast', a, this.targetComId);
             }
         }
 

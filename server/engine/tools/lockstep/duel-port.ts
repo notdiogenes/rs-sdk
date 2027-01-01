@@ -55,6 +55,8 @@ export type DuelCapture = {
     tick(frame: Snapshot | null, before?: number[]): void;
     message?(message: string): void;
     result(kind: 'victory' | 'death' | 'timeout' | 'disconnect' | 'resigned'): void;
+    releaseTarget?(): void;
+    selectTarget?(frame: Snapshot, component?: number): void;
     manual(kind: string, ...args: number[]): void;
     settings(mode: string, model: string, safety: number, policy?: 'escape' | 'deathmatch' | 'pursuit'): void;
     decision(record?: string, readout?: string): void;
@@ -67,7 +69,7 @@ export type Game = {
     spellOnPlayer?(slot: number, component: number, approach: boolean): { success: boolean };
     setSpecialAttack?(on: boolean): { success: boolean };
     ingame: boolean;
-    pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean };
+    pvpAssistant?: { tick(): void; stop(): void; draft(text: string): boolean; selectTarget?(slot: number, component?: number): boolean };
     pvpFrame(watchSlot?: number): Snapshot | null;
     clickComponent(id: number): boolean;
     clickEquipmentSlot?(slot: number): boolean;
@@ -75,13 +77,14 @@ export type Game = {
     walkTo(x: number, z: number, running: boolean, via?: [number, number]): { moved: boolean };
 };
 
-export type DuelResult = { off: string } | { off?: never; status: string; decision?: string; record?: string };
+export type DuelResult = { off: string; rearm?: boolean } | { off?: never; status: string; decision?: string; record?: string };
 export type DuelFactory = (
     game: Game,
     model: Model,
     start: Snapshot,
     policy?: 'deathmatch' | 'escape' | 'pursuit',
-    safety?: number
+    safety?: number,
+    manualTarget?: boolean
 ) => {
     readonly policySafety?: number;
     readonly watchSlot?: number;
@@ -89,6 +92,7 @@ export type DuelFactory = (
     readonly delayed: boolean;
     readonly rescue: boolean;
     readonly confirmed: boolean;
+    pinTarget?(frame: Snapshot): boolean;
     step(frame: Snapshot): DuelResult;
     stop(): void;
 };

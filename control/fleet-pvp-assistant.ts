@@ -1,4 +1,6 @@
-import type { Game, DuelFactory } from '../server/engine/tools/lockstep/duel-port';
+import { spells } from '../server/engine/tools/lockstep/combat-items';
+import { EDGE_Z } from '../server/engine/tools/lockstep/arena-map';
+import type { Game, DuelFactory, Snapshot } from '../server/engine/tools/lockstep/duel-port';
 import {
     Assistant,
     type Mode,
@@ -34,6 +36,7 @@ export function helper(
 ) {
     let policy: Assistant | undefined;
     let full: ReturnType<DuelFactory> | undefined;
+    let encounter: ((v: Snapshot, manual?: boolean) => ReturnType<DuelFactory>) | undefined;
     let duel: Reading['duel'];
     let cycles: number[] = [];
     let previous = '';
@@ -44,6 +47,7 @@ export function helper(
     function stop(reason = 'Off') {
         full?.stop();
         full = undefined;
+        encounter = undefined;
         policy?.stop();
         policy = undefined;
         duel = undefined;
@@ -62,7 +66,8 @@ export function helper(
                 return stop('Off · reopen Browser to load Full Combat');
             last = clock();
             if (!Number.isFinite(safety) || safety < 0 || safety > 100) throw Error('Invalid safety');
-            full = createDuel(game, model, start, policyMode, safety);
+            encounter = (v, manual) => createDuel(game, model, v, policyMode, safety, manual);
+            full = encounter(start);
             render('Full Combat · watching for Wilderness or a duel', true);
             return;
         }
@@ -81,6 +86,23 @@ export function helper(
     }
     game.pvpAssistant = {
         stop: () => stop(),
+        selectTarget(slot, component) {
+            check();
+            if (!full || !encounter || (component !== undefined && !spells.some(s => s.component === component))) return false;
+            const v = game.pvpFrame(slot);
+            const c = v?.combat;
+            if (!v || !c || !v.wilderness || v.duel || v.wilderness.slot !== slot || slot === c.selfSlot ||
+                !v.native || v.autoSpell || v.blocked || v.npc || v.hp <= 0 || c.foeHp === 0 ||
+                c.z < EDGE_Z || c.foeZ < EDGE_Z || c.level !== 0 ||
+                Math.max(Math.abs(c.x - c.foeX), Math.abs(c.z - c.foeZ)) > 15) return false;
+            if (!full.pinTarget?.(v)) {
+                full.stop();
+                full = encounter(v, true);
+            }
+            game.duelCapture?.selectTarget?.(v, component);
+            render('Full Combat · selected ' + v.wilderness.opponent.slice(String(slot).length + 1), true);
+            return true;
+        },
         draft(text) {
             if (full ? text.trim().toLowerCase() !== 'stop' : !policy?.draft(text)) return false;
             stop('Off · stopped locally');
@@ -95,7 +117,15 @@ export function helper(
                 if (!frame) return stop('Off · player unavailable');
                 const result = session.step(frame);
                 if (full !== session) return;
-                if (result.off !== undefined) return stop('Off · ' + result.off);
+                if (result.off !== undefined) {
+                    if (!result.rearm || !encounter) return stop('Off · ' + result.off);
+                    session.stop();
+                    game.duelCapture?.releaseTarget?.();
+                    // Keep our damage baseline but never compare a new opponent's hitmarks with the old one's.
+                    full = encounter({ ...frame, combat: undefined, wilderness: undefined });
+                    render('Armed · ' + result.off + ' · watching for PvP', true);
+                    return;
+                }
                 render(result.status, true, result.record, result.decision, !!frame.duel);
                 return;
             }

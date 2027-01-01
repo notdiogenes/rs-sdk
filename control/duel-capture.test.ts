@@ -112,6 +112,31 @@ test('duel uploads require a private authenticated POST and reject malformed chu
     expect((await handle(post())).status).toBe(400);
 });
 
+test('a manual Wilderness switch attributes the click and orders to the new opponent', () => {
+    const saved: Duel[] = [];
+    const recorder = duelCapture('Scout', 'local', d => saved.push(d));
+    recorder.settings('full', 'v165', 50, 'pursuit');
+    const v = snapshot();
+    v.duel = undefined;
+    v.surface = v.native = true;
+    v.wilderness = { slot: 1, opponent: '1/Rival', presence: {} };
+    v.threats = [v.nearby![0]!];
+    recorder.selectTarget!(v);
+    const next = { ...v, wilderness: { slot: 3, opponent: '3/Bystander', presence: {} } };
+    recorder.selectTarget!(next, 12871);
+    recorder.tick(next);
+    recorder.order({ attack: 3 }, 'sent');
+    expect(recorder.watchSlot).toBe(3);
+    recorder.releaseTarget!();
+    expect(recorder.watchSlot).toBeUndefined();
+    recorder.message!('You have defeated Bystander.');
+    expect(saved.map(d => d.opponent)).toEqual(['Rival', 'Bystander']);
+    expect(saved[0]!.frames[0]!.manual).toEqual([['fight', 1]]);
+    expect(saved[1]!.frames[0]!.manual).toEqual([['cast', 3, 12871]]);
+    expect(saved[1]!.frames[1]!.orders[0]!.action).toEqual({ attack: 3 });
+    expect(saved[1]!.result).toBe('victory');
+});
+
 test('missing observations, a new target and rematches keep distinct quality and result labels', () => {
     const saved: Duel[] = [];
     const recorder = duelCapture('Scout', 'local', d => saved.push(d));
