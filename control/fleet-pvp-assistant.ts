@@ -227,8 +227,8 @@ export function installAssistant(game: Game, combat: Record<BrowserModel, DuelFa
         button.setAttribute('aria-pressed', String(active));
         if (record) {
             // Avoid labeling a v15 Wilderness trace with a newer Duel version.
-            const hunter = selected === 'v165' && settings.value === 'pursuit';
-            if (mode.value === 'full' && (inDuel || hunter || selected !== 'v164' && selected !== 'v165')) {
+            const frontierField = selected === 'v165' && (settings.value === 'deathmatch' || settings.value === 'pursuit');
+            if (mode.value === 'full' && (inDuel || frontierField || selected !== 'v164' && selected !== 'v165')) {
                 trace.push(record);
                 saveTrace.hidden = false;
             }

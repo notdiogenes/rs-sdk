@@ -10,11 +10,11 @@ type Node = { id: number } | { split: [number, number, Node, Node] };
 type Head = { w: number[]; intent?: boolean };
 export type Selector = { tree: Node; heads: (Head | null)[] };
 
-export function openingHead(model: Selector, v: CombatFrame) {
+export function openingHead(model: Selector, v: CombatFrame, duel: boolean) {
     const all = [...v.worn!, ...v.pack!.filter(r => r[2] > 0).map(r => r[1])].filter(id => id > 0);
     const kinds = all.filter(id => equipment[id]?.[0] === 3).map(weaponStyle);
     const stock = [
-        1,
+        +duel,
         +!!v.ancient,
         v.worn!.filter(id => id > 0).length,
         ...['melee', 'ranged', 'magic'].map(style => kinds.filter(k => k === style).length),
@@ -29,11 +29,11 @@ export function openingHead(model: Selector, v: CombatFrame) {
 }
 
 // One closure per fight. A null leaf preserves every inherited order.
-export function duelSelector(model: Selector): NonNullable<CombatConfig['selectOrder']> {
+export function deathmatchSelector(model: Selector): NonNullable<CombatConfig['selectOrder']> {
     let selected: Head | null | undefined;
     return (v, o, config) => {
-        if (!config.duel || !v.worn || !v.pack) return o;
-        if (selected === undefined) selected = model.heads[openingHead(model, v)];
+        if (config.mode !== 'deathmatch' || !v.worn || !v.pack) return o;
+        if (selected === undefined) selected = model.heads[openingHead(model, v, !!config.duel)];
         if (!selected) return o;
         return score(selected, v, o, config);
     };

@@ -1,6 +1,8 @@
 # Wilderness qualification for patched v16.5
 
-**Promote Pursuit only.** In [Browser Full Combat](../../../../dashboard-browser-api.ts), choose **v16.5 · Stride · Frontier** and **Pursuit** before arming. It follows a fleeing opponent after a hit and matching native retaliation. The normal contact, target and stop checks still apply. Escape remains the default. Escape and Deathmatch keep v15. A duel still uses patched v16.5 Duel Arena rules.
+**Frontier uses patched v16.5 for Deathmatch and Pursuit.** Escape remains the default and runs v15. In [Browser Full Combat](../../../../dashboard-browser-api.ts), select Deathmatch to keep fighting or Pursuit to chase a fleeing opponent. Both require a hit and matching native retaliation. A duel still uses the v16.5 Duel Arena policy.
+
+The project owner accepted the loss of one native-kit win in exchange for 58 more matched wins overall. This [Deathmatch release](../../../../../server/webclient/src/bot/v165-candidate.ts) is a one-time override. The [Referee result](comparison.json) remains 5/6 with `passed: false`. The checks and original fight records are unchanged.
 
 ## Referee results
 
@@ -26,9 +28,11 @@ From the [PvP benchmark directory](../..), use the [training setup](../../AUTONO
 
 ```sh
 python3 v165_wilderness_referee.py
+python3 v165_field_parity.py deathmatch
+python3 v165_field_parity.py escape
 python3 v165_pursuit_parity.py
 ```
 
-The first command validates archived starts, outcomes and hashes and recalculates the report. Append `run` to regenerate the simulations. The second replays the [shipping hunter](../../../../../server/webclient/src/bot/v165-candidate.ts) on all [512 matched pursuit starts](pursuit-parity.json), checking action digests, durations and outcomes. It exercises the policy in the simulator. [Browser packet tests](../../../../../server/webclient/src/bot/PvpAssistant.test.ts) cover contact, disarming and Duel restrictions separately.
+The first command validates archived starts, outcomes and hashes and recalculates the report. Append `run` to regenerate the simulations. The [field replays](../../v165_field_parity.py) compare the registered Frontier Browser controller with [512 patched v16.5 Deathmatch starts](deathmatch-parity.json) and [512 v15 Escape starts](escape-parity.json). The final command replays the [shipping hunter](../../../../../server/webclient/src/bot/v165-candidate.ts) on all [512 matched pursuit starts](pursuit-parity.json), checking action digests, durations and outcomes. It exercises the policy in the simulator. [Browser packet tests](../../../../../server/webclient/src/bot/PvpAssistant.test.ts) cover contact, disarming and Duel restrictions separately.
 
 In the raw records, `v16.4` is the inherited fixture slot loaded with the [v16.5 checkpoint](../model.json). The [retry fixture](../../v165_retry.py) applies the field schedule to Deathmatch only. The chase roles inherit the v16.3 runner and the hunter with movement and blocked-route recovery. Neither chase role uses the equipment selector or retry patch. No weights were trained on these fights.

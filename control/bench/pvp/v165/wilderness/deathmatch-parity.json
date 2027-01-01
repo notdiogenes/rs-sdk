@@ -1,0 +1,49 @@
+{
+  "starts": 512,
+  "blocks": [
+    {
+      "block": [
+        "wilderness",
+        "deathmatch22",
+        4138100000,
+        32
+      ],
+      "starts": 128,
+      "successes": 50,
+      "actions": "a21c8dfd9395651e31d71c7457a7ceb20679109914f354a90dadd9a259d859c8"
+    },
+    {
+      "block": [
+        "wilderness",
+        "deathmatch22",
+        4138100032,
+        32
+      ],
+      "starts": 128,
+      "successes": 66,
+      "actions": "3ca16ab623d006c9e1799e6f9c9c5000ba4b6d1a9541ef972f14cadff1300aa1"
+    },
+    {
+      "block": [
+        "wilderness",
+        "deathmatch30",
+        4138110000,
+        32
+      ],
+      "starts": 128,
+      "successes": 65,
+      "actions": "a97a7ff2aca9a24a550b240fb253ab292edf9831ff5aff2667ecd9b30946d2a9"
+    },
+    {
+      "block": [
+        "wilderness",
+        "deathmatch30",
+        4138110032,
+        32
+      ],
+      "starts": 128,
+      "successes": 69,
+      "actions": "cbeab058b8ad5ea37e70fdbc3da2fba9bcd1e352ccb1a4e03dde26ed25335ee6"
+    }
+  ]
+}

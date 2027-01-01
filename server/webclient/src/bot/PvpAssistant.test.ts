@@ -1275,3 +1275,20 @@ test('Pursuit selection still uses Duel Arena restrictions in the ring', async (
     expect(actions).toEqual([]);
     actor.stop();
 });
+
+test('Frontier uses the guided Wilderness controller only for Deathmatch and Pursuit', async () => {
+    for (const mode of ['escape', 'deathmatch', 'pursuit'] as const) {
+        const { c, plan, control, tick, packets } = await wild();
+        control.stop();
+        const records: string[] = [];
+        const actor = helper(c, (_, __, record) => { if (record) records.push(record); }, undefined, browserModels.v165);
+        actor.arm('full', plan, mode);
+        tick();
+        expect(packets).toEqual([]);
+        c.localPlayer.faceEntity = 32769;
+        tick(false);
+        expect(records.length).toBeGreaterThan(0);
+        expect(records.some(r => r.includes('observed gap'))).toBe(mode !== 'escape');
+        actor.stop();
+    }
+});

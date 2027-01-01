@@ -1,0 +1,49 @@
+{
+  "starts": 512,
+  "blocks": [
+    {
+      "block": [
+        "wilderness",
+        "escape22",
+        4138120000,
+        32
+      ],
+      "starts": 128,
+      "successes": 62,
+      "actions": "2601c8bf3b2679e3ffdad8af5858d473a90ae338abaabb901c39752b5ccf8c4c"
+    },
+    {
+      "block": [
+        "wilderness",
+        "escape22",
+        4138120032,
+        32
+      ],
+      "starts": 128,
+      "successes": 56,
+      "actions": "7fb105b79cc0300bef602b7dc4ef5e08bcf9b70ebad77ee1e03c3323d64bc75c"
+    },
+    {
+      "block": [
+        "wilderness",
+        "escape30",
+        4138130000,
+        32
+      ],
+      "starts": 128,
+      "successes": 99,
+      "actions": "791f1db6cd647b6442d0d78c29482fd6ac859136dc598f9119106b64b91d3c72"
+    },
+    {
+      "block": [
+        "wilderness",
+        "escape30",
+        4138130032,
+        32
+      ],
+      "starts": 128,
+      "successes": 111,
+      "actions": "77f451b5fb88f962de44134a8eb1f845dea64eb6cf2c151b0a5ee2c7aadb84a5"
+    }
+  ]
+}

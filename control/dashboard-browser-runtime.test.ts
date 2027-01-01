@@ -110,7 +110,7 @@ test('browser shell requires a session and serves the bundled game and worker', 
     expect(shell).toContain('id="pvp-build"');
     expect(shell).toContain('<option value="full">Full Combat</option>');
     expect(shell).toContain('Wilderness needs Auto Retaliate');
-    expect(shell).toContain('Wilderness Escape and Deathmatch use v15 · Pursuit and Duel Arena use v16.5');
+    expect(shell).toContain('Wilderness Escape uses v15 · Deathmatch, Pursuit and Duel Arena use v16.5');
     expect(shell).toContain('id="pvp-pursuit" value="pursuit" disabled hidden');
     const selector = shell.split('<select id="pvp-model"')[1]!.split('</select>')[0]!;
     const labels = [...selector.matchAll(/<option value="([^"]+)"[^>]*>([^ ]+)/g)];
@@ -142,7 +142,7 @@ test('browser shell requires a session and serves the bundled game and worker', 
     const weights = game.match(/stride-distilled-v1[^}]*?weights:\[([^\]]+)\]/);
     expect(weights?.[1]?.split(',').map(Number)).toEqual(checkpoint.weights);
     expect(game).toContain('v16.4-window-recovery');
-    expect(game).toContain('Invalid v16.5 duel checkpoint');
+    expect(game).toContain('Invalid v16.5 deathmatch checkpoint');
     expect(game).toContain('wideWest');
     expect(game).toContain('barrageGuard');
     expect((await service.module('worker')).length).toBeGreaterThan(1000);

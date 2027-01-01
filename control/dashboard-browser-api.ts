@@ -39,7 +39,7 @@ section{width:min(100%,765px);margin:6px auto 0;box-sizing:border-box;border-top
 <option value="guided">v15.1 · Stride · Candidate</option>
 <option value="break-contact">v14 · Break Contact</option>
 </select>
-<small id="pvp-full-hint" hidden>Frontier · Wilderness Escape and Deathmatch use v15 · Pursuit and Duel Arena use v16.5 · Wilderness needs Auto Retaliate · Turn off autocast</small>
+<small id="pvp-full-hint" hidden>Frontier · Wilderness Escape uses v15 · Deathmatch, Pursuit and Duel Arena use v16.5 · Wilderness needs Auto Retaliate · Turn off autocast</small>
 <select id="pvp-settings" aria-label="Fight policy"><option value="escape">Escape · may run deeper</option><option value="deathmatch">Deathmatch</option><option id="pvp-pursuit" value="pursuit" disabled hidden>Pursuit · follow a fleeing opponent</option></select>
 <label id="pvp-preference" hidden>Escape safety <select id="pvp-safety" aria-label="Escape safety">
 <option value="0">0 · Disengage</option><option value="25">25</option><option value="50" selected>50 · Balanced</option><option value="75">75</option><option value="100">100 · Survive</option></select></label>
