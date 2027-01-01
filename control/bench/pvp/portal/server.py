@@ -3,6 +3,8 @@
 from collections import deque
 from contextlib import closing
 import sqlite3
+import re
+import shutil
 import fcntl
 import getpass
 import hashlib
@@ -220,6 +222,7 @@ def snapshot():
     info.update(
         activity=activity(),
         release=current.name[:12],
+        free_gib=round(shutil.disk_usage(current).free / 2**30, 1),
         tuning=None,
         update=update_state(),
         watchdog=watchdog_state(),
@@ -251,6 +254,116 @@ def snapshot():
 
 def run_directory():
     return DATA / "current/src/control/bench/pvp/runs"
+
+
+GATES = {
+    "allCombat",
+    "duel",
+    "noVenueLoss",
+    "noKitLoss",
+    "headToHead",
+    "noExtraTimeouts",
+}
+
+
+def canonical(value):
+    return json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+def evidence(folder, name, optional=False):
+    # Callers only supply fixed filenames and integer cycle/round numbers.
+    path = folder / name
+    if path.is_symlink() or path.parent.is_symlink() or folder.is_symlink():
+        raise ValueError("Unexpected link")
+    if optional and not path.exists():
+        return None
+    if not path.is_file() or path.stat().st_size > 4_000_000:
+        raise ValueError("Missing or oversized evidence")
+    return json.loads(path.read_bytes())
+
+
+def archive(number=None):
+    root = run_directory() / "autonomous"
+    if root.is_symlink() or root.parent.is_symlink():
+        raise ValueError("Unexpected link")
+    if number is None:
+        rows = []
+        for folder in sorted(root.glob("cycle-" + "[0-9]" * 6), reverse=True):
+            n = int(folder.name[-6:])
+            try:
+                report = evidence(folder, "summary.json", True)
+                if report is None:
+                    continue
+                if report["cycle"] != n or not 1 <= report["rounds"] <= 64:
+                    raise ValueError()
+                pop = evidence(folder, "population.json", True) or {}
+                rows.append(
+                    dict(
+                        cycle=n,
+                        outcome=report["outcome"],
+                        chosen=report["selected"],
+                        candidate=report.get("candidate"),
+                        checks=report.get("checks", {}),
+                        wins=report.get("wins", {}),
+                        parents=[p["cycle"] for p in pop.get("parents", [])],
+                        lineup=(evidence(folder, "lineup.json", True) or {}).get(
+                            "version"
+                        ),
+                        selections=[
+                            evidence(folder, f"round-{i:02d}/result.json")["selected"]
+                            for i in range(1, report["rounds"] + 1)
+                        ],
+                    )
+                )
+            except (KeyError, TypeError, ValueError, OSError):
+                rows.append(dict(cycle=n, outcome="incomplete"))
+        return dict(rows=rows)
+
+    folder = root / f"cycle-{number:06d}"
+    saved = evidence(folder, "breakthrough.json")
+    report = evidence(folder, "summary.json")
+    model = saved["model"]
+    key = hashlib.sha256(canonical(model).encode()).hexdigest()
+    ref = evidence(folder, "referee/result.json")
+    val = evidence(folder, "validation/result.json")
+    if (
+        saved["report"] != report
+        or report["outcome"] != "breakthrough"
+        or report["cycle"] != number
+        or report["candidate"] != key
+        or model != evidence(folder, "candidate.json")
+        or ref["candidate"] != key
+        or report["baseline"] != ref["baseline"]
+        or ref["passed"] is not True
+        or report["checks"] != ref["checks"]
+        or set(ref["checks"]) != GATES
+        or not all(x is True for x in ref["checks"].values())
+        or val["scores"] != report["validation"]
+        or val["winner"] != report["selected"]
+        or type(val["winner"]) is not int
+        or not 2 <= val["winner"] < len(val["scores"])
+        or val["scores"][val["winner"]]["digest"] != key
+        or report["wins"]
+        != {
+            k: [r["incumbent"]["success"], r["challenger"]["success"]]
+            for k, r in ref["comparison"].items()
+        }
+    ):
+        raise ValueError("Inconsistent breakthrough")
+    bundle = dict(
+        schema=1,
+        release=(DATA / "current").resolve(strict=True).name,
+        report=report,
+        model=model,
+        referee=ref,
+        validation=val,
+        plans={
+            p: evidence(folder, p + ".json", True)
+            for p in ("lineup", "population", "referee-plan", "search")
+        },
+    )
+    raw = canonical(bundle)
+    return dict(sha256=hashlib.sha256(raw.encode()).hexdigest(), bundle=raw)
 
 
 def watchdog_state():
@@ -442,6 +555,17 @@ class Handler(BaseHTTPRequestHandler):
             csrf = access.csrf(token)
             if not csrf:
                 return self.send(401, {})
+            if not post and self.path == "/api/history":
+                return self.send(200, archive())
+            match = re.fullmatch(r"/api/breakthrough/([0-9]{1,6})", self.path)
+            if not post and match:
+                try:
+                    return self.send(200, archive(int(match[1])))
+                except (ValueError, KeyError, TypeError, IndexError, OSError):
+                    return self.send(
+                        409,
+                        dict(message="Missing or inconsistent breakthrough evidence."),
+                    )
             if not post and self.path == "/api/progress":
                 return self.send(200, dict(csrf=csrf, progress=snapshot()), token)
             if post:

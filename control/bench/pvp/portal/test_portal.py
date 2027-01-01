@@ -10,6 +10,66 @@ import server as s
 
 
 class Portal(unittest.TestCase):
+    def test_archive(self):
+        path = "breakthrough/19"
+        self.assertEqual(self.call(path)[0], 401)
+        self.assertEqual(self.call("history")[0], 401)
+        self.login()
+        self.assertEqual(self.call("breakthrough/../credential")[0], 404)
+        self.assertEqual(self.call(path)[0], 409)
+        root = s.run_directory() / "autonomous/cycle-000019"
+
+        def save(name, value):
+            file = root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(json.dumps(value))
+
+        model = {"x": 1.0}
+        key = s.hashlib.sha256(s.canonical(model).encode()).hexdigest()
+        scores = [{}, {}, dict(digest=key)]
+        checks = dict.fromkeys(s.GATES, True)
+        report = dict(
+            cycle=19,
+            candidate=key,
+            baseline="b",
+            rounds=1,
+            checks=checks,
+            selected=2,
+            validation=scores,
+            outcome="breakthrough",
+            wins={"combat": [2, 3]},
+        )
+        save("summary.json", report)
+        save("breakthrough.json", dict(report=report, model=model))
+        save("candidate.json", model)
+        save("round-01/result.json", dict(selected=3))
+        save("validation/result.json", dict(winner=2, scores=scores))
+        save(
+            "referee/result.json",
+            dict(
+                candidate=key,
+                baseline="b",
+                passed=True,
+                checks=checks,
+                comparison={
+                    "combat": dict(
+                        incumbent=dict(success=2), challenger=dict(success=3)
+                    )
+                },
+            ),
+        )
+        self.assertEqual(self.call("history")[1]["rows"][0]["selections"], [3])
+        data = self.call(path)[1]
+        self.assertEqual(
+            s.hashlib.sha256(data["bundle"].encode()).hexdigest(), data["sha256"]
+        )
+        self.assertEqual(json.loads(data["bundle"])["model"], model)
+        save("candidate.json", {})
+        self.assertEqual(self.call(path)[0], 409)
+        (root / "candidate.json").unlink()
+        (root / "candidate.json").symlink_to(self.credential)
+        self.assertEqual(self.call(path)[0], 409)
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

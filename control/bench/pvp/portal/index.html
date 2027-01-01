@@ -43,6 +43,8 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="rotate">Weapons + pursuit rotation</option><option value="pursuit">Pursuit + spells</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
+<section><div class="flex"><h2>Breakthroughs &amp; cycle history</h2><button id="loadHistory">Load history</button></div>
+<div id="evidence" class="scroll" style="overflow-wrap:anywhere"></div><div class="scroll" id="cycles" style="max-height:26rem;white-space:nowrap"></div></section>
 <section id="hunt"></section>
 <section id="benchmarks" hidden></section>
 <div class="grid split"><section id="scores"></section>
@@ -55,7 +57,7 @@ for(let i=1;i<=6;i++) $('mode').add(new Option(i+' worker'+(i>1?'s':''),i))
 function showLogin(on){
   $('login').hidden=!on
   $('panel').hidden=$('logout').hidden=on
-  if(on){csrf='';$('password').focus()}
+  if(on){$('cycles').replaceChildren();$('evidence').replaceChildren();csrf='';$('password').focus()}
 }
 function element(parent,tag,text,cls=''){
   const node=document.createElement(tag)
@@ -230,7 +232,7 @@ function draw(d){
   $('update').disabled=upgrading||pending
   $('updateState').hidden=!u.stage
   $('updateState').className=upgrading?'late':u.stage==='complete'?'good':'bad'
-  $('updateState').textContent=stages[u.stage]??(u.stage==='complete'?'Updated to '+u.revision+' · Restart training to load any new trainer code.':u.stage==='failed'?'Update failed at '+u.failed+'. Check the update job log.':'Update interrupted. Check the update job log.')
+  $('updateState').textContent=stages[u.stage]??(u.stage==='complete'?'Installed '+u.revision+' · Simulator '+d.release+' · '+d.free_gib+' GiB free':u.stage==='failed'?'Update failed at '+u.failed+'. Check the update job log.':'Update interrupted. Check the update job log.')
   if(wasUpdating&&u.stage==='complete'){location.reload();return}
   if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
@@ -280,6 +282,59 @@ async function api(route,data){
   const body=await res.json()
   if(!res.ok)throw Error(body.message||(res.status===401?'Incorrect password.':'Request failed. Try signing in again.'))
   return body
+}
+async function inspectCycle(n){
+  const box=$('evidence')
+  box.replaceChildren()
+  try{
+    const result=await api('breakthrough/'+n)
+    if(!result)return
+    const {bundle,sha256}=result
+    const bytes=new TextEncoder().encode(bundle)
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+    if(hash!==sha256)throw Error('Download checksum mismatch')
+    const {report,referee}=JSON.parse(bundle)
+    element(box,'h3','Cycle '+n+' · '+report.candidate.slice(0,12)+' · 6/6')
+    element(box,'p',fmt(referee.fights)+' fights · '+fmt(referee.seeds)+' seeds · Original qualification only')
+    const table=element(box,'table','')
+    const tr=element(table,'tr','')
+    for(const h of ['Panel','Baseline','Candidate','Change'])element(tr,'th',h)
+    for(const [key,{incumbent:a,challenger:b}] of Object.entries(referee.comparison)){
+      const row=element(table,'tr','')
+      const change=100*(b.success/b.starts-a.success/a.starts)
+      for(const v of [key,a.success+'/'+a.starts,b.success+'/'+b.starts,(change>0?'+':'')+change.toFixed(2)+' pp'])element(row,'td',v)
+    }
+    element(box,'p','Bundle SHA-256 · '+hash)
+    element(box,'button','Download JSON').onclick=()=>{
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([bytes],{type:'application/json'}))
+      a.download='cycle-'+n+'-'+report.candidate.slice(0,12)+'.json'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    }
+    const details=element(box,'details','')
+    element(details,'summary','View exact JSON')
+    element(details,'pre',bundle)
+  }catch(e){element(box,'p',e.message,'bad')}
+}
+$('loadHistory').onclick=async()=>{
+  const box=$('cycles')
+  box.replaceChildren()
+  try{
+    const data=await api('history')
+    if(!data)return
+    for(const r of data.rows.filter(r=>r.outcome==='breakthrough')){
+      element(box,'button','Inspect cycle '+r.cycle+' · '+r.candidate.slice(0,12)).onclick=()=>inspectCycle(r.cycle)
+    }
+    const table=element(box,'table',''),head=element(table,'tr','')
+    for(const h of ['Cycle','Outcome','Missed checks','Combat wins Δ','Duel wins Δ','Lineup','Parents','Round picks','Validation pick'])element(head,'th',h)
+    for(const r of data.rows){
+      const row=element(table,'tr','')
+      const diff=w=>w?w[1]-w[0]:'—'
+      const failed=Object.keys(r.checks||{}).filter(k=>!r.checks[k])
+      for(const v of [r.cycle,r.outcome,failed.join(', ')||'—',diff(r.wins?.combat),diff(r.wins?.duel),r.lineup??'—',r.parents?.join(',')||'—',r.selections?.join(',')||'—',r.chosen??'—'])element(row,'td',v)
+    }
+  }catch(e){element(box,'p',e.message,'bad')}
 }
 async function refresh(){
   if(loading)return
