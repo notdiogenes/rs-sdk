@@ -20,8 +20,53 @@ original = a.simulate
 SEED = 4098000000
 
 
+def practice(root, models):
+    """Load each new pool through the batch pipe, never from the first generation."""
+    import speed
+
+    lock = root / w.sim.P.LOCK
+    speed.replace(
+        lock / "mixed-fixture.ts",
+        "const pool=" + json.dumps(models) + ";",
+        "const pool=(globalThis as any).practicePolicies;",
+    )
+    # Keep each options() call isolated as it was with literal objects.
+    selection = "pool[own || meta.foeIndex===undefined ? meta.trial : meta.foeIndex]"
+    speed.replace(
+        lock / "mixed-fixture.ts", selection, "structuredClone(" + selection + ")"
+    )
+    speed.replace(
+        lock / "engine.ts",
+        "const spec = JSON.parse(request);",
+        """const spec = JSON.parse(request);
+                   if (!Array.isArray(spec.practicePolicies)) throw Error('Missing practice policies');
+                   (globalThis as any).practicePolicies=spec.practicePolicies;
+                   delete spec.practicePolicies;""",
+    )
+
+
 def piece(folder, block, pool, history):
-    w.sim.worker(folder, block, pool, history, None)
+    import speed
+
+    models = [
+        dict(a.seq.policy(p["combat"]), w=p["w"], spells=p["spells"]) for p in pool
+    ]
+    enable = speed.enable_streams
+    send = speed.Engine.send
+
+    def install(root):
+        enable(root)
+        practice(root, models)
+
+    def submit(engine, kind, command, cwd, env, data):
+        return send(
+            engine, kind, command, cwd, env, dict(data, practicePolicies=models)
+        )
+
+    with patch.object(speed, "enable_streams", install), patch.object(
+        speed.Engine, "send", submit
+    ):
+        w.sim.worker(folder, block, pool, history, None)
     with gzip.open(a.destination(folder, block)) as f:
         return json.load(f)
 
@@ -29,6 +74,22 @@ def piece(folder, block, pool, history):
 class Scheduler:
     def __init__(self, size):
         self.size = size
+        self.executor = self.temp = self.cycle = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+    def close(self):
+        if self.executor is not None:
+            self.executor.shutdown(wait=True)
+            self.executor = None
+        if self.temp is not None:
+            self.temp.cleanup()
+            self.temp = None
+        self.cycle = None
 
     def simulate(
         self, folder, blocks, pool, history, workers, design=None, stop=lambda: False
@@ -38,22 +99,27 @@ class Scheduler:
             or history["held"]
             or not folder.match("round-[0-9][0-9]")
         ):
+            self.close()
             return original(folder, blocks, pool, history, workers, design, stop)
+        if self.cycle != folder.parent:
+            self.close()
         # Validate the pinned manifest before assigning any work.
         try:
             return original(folder, blocks, pool, history, 1, stop=lambda: True)
         except a.Paused:
             pass
         missing = [b for b in blocks if not a.destination(folder, b).exists()]
-        with tempfile.TemporaryDirectory(dir=folder) as temp:
-            scratch = Path(temp) / folder.name
-            scratch.mkdir()
-            with futures.ProcessPoolExecutor(
-                min(workers, sum(b[3] for b in missing))
-            ) as executor:
-                self.queue(
-                    executor, folder, scratch, missing, pool, history, workers, stop
-                )
+        # Keep the same isolated engines only during this cycle's practice.
+        # The scratch area must survive the end of the first round.
+        if self.executor is None:
+            self.cycle = folder.parent
+            self.temp = tempfile.TemporaryDirectory(dir=self.cycle)
+            self.executor = futures.ProcessPoolExecutor(workers)
+        scratch = Path(self.temp.name) / folder.name
+        scratch.mkdir(exist_ok=True)
+        self.queue(
+            self.executor, folder, scratch, missing, pool, history, workers, stop
+        )
 
     def queue(self, executor, folder, scratch, blocks, pool, history, workers, stop):
         import speed
@@ -77,7 +143,7 @@ class Scheduler:
             ).done:
                 b, p = pending.pop(future)
                 received[p] = future.result()
-                if (scratch / "practice-optimized").exists():
+                if any(scratch.parent.glob("round-*/practice-optimized")):
                     (folder / "practice-optimized").touch()
                 if all(z in received for z in parts[b]):
                     rows = [r for z in parts[b] for r in received.pop(z)]
@@ -120,8 +186,8 @@ def trial(config, parent):
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp) / "round-01"
         # Baseline uses the actual unsplit scheduler, including worker startup.
-        with patch.object(
-            a, "simulate", original if size == 8 else Scheduler(size).simulate
+        with Scheduler(size) as scheduler, patch.object(
+            a, "simulate", original if size == 8 else scheduler.simulate
         ):
             rows = w.play(folder, blocks, pool, pairs, workers, lambda: False)
         if len(rows) != 2304:
@@ -224,8 +290,8 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: marker.touch())
     try:
-        with patch.object(
-            a, "simulate", Scheduler(size).simulate if size < 8 else original
+        with Scheduler(size) as scheduler, patch.object(
+            a, "simulate", scheduler.simulate
         ), patch.object(w, "play", measured_play(w.play, size)):
             w.run(
                 w.ROOT,

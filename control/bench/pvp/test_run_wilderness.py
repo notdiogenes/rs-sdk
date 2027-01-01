@@ -61,9 +61,11 @@ class Runner(TestCase):
         ):
             args = (self.folder, blocks, [{}], dict(held=False, pairs=[[1, 0]]), 1)
             with self.assertRaises(r.a.Paused):
-                r.Scheduler(2).simulate(*args, stop=lambda: bool(saved))
+                with r.Scheduler(2) as runner:
+                    runner.simulate(*args, stop=lambda: bool(saved))
             self.assertEqual(len(list(self.folder.glob("*.json.gz"))), 1)
-            r.Scheduler(1).simulate(*args)
+            with r.Scheduler(1) as runner:
+                runner.simulate(*args)
             self.assertEqual(len(saved), 12)
             for b in blocks:
                 with r.gzip.open(r.a.destination(self.folder, b)) as f:
@@ -80,3 +82,40 @@ class Runner(TestCase):
         with patch.object(r, "original") as default:
             r.Scheduler(1).simulate(self.root / "referee", [], [], dict(held=True), 10)
             default.assert_called_once()
+
+    def test_lifetime(self):
+        from unittest.mock import Mock
+
+        pool = Mock()
+        with r.Scheduler(2) as schedule, patch.object(r, "original") as held:
+            schedule.executor = pool
+            schedule.simulate(self.root / "validation", [], [], dict(held=True), 12)
+            pool.shutdown.assert_called_once_with(wait=True)
+            self.assertIsNone(schedule.executor)
+            held.assert_called_once()
+
+    def test_reload(self):
+        import os
+
+        if not os.environ.get("PVP_WORKER_SMOKE"):
+            self.skipTest("requires built engine")
+        parent = r.w.initial(self.root)
+        block = ("wilderness", "escape30", r.SEED, 1)
+        cases = []
+        for j in range(2):
+            pool = r.w.population(parent, r.SEED + 64 * j, j) + [parent]
+            pairs = [(i, 9) for i in range(9)]
+            name = f"round-{j+1:02d}"
+            cold = r.w.play(
+                self.root / "cold" / name, [block], pool, pairs, 1, lambda: False
+            )
+            cases.append((name, pool, cold))
+        self.assertNotEqual(cases[0][2], cases[1][2])
+        with r.Scheduler(1) as scheduler, patch.object(
+            r.a, "simulate", scheduler.simulate
+        ):
+            for name, pool, cold in cases:
+                warm = r.w.play(
+                    self.root / name, [block], pool, pairs, 1, lambda: False
+                )
+                self.assertEqual(warm, cold)

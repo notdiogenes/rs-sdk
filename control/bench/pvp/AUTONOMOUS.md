@@ -177,6 +177,8 @@ Subsequent resumes need only `rs-pvp run --auto`. Options such as `--cycles 1` f
 
 [The worker limit](wilderness_capacity.py) considers CPU affinity, ancestor cgroup quotas and available memory. It allows up to 64 independent seeds, budgets 2 GiB for each engine and reserves another 2 GiB. The tuner tests the six-worker baseline where possible, eight and ten workers where available, and the host limit. Practice tasks use one, two, four or eight seeds. The coordinator publishes only complete eight-seed batches in original order, draining started batches on pause. Validation and the independent Referee keep their original batch boundaries.
 
+Practice workers stay alive across the eight generations within a cycle. Each batch supplies its own combat, spell and intent policies. Each fighter gets a private copy of its selected combat policy. The coordinator releases practice workers before validation, independent refereeing, a new cycle or exit. Each tuning trial starts with fresh workers, so compare its rate with the portal’s complete round measurements during training.
+
 The portal samples host and job utilization each second and offers the last 24 hours as authenticated JSON. A busy Bun process used at least half a logical CPU in the latest interval. Completed self-play round rates exclude resumed partial rounds. Compare those rates with the five-minute saved-fight rate, which includes phase transitions. Calibration fights never count toward training progress.
 
 ### Historical rotation and automatic recovery
