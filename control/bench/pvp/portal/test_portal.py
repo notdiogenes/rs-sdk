@@ -1,0 +1,107 @@
+import http.client
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import threading
+import unittest
+from unittest.mock import patch
+import server as s
+
+
+class Portal(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.enterContext(patch.multiple(s, CONFIG=self.root, DATA=self.root))
+        self.password = "private test account"
+        self.credential = self.root / "credential"
+        with patch.object(s.sys.stdin, "isatty", return_value=True), patch.object(
+            s.getpass, "getpass", return_value=self.password
+        ):
+            s.password_prompt()
+        self.assertNotIn(self.password.encode(), self.credential.read_bytes())
+        self.assertEqual(self.credential.stat().st_mode & 0o777, 0o600)
+        self.server = s.serve("trainer.local", 0)
+        self.addCleanup(self.server.server_close)
+        thread = threading.Thread(target=self.server.serve_forever, args=(0.05,))
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.shutdown)
+        self.cookie = self.csrf = ""
+
+    def call(self, path, body=None, origin="https://trainer.local"):
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=5)
+        headers = {
+            "Host": "trainer.local",
+            "Origin": origin,
+            "Content-Type": "application/json",
+            "X-CSRF": self.csrf,
+            "Cookie": self.cookie,
+        }
+        conn.request(
+            "GET" if body is None else "POST",
+            "/api/" + path,
+            None if body is None else json.dumps(body),
+            headers,
+        )
+        res = conn.getresponse()
+        data = json.loads(res.read())
+        cookie = res.getheader("Set-Cookie")
+        if cookie:
+            for part in ["Secure", "HttpOnly", "SameSite=Strict"]:
+                self.assertIn(part, cookie)
+            self.cookie = cookie.split(";")[0]
+        conn.close()
+        return res.status, data
+
+    def login(self):
+        self.assertEqual(self.call("login", dict(password=self.password))[0], 200)
+        with patch.object(s, "snapshot", return_value={}):
+            return self.call("progress")[1]["csrf"]
+
+    def test_boundary(self):
+        pause = dict(action="pause")
+        self.assertEqual(self.call("progress")[0], 401)
+        self.assertEqual(self.call("control", pause)[0], 401)
+        csrf = self.login()
+        self.assertEqual(self.call("control", pause)[0], 403)
+        self.csrf = csrf
+        self.assertEqual(self.call("control", pause, "https://other.invalid")[0], 403)
+        with patch.object(s, "invoke") as invoke:
+            self.assertEqual(self.call("control", dict(action="prepare"))[0], 400)
+            self.assertEqual(self.call("control", dict(action="1; sh"))[0], 400)
+            invoke.assert_not_called()
+            with patch.object(s, "activity", return_value="training"):
+                self.assertEqual(self.call("control", pause)[0], 202)
+                invoke.assert_called_once_with(s.CLI, "stop")
+        old = self.cookie
+        self.assertEqual(self.call("logout", {})[0], 200)
+        self.cookie = old
+        self.assertEqual(self.call("control", pause)[0], 401)
+
+    def test_expire_rotate_and_limit(self):
+        self.csrf = self.login()
+        with patch.object(
+            s.time, "monotonic", return_value=s.time.monotonic() + s.TTL + 1
+        ):
+            self.assertEqual(self.call("control", dict(action="tune"))[0], 401)
+        self.csrf = self.login()
+        self.credential.write_bytes(os.urandom(80))
+        self.assertEqual(self.call("control", dict(action="tune"))[0], 401)
+        for _ in range(8):
+            self.assertEqual(self.call("login", dict(password="bad"))[0], 401)
+        self.assertEqual(self.call("login", dict(password=self.password))[0], 429)
+
+    def test_job_lock(self):
+        with patch.object(s, "invoke") as invoke:
+            with (self.root / "trainer.lock").open("w") as lock:
+                s.fcntl.flock(lock, s.fcntl.LOCK_EX)
+                self.assertEqual(s.control("tune")[0], 409)
+            self.assertEqual(s.control("auto")[0], 409)
+            invoke.assert_not_called()
+            self.assertEqual(s.control("4")[0], 202)
+            invoke.assert_called_once_with(
+                "systemctl", "--user", "start", "rs-pvp-job@4.service"
+            )

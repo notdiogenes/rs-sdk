@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PvP training · RS SDK</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1016;--card:#111b24;--stroke:#263643;--muted:#9aacbb;--green:#71e2bb;--red:#ff9888}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% -50%,#194039,transparent 65%),var(--bg);margin:0;color:#f2f7fa;font:15px/1.5 system-ui;min-height:100vh}
+main{max-width:1110px;margin:auto;padding:28px 24px}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid var(--stroke)}
+.brand,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
+.brand{color:var(--green);display:flex;align-items:center;gap:12px}.brand:before{content:"";width:20px;height:20px;background:repeating-linear-gradient(90deg,var(--green) 0 4px,transparent 4px 8px);transform:skew(-18deg)}
+h1{letter-spacing:-1px;font-size:32px;margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:6px 0;color:var(--muted)}
+section,form{border:1px solid var(--stroke);border-radius:14px;background:var(--card);padding:20px;min-width:0}
+form{max-width:400px;margin:12vh auto;padding:30px}
+button,select,input{border-radius:8px;border:1px solid #3a505e;background:#182836;padding:11px 15px;font:inherit;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--green)}button:disabled,select:disabled{opacity:.42;cursor:default}button.primary{background:var(--green);color:#07261e}form label{display:block;margin-top:18px}form input,form button{width:100%;margin-top:10px}
+.hero{padding:27px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+strong{display:block;font-size:28px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.split{grid-template-columns:1.85fr 1fr;margin-top:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:12px 0}th,td{padding:10px 0;border-top:1px solid var(--stroke)}th{font-size:13px;color:var(--muted)}th:first-child,td:first-child{text-align:left}
+.good,#activity{color:var(--green)}.bad{color:var(--red)}#activity{border:1px solid #337b6b;padding:6px 16px;border-radius:30px;text-transform:capitalize}
+#notice{min-height:23px}#checks p,#history p{font:14px/1.5 monospace}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}main{padding:16px}section{padding:12px}strong{font-size:23px}table{font-size:13px}h1{font-size:26px}}
+</style><main>
+<header><span class="brand">RS SDK &nbsp; / &nbsp; Training</span><button hidden id="logout">Sign out</button></header>
+<form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
+<label>Portal password<input type="password" autocomplete="current-password" required id="password" maxlength="128"></label><button class="primary">Sign in</button><p class="bad" id="error" role="alert"></p></form>
+<div id="panel" hidden>
+<div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p></div><b id="activity"></b></div>
+<div class="grid" id="cards"></div>
+<section><div class="flex"><h2>Training controls</h2><div class="flex">
+<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option></select>
+<button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button></div></div>
+<p id="profile"></p><p id="notice" role="status"></p></section>
+<div class="grid split"><section id="scores"></section>
+<div><section id="checks"></section><br><section id="history"></section></div></div>
+<p id="foot"></p></div></main>
+<script nonce="NONCE">
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
+let csrf='',pending=false,loading=false
+for(let i=1;i<=6;i++) $('mode').add(new Option(i+' worker'+(i>1?'s':''),i))
+function showLogin(on){
+  $('login').hidden=!on
+  $('panel').hidden=$('logout').hidden=on
+  if(on){csrf='';$('password').focus()}
+}
+function element(parent,tag,text,cls=''){
+  const node=document.createElement(tag)
+  node.textContent=text
+  node.className=cls
+  parent.append(node)
+  return node
+}
+function rates(title,r,label){
+  const target=$('scores')
+  element(target,'h2',title)
+  const table=element(target,'table','')
+  const head=element(table,'tr','')
+  for(const v of ['Win rate','v16.5',label,'Δ pp'])element(head,'th',v)
+  for(const [k,v] of Object.entries(r)){
+    const tr=element(table,'tr','')
+    element(tr,'td',({combat:'All combat',direct:'Head-to-head',arena:'Arena',duel:'Duel',wilderness:'Wilderness'})[k])
+    element(tr,'td',pct(100*v.baseline/v.games))
+    element(tr,'td',pct(100*v.candidate/v.games))
+    element(tr,'td',(v.delta_pp>0?'+':'')+v.delta_pp.toFixed(2),v.delta_pp<0?'bad':'good')
+  }
+}
+function draw(d){
+  const {status:s,activity:a,tuning:t,validation:v,referee:r,host:h}=d
+  $('phase').textContent='Last report · '+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+d.rounds:'')+(d.stop_requested&&a==='training'?' · pause requested':'')
+  $('activity').textContent=a
+  $('mode').disabled=$('tune').disabled=pending||a!=='idle'
+  $('pause').disabled=pending||a!=='training'||d.stop_requested
+  $('mode').options[0].disabled=!t
+  if(!t&&$('mode').value==='auto')$('mode').value='2'
+  $('resume').disabled=$('mode').disabled
+  $('profile').textContent=t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field jobs, '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
+  $('cards').replaceChildren()
+  for(const [key,value,note] of [
+    ['Saved fights',fmt(d.fights),d.fps.toFixed(2)+' fights/s · 5 min'],
+    ['Cycles',fmt(d.cycles),d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
+    ['Host CPU',h?.cpu_pct!=null?pct(h.cpu_pct):'—','Server-wide'],
+    ['Host RAM',h?pct(h.ram_pct):'—',h?h.used_gib.toFixed(1)+' / '+h.total_gib.toFixed(1)+' GiB':'Unavailable']
+  ]){
+    const box=element($('cards'),'section','')
+    element(box,'small',key);element(box,'strong',value);element(box,'p',note)
+  }
+  for(const k of ['scores','checks','history'])$(k).replaceChildren()
+  if(v){
+    rates('Validation · cycle '+v.cycle,v.champion,'Champion')
+    if(v.selected)rates('Selected policy',v.selected,'Selected')
+  }else element($('scores'),'p','Waiting for validation.')
+  if(r)rates('Referee · cycle '+r.cycle,r.rates,'Challenger')
+  element($('checks'),'h2','Referee checks'+(r?' · '+Object.values(r.checks).filter(Boolean).length+'/6':''))
+  if(r)for(const [k,ok] of Object.entries(r.checks))element($('checks'),'p',(ok?'PASS  ':'FAIL  ')+k,ok?'good':'bad')
+  else element($('checks'),'p','No evaluation yet.')
+  element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
+  for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
+  $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every 30s'
+}
+async function api(route,data){
+  const res=await fetch('/api/'+route,data?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':csrf},body:JSON.stringify(data)}:{})
+  if(res.status===401){showLogin(true);if(route!=='login')return}
+  if(res.status===429)throw Error('Too many attempts. Wait a minute.')
+  const body=await res.json()
+  if(!res.ok)throw Error(body.message||(res.status===401?'Incorrect password.':'Request failed. Try signing in again.'))
+  return body
+}
+async function refresh(){
+  if(loading)return
+  loading=true
+  try{
+    const msg=await api('progress')
+    if(msg){csrf=msg.csrf;draw(msg.progress);showLogin(false)}
+  }catch(e){showLogin(true);$('error').textContent=e.message}
+  finally{loading=false}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault()
+  $('error').textContent=''
+  try{await api('login',{password:$('password').value});await refresh()}
+  catch(err){$('error').textContent=err.message}
+  finally{$('password').value=''}
+}
+$('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
+for(const id of ['pause','resume','tune'])$(id).onclick=async()=>{
+  if(pending||!confirm($(id).textContent+' on this training server?'))return
+  pending=true
+  try{
+    const result=await api('control',{action:id==='resume'?$('mode').value:id})
+    if(result)$('notice').textContent=result.message
+  }catch(e){$('notice').textContent=e.message}
+  finally{pending=false;await refresh()}
+}
+refresh()
+setInterval(()=>{if(csrf&&!pending)refresh()},30000)
+</script></html>

@@ -1,0 +1,255 @@
+"""Local-only control plane for the training account. HTTPS terminates at Nginx."""
+
+from collections import deque
+import fcntl
+import getpass
+import hashlib
+from http.cookies import SimpleCookie, CookieError
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+
+HOME = Path.home()
+DATA = HOME / ".local/share/rs-pvp"
+CONFIG = HOME / ".config/rs-pvp-portal"
+CLI = HOME / ".local/bin/rs-pvp"
+COOKIE = "__Host-rspvp"
+TTL = 3600
+JOBS = {
+    "tune": ["tune"],
+    "auto": ["run", "--auto"],
+    **{str(n): ["run", "--workers", str(n)] for n in range(1, 7)},
+}
+
+
+def derive(password, salt):
+    return hashlib.scrypt(
+        password.encode(), salt=salt, n=2**17, r=8, p=1, maxmem=256 * 1024**2
+    )
+
+
+def password_prompt():
+    if not sys.stdin.isatty():
+        raise SystemExit("Use an interactive terminal to set the portal password.")
+    password = getpass.getpass("New training portal password (15–128 characters): ")
+    if not 15 <= len(password) <= 128 or password != getpass.getpass(
+        "Confirm password: "
+    ):
+        raise SystemExit("Passwords must match and contain 15–128 characters.")
+    salt = secrets.token_bytes(16)
+    with tempfile.NamedTemporaryFile(dir=CONFIG, delete=False) as f:
+        f.write(salt + derive(password, salt))
+    os.replace(f.name, CONFIG / "credential")
+
+
+class Access:
+    def __init__(self):
+        self.sessions = {}
+        self.failures = deque()
+
+    def login(self, password):
+        now = time.monotonic()
+        while self.failures and now - self.failures[0] >= 60:
+            self.failures.popleft()
+        if len(self.failures) >= 8:
+            return 429, None
+        saved = (CONFIG / "credential").read_bytes()
+        if (
+            len(saved) != 80
+            or not isinstance(password, str)
+            or not 15 <= len(password) <= 128
+            or not secrets.compare_digest(saved[16:], derive(password, saved[:16]))
+        ):
+            self.failures.append(now)
+            return 401, None
+        token = secrets.token_urlsafe(32)
+        while len(self.sessions) >= 16:
+            self.sessions.pop(next(iter(self.sessions)))
+        self.sessions[token] = (now + TTL, saved[:16], secrets.token_urlsafe(24))
+        return 200, token
+
+    def csrf(self, token):
+        expiry, salt, csrf = self.sessions.get(token, (0, None, None))
+        if (
+            expiry <= time.monotonic()
+            or salt != (CONFIG / "credential").read_bytes()[:16]
+        ):
+            self.sessions.pop(token, None)
+            return None
+        return csrf
+
+
+def busy():
+    try:
+        with (DATA / "trainer.lock").open("rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except FileNotFoundError:
+        return False
+    except BlockingIOError:
+        return True
+    return False
+
+
+def invoke(*args):
+    return subprocess.run(
+        args, check=True, capture_output=True, timeout=20, text=True
+    ).stdout
+
+
+def activity():
+    if not busy():
+        return "idle"
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if proc.stat().st_uid != os.getuid():
+                continue
+            args = (proc / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if any(x.endswith(b"rs-pvp-speed.py") for x in args) and b"tune" in args:
+            return "tuning"
+        if (
+            any(x.endswith((b"autonomous.py", b"rs-pvp-speed.py")) for x in args)
+            and b"run" in args
+        ):
+            return "training"
+    return "busy"
+
+
+def snapshot():
+    current = (DATA / "current").resolve(strict=True)
+    info = json.loads(invoke(CLI, "progress", "--json"))
+    profile = current / "tuning.json"
+    winner = json.loads(profile.read_bytes())["winner"] if profile.exists() else None
+    info.update(activity=activity(), release=current.name[:12], tuning=winner)
+    return info
+
+
+def control(action):
+    if action == "pause":
+        if activity() != "training":
+            return 409, "No active trainer to pause."
+        invoke(CLI, "stop")
+        return 202, "Pause requested. Active blocks will finish."
+    if action not in JOBS:
+        return 400, "Unknown control."
+    if busy():
+        return 409, "Training, tuning or a build is already active."
+    if action == "auto" and not (DATA / "current/tuning.json").is_file():
+        return 409, "Tune this release first."
+    invoke("systemctl", "--user", "start", f"rs-pvp-job@{action}.service")
+    return 202, "Job submitted."
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send(self, code, data, cookie=None):
+        page = isinstance(data, bytes)
+        body = data if page else json.dumps(data).encode()
+        self.send_response(code)
+        self.send_header(
+            "Content-Type",
+            ("text/html" if page else "application/json") + "; charset=utf-8",
+        )
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'none'; script-src 'nonce-"
+            + self.server.nonce
+            + "'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        )
+        if cookie is not None:
+            self.send_header(
+                "Set-Cookie",
+                f"{COOKIE}={cookie}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={TTL if cookie else 0}",
+            )
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        self.dispatch(False)
+
+    def do_POST(self):
+        self.dispatch(True)
+
+    def dispatch(self, post):
+        try:
+            if self.headers.get("Host") != self.server.host:
+                return self.send(400, {})
+            if not post and self.path == "/":
+                return self.send(200, self.server.page)
+            access = self.server.access
+            body = {}
+            if post:
+                if (
+                    self.headers.get("Origin") != "https://" + self.server.host
+                    or self.headers.get("Content-Type") != "application/json"
+                ):
+                    return self.send(403, {})
+                n = int(self.headers.get("Content-Length", "0"))
+                if not 0 < n <= 2048:
+                    return self.send(413, {})
+                body = json.loads(self.rfile.read(n))
+                if not isinstance(body, dict):
+                    return self.send(400, {})
+                if self.path == "/api/login":
+                    code, cookie = access.login(body.get("password"))
+                    return self.send(code, {}, cookie)
+            cookies = SimpleCookie(self.headers.get("Cookie", ""))
+            token = cookies[COOKIE].value if COOKIE in cookies else ""
+            csrf = access.csrf(token)
+            if not csrf:
+                return self.send(401, {})
+            if not post and self.path == "/api/progress":
+                return self.send(200, dict(csrf=csrf, progress=snapshot()))
+            if post:
+                if not secrets.compare_digest(
+                    self.headers.get("X-CSRF", "").encode(), csrf.encode()
+                ):
+                    return self.send(403, {})
+                if self.path == "/api/logout":
+                    access.sessions.pop(token, None)
+                    return self.send(200, {}, "")
+                if self.path == "/api/control" and isinstance(body.get("action"), str):
+                    code, message = control(body["action"])
+                    return self.send(code, dict(message=message))
+            self.send(404, {})
+        except (ValueError, CookieError):
+            self.send(400, {})
+        except (OSError, subprocess.SubprocessError, KeyError):
+            self.send(503, dict(message="Operation failed. Check the trainer service."))
+
+
+def serve(host, port=8765):
+    server = HTTPServer(("127.0.0.1", port), Handler)
+    server.access = Access()
+    server.host = host
+    server.nonce = secrets.token_urlsafe(24)
+    server.page = (
+        Path(__file__)
+        .with_name("index.html")
+        .read_bytes()
+        .replace(b"NONCE", server.nonce.encode())
+    )
+    return server
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if sys.argv[1:] == ["password"]:
+        password_prompt()
+    elif sys.argv[1] == "job":
+        os.execv(CLI, [str(CLI), *JOBS[sys.argv[2]]])
+    else:
+        serve((CONFIG / "hostname").read_text().strip()).serve_forever()

@@ -29,6 +29,25 @@ cd "$release/src/control/bench/pvp"
 PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" autonomous.py run
 ```
 
+## Private training portal on Oracle Linux 9
+
+Use the dedicated training server and the same Linux account as the trainer. Choose a separate hostname pointing to that server, or enter its public IPv4 address to use a dashed `sslip.io` hostname. Allow inbound TCP 80 for certificate validation and renewal, and TCP 443 for the portal in Oracle Cloud. Keep 8765 private. The commands below can run in a second SSH session during training.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+rs-pvp sync &&
+  bash "$HOME/.local/share/rs-pvp/main/control/install-pvp-training.sh" update-launcher &&
+  rs-pvp portal
+```
+
+[Setup](../../install-pvp-portal.sh) asks for the training hostname and a new password twice, then uses sudo to install Nginx, configure HTTP and HTTPS in active firewalld, enable lingering and arrange certificate renewal. If needed, it requests permission to enable the host-wide SELinux web network connection setting. It uses system Certbot when available, otherwise a dedicated environment in `/opt/rs-pvp-certbot`. Complete Certbot's prompts. Setup tests that anonymous progress requests return 401 and prints the HTTPS URL. Repeating setup restarts the portal, preserving the password and running jobs.
+
+The [portal](portal/server.py) stores the scrypt salt and verifier in `~/.config/rs-pvp-portal/credential` with mode 0600. Enter the password only at the terminal prompts and the HTTPS login form. Sessions expire after one hour or on portal restart. Use `rs-pvp portal password` to rotate the password and invalidate sessions. If sharing access with an assistant, send the HTTPS URL and sign in personally in its browser when prompted.
+
+The dashboard refreshes every 30 seconds while open. It shows host activity separately from the last saved search phase. Tune benchmarks the release and returns to idle. Use Resume with tuned settings or a fixed worker count to run continuously. Pause lets the trainer finish active blocks. Web jobs run independently as user services. The portal exposes no release changes, shell, file editing or deployment controls.
+
+For diagnostics use `journalctl --user -u rs-pvp-portal.service` or `journalctl --user -u 'rs-pvp-job@*.service'`. To take the portal backend offline, run `systemctl --user disable --now rs-pvp-portal.service`. Test authentication and controls locally with `python3.12 -m unittest discover -s control/bench/pvp/portal` from the repository root.
+
 ## Upgrade a pinned search
 
 Use the training account in a second SSH session. These two commands update launcher files while the current run continues.

@@ -15,6 +15,8 @@ rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
 rs-pvp run --auto     Resume with the winning profile from tune
 rs-pvp run [options]  Start or resume autonomous.py
+rs-pvp portal         Install the training HTTPS portal on Oracle Linux 9
+rs-pvp portal password  Change the portal password and invalidate sessions
 rs-pvp progress       Show training results and VPS usage [--json | --history]
 rs-pvp update-launcher  Install the launcher from the synced main checkout
 rs-pvp status | stop  Inspect or stop the selected trainer
@@ -26,7 +28,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|check|tune|run|status|stop|progress|update-launcher) ;;
+    setup|sync|prepare|portal|check|tune|run|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -218,6 +220,10 @@ install_launcher() (
     mv -Tf "$staging/rs-pvp-progress.py" "$launcher-progress.py"
     mv -Tf "$staging/rs-pvp" "$launcher"
 )
+
+if [[ $action == portal ]]; then
+    exec bash "$mirror/control/install-pvp-portal.sh" "$@"
+fi
 
 if [[ $action == update-launcher ]]; then
     [[ -x "$launcher" && -L $home/current ]] || die "Run setup first."
