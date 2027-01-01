@@ -603,7 +603,8 @@ class ToolkitRouteExecution {
     private rejectedTeleport(sent: ActionResult, from: Coord): ActionResult {
         throwIfExecutionAborted();
         const current = this.sdk.getState();
-        if (sent.reason !== 'client_rejected' || !this.active(current) || this.sdk.getStateAge() > 2000 ||
+        if (sent.reason !== 'client_rejected' && sent.reason !== 'wrong_spellbook') return sent;
+        if (!this.active(current) || this.sdk.getStateAge() > 2000 ||
             !matches(tile(current)!, from) || teleportBlocked(current)) return sent;
         return fail(sent.message, 'replan_teleport');
     }
@@ -654,6 +655,10 @@ class ToolkitRouteExecution {
 
     private async teleport(leg: TeleportLeg, state: BotWorldState, from: Coord): Promise<ActionResult> {
         const definition = teleportById(leg.id);
+        // The magic tab can change while the route is being planned or walked.
+        if (definition?.kind === 'spell' && state.player?.spellbook !== 'standard') {
+            return this.rejectedTeleport(fail(`Skipping ${definition.label} without the standard spellbook.`, 'wrong_spellbook'), from);
+        }
         if (!definition || !teleportUsable(definition, travelCapabilities(state).teleports, from).ok) {
             return fail(`Requirements changed for ${leg.label}.`, 'portal_unavailable');
         }

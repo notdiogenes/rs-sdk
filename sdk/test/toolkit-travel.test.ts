@@ -425,8 +425,31 @@ function castFixture() {
 test.each(['ancient', undefined] as const)('a planned Camelot cast is skipped with spellbook %s', async spellbook => {
     const { state, cast, clicks } = castFixture();
     state.player!.spellbook = spellbook;
-    await expect(cast()).resolves.toMatchObject({ success: false, reason: 'portal_unavailable' });
+    await expect(cast()).resolves.toMatchObject({ success: false, reason: 'replan_teleport' });
     expect(clicks).toEqual([]);
+});
+
+test.each(['planning', 'dispatch'] as const)('Ardougne travel continues on foot when the book changes at %s', async stage => {
+    const { bot, sdk, state } = travelFixture(westBank);
+    const ardougne = teleportLeg(teleportById('ardougne')!);
+    state.skills = [{ name: 'Magic', level: 51, baseLevel: 51, experience: 0 }];
+    state.questJournal = { 7372: 'complete' };
+    state.inventory = [555, 563].map((id, slot) => ({ ...staff, id, slot, count: 2 }));
+    const click = spyOn(sdk, 'sendClickComponent');
+    const search = spyOn(planner, 'requestToolkitRoute').mockImplementation(async from => {
+        if (stage === 'planning') state.player!.spellbook = 'ancient';
+        // The SDK validates against its own latest frame even if the executor read an earlier one.
+        Object.assign(sdk, { state: { ...state, player: { ...state.player, spellbook: 'ancient' } } });
+        return { id: 1, plan: [{ waypoints: [from], teleport: ardougne }] };
+    });
+    try {
+        const result = await bot.travelTo(ardougne.dest, { allowedTeleports: ['ardougne'] });
+        expect(result.success).toBe(true);
+        expect(search).toHaveBeenCalledTimes(1);
+        expect(click).toHaveBeenCalledTimes(stage === 'planning' ? 0 : 1);
+        if (stage === 'dispatch') expect(click).toHaveBeenCalledWith(1540);
+        expect(state.player).toMatchObject({ worldX: ardougne.dest.x, worldZ: ardougne.dest.z });
+    } finally { search.mockRestore(); click.mockRestore(); }
 });
 
 test('Camelot waits through rune use and animation, ignores stale messages and chat, and confirms scatter', async () => {
