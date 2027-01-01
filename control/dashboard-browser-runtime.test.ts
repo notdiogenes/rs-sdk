@@ -17,6 +17,8 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
     restart: () => ReturnType<typeof browserHandoffs>;
     detached: () => void;
     block: (value: boolean) => void;
+    readings: (...values: string[]) => void;
+    replaceExternal: boolean[];
 }) => Promise<void>) {
     const directory = mkdtempSync(join(tmpdir(), 'fleet-window-'));
     writeFileSync(join(directory, 'bot.env'), 'BOT_USERNAME=Scout\nPASSWORD=fixture\nSERVER=rs-sdk.maxbittker.com\n');
@@ -24,6 +26,8 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
     const clock = spyOn(Date, 'now').mockImplementation(() => now);
     const events: string[] = [];
     let blocked = false, starting = kind === 'starting';
+    const readings: string[] = [];
+    const replaceExternal: boolean[] = [];
     let manager: ReturnType<typeof browserHandoffs>;
     const worker = {
         standaloneActivity: () => task ? { step: { task: 'pickpocket-men' } } : undefined,
@@ -32,7 +36,7 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
         takeOffline: async () => { events.push('detach'); client = ''; task = false; starting = false; },
         checkIdleCommand() {},
         attachBrowser: async () => { events.push('browser'); client = 'browser'; manager.attached('Scout'); },
-        startVps: async () => { events.push('vps'); client = 'vps'; },
+        startVps: async (_bot: string, replace: boolean) => { replaceExternal.push(replace); events.push('vps'); client = 'vps'; },
     };
     const saved = { status: 'paused', revision: 'step-1' };
     const create = () => browserHandoffs({
@@ -45,16 +49,19 @@ async function fixture(kind: 'task' | 'plan' | 'paused' | 'starting', run: (f: {
         sequence: (_: string, fn: () => Promise<unknown>) => fn(),
         primary: async () => {}, blocked: () => blocked, invalidate: () => {},
         launch: async (_: unknown, bot: string, id: string) => { task = true; events.push(bot + '/' + id); },
+        retryDelay: async () => {},
         sample: async () => {
-            if (status === 'error') throw new Error('gateway offline');
-            return { botStatus: status, stateAge: 10, state: { inGame: true, player: status === 'empty' ? null : {} } };
+            const next = readings.shift() ?? status;
+            if (next === 'error') throw new Error('gateway offline');
+            return { botStatus: next, stateAge: next === 'stale' ? 11_000 : 10, state: { inGame: true, player: next === 'empty' ? null : {} } };
         },
     } as unknown as Dependencies);
     manager = create();
     try {
-        await run({ manager, events, set(value, advance = 0) { status = value; now += advance; },
+        await run({ manager, events, replaceExternal, set(value, advance = 0) { status = value; now += advance; },
             restart() { manager.dispose(); client = ''; return manager = create(); },
             detached() { client = ''; }, block(value) { blocked = value; },
+            readings(...values) { readings.push(...values); },
         });
     } finally { manager.dispose(); clock.mockRestore(); rmSync(directory, { recursive: true }); }
 }
@@ -167,7 +174,7 @@ test('fresh SDK state recovers an interrupted opening without a popup pulse', ()
     }));
 
 test('a live external SDK is adopted once and never while blocked or on a VPS', () =>
-    fixture('paused', async ({ manager, events, detached, block, set }) => {
+    fixture('paused', async ({ manager, events, detached, block, set, replaceExternal }) => {
         set('active');
         await manager.discover('Scout');
         detached();
@@ -185,6 +192,7 @@ test('a live external SDK is adopted once and never while blocked or on a VPS', 
         await manager.request('Scout', 'owner', { action: 'return' });
         await manager.check();
         expect(events).toEqual(['browser', 'detach', 'vps']);
+        expect(replaceExternal).toEqual([true]);
         expect(manager.location('Scout')).toBe('VPS');
     }));
 
@@ -293,3 +301,35 @@ for (const rejected of [false, true]) {
             expect(events.filter(e => e === 'resume')).toHaveLength(1);
         }));
 }
+
+test('resuming work prefers a browser that becomes live after a transient gateway failure', () =>
+    fixture('paused', async ({ manager, events, set, readings, detached }) => {
+        detached();
+        set('active');
+        await manager.discover('Scout');
+        readings('error', 'stale', 'active');
+        await manager.prepareForWork('Scout');
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual(['browser']);
+    }));
+
+test('a recovered browser wins the final automatic fallback decision', () =>
+    fixture('plan', async ({ manager, events, set, readings, replaceExternal }) => {
+        const ticket = await manager.request('Scout', 'owner', { action: 'ticket' }) as { key: string };
+        await manager.request('Scout', 'owner', { action: 'claim', key: ticket.key });
+        set('active', 5000);
+        await manager.check();
+        events.length = 0;
+        set('stale');
+        await manager.check();
+        set('stale', 8000);
+        readings('stale', 'active');
+        await manager.check();
+        expect(manager.location('Scout')).toBe('Browser');
+        expect(events).toEqual([]);
+        set('error');
+        await manager.prepareForWork('Scout');
+        expect(manager.location('Scout')).toBe('VPS');
+        expect(events).toEqual(['pause', 'detach', 'vps', 'resume']);
+        expect(replaceExternal).toEqual([false]);
+    }));

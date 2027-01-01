@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { inventoryControls } from './dashboard-inventory';
-import { dashboardClientFeed, fleetAvailability, localGatewayActive } from './dashboard-live-state';
+import { dashboardClientFeed, fleetAvailability, preferBrowserState, localGatewayActive } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
 import { botCredentials, gatewayCredentials, hostedBotState, isFreshBotState } from './hosted-bot';
@@ -691,7 +691,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (!canLaunch(bot, agentRun)) return json({ error: 'This bot’s control mode does not allow this launch.' }, 409);
                 await botCredentials(bot, workingDir);
                 const live = !agentRun && runtime?.browserAttached
-                    ? fleetAvailability(await hostedBotState(bot, workingDir, !!roster?.created).catch(() => undefined)) === 'live'
+                    ? fleetAvailability(await preferBrowserState(() => hostedBotState(bot, workingDir, !!roster?.created))) === 'live'
                     : roster && (await state(bot, roster.created)).availability === 'live';
                 if (live) {
                     if (!agentRun && runtime?.browserAttached && !offlining && epoch === clientEpoch) {
@@ -840,8 +840,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
             if ((!client || client.browser) && !primaryClient) {
                 // Queued commands may acquire the bot long after reservation.
                 const previous = client;
-                const sample = await abortable(hostedBotState(bot, workingDir, !!roster?.created)
-                    .catch(() => undefined), signal);
+                const sample = await abortable(preferBrowserState(() => hostedBotState(bot, workingDir, !!roster?.created)), signal);
                 signal.throwIfAborted();
                 if (offlining || epoch !== clientEpoch || previous !== client) throw new Error(`${bot} changed clients.`);
                 if (fleetAvailability(sample) === 'live') {
@@ -1017,7 +1016,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
 
     function planBackend(bot: string, readJournal?: () => BotWorldState['questJournal']) {
         let observation: { state: BotWorldState; at: number } | undefined;
-        let gatewayEvidence: { gateway: string; gatewayTick?: number; gatewayAgeMs?: number } = { gateway: 'not sampled' };
+        let gatewayEvidence: { gateway: string; gatewayRoute?: string; gatewayTick?: number; gatewayAgeMs?: number } = { gateway: 'not sampled' };
         return {
             status: () => status(bot),
             readJournal,
@@ -1046,15 +1045,17 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 if (age >= 0 && age <= 2000) return frame.state.tick;
             },
             async observe() {
-                const sample = await hostedBotState(bot, workingDir, false, client?.browser ? undefined : runtimeDir).catch(error => {
-                    gatewayEvidence = { gateway: 'request failed' };
+                const observedClient = client;
+                const gatewayRoute = observedClient?.browser ? 'hosted browser' : 'managed';
+                const sample = await hostedBotState(bot, workingDir, false, observedClient?.browser ? undefined : runtimeDir).catch(error => {
+                    gatewayEvidence = { gateway: 'request failed', gatewayRoute };
                     throw error;
                 });
                 gatewayEvidence = {
-                    gateway: sample ? fleetAvailability(sample) : 'no state returned',
+                    gateway: sample ? fleetAvailability(sample) : 'no state returned', gatewayRoute,
                     gatewayTick: sample?.state?.tick, gatewayAgeMs: Number.isFinite(sample?.stateAge) ? sample?.stateAge : undefined,
                 };
-                if (!client || client.stopping || (client.process && client.process.exitCode !== null) || !sample?.state?.inGame ||
+                if (!client || client !== observedClient || client.stopping || (client.process && client.process.exitCode !== null) || !sample?.state?.inGame ||
                     sample.botStatus === 'dead' || sample.botStatus === 'stale' || !isFreshBotState(sample.stateAge)) {
                     observation = undefined;
                     return null;
@@ -1178,6 +1179,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 message = `Task stop requested · SIGTERM · ${entry.source}`;
             } else if (stage === 'plan-state-lost' || stage === 'plan-state-recovered') {
                 message = `Plan ${stage === 'plan-state-lost' ? 'lost' : 'recovered'} live state · gateway: ${entry.gateway}`;
+                if (typeof entry.gatewayRoute === 'string') message += ` · route: ${entry.gatewayRoute}`;
                 if (typeof entry.gatewayAgeMs === 'number') message += ` (${entry.gatewayAgeMs} ms old)`;
                 if (typeof entry.gatewayTick === 'number') message += ` · gateway tick ${entry.gatewayTick}`;
                 if (typeof entry.lastLiveAgeMs === 'number') message += ` · no usable state for ${entry.lastLiveAgeMs} ms`;

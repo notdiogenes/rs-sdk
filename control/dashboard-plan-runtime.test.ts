@@ -1011,3 +1011,24 @@ test('after three lightweight polls a continuing supply plan reads the full worl
         expect(run.stopped()).toBe(0);
     } finally { await run.close(); }
 }, 24_000);
+
+test('reports a stalled initial game-state check and launches only after fresh ticks resume', async () => {
+    const run = fixture();
+    const realNow = Date.now;
+    let offset = 0;
+    const clock = spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    try {
+        run.settings.fresh = false;
+        run.manager.start(bot, parseSteps([{ task: 'pickpocket-men', finish: { type: 'forever' } }]));
+        await until(() => !!run.manager.get(bot)?.evidenceWait);
+        offset += 10_000;
+        await until(() => run.stateEvents.includes('lost'));
+        expect(run.started).toHaveLength(0);
+        run.settings.fresh = true;
+        await until(() => run.started.length === 1);
+        expect(run.stateEvents).toEqual(['lost', 'recovered']);
+    } finally {
+        clock.mockRestore();
+        await run.close();
+    }
+}, 16_000);

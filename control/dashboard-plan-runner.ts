@@ -653,13 +653,22 @@ export function createPlanManager(directory: string, backendFor: (bot: string, s
 
     async function waitReady(backend: PlanBackend, signal: AbortSignal) {
         let tick: number | undefined;
+        const started = Date.now();
+        let reported = false;
         for (;;) {
             signal.throwIfAborted();
             if (!backend.status().client) throw new Error('The game client exited before it became ready.');
             const state = await backend.observe().catch(() => null);
             if (state?.player) {
-                if (tick !== undefined && state.tick !== tick) return state;
+                if (tick !== undefined && state.tick !== tick) {
+                    if (reported) backend.recordStateRecovery?.(Date.now() - started);
+                    return state;
+                }
                 tick = state.tick;
+            }
+            if (!reported && Date.now() - started >= 8_000) {
+                backend.recordStateLoss?.(Date.now() - started);
+                reported = true;
             }
             await Bun.sleep(interval);
         }

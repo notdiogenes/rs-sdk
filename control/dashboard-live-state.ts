@@ -38,14 +38,29 @@ export function dashboardClientFeed(recordBank: (items: BankItem[], at: number) 
     return { receive, state: () => frame, transport: () => transport };
 }
 
-export function dashboardStateReader(runtimeDir?: string) {
+// A requesting activity should prefer a usable external SDK, including one
+// that publishes during a brief gateway interruption. Never wait for proof of
+// closure: after a bounded retry the caller may use its normal VPS fallback.
+export async function preferBrowserState(sample: () => ReturnType<typeof hostedBotState>,
+    delay: (ms: number) => Promise<unknown> = Bun.sleep) {
+    let reading = await sample().catch(() => undefined);
+    for (let retry = 0; retry < 2 && fleetAvailability(reading) !== 'live'; retry++) {
+        await delay(500);
+        reading = await sample().catch(() => undefined);
+    }
+    return reading;
+}
+
+export function dashboardStateReader(runtimeDir?: string, sample = hostedBotState) {
     const pending = new Map<string, ReturnType<typeof hostedBotState>>();
-    return async function readState(bot: string, directory: string, frame?: FleetStateFrame): Promise<FleetStateReading | null> {
-        if (frame) return fleetStateReading(frame);
-        const key = `${bot}\0${directory}`;
+    return async function readState(bot: string, directory: string, frame?: FleetStateFrame, browser = false): Promise<FleetStateReading | null> {
+        // The browser publishes to the hosted gateway, even if a local pool
+        // route from a previous VPS client has not been removed yet.
+        if (frame && !browser) return fleetStateReading(frame);
+        const key = `${bot}\0${directory}\0${browser ? 'browser' : 'managed'}`;
         let request = pending.get(key);
         if (!request) {
-            request = hostedBotState(bot, directory, false, runtimeDir).finally(() => pending.delete(key));
+            request = sample(bot, directory, false, browser ? undefined : runtimeDir).finally(() => pending.delete(key));
             pending.set(key, request);
         }
         return request;

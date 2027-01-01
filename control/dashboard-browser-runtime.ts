@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { botCredentials, hostedBotState } from './hosted-bot';
-import { fleetAvailability } from './dashboard-live-state';
+import { fleetAvailability, preferBrowserState } from './dashboard-live-state';
 import type { ManagedProfile } from './dashboard-runtime';
 import type { dashboardDemo } from './dashboard-demo';
 import type { createPlanManager } from './dashboard-plan-runner';
@@ -33,6 +33,7 @@ export function browserHandoffs(deps: {
     sequence<T>(name: string, run: () => Promise<T>): Promise<T>;
     invalidate(): void;
     sample?: typeof hostedBotState;
+    retryDelay?: (ms: number) => Promise<unknown>;
     databasePath?: string;
     launch(worker: Worker, bot: string, task: string): Promise<void>;
 }) {
@@ -192,7 +193,10 @@ export function browserHandoffs(deps: {
         const explicit = entry.requestedAt !== undefined;
         const replaceExternal = explicit && (!entry.keyHash || Date.now() - entry.requestedAt! >= 8_000);
         const recovering = entry.returning && !explicit && !!entry.pending;
-        const sample = replaceExternal || recovering ? null : await sampleState(bot, profile.directory, !!profile.created).catch(() => undefined);
+        const sampleBrowser = () => sampleState(bot, profile.directory, !!profile.created);
+        const sample = replaceExternal || recovering ? null : forWork
+            ? await preferBrowserState(sampleBrowser, deps.retryDelay)
+            : await sampleBrowser().catch(() => undefined);
         if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
         const live = fleetAvailability(sample) === 'live';
         const closed = sample === null || sample?.botStatus === 'dead';
@@ -238,6 +242,19 @@ export function browserHandoffs(deps: {
             if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
             if (!entry.returning && !fallback && entry.deadline) return;
             if (fallback && !forWork && (entry.unavailable === undefined || !working())) return;
+            // The earlier sample can go stale while waiting for the account lock.
+            // A usable SDK at the last decision always wins over automatic fallback.
+            if (!explicit && (fallback || closed) && !recovering) {
+                const latest = await sampleBrowser().catch(() => undefined);
+                if (windows.get(bot) !== entry || entry.reservation || deps.blocked(bot)) return;
+                if (fleetAvailability(latest) === 'live') {
+                    entry.unavailable = undefined;
+                    entry.missing = undefined;
+                    entry.problem = undefined;
+                    deps.invalidate();
+                    return;
+                }
+            }
             if (forWork && !working() && !entry.returning) {
                 // Let the requesting command or activity own login and readiness.
                 if (worker.isBrowser()) {
@@ -261,7 +278,9 @@ export function browserHandoffs(deps: {
                 entry.reservation = reservation;
                 return;
             }
-            if (!worker.status(bot).client) await worker.startVps(bot, replaceExternal || fallback);
+            // Automatic recovery still takes the normal browser-first start path.
+            // Only the operator's explicit Return to VPS can replace a live SDK.
+            if (!worker.status(bot).client) await worker.startVps(bot, replaceExternal);
             if (worker.isBrowser()) {
                 // A new browser connected between the last sample and the VPS start.
                 entry.returning = false;

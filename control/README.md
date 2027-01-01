@@ -1041,13 +1041,15 @@ its step and credited time. A standalone script restarts from current game
 state. Paused plans stay paused.
 
 Starting or resuming a plan, launching an activity, or issuing a command
-checks for a fresh, in-game SDK player. If none is available, Fleet Desk
-runs the work on the VPS automatically. Queued idle commands check again
+checks for a fresh, in-game SDK player on the hosted gateway, with a brief
+retry for an unavailable reading. A usable Browser SDK always takes priority;
+if none is available, Fleet Desk runs the work on the VPS automatically. Queued idle commands check again
 when they acquire the bot and wait for the VPS login before acting.
 
 Running plans and standalone activities return to the VPS after eight
 seconds without usable browser state, including stale frames and gateway
-failures. A new or refreshed window gets at least 15 seconds to sign in
+failures. Before automatic fallback Fleet Desk rechecks the hosted gateway
+under the account lock; a recovered browser keeps ownership. A new or refreshed window gets at least 15 seconds to sign in
 during background recovery. An idle browser with stale data stays attached
 until work is requested or the socket disconnects. Closing the window
 normally returns the client after eight seconds of confirmed disconnection.

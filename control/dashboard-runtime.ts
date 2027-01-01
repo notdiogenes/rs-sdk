@@ -155,7 +155,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
 
     function readBotState(profile: ManagedProfile, primary: PrimaryFleet | null, local = profile.worker?.fleetState()) {
         const frame = local ?? (primary?.status.bot === profile.name ? primary.frame : undefined);
-        return readState(profile.name, profile.directory, frame);
+        return readState(profile.name, profile.directory, frame, profile.worker?.isBrowser());
     }
 
     function controlActivity({ bot, task, starting, startError, lastTask, startingAgentRun, agentStartError }:
@@ -790,6 +790,8 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
     collectInBackground();
     monitor.start();
     await pathfinding?.toolkit?.prepare(health.overloaded);
+    // Restore persisted browser ownership before plans select a client.
+    await browsers.check();
     plans.restore(manualControlEnabled);
     function pruneAudit(retries = 4) {
         if (retries && health.deferMaintenance()) {
