@@ -535,7 +535,12 @@ def research_snapshot(root, now):
         first["pool"] = dict(
             limit=pool["limit"],
             active=counts,
-            fps=sum(s["fps"] for s in studies),
+            tps=pool.get("tps"),
+            fps=pool.get("fps", sum(s["fps"] for s in studies)),
+            window=pool.get("window", WINDOW),
+            probe=pool.get("probe"),
+            ticks=pool.get("ticks"),
+            fights=pool.get("fights"),
             studies={
                 str(n): dict(
                     phase=s["phase"],

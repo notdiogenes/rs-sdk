@@ -86,6 +86,12 @@ async function changeQueue(body){
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
 function budgetLabel(preset,n){return preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+function poolRates(pool){
+  if(pool.tps==null)return pool.fps.toFixed(2)+' fights/s over 5 min'
+  if(!pool.fights)return 'Waiting for the first saved batch'
+  const span=pool.window>=300?'last 5 min':Math.max(1,Math.floor(pool.window))+'s since start'
+  return fmt(Math.round(pool.tps))+' ticks/s · '+pool.fps.toFixed(2)+' fights/s · '+span
+}
 function drawQueue(d){
   const items=d.queue||[],remaining=items.filter(t=>t.status!=='done')
   const active=d.activity==='research'
@@ -105,7 +111,7 @@ function drawQueue(d){
   list.replaceChildren()
   const total=items.length
   $('queueStatus').textContent=(total?(total-remaining.length)+' of '+total+' queue tasks finished. ':'')+
-    (pool?Object.keys(pool.active).length+' running · '+Object.values(pool.active).reduce((a,b)=>a+b,0)+' busy workers · shared limit '+pool.limit+' · '+pool.fps.toFixed(2)+' fights/s over 5 min':active?'Benchmarks run alone. Studies share workers until the queue is empty. ':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
+    (pool?Object.keys(pool.active).length+' running · '+Object.values(pool.active).reduce((a,b)=>a+b,0)+' busy workers · shared limit '+pool.limit+' · '+poolRates(pool):active?'Benchmarks run alone. Studies share workers until the queue is empty. ':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
   for(const item of [...remaining,...items.filter(t=>t.status==='done').reverse()]){
     const row=element(list,'div','','flex taskLine')
     const state=item.status==='running'&&!active?'interrupted':item.status
@@ -115,7 +121,7 @@ function drawQueue(d){
     const info=pool?.studies?.[item.number]
     if(state==='running'&&info){
       const part=info.phase==='practice'&&info.generation?'Generation '+info.generation+' of '+item.generations+' · '+info.equipment+' equipment':info.phase
-      element(row,'span',part+' · '+fmt(info.fights)+' fights saved · '+(pool.active[item.number]??0)+' workers','good')
+      element(row,'span',part+' · '+fmt(info.fights)+' fights saved · '+(pool.active[item.number]??0)+(pool.active[item.number]===1?' worker':' workers'),'good')
     }
     if(state==='waiting'){
       const remove=element(row,'button','Remove')
@@ -202,7 +208,7 @@ function researchReport(d){
   element(box,'h2',title)
   element(box,'p',study.plan.question)
   studyProgress(box,study,active)
-  element(box,'p',fmt(study.fights)+' saved fights · '+completed+'/'+study.plan.generations+(transfer?' panels complete · ':' generations complete · ')+(active&&study.pool?(study.pool.active[study.plan.number]??0)+' workers now':study.workers+' workers at launch'))
+  element(box,'p',fmt(study.fights)+' saved fights · '+completed+'/'+study.plan.generations+(transfer?' panels complete · ':' generations complete · ')+(active&&study.pool?(study.pool.active[study.plan.number]??0)+(study.pool.active[study.plan.number]===1?' worker now':' workers now'):study.workers+' workers at launch'))
   if(study.error)element(box,'p',study.error,'bad')
   if(study.phase==='review')element(box,'p','Report ready. Champion and deployment unchanged.','good')
   if(study.history){
@@ -237,10 +243,18 @@ function researchReport(d){
     cards[1].querySelector('strong').textContent=completed+' / '+study.plan.generations
     cards[1].querySelector('p').textContent=study.phase==='review'?'Study finished':transfer?'Panels complete':'Generations complete'
     $('phase').textContent=title+(active&&study.stop_requested?' · stopping':'')
-    $('throughput').textContent=''
-    $('batch').textContent=active&&study.pool?'Shared pool · '+study.pool.fps.toFixed(2)+' fights/s over 5 min · See Research queue for each study':'Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review before promotion'
+    const pool=active&&study.pool
+    const probe=pool?.probe
+    $('throughput').textContent=probe?'Last scheduler measurement · '+fmt(Math.round(probe.tps))+' ticks/s · worker limit '+probe.limit+' · '+probe.seconds+'s':''
+    $('batch').textContent=pool?'Shared pool · '+poolRates(pool):'Research saves · '+study.fps.toFixed(2)+' fights/s over 5 min · Manual review before promotion'
     $('cards').firstElementChild.querySelector('small').textContent='Study fights saved'
     $('cards').firstElementChild.querySelectorAll('p').forEach(p=>p.remove())
+    if(pool&&pool.tps!=null){
+      cards[0].querySelector('small').textContent='Pool ticks/s'
+      cards[0].querySelector('strong').textContent=pool.fights?fmt(Math.round(pool.tps)):'—'
+      element(cards[0],'p',pool.fights?pool.fps.toFixed(2)+' fights/s · '+(pool.window>=300?'5 min':Math.max(1,Math.floor(pool.window))+'s'):'Awaiting first batch')
+      element(cards[1],'p',fmt(study.fights)+' fights saved')
+    }
     $('cards').children[1].querySelector('small').textContent='Practice progress'
     for(const id of ['checks','history','scores']){
       const h=$(id).querySelector('h2')

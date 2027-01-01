@@ -34,7 +34,7 @@ def tiny(controller, home, source, plan, workers, size):
 
 def batch(folder, block, pool, history, size, scratch):
     time.sleep(0.025)
-    (folder / str(block[2])).touch()
+    e.r.w.sim.P.save(e.a.destination(folder, block), [{"ticks": 10}, {"ticks": 31}])
 
 
 class Elastic(TestCase):
@@ -53,8 +53,9 @@ class Elastic(TestCase):
         self.pair()
         with patch.object(e, "study", tiny), patch.object(e, "perform", batch):
             self.d.run()
-        self.assertEqual(self.d.finished, 16)
-        self.assertEqual(len(list(self.home.glob("study-*/round-01/?"))), 8)
+        self.assertEqual(self.d.meter.fights, 16)
+        self.assertEqual(self.d.meter.ticks, 8 * 41)
+        self.assertEqual(len(list(self.home.glob("study-*/round-01/*.json.gz"))), 8)
         self.assertTrue(
             all(task["status"] == "done" for task in e.queue.read(self.home))
         )
@@ -100,6 +101,69 @@ class Elastic(TestCase):
         self.assertEqual(pace.choose(481, 12, 21000, True), 12)
         self.assertEqual(pace.choose(482, 9, 21000, True), 9)
 
+    def test_ticks_win_even_when_fewer_fights_finish(self):
+        self.pair()
+        meter = self.d.meter
+
+        def measure(now):
+            return self.d.pace.choose(now, 12, meter.ticks, True)
+
+        self.assertEqual(measure(0), 12)
+        meter.add(240, 12000, 1200000)
+        self.assertEqual(measure(240), 11)
+        meter.add(480, 9000, 1500000)
+        self.assertEqual(measure(480), 11)
+        self.assertEqual(self.d.pace.last, {"limit": 11, "tps": 6250, "seconds": 240})
+        meter.add(720, 9000, 1500000)
+        self.assertEqual(measure(720), 10)
+        meter.add(960, 16000, 1500000)
+        self.assertEqual(measure(960), 11)
+        self.assertEqual(self.d.pace.best, 11)
+
+    def test_dispatcher_uses_measured_ticks(self):
+        self.pair()
+        original = self.d.receive
+        with (
+            patch.object(e, "study", tiny),
+            patch.object(e, "perform", batch),
+            patch.object(self.d.pace, "choose", wraps=self.d.pace.choose) as choice,
+            patch.object(self.d, "receive", wraps=self.d.receive) as read,
+        ):
+
+            def every_batch():
+                original()
+                self.d.refresh = 0
+
+            read.side_effect = every_batch
+            self.d.run()
+        self.assertEqual(choice.call_args.args[2], 328)
+
+    def test_rate_window_and_resume(self):
+        m = e.Throughput(50)
+        self.assertEqual(m.rates(50), {"window": 0, "tps": 0, "fps": 0})
+        m.add(60, 10, 100)
+        m.add(65, 30, 300)
+        self.assertEqual(m.rates(70), {"window": 20, "tps": 20, "fps": 2})
+        self.assertEqual(m.rates(360), {"window": 300, "tps": 1, "fps": 0.1})
+        self.assertEqual(m.rates(365), {"window": 300, "tps": 0, "fps": 0})
+        self.assertEqual(m.ticks, 400)
+        self.assertEqual(e.Throughput(365).rates(366)["tps"], 0)
+
+    def test_invalid_receipt_is_rejected(self):
+        with (
+            patch.object(e, "perform"),
+            patch.object(e.a.train, "read", return_value=[{"ticks": 1}]),
+            self.assertRaises(ValueError),
+        ):
+            e.receipt(
+                self.home,
+                ("w", "22", 1, 1),
+                [],
+                {"pairs": [(0, 1)], "threshold": 2},
+                4,
+                self.home,
+            )
+
     def test_benchmark_barrier(self):
         for mode in ("combat", "benchmark", "intent"):
             e.queue.add(self.home, mode, 2)
@@ -124,9 +188,21 @@ class Elastic(TestCase):
             e.a.write(root / "round-01/result.json", {"games": 10 * n})
         e.a.write(
             self.home / "pool.json",
-            {"updated": 999, "limit": 3, "active": {"2": 1, "3": 2}},
+            {
+                "updated": 999,
+                "limit": 3,
+                "active": {"2": 1, "3": 2},
+                "tps": 7250,
+                "fps": 40.5,
+                "window": 244,
+                "probe": {"limit": 3, "tps": 7400, "seconds": 240},
+            },
         )
         data = progress.research_snapshot(self.home, 1000)
         self.assertEqual(data["plan"]["number"], 2)
+        self.assertEqual(data["pool"]["tps"], 7250)
+        self.assertEqual(data["pool"]["fps"], 40.5)
+        self.assertEqual(data["pool"]["window"], 244)
+        self.assertEqual(data["pool"]["probe"]["tps"], 7400)
         self.assertEqual(data["pool"]["studies"]["3"]["fights"], 30)
         self.assertNotIn("pool", progress.research_snapshot(self.home, 1040))

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import traceback
+from collections import deque
 from concurrent.futures import Future
 from multiprocessing.connection import wait
 from pathlib import Path
@@ -42,6 +43,18 @@ def perform(folder, block, pool, history, size, scratch):
     )
 
 
+def receipt(folder, block, pool, history, size, scratch):
+    """Count actual simulator ticks once, after the entire block is published."""
+    perform(folder, block, pool, history, size, scratch)
+    rows = a.train.read(a.destination(folder, block))
+    pairs = history["direct"] if block[2] >= history["threshold"] else history["pairs"]
+    if len(rows) != 2 * block[3] * len(pairs) or any(
+        type(row["ticks"]) is not int or row["ticks"] < 0 for row in rows
+    ):
+        raise ValueError("Invalid Wilderness throughput receipt")
+    return len(rows), sum(row["ticks"] for row in rows)
+
+
 def engine(pipe, home):
     # Atomic practice publishing requires a scratch directory on the same mount.
     with tempfile.TemporaryDirectory(dir=home) as tmp:
@@ -50,9 +63,7 @@ def engine(pipe, home):
             if request is None:
                 return
             try:
-                start = time.monotonic()
-                perform(*request, Path(tmp))
-                pipe.send((time.monotonic() - start, None))
+                pipe.send((receipt(*request, Path(tmp)), None))
             except Exception:  # noqa: BLE001 - relay worker errors to the owner
                 pipe.send((0, traceback.format_exc()[-1500:]))
                 return
@@ -138,28 +149,56 @@ def target(live, limits):
     return max(0, min(64, limits["cpus"], live + extra))
 
 
+class Throughput:
+    """Completed batches in this uninterrupted research session, using wall time."""
+
+    def __init__(self, now):
+        self.start = now
+        self.samples = deque()
+        self.ticks = self.fights = 0
+
+    def add(self, now, fights, ticks):
+        self.samples.append((now, fights, ticks))
+        self.fights += fights
+        self.ticks += ticks
+
+    def rates(self, now):
+        while self.samples and self.samples[0][0] <= now - 300:
+            self.samples.popleft()
+        seconds = min(300, now - self.start)
+        return {
+            "window": round(seconds, 1),
+            "tps": sum(t for _, _, t in self.samples) / seconds if seconds else 0,
+            "fps": sum(g for _, g, _ in self.samples) / seconds if seconds else 0,
+        }
+
+
 class Pace:
     """Probe adjacent limits on busy training windows, backing out regressions."""
 
     def __init__(self):
-        self.cap = self.choice = self.best = self.since = self.base = 0
+        self.cap = self.choice = self.best = self.base = 0
+        self.since = None
+        self.last = None
         self.rate = 0
         self.direction = -1
 
-    def choose(self, now, cap, games, loaded):
+    def choose(self, now, cap, ticks, loaded):
         if self.cap != cap:
             self.__init__()
             self.cap = self.choice = self.best = cap
         if not loaded or cap < 2:
-            self.since = 0
+            self.since = None
+            self.choice = self.best
             return cap
-        if not self.since:
-            self.since, self.base = now, games
+        if self.since is None:
+            self.since, self.base = now, ticks
         elapsed = now - self.since
         if elapsed < 240:
             return self.choice
-        rate = (games - self.base) / elapsed
-        self.since, self.base = now, games
+        rate = (ticks - self.base) / elapsed
+        self.last = {"limit": self.choice, "tps": rate, "seconds": round(elapsed)}
+        self.since, self.base = now, ticks
         if self.choice == self.best:
             self.rate = rate
             if not 1 <= self.best + self.direction <= cap:
@@ -183,8 +222,7 @@ class Dispatcher:
         self.limit = 0
         self.failure = None
         self.refresh = self.publish = self.poll = 0
-        self.finished = 0
-        self.started = time.monotonic()
+        self.meter = Throughput(time.monotonic())
         self.pace = Pace()
 
     def claim(self):
@@ -222,6 +260,7 @@ class Dispatcher:
                     raise
                 self.refresh = 0
                 self.pace = Pace()
+                self.meter = Throughput(time.monotonic())
                 continue
             proc, pipe = child(
                 study, self.home, self.source, plan, self.limit, self.config[2]
@@ -283,12 +322,7 @@ class Dispatcher:
             pipe = self.acquire(folder if history["held"] else "practice")
             block = todo.pop(0)
             slot = self.slots[pipe]
-            pairs = (
-                history["direct"]
-                if block[2] >= history["threshold"]
-                else history["pairs"]
-            )
-            slot.update(owner=n, games=2 * block[3] * len(pairs))
+            slot["owner"] = n
             pipe.send((folder, block, pool, history, size))
 
     def receive(self):
@@ -302,7 +336,7 @@ class Dispatcher:
             if pipe in self.slots:
                 slot = self.slots[pipe]
                 try:
-                    _, error = pipe.recv()
+                    completed, error = pipe.recv()
                 except (EOFError, OSError):
                     error = "Simulation worker exited unexpectedly"
                 slot["owner"] = None
@@ -313,7 +347,7 @@ class Dispatcher:
                     pipe.close()
                     del self.slots[pipe]
                 else:
-                    self.finished += slot["games"]
+                    self.meter.add(time.monotonic(), *completed)
                 continue
             try:
                 kind, result = pipe.recv()
@@ -344,7 +378,9 @@ class Dispatcher:
                         not lane["batch"] or lane["batch"][0].name.startswith("round-")
                         for lane in self.lanes.values()
                     )
-                    self.limit = self.pace.choose(now, ceiling, self.finished, loaded)
+                    self.limit = self.pace.choose(
+                        now, ceiling, self.meter.ticks, loaded
+                    )
                     self.refresh = now + 3
                     if not self.limit and not self.slots:
                         if self.lanes:
@@ -358,6 +394,7 @@ class Dispatcher:
                 if not self.lanes:
                     break
                 self.dispatch()
+                now = time.monotonic()
                 if now >= self.publish:
                     a.write(
                         self.home / "pool.json",
@@ -366,8 +403,11 @@ class Dispatcher:
                             "ceiling": self.pace.cap,
                             "updated": time.time(),
                             "active": {str(n): self.busy(n) for n in self.lanes},
-                            "fights": self.finished,
-                            "seconds": round(now - self.started, 2),
+                            "fights": self.meter.fights,
+                            "ticks": self.meter.ticks,
+                            "seconds": round(now - self.meter.start, 2),
+                            "probe": self.pace.last,
+                            **self.meter.rates(now),
                         },
                     )
                     self.publish = now + 2
