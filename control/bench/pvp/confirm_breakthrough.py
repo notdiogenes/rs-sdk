@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
+import mechanics
 import rs_pvp_referee as referee
 import training_lineup as lineup
 
@@ -18,8 +18,7 @@ def verify_model(model, digest):
     if (
         a.checkpoint_id(model) != digest
         or model != a.seq.policy(weights)
-        or np.shape(weights) != np.shape(a.weights(a.initial()))
-        or not np.isfinite(weights).all()
+        or not mechanics.valid(weights)
     ):
         raise ValueError("Unexpected checkpoint")
     return model
@@ -36,6 +35,10 @@ def read_export(path, expected):
     if (
         bundle["schema"] != 1
         or bundle["plans"]["lineup"] != lineup.SPEC
+        or (
+            len(a.weights(bundle["model"])) == mechanics.ROWS
+            and bundle["plans"].get("search") != mechanics.SPEC
+        )
         or report["outcome"] != "breakthrough"
         or ref["candidate"] != key
         or ref["baseline"] != a.checkpoint_id(a.PARENT)
@@ -85,9 +88,11 @@ def design(n):
 
 
 def confirm(folder, n, model, models, workers):
+    joint = len(a.weights(model)) == mechanics.ROWS
+    stage_fn = mechanics.stage if joint else a.train.stage
     with a.exclusive(folder), lineup.lineup(), patch.object(
-        a.archived, "DIRECT", referee.DIRECT
-    ):
+        a.train, "stage", stage_fn
+    ), patch.object(a.archived, "DIRECT", referee.DIRECT):
         plan = dict(
             cycle=n,
             source=a.versions(),
@@ -96,6 +101,8 @@ def confirm(folder, n, model, models, workers):
             referee=a.b.parity.sha(Path(referee.__file__)),
             lineup=a.b.parity.sha(Path(lineup.__file__)),
         )
+        if joint:
+            plan["mechanics"] = mechanics.SPEC
         path = folder / "confirmation.json"
         stage = folder / "referee"
         if path.exists():

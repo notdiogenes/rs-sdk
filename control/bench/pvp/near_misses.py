@@ -5,8 +5,6 @@ import runpy
 import sys
 from unittest.mock import patch
 
-import numpy as np
-
 # The installed launcher runs from the selected release, like speed.py.
 if __name__ == "__main__":
     sys.path.insert(0, str(Path.cwd()))
@@ -17,6 +15,7 @@ if __name__ == "__main__":
 import rs_pvp_referee as expanded
 import training_lineup as lineup
 import search_protocol as protocol
+import mechanics
 from contextlib import nullcontext
 
 LIMIT = 4
@@ -58,8 +57,7 @@ def parents(root, state):
         if (
             digest != actors[winner]
             or model != a.seq.policy(weights)
-            or np.shape(weights) != np.shape(a.weights(state["champion"]))
-            or not np.isfinite(weights).all()
+            or not mechanics.valid(weights)
         ):
             raise ValueError(f"Invalid candidate in cycle {n}")
         if digest not in seen:
@@ -202,13 +200,16 @@ def advance(i, history, pool, n, workers, stop):
 
 def cycle(root, state, workers, stop):
     protocol.running(root)
-    modern = protocol.begin(root / f"cycle-{state['next']:06d}", protocol.WEAPONS)
+    version = mechanics.begin(root / f"cycle-{state['next']:06d}")
+    modern = version >= 2
     members = plan(root, state)
     fresh = lineup.enabled(root / f"cycle-{state['next']:06d}")
 
     def population(history, seed, i, rounds):
-        pool = original_population(history, seed, i, rounds)
         center = members[i % len(members)]["weights"] if members else None
+        if version == 3:
+            return mechanics.population(history, seed, i, rounds, center)
+        pool = original_population(history, seed, i, rounds)
         if center is not None:
             pool[-2:] = original_population([center], seed, i, rounds)[-2:]
         if fresh:
@@ -228,7 +229,9 @@ def cycle(root, state, workers, stop):
         )
     with patch.object(a.train, "advance", checked_advance), (
         lineup.lineup() if fresh else nullcontext()
-    ), (protocol.weapons() if modern else nullcontext()):
+    ), (protocol.weapons() if modern else nullcontext()), (
+        mechanics.training() if version == 3 else nullcontext()
+    ):
         if not members and not fresh:
             return expanded.run_cycle(original_cycle, root, state, workers, stop)
         with patch.object(a, "population", population):

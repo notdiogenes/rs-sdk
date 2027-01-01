@@ -1,6 +1,6 @@
-# Autonomous PvP weapon training
+# Autonomous PvP combat training
 
-[autonomous.py](autonomous.py) runs independent weapon-policy search in the local simulator. It starts from the [last self-play candidate](v165/selfplay/README.md). Patched v16.5 remains the fixed reference for qualification. Movement, casting, base equipment handling and bounded execution remain fixed. A local breakthrough changes only the next search's starting weights. The runner never edits a release, pushes a commit, calls an AI service or deploys a model.
+[autonomous.py](autonomous.py) runs autonomous self-play in the local simulator. It starts from the [last self-play candidate](v165/selfplay/README.md). Patched v16.5 remains the fixed reference for qualification. The [launcher](near_misses.py) adds combat decisions to fresh weapon cycles. A local breakthrough changes only the next search's starting weights. The runner never edits a release, pushes a commit, calls an AI service or deploys a model.
 
 ## Dedicated training VPS
 
@@ -94,9 +94,30 @@ python3 confirm_breakthrough.py "$export_file" "$bundle_sha256" --workers 2
 
 The checker reserves one fixed 704-seed panel per cycle from 19 through 115 within the range 4131500000–4131599999. It resumes its own ledger under `runs/confirmation`. The same candidate and roster must pass all six checks again before version review. Keep research evidence under `breakthroughs/cycle-NNNNNN/`. Preserve the original bundle separately. [Cycle 19](breakthroughs/cycle-000019/README.md) documents the first confirmation.
 
+## Combat training in protocol 3
+
+The weapon leg of [rotation](rotation.py) and standalone weapon training use [protocol 3](mechanics.py) from the next fresh cycle after the launcher loads. An interrupted cycle finishes with its recorded protocol. The launcher preserves the original seven rows, adds 18 zero rows in memory for older policies and records the controller digest in `search.json`. All-zero extensions keep the inherited behaviour. The [controller](mechanics.ts.in) runs in the temporary simulator copies used by both seats. The installed engine, saved champions and deployed fighter stay unchanged.
+
+The controller uses the fighter's observations and previous primary order to score these decisions.
+
+- Move onto the opponent's tile, close the gap, step away or wait.
+- Attack in melee or at range, request a hold spell or request a damage spell. The existing supply checks determine the available spells.
+- Eat or defer a meal, select a protection prayer and adjust the ranking of available defensive equipment.
+- Use or save special energy with an equipped plain or poisoned dragon dagger, whip or granite maul.
+
+Practice rotates all seven nonempty combinations of dagger, whip and maul. Dagger variants alternate. The kits retain their other supplies, including any other melee weapons. Some Standard kits start with three nature runes so Snare is available without Entangle. The held-out kit generator stays separate. Each generation has one control, one pair varying all active rows, two pairs varying rotating decision groups and a final pair around a previous validation winner or the current policy. A pair uses opposite changes around the same weights. No action earns a bonus.
+
+After the independent Referee runs, the launcher reconstructs the starting kits and checks their digests against the matched combat records. Expand **Kits, paired intervals and timeouts** for comparisons with patched v16.5 by spellbook and weapon availability. The groups overlap. Walk-under and Snare counts report fights with requests. The portal counts the walk-under request when a fighter next to a rooted opponent asks to move onto that opponent's tile. These diagnostics do not enter training or any of the six checks. An exact equipment list or a comparison against the preceding champion needs a separate matched benchmark.
+
+### Protocol 3 verification
+
+A local one-generation run from the initial self-play policy used three workers, one field job each and eight seeds per fragment. The nine policies completed 1,728 practice fights. Patched v16.5, the starting policy and the challenger won 410, 412 and 411 of 768 validation starts respectively. The job completed all 4,032 fights, recorded `screened-out` and advanced to cycle 1. The challenger did not qualify for independent testing.
+
+In a separate parity run, the stock simulator and scheduled runner produced identical records across 432 fights in Arena, Duel and Wilderness. The ledger digest was `7fcaf47ac7d21c6c600140bd9b972c150d32efe897bf1f2c703765933810d475`. A separate Referee smoke test included 384 matched fights, 32 direct fights and 128 frozen fights. The frozen fights recorded zero new mechanics events. Reconstructing 5,760 matched rows from the [Cycle 19 confirmation](breakthroughs/cycle-000019/confirmation.json) yielded 12 overlapping diagnostic groups with all six verdicts unchanged. These checks verify execution and reporting. A performance gain across loadouts remains unproven.
+
 ## Search protocol 2
 
-[New cycles](search_protocol.py) freeze `search.json` before the first input. Older partial cycles retain their schedule. Each 10-block energy rotation covers all five energy settings for each weapon omission and both opponent assignments. A mirrored pair crosses active rows from a validation winner with the current policy. Two unchanged generations double that pair's step. The original dragon-longsword exclusion, pinned release, tuning profile and independent Referee stay in effect. [Weapons](near_misses.py) · [Pursuit](pursuit_entry.py)
+[Protocol 2 cycles](search_protocol.py) freeze `search.json` before the first input. Older partial cycles retain their schedule. Each 10-block energy rotation covers all five energy settings for each weapon omission and both opponent assignments. A mirrored pair crosses active rows from a validation winner with the current policy. Two unchanged generations double that pair's step. The original dragon-longsword exclusion, pinned release, tuning profile and independent Referee stay in effect. [Weapons](near_misses.py) · [Pursuit](pursuit_entry.py)
 
 ## Upgrade a pinned search
 
@@ -134,10 +155,10 @@ Choose **Weapons + pursuit rotation** and **Resume** on the portal after a grace
 The [launcher](training_lineup.py) removes dragon longsword (1305) from inventories and worn equipment for both seats. It checks the final fixtures, including native kits, before simulation. The old ordinary and special policy rows stay in place for checkpoint compatibility and receive no mutations. In reconstructed kits where the longsword supplied the only melee option, the replacement alternates between poisoned dragon dagger and abyssal whip. Historical replay files and Browser policies stay unchanged.
 
 - Fresh weapon cycles and pursuit cycles write `lineup.json`. A weapon cycle already in progress finishes under its original rules to preserve identical starts and checkpoint hashes. The new lineup applies to every fresh cycle, including validation and independent qualification.
-- In each 16-seed weapon practice block, ten seeds include poisoned dragon dagger (1231), abyssal whip (4151) and granite maul (4153), and two include each possible pair. Half the seeds vary starting special energy across 0, 25, 50, 75 and 100 over successive blocks. The other half retain their original energy. Held-out starts keep their own distribution.
-- Each generation compares the incumbent with four opposing pairs of variations. One explores all active choices, one takes smaller steps, one varies a single rotating option and one explores around a previous validation winner when available. Wins and timeouts determine selection. No weapon, special or spell earns a bonus. All [six combat checks](v164_equipment_referee.py#L215-L229) and [opponent and head-to-head coverage](rs_pvp_referee.py) remain in force.
+- In each 16-seed weapon practice block before protocol 3, ten seeds include poisoned dragon dagger (1231), abyssal whip (4151) and granite maul (4153), and two include each possible pair. Half the seeds vary starting special energy across 0, 25, 50, 75 and 100 over successive blocks. The other half retain their original energy. Held-out starts keep their own distribution.
+- The earlier lineup compares the incumbent with four opposing pairs of variations. One explores all active choices, one takes smaller steps, one varies a single rotating option and one explores around a previous validation winner when available. Wins and timeouts determine selection. No weapon, special or spell earns a bonus. All [six combat checks](v164_equipment_referee.py#L215-L229) and [opponent and head-to-head coverage](rs_pvp_referee.py) remain in force.
 
-### Local rotation test
+### Local rotation test with the original schedule
 
 A fresh one-generation weapon cycle with the installed two-worker launcher ran 1,728 self-play fights and 1,152 validation fights. There were zero longsword equip requests, special requests or observed longsword ticks across those 2,880 records. Self-play logged 804 whip, 306 maul and 105 poisoned dagger special button requests. These count attempts across all policies and can include multiple requests in one fight.
 
@@ -208,7 +229,7 @@ The default run repeats until stopped. A subsequent run resumes the same search.
 ## Decisions
 
 1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation starts with 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
-2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 768 matched starts across all three venues in protocol 2 and 384 in the original schedule. Protocol 2 also requires a positive improvement exceeding one paired standard error against each control and no decline in any kit group. The paired unit is the seed. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
+2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 768 matched starts across all three venues in protocols 2 and 3 and 384 in the original schedule. Both newer protocols require a positive improvement exceeding one paired standard error against each control and no decline in any kit group. The paired unit is the seed. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
 3. The [expanded Referee](rs_pvp_referee.py) uses 704 fresh seeds and at least 7,808 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
 4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
 
@@ -260,4 +281,4 @@ The ignored `runs/autonomous/` directory holds the entire search. Keep it with i
 
 A stop request allows active batches to finish and pauses before scheduling more work. A failed batch exits with an error. After fixing the cause, use the same run command to reuse completed batches. The runner checks the starting model, source fingerprints, manifests and completed stage records. Restore the matching revision if a source check fails. Run history is retained locally and will grow with each cycle. Keep the state and evidence together when archiving.
 
-Run `python -m unittest test_autonomous test_near_misses` for the pipeline tests.
+Run `python -m unittest test_autonomous test_near_misses test_search_protocol test_mechanics` for the pipeline tests.

@@ -6,9 +6,9 @@ import json
 import tempfile
 from unittest.mock import patch
 
-
 import autonomous as a
 import v164_equipment
+import mechanics
 
 BUILTIN = ("v15.3", "v16", "v16.3")
 DIRECT = a.observer.fields(0, 64)
@@ -38,7 +38,8 @@ def roster(root, cycle):
             or report["candidate"] != digest
             or set(report["checks"]) != CHECKS
             or not all(report["checks"].values())
-            or policy != a.seq.policy(a.weights(policy))
+            or not mechanics.valid(mechanics.original_weights(policy))
+            or policy != a.seq.policy(mechanics.original_weights(policy))
         ):
             raise ValueError(f"Invalid autonomous champion from cycle {n}")
         if digest not in seen:
@@ -127,6 +128,8 @@ def qualify(folder, design, model, workers, stop=lambda: False, *, models):
                     raise ValueError("Sequence leakage")
                 for k in keys:
                     groups.setdefault(k, []).append(r)
+    if len(mechanics.original_weights(model)) == mechanics.ROWS:
+        groups.update(mechanics.transfer_groups(groups["combat"]))
     stats = {k: a.observer.compare(rows) for k, rows in groups.items()}
     checks = a.observer.gate(stats)
     count = sum(len(groups[k]) for k in ("combat", "direct", "escape", "pursuit"))

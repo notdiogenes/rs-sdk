@@ -8,6 +8,7 @@ import pursuit_search as p
 import pursuit_entry
 import rs_pvp_referee as ref
 import near_misses as search
+import mechanics
 
 a = protocol.a
 
@@ -99,9 +100,9 @@ class Protocol(unittest.TestCase):
             h = [a.weights(a.initial())] * 3
 
             def observe(*args):
-                self.assertIs(a.train.training_kits, protocol.practice)
+                self.assertIs(a.train.training_kits, mechanics.practice)
                 pool = a.population(h, 4140000000, 2, 8)
-                self.assertEqual(pool[0], a.initial())
+                self.assertEqual(pool[0], a.seq.policy(mechanics.expand(h[0])))
                 for model in pool:
                     for row in (1, 4):
                         self.assertEqual(a.weights(model)[row], h[0][row])

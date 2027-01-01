@@ -220,6 +220,7 @@ function draw(d){
   pursuit(d.pursuit,hunting)
   $('lineup').hidden=!view.lineup&&!rotating
   $('lineup').textContent=view.lineup?.excluded?.includes(1305)?'Dragon longsword excluded · Poisoned dragon dagger, abyssal whip and granite maul':'Existing checkpoint · New lineup starts with the next fresh cycle'
+  if(!hunting && view.protocol?.version===3)$('lineup').textContent='Full combat training · Dragon longsword excluded · Plain and poisoned daggers, whip and granite maul'
   $('phase').textContent=(hunting?'Pursuit · ':'Weapons · ')+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+(s.rounds??d.rounds):'')+(view.stop_requested&&(a==='training'||hunting)?' · pause requested':'')
   if(s.extension){
     const missing=Object.entries(s.decisions).filter(([,pair])=>pair.includes(0)).map(([venue])=>venue)
@@ -291,9 +292,12 @@ function draw(d){
     element($('checks'),'p','Cycle '+r.cycle+' · '+(Object.values(r.checks).every(Boolean)?'Qualified':'Did not qualify')+' · Job status shown above')
     const details=element($('scores'),'details','')
     element(details,'summary','Kits, paired intervals and timeouts')
+    if(Object.keys(r.diagnostics||{}).some(k=>k.startsWith('Loadout / ')))element(details,'p','Loadout groups overlap and describe starting equipment. Counts compare patched v16.5 with the challenger. Only the six checks decide qualification.')
     for(const [name,d] of Object.entries(r.diagnostics||{})){
       const ci=d.ci?' · 97.5% interval '+d.ci.map(x=>(100*x).toFixed(2)).join(' to ')+' pp':''
+      const observed=Object.entries(d.observations||{}).map(([k,v])=>({underStarts:'Fights with a walk-under request against a rooted opponent',snareStarts:'Fights with a Snare request',weaponChanges:'Weapon changes'}[k])+' '+v.join(' → '))
       element(details,'p',name+' · '+d.wins.join(' → ')+' wins / '+d.starts+ci+' · Timeouts '+d.timeouts.join(' → '))
+      if(observed.length&&(name==='combat'||name.startsWith('Loadout / ')))element(details,'small',observed.join(' · '))
     }
   }
   if(r)for(const [k,ok] of Object.entries(r.checks))element($('checks'),'p',(ok?'PASS  ':'FAIL  ')+k,ok?'good':'bad')
@@ -320,7 +324,7 @@ function trend(box,rows){
   for(const title of ['Cycle','Best challenger vs champion','Baseline','Champion','Best challenger','Timeouts','Kit wins'])element(head,'th',title)
   for(const r of recent){
     for(const [i,pick] of r.selections.entries()){
-      const group=['Champion','Broad','Broad',r.protocol===2&&r.parents.length?'Crossover':'Narrow',r.protocol===2&&r.parents.length?'Crossover':'Narrow','Single option','Single option','Parent','Parent'][pick]
+      const group=r.protocol===3?['Champion','Broad','Broad','Focused','Focused','Focused','Focused','Parent','Parent'][pick]:['Champion','Broad','Broad',r.protocol===2&&r.parents.length?'Crossover':'Narrow',r.protocol===2&&r.parents.length?'Crossover':'Narrow','Single option','Single option','Parent','Parent'][pick]
       const name=group==='Parent'?(r.parents.length?'Parent '+r.parents[i%r.parents.length]:'Broad'):group
       bins.set(name,(bins.get(name)||0)+1)
     }

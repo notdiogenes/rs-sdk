@@ -111,9 +111,15 @@ def referee(data):
                 ],
                 wins=[r[side]["success"] for side in ("incumbent", "challenger")],
                 starts=r["challenger"]["starts"],
+                observations={
+                    key: [r[side][key] for side in ("incumbent", "challenger")]
+                    for key in ("underStarts", "snareStarts", "weaponChanges")
+                    if key in r["incumbent"] and key in r["challenger"]
+                },
             )
             for k, r in data["comparison"].items()
-            if k
+            if k.startswith("Loadout / ")
+            or k
             in (
                 "combat",
                 "duel",

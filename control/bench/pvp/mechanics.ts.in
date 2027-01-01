@@ -1,0 +1,200 @@
+// Installed only in temporary simulator copies. Inputs are the actor's observed
+// frame and its own previous order. No seed, opponent pack or server timers.
+import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
+import { supplies, dagger } from './combat-loadout.js';
+import { equipment } from './equipment-data.js';
+import { items } from './combat-items.js';
+import { weaponStyle } from './combat-read.js';
+import { EDGE_Z } from './arena-map.js';
+
+type Sequence = { policy: number[][]; trace: (event: string, ...data: number[]) => void };
+export function mechanics(config: CombatConfig, sequence?: Sequence) {
+    if (!sequence || sequence.policy.length === 7) return;
+    const w = sequence.policy;
+    if (w.length !== 25 || w.some((row) => row.length !== 39 || !row.every(Number.isFinite)))
+        throw Error('Invalid combat policy');
+    if (!w.slice(7).some((row) => row.some(Boolean))) return;
+    let x: number[] = [];
+    let previous = 0;
+    let delay = 0;
+    function score(i: number) {
+        let q = 0;
+        for (let j = 0; j < x.length; j++) q += w[i][j] * x[j];
+        return q;
+    }
+    function plan(v: CombatFrame, base: Orders, cooldown: number, rooted: boolean, canEat: boolean): Orders {
+        x = [];
+        if (!v.authorized || v.dead || v.hp <= 0 || v.foe.index !== config.opponent || !v.pack || !v.worn) return base;
+        const kit = supplies(v, v),
+            gap = v.foe.distance,
+            held = v.worn[3],
+            p = base.primary;
+        const threat = v.incomingStyle ?? weaponStyle(v.foe.weapon ?? -1);
+        const freeze = v.freezeLeft ?? 0;
+        const eating = !!p && 'eat' in p;
+        delay = cooldown;
+        x = [
+            1,
+            v.hp / v.maxHp,
+            +(v.foe.hp != null),
+            (v.foe.hp ?? 0) / Math.max(1, v.foe.maxHp ?? 99),
+            (v.energy ?? 0) / 100,
+            Math.min(cooldown, 7) / 7,
+            +(cooldown === 0),
+            +(gap === 0),
+            +(gap === 1),
+            Math.min(gap, 12) / 12,
+            +rooted,
+            +(freeze > 0),
+            Math.max(-1, freeze / 32),
+            +v.ancient,
+            +!!kit.magic.length,
+            +!!kit.ranged.length,
+            +!!kit.melee.length,
+            +kit.melee.some(dagger),
+            +kit.melee.includes(4151),
+            +kit.melee.includes(4153),
+            +dagger(held),
+            +(held === 4151),
+            +(held === 4153),
+            Math.min(kit.meals.length, 8) / 8,
+            Math.min(v.points, 99) / 99,
+            +(threat === 'melee'),
+            +(threat === 'ranged'),
+            +(threat === 'magic'),
+            ...[8, 16, 32].map((k) => +!!((v.overhead ?? 0) & k)),
+            +!!(p && 'attack' in p),
+            +!!(p && 'cast' in p),
+            +eating,
+            +!!(p && 'walk' in p),
+            +(previous === 1),
+            +(previous === 2),
+            +(previous === 3),
+            +(previous === 4)
+        ];
+        if (x.length !== w[0].length || !x.every(Number.isFinite)) throw Error('Invalid combat observations');
+        let orders = base;
+        let best = 0.14,
+            row = 0;
+        const extras = base.extras.filter((a) => a && 'pray' in a);
+        const offer = (i: number, primary: Orders['primary'], id?: number) => {
+            const q = score(i);
+            if (q <= best) return;
+            const next = extras.slice();
+            if (id !== undefined && id !== held) {
+                const item = v.pack!.find(([, k, n]) => k === id && n > 0);
+                if (!item || !v.canWear(id) || v.rules.noEquipment || next.length >= 4) return;
+                next.push({ equip: id, slot: item[0] });
+            }
+            best = q;
+            row = i;
+            orders = { primary, extras: next };
+        };
+        if (!v.armed && !base.extras.some((a) => a && ('eat' in a || 'charge' in a))) {
+            const X = v.foeX!,
+                Z = v.foeZ!;
+            if (!rooted && !v.rules.noMovement && !eating && (cooldown > 0 || !p || 'walk' in p)) {
+                const dx = Math.sign(X - v.x),
+                    dz = Math.sign(Z - v.z);
+                // Candidate destinations only. Direction, spacing and whether
+                // to walk under are selected by the policy.
+                const moves = gap
+                    ? [
+                          [7, X, Z],
+                          [8, v.x + dx, v.z + dz],
+                          [9, v.x - dx, v.z - dz]
+                      ]
+                    : [
+                          [9, X + 1, Z],
+                          [9, X - 1, Z],
+                          [9, X, Z + 1],
+                          [9, X, Z - 1]
+                      ];
+                for (const [i, a, b] of moves) {
+                    if (score(i) <= best || (a === v.x && b === v.z) || (i === 7 && gap > 2)) continue;
+                    if (config.duel ? !config.duel.inside(a, b) : b < EDGE_Z) continue;
+                    if (config.map.walk(0, v.x, v.z, a, b)) offer(i, { walk: [a, b] });
+                }
+                if (p && 'walk' in p) offer(10, null);
+            }
+            if (!eating && !cooldown && gap > 0 && gap <= 9 && config.map.sight(0, v.x, v.z, X, Z)) {
+                const melee = kit.melee[0];
+                if (gap === 1 && melee !== undefined) offer(11, { attack: config.opponent }, melee);
+                const ranged = kit.ranged.find((id) => gap <= Math.max(1, items[id][3]));
+                if (ranged !== undefined) offer(12, { attack: config.opponent }, ranged);
+                for (const { weapon, spell } of kit.magic)
+                    offer(spell.freeze ? 13 : 14, { cast: config.opponent, component: spell.component }, weapon);
+            }
+            const meal = kit.meals[0];
+            if (!eating && meal && canEat && v.hp < v.maxHp) offer(15, { eat: meal[0], id: meal[1] });
+            if (eating) offer(16, null);
+        }
+        if (row) sequence!.trace('mechanics', row);
+        const chosen = orders.primary;
+        previous = !chosen ? 0 : 'attack' in chosen ? 1 : 'cast' in chosen ? 2 : 'walk' in chosen ? 3 : 'eat' in chosen ? 4 : 0;
+        if (!v.rules.noPrayer && v.points > 0) {
+            let pick = 0,
+                max = 0.14;
+            for (let i = 17; i <= 19; i++) {
+                const q = score(i);
+                if (v.prayerLevel >= 37 + 3 * (i - 17) && q > max) {
+                    pick = i;
+                    max = q;
+                }
+            }
+            if (pick) {
+                const pray = pick - 5;
+                const next = orders.extras.filter((a) => !(a && 'pray' in a && a.pray >= 12 && a.pray <= 14));
+                if (!v.active.includes(pray)) {
+                    if (next.length >= 4) return orders;
+                    next.push({ pray });
+                }
+                sequence!.trace('mechanics', pick);
+                orders = { ...orders, extras: next };
+            }
+        }
+        return orders;
+    }
+    // Evaluate after the inherited weapon selector. Preserve equipment
+    // confirmation and never toggle an already-armed special.
+    function special(v: CombatFrame, orders: Orders): Orders {
+        if (
+            !x.length ||
+            v.armed ||
+            v.rules.noSpecial ||
+            v.rules.noMelee ||
+            delay ||
+            v.foe.distance !== 1 ||
+            !orders.primary ||
+            !('attack' in orders.primary)
+        )
+            return orders;
+        const id = v.worn![3];
+        if (
+            (!dagger(id) && id !== 4151 && id !== 4153) ||
+            (v.energy ?? 0) < (dagger(id) ? 25 : 50) ||
+            orders.extras.some((a) => a && (('equip' in a && equipment[a.equip]?.[0] === 3) || 'eat' in a || 'charge' in a))
+        )
+            return orders;
+        const has = orders.extras.some((a) => a && 'special' in a);
+        const spend = score(23),
+            save = score(24);
+        if (has && save > Math.max(spend, 0.14)) {
+            sequence!.trace('mechanics', 24);
+            return { ...orders, extras: orders.extras.filter((a) => !(a && 'special' in a)) };
+        }
+        if (!has && spend > Math.max(save, 0.14) && orders.extras.length < 4) {
+            sequence!.trace('mechanics', 23);
+            const action =
+                id === 4153 ? { special: true, maul: true } : id === 4151 ? { special: true, whip: true } : { special: true };
+            return { ...orders, extras: [...orders.extras, action] };
+        }
+        return orders;
+    }
+    function armour(slot: number, id: number, current: number) {
+        if (!x.length || ![0, 4, 5, 7, 9, 10].includes(slot)) return 0;
+        const diff = (j: number) => (equipment[id]?.[5][j] ?? 0) - (equipment[current]?.[5][j] ?? 0);
+        return ((diff(7) + diff(8) + diff(9)) / 3) * score(20) + diff(10) * score(21) + diff(11) * score(22);
+    }
+    return { plan, special, armour };
+}
