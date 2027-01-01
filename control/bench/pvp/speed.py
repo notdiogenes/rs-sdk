@@ -73,6 +73,18 @@ def enable_streams(root):
 
     # Keep calibration, held-out validation and independent qualification on
     # their original paths. New pools import this module at stage boundaries.
+    if (lock / "wilderness.ts").is_file():
+        replace(
+            lock / "pvp.ts",
+            "throw Error('Lost fighter');",
+            """throw Error('Lost fighter ' + JSON.stringify({
+                seed, frame, round, side: match?.side,
+                seats: players.map((p,i) => ({
+                    slot:p.slot, client:clients[i].state, x:p.x, z:p.z,
+                    silent:World.currentTick-p.lastResponse, hp:p.levels[3]
+                }))
+            }));""",
+        )
     if root.parent.match("round-[0-9][0-9]") and (lock / "wilderness.ts").is_file():
         from wilderness_speed import prepare
 
@@ -110,17 +122,20 @@ class Engine:
             )
         self.proc.stdin.write(json.dumps(data) + "\n")
         self.proc.stdin.flush()
-        tail = failure = ""
+        tail = failure = cause = ""
         for line in self.proc.stdout:
             if line.strip() == "BATCH_DONE":
                 return
             if line.startswith("BATCH_ERROR "):
                 failure = line.removeprefix("BATCH_ERROR ").strip()
+            elif not failure and ("error:" in line.lower() or "Server forcing logout" in line):
+                cause = line.strip()[:170]
             tail = (tail + line)[-1800:]
         # The portal stores the first 500 characters. Keep the actual exception
         # ahead of logout noise, with a fallback for native process failures.
         status = self.proc.wait()
-        raise RuntimeError(f"{kind} simulator exited ({status}): {failure or tail[-410:]}")
+        detail = f"{failure} {cause}".strip() or tail[-410:]
+        raise RuntimeError(f"{kind} simulator exited ({status}): {detail}")
 
 
 class Completed:
