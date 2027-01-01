@@ -418,58 +418,6 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
             throw new Error('Could not verify East Ardougne arrival');
         }
     };
-    const buyFood = async (auditing = false) => {
-        if (!await reach(2654, 3311, 4, { auditing, intent: 'Reach the baker to buy food for HP recovery' })) return;
-        const baker = closest(/^baker$/i, /trade/i);
-        const opened = baker && await auditOperation('open-food-shop', 'Inspect the baker’s stock for food within the recovery supplies list',
-            { target: npcEvidence(baker, /trade/i) }, world, () => bot.openShop(baker), actionResult);
-        if (!opened?.success) {
-            if (auditing && !baker) auditEvent('decision', 'open-food-shop', { intent: 'Buy recovery food', outcome: 'skipped', reason: 'no-reachable-baker' });
-            if (auditing) auditEvent('setback', 'thieving-food-shop-unavailable', { baker: baker?.index, message: opened?.message, state: auditFrame(sdk.getState()) });
-            return;
-        }
-        try {
-            const offers = [['Cake', 3], ['Chocolate slice', 8], ['Bread', 10]] as const;
-            const shopStock = (name: string) => world()?.shop.shopItems.find(item => item.name === name && item.count > 0);
-            const reportedEmpty = new Set<string>();
-            const before = foodSlots();
-            const result = await resolveItemSupply(context, {
-                name: 'Baker recovery food', target: before + offers.reduce((total, [, limit]) => total + limit, 0),
-                count: foodSlots,
-                sources: offers.map(([name, limit]) => ({
-                    id: `baker-${name.toLowerCase().replace(/ /g, '-')}`,
-                    unavailable: () => {
-                        if (shopStock(name)) return;
-                        if (auditing && !reportedEmpty.has(name)) {
-                            reportedEmpty.add(name);
-                            auditEvent('decision', 'buy-food', { intent: 'Restock recovery food', outcome: 'skipped', reason: 'out-of-stock', item: name });
-                        }
-                        return 'Out of stock';
-                    },
-                    async acquire(missing) {
-                        const item = shopStock(name);
-                        if (!item) return;
-                        const quantity = Math.min(limit, item.count, missing);
-                        const bought = await auditOperation('buy-food', 'Buy an available recovery food up to its per-trip limit',
-                            { item: name, quantity, stock: item.count, coins: sdk.countInventoryItems(/^coins$/i) }, world,
-                            () => bot.buyFromShop(name, quantity), result => ({ ...actionResult(result),
-                                outcome: result.partial ? 'partially-bought' : result.success ? 'confirmed' : 'failed',
-                                amountBought: result.amountBought }));
-                        if (bought.amountBought) log('food-restock', { item: name, bought: bought.amountBought, ...metrics() });
-                        if (auditing && !bought.amountBought) auditEvent('setback', 'thieving-food-purchase-failed', {
-                            item: name, stock: item.count, message: bought.message, coins: sdk.countInventoryItems(/^coins$/i),
-                        });
-                    },
-                })),
-            });
-            const boughtCount = Math.max(0, result.count - before);
-            if (auditing) auditEvent(boughtCount ? 'milestone' : 'setback', boughtCount ? 'thieving-food-restocked' : 'thieving-food-restock-empty', {
-                bought: boughtCount, after: auditFrame(sdk.getState()),
-            });
-        } finally {
-            await auditOperation('close-food-shop', 'Leave the shop and restore access to the inventory', {}, world, () => bot.closeShop(), actionResult);
-        }
-    };
     const foodSlots = (food = isPickpocketFood) => sdk.getInventory().filter(food).length;
     const inventoryAmount = (id: number) => sdk.getInventory().filter(item => item.id === id).reduce((sum, item) => sum + item.count, 0);
     async function bankPickpocketSupplies(lumbridge: boolean, restockFromBank: boolean, auditing: boolean,
@@ -736,16 +684,7 @@ export function adventure(context: ScriptContext, checkpoint?: TaskCheckpoint) {
                     {decision:`Hitpoints are down to ${p.hp}. Pickpocketing will resume after recovery to ${resumeAt} HP.`});
                 await rest(resumeAt, banking ? async () => {
                     if (Date.now() >= nextFood) await visitSupplyBank('recovery');
-                } : lumbridge ? undefined : async () => {
-                    if (Date.now() < nextFood) {
-                        if (auditing) auditEvent('decision', 'food-resupply', { intent: 'Avoid repeating the shop trip before the resupply cooldown ends',
-                            outcome: 'skipped', retryAfterMs: Math.max(0, nextFood - Date.now()) });
-                        return;
-                    }
-                    nextFood = Date.now() + 45_000;
-                    phase('thieving-resupply', pickpocketActiveLabels.shop);
-                    await buyFood(auditing).catch(error => reportError('thieving-resupply-error', error));
-                }, auditing, {
+                } : undefined, auditing, {
                     eating: () => phase('thieving-eating', pickpocketActiveLabels.eat),
                     waiting: () => phase('thieving-recovery-wait', pickpocketResting),
                     keepRecovering: () => !lowStock,
