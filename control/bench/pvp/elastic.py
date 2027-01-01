@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
+import opponents
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -45,6 +46,7 @@ def perform(folder, block, pool, history, size, scratch):
 
 def receipt(folder, block, pool, history, size, scratch):
     """Count actual simulator ticks once, after the entire block is published."""
+    history = opponents.assign(history, block)
     perform(folder, block, pool, history, size, scratch)
     rows = a.train.read(a.destination(folder, block))
     pairs = history["direct"] if block[2] >= history["threshold"] else history["pairs"]
@@ -110,7 +112,10 @@ def study(pipe, home, source, plan, workers, size):
     root = home / f"study-{plan['number']:03d}"
     try:
         with patch.object(runner, "Scheduler", Remote):
-            r.run(root, source, plan, workers, size, (home / "STOP").exists)
+            execute = (
+                opponents.run if plan["preset"].endswith(opponents.SUFFIX) else r.run
+            )
+            execute(root, source, plan, workers, size, (home / "STOP").exists)
         report = a.read(root / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
     except Exception:  # noqa: BLE001 - relay study errors to the queue

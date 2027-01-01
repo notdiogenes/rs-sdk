@@ -12,6 +12,9 @@ PRESETS = {
     "combat-chains": "Combat · compare four equipment selection rules",
     "intent-chains": "Intent · compare four equipment selection rules",
     "joint-chains": "Joint · compare four equipment selection rules",
+    "intent-opponents-chains": "Intent · pooled selection with one vs four exploratory rivals",
+    "combat-opponents-chains": "Combat · pooled selection with one vs four exploratory rivals",
+    "joint-opponents-chains": "Joint · pooled selection with one vs four exploratory rivals",
     "intent": "Isolate intent changes at levels 22 and 30",
     "combat": "Isolate combat changes at levels 22 and 30",
     "repeat": "Repeat the level 30 study on fresh starts",
@@ -80,6 +83,8 @@ def drain(root, execute, stop):
                 return
             task["status"] = "running"
             key = task["preset"]
+            if key.endswith("-opponents-chains"):
+                raise ValueError("Opponent studies require the elastic dispatcher")
             plan = dict(
                 number=task["number"],
                 generations=task["generations"],

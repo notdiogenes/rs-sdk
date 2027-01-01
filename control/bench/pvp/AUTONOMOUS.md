@@ -18,7 +18,7 @@ Use **Download study JSON** or inspect matched comparisons in the signed-in port
 
 Distinct generation winners face the unchanged protocol 4 screen against hunter, runner and incumbent in that order. At most one frozen candidate enters the [independent Referee](wilderness_combat_referee.py) on disjoint seeds. A pass saves evidence only. Study files stay under `runs/research/study-001`. No study writes to the champion, deployment or other ledgers. The prior run remains resumable.
 
-Wait for the operator's nudge. Review the results and record the decision in [#235](https://github.com/notdiogenes/rs-sdk/issues/235) before designing another study. Use a new plan number and unused seed block. Already queued studies run between nudges. When the queue empties the worker exits. No timed review or promotion is scheduled.
+During an active research session, run complementary trials in the cloud workspace and keep the VPS queue supplied. Sleep between checkpoints when both pools are occupied, then review new results and record decisions in [#235](https://github.com/notdiogenes/rs-sdk/issues/235). Keep distinct seed reservations and record the engine and parent digests. Report different parents separately. When the VPS queue empties the dispatcher exits. No scheduling service or automatic promotion is enabled.
 
 ## Wilderness combat · protocol 4
 
@@ -421,3 +421,53 @@ selection rule across fresh replicates. Include ties and stalled branches.
 Checkpoints 2 and 4, by-depth, opponent, kit and behavior breakdowns are
 diagnostic. A validation win can still fail independent qualification.
 The study tests selection rules; it does not isolate opponent diversity.
+
+### Pooled selection with rotating opponents
+
+Studies 016–018 compare intent, combat and joint proposals respectively.
+Each is a separate paired experiment. Both branches use the same pooled
+point sum and timeout tiebreak from Studies 007–015. They share a starting
+policy, proposal directions, 64 new openings per generation, both seats,
+both equipment panels and depths 22 and 30. Each has nine policies including
+its own parent. After a split, mutations are relative to that branch's parent.
+
+Half the fights in each branch are against the incumbent. For the other half
+the [opponent study](opponents.py) draws four independent perturbations of
+the incumbent with the same generator and distribution as the original
+exploratory rival. All four are frozen before either branch plays.
+
+- **single** uses the first draw on all 64 openings.
+- **rotation** uses each draw on eight openings at each depth. The assignment
+  is identical across both seats, both equipment panels and all proposals.
+
+Each branch plays 4,608 fights per generation. Eight generations cost
+73,728 training fights per study. The number of opponents changes without
+increasing the incumbent weight or the per-branch fight budget. Check
+`exploratorySlotByBlock` for assignments and `effects[].byOpponent` for
+individual score changes. Rival 9 is the incumbent and 10–13 are draws
+0–3. Individual draw totals cover different numbers of starts across arms.
+
+The primary measure is generation 8 validation points for rotation minus
+single within each study, retaining ties and stalled parents. Report both
+deltas against the incumbent. Inspect generations 2 and 4, per-opponent
+and per-depth losses, timeouts and kit effects as diagnostics. One run per
+family is exploratory. A positive result warrants replication on fresh
+seeds before changing the selection default.
+
+The original runner still validates distinct checkpoints together only
+after training. Only one eligible frozen policy per study can reach the
+independent Referee on separate starts. Neither validation nor the verdict
+feeds the training branches. There are no tactical targets or reward
+changes. The new presets require the elastic dispatcher. Each new manifest
+pins the opponent module in addition to the existing runner and simulator.
+
+For the complementary [cloud pilot](opponent_pilot.py), run
+`python opponent_pilot.py runs/opponent-pilot intent --workers 5` from the
+pinned simulator with current helpers on the import path. Repeat for
+`joint` and `combat`. Use a separate directory without training ledgers.
+Reservations 991–993 are outside the VPS queue. This pilot rescores the
+same 16-opening matrix four ways with a single draw and once with rotation
+by opening modulo four. Test all distinct selections and the parent on
+32 fresh openings with four new draws plus the parent, both seats and
+equipment panels. Report matchups separately. This sensitivity test uses
+the clean benchmark parent and has no path to qualification.
