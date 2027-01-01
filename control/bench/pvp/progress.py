@@ -547,6 +547,10 @@ def research_snapshot(root, now):
                 else:
                     # 384 matched seeds x 12 fights plus 256 direct x 4.
                     row["goal"] = 5632
+    if "panelLimit" in data:
+        # Identical branches reuse panels, so the final fight count is adaptive.
+        row = phases["practice"]
+        row["goal"] = row["saved"] if data.get("practiceComplete") else None
     data.update(
         phases=phases,
         fights=total,

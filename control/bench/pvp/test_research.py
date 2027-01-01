@@ -223,3 +223,73 @@ class Research(TestCase):
                     4,
                     lambda: False,
                 )
+
+    def test_chain_choices(self):
+        def board(points):
+            return [dict(points=x, outcomes={}) for x in points]
+
+        x = board([0, 90, -500, 80, 40])
+        y = board([0, -300, 120, 25, 40])
+        self.assertEqual([r.chain_choice(k, x, y) for k in r.RULES], [1, 2, 3, 4])
+        self.assertEqual(r.chain_choice("both", x[:3], y[:3]), 0)
+
+    def test_chains_matched_resume_and_checkpoint_map(self):
+        plan = dict(self.plan, preset="combat-chains", generations=2)
+        seen = []
+
+        def play(folder, design, pool, pairs, workers, stop, *, held=False):
+            seen.append((folder.name, design, pool, held))
+
+            def end(i, s):
+                if folder.name == "validation":
+                    return "death"
+                if held:
+                    return "win" if i == 2 or (i == 3 and s % 2 == 0) else "death"
+                return "win" if i == 1 or (i == 3 and s % 2 == 0) else "death"
+
+            return [
+                dict(
+                    seed=seed,
+                    side=side,
+                    rival=k,
+                    trial=i,
+                    level=int(cell[-2:]),
+                    kit="native" if held else "competing",
+                    opening=[],
+                    loadout="fixture",
+                    end=end(i, seed),
+                    intent=[1, 0, 0],
+                    changes=0,
+                    returns=0,
+                    ticks=1,
+                )
+                for _, cell, start, count in design
+                for seed in range(start, start + count)
+                for side in (0, 1)
+                for i, k in pairs
+            ]
+
+        with (
+            patch.object(w, "play", side_effect=play),
+            patch.object(w, "finish"),
+            patch.object(w, "qualify") as ref,
+        ):
+            r.run(self.root, self.source, plan, 1, 4, lambda: len(seen) == 1)
+            self.assertEqual(a.read(self.root / "review.json")["phase"], "paused")
+            seen.clear()
+            r.run(self.root, self.source, plan, 1, 4, lambda: False)
+            ref.assert_not_called()
+        final = a.read(self.root / "review.json")
+        self.assertEqual(len(final["branches"]), 2)
+        self.assertEqual(
+            [d["winner"] for d in final["branches"][0].values()], [1, 2, 1, 3]
+        )
+        self.assertEqual(len(final["rounds"]), 8)
+        for a1, b1 in zip(seen[:-1:2], seen[1:-1:2]):
+            self.assertEqual(a1[1:3], b1[1:3])
+            self.assertEqual([a1[3], b1[3]], [False, True])
+        self.assertEqual(len(final["validation"]["checkpoints"]), 4)
+        self.assertEqual(
+            [c["index"] for c in final["validation"]["checkpoints"]], [1, 2, 1, 3]
+        )
+        self.assertEqual(a.read(self.source / "state.json"), self.state)

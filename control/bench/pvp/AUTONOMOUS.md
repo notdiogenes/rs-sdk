@@ -362,3 +362,56 @@ passing validation answers whether the observed practice gains transfer to
 diverse equipment conditional on the sampled opponents. Do not claim that
 this isolates changes in opponent distribution or proves causality beyond
 the paired simulated conditions.
+
+### Cross-host replay benchmark
+
+Select **Wilderness replay benchmark** in the research queue. The task times
+three `run_wilderness.trial((3,1,8), parent, 16)` runs and one additional run
+with the tuner's worker count (capped at current capacity). Use
+`wilderness.initial(Path(empty_temp_dir))` for the parent on both hosts.
+This excludes local training ledgers. Each trial starts fresh workers,
+warms up on 128 fights then times two 1,152-fight level 30 Wilderness rounds
+with policy changes, both seats and up to eight seeds per task.
+Check the parent hash, ordered warm + timed receipt digest and total ticks
+before comparing medians. Record the extra trial separately. It measures
+the configured worker count, not the maximum possible throughput.
+Only trial summaries persist. Pause takes effect at the trial boundary.
+The benchmark leaves the tuning profile, model and qualification unchanged.
+
+### Comparing equipment selection rules over time
+
+Each **four equipment selection rules** preset runs four training branches.
+All begin from the same champion. Every generation draws eight proposals
+per distinct parent, using the same random directions across branches.
+Test all nine policies on both equipment panels, with the same 64 new
+starts, two seats, depths 22 and 30, incumbent and a new exploratory rival.
+Branches with identical parents share panels. The four rules select by
+
+- **practice** — best score on normal practice equipment
+- **diverse** — best score on the diverse equipment generator
+- **pooled** — best sum over the two panels
+- **both** — largest minimum improvement over the branch parent, breaking
+  ties by summed improvement. Keep the parent if no proposal improves both.
+
+Combat and intent runs isolate their respective weights. Joint runs use
+the original Wilderness population with intent-only, combat plus intent,
+and pursuit/spells plus intent perturbations. No action is prescribed.
+The training roster and opening seeds are common within a generation.
+Each study has a separate seed reservation. Comparisons between different
+studies are replications or exploratory cross-family comparisons.
+
+For eight generations the minimum is 16 panels, the maximum 58 (first
+generation shared, then at most four pairs for each of seven generations).
+Each panel is 2,304 fights. The progress bar counts completed generations.
+After training, deduplicate checkpoints from generations 2, 4 and 8.
+Score all on one separate validation panel against hunter, runner and
+incumbent, then send at most one eligible candidate to the unchanged
+independent Referee. If all checkpoints equal the incumbent, report a
+zero change and skip redundant evaluation. No study promotes a policy.
+
+For review, use the final-generation validation point difference from the
+incumbent as the primary comparison. Compare within-study differences by
+selection rule across fresh replicates. Include ties and stalled branches.
+Checkpoints 2 and 4, by-depth, opponent, kit and behavior breakdowns are
+diagnostic. A validation win can still fail independent qualification.
+The study tests selection rules; it does not isolate opponent diversity.

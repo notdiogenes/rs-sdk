@@ -168,6 +168,125 @@ def audit(source):
     return history
 
 
+# Compare selection rules on the same observed data. All four branches
+# start at the incumbent. Reuse identical simulations before branches split.
+RULES = ("practice", "diverse", "pooled", "both")
+
+
+def chain_choice(rule, standard, diverse):
+    def delta(scores, index):
+        return scores[index]["points"] - scores[0]["points"]
+
+    if rule in ("practice", "diverse"):
+        scores = standard if rule == "practice" else diverse
+        return w.ranking(scores, range(len(scores)))
+    if rule not in ("pooled", "both"):
+        raise ValueError("Unknown selection rule")
+
+    def key(i):
+        x, y = delta(standard, i), delta(diverse, i)
+        if rule == "both":
+            return (min(x, y), x + y) if min(x, y) > 0 else (0, 0)
+        return (
+            x + y,
+            -sum(s[i]["outcomes"].get("timeout", 0) for s in (standard, diverse)),
+        )
+
+    return max(range(len(standard)), key=key)
+
+
+def chains(root, champion, plan, training, workers, stop, report, begin):
+    """Evolve four branches on common seeds. No validation information enters a branch."""
+    mode = plan["preset"].removesuffix("-chains")
+    current = dict.fromkeys(RULES, champion)
+    history = [champion]
+    report["checkpoints"] = []
+    report["branches"] = []
+    report["panelLimit"] = 2 + 2 * len(RULES) * (len(training) - 1)
+    for j, design in enumerate(training):
+        seed = design[0][2]
+        rival = w.population(champion, seed + 10000000, j, len(training))[1]
+        # Same exploratory opponent and perturbation directions across branches.
+        cache = {}
+        decisions = {}
+        for rule in RULES:
+            parent = current[rule]
+            digest = a.checkpoint_id(parent)
+            if digest not in cache:
+                variants = (
+                    {
+                        "parent": parent,
+                        **{
+                            f"Joint {i}": p
+                            for i, p in enumerate(
+                                w.population(parent, seed, j, len(training))[1:], 1
+                            )
+                        },
+                    }
+                    if mode == "joint"
+                    else proposals(parent, seed, j, dict(plan, preset=mode))
+                )
+                pool = list(variants.values())
+                n = len(pool)
+                ids = (n, n + 1)
+                pairs = [(i, k) for i in range(n) for k in ids]
+                panels = []
+                for diverse in (False, True):
+                    panel = "diverse" if diverse else "practice"
+                    folder = root / f"round-{len(report['rounds']) + 1:02d}"
+                    report.update(generation=j + 1, branch=rule, equipment=panel)
+                    begin("practice", folder)
+                    rows = w.play(
+                        folder,
+                        design,
+                        pool + [champion, rival],
+                        pairs,
+                        workers,
+                        stop,
+                        held=diverse,
+                    )
+                    scores = w.board(rows, n)
+                    result = dict(
+                        games=len(rows),
+                        ticks=sum(r["ticks"] for r in rows),
+                        generation=j + 1,
+                        equipment=panel,
+                        branch=rule,
+                        parent=digest,
+                        labels=list(variants),
+                        scores=scores,
+                        winner=w.ranking(scores, range(n)),
+                        effects=comparisons(rows, scores, ids),
+                        policyDigests=[a.checkpoint_id(p) for p in pool],
+                        rivalDigests=[a.checkpoint_id(p) for p in (champion, rival)],
+                    )
+                    w.finish(folder, result.copy())
+                    report["rounds"].append(result)
+                    panels.append(scores)
+                cache[digest] = (pool, panels, len(report["rounds"]) - 1)
+            pool, panels, first = cache[digest]
+            best = chain_choice(rule, *panels)
+            current[rule] = pool[best]
+            w.frozen(root / f"chain-{rule}-{j + 1:02d}.json", current[rule])
+            decisions[rule] = dict(
+                parent=digest,
+                policy=a.checkpoint_id(pool[best]),
+                winner=best,
+                panels=[first, first + 1],
+                deltas=[s[best]["points"] - s[0]["points"] for s in panels],
+            )
+            if j + 1 in (2, 4, len(training)):
+                if pool[best] not in history:
+                    history.append(pool[best])
+                report["checkpoints"].append(
+                    dict(generation=j + 1, rule=rule, index=history.index(pool[best]))
+                )
+        report["branches"].append(decisions)
+        a.write(root / "review.json", report)
+    report["practiceComplete"] = True
+    return history
+
+
 def study(root, state, plan, workers, stop, report):
     training, validation, matched, direct = schedule(plan)
     champion = state["champion"]
@@ -181,6 +300,9 @@ def study(root, state, plan, workers, stop, report):
         report.update(phase=phase, stage=stage.name)
         a.write(root / "review.json", report)
 
+    if plan.get("preset", "").endswith("-chains"):
+        history = chains(root, champion, plan, training, workers, stop, report, begin)
+        training = []
     for j, design in enumerate(training):
         folder = root / f"round-{j + 1:02d}"
         # Each transfer pair is an independent perturbation batch of the incumbent.
@@ -269,7 +391,12 @@ def study(root, state, plan, workers, stop, report):
             contenders.append(p)
     if len(contenders) == 1:
         report["outcome"] = "screened-out"
-        report["reason"] = "Incumbent won all generations"
+        if "checkpoints" in report:
+            report["reason"] = "All measured checkpoints equal the incumbent"
+            for checkpoint in report["checkpoints"]:
+                checkpoint["delta"] = 0
+        else:
+            report["reason"] = "Incumbent won all generations"
         return
     folder = root / "validation"
     begin("validation", folder)
@@ -291,6 +418,17 @@ def study(root, state, plan, workers, stop, report):
         winner=selected,
         generations=[history.index(p) for p in contenders],
     )
+    if "checkpoints" in report:
+        result["generations"] = [
+            next((c["generation"] for c in report["checkpoints"] if c["index"] == k), 0)
+            if k
+            else 0
+            for k in range(count)
+        ]
+        result["checkpoints"] = [
+            dict(c, delta=scores[c["index"]]["points"] - scores[0]["points"])
+            for c in report["checkpoints"]
+        ]
     w.finish(folder, result.copy())
     report["validation"] = result
     if selected is None:

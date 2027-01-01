@@ -7,8 +7,11 @@ import os
 import tempfile
 
 PRESETS = {
-    "benchmark": "Wilderness replay benchmark · 3 matched trials and 1 capacity trial",
     "balanced": "Compare specialist and intent changes at levels 22 and 30",
+    "benchmark": "Wilderness replay benchmark · 3 matched trials and 1 capacity trial",
+    "combat-chains": "Combat · compare four equipment selection rules",
+    "intent-chains": "Intent · compare four equipment selection rules",
+    "joint-chains": "Joint · compare four equipment selection rules",
     "intent": "Isolate intent changes at levels 22 and 30",
     "combat": "Isolate combat changes at levels 22 and 30",
     "repeat": "Repeat the level 30 study on fresh starts",
