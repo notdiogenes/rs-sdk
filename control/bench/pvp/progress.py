@@ -562,11 +562,11 @@ def study_snapshot(root, path, now):
         key: dict(saved=0, goal=None) for key in ("practice", "validation", "referee")
     }
     for stage in path.parent.iterdir():
-        if stage.name in ("validation", "referee") or stage.name.startswith("round-"):
+        if stage.name in ("validation", "referee") or stage.name.startswith(("round-", "validation-", "referee-")):
             games, fresh, _ = count(stage, load(stage / "result.json"), now)
             total += games
             recent += fresh
-            key = "practice" if stage.name.startswith("round-") else stage.name
+            key = "practice" if stage.name.startswith("round-") else stage.name.split("-")[0]
             row = phases[key]
             row["saved"] += games
             manifest = load(stage / "inputs.json")
@@ -584,7 +584,7 @@ def study_snapshot(root, path, now):
                 else:
                     # 384 matched seeds x 12 fights plus 256 direct x 4.
                     row["goal"] = 5632
-    if data.get("plan", {}).get("preset") == "architecture":
+    if data.get("plan", {}).get("preset") in ("architecture", "learning"):
         for key, goal in data["goals"].items():
             phases[key]["goal"] = goal
     if "panelLimit" in data:
