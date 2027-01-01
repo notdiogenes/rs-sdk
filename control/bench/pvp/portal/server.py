@@ -17,6 +17,10 @@ import sys
 import tempfile
 import time
 
+# With python -I the installed script directory is not on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tuning
+
 HOME = Path.home()
 DATA = HOME / ".local/share/rs-pvp"
 CONFIG = HOME / ".config/rs-pvp-portal"
@@ -152,8 +156,29 @@ def snapshot():
     current = (DATA / "current").resolve(strict=True)
     info = json.loads(invoke(CLI, "progress", "--json"))
     profile = current / "tuning.json"
-    winner = json.loads(profile.read_bytes())["winner"] if profile.exists() else None
-    info.update(activity=activity(), release=current.name[:12], tuning=winner)
+    info.update(activity=activity(), release=current.name[:12], tuning=None)
+    try:
+        report = json.loads(profile.read_bytes()) if profile.exists() else {}
+        if not isinstance(report, dict):
+            raise ValueError("Invalid tuning report")
+        winner = report.get("winner")
+        if winner and (
+            not isinstance(winner, dict)
+            or (
+                winner.get("config") is not None and not tuning.config(winner["config"])
+            )
+            or not isinstance(winner.get("fps", 0), (int, float))
+        ):
+            raise ValueError("Invalid winning configuration")
+        info["tuning"] = winner
+        info["benchmarks"] = tuning.diagnostics(
+            current,
+            info["activity"] == "tuning",
+            report,
+            (DATA / "current").lstat().st_mtime,
+        )
+    except (OSError, ValueError, TypeError, IndexError, KeyError, OverflowError):
+        info["benchmarks"] = {"status": "unavailable"}
     return info
 
 

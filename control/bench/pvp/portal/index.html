@@ -18,7 +18,17 @@ strong{display:block;font-size:28px;letter-spacing:-.8px;font-variant-numeric:ta
 table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:12px 0}th,td{padding:10px 0;border-top:1px solid var(--stroke)}th{font-size:13px;color:var(--muted)}th:first-child,td:first-child{text-align:left}
 .good,#activity{color:var(--green)}.bad{color:var(--red)}#activity{border:1px solid #337b6b;padding:6px 16px;border-radius:30px;text-transform:capitalize}
 #notice{min-height:23px}#checks p,#history p{font:14px/1.5 monospace}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}main{padding:16px}section{padding:12px}strong{font-size:23px}table{font-size:13px}h1{font-size:26px}}
+#benchmarks{margin-top:14px}#benchmarks h2{margin:0}#benchmarks h3{font-size:16px;margin:18px 0 6px}
+#benchmarks strong{font-size:clamp(18px,3vw,24px)}#benchmarks table{white-space:nowrap}#benchmarks :is(td,th){padding:9px 6px}
+#benchmarks progress{width:100%;height:10px;accent-color:var(--green);margin:12px 0 16px}
+.scroll{overflow:auto}.late{color:#facb76}
+@media(max-width:760px){
+#benchmarks table tr{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--stroke);padding:10px 0;row-gap:8px}
+#benchmarks table tr:first-child{display:none}
+#benchmarks table td{border:0;padding:0;text-align:left}
+#benchmarks table td:first-child{grid-column:1/-1;font-weight:600}
+#benchmarks table td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px}
+.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}main{padding:16px}section{padding:12px}strong{font-size:23px}table{font-size:13px}h1{font-size:26px}}
 </style><main>
 <header><span class="brand">RS SDK &nbsp; / &nbsp; Training</span><button hidden id="logout">Sign out</button></header>
 <form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
@@ -30,12 +40,13 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button></div></div>
 <p id="profile"></p><p id="notice" role="status"></p></section>
+<section id="benchmarks" hidden></section>
 <div class="grid split"><section id="scores"></section>
 <div><section id="checks"></section><br><section id="history"></section></div></div>
 <p id="foot"></p></div></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
-let csrf='',pending=false,loading=false
+let csrf='',pending=false,loading=false,interval=30000,next=0
 for(let i=1;i<=6;i++) $('mode').add(new Option(i+' worker'+(i>1?'s':''),i))
 function showLogin(on){
   $('login').hidden=!on
@@ -63,7 +74,74 @@ function rates(title,r,label){
     element(tr,'td',(v.delta_pp>0?'+':'')+v.delta_pp.toFixed(2),v.delta_pp<0?'bad':'good')
   }
 }
+function duration(seconds){
+  if(seconds==null)return '—'
+  const n=Math.max(0,Math.round(seconds))
+  return Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s'
+}
+function benchmarks(b){
+  const panel=$('benchmarks')
+  const scrollLeft=panel.querySelector('.scroll')?.scrollLeft||0
+  panel.replaceChildren()
+  panel.hidden=!b
+  if(!b)return
+  const running=b.status==='running',done=b.status==='complete'
+  const title=element(panel,'div','','flex')
+  element(title,'h2',running?'Live tuning':'Tuning results')
+  if(b.status==='unavailable')return element(panel,'p','Diagnostics unavailable. Check the tuning log.','bad')
+  const rows=b.rows,stock=rows[0],board=rows.map((row,i)=>({...row,n:i+1}))
+  board.sort((a,b)=>a.seconds-b.seconds)
+  const label=c=>c?c[0]+' workers · '+c[1]+' field job'+(c[1]>1?'s':'')+' · '+c[2]+' seeds':'Original scheduler'+(b.reference?' · '+b.reference+' workers':'')
+  const relative=row=>((row.fps/stock.fps-1)*100)
+  const change=row=>(relative(row)>0?'+':'')+pct(relative(row))
+  const age=Math.max(0,b.now-b.last)
+  element(title,'b',running?(b.number?'Trial '+b.number+' of up to '+b.total:'In progress'):done?rows.length+' trials completed':'Stopped',b.error?'bad':'good')
+  if(running){
+    element(panel,'p',b.number?label(b.current):'Waiting for benchmark details. Older terminal runs may only show batch counts until completion.')
+    const bar=element(panel,'progress','')
+    bar.setAttribute('aria-label','Completed benchmark fights')
+    bar.max=1728
+    if(b.fights!=null)bar.value=b.fights
+    const metrics=element(panel,'div','','grid')
+    for(const [k,v,note] of [
+      ['Trial fights',b.fights==null?'—':fmt(b.fights)+' / 1,728','Completed batches'],
+      ['Fights/s',b.fps?.toFixed(2)??'—','Trial average'],
+      ['Elapsed',duration(b.elapsed),'This trial '+duration(b.trialElapsed)],
+      ['Est. remaining',duration(b.eta),b.eta==null?'Collecting timings':'Assumes '+b.total+' trials']
+    ]){
+      const box=element(metrics,'div','')
+      element(box,'small',k);element(box,'strong',v);element(box,'p',note)
+    }
+    element(panel,'p','Calibration fights do not train the model. '+(b.number===1?'This trial sets the baseline.':b.error?'':'Combat parity pending until the trial finishes.'))
+  }
+  const activity=new Date(b.last*1000).toLocaleString()
+  element(panel,'p',done?'Saved '+activity+' · '+duration(b.elapsed)+' benchmark time':
+    'Last activity '+activity+(running?' · '+duration(age)+' ago':''),running&&age>=120?'late':'')
+  if(running&&age>=120)element(panel,'p','No new batch or trial reported for two minutes. Check the tuning log.','late')
+  if(!running&&!done&&b.number)element(panel,'p','Trial '+b.number+' · '+label(b.current))
+  if(b.error)element(panel,'p',b.error,'bad').setAttribute('role','alert')
+  if(!stock)return
+  const lead=board[0]
+  const verified=rows.every(r=>r.digest===stock.digest)
+  if(!verified)element(panel,'p','Combat parity failed. Results differ from the original scheduler.','bad')
+  else element(panel,'h3',(done?'Winner':running?'Fastest so far':'Fastest completed')+' · '+label(lead.config)+' · '+change(lead)+' vs original')
+  const wrap=element(panel,'div','','scroll')
+  const table=element(wrap,'table','')
+  const head=element(table,'tr','')
+  const columns=['Configuration','Trial','Fights','Time','Fights/s','vs original','Parity']
+  for(const name of columns)element(head,'th',name)
+  for(const row of board){
+    const tr=element(table,'tr','')
+    for(const v of [label(row.config),row.n,fmt(row.fights),row.seconds.toFixed(1)+'s',row.fps.toFixed(2)])element(tr,'td',v)
+    element(tr,'td',change(row),relative(row)>0?'good':relative(row)<0?'bad':'')
+    const ok=row.digest===stock.digest
+    element(tr,'td',row.n===1?'Baseline':ok?'Pass':'Fail',row.n===1?'':ok?'good':'bad')
+    for(let i=1;i<columns.length;i++)tr.cells[i].dataset.label=columns[i]
+  }
+  wrap.scrollLeft=scrollLeft
+}
 function draw(d){
+  benchmarks(d.benchmarks)
   const {status:s,activity:a,tuning:t,validation:v,referee:r,host:h}=d
   $('phase').textContent='Last report · '+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+d.rounds:'')+(d.stop_requested&&a==='training'?' · pause requested':'')
   $('activity').textContent=a
@@ -72,7 +150,7 @@ function draw(d){
   $('mode').options[0].disabled=!t
   if(!t&&$('mode').value==='auto')$('mode').value='2'
   $('resume').disabled=$('mode').disabled
-  $('profile').textContent=t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field jobs, '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
+  $('profile').textContent=t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
   $('cards').replaceChildren()
   for(const [key,value,note] of [
     ['Saved fights',fmt(d.fights),d.fps.toFixed(2)+' fights/s · 5 min'],
@@ -94,7 +172,8 @@ function draw(d){
   else element($('checks'),'p','No evaluation yet.')
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
   for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
-  $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every 30s'
+  interval=a==='tuning'?5000:30000
+  $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every '+interval/1000+'s'
 }
 async function api(route,data){
   const res=await fetch('/api/'+route,data?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':csrf},body:JSON.stringify(data)}:{})
@@ -111,7 +190,7 @@ async function refresh(){
     const msg=await api('progress')
     if(msg){csrf=msg.csrf;draw(msg.progress);showLogin(false)}
   }catch(e){showLogin(true);$('error').textContent=e.message}
-  finally{loading=false}
+  finally{loading=false;next=Date.now()+interval}
 }
 $('login').onsubmit=async e=>{
   e.preventDefault()
@@ -131,5 +210,5 @@ for(const id of ['pause','resume','tune'])$(id).onclick=async()=>{
   finally{pending=false;await refresh()}
 }
 refresh()
-setInterval(()=>{if(csrf&&!pending)refresh()},30000)
+setInterval(()=>{if(csrf&&!pending&&Date.now()>=next)refresh()},500)
 </script></html>

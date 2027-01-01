@@ -46,9 +46,25 @@ The [portal](portal/server.py) stores the scrypt salt and verifier in `~/.config
 
 For an installed portal run `rs-pvp sync && rs-pvp portal update`. This restarts only the portal, preserving jobs, password and HTTPS configuration. Sign in once after upgrading from the old memory-only sessions.
 
-The dashboard refreshes every 30 seconds while open. It shows host activity separately from the last saved search phase. Tune benchmarks the release and returns to idle. Use Resume with tuned settings or a fixed worker count to run continuously. Pause lets the trainer finish active blocks. Web jobs run independently as user services. The portal exposes no release changes, shell, file editing or deployment controls.
+The dashboard refreshes every five seconds during tuning and every 30 seconds otherwise. It shows host activity separately from the last saved search phase. Tune benchmarks the release and returns to idle. Use Resume with tuned settings or a fixed worker count to run continuously. Pause lets the trainer finish active blocks. Web jobs run independently as user services. The portal exposes no release changes, shell, file editing or deployment controls.
 
 For diagnostics use `journalctl --user -u rs-pvp-portal.service` or `journalctl --user -u 'rs-pvp-job@*.service'`. To take the portal backend offline, run `systemctl --user disable --now rs-pvp-portal.service`. Test authentication and controls locally with `python3.12 -m unittest discover -s control/bench/pvp/portal` from the repository root.
+
+### Live tuning diagnostics
+
+Use a second SSH session as the training user. Keep the original terminal open if it launched the job.
+
+```sh
+rs-pvp sync && rs-pvp portal update
+```
+
+Reload the browser tab. This updates only the portal from the synced checkout. It leaves the running tuner, selected release, checkpoints and saved profile in place. Skip `prepare`. For future terminal runs, install the launcher with `rs-pvp update-launcher` once the current tune finishes. This adds an owner-only `~/.local/share/rs-pvp/current/tuning.log` replaced at the start of each tune. The runner fingerprint stays the same in this update.
+
+The panel reads the current trial number and configuration from that log or the training account's `rs-pvp-job@tune.service` journal. It counts complete simulator batches under the tuner's temporary directory and ignores partial files. The count advances in steps. A run launched from an older terminal launcher may show only elapsed time, batch counts and trial speed until the profile is saved. Unavailable logs or a separate temporary directory can limit the live view. The saved profile supplies completed results even when logs are missing.
+
+Throughput is completed fights divided by seconds in this trial. Estimated time remaining uses current throughput for unfinished fights and average completed trial time for future trials, assuming the full nine trials. The first trial supplies the initial estimate. Low memory can reduce the number of trials. Two minutes without a completed batch or new trial triggers an advisory. Check the launch terminal or `journalctl --user -u rs-pvp-job@tune.service -n 50` for details.
+
+The leaderboard ranks timings, shows percentage throughput change from the original scheduler, and compares each trial's ordered fight digest to the baseline. A failed comparison stops tuning without replacing the saved profile. The tuning test uses temporary fights and never adds to training totals. Portal-launched tuning returns to idle. Choose **Tuned settings** and **Resume** to train with the saved winner.
 
 ## Upgrade a pinned search
 

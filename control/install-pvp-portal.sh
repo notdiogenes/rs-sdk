@@ -32,9 +32,15 @@ if [[ ${1:-} == update ]]; then
     scratch=$(mktemp -d)
     trap 'rm -rf -- "$scratch"' EXIT
     cp "$app"/{server.py,index.html} "$scratch/"
-    install -m 0600 "$src"/{server.py,index.html} "$app/"
+    if [[ -f "$app/tuning.py" ]]; then cp "$app/tuning.py" "$scratch/"; fi
+    install -m 0600 "$src"/{tuning.py,server.py,index.html} "$app/"
     if ! systemctl --user restart rs-pvp-portal.service || ! portal_ready; then
         install -m 0600 "$scratch"/{server.py,index.html} "$app/"
+        if [[ -f "$scratch/tuning.py" ]]; then
+            install -m 0600 "$scratch/tuning.py" "$app/"
+        else
+            rm -f "$app/tuning.py"
+        fi
         systemctl --user restart rs-pvp-portal.service
         die "Portal update failed. Restored previous version."
     fi
@@ -120,7 +126,7 @@ else
     apply_site
 fi
 sudo "$certbot" certonly --webroot -w /usr/share/nginx/html --cert-name rs-pvp-training -d "$host" --keep-until-expiring
-install -m 0600 "$src"/{server.py,index.html} "$app/"
+install -m 0600 "$src"/{tuning.py,server.py,index.html} "$app/"
 printf '%s\n' "$host" >"$config/hostname"
 cat > "$units/rs-pvp-portal.service" <<'EOF'
 [Unit]

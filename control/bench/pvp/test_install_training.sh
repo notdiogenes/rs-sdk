@@ -93,6 +93,9 @@ grep -q 'enable --now rs-pvp-sync.timer' "$HOME/systemctl.log"
 first=$(readlink "$data/current")
 [[ $("$cli" run --cycles 1) == 'autonomous.py run --cycles 1' ]]
 [[ $("$cli" tune) == tune ]]
+[[ $(stat -c %a "$first/tuning.log") == 600 ]]
+grep -q '^Started [0-9]' "$first/tuning.log"
+grep -qx 'tune' "$first/tuning.log"
 [[ $("$cli" run --auto --cycles 1) == 'run --cycles 1' ]]
 reject() { if "$@"; then echo "Unexpected success $*" >&2; exit 1; fi; }
 

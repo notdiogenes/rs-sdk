@@ -122,3 +122,23 @@ class Portal(unittest.TestCase):
             invoke.assert_called_once_with(
                 "systemctl", "--user", "start", "rs-pvp-job@4.service"
             )
+
+    def test_authenticated_benchmarks(self):
+        self.csrf = self.login()
+        current = self.root / "current"
+        current.mkdir()
+        profile = current / "tuning.json"
+        baseline = dict(
+            config=None, seconds=100, fps=17.28, fights=1728, digest="f" * 64
+        )
+        profile.write_text(json.dumps(dict(winner=baseline, trials=[baseline])))
+        with patch.object(s, "invoke", return_value='{"fights":43008}'), patch.object(
+            s.tuning, "journal", return_value=[]
+        ):
+            report = self.call("progress")[1]["progress"]
+            self.assertEqual(report["benchmarks"]["status"], "complete")
+            self.assertEqual(report["benchmarks"]["rows"], [baseline])
+            profile.write_text("{")
+            report = self.call("progress")[1]["progress"]
+            self.assertEqual(report["benchmarks"]["status"], "unavailable")
+            self.assertEqual(report["fights"], 43008)

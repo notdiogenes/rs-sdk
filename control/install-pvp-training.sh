@@ -256,7 +256,14 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
     if [[ $action == tune || ( $action == run && ${1:-} == --auto ) ]]; then
-        if [[ $action == run ]]; then shift; fi
+        if [[ $action == run ]]; then
+            shift
+        else
+            # Keep the runner and its fingerprint unchanged. Mirror one run for
+            # the portal even when tuning from a terminal without a user journal.
+            printf 'Started %s\n' "$(date +%s.%N)" >"$selected/tuning.log"
+            exec > >(exec 8>&-; tee -a "$selected/tuning.log") 2>&1
+        fi
         exec "$selected/venv/bin/python" -I -B "$launcher-speed.py" "$action" "$@"
     fi
     if [[ $action == progress ]]; then
