@@ -85,7 +85,7 @@ for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
-cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses}.py control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses,rs_pvp_referee}.py control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -115,6 +115,7 @@ rm "$tmp/fail"
     flock 8
     rm "$HOME/.local/bin/rs-pvp-near-misses.py"
     "$cli" update-launcher
+    cmp "$HOME/.local/bin/rs_pvp_referee.py" "$data/main/control/bench/pvp/rs_pvp_referee.py"
     cmp "$HOME/.local/bin/rs-pvp-near-misses.py" "$data/main/control/bench/pvp/near_misses.py"
     report=$("$cli" progress --json)
     grep -q '"cycles": 0' <<<"$report"

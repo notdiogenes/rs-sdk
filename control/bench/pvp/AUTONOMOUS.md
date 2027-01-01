@@ -46,9 +46,23 @@ The [portal](portal/server.py) stores the scrypt salt and verifier in `~/.config
 
 For an installed portal run `rs-pvp sync && rs-pvp portal update`. This restarts only the portal, preserving jobs, password and HTTPS configuration. Sign in once after upgrading from the old memory-only sessions.
 
-The dashboard refreshes every five seconds during tuning and every 30 seconds otherwise. It shows host activity separately from the last saved search phase. Tune benchmarks the release and returns to idle. Use Resume with tuned settings or a fixed worker count to run continuously. Pause lets the trainer finish active blocks. Web jobs run independently as user services. The portal exposes no release changes, shell, file editing or deployment controls.
+The dashboard refreshes every three seconds during updates, every five seconds during tuning and every 30 seconds otherwise. It shows host activity separately from the last saved search phase. Tune benchmarks the release and returns to idle. Use Resume with tuned settings or a fixed worker count to run continuously. Pause lets the trainer finish active blocks. Web jobs run independently as user services. The update control accepts no command, branch or path arguments. The selected training release stays pinned.
 
 For diagnostics use `journalctl --user -u rs-pvp-portal.service` or `journalctl --user -u 'rs-pvp-job@*.service'`. To take the portal backend offline, run `systemctl --user disable --now rs-pvp-portal.service`. Test authentication and controls locally with `python3.12 -m unittest discover -s control/bench/pvp/portal` from the repository root.
+
+### Upgrade to the expanded Referee
+
+Use a second SSH session as the training account for this first upgrade. Keep any original training terminal open.
+
+```sh
+rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update
+```
+
+Refresh the portal. If training is active, request **Pause** once and wait for **Idle** and a **paused** report. Select **Tuned settings** and click **Resume** once, or use `rs-pvp run --auto` in SSH. A fixed-worker run can use the same worker count as before. Keep the pinned release and tuning profile. Skip `prepare` and `tune`.
+
+The active trainer must restart once to load a new launcher. Any cycle that already started on the old schedule finishes with its original Referee. The next new cycle shows **Referee plan** in the portal and `rs-pvp progress`. The previous qualification remains visible with its actual start count until a new candidate qualifies for testing.
+
+For later updates, use **Sync & update** and confirm in the signed-in portal. This runs exactly the three commands above in the separate `rs-pvp-job@update.service` user job. It fast-forwards the clean main checkout, installs launcher helpers and restarts the portal. It leaves training and tuning running. The browser reconnects and shows the installed revision. This action does not run `prepare`, retune, change the pinned checkout or restart the trainer. If a step fails the job stops and reports the step. Earlier successful steps can remain installed. Inspect `journalctl --user -u rs-pvp-job@update.service -n 50` for diagnostics.
 
 ### Live tuning diagnostics
 
@@ -144,8 +158,22 @@ The default run repeats until stopped. A subsequent run resumes the same search.
 
 1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation starts with 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
 2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 384 matched starts across all three venues. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
-3. The [Referee](v164_equipment_referee.py) uses 416 fresh seeds and 3,200 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
+3. The [expanded Referee](rs_pvp_referee.py) uses 704 fresh seeds and at least 7,808 fights. All six checks must pass. These cover the two positive paired lower bounds for Duel and all combat, no venue loss, no kit-group loss, a direct-play win advantage and no extra combat timeouts. A rejection leaves the previous local champion unchanged.
 4. The next cycle uses a new seed reservation. Repeated screening can produce chance successes. Treat any breakthrough as a candidate for independent confirmation before a release.
+
+### Expanded Referee
+
+The expanded schedule applies only to independent qualification. Self-play, validation, the two frozen Escape and Pursuit roles and the [six promotion checks](v164_equipment_referee.py#L215-L229) retain their previous rules.
+
+| Comparison | Starts per model | Opponents |
+|---|---:|---|
+| Matched combat | 192 per venue per rival | v15.3, v16, v16.3, historical v16.4, patched v16.5 and each distinct earlier autonomous breakthrough |
+| Direct | 256 per venue, 768 total | Challenger and patched v16.5 face each other |
+| Frozen Escape and Pursuit | 256 combined | Original v15.3 and v16.3 controls |
+
+Both models face the same matched opponents, including a patched v16.5 mirror for the baseline. With five rivals, each model gets 2,880 matched starts. Each additional champion adds 576 per model. The direct comparison uses separate seeds and is excluded from the venue totals. The CLI and portal show results by matched opponent. Per-opponent results are diagnostic. The original gate still applies to the aggregate, venue, kit, direct and timeout metrics.
+
+The launcher records the roster and checkpoint digests in `referee-plan.json` before self-play. A changed plan stops resume. Only previously promoted policies enter the archive. Referee scores never guide mutations. Every extra training block stays beyond the reserved qualification seeds. Legacy cycles use their original 416 seeds, 3,200 fights and 192 direct starts per model.
 
 ### Near-miss population
 

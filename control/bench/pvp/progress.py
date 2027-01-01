@@ -86,13 +86,24 @@ def validation(data):
 
 def referee(data):
     rates = {}
-    for key in ("combat", *VENUES, "direct"):
+    opponents = {}
+    names = data.get("opponents", [])
+    for key in ("combat", *VENUES, "direct", *("against/" + n for n in names)):
         row = data["comparison"][key]
         a, b = row["incumbent"], row["challenger"]
         if a["starts"] != b["starts"]:
             raise ValueError("Unequal Referee coverage")
-        rates[key] = compare(a["success"], b["success"], a["starts"])
-    return dict(candidate=data["candidate"], rates=rates, checks=data["checks"])
+        row = compare(a["success"], b["success"], a["starts"])
+        if key.startswith("against/"):
+            opponents[key[8:]] = row
+        else:
+            rates[key] = row
+    return dict(
+        candidate=data["candidate"],
+        rates=rates,
+        checks=data["checks"],
+        opponents=opponents,
+    )
 
 
 def population_status(root, status, state):
@@ -159,6 +170,11 @@ def snapshot(root, now):
         rounds=state.get("rounds"),
         champion=state.get("digest"),
         population=population_status(root, status, state),
+        referee_plan=(
+            load(root / f"cycle-{state['next']:06d}/referee-plan.json")
+            if "next" in state
+            else None
+        ),
         stop_requested=(root / "STOP").exists(),
         fights=sum(counts.values()),
         stages=counts,
@@ -204,7 +220,9 @@ def table(title, rates, label):
     for key, row in rates.items():
         games = row["games"]
         a, b = (row[k] / games for k in ("baseline", "candidate"))
-        name = {"combat": "All combat", "direct": "Head-to-head"}.get(key, key.title())
+        name = {"combat": "All combat", "direct": "Head-to-head"}.get(
+            key, key.title() if key in VENUES else key
+        )
         print(f"{name:15} {a:14.2%} {b:14.2%} {row['delta_pp']:+8.2f} pp {games:11,}")
 
 
@@ -237,6 +255,11 @@ def display(data, full):
         f"Cycles done   {data['cycles']:,}  |  "
         + "  ·  ".join(f"{k} {v}" for k, v in data["outcomes"].items())
     )
+    plan = data.get("referee_plan")
+    if plan:
+        print(
+            f"Referee plan  {len(plan['opponents'])} opponents · {plan['direct']} direct starts per model"
+        )
     pop = data["population"]
     if pop:
         n = len(pop["sources"])
@@ -278,6 +301,8 @@ def display(data, full):
             ref["rates"],
             "Challenger",
         )
+        if ref.get("opponents"):
+            table("Matched opponents", ref["opponents"], "Challenger")
         checks = ref["checks"]
         print(f"Checks passed {sum(checks.values())}/{len(checks)}")
         for passed, label in [(True, "Passed"), (False, "Failed")]:

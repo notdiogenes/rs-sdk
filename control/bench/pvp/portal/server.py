@@ -157,11 +157,68 @@ def activity():
     return "busy"
 
 
+UPDATE_STEPS = {
+    "sync": ("sync",),
+    "launcher": ("update-launcher",),
+    "portal": ("portal", "update"),
+}
+
+
+def update_state():
+    try:
+        state = json.loads((DATA / "portal-update.json").read_bytes())
+    except FileNotFoundError:
+        return {}
+    if (
+        state["stage"] in ("queued", *UPDATE_STEPS)
+        and time.time() - state["time"] > 600
+    ):
+        state["stage"] = "interrupted"
+    return state
+
+
+def publish_update(stage, **info):
+    with tempfile.NamedTemporaryFile(dir=DATA, delete=False, mode="w") as f:
+        json.dump(dict(stage=stage, time=time.time(), **info), f)
+    os.replace(f.name, DATA / "portal-update.json")
+
+
+def update():
+    # A separate user job survives the portal's own restart. Neither the
+    # command names nor the checkout are selectable by the HTTP caller.
+    with (DATA / "portal-update.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        revision = ""
+        for step, args in UPDATE_STEPS.items():
+            publish_update(step, revision=revision)
+            try:
+                subprocess.run(
+                    [CLI, *args],
+                    check=True,
+                    timeout=180,
+                    stdin=subprocess.DEVNULL,
+                    env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+                )
+                if step == "sync":
+                    revision = invoke(
+                        "git", "-C", DATA / "main", "rev-parse", "HEAD"
+                    ).strip()[:12]
+            except (OSError, subprocess.SubprocessError):
+                publish_update("failed", failed=step, revision=revision)
+                raise
+        publish_update("complete", revision=revision)
+
+
 def snapshot():
     current = (DATA / "current").resolve(strict=True)
     info = json.loads(invoke(CLI, "progress", "--json"))
     profile = current / "tuning.json"
-    info.update(activity=activity(), release=current.name[:12], tuning=None)
+    info.update(
+        activity=activity(),
+        release=current.name[:12],
+        tuning=None,
+        update=update_state(),
+    )
     try:
         report = json.loads(profile.read_bytes()) if profile.exists() else {}
         if not isinstance(report, dict):
@@ -193,6 +250,16 @@ def control(action):
             return 409, "No active trainer to pause."
         invoke(CLI, "stop")
         return 202, "Pause requested. Active blocks will finish."
+    if update_state().get("stage") in ("queued", *UPDATE_STEPS):
+        return 409, "An update is already running."
+    if action == "update":
+        publish_update("queued")
+        try:
+            invoke("systemctl", "--user", "start", "rs-pvp-job@update.service")
+        except (OSError, subprocess.SubprocessError):
+            publish_update("failed", failed="job submission")
+            raise
+        return 202, "Update submitted. The portal will reconnect automatically."
     if action not in JOBS:
         return 400, "Unknown control."
     if busy():
@@ -305,6 +372,8 @@ if __name__ == "__main__":
     os.umask(0o077)
     if sys.argv[1:] == ["password"]:
         password_prompt()
+    elif sys.argv[1:] == ["job", "update"]:
+        update()
     elif sys.argv[1] == "job":
         os.execv(CLI, [str(CLI), *JOBS[sys.argv[2]]])
     else:

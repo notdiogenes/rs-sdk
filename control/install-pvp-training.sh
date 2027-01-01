@@ -217,6 +217,8 @@ install_launcher() (
     install -m 0700 "$0" "$staging/rs-pvp"
     install -m 0600 "$(dirname "$source")/speed.py" "$staging/rs-pvp-speed.py"
     install -m 0600 "$(dirname "$source")/near_misses.py" "$staging/rs-pvp-near-misses.py"
+    install -m 0600 "$(dirname "$source")/rs_pvp_referee.py" "$staging/rs_pvp_referee.py"
+    mv -Tf "$staging/rs_pvp_referee.py" "$HOME/.local/bin/rs_pvp_referee.py"
     mv -Tf "$staging/rs-pvp-near-misses.py" "$launcher-near-misses.py"
     mv -Tf "$staging/rs-pvp-speed.py" "$launcher-speed.py"
     mv -Tf "$staging/rs-pvp-progress.py" "$launcher-progress.py"

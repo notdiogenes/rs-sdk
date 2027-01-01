@@ -34,19 +34,19 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
 <label>Portal password<input type="password" autocomplete="current-password" required id="password" maxlength="128"></label><button class="primary">Sign in</button><p class="bad" id="error" role="alert"></p></form>
 <div id="panel" hidden>
-<div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p></div><b id="activity"></b></div>
+<div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section><div class="flex"><h2>Training controls</h2><div class="flex">
 <select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option></select>
-<button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button></div></div>
-<p id="profile"></p><p id="notice" role="status"></p></section>
+<button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
+<p id="profile"></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
 <section id="benchmarks" hidden></section>
 <div class="grid split"><section id="scores"></section>
 <div><section id="checks"></section><br><section id="history"></section></div></div>
 <p id="foot"></p></div></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
-let csrf='',pending=false,loading=false,interval=30000,next=0
+let upgrading=false,csrf='',pending=false,loading=false,interval=30000,next=0
 for(let i=1;i<=6;i++) $('mode').add(new Option(i+' worker'+(i>1?'s':''),i))
 function showLogin(on){
   $('login').hidden=!on
@@ -68,7 +68,7 @@ function rates(title,r,label){
   for(const v of ['Win rate','v16.5',label,'Δ pp'])element(head,'th',v)
   for(const [k,v] of Object.entries(r)){
     const tr=element(table,'tr','')
-    element(tr,'td',({combat:'All combat',direct:'Head-to-head',arena:'Arena',duel:'Duel',wilderness:'Wilderness'})[k])
+    element(tr,'td',({combat:'All combat',direct:'Head-to-head',arena:'Arena',duel:'Duel',wilderness:'Wilderness'})[k]??k)
     element(tr,'td',pct(100*v.baseline/v.games))
     element(tr,'td',pct(100*v.candidate/v.games))
     element(tr,'td',(v.delta_pp>0?'+':'')+v.delta_pp.toFixed(2),v.delta_pp<0?'bad':'good')
@@ -150,6 +150,9 @@ function draw(d){
   }
   $('runError').hidden=!s.error
   $('runError').textContent=s.error||''
+  const plan=d.referee_plan
+  $('plan').hidden=!plan
+  if(plan)$('plan').textContent='Referee plan · '+plan.opponents.length+' opponents · '+plan.direct+' head-to-head starts per model'
   const pop=d.population
   $('parents').hidden=!pop
   if(pop){
@@ -158,8 +161,17 @@ function draw(d){
     const wins=pop.generations?' · variants won '+pop.wins+'/'+pop.generations+' generations':''
     $('parents').textContent=n?'Near misses · '+n+' parent'+(n===1?'':'s')+source+wins:'Near misses · waiting for a validation winner'
   }
+  const u=d.update||{}, stages={queued:'Update queued…',sync:'Syncing main…',launcher:'Installing launcher…',portal:'Restarting portal…'}
+  const wasUpdating=upgrading
+  upgrading=Object.hasOwn(stages,u.stage)
+  $('update').disabled=upgrading||pending
+  $('updateState').hidden=!u.stage
+  $('updateState').className=upgrading?'late':u.stage==='complete'?'good':'bad'
+  $('updateState').textContent=stages[u.stage]??(u.stage==='complete'?'Updated to '+u.revision+' · Restart training to load any new trainer code.':u.stage==='failed'?'Update failed at '+u.failed+'. Check the update job log.':'Update interrupted. Check the update job log.')
+  if(wasUpdating&&u.stage==='complete'){location.reload();return}
+  if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
-  $('mode').disabled=$('tune').disabled=pending||a!=='idle'
+  $('mode').disabled=$('tune').disabled=pending||upgrading||a!=='idle'
   $('pause').disabled=pending||a!=='training'||d.stop_requested
   $('mode').options[0].disabled=!t
   if(!t&&$('mode').value==='auto')$('mode').value='2'
@@ -182,13 +194,17 @@ function draw(d){
     rates('Validation · cycle '+v.cycle,v.champion,'Champion')
     if(v.selected)rates('Selected policy',v.selected,'Selected')
   }else element($('scores'),'p','Waiting for validation.')
-  if(r)rates('Referee · cycle '+r.cycle,r.rates,'Challenger')
+  if(r){
+    rates('Referee · cycle '+r.cycle,r.rates,'Challenger')
+    element($('scores'),'p',fmt(r.rates.direct.games)+' head-to-head starts per model')
+    if(r.opponents&&Object.keys(r.opponents).length)rates('Matched opponents',r.opponents,'Challenger')
+  }
   element($('checks'),'h2','Referee checks'+(r?' · '+Object.values(r.checks).filter(Boolean).length+'/6':''))
   if(r)for(const [k,ok] of Object.entries(r.checks))element($('checks'),'p',(ok?'PASS  ':'FAIL  ')+k,ok?'good':'bad')
   else element($('checks'),'p','No evaluation yet.')
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
   for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
-  interval=a==='tuning'?5000:30000
+  interval=upgrading?3000:a==='tuning'?5000:30000
   $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every '+interval/1000+'s'
 }
 async function api(route,data){
@@ -205,7 +221,10 @@ async function refresh(){
   try{
     const msg=await api('progress')
     if(msg){csrf=msg.csrf;draw(msg.progress);showLogin(false)}
-  }catch(e){showLogin(true);$('error').textContent=e.message}
+  }catch(e){
+    if(upgrading&&csrf){$('notice').textContent='Reconnecting to the portal…';interval=2500}
+    else {showLogin(true);$('error').textContent=e.message}
+  }
   finally{loading=false;next=Date.now()+interval}
 }
 $('login').onsubmit=async e=>{
@@ -216,12 +235,16 @@ $('login').onsubmit=async e=>{
   finally{$('password').value=''}
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
-for(const id of ['pause','resume','tune'])$(id).onclick=async()=>{
-  if(pending||!confirm($(id).textContent+' on this training server?'))return
+for(const id of ['pause','resume','tune','update'])$(id).onclick=async()=>{
+  const prompt=id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  if(pending||!confirm(prompt))return
   pending=true
   try{
     const result=await api('control',{action:id==='resume'?$('mode').value:id})
-    if(result)$('notice').textContent=result.message
+    if(result){
+      $('notice').textContent=result.message
+      if(id==='update'){upgrading=true;interval=2500;$('update').disabled=true}
+    }
   }catch(e){$('notice').textContent=e.message}
   finally{pending=false;await refresh()}
 }

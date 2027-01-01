@@ -142,3 +142,46 @@ class Portal(unittest.TestCase):
             report = self.call("progress")[1]["progress"]
             self.assertEqual(report["benchmarks"]["status"], "unavailable")
             self.assertEqual(report["fights"], 43008)
+
+    def test_update_via_authenticated_job(self):
+        cmd = {"action": "update"}
+        self.assertEqual(self.call("control", cmd)[0], 401)
+        token = self.login()
+        self.assertEqual(self.call("control", cmd)[0], 403)
+        self.csrf = token
+        with patch.object(s, "invoke") as invoke, patch.object(
+            s, "busy", return_value=True
+        ):
+            self.assertEqual(
+                self.call("control", cmd, "https://elsewhere.invalid")[0], 403
+            )
+            self.assertEqual(self.call("control", cmd)[0], 202)
+            invoke.assert_called_once_with(
+                "systemctl", "--user", "start", "rs-pvp-job@update.service"
+            )
+            s.publish_update("launcher")
+            self.assertEqual(self.call("control", cmd)[0], 409)
+            self.assertEqual(self.call("control", {"action": "tune"})[0], 409)
+            self.assertEqual(invoke.call_count, 1)
+
+    def test_update_commands_and_error(self):
+        with patch.object(s, "invoke", return_value="a" * 40), patch.object(
+            s.subprocess, "run"
+        ) as run:
+            s.update()
+            self.assertEqual(
+                [c.args[0] for c in run.call_args_list],
+                [
+                    [s.CLI, "sync"],
+                    [s.CLI, "update-launcher"],
+                    [s.CLI, "portal", "update"],
+                ],
+            )
+            self.assertEqual(s.update_state()["revision"], "a" * 12)
+            self.assertEqual(s.update_state()["stage"], "complete")
+            run.reset_mock()
+            run.side_effect = [None, s.subprocess.CalledProcessError(1, "fail")]
+            with self.assertRaises(s.subprocess.CalledProcessError):
+                s.update()
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(s.update_state()["failed"], "launcher")

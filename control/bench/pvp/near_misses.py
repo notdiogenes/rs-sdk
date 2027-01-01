@@ -12,6 +12,10 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path.cwd()))
 import autonomous as a
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rs_pvp_referee as expanded
+
 LIMIT = 4
 LOOKBACK = 16
 original_cycle = a.cycle
@@ -214,9 +218,9 @@ def cycle(root, state, workers, stop):
         )
     with patch.object(a.train, "advance", checked_advance):
         if not members:
-            return original_cycle(root, state, workers, stop)
+            return expanded.run_cycle(original_cycle, root, state, workers, stop)
         with patch.object(a, "population", population):
-            return original_cycle(root, state, workers, stop)
+            return expanded.run_cycle(original_cycle, root, state, workers, stop)
 
 
 def main():
