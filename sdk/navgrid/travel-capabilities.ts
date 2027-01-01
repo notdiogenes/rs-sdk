@@ -1,7 +1,9 @@
 import { executionContext } from '../execution-context';
 import type { BotWorldState } from '../types';
 import type { TransportCaps } from './levels';
-import type { TeleportCaps } from './teleports';
+import { TELEPORTS, type TeleportCaps } from './teleports';
+
+const itemTeleports = TELEPORTS.filter(t => t.kind === 'item').map(t => t.id);
 
 // Quest keys used by the toolkit map to the game's quest journal components.
 const JOURNAL_COMPONENTS = {
@@ -28,10 +30,14 @@ export function travelCapabilities(state: BotWorldState, allowedTeleports?: read
         else if (progress === 'in-progress') questsStarted.push(key);
     }
     const hasAxe = [...backpack, ...equipment].some(item => /\baxe$/i.test(item.name) && !/pickaxe$/i.test(item.name));
+    // All travel spells use the standard book. Both planners and the executor
+    // honor this list, including when the magic tab hasn't been reported yet.
+    const only = state.player?.spellbook === 'standard' ? allowedTeleports
+        : allowedTeleports ? itemTeleports.filter(id => allowedTeleports.includes(id)) : itemTeleports;
     return {
         transports: { items, worn, stats, coins: counts[995] ?? 0, hasAxe, quests, questsStarted },
         teleports: {
-            magicLevel: stats.magic, worn, inv: counts, only: allowedTeleports,
+            magicLevel: stats.magic, worn, inv: counts, only,
             quests: { plague_city: quests.includes('plague_city'), watchtower: quests.includes('watchtower'),
                 eadgars_ruse: quests.includes('eadgars_ruse') },
         },

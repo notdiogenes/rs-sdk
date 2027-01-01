@@ -706,6 +706,7 @@ export class LiteGatewayRunner {
                     player: player && {
                         worldX: player.worldX, worldZ: player.worldZ, level: player.level,
                         hp: player.hp, maxHp: player.maxHp, combatLevel: player.combatLevel,
+                        ...(player.spellbook && { spellbook: player.spellbook }),
                         combat: { inCombat: player.combat.inCombat },
                     },
                 },

@@ -667,6 +667,7 @@ export async function createDashboardRuntime(botsDir: string, configDir: string,
                     questPoints: state?.questPoints,
                     player: player ? {
                         x: player.worldX, z: player.worldZ, plane: player.level,
+                        spellbook: 'spellbook' in player ? player.spellbook : undefined,
                         hp: player.hp, maxHp: player.maxHp, inCombat: player.combat?.inCombat,
                     } : undefined,
                 },

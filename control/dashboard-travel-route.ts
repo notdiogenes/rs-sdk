@@ -5,7 +5,7 @@ import { requestToolkitRoute } from '../sdk/navgrid/planner-client';
 import { travelCapabilities } from '../sdk/navgrid/travel-capabilities';
 import { canSlash, coinsForTransportRoute, objTables, type TransportCaps, type TransportReq } from '../sdk/navgrid/requirements';
 import type { Leg } from '../sdk/navgrid/levels';
-import type { BotWorldState, QuestJournal } from '../sdk/types';
+import type { BotWorldState, PlayerState, QuestJournal } from '../sdk/types';
 import { nonJewelleryTeleports } from '../sdk/travel-supplies';
 import type { TravelTile } from '../sdk/travel-route';
 import transports from '../sdk/navgrid/transports.json';
@@ -18,6 +18,7 @@ export type TravelReading = {
     worn?: Gear;
     levels?: Record<string, number>;
     journal?: QuestJournal;
+    spellbook?: PlayerState['spellbook'];
 };
 
 const items: Record<number, string> = { 772: 'Dramen staff', 954: 'Rope', 975: 'Machete', 1590: 'Dusty key', 3105: 'Climbing boots' };
@@ -152,6 +153,7 @@ export async function previewTravel(reading: TravelReading, to: TravelTile, dire
         // The existing runtime publishes a projection of the fields used by
         // travelCapabilities. Skills and journal come from the latest observation.
         const caps = travelCapabilities({
+            player: { spellbook: reading.spellbook },
             inventory: pack.items, equipment: worn.items, questJournal: reading.journal,
             skills: Object.entries(reading.levels ?? {}).map(([name, level]) => ({ name, level })),
         } as BotWorldState, nonJewelleryTeleports);

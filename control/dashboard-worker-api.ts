@@ -21,6 +21,7 @@ import type { dashboardSessions } from './dashboard-session';
 import type { ManagedProfile, Snapshot } from './dashboard-runtime';
 import { isControlMode, type ControlMode } from './dashboard-control-mode';
 import { hostedBotName } from './hosted-bot';
+import type { PlayerState } from '../sdk/types';
 import type { InventoryCommand, parseInventoryCommand } from '../sdk/inventory-command';
 import { collectionDelivery, isBankCommand, parseFleetCommand, type BankCommand, type CommandRecord, type FleetCommand } from './dashboard-commands';
 import { maxCommandSteps, type CommandStep, type BankQueueRecord } from './dashboard-deferred-deposits';
@@ -738,7 +739,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const profile = name && await botProfile(name);
         if (!profile) return Response.json({ error: 'Bot profile not found.' }, { status: 404 });
         const report = await botDiagnostics(profile.name) as {
-            reading?: { game?: { availability: string; player?: { x: number; z: number; plane: number } } };
+            reading?: { game?: { availability: string; player?: { x: number; z: number; plane: number; spellbook?: PlayerState['spellbook'] } } };
         } | null;
         const game = report?.reading?.game;
         const player = game?.availability === 'live' && game.player;
@@ -746,7 +747,7 @@ export async function handleWorkerRequest(request: Request, runtime: DashboardWo
         const from = { x: player.x, z: player.z, level: player.plane };
         if (!searchParams.has('gear')) return Response.json({ from });
         const [pack, worn, stats] = await Promise.all([inventory(profile), equipment(profile), recordStats(profile.name)]);
-        return Response.json({ from, pack, worn, levels: stats.skills?.levels, journal: stats.journal?.progress });
+        return Response.json({ from, pack, worn, spellbook: player.spellbook, levels: stats.skills?.levels, journal: stats.journal?.progress });
     }
     if (pathname === '/internal/audit-access') {
         if (request.method === 'POST') return sessions.handle(request, 'login', { programmatic: true });

@@ -17,7 +17,7 @@ const runes = [item(556, 12, 'Air rune'), item(563, 2, 'Law rune')];
 function fixture(stock: BankItem[] = []) {
     return {
         tick: 1, inGame: true, inventory: [], equipment: [], interface: { isOpen: false },
-        player: { worldX: 3092, worldZ: 3243, level: 0, isDead: false, hp: 99, maxHp: 99 },
+        player: { worldX: 3092, worldZ: 3243, level: 0, spellbook: 'standard', isDead: false, hp: 99, maxHp: 99 },
         skills: ['Attack', 'Strength', 'Defence', 'Hitpoints', 'Woodcutting', 'Magic'].map(name =>
             ({ name, level: name === 'Magic' ? 45 : 99 })),
         bank: { isOpen: true, items: structuredClone(stock) }, nearbyNpcs: [], nearbyLocs: [],
@@ -67,6 +67,14 @@ test('planner picks only the missing Camelot runes, respects worn staves, Magic 
     state.skills.find(skill => skill.name === 'Magic')!.level = 1;
     expect(await prepare(state, 2725, 3493)).toBeUndefined();
 }, 30_000);
+
+test('Ancients excludes banked teleport runes but keeps the enchanted lyre available', async () => {
+    const state = fixture(runes);
+    state.player!.spellbook = 'ancient';
+    expect(await prepare(state, 2725, 3493)).toBeUndefined();
+    const caps = suppliedTravelCapabilities(state, [...runes, item(3691), item(DUELING_RINGS[0]!)]);
+    expect(usableTeleports(caps.teleports).map(t => t.id)).toEqual(['lyre-rellekka']);
+});
 
 test('planner funds the crossing to Karamja and equips banked or carried Dramen staff for Zanaris', async () => {
     const state = fixture([item(995, 1000, 'Coins'), item(772, 1, 'Dramen staff')]);

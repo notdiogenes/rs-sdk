@@ -17,7 +17,7 @@ function travelFixture(at = start) {
     const state = {
         inGame: true, tick: 100, gameMessages: [], inventory: [], equipment: [], skills: [], nearbyNpcs: [], nearbyLocs: [],
         dialog: { isOpen: false, isWaiting: false, options: [] }, interface: { isOpen: false, interfaceId: 0, options: [] },
-        player: { worldX: at.x, worldZ: at.z, level: at.level, lifeId: 1, isDead: false },
+        player: { worldX: at.x, worldZ: at.z, level: at.level, spellbook: 'standard', lifeId: 1, isDead: false },
     } as unknown as BotWorldState;
     const move = (to: typeof start) => {
         Object.assign(state.player!, { worldX: to.x, worldZ: to.z, level: to.level });
@@ -421,6 +421,13 @@ function castFixture() {
         camelot.dest, 0, f.walk);
     return { ...f, frames, message, clicks, cast };
 }
+
+test.each(['ancient', undefined] as const)('a planned Camelot cast is skipped with spellbook %s', async spellbook => {
+    const { state, cast, clicks } = castFixture();
+    state.player!.spellbook = spellbook;
+    await expect(cast()).resolves.toMatchObject({ success: false, reason: 'portal_unavailable' });
+    expect(clicks).toEqual([]);
+});
 
 test('Camelot waits through rune use and animation, ignores stale messages and chat, and confirms scatter', async () => {
     const { frames, message, state, move, cast, clicks } = castFixture();
