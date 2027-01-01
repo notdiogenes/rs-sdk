@@ -33,7 +33,6 @@ JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
     "rotate": ["rotate"],
-    "pursuit": ["pursuit"],
     **{str(n): ["run", "--workers", str(n)] for n in range(1, 7)},
 }
 
@@ -146,6 +145,8 @@ def activity():
             args = (proc / "cmdline").read_bytes().split(b"\0")
         except OSError:
             continue
+        if any(x.endswith(b"/wilderness.py") for x in args) and b"run" in args:
+            return "wilderness"
         if any(x.endswith(b"rs-pvp-pursuit.py") for x in args) and b"run" in args:
             return "pursuit"
         if any(x.endswith(b"rs-pvp-speed.py") for x in args) and b"tune" in args:
@@ -459,11 +460,14 @@ def watchdog():
         elif busy():
             info = json.loads(invoke(CLI, "progress", "--json"))
             total = info["fights"] + (info.get("pursuit") or {}).get("fights", 0)
-            # Require two observations of the same run and both ledgers.
+            wild = info.get("wilderness") or {}
+            total += wild.get("fights", 0)
+            # Require two observations of the same run across all ledgers.
             # A long evaluation or one empty throughput window is normal.
             fingerprint = [
                 total,
                 info["status"].get("updated"),
+                wild.get("status", {}).get("updated"),
                 (info.get("pursuit") or {}).get("status", {}).get("updated"),
             ]
             same = state.get("sample") == fingerprint
@@ -491,7 +495,7 @@ def watchdog():
                     invoke("systemctl", "--user", "--no-block", "restart", unit)
                     state.pop("sample", None)
                     state.update(
-                        result="Stalled rotation restart requested",
+                        result="Stalled training restart requested",
                         attempts=state.get("attempts", 0) + 1,
                     )
         else:
@@ -519,11 +523,11 @@ def locked_control(action):
         if watchdog_state().get("enabled"):
             record_watch(enabled=False, result="Paused")
             invoke(CLI, "stop")
-            return 202, "Rotation pause requested. Recovery disabled."
+            return 202, "Training pause requested. Recovery disabled."
         if job == "pursuit":
             invoke(CLI, "pursuit", "stop")
             return 202, "Pursuit pause requested. Active blocks will finish."
-        if job != "training":
+        if job not in ("training", "wilderness"):
             return 409, "No active trainer to pause."
         invoke(CLI, "stop")
         return 202, "Pause requested. Active blocks will finish."

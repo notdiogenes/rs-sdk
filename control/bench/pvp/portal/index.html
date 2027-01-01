@@ -41,10 +41,10 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section id="controls"><div class="flex"><h2>Training controls</h2><div class="flex">
-<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="rotate">Weapons + pursuit rotation</option><option value="pursuit">Pursuit + spells</option></select>
+<select aria-label="Run mode" id="mode"><option value="rotate">Wilderness · tuned + watchdog</option><option value="auto">Wilderness · tuned</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="batch"></p><details id="watchEvents"><summary>Watchdog history</summary><div id="events"></div></details><p id="profile"></p><p id="rotation" hidden></p><p id="lineup" hidden></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
-<section><div class="flex"><h2>Breakthroughs &amp; cycle history</h2><button id="loadHistory">Load history</button></div>
+<section><div class="flex"><h2>Archived weapon breakthroughs and cycles</h2><button id="loadHistory">Load history</button></div>
 <div id="evidence" class="scroll" style="overflow-wrap:anywhere"></div><div class="scroll" id="cycles" style="max-height:26rem;white-space:nowrap"></div></section>
 <section id="hunt"></section>
 <section id="benchmarks" hidden></section>
@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>n.toFixed(2)+'%'
 let upgrading=false,csrf='',pending=false,loading=false,interval=30000,next=0
-for(let i=1;i<=6;i++) $('mode').add(new Option(i+' worker'+(i>1?'s':''),i))
+for(let i=1;i<=6;i++) $('mode').add(new Option('Wilderness · '+i+' worker'+(i>1?'s':''),i))
 function showLogin(on){
   $('login').hidden=!on
   $('panel').hidden=$('logout').hidden=on
@@ -155,7 +155,7 @@ function pursuit(h,active){
   element(head,'h2','Pursuit + spells')
   element(head,'small',active?'Research running':h?'Saved research':'Ready',active?'good':'')
   if(!h){
-    element(target,'p','Available as a separate run mode when idle. Tests hunters against fleeing opponents in Arena and Wilderness. Weapon training keeps its own checkpoints.')
+    element(target,'p','Older pursuit checkpoints remain available on the trainer.')
     return
   }
   const last=h.last
@@ -194,6 +194,33 @@ function pursuit(h,active){
   }
   element(target,'p','Ticks start at the first observed frame. Freeze counts are diagnostics only. Pursuit research cannot promote a combat release.')
 }
+function wildernessReport(view){
+  const scores=$('scores'),checks=$('checks'),history=$('history')
+  const g=view.latest,v=view.validation,r=view.referee
+  element(scores,'h2','Wilderness combat')
+  if(g){
+    element(scores,'p','Cycle '+g.cycle+' · Generation '+g.generation+' winner · '+fmt(g.games)+' starts')
+    const table=element(scores,'table',''),head=element(table,'tr','')
+    for(const name of ['Outcome','Winner',...(r?['Referee baseline','Referee candidate']:[])])element(head,'th',name)
+    for(const [key,name] of Object.entries({win:'Kills',death:'Deaths',double:'Double KOs',escape:'Escaped',opponentEscape:'Opponent escaped',mutual:'Separated',timeout:'Timeouts'})){
+      const row=element(table,'tr','')
+      element(row,'td',name)
+      for(const item of [g,...(r?[r.baseline,r.candidate]:[])])element(row,'td',fmt(item.outcomes[key]??0))
+    }
+    element(scores,'p',fmt(g.changes)+' role changes · '+fmt(g.returns)+' switches from withdrawal to fighting or chasing')
+    element(scores,'small','Selected decisions · '+g.intent.map((n,i)=>['Fight','Pursue','Withdraw'][i]+' '+fmt(n)).join(' · '))
+  }else element(scores,'p','Waiting for the first generation to finish.')
+  if(v)element(scores,'p','Validation · cycle '+v.cycle+' · '+fmt(v.games)+' fights · '+(v.winner==null?'No candidate advanced':'Candidate advanced'))
+  element(checks,'h2','Independent Referee'+(r?' · '+Object.values(r.checks).filter(Boolean).length+'/6':''))
+  if(r){
+    element(checks,'p','Cycle '+r.cycle+' · '+fmt(r.fights)+' fights · '+(Object.values(r.checks).every(Boolean)?'Research checkpoint retained':'Did not qualify'))
+    const names={positivePairedLowerBound:'Positive paired lower bound',noLevelLoss:'No depth decline',noOpponentLoss:'No opponent decline',noKitLoss:'No kit decline',headToHead:'Head-to-head advantage',noExtraTimeouts:'No extra timeouts'}
+    for(const [key,pass] of Object.entries(r.checks))element(checks,'p',(pass?'PASS · ':'FAIL · ')+names[key],pass?'good':'bad')
+  }else element(checks,'p','No Wilderness candidate evaluated yet.')
+  element(history,'h2','Recent Wilderness cycles')
+  for(const row of [...view.history].reverse())element(history,'p','Cycle '+row.cycle+' · '+row.outcome)
+  element(history,'small','Retained checkpoints stay on the trainer. The deployed model is unchanged.')
+}
 function draw(d){
   $('panel').classList.toggle('recovery',!!d.unavailable)
   if(d.unavailable){
@@ -214,25 +241,32 @@ function draw(d){
   $('rotation').hidden=!rotating
   if(rotating){
     const checked=watch.checked?' · Last check '+new Date(watch.checked*1000).toLocaleTimeString():''
-    $('rotation').textContent='Weapons + pursuit rotation · 30 min watchdog · '+watch.result+checked+' · Recovery attempts '+(watch.attempts||0)
+    $('rotation').textContent='Training · 30 min watchdog · '+watch.result+checked+' · Recovery attempts '+(watch.attempts||0)
   }
-  const hunting=a==='pursuit'||(rotating&&a!=='training'&&rotation.task==='pursuit'), view=hunting&&d.pursuit?d.pursuit:d, s=view.status
-  pursuit(d.pursuit,hunting)
+  const wild=!!d.wilderness&&!['training','pursuit'].includes(a)
+  const hunting=!wild&&(a==='pursuit'||(rotating&&a!=='training'&&rotation.task==='pursuit'))
+  const view=wild?d.wilderness:hunting&&d.pursuit?d.pursuit:d, s=view.status
+  $('hunt').hidden=wild||!d.pursuit
+  if(!$('hunt').hidden)pursuit(d.pursuit,hunting)
   $('lineup').hidden=!view.lineup&&!rotating
   $('lineup').textContent=view.lineup?.excluded?.includes(1305)?'Dragon longsword excluded · Poisoned dragon dagger, abyssal whip and granite maul':'Existing checkpoint · New lineup starts with the next fresh cycle'
   if(!hunting && view.protocol?.version===3)$('lineup').textContent='Full combat training · Dragon longsword excluded · Plain and poisoned daggers, whip and granite maul'
-  $('phase').textContent=(hunting?'Pursuit · ':'Weapons · ')+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+(s.rounds??d.rounds):'')+(view.stop_requested&&(a==='training'||hunting)?' · pause requested':'')
+  if(wild){
+    $('lineup').hidden=false
+    $('lineup').textContent='Wilderness only · Independent combat decisions · Dragon longsword excluded'
+  }
+  $('phase').textContent=(wild?'Wilderness · ':hunting?'Pursuit · ':'Weapons · ')+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+(s.rounds??d.rounds):'')+(view.stop_requested&&(['training','wilderness'].includes(a)||hunting)?' · pause requested':'')
   if(s.extension){
     const missing=Object.entries(s.decisions).filter(([,pair])=>pair.includes(0)).map(([venue])=>venue)
     $('phase').textContent+=' · extra starts '+s.extension+' · missing selections in '+missing.join(', ')
   }
-  const error=s.error||(rotating&&rotation.error)
+  const error=s.error||(!wild&&rotating&&rotation.error)
   $('runError').hidden=!error
   $('runError').textContent=error||''
-  const plan=!hunting&&d.referee_plan
+  const plan=!wild&&!hunting&&d.referee_plan
   $('plan').hidden=!plan
   if(plan)$('plan').textContent='Referee plan · '+plan.opponents.length+' opponents · '+plan.direct+' head-to-head starts per model'
-  const pop=!hunting&&d.population
+  const pop=!wild&&!hunting&&d.population
   $('parents').hidden=!pop
   if(pop){
     const n=pop.sources.length
@@ -242,11 +276,11 @@ function draw(d){
   }
   const u=d.update||{}, stages={queued:'Update queued…',sync:'Syncing main…',launcher:'Installing launcher…',portal:'Restarting portal…'}
   const batch=view.batch
-  $('batch').textContent=batch&&['training','pursuit'].includes(a)?'Protocol '+(view.protocol?.version??1)+' · '+batch.stage+' · '+batch.batches+'/'+batch.total+' batches saved'+(batch.age==null?' · Waiting for first save':' · Last save '+duration(batch.age)+' ago')+(batch.eta==null?'':' · Estimated remaining '+duration(batch.eta)):''
+  $('batch').textContent=batch&&['training','pursuit','wilderness'].includes(a)?'Protocol '+(view.protocol?.version??1)+' · '+batch.stage+' · '+batch.batches+'/'+batch.total+' batches saved'+(batch.age==null?' · Waiting for first save':' · Last save '+duration(batch.age)+' ago')+(batch.eta==null?'':' · Estimated remaining '+duration(batch.eta)):''
   $('events').replaceChildren()
   $('watchEvents').hidden=!watch.events?.length
   for(const item of [...(watch.events||[])].reverse())element($('events'),'p',new Date(item.time*1000).toLocaleString()+' · '+item.result)
-  const worker=['training','pursuit'].includes(a)?' · Running '+(view.running||'revision unknown')+(view.running&&view.running!==u.revision?(rotating?' · Update loads at the next handoff':' · Restart to load the installed revision'):''):''
+  const worker=['training','pursuit','wilderness'].includes(a)?' · Running '+(view.running||'revision unknown')+(view.running&&view.running!==u.revision?(rotating?' · Update loads at the next handoff':' · Restart to load the installed revision'):''):''
   const wasUpdating=upgrading
   upgrading=Object.hasOwn(stages,u.stage)
   $('update').disabled=upgrading||pending
@@ -257,18 +291,17 @@ function draw(d){
   if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
   if(rotating)$('mode').value='rotate'
-  else if(hunting)$('mode').value='pursuit'
   $('mode').disabled=$('tune').disabled=pending||upgrading||a!=='idle'
-  $('pause').disabled=pending||(!rotating&&((!hunting&&a!=='training')||view.stop_requested))
+  $('pause').disabled=pending||(!rotating&&((!hunting&&!['training','wilderness'].includes(a))||view.stop_requested))
   $('mode').options[0].disabled=$('mode').options[1].disabled=!t
-  if(!t&&$('mode').value==='auto')$('mode').value='2'
+  if(!t&&['auto','rotate'].includes($('mode').value))$('mode').value='2'
   $('resume').disabled=$('mode').disabled
   $('profile').textContent=hunting?'Pursuit uses its own worker settings. The saved weapon profile is unchanged.':t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
   $('cards').replaceChildren()
   for(const [key,value,...notes] of [
-    [hunting?'Pursuit fights':'Saved fights',fmt(view.fights),
+    [wild?'Saved Wilderness fights':hunting?'Pursuit fights':'Saved fights',fmt(view.fights),
       (view.fps_60s?.toFixed(2)??'—')+' fights/s · 60s',view.fps.toFixed(2)+' fights/s · 5 min'],
-    ['Cycles',fmt(view.cycles),hunting?(view.retained??0)+' retained':d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
+    ['Cycles',fmt(view.cycles),wild||hunting?(view.retained??0)+' retained':d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
     ['Host CPU',h?.cpu_pct!=null?pct(h.cpu_pct):'—','Server-wide'],
     ['Host RAM',h?pct(h.ram_pct):'—',h?h.used_gib.toFixed(1)+' / '+h.total_gib.toFixed(1)+' GiB':'Unavailable']
   ]){
@@ -277,6 +310,8 @@ function draw(d){
     for(const note of notes)element(box,'p',note)
   }
   for(const k of ['scores','checks','history'])$(k).replaceChildren()
+  if(wild)wildernessReport(view)
+  else {
   if(hunting)element($('scores'),'small','Saved weapon training')
   if(v){
     rates('Validation · cycle '+v.cycle,v.champion,'Champion')
@@ -304,6 +339,7 @@ function draw(d){
   else element($('checks'),'p','No evaluation yet.')
   element($('history'),'h2','Breakthroughs · '+d.breakthroughs.length)
   for(const item of [...d.breakthroughs].reverse())element($('history'),'p','Cycle '+item.cycle+' · '+item.candidate.slice(0,12))
+  }
   interval=upgrading?3000:a==='tuning'?5000:30000
   $('foot').textContent='Release '+d.release+' · Updated '+new Date().toLocaleTimeString()+' · Refreshes every '+interval/1000+'s'
 }
@@ -432,7 +468,7 @@ $('login').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
 for(const id of ['pause','resume','tune','update'])$(id).onclick=async()=>{
-  const prompt=id==='resume'&&$('mode').value==='rotate'?'Alternate tuned weapons and pursuit cycles with 30-minute automatic recovery? Pause disables recovery.':id==='resume'&&$('mode').value==='pursuit'?'Start continuous pursuit and spell research with its own checkpoints?':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  const prompt=id==='resume'&&$('mode').value==='rotate'?'Resume Wilderness training with 30-minute automatic recovery? Pause disables recovery.':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{

@@ -1,0 +1,50 @@
+// Simulator-only router. No seed, server timers, opposing supplies or outcome.
+import type { CombatFrame, Orders } from './full-combat.js';
+import { EDGE_Z } from './arena-map.js';
+
+type Actor = { step(t: number, view: CombatFrame): Orders };
+export function wilderness(actors: Actor[], weights: number[][], stats: any) {
+    if (actors.length !== 3 || weights.length !== 3 ||
+        weights.some(w => w.length !== 24 || !w.every(Number.isFinite))) throw Error('Invalid Wilderness policy');
+    let previous: number | undefined, distance = 0, z = 0, enemyZ = 0, since = 0, decisions = 0;
+    const visits = stats.intent = [0, 0, 0];
+    stats.intentChanges = stats.returns = 0;
+    return {
+        step(t: number, v: CombatFrame) {
+            const gap = v.foe.distance, target = v.foeZ ?? v.z;
+            const step = (d: number) => previous === undefined ? 0 : Math.max(-1, Math.min(1, d / 2));
+            const x = [
+                1, v.hp / Math.max(1, v.maxHp), +(v.foe.hp != null),
+                (v.foe.hp ?? 0) / Math.max(1, v.foe.maxHp ?? 99),
+                Math.min(1, v.food.length / 8), v.points / 99, (v.energy ?? 0) / 100,
+                Math.min(1, gap / 12), +(gap <= 1), step(gap - distance),
+                Math.min(1, (v.z - EDGE_Z) / 233), step(target - enemyZ), step(v.z - z),
+                +(target < v.z), +!!v.caught, +!!v.impact, +!!v.ancient,
+                +v.hits.some(h => h.type === 'damage_taken'), +(v.targetDamage !== undefined),
+                Math.min(1, since / 12), +(previous === 0), +(previous === 1), +(previous === 2),
+                Math.min(1, t / 100)
+            ];
+            const scores = weights.map(w => w.reduce((s, b, j) => s + b * x[j], 0));
+            // Keep each commitment for six decisions while tactics react every tick.
+            // Every policy plays the initial exchange before its first free choice.
+            const choice = decisions++ % 6 === 0 && previous !== undefined
+                ? scores.indexOf(Math.max(...scores)) : (previous ?? 0);
+            if (choice < 0) throw Error('Non-finite Wilderness observation');
+            if (previous !== undefined && previous !== choice) {
+                stats.intentChanges++;
+                if (previous === 2 && choice !== 2) stats.returns++;
+                since = 0;
+            }
+            stats.withdrawing = choice === 2;
+            visits[choice]++;
+            since++;
+            previous = choice;
+            distance = gap;
+            z = v.z;
+            enemyZ = target;
+            // Each specialist tracks the same actual frames. Only the selected orders are dispatched.
+            const orders = actors.map(a => a.step(t, v));
+            return orders[choice];
+        }
+    };
+}

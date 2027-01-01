@@ -13,10 +13,9 @@ rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
-rs-pvp rotate         Alternate tuned weapons and pursuit under one lock
+rs-pvp rotate         Resume tuned Wilderness under the watchdog lock
 rs-pvp run --auto     Resume with the winning profile from tune
-rs-pvp run [options]  Resume the search with past validation winners
-rs-pvp pursuit [options]   Train pursuit and spells separately [--workers N] [--cycles N]
+rs-pvp run [options]  Train Wilderness [--workers N] [--cycles N]
 rs-pvp pursuit status | stop  Inspect or pause pursuit research
 rs-pvp portal         Install the training HTTPS portal on Oracle Linux 9
 rs-pvp portal password  Change the portal password and invalidate sessions
@@ -219,12 +218,12 @@ install_launcher() (
     install -m 0600 "$source" "$staging/rs-pvp-progress.py"
     install -m 0700 "$0" "$staging/rs-pvp"
     install -m 0600 "$(dirname "$source")/speed.py" "$staging/rs-pvp-speed.py"
-    install -m 0600 "$(dirname "$source")/near_misses.py" "$staging/rs-pvp-near-misses.py"
+    install -m 0600 "$(dirname "$source")/wilderness_handoff.py" "$staging/rs-pvp-near-misses.py"
     install -m 0600 "$(dirname "$source")/rs_pvp_referee.py" "$staging/rs_pvp_referee.py"
-    install -m 0600 "$(dirname "$source")/pursuit_entry.py" "$staging/rs-pvp-pursuit.py"
+    install -m 0600 "$(dirname "$source")/wilderness_handoff.py" "$staging/rs-pvp-pursuit.py"
     git -C "$(dirname "$source")" rev-parse --short=12 HEAD > "$staging/rs-pvp-revision"
     install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
-    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py; do
+    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
         install -m 0600 "$(dirname "$source")/$helper" "$staging/$helper"
         mv -Tf "$staging/$helper" "$HOME/.local/bin/$helper"
     done
@@ -271,13 +270,13 @@ elif [[ $action == rotate ]]; then
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
     [[ -s "$selected/tuning.json" ]] || die "Run rs-pvp tune first."
-    exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/rotation.py"
+    rm -f runs/rotation.stop runs/wilderness/STOP
+    exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/wilderness.py" run
 elif [[ $action == pursuit ]]; then
     cmd=run
     case ${1:-} in
         status|stop) cmd=$1; shift ;;
-        *) exec 8>"$home/trainer.lock"
-           flock -n 8 || die "A run or build is already active." ;;
+        *) die "Standalone pursuit retired. Use rs-pvp run." ;;
     esac
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
@@ -289,11 +288,21 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     fi
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
-    if [[ $action == stop && -f runs/rotation.json ]]; then
+    if [[ $action == stop ]]; then
+        mkdir -p runs
         touch runs/rotation.stop
+        if [[ -d runs/wilderness ]]; then touch runs/wilderness/STOP; fi
+        if [[ -d runs/autonomous ]]; then touch runs/autonomous/STOP; fi
+        if [[ -d runs/pursuit ]]; then touch runs/pursuit/STOP; fi
+        exit
+    fi
+    if [[ $action == status && -f runs/wilderness/status.json ]]; then
+        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/wilderness.py" status
     fi
     if [[ $action == run ]]; then
-        exec "$selected/venv/bin/python" -I -B "$launcher-near-misses.py" run "$@"
+        if [[ ${1:-} == --auto ]]; then shift; fi
+        rm -f runs/rotation.stop runs/wilderness/STOP
+        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/wilderness.py" run "$@"
     fi
     if [[ $action == tune ]]; then
         # Mirror one run even for terminal launches without a user journal.

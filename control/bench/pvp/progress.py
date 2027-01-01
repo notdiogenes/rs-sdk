@@ -453,6 +453,67 @@ def telemetry(folder, status, now):
     )
 
 
+def wilderness_snapshot(root, now):
+    state = load(root / "state.json")
+    status = load(root / "status.json")
+    if not state and not status:
+        return None
+    state = state or {}
+    history = []
+    recent = minute = fights = retained = 0
+    latest = referee_result = validation_result = None
+    for cycle in sorted(root.glob("cycle-[0-9]*")):
+        n = int(cycle.name.split("-")[1])
+        summary = load(cycle / "summary.json")
+        if summary:
+            retained += int(summary["outcome"] == "retained")
+            history.append(summary)
+        for stage in sorted(cycle.iterdir()):
+            if not (
+                stage.name.startswith("round-")
+                or stage.name in ("validation", "referee")
+            ):
+                continue
+            result = load(stage / "result.json")
+            total, new, last = count(stage, result, now)
+            fights += total
+            recent += new
+            minute += last
+            if not result:
+                continue
+            if stage.name == "referee":
+                referee_result = dict(
+                    cycle=n,
+                    **{
+                        k: result[k]
+                        for k in ("checks", "baseline", "candidate", "lower", "fights")
+                    },
+                )
+            elif stage.name == "validation":
+                validation_result = dict(cycle=n, winner=result["winner"], games=total)
+            else:
+                latest = dict(
+                    cycle=n,
+                    generation=int(stage.name[-2:]),
+                    **result["scores"][result["winner"]],
+                )
+    return dict(
+        status=status or dict(phase="starting", cycle=state["next"]),
+        cycles=len(history),
+        retained=retained,
+        history=history[-30:],
+        champion=state.get("digest"),
+        latest=latest,
+        referee=referee_result,
+        validation=validation_result,
+        fights=fights,
+        fps_60s=minute / SHORT_WINDOW,
+        fps=recent / WINDOW,
+        stop_requested=(root / "STOP").exists()
+        or (root.parent / "rotation.stop").exists(),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(prog="rs-pvp progress", description=__doc__)
     parser.add_argument("--json", action="store_true", help="print a JSON snapshot")
@@ -464,8 +525,13 @@ def main():
         now = time.time()
         data = snapshot(ROOT, now)
         data["pursuit"] = pursuit_snapshot(ROOT.parent / "pursuit", now)
+        data["wilderness"] = wilderness_snapshot(ROOT.parent / "wilderness", now)
         data["rotation"] = load(ROOT.parent / "rotation.json")
-        for task, report in (("autonomous", data), ("pursuit", data["pursuit"])):
+        for task, report in (
+            ("autonomous", data),
+            ("pursuit", data["pursuit"]),
+            ("wilderness", data["wilderness"]),
+        ):
             if report and (n := report["status"].get("cycle")) is not None:
                 folder = ROOT.parent / task / f"cycle-{n:06d}"
                 report["lineup"] = load(folder / "lineup.json")
@@ -480,9 +546,13 @@ def main():
                             .split(b"\0")
                         )
                         launcher = (
-                            b"rs-pvp-pursuit.py"
-                            if task == "pursuit"
-                            else b"rs-pvp-near-misses.py"
+                            b"wilderness.py"
+                            if task == "wilderness"
+                            else (
+                                b"rs-pvp-pursuit.py"
+                                if task == "pursuit"
+                                else b"rs-pvp-near-misses.py"
+                            )
                         )
                         if b"run" in process_args and any(
                             x.endswith(launcher) for x in process_args
@@ -501,7 +571,19 @@ def main():
     if args.json:
         print(json.dumps(data, indent=2))
     else:
-        display(data, args.history)
+        if wild := data["wilderness"]:
+            status = wild["status"]
+            print(
+                f"Wilderness · {status['phase']} · cycle {status.get('cycle')} · "
+                f"{wild['fights']:,} saved fights · {wild['fps_60s']:.2f} fights/s over 60s · "
+                f"{wild['fps']:.2f} fights/s over 5 min"
+            )
+            if status.get("error"):
+                print(status["error"])
+            if args.history:
+                print(json.dumps(wild["history"], indent=2))
+        else:
+            display(data, args.history)
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ class Watchdog(TestCase):
         self.invoke.assert_not_called()
         self.assertFalse(portal.watchdog_state()["enabled"])
         portal.control("rotate")
-        portal.control("pursuit")
+        portal.control("2")
         self.assertFalse(portal.watchdog_state()["enabled"])
 
     def test_active_and_stalled(self):
@@ -66,7 +66,12 @@ class Watchdog(TestCase):
 
         def sample(n):
             return json.dumps(
-                dict(fights=80, status={"updated": "utc"}, pursuit=dict(fights=n))
+                dict(
+                    fights=80,
+                    status={"updated": "utc"},
+                    pursuit=dict(fights=2),
+                    wilderness=dict(fights=n),
+                )
             )
 
         self.invoke.side_effect = [
@@ -83,7 +88,7 @@ class Watchdog(TestCase):
         ), patch.object(Path, "read_text", return_value="10000 0"):
             for _ in range(3):
                 portal.watchdog()
-            self.assertEqual(portal.watchdog_state()["saved"], 82)
+            self.assertEqual(portal.watchdog_state()["saved"], 84)
             self.assertEqual(self.invoke.call_count, 3)
             portal.watchdog()
         self.invoke.assert_called_with(

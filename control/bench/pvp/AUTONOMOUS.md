@@ -1,6 +1,40 @@
 # Autonomous PvP combat training
 
-[autonomous.py](autonomous.py) runs autonomous self-play in the local simulator. It starts from the [last self-play candidate](v165/selfplay/README.md). Patched v16.5 remains the fixed reference for qualification. The [launcher](near_misses.py) adds combat decisions to fresh weapon cycles. A local breakthrough changes only the next search's starting weights. The runner never edits a release, pushes a commit, calls an AI service or deploys a model.
+## Wilderness combat · protocol 4
+
+The dedicated runner uses [Wilderness self-play](wilderness.py). Both seats enter combat before a learned [selector](wilderness.ts.in) chooses how to continue. Each fighter can keep fighting, pursue, withdraw or re-engage. It chooses independently every six decisions after the initial exchange. Combat actions still respond every tick. Neither fighter sees the opponent's inventory, the simulator seed or the server logout clock.
+
+The launcher retires PvP Arena, Duel Arena, fixed Deathmatch and separate pursuit training from the active lineup. Self-play uses one Wilderness start depth, level 30. Validation and independent evaluation also test level 22 to check transfer. The playable arenas, familiar Browser controls, older checkpoints and deployed model remain available. The [simulator](wilderness_sim.py) uses the trained combat, pursuit and spell weights and the v15 escape controller. The initial selector breaks ties in favor of combat. Mirrored weight changes explore switching decisions, combat mechanics, spells and pursuit. No action receives a tactical bonus. Both seats exclude the dragon longsword.
+
+| Terminal outcome | Points |
+| --- | ---: |
+| Sole knockout | 100 |
+| Personal escape | 35 |
+| Mutual or unclaimed separation | 0 |
+| Opponent escape | 0 |
+| Timeout | −20 |
+| Double knockout | −50 |
+| Death | −100 |
+
+An escape requires a living boundary crossing or a verified logout. For logout the simulator records which fighters chose withdrawal when the gap opened, verifies prior combat and eleven clear ticks, and requires server acceptance. Simply being the first eligible player to log out while chasing earns no escape points.
+
+Each cycle reserves fresh, disjoint practice, validation, matched and direct seeds. Across eight generations, nine policies each see two opponents on both sides of 64 openings. The best point total advances, with fewer timeouts breaking ties. Validation compares distinct generation winners to the starting champion against a frozen hunter, a runner and the champion. It requires an advantage greater than one paired standard error without regression by depth, opponent, kit or timeout count.
+
+The [independent Wilderness Referee](wilderness_combat_referee.py) evaluates a frozen candidate on 384 new matched seeds and 256 separate head-to-head seeds. It resamples whole seeds within depth. All six checks must pass for local retention. The checks require a positive lower bound on the paired point advantage, no loss by depth, opponent or kit, a direct advantage and no additional matched timeouts. A failed screen or qualification continues the search with the existing champion. Retention never deploys a model. The [six existing deployment checks](v164_equipment_referee.py) remain unchanged.
+
+### Transition and recovery
+
+Use **Sync & update** once. An existing rotation finishes the active cycle under its current protocol. Its [next child](wilderness_handoff.py) inherits the same trainer lock and loads Wilderness. An idle or paused trainer stays idle. For a new start choose **Wilderness · tuned + watchdog** and **Resume**, or choose a fixed worker count. Pause drains active batches and disables automatic recovery. The tuner measures the historical scheduler separately. Wilderness uses the saved concurrency limit, capped at six single-engine workers, with eight seeds per batch.
+
+The first launch reads the last saved combat and pursuit champions, verifies their hashes and saves the starting policy in `runs/wilderness/state.json`. The older ledgers stay separate. Subsequent launches resume from the Wilderness state. Each stage pins inputs and validates completed record hashes. The portal shows Wilderness saves, decisions, terminal outcomes, validation and independent results. The archived weapon history remains available separately. A score screen and a rejected qualification are both completed research outcomes.
+
+### Local verification
+
+A shortened simulator run used one generation with 16 practice seeds starting at 3300700000, then 16 validation seeds starting at 3300700208. The 576 practice fights recorded 79 personal escapes, 11 opponent escapes and 876 switches from withdrawal to combat or pursuit. The winner recorded 46 kills and three escapes in 96 validation starts. The baseline recorded 43 kills and zero escapes in its 96 matched starts. The winner failed the paired standard error threshold and lost points against the runner and on the competing kit. The screen retained the incumbent.
+
+A separate Referee exercise used frozen variant 1, with 16 matched seeds starting at 3300700400 and 16 direct seeds starting at 3300700608. It passed only the timeout check across 256 fights. The 1,024 fights above tested the simulator and scoring. They do not establish a policy improvement. In a separate handoff test the legacy pursuit launcher drained two 288-fight batches on pause and reported 576 saved fights.
+
+The [trainer tests](test_wilderness.py) include an optional 64-fight replay. From this directory with the simulator built, run `PVP_WILDERNESS_REPLAY=1 python3 -m unittest test_wilderness`. The replay checks all three decisions on both sides, returns from withdrawal and server-accepted logout evidence. Local checks passed for 78 trainer tests including both simulator replays, 23 portal tests, the installer and 55 progression tests run with explicit file paths.
 
 ## Dedicated training VPS
 
@@ -13,7 +47,7 @@ rs-pvp status
 rs-pvp run --cycles 1
 ```
 
-Setup installs system prerequisites through DNF or apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. The launcher accepts the same run options as Python. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
+Setup installs system prerequisites through DNF or apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. Use `--workers 1` through `--workers 6` or leave the worker count unset for the tuned limit, with a two-worker default before tuning. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
 
 On Oracle Linux 8 and 9 (including 9.8), setup installs Git, `python3.12` and `python3.12-pip` through DNF before cloning. On Oracle Linux 10 it requests `python3` and `python3-pip`. If Git was missing during an earlier attempt, download the updated installer and rerun setup as the same user.
 
@@ -21,13 +55,8 @@ If the default Python is incompatible, setup looks for Python 3.11–3.14 with v
 
 Use `--ssh` on first setup for an SSH remote. The default is HTTPS. Configure unattended Git access for the timer. Setup enables user lingering so polling continues after logout. Check polling with `systemctl --user status rs-pvp-sync.timer` and `journalctl --user -u rs-pvp-sync.service`. For a manual installation, pass `--manual` and use `rs-pvp sync`. To disable an existing timer, run `systemctl --user disable --now rs-pvp-sync.timer`.
 
-Every five minutes the timer fast-forwards only `~/.local/share/rs-pvp/main`. It needs no inbound webhook. The launcher uses `~/.local/share/rs-pvp/current`, which points to `releases/<commit>`. Repeating setup retains the selected release. Run `rs-pvp stop` and wait for the trainer to exit before using `rs-pvp prepare` to build and select the latest main. A new commit starts a separate search. Previous releases retain their dependencies and run history on disk. To resume one directly, use its exact path in place of `RELEASE` below.
+Every five minutes the timer fast-forwards only `~/.local/share/rs-pvp/main`. It needs no inbound webhook. The launcher uses `~/.local/share/rs-pvp/current`, which points to `releases/<commit>`. Repeating setup retains the selected release. Run `rs-pvp stop` and wait for the trainer to exit before using `rs-pvp prepare` to build and select the latest main. A new commit starts a separate search. Previous releases retain their dependencies and run history on disk. Each release retains its own state. Use the selected release and the launcher lock for Wilderness.
 
-```sh
-release="$HOME/.local/share/rs-pvp/releases/RELEASE"
-cd "$release/src/control/bench/pvp"
-PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" -I -B "$HOME/.local/bin/rs-pvp-near-misses.py" run
-```
 
 ## Private training portal on Oracle Linux 9
 
@@ -50,19 +79,9 @@ The dashboard refreshes every three seconds during updates, every five seconds d
 
 For diagnostics use `journalctl --user -u rs-pvp-portal.service` or `journalctl --user -u 'rs-pvp-job@*.service'`. To take the portal backend offline, run `systemctl --user disable --now rs-pvp-portal.service`. Test authentication and controls locally with `python3.12 -m unittest discover -s control/bench/pvp/portal` from the repository root.
 
-### Upgrade to the expanded Referee
+### Updating training
 
-Use a second SSH session as the training account for this first upgrade. Keep any original training terminal open.
-
-```sh
-rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update
-```
-
-Refresh the portal. If training is active, request **Pause** once and wait for **Idle** and a **paused** report. Select **Tuned settings** and click **Resume** once, or use `rs-pvp run --auto` in SSH. A fixed-worker run can use the same worker count as before. Keep the pinned release and tuning profile. Skip `prepare` and `tune`.
-
-The active trainer must restart once to load a new launcher. Any cycle that already started on the old schedule finishes with its original Referee. The next new cycle shows **Referee plan** in the portal and `rs-pvp progress`. The previous qualification remains visible with its actual start count until a new candidate qualifies for testing.
-
-For later updates, use **Sync & update** and confirm in the signed-in portal. This runs exactly the three commands above in the separate `rs-pvp-job@update.service` user job. It fast-forwards the clean main checkout, installs launcher helpers and restarts the portal. It leaves training and tuning running. The browser reconnects and shows the installed revision. This action does not run `prepare`, retune, change the pinned checkout or restart the trainer. If a step fails the job stops and reports the step. Earlier successful steps can remain installed. Inspect `journalctl --user -u rs-pvp-job@update.service -n 50` for diagnostics.
+Choose **Sync & update** to install the launcher and portal together. Follow the transition instructions above. For command-line installations use `rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update`.
 
 ### Live tuning diagnostics
 
@@ -78,9 +97,13 @@ The panel reads the current trial number and configuration from that log or the 
 
 Throughput is completed fights divided by seconds in this trial. Estimated time remaining uses current throughput for unfinished fights and average completed trial time for future trials, assuming the full nine trials. The first trial supplies the initial estimate. Low memory can reduce the number of trials. Two minutes without a completed batch or new trial triggers an advisory. Check the launch terminal or `journalctl --user -u rs-pvp-job@tune.service -n 50` for details.
 
-The leaderboard ranks timings, shows percentage throughput change from the original scheduler, and compares each trial's ordered fight digest to the baseline. A failed comparison stops tuning without replacing the saved profile. The tuning test uses temporary fights and never adds to training totals. Portal-launched tuning returns to idle. Choose **Tuned settings** and **Resume** to train with the saved winner.
+The leaderboard ranks timings, shows percentage throughput change from the original scheduler, and compares each trial's ordered fight digest to the baseline. A failed comparison stops tuning without replacing the saved profile. The tuning test uses temporary fights and never adds to training totals. Portal-launched tuning returns to idle. Choose **Wilderness · tuned + watchdog** and **Resume** to use the saved concurrency limit.
 
-## Cycle history and release review
+## Archived protocols 1–3
+
+The following sections document earlier experiments, controls and recovery procedures for their original revisions. Use the protocol 4 instructions above on current installations.
+
+### Cycle history and release review
 
 **Sync & update** installs the launcher and refreshes the portal. A running rotation starts a fresh child after each completed cycle. Leave healthy rotation running. The portal shows the installed revision, active worker revision when available and pinned simulator separately. Older workers can report an unknown revision. For a standalone run, **Pause** drains active batches. Once idle, resume the same mode and worker settings to load the installation. A deliberate pause disarms recovery. [Launcher](../../install-pvp-training.sh) · [Rotation](rotation.py) · [Portal](portal/server.py)
 
@@ -94,7 +117,7 @@ python3 confirm_breakthrough.py "$export_file" "$bundle_sha256" --workers 2
 
 The checker reserves one fixed 704-seed panel per cycle from 19 through 115 within the range 4131500000–4131599999. It resumes its own ledger under `runs/confirmation`. The same candidate and roster must pass all six checks again before version review. Keep research evidence under `breakthroughs/cycle-NNNNNN/`. Preserve the original bundle separately. [Cycle 19](breakthroughs/cycle-000019/README.md) documents the first confirmation.
 
-## Combat training in protocol 3
+### Combat training in protocol 3
 
 The weapon leg of [rotation](rotation.py) and standalone weapon training use [protocol 3](mechanics.py) from the next fresh cycle after the launcher loads. An interrupted cycle finishes with its recorded protocol. The launcher preserves the original seven rows, adds 18 zero rows in memory for older policies and records the controller digest in `search.json`. All-zero extensions keep the inherited behaviour. The [controller](mechanics.ts.in) runs in the temporary simulator copies used by both seats. The installed engine, saved champions and deployed fighter stay unchanged.
 
@@ -115,11 +138,11 @@ A local one-generation run from the initial self-play policy used three workers,
 
 In a separate parity run, the stock simulator and scheduled runner produced identical records across 432 fights in Arena, Duel and Wilderness. The ledger digest was `7fcaf47ac7d21c6c600140bd9b972c150d32efe897bf1f2c703765933810d475`. A separate Referee smoke test included 384 matched fights, 32 direct fights and 128 frozen fights. The frozen fights recorded zero new mechanics events. Reconstructing 5,760 matched rows from the [Cycle 19 confirmation](breakthroughs/cycle-000019/confirmation.json) yielded 12 overlapping diagnostic groups with all six verdicts unchanged. These checks verify execution and reporting. A performance gain across loadouts remains unproven.
 
-## Search protocol 2
+### Search protocol 2
 
 [Protocol 2 cycles](search_protocol.py) freeze `search.json` before the first input. Older partial cycles retain their schedule. Each 10-block energy rotation covers all five energy settings for each weapon omission and both opponent assignments. A mirrored pair crosses active rows from a validation winner with the current policy. Two unchanged generations double that pair's step. The original dragon-longsword exclusion, pinned release, tuning profile and independent Referee stay in effect. [Weapons](near_misses.py) · [Pursuit](pursuit_entry.py)
 
-## Upgrade a pinned search
+### Upgrade a pinned search
 
 Use the training account in a second SSH session. These two commands update launcher files while the current run continues.
 
@@ -144,7 +167,7 @@ Subsequent resumes need only `rs-pvp run --auto`. Options such as `--cycles 1` a
 
 The queue initially prioritizes Duel and updates venue costs from observed time per seed for later stages. Each worker retains a staged engine and reuses Bun for consecutive compatible requests within a stage. A new venue, map type or policy stage starts a fresh simulator. The existing player cleanup runs between fights. The runner publishes complete original-size blocks in original trial order. A graceful pause finishes started blocks. Interrupted unpublished fragments may need replay. The independent Referee retains the stock execution path. Training selection, qualification criteria and release weights are unchanged.
 
-## Combined training and automatic recovery
+### Combined training and automatic recovery
 
 Choose **Weapons + pursuit rotation** and **Resume** on the portal after a graceful pause. [Rotation](rotation.py) runs one complete tuned weapon cycle, then one pursuit and spell cycle. The two jobs share one trainer lock. They keep separate seed reservations, champions, progress and qualification results. Pursuit uses up to three workers with two field processes apiece, based on the saved scheduler profile. The coordinator records the active cycle in `runs/rotation.json`. It uses each learner's committed cycle number to recover even if the process exits during a handoff.
 
@@ -170,7 +193,7 @@ A fresh one-generation weapon cycle with the installed two-worker launcher ran 1
 
 The challenger screened out on Arena. The coordinator moved to pursuit automatically. A pause and resume preserved the first completed pursuit batch and the weapon state byte for byte. To repeat the smoke test, use an isolated prepared release with a fresh ledger and saved tuning. Initialize a one-round ledger by calling `autonomous.run(autonomous.ROOT, 1, 1, 0, lambda: True)` from the benchmark directory, then run `rs-pvp rotate`. The earlier [pursuit benchmark](PURSUIT-SEARCH.md) predates the loadout change and used the original kits.
 
-## Autonomous pursuit and spell selection
+### Autonomous pursuit and spell selection
 
 **Pursuit + spells** is a separate, continuous research mode. Sync & update installs it without switching jobs, changing the release, or resetting the tuned weapon search. No job is queued by the update. When the trainer is idle, select **Pursuit + spells → Resume**. Standalone pursuit launches two simulation workers, each with two field jobs. Weapon tuning is specific to the weapon scheduler. The shared launcher lock allows just one active trainer or tuner. Pause drains active pursuit batches. To return to the weapon search, wait for idle and select **Tuned settings → Resume**.
 
@@ -189,7 +212,7 @@ Every generation compares the incumbent with three pairs of opposing random chan
 
 Each cycle reserves 1,024 seeds starting at `4132000000 + cycle * 1024`, below the weapon search. Production cycles are 0–2798. The [local benchmark](PURSUIT-SEARCH.md) uses a separate directory and reservation 2799. The runner verifies source fingerprints, the retained checkpoint and completed stage hashes on resume.
 
-## Monitor a running search
+### Monitor a running search
 
 On a VPS with the older launcher, open a second SSH session as the training user. Leave the trainer running. Update only the launcher and its reader from the synced checkout.
 
@@ -214,7 +237,7 @@ The [reader](progress.py) counts completed cycles from summaries and saved fight
 
 Validation shows the cycle's starting champion and any selected challenger against patched v16.5 on matched starts. The latest Referee panel may come from an earlier cycle. Its head-to-head row compares direct play. Each change is the right-hand rate minus patched v16.5 in percentage points. A positive change alone does not pass qualification. Check all six verdicts and the breakthrough history.
 
-## Commands
+### Commands
 
 From this directory on a prepared Linux machine with the repository's Python, NumPy, Bun and lockstep simulator dependencies available, run one trainer per checkout.
 
@@ -226,7 +249,7 @@ python autonomous.py stop
 
 The default run repeats until stopped. A subsequent run resumes the same search. Use `--cycles N` to bound a run to N more completed cycles, including an in-progress one. Use `--until-pass` to stop on the next breakthrough. The first run accepts `--rounds 1..32` (default 8). The chosen value is fixed on resume. Use `--workers 1..6` (default 2) to cap concurrent simulation batches. Each field batch can use two Bun jobs. Higher concurrency requires more memory.
 
-## Decisions
+### Decisions
 
 1. The [trainer](selfplay_train.py) compares the current policy with four pairs of opposing random weight changes. The [population launcher](near_misses.py) rotates one of those pairs through previous validation winners when available. Each generation starts with 1,728 full fights on 96 new seeds, rotating opponents between the current policy and the cycle's checkpoint history. Most wins advances, with fewer timeouts breaking ties. No action labels or weapon bonuses enter fitness.
 2. Each distinct generation winner and a mean of the last four generations enter validation alongside patched v16.5 and the cycle's starting champion. Each policy gets 768 matched starts across all three venues in protocols 2 and 3 and 384 in the original schedule. Both newer protocols require a positive improvement exceeding one paired standard error against each control and no decline in any kit group. The paired unit is the seed. An eligible candidate must beat **both** controls on total wins, avoid losses in every venue relative to either control, and add no timeouts. The highest eligible win count advances, then fewer timeouts. A failed screen skips qualification.
@@ -269,7 +292,7 @@ The [self-play check](selfplay_train.py) requires positive weapon sequence selec
 
 Extra starts come from the unused end of the current cycle's reservation. A generation stops with an error after three unsuccessful extensions or if the reservation has insufficient room. Other errors propagate immediately. Each `coverage-N` directory keeps the prior batch hashes and its own simulation manifest for resuming. Completed batches are hard-linked into the round for normal scoring, counting and checkpoint verification. The round result records the pre-extension counts and added seeds under `coverage`.
 
-## State and recovery
+### State and recovery
 
 The ignored `runs/autonomous/` directory holds the entire search. Keep it with its checkout. `status.json` records the last reported phase and UTC time. `state.json` holds the current local champion, the next cycle index and the last breakthrough index when available. Each numbered cycle contains:
 
