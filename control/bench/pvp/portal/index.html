@@ -18,7 +18,10 @@ strong{display:block;font-size:28px;letter-spacing:-.8px;font-variant-numeric:ta
 table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:12px 0}th,td{padding:10px 0;border-top:1px solid var(--stroke)}th{font-size:13px;color:var(--muted)}th:first-child,td:first-child{text-align:left}
 .good,#activity{color:var(--green)}.bad{color:var(--red)}#activity{border:1px solid #337b6b;padding:6px 16px;border-radius:30px;text-transform:capitalize}
 #notice{min-height:23px}#checks p,#history p{font:14px/1.5 monospace}
-#benchmarks{margin-top:14px}#benchmarks h2{margin:0}#benchmarks h3{font-size:16px;margin:18px 0 6px}
+#hunt,#benchmarks{margin-top:14px}
+#hunt h2{margin:0}#hunt h3{font-size:15px;margin:16px 0 6px}
+#hunt table{min-width:295px}#hunt td:first-child{text-align:left}
+#hunt details{margin-top:12px}#hunt summary{cursor:pointer;color:var(--green)}#benchmarks h2{margin:0}#benchmarks h3{font-size:16px;margin:18px 0 6px}
 #benchmarks strong{font-size:clamp(18px,3vw,24px)}#benchmarks table{white-space:nowrap}#benchmarks :is(td,th){padding:9px 6px}
 #benchmarks progress{width:100%;height:10px;accent-color:var(--green);margin:12px 0 16px}
 .scroll{overflow:auto}.late{color:#facb76}
@@ -37,9 +40,10 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section><div class="flex"><h2>Training controls</h2><div class="flex">
-<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option></select>
+<select aria-label="Run mode" id="mode"><option value="auto">Tuned settings</option><option value="pursuit">Pursuit + spells</option></select>
 <button class="primary" id="resume">Resume</button><button id="pause">Pause</button><button id="tune">Tune</button><button id="update">Sync &amp; update</button></div></div>
 <p id="profile"></p><p id="updateState" hidden></p><p id="notice" role="status"></p></section>
+<section id="hunt"></section>
 <section id="benchmarks" hidden></section>
 <div class="grid split"><section id="scores"></section>
 <div><section id="checks"></section><br><section id="history"></section></div></div>
@@ -140,20 +144,69 @@ function benchmarks(b){
   }
   wrap.scrollLeft=scrollLeft
 }
+function pursuit(h,active){
+  const target=$('hunt')
+  const open=target.querySelector('details')?.open
+  target.replaceChildren()
+  const head=element(target,'div','','flex')
+  element(head,'h2','Pursuit + spells')
+  element(head,'small',active?'Research running':h?'Saved research':'Ready',active?'good':'')
+  if(!h){
+    element(target,'p','Available as a separate run mode when idle. Tests hunters against fleeing opponents in Arena and Wilderness. Weapon training keeps its own checkpoints.')
+    return
+  }
+  const last=h.last
+  element(target,'p',fmt(h.fights)+' pursuit fights · '+h.cycles+' cycles · '+h.retained+' retained'+(last?' · Cycle '+last.cycle+' '+last.outcome:''))
+  if(h.status.error)element(target,'p',h.status.error,'bad')
+  if(h.generation){
+    const g=h.generation,w=g.winner
+    element(target,'p','Cycle '+g.cycle+' · Generation '+g.number+' winner · '+w.kos+'/'+w.fights+' KOs · '+w.timeouts+' timeouts · '+w.changes+'/'+fmt(w.windows)+' eligible decisions overridden')
+  }
+  const compareHunt=(title,rows)=>{
+    const [base,test]=rows
+    element(target,'h3',title+' · '+base.fights+' starts each')
+    const wrap=element(target,'div','','scroll'),table=element(wrap,'table',''),head=element(table,'tr','')
+    for(const label of ['Hunter','v16.5','Candidate'])element(head,'th',label)
+    for(const [name,key] of [['Knockouts','kos'],['Escapes','escapes'],['Timeouts','timeouts'],['Opening freeze requests','opening'],['Fights with a freeze request','requested'],['Fights with a confirmed freeze','rooted'],['Mean first request (ticks)','firstRequest'],['Mean first freeze (ticks)','firstRoot'],['Requests during freeze or immunity','immuneRequests'],['Escapes without a request','noRequestEscapes'],['KOs after opening request','koAfterOpening']]){
+      const tr=element(table,'tr','')
+      element(tr,'td',name)
+      for(const row of [base,test])element(tr,'td',row[key]==null?'—':fmt(row[key]))
+    }
+  }
+  const v=h.validation,r=h.referee
+  if(v&&!v.candidate&&last?.cycle===v.cycle)element(target,'p','No new hunter cleared validation in cycle '+v.cycle+'.')
+  if(v?.candidate)compareHunt('Validation · cycle '+v.cycle,[v.baseline,v.candidate])
+  if(r){
+    compareHunt('Pursuit Referee · cycle '+r.cycle,r.matched)
+    const [base,test]=r.runner
+    element(target,'p','Against the v15 runner · '+base.kos+' vs '+test.kos+' KOs in '+base.fights+' starts each')
+    const more=element(target,'details','')
+    more.open=!!open
+    element(more,'summary',r.passed?'Pursuit checks passed':'Pursuit checks failed')
+    const labels={positivePairedLowerBound:'Positive paired lower bound',noVenueOrLevelLoss:'No venue or level decline',noOpponentLoss:'No opponent decline',noKitLoss:'No kit decline',liveRunnerAdvantage:'Advantage against v15 Escape',noExtraTimeouts:'No extra timeouts'}
+    for(const [name,checks] of Object.entries(r.checks)){
+      element(more,'h3','Compared with '+name)
+      for(const [key,pass] of Object.entries(checks))element(more,'p',(pass?'PASS · ':'FAIL · ')+(labels[key]??key),pass?'good':'bad')
+    }
+  }
+  element(target,'p','Ticks start at the first observed frame. Freeze counts are diagnostics only. Pursuit research cannot promote a combat release.')
+}
 function draw(d){
   benchmarks(d.benchmarks)
-  const {status:s,activity:a,tuning:t,validation:v,referee:r,host:h}=d
-  $('phase').textContent='Last report · '+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+d.rounds:'')+(d.stop_requested&&a==='training'?' · pause requested':'')
+  const {activity:a,tuning:t,validation:v,referee:r,host:h}=d
+  const hunting=a==='pursuit', view=hunting&&d.pursuit?d.pursuit:d, s=view.status
+  pursuit(d.pursuit,hunting)
+  $('phase').textContent=(hunting?'Pursuit · ':'Weapons · ')+s.phase+(s.cycle!=null?' · cycle '+s.cycle:'')+(s.generation?' · generation '+s.generation+'/'+(s.rounds??d.rounds):'')+(view.stop_requested&&(a==='training'||hunting)?' · pause requested':'')
   if(s.extension){
     const missing=Object.entries(s.decisions).filter(([,pair])=>pair.includes(0)).map(([venue])=>venue)
     $('phase').textContent+=' · extra starts '+s.extension+' · missing selections in '+missing.join(', ')
   }
   $('runError').hidden=!s.error
   $('runError').textContent=s.error||''
-  const plan=d.referee_plan
+  const plan=!hunting&&d.referee_plan
   $('plan').hidden=!plan
   if(plan)$('plan').textContent='Referee plan · '+plan.opponents.length+' opponents · '+plan.direct+' head-to-head starts per model'
-  const pop=d.population
+  const pop=!hunting&&d.population
   $('parents').hidden=!pop
   if(pop){
     const n=pop.sources.length
@@ -171,17 +224,18 @@ function draw(d){
   if(wasUpdating&&u.stage==='complete'){location.reload();return}
   if(wasUpdating&&!upgrading)$('notice').textContent=''
   $('activity').textContent=a
+  if(hunting)$('mode').value='pursuit'
   $('mode').disabled=$('tune').disabled=pending||upgrading||a!=='idle'
-  $('pause').disabled=pending||a!=='training'||d.stop_requested
+  $('pause').disabled=pending||(!hunting&&a!=='training')||view.stop_requested
   $('mode').options[0].disabled=!t
   if(!t&&$('mode').value==='auto')$('mode').value='2'
   $('resume').disabled=$('mode').disabled
-  $('profile').textContent=t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
+  $('profile').textContent=hunting?'Pursuit uses its own worker settings. The saved weapon profile is unchanged.':t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
   $('cards').replaceChildren()
   for(const [key,value,...notes] of [
-    ['Saved fights',fmt(d.fights),
-      (d.fps_60s?.toFixed(2)??'—')+' fights/s · 60s',d.fps.toFixed(2)+' fights/s · 5 min'],
-    ['Cycles',fmt(d.cycles),d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
+    [hunting?'Pursuit fights':'Saved fights',fmt(view.fights),
+      (view.fps_60s?.toFixed(2)??'—')+' fights/s · 60s',view.fps.toFixed(2)+' fights/s · 5 min'],
+    ['Cycles',fmt(view.cycles),hunting?(view.retained??0)+' retained':d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
     ['Host CPU',h?.cpu_pct!=null?pct(h.cpu_pct):'—','Server-wide'],
     ['Host RAM',h?pct(h.ram_pct):'—',h?h.used_gib.toFixed(1)+' / '+h.total_gib.toFixed(1)+' GiB':'Unavailable']
   ]){
@@ -190,6 +244,7 @@ function draw(d){
     for(const note of notes)element(box,'p',note)
   }
   for(const k of ['scores','checks','history'])$(k).replaceChildren()
+  if(hunting)element($('scores'),'small','Saved weapon training')
   if(v){
     rates('Validation · cycle '+v.cycle,v.champion,'Champion')
     if(v.selected)rates('Selected policy',v.selected,'Selected')
@@ -236,7 +291,7 @@ $('login').onsubmit=async e=>{
 }
 $('logout').onclick=async()=>{try{await api('logout',{});location.reload()}catch(e){$('notice').textContent=e.message}}
 for(const id of ['pause','resume','tune','update'])$(id).onclick=async()=>{
-  const prompt=id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
+  const prompt=id==='resume'&&$('mode').value==='pursuit'?'Start continuous pursuit and spell research with its own checkpoints?':id==='update'?'Sync main, install the launcher and restart the portal? Running training and tuning will continue.':$(id).textContent+' on this training server?'
   if(pending||!confirm(prompt))return
   pending=true
   try{

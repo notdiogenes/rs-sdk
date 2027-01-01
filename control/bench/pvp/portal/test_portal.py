@@ -185,3 +185,18 @@ class Portal(unittest.TestCase):
                 s.update()
             self.assertEqual(run.call_count, 2)
             self.assertEqual(s.update_state()["failed"], "launcher")
+
+    def test_pursuit_separate_job_and_pause(self):
+        self.csrf = self.login()
+        with patch.object(s, "invoke") as invoke:
+            with patch.object(s, "busy", return_value=True):
+                self.assertEqual(self.call("control", dict(action="pursuit"))[0], 409)
+                invoke.assert_not_called()
+            self.assertEqual(self.call("control", dict(action="pursuit"))[0], 202)
+            invoke.assert_called_once_with(
+                "systemctl", "--user", "start", "rs-pvp-job@pursuit.service"
+            )
+            invoke.reset_mock()
+            with patch.object(s, "activity", return_value="pursuit"):
+                self.assertEqual(self.call("control", dict(action="pause"))[0], 202)
+                invoke.assert_called_once_with(s.CLI, "pursuit", "stop")

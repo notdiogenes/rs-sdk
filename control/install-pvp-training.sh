@@ -15,6 +15,8 @@ rs-pvp check          Simulate a small batch without changing search state
 rs-pvp tune           Benchmark scheduler configurations on this release
 rs-pvp run --auto     Resume with the winning profile from tune
 rs-pvp run [options]  Resume the search with past validation winners
+rs-pvp pursuit [options]   Train pursuit and spells separately [--workers N] [--cycles N]
+rs-pvp pursuit status | stop  Inspect or pause pursuit research
 rs-pvp portal         Install the training HTTPS portal on Oracle Linux 9
 rs-pvp portal password  Change the portal password and invalidate sessions
 rs-pvp progress       Show training results and VPS usage [--json | --history]
@@ -28,7 +30,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|portal|check|tune|run|status|stop|progress|update-launcher) ;;
+    setup|sync|prepare|portal|check|tune|run|pursuit|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -218,6 +220,10 @@ install_launcher() (
     install -m 0600 "$(dirname "$source")/speed.py" "$staging/rs-pvp-speed.py"
     install -m 0600 "$(dirname "$source")/near_misses.py" "$staging/rs-pvp-near-misses.py"
     install -m 0600 "$(dirname "$source")/rs_pvp_referee.py" "$staging/rs_pvp_referee.py"
+    install -m 0600 "$(dirname "$source")/pursuit_search.py" "$staging/rs-pvp-pursuit.py"
+    install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
+    mv -Tf "$staging/pursuit_spells.ts.in" "$HOME/.local/bin/pursuit_spells.ts.in"
+    mv -Tf "$staging/rs-pvp-pursuit.py" "$launcher-pursuit.py"
     mv -Tf "$staging/rs_pvp_referee.py" "$HOME/.local/bin/rs_pvp_referee.py"
     mv -Tf "$staging/rs-pvp-near-misses.py" "$launcher-near-misses.py"
     mv -Tf "$staging/rs-pvp-speed.py" "$launcher-speed.py"
@@ -252,6 +258,16 @@ if [[ $action == setup ]]; then
     done
     install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
+elif [[ $action == pursuit ]]; then
+    cmd=run
+    case ${1:-} in
+        status|stop) cmd=$1; shift ;;
+        *) exec 8>"$home/trainer.lock"
+           flock -n 8 || die "A run or build is already active." ;;
+    esac
+    selected=$(readlink -e "$home/current") || die "Run setup first."
+    activate "$selected"
+    exec "$selected/venv/bin/python" -I -B "$launcher-pursuit.py" "$cmd" "$@"
 elif [[ $action == tune || $action == progress || $action == run || $action == status || $action == stop || $action == check ]]; then
     if [[ $action == run || $action == tune ]]; then
         exec 8>"$home/trainer.lock"

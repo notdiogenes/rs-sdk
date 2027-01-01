@@ -1,0 +1,445 @@
+{
+  "outcome": "rejected",
+  "candidate": "869c0a4ee2b130d8033ebfd90fa1a6145c209ad12ef67b720c24b5dd5694d770",
+  "workers": 3,
+  "seconds": 227.73,
+  "fights": 5632,
+  "fps": 24.73,
+  "stageDigests": {
+    "matched": "a5b612f05c0d6ed36212f2d90686397574986daedd370548bdc8a55f5e869bd6",
+    "round-01": "b1aa99ae82e30b1729deec6295302c1bc5f30481cee97f2fcbd4c4918c391477",
+    "round-02": "9d4e04922ec9c85a1b5f546812569dc7aac049d63c02901eca9ff135e7012b85",
+    "round-03": "05bc020820c456f908d6798da95a8c3ae4f423b9db5db8558a4d3b733b42cbc5",
+    "round-04": "43cd4f20905dec73928ecc475d6d5a2e88ce4acc68b7faddd742402debc09608",
+    "runner": "cf785b56200f874bb8d198f4ca886bf77d90f302914a161f867ad84d99b7fce3",
+    "validation": "1c0274fc9114ffedf7a73b46d0d65db4b01b155e0b92fdee2bf4331e02e36ef3"
+  },
+  "cycle": 2799,
+  "selected": 3,
+  "nonzeroSpellWeights": 0,
+  "checks": {
+    "positivePairedLowerBound": false,
+    "noVenueOrLevelLoss": false,
+    "noOpponentLoss": false,
+    "noKitLoss": false,
+    "liveRunnerAdvantage": true,
+    "noExtraTimeouts": true
+  },
+  "pairedKnockout": {
+    "delta": -0.037109375,
+    "interval975": [
+      -0.078125,
+      0.001953125
+    ]
+  },
+  "replay": {
+    "matched": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 1024
+    },
+    "round-01": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 448
+    },
+    "round-02": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 448
+    },
+    "round-03": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 448
+    },
+    "round-04": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 448
+    },
+    "runner": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 1536
+    },
+    "validation": {
+      "identicalScores": true,
+      "identicalRecordHashes": true,
+      "fights": 1280
+    }
+  },
+  "training": [
+    {
+      "kos": [
+        44,
+        28,
+        34,
+        44,
+        38,
+        28,
+        39
+      ],
+      "timeouts": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": [
+        60,
+        28,
+        36,
+        60,
+        60,
+        64,
+        42
+      ],
+      "changes": [
+        0,
+        816,
+        1495,
+        0,
+        0,
+        1598,
+        557
+      ]
+    },
+    {
+      "kos": [
+        34,
+        34,
+        35,
+        36,
+        35,
+        28,
+        30
+      ],
+      "timeouts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "opening": [
+        60,
+        64,
+        32,
+        60,
+        60,
+        64,
+        20
+      ],
+      "changes": [
+        0,
+        1665,
+        1206,
+        0,
+        0,
+        1768,
+        822
+      ]
+    },
+    {
+      "kos": [
+        36,
+        29,
+        31,
+        38,
+        35,
+        24,
+        31
+      ],
+      "timeouts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": [
+        60,
+        20,
+        60,
+        60,
+        60,
+        64,
+        60
+      ],
+      "changes": [
+        0,
+        1336,
+        947,
+        0,
+        0,
+        1873,
+        721
+      ]
+    },
+    {
+      "kos": [
+        34,
+        25,
+        32,
+        34,
+        36,
+        29,
+        28
+      ],
+      "timeouts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": [
+        60,
+        64,
+        32,
+        60,
+        60,
+        64,
+        20
+      ],
+      "changes": [
+        0,
+        1404,
+        924,
+        0,
+        0,
+        1181,
+        1034
+      ]
+    }
+  ],
+  "panels": {
+    "matched": {
+      "patched": {
+        "fights": 512,
+        "kos": 294,
+        "timeouts": 0,
+        "escapes": 172,
+        "noRequestEscapes": 2,
+        "requested": 510,
+        "rooted": 483,
+        "opening": 480,
+        "firstRequest": 0.94,
+        "firstRoot": 7.72,
+        "koAfterOpening": 281,
+        "immuneRequests": 4484,
+        "requests": 7612,
+        "spells": {
+          "1163": 771,
+          "1166": 7787,
+          "1592": 2689,
+          "1160": 370,
+          "12891": 2845,
+          "1572": 4,
+          "12871": 2074,
+          "1189": 664
+        },
+        "windows": 12251,
+        "changes": 0,
+        "byVenue": {
+          "arena": 120,
+          "wilderness": 174
+        },
+        "byLevel": {
+          "22": 124,
+          "30": 170
+        }
+      },
+      "candidate": {
+        "fights": 512,
+        "kos": 275,
+        "timeouts": 0,
+        "escapes": 197,
+        "noRequestEscapes": 4,
+        "requested": 508,
+        "rooted": 486,
+        "opening": 480,
+        "firstRequest": 0.94,
+        "firstRoot": 7.63,
+        "koAfterOpening": 262,
+        "immuneRequests": 4406,
+        "requests": 7595,
+        "spells": {
+          "1163": 890,
+          "1166": 8331,
+          "1592": 2699,
+          "1572": 6,
+          "12891": 2706,
+          "1582": 2,
+          "12871": 2182,
+          "1189": 650,
+          "1160": 208
+        },
+        "windows": 12148,
+        "changes": 0,
+        "byVenue": {
+          "arena": 114,
+          "wilderness": 161
+        },
+        "byLevel": {
+          "22": 110,
+          "30": 165
+        }
+      }
+    },
+    "runner": {
+      "patched": {
+        "fights": 768,
+        "kos": 501,
+        "timeouts": 1,
+        "escapes": 208,
+        "noRequestEscapes": 8,
+        "requested": 760,
+        "rooted": 716,
+        "opening": 720,
+        "firstRequest": 0.65,
+        "firstRoot": 7.53,
+        "koAfterOpening": 485,
+        "immuneRequests": 7634,
+        "requests": 12122,
+        "spells": {
+          "12891": 5251,
+          "1166": 11289,
+          "1592": 3033,
+          "1163": 684,
+          "1160": 272,
+          "1582": 3,
+          "1572": 1,
+          "12871": 3834,
+          "1189": 141
+        },
+        "windows": 16749,
+        "changes": 0,
+        "byVenue": {
+          "arena": 210,
+          "wilderness": 291
+        },
+        "byLevel": {
+          "22": 219,
+          "30": 282
+        }
+      },
+      "candidate": {
+        "fights": 768,
+        "kos": 513,
+        "timeouts": 0,
+        "escapes": 211,
+        "noRequestEscapes": 14,
+        "requested": 754,
+        "rooted": 725,
+        "opening": 720,
+        "firstRequest": 0.65,
+        "firstRoot": 7.67,
+        "koAfterOpening": 496,
+        "immuneRequests": 7368,
+        "requests": 11869,
+        "spells": {
+          "12891": 5034,
+          "1166": 12083,
+          "1592": 3105,
+          "1163": 532,
+          "1582": 3,
+          "1160": 204,
+          "1572": 3,
+          "12871": 3724,
+          "1189": 289
+        },
+        "windows": 16877,
+        "changes": 0,
+        "byVenue": {
+          "arena": 210,
+          "wilderness": 303
+        },
+        "byLevel": {
+          "22": 225,
+          "30": 288
+        }
+      }
+    },
+    "validation": {
+      "patched": {
+        "fights": 256,
+        "kos": 145,
+        "timeouts": 0,
+        "escapes": 88,
+        "noRequestEscapes": 2,
+        "requested": 254,
+        "rooted": 233,
+        "opening": 240,
+        "firstRequest": 0.94,
+        "firstRoot": 7.08,
+        "koAfterOpening": 134,
+        "immuneRequests": 2239,
+        "requests": 3604,
+        "spells": {
+          "12891": 2276,
+          "1166": 3097,
+          "1592": 736,
+          "1160": 38,
+          "1163": 50,
+          "12871": 592,
+          "1189": 218
+        },
+        "windows": 5681,
+        "changes": 0,
+        "byVenue": {
+          "arena": 62,
+          "wilderness": 83
+        },
+        "byLevel": {
+          "22": 60,
+          "30": 85
+        }
+      },
+      "candidate": {
+        "fights": 256,
+        "kos": 157,
+        "timeouts": 0,
+        "escapes": 74,
+        "noRequestEscapes": 2,
+        "requested": 254,
+        "rooted": 235,
+        "opening": 240,
+        "firstRequest": 0.94,
+        "firstRoot": 6.97,
+        "koAfterOpening": 147,
+        "immuneRequests": 2342,
+        "requests": 3725,
+        "spells": {
+          "12891": 2213,
+          "1166": 3893,
+          "1592": 903,
+          "1163": 235,
+          "1160": 26,
+          "12871": 609,
+          "1189": 218
+        },
+        "windows": 5954,
+        "changes": 0,
+        "byVenue": {
+          "arena": 66,
+          "wilderness": 91
+        },
+        "byLevel": {
+          "22": 69,
+          "30": 88
+        }
+      }
+    }
+  }
+}

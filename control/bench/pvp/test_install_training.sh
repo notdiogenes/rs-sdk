@@ -72,6 +72,7 @@ if [[ $3 == */rs-pvp-near-misses.py ]]; then
     echo "population ${*:4}"
     exit
 fi
+if [[ $3 == */rs-pvp-pursuit.py ]]; then echo "chase ${*:4}"; exit; fi
 if [[ $3 == */rs-pvp-speed.py ]]; then
     echo "${*:4}"
     exit
@@ -86,6 +87,7 @@ cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
 cp "$(dirname "$installer")/bench/pvp/"{progress,speed,near_misses,rs_pvp_referee}.py control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{pursuit_search.py,pursuit_spells.ts.in} control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -103,6 +105,7 @@ grep -qx 'tune' "$first/tuning.log"
 [[ $("$cli" run --auto --cycles 1) == 'population run --auto --cycles 1' ]]
 reject() { if "$@"; then echo "Unexpected success $*" >&2; exit 1; fi; }
 
+[[ $("$cli" pursuit --cycles 1) == "chase run --cycles 1" ]]
 commit second
 "$cli" sync
 [[ $(git -C "$data/main" rev-parse HEAD) == "$(git -C upstream rev-parse HEAD)" ]]
@@ -127,6 +130,10 @@ rm "$tmp/fail"
     reject "$cli" run
     reject "$cli" tune
     reject "$cli" run --auto
+    reject "$cli" pursuit
+    [[ $("$cli" pursuit stop) == 'chase stop' ]]
+    cmp "$HOME/.local/bin/pursuit_spells.ts.in" "$data/main/control/bench/pvp/pursuit_spells.ts.in"
+    cmp "$HOME/.local/bin/rs-pvp-pursuit.py" "$data/main/control/bench/pvp/pursuit_search.py"
     [[ $("$cli" status) == 'autonomous.py status' ]]
     [[ $("$cli" stop) == 'autonomous.py stop' ]]
 ) 8>"$data/trainer.lock"

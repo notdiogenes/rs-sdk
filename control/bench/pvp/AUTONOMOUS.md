@@ -117,6 +117,25 @@ Subsequent resumes need only `rs-pvp run --auto`. Options such as `--cycles 1` a
 
 The queue initially prioritizes Duel and updates venue costs from observed time per seed for later stages. Each worker retains a staged engine and reuses Bun for consecutive compatible requests within a stage. A new venue, map type or policy stage starts a fresh simulator. The existing player cleanup runs between fights. The runner publishes complete original-size blocks in original trial order. A graceful pause finishes started blocks. Interrupted unpublished fragments may need replay. The independent Referee retains the stock execution path. Training selection, qualification criteria and release weights are unchanged.
 
+## Autonomous pursuit and spell selection
+
+**Pursuit + spells** is a separate, continuous research mode. Sync & update installs it without switching jobs, changing the release, or resetting the tuned weapon search. No job is queued by the update. When the trainer is idle, select **Pursuit + spells → Resume**. The portal launches two simulation workers, each with two field jobs. Weapon tuning is specific to the weapon scheduler. The shared launcher lock allows just one active trainer or tuner. Pause drains active pursuit batches. To return to the weapon search, wait for idle and select **Tuned settings → Resume**.
+
+The equivalent CLI commands are `rs-pvp pursuit`, `rs-pvp pursuit status`, and `rs-pvp pursuit stop`. Add `--workers 1` through `--workers 6` or `--cycles N` to the pursuit launch to change concurrency or bound the run. `rs-pvp progress --json` reports both searches. The `pursuit` field is null until the first pursuit run. Its fight totals, validation, retained specialists and Referee checks are separate. The resumable ledger lives in `runs/pursuit` in the selected release.
+
+### What the search learns
+
+The [search](pursuit_search.py) starts with the patched v16.5 hunter. Only its 96 pursuit weights and 67 [spell and attack coefficients](pursuit_spells.ts.in) can change. The latter start at zero, which leaves the hunter's original order intact. The simulator scores retaining the order, melee, ranged, and legal individual spells from the first eligible decision. It observes elapsed time, movement, distance, visible health, overhead and freeze state, available equipment and spells. The normal contact, cooldown, spellbook, rune, equipment, immunity, area and line-of-sight restrictions still apply. The policy receives no hidden server timers. An ice damage spell can remain legal while the target is immune to another freeze.
+
+Every generation compares the incumbent with three pairs of opposing random changes, covering spells, pursuit and both. Selection maximizes terminal knockouts with fewer timeouts breaking ties. First casts, freeze timing, routes, damage and gear choices earn no reward. The portal measures opening requests on the first observed frame and records the first server-observed immobilization separately. Mean timings include only fights that reached the corresponding event. A request during immunity can still deal damage.
+
+- Four generations rotate frozen v15.3 and v16.3 runners across both seats, PvP Arena and Wilderness at levels 22 and 30. Each hunter gets 64 starts per generation. Duel has no escape objective.
+- Fresh validation compares distinct winners with both the current specialist and the initial hunter, using 256 starts per entry. A candidate must beat both in total knockouts, match or improve each venue and level, and add no timeouts.
+- Freeze the selected weights before independent testing. Each hunter gets 512 matched starts against v15.3 and v16.3 plus 768 separate starts against the v15 Escape policy used by Browser. Both hunters chase the same runners. The six **pursuit retention** checks require a positive lower bound on the paired 97.5% knockout difference, no venue or level decline, no opponent decline, no kit category decline, an advantage against the v15 runner, and no additional timeouts on either panel. Apply them against both the original and retained hunters when distinct.
+- A pass updates only the research checkpoint. [All six combat promotion checks](v164_equipment_referee.py#L215-L229), [expanded opponent coverage](rs_pvp_referee.py) and the weapon champion stay independent. No specialist changes Frontier, Browser or the weapon breakthrough counter.
+
+Each cycle reserves 1,024 seeds starting at `4132000000 + cycle * 1024`, below the weapon search. Production cycles are 0–2798. The [local benchmark](PURSUIT-SEARCH.md) uses a separate directory and reservation 2799. The runner verifies source fingerprints, the retained checkpoint and completed stage hashes on resume.
+
 ## Monitor a running search
 
 On a VPS with the older launcher, open a second SSH session as the training user. Leave the trainer running. Update only the launcher and its reader from the synced checkout.

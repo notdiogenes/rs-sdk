@@ -1,0 +1,57 @@
+// Only loaded into the simulator's hunter. All choices, including keeping
+// the incoming order (score zero), compete on the same observation.
+import { items } from './combat-items.js';
+import { supplies } from './combat-loadout.js';
+import { EDGE_Z } from './arena-map.js';
+import type { CombatConfig, CombatFrame, Orders } from './full-combat.js';
+
+export function spellPolicy(config: CombatConfig, weights: number[], stats: any) {
+    let start: number | undefined, lastX: number | undefined, lastZ: number | undefined;
+    let decisions = 0;
+    return (t: number, v: CombatFrame, draft: Orders, delay: number): Orders => {
+        if (v.dead || !v.authorized || v.foe.index !== config.opponent || v.foeX == null || v.foeZ == null) return draft;
+        start ??= t;
+        const X = v.foeX, Z = v.foeZ, d = v.foe.distance;
+        const dx = X - (lastX ?? X), dz = Z - (lastZ ?? Z);
+        lastX = X;
+        lastZ = Z;
+        if (v.armed || delay || d < 1 || d > 9 || Math.min(X,v.x) < 3062 ||
+            !config.map.sight(0,v.x,v.z,X,Z) || !v.pack || !v.worn ||
+            (draft.primary && !('walk' in draft.primary || 'cast' in draft.primary || 'attack' in draft.primary)) ||
+            draft.extras.some(a => a && !('pray' in a || 'equip' in a))) return draft;
+
+        const kit = supplies(v,v);
+        if (!kit.magic.length) return draft;
+        const left = v.freezeLeft ?? 0;
+        const x = [
+            1, +(decisions++ === 0), Math.min(t-start,32)/32, d/9, +(d === 1),
+            Math.sign(dx), Math.sign(dz), Math.min(1, Math.abs(Z-EDGE_Z)/128),
+            v.hp/v.maxHp, (v.foe.hp ?? 0)/Math.max(1,v.foe.maxHp ?? 99),
+            +(left > 0), +(left < -5), +(v.overhead === 32), +!!v.ancient,
+            +(draft.primary != null && 'cast' in draft.primary), +(draft.primary != null && 'walk' in draft.primary)
+        ];
+        if (weights.length !== 4*x.length+3 || !x.every(Number.isFinite)) throw Error('Invalid pursuit features');
+        let best = 0, chosen = draft;
+        const extras = draft.extras.filter(a => a && 'pray' in a);
+        const consider = (kind: number, id: number | undefined, spell?: typeof kit.magic[number]['spell']) => {
+            if (id === undefined) return;
+            let q = x.reduce((sum,f,i) => sum+f*weights[kind*x.length+i],0);
+            if (spell) q += weights[64]*spell.hit/30 + weights[65]*spell.freeze/32 + weights[66]*+(id===v.weapon);
+            if (q <= best) return;
+            const next = extras.slice();
+            if (id !== v.weapon) {
+                const item = v.pack!.find(s => s[1]===id && s[2]>0);
+                if (!item || v.rules.noEquipment || !v.canWear(id) || next.length>=4) return;
+                next.push({ equip:id, slot:item[0] });
+            }
+            best = q;
+            chosen = { extras:next, primary:spell ? {cast:config.opponent,component:spell.component} : {attack:config.opponent} };
+        };
+        if (d === 1) consider(0,kit.melee[0]);
+        consider(1,kit.ranged.find(id => d <= Math.max(1, items[id][3])));
+        for (const m of kit.magic) consider(m.spell.freeze ? 3 : 2,m.weapon,m.spell);
+        stats.spellWindows++;
+        if (chosen !== draft) stats.spellChanges++;
+        return chosen;
+    };
+}

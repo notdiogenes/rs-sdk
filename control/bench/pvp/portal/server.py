@@ -30,6 +30,7 @@ COOKIE_LIFETIME = 400 * 24 * 60 * 60
 JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
+    "pursuit": ["pursuit"],
     **{str(n): ["run", "--workers", str(n)] for n in range(1, 7)},
 }
 
@@ -142,6 +143,8 @@ def activity():
             args = (proc / "cmdline").read_bytes().split(b"\0")
         except OSError:
             continue
+        if any(x.endswith(b"rs-pvp-pursuit.py") for x in args) and b"run" in args:
+            return "pursuit"
         if any(x.endswith(b"rs-pvp-speed.py") for x in args) and b"tune" in args:
             return "tuning"
         if (
@@ -246,7 +249,11 @@ def snapshot():
 
 def control(action):
     if action == "pause":
-        if activity() != "training":
+        job = activity()
+        if job == "pursuit":
+            invoke(CLI, "pursuit", "stop")
+            return 202, "Pursuit pause requested. Active blocks will finish."
+        if job != "training":
             return 409, "No active trainer to pause."
         invoke(CLI, "stop")
         return 202, "Pause requested. Active blocks will finish."

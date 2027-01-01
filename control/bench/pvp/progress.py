@@ -27,7 +27,7 @@ def count(stage, result, now):
         total = 0
     elif stage.name == "referee":
         total = result["fights"]
-    elif stage.name == "validation":
+    elif stage.name == "validation" and "games" not in result:
         total = sum(score["games"] for score in result["scores"])
     else:
         total = result["games"]
@@ -190,6 +190,67 @@ def snapshot(root, now):
     )
 
 
+def pursuit_snapshot(root, now):
+    """Keep pursuit data separate. Never label a specialist as a breakthrough."""
+    state = load(root / "state.json")
+    if not state:
+        return None
+    total = minute = recent = 0
+    generation = last = comparison = evaluation = None
+    for folder in sorted(root.glob("cycle-[0-9]*")):
+        n = int(folder.name.split("-")[1])
+        summary = load(folder / "summary.json")
+        if summary:
+            last = dict(cycle=n, outcome=summary["outcome"])
+        for stage in sorted(folder.iterdir()):
+            kind = stage.name
+            if not (
+                kind.startswith("round-") or kind in ("validation", "matched", "runner")
+            ):
+                continue
+            result = load(stage / "result.json")
+            saved, window, short = count(stage, result, now)
+            total += saved
+            recent += window
+            minute += short
+            if not result or kind in ("matched", "runner"):
+                continue
+            scores = result["scores"]
+            if kind == "validation":
+                screen = summary or load(folder / "screen.json")
+                selected = screen and screen["selected"]
+                comparison = dict(
+                    cycle=n,
+                    baseline=scores[0],
+                    candidate=scores[selected] if selected is not None else None,
+                )
+            if kind.startswith("round-"):
+                winner = max(scores, key=lambda r: (r["kos"], -r["timeouts"]))
+                generation = dict(cycle=n, number=int(kind[-2:]), winner=winner)
+        verdict = load(folder / "qualification.json")
+        if verdict:
+            evaluation = dict(
+                cycle=n,
+                passed=verdict["passed"],
+                checks={k: v["checks"] for k, v in verdict["reports"].items()},
+                matched=verdict["matched"][:2],
+                runner=verdict["runner"][:2],
+            )
+    return dict(
+        status=load(root / "status.json") or dict(phase="starting"),
+        fights=total,
+        fps=recent / WINDOW,
+        fps_60s=minute / SHORT_WINDOW,
+        stop_requested=(root / "STOP").exists(),
+        cycles=state["next"],
+        retained=state["retained"],
+        last=last,
+        generation=generation,
+        validation=comparison,
+        referee=evaluation,
+    )
+
+
 def cpu():
     with open("/proc/stat") as f:
         ticks = list(map(int, f.readline().split()[1:9]))
@@ -255,6 +316,11 @@ def display(data, full):
         f"Cycles done   {data['cycles']:,}  |  "
         + "  ·  ".join(f"{k} {v}" for k, v in data["outcomes"].items())
     )
+    hunt = data.get("pursuit")
+    if hunt:
+        print(
+            f"Pursuit research  {hunt['status']['phase']} · {hunt['cycles']} cycles · {hunt['fights']:,} fights · {hunt['retained']} retained"
+        )
     plan = data.get("referee_plan")
     if plan:
         print(
@@ -326,7 +392,9 @@ def main():
     )
     args = parser.parse_args()
     try:
-        data = snapshot(ROOT, time.time())
+        now = time.time()
+        data = snapshot(ROOT, now)
+        data["pursuit"] = pursuit_snapshot(ROOT.parent / "pursuit", now)
     except (OSError, ValueError, KeyError, EOFError) as exc:
         parser.error(f"Cannot read training results ({exc})")
     try:
