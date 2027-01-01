@@ -114,3 +114,51 @@ class PracticeWorker(TestCase):
                 root, self.root, ("escape30", 3200004324, 1),
                 [self.parent["intent"]], [(0, 0)], False,
             )
+
+
+class ArenaRecovery(TestCase):
+    def test_reused_world_preflight(self):
+        import json
+        import sys
+
+        # Exercise the actual subprocess protocol with deterministic failures.
+        program = """
+import sys
+from pathlib import Path
+log = Path('requests')
+for request in sys.stdin:
+    with log.open('a') as f:
+        f.write(request)
+    count = len(log.read_text().splitlines())
+    if count in (int(n) for n in sys.argv[1]):
+        print('BATCH_ERROR Error: ' + sys.argv[2], flush=True)
+        sys.exit(1)
+    print('BATCH_DONE', flush=True)
+"""
+        guard = "Expected a trimmed arena"
+        cases = [
+            ("2", guard, "wilderness", "false", 3, True),
+            ("23", guard, "wilderness", "false", 3, False),
+            ("1", guard, "wilderness", "false", 1, False),
+            ("2", "Lost fighter", "wilderness", "false", 2, False),
+            ("2", guard, "wilderness", "true", 2, False),
+            ("2", guard, "arena", "false", 2, False),
+        ]
+        for failures, reason, venue, ge, count, success in cases:
+            with self.subTest(case=(failures, reason, venue, ge)), TemporaryDirectory() as tmp:
+                engine = speed.Engine()
+                args = ((venue, True), [sys.executable, "-c", program, failures, reason],
+                        tmp, dict(os.environ, GE_ENABLED=ge))
+                try:
+                    if failures != "1":
+                        engine.send(*args, {"seed": 1})
+                    if success:
+                        engine.send(*args, {"seed": 2})
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, reason):
+                            engine.send(*args, {"seed": 2})
+                finally:
+                    engine.close()
+                rows = (Path(tmp) / "requests").read_text().splitlines()
+                self.assertEqual([json.loads(row)["seed"] for row in rows],
+                                 [2] if failures == "1" else [1, 2, 2][:count])

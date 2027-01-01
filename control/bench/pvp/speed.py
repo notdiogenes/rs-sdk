@@ -117,7 +117,8 @@ class Engine:
             self.proc = None
 
     def send(self, kind, command, cwd, env, data):
-        if kind != self.kind or self.proc is None:
+        reused = self.proc is not None and kind == self.kind
+        if not reused:
             self.close()
             self.kind = kind
             self.proc = subprocess.Popen(
@@ -143,6 +144,20 @@ class Engine:
         # The portal stores the first 500 characters. Keep the actual exception
         # ahead of logout noise, with a fallback for native process failures.
         status = self.proc.wait()
+        # The pinned arena guard runs before the first match or output write.
+        # A reused Wilderness world can contain NPCs from a previous batch.
+        # Retry only this preflight failure in a fresh process with the same
+        # spec. A fresh world must pass the original guard or fail the job.
+        if (
+            reused
+            and isinstance(kind, tuple)
+            and kind[0] == "wilderness"
+            and env.get("GE_ENABLED") == "false"
+            and failure == "Error: Expected a trimmed arena"
+        ):
+            self.close()
+            print("Recycling Wilderness simulator after arena preflight failure", flush=True)
+            return self.send(kind, command, cwd, env, data)
         detail = f"{failure} {cause}".strip() or tail[-410:]
         raise RuntimeError(f"{kind} simulator exited ({status}): {detail}")
 
