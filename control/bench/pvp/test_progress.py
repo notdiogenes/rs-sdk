@@ -41,6 +41,24 @@ class Progress(TestCase):
             self.save("round-01/result.json", {"games": 3})
         self.assertEqual(p.snapshot(self.root, 2000)["fps"], 0)
 
+    def test_throughput_windows(self):
+        # Exercise both cutoff boundaries and both committed and open stages.
+        self.save("round-01/old.json.gz", [0] * 40, 699)
+        self.save("round-01/long.json.gz", [0] * 30, 700)
+        self.save("round-01/recent.json.gz", [0] * 20, 939)
+        self.save("round-01/short.json.gz", [0] * 10, 940)
+        self.save("round-01/result.json", {"games": 100})
+        self.save("round-02/new.json.gz", [0] * 50, 995)
+        self.save("round-02/tmp/new.json.gz", [0] * 50, 995)
+        data = p.snapshot(self.root, 1000)
+        self.assertEqual(data["fights"], 150)
+        self.assertEqual(data["fps_60s"], 60 / 60)
+        self.assertEqual(data["fps"], 110 / 300)
+        self.assertEqual(data["window_seconds"], 300)
+        later = p.snapshot(self.root, 1056)
+        self.assertEqual(later["fps_60s"], 0)
+        self.assertEqual(later["fps"], 80 / 300)
+
     def test_results(self):
         base = dict(games=12, wins=6, byVenue={v: 2 for v in p.VENUES})
         winner = dict(games=12, wins=7, byVenue=dict(base["byVenue"], duel=3))

@@ -110,7 +110,10 @@ rm "$tmp/fail"
 (
     flock 8
     bash "$data/main/control/install-pvp-training.sh" update-launcher
-    "$cli" progress --json | grep -q '"cycles": 0'
+    report=$("$cli" progress --json)
+    grep -q '"cycles": 0' <<<"$report"
+    grep -q '"fps_60s": 0.0' <<<"$report"
+    "$cli" progress | grep -q '0.00 fights/s over 60s.*0.00 fights/s over 5 min'
     [[ $(readlink "$data/current") == "$first" ]]
     [[ ! -e "$first/src/control/bench/pvp/runs" ]]
     reject "$cli" prepare

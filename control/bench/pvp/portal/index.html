@@ -152,14 +152,16 @@ function draw(d){
   $('resume').disabled=$('mode').disabled
   $('profile').textContent=t?'Last tuning · '+(t.config?t.config[0]+' workers, '+t.config[1]+' field job'+(t.config[1]===1?'':'s')+', '+t.config[2]+' seeds':'Original scheduler')+' · '+(t.fps?.toFixed(2)??"—")+' fights/s':'No tuning profile saved for this release.'
   $('cards').replaceChildren()
-  for(const [key,value,note] of [
-    ['Saved fights',fmt(d.fights),d.fps.toFixed(2)+' fights/s · 5 min'],
+  for(const [key,value,...notes] of [
+    ['Saved fights',fmt(d.fights),
+      (d.fps_60s?.toFixed(2)??'—')+' fights/s · 60s',d.fps.toFixed(2)+' fights/s · 5 min'],
     ['Cycles',fmt(d.cycles),d.outcomes.rejected+' rejected · '+d.outcomes['screened-out']+' screened out'],
     ['Host CPU',h?.cpu_pct!=null?pct(h.cpu_pct):'—','Server-wide'],
     ['Host RAM',h?pct(h.ram_pct):'—',h?h.used_gib.toFixed(1)+' / '+h.total_gib.toFixed(1)+' GiB':'Unavailable']
   ]){
     const box=element($('cards'),'section','')
-    element(box,'small',key);element(box,'strong',value);element(box,'p',note)
+    element(box,'small',key);element(box,'strong',value)
+    for(const note of notes)element(box,'p',note)
   }
   for(const k of ['scores','checks','history'])$(k).replaceChildren()
   if(v){

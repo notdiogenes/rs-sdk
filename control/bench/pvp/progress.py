@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import time
 
+SHORT_WINDOW = 60
 WINDOW = 300
 VENUES = ("arena", "duel", "wilderness")
 ROOT = Path("runs/autonomous")
@@ -18,7 +19,8 @@ def load(path):
         return None
 
 
-def count(stage, result, cutoff):
+def count(stage, result, now):
+    cutoff = now - WINDOW
     # Each worker atomically publishes one gzip array. A committed result
     # replaces these counts. Never sum overlapping Referee comparison groups.
     if result is None:
@@ -30,10 +32,11 @@ def count(stage, result, cutoff):
     else:
         total = result["games"]
 
-    recent = 0
+    recent = minute = 0
     if result is None or (stage / "result.json").stat().st_mtime >= cutoff:
         for batch in stage.glob("*.json.gz"):
-            fresh = batch.stat().st_mtime >= cutoff
+            saved = batch.stat().st_mtime
+            fresh = saved >= cutoff
             if fresh or result is None:
                 with gzip.open(batch) as f:
                     size = len(json.load(f))
@@ -41,7 +44,9 @@ def count(stage, result, cutoff):
                     total += size
                 if fresh:
                     recent += size
-    return total, recent
+                if saved >= now - SHORT_WINDOW:
+                    minute += size
+    return total, recent, minute
 
 
 def compare(base, candidate, games):
@@ -95,7 +100,7 @@ def snapshot(root, now):
     state = load(root / "state.json") or {}
     counts = {"self-play": 0, "validation": 0, "referee": 0}
     outcomes = {"screened-out": 0, "rejected": 0, "breakthrough": 0}
-    recent = 0
+    recent = minute = 0
     history = []
     latest_val = latest_ref = last = None
     for cycle in sorted(root.glob("cycle-[0-9]*")):
@@ -112,9 +117,10 @@ def snapshot(root, now):
             if kind not in counts or not stage.is_dir():
                 continue
             result = load(stage / "result.json")
-            total, new = count(stage, result, now - WINDOW)
+            total, new, last_minute = count(stage, result, now)
             counts[kind] += total
             recent += new
+            minute += last_minute
             if result and kind == "validation":
                 latest_val = dict(cycle=number, **validation(result))
             if result and kind == "referee":
@@ -130,6 +136,7 @@ def snapshot(root, now):
         cycles=sum(outcomes.values()),
         outcomes=outcomes,
         last=last,
+        fps_60s=minute / SHORT_WINDOW,
         fps=recent / WINDOW,
         window_seconds=WINDOW,
         validation=latest_val,
@@ -187,7 +194,10 @@ def display(data, full):
     if status.get("error"):
         print(status["error"])
     counts = data["stages"]
-    print(f"Fights saved  {data['fights']:,}  |  {data['fps']:.2f} fights/s over 5 min")
+    print(
+        f"Fights saved  {data['fights']:,}  |  {data['fps_60s']:.2f} fights/s over 60s"
+        f"  |  {data['fps']:.2f} fights/s over 5 min"
+    )
     print("              " + "  ·  ".join(f"{v:,} {k}" for k, v in counts.items()))
     print(
         f"Cycles done   {data['cycles']:,}  |  "

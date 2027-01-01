@@ -102,13 +102,17 @@ rs-pvp sync &&
   rs-pvp progress
 ```
 
-This leaves the selected release, training process and checkpoints in place. Skip `prepare` for this update. Subsequent launcher updates can use `rs-pvp sync && rs-pvp update-launcher`.
+This leaves the selected release, training process and checkpoints in place. Skip `prepare` for this update. For an installed portal, update both the progress reader and the page in a second SSH session, then refresh the browser. Only the portal service restarts.
+
+```sh
+rs-pvp sync && rs-pvp update-launcher && rs-pvp portal update
+```
 
 - `rs-pvp progress` reads the selected search. Use `watch -n 30 rs-pvp progress` to refresh. Ctrl+C in the monitoring session exits the viewer.
 - `rs-pvp progress --history` lists every breakthrough cycle and candidate ID. The default shows the latest five.
 - `rs-pvp progress --json` includes full IDs, win counts, percentages, six check results when available and all breakthroughs.
 
-The [reader](progress.py) counts completed cycles from summaries and saved fights from completed stages and published batches. The five-minute rate divides fights in batches saved during the last 300 seconds by 300, including idle time. It can show zero before a batch lands. CPU and RAM cover the entire Linux host. The phase timestamp is the trainer's last update.
+The [reader](progress.py) counts completed cycles from summaries and saved fights from completed stages and published batches. The portal and CLI show fights per second over the last 60 seconds and five minutes. Each rate divides fights published within its window by the full 60 or 300 seconds, including idle time. Counts change in batches, so a quiet minute can show zero while the five-minute average stays positive. JSON exposes the short rate as `fps_60s` and keeps `fps` for five minutes. CPU and RAM cover the entire Linux host. The phase timestamp is the trainer's last update.
 
 Validation shows the cycle's starting champion and any selected challenger against patched v16.5 on matched starts. The latest Referee panel may come from an earlier cycle. Its head-to-head row compares direct play. Each change is the right-hand rate minus patched v16.5 in percentage points. A positive change alone does not pass qualification. Check all six verdicts and the breakthrough history.
 
