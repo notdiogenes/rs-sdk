@@ -6,6 +6,7 @@ import { combatSession } from './combat-session.js';
 import efficiency from './efficiency-options.js';
 import { items, spells } from './combat-items.js';
 import { attackCue, equippedCue, weaponStyle } from './combat-read.js';
+import cues from './combat-data.js';
 import { dagger, supplies } from './combat-loadout.js';
 import { rapidButton } from './combat-efficiency.js';
 import { iceEffect } from './ice-effects.js';
@@ -314,6 +315,9 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             if (lastFace === 32768 + wild.slot && (priorFace !== lastFace || turned === tick - 1)) turned = tick;
             if (hits.some(h => h.type === 'damage_taken')) lastHit = tick;
             if (confirmed && v.threats.length === 1 && attackCue(foe)) lastAttack = tick;
+            // Auto-attacks can continue without another order while the opponent flees.
+            if (requested === 'pursuit' && confirmed && lastFace === 32768 + wild.slot &&
+                animation !== undefined && animation in cues.animations) lastAttack = tick;
             if (actor.contact >= 0 && (actor.rescue ? tick - lastHit > 180 : tick - Math.max(lastAttack, lastHit) > 10))
                 return { off: 'Contact expired · check logout manually' };
         }
@@ -430,6 +434,8 @@ function createCombat(resolve: { wilderness: Candidate; duel: Candidate; pursuit
             }
             if (!order) continue;
             const ok = send(order);
+            // send checks retaliation, identity and target slot. step already advanced the tick.
+            if (ok && wild && requested === 'pursuit' && ('attack' in order || 'cast' in order)) lastAttack = tick - 1;
             game.duelCapture?.order(order, ok ? 'sent' : 'blocked', ok ? undefined : reason);
             log.push(describe(order) + (ok ? (recording ? ' sent' : '') : ' (blocked)' + (recording ? ' ' + reason : '')));
             if (!ok && !recording) break;
