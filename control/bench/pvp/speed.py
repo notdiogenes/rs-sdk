@@ -53,7 +53,12 @@ def enable_streams(root):
         "await combat.trainBench(pvp);",
         """for await (const request of console) {
                    const spec = JSON.parse(request);
-                   await combat.trainBench({...spec, profile:pvp.profile});
+                   try {
+                       await combat.trainBench({...spec, profile:pvp.profile});
+                   } catch (err) {
+                       console.error('BATCH_ERROR ' + String(err).slice(0, 390));
+                       throw err;
+                   }
                    console.log('BATCH_DONE');
                }""",
     )
@@ -105,12 +110,17 @@ class Engine:
             )
         self.proc.stdin.write(json.dumps(data) + "\n")
         self.proc.stdin.flush()
-        tail = ""
+        tail = failure = ""
         for line in self.proc.stdout:
             if line.strip() == "BATCH_DONE":
                 return
+            if line.startswith("BATCH_ERROR "):
+                failure = line.removeprefix("BATCH_ERROR ").strip()
             tail = (tail + line)[-1800:]
-        raise RuntimeError(f"{kind} simulator exited: {tail}")
+        # The portal stores the first 500 characters. Keep the actual exception
+        # ahead of logout noise, with a fallback for native process failures.
+        status = self.proc.wait()
+        raise RuntimeError(f"{kind} simulator exited ({status}): {failure or tail[-410:]}")
 
 
 class Completed:
