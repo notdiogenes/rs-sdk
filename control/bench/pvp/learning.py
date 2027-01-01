@@ -19,8 +19,8 @@ def schedule(number, repeat):
         raise ValueError("Invalid seed reservation")
     first = 3500000000 + number * 8192 + repeat * 4096
     return dict(teacher=first, training=[first+64*i for i in range(1, ROUNDS+1)],
-                panels=[dict(generation=g, matched=first+1024+i*256,
-                             direct=first+1152+i*256, count=64 if g == ROUNDS else 32)
+                panels=[dict(generation=g, matched=first+3072+i*256,
+                             direct=first+3200+i*256, count=64 if g == ROUNDS else 32)
                         for i, g in enumerate(CHECKS)])
 
 
@@ -76,6 +76,23 @@ def worker(folder, block, pool, history):
         lock = root / w.sim.P.LOCK
         (lock / "memory.ts").write_text(OBS)
         edit = a.b.bench.edit
+        # Close the existing verified footprint to automatic follow/stack steps.
+        # Preserve the engine's out-of-arena assertion for every participant.
+        edit(lock / "pvp.ts", [
+            ("import { isLineOfSight, isLineOfWalk }", "import { changeLandCollision, isLineOfSight, isLineOfWalk }"),
+            ("await World.start(false, false);", """await World.start(false, false);
+            const wall = (x,z) => changeLandCollision(x,z,0,true);
+            const right = east ? 3200 : 3136;
+            for(let z=3517; z<=3776; z++) {
+                wall(z>=3712 ? 3057 : 3071,z);
+                wall(right,z);
+            }
+            for(let x=3057; x<=right; x++){
+                wall(x,3517);
+                wall(x,3776);
+                if(x<3072) wall(x,3711);
+            }"""),
+        ])
         if teach:
             edit(lock / "wilderness.ts", [
                 ("export function wilderness", "import { memory } from './memory.js';\nexport function wilderness"),
