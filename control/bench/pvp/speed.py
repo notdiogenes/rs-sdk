@@ -71,9 +71,17 @@ def enable_streams(root):
                }""",
     )
 
-    # Keep calibration, held-out validation and independent qualification on
-    # their original paths. New pools import this module at stage boundaries.
     if (lock / "wilderness.ts").is_file():
+        # An empty route buffers no movement. Maintain the same client heartbeat
+        # as an ordinary idle tick, without simulating a walk or a logout.
+        replace(
+            lock / "pvp.ts",
+            "() => blockedPath(i === match!.side ? stats.full : stats.rivalFull)",
+            """() => {
+                        blockedPath(i === match!.side ? stats.full : stats.rivalFull);
+                        if (mixed?.autonomous) bufferAction(c, null);
+                    }""",
+        )
         replace(
             lock / "pvp.ts",
             "throw Error('Lost fighter');",
@@ -85,6 +93,7 @@ def enable_streams(root):
                 }))
             }));""",
         )
+    # Only practice uses faster dispatch and cached supplies.
     if root.parent.match("round-[0-9][0-9]") and (lock / "wilderness.ts").is_file():
         from wilderness_speed import prepare
 

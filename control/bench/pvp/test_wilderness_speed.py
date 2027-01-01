@@ -78,3 +78,39 @@ class PracticeWorker(TestCase):
         )
         self.assertEqual({r["side"] for r in rows}, {0, 1})
         self.assertTrue((path / "practice-optimized").is_file())
+
+    @skipUnless(os.environ.get("PVP_WORKER_SMOKE"), "requires built engine")
+    def test_blocked_route_heartbeat(self):
+        # Hold both seats on empty routes beyond the server's no-response limit.
+        root = self.staged("round-04")
+        speed.enable_streams(root)
+        lock = root / w.sim.P.LOCK
+        speed.replace(
+            lock / "pvp.ts",
+            "const action = decisions[i];",
+            """if (frame === 1010) {
+                const stats = sample as any;
+                if (players.every(p => World.currentTick-p.lastResponse === 1)
+                    && [stats.full, stats.rivalFull].every(s => s.emptyPaths === frame))
+                    throw Error('Verified 1010 blocked walks per client');
+                throw Error('Missing heartbeat or blocked walks');
+            }
+            const action = {walk:[players[i].x,players[i].z]};""",
+        )
+        speed.replace(
+            lock / "pvp.ts",
+            "done ? null : decide[i](frame, v)",
+            "null",
+        )
+        engine = speed.Engine()
+        self.addCleanup(engine.close)
+        with (
+            patch.object(speed, "engines", [engine], create=True),
+            patch.object(speed, "venue", "wilderness", create=True),
+            patch.object(speed.bench.LocalGame, "_spawn", speed.field_spawn),
+            self.assertRaisesRegex(RuntimeError, "Verified 1010 blocked walks per client"),
+        ):
+            w.sim.simulate(
+                root, self.root, ("escape30", 3200004324, 1),
+                [self.parent["intent"]], [(0, 0)], False,
+            )
