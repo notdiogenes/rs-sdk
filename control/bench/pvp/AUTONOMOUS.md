@@ -29,6 +29,31 @@ cd "$release/src/control/bench/pvp"
 PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" autonomous.py run
 ```
 
+## Upgrade a pinned search
+
+Use the training account in a second SSH session. These two commands update launcher files while the current run continues.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+rs-pvp sync && bash "$HOME/.local/share/rs-pvp/main/control/install-pvp-training.sh" update-launcher
+```
+
+Switch schedulers at a clean pause. Run `rs-pvp stop` and wait for the original trainer to exit. Confirm `rs-pvp status` shows `paused` or that the run completed. Then run the following from the session where you want training to continue.
+
+```sh
+rs-pvp tune && rs-pvp run --auto
+```
+
+Keep the existing release selected throughout. **Skip `rs-pvp prepare`** because selecting a different commit starts a separate search. The launcher uses the current release's interpreter, engine and saved autonomous search. The trainer checks the source and model fingerprints, honors the saved round count, and reuses complete batches. Both commands acquire the existing exclusive launcher lock. Tuning prints benchmark results to the terminal. The progress dashboard continues showing the saved search during tuning.
+
+Subsequent resumes need only `rs-pvp run --auto`. Options such as `--cycles 1` and `--until-pass` follow `--auto`. To switch back, pause, wait for exit, then use the original command, e.g. `rs-pvp run --workers 6`. Retune after changing the runner or release.
+
+### How tuning works
+
+[The optional runner](speed.py) times one stock generation and a staged search on the same 96 starts and nine policies per trial. It tries 2–6 workers at eight seeds per fragment with one field job, then tests four and sixteen seeds on the fastest worker count, plus two field jobs at eight seeds. It reduces concurrency when available memory is low, budgeting 1 GiB for overhead and 1.5 GiB per simulator slot. These are estimates. Each trial must reproduce the complete ordered records of the original 1,728 fights. A mismatch aborts tuning. Only a successful comparison saves `~/.local/share/rs-pvp/current/tuning.json`. The fastest measured configuration wins, including stock. Configuration arrays list workers, field jobs, then seeds per fragment.
+
+The queue initially prioritizes Duel and updates venue costs from observed time per seed for later stages. Each worker retains a staged engine and reuses Bun for consecutive compatible requests within a stage. A new venue, map type or policy stage starts a fresh simulator. The existing player cleanup runs between fights. The runner publishes complete original-size blocks in original trial order. A graceful pause finishes started blocks. Interrupted unpublished fragments may need replay. The independent Referee retains the stock execution path. Training selection, qualification criteria and release weights are unchanged.
+
 ## Monitor a running search
 
 On a VPS with the older launcher, open a second SSH session as the training user. Leave the trainer running. Update only the launcher and its reader from the synced checkout.

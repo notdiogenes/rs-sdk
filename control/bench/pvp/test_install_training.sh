@@ -68,6 +68,10 @@ cat > "$3/bin/python" <<'PY'
 if [[ $1 == -I && $2 == -B && $3 == */rs-pvp-progress.py ]]; then
     exec "$real_python" "$@"
 fi
+if [[ $3 == */rs-pvp-speed.py ]]; then
+    echo "${*:4}"
+    exit
+fi
 if [[ $1 == autonomous.py ]]; then echo "$*"; fi
 PY
 chmod +x "$3/bin/python"
@@ -77,7 +81,7 @@ for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
-cp "$(dirname "$installer")/bench/pvp/progress.py" control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{progress,speed}.py control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
 commit fixture
@@ -88,6 +92,8 @@ data="$HOME/.local/share/rs-pvp"
 grep -q 'enable --now rs-pvp-sync.timer' "$HOME/systemctl.log"
 first=$(readlink "$data/current")
 [[ $("$cli" run --cycles 1) == 'autonomous.py run --cycles 1' ]]
+[[ $("$cli" tune) == tune ]]
+[[ $("$cli" run --auto --cycles 1) == 'run --cycles 1' ]]
 reject() { if "$@"; then echo "Unexpected success $*" >&2; exit 1; fi; }
 
 commit second
@@ -106,6 +112,8 @@ rm "$tmp/fail"
     [[ ! -e "$first/src/control/bench/pvp/runs" ]]
     reject "$cli" prepare
     reject "$cli" run
+    reject "$cli" tune
+    reject "$cli" run --auto
     [[ $("$cli" status) == 'autonomous.py status' ]]
     [[ $("$cli" stop) == 'autonomous.py stop' ]]
 ) 8>"$data/trainer.lock"

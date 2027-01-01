@@ -12,6 +12,8 @@ bash install-pvp-training.sh [setup] [--manual] [--ssh]
 rs-pvp sync           Fetch and fast-forward the separate main checkout
 rs-pvp prepare        Sync, build and select a pinned training release
 rs-pvp check          Simulate a small batch without changing search state
+rs-pvp tune           Benchmark scheduler configurations on this release
+rs-pvp run --auto     Resume with the winning profile from tune
 rs-pvp run [options]  Start or resume autonomous.py
 rs-pvp progress       Show training results and VPS usage [--json | --history]
 rs-pvp update-launcher  Install the launcher from the synced main checkout
@@ -24,7 +26,7 @@ action=${1:-setup}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
     -h|--help|help) usage; exit ;;
-    setup|sync|prepare|check|run|status|stop|progress|update-launcher) ;;
+    setup|sync|prepare|check|tune|run|status|stop|progress|update-launcher) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -211,6 +213,8 @@ install_launcher() (
     trap 'rm -rf -- "$staging"' EXIT
     install -m 0600 "$source" "$staging/rs-pvp-progress.py"
     install -m 0700 "$0" "$staging/rs-pvp"
+    install -m 0600 "$(dirname "$source")/speed.py" "$staging/rs-pvp-speed.py"
+    mv -Tf "$staging/rs-pvp-speed.py" "$launcher-speed.py"
     mv -Tf "$staging/rs-pvp-progress.py" "$launcher-progress.py"
     mv -Tf "$staging/rs-pvp" "$launcher"
 )
@@ -238,13 +242,17 @@ if [[ $action == setup ]]; then
     done
     install_prerequisites
     mkdir -p "$home/releases" "$HOME/.local/bin"
-elif [[ $action == progress || $action == run || $action == status || $action == stop || $action == check ]]; then
-    if [[ $action == run ]]; then
+elif [[ $action == tune || $action == progress || $action == run || $action == status || $action == stop || $action == check ]]; then
+    if [[ $action == run || $action == tune ]]; then
         exec 8>"$home/trainer.lock"
         flock -n 8 || die "A run or build is already active."
     fi
     selected=$(readlink -e "$home/current") || die "Run setup first."
     activate "$selected"
+    if [[ $action == tune || ( $action == run && ${1:-} == --auto ) ]]; then
+        if [[ $action == run ]]; then shift; fi
+        exec "$selected/venv/bin/python" -I -B "$launcher-speed.py" "$action" "$@"
+    fi
     if [[ $action == progress ]]; then
         exec "$selected/venv/bin/python" -I -B "$launcher-progress.py" "$@"
     fi
