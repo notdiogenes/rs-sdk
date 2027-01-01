@@ -22,6 +22,17 @@ import time
 # With python -I the installed script directory is not on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tuning
+import resources
+
+sys.path.insert(
+    0,
+    str(
+        Path.home() / ".local/bin"
+        if __name__ == "__main__"
+        else Path(__file__).resolve().parent.parent
+    ),
+)
+from wilderness_capacity import bounds, capacity
 
 HOME = Path.home()
 DATA = HOME / ".local/share/rs-pvp"
@@ -33,7 +44,7 @@ JOBS = {
     "tune": ["tune"],
     "auto": ["run", "--auto"],
     "rotate": ["rotate"],
-    **{str(n): ["run", "--workers", str(n)] for n in range(1, 7)},
+    **{str(n): ["run", "--workers", str(n)] for n in range(1, 65)},
 }
 
 
@@ -145,11 +156,17 @@ def activity():
             args = (proc / "cmdline").read_bytes().split(b"\0")
         except OSError:
             continue
-        if any(x.endswith(b"/wilderness.py") for x in args) and b"run" in args:
+        if (
+            any(x.endswith((b"/wilderness.py", b"/run_wilderness.py")) for x in args)
+            and b"run" in args
+        ):
             return "wilderness"
         if any(x.endswith(b"rs-pvp-pursuit.py") for x in args) and b"run" in args:
             return "pursuit"
-        if any(x.endswith(b"rs-pvp-speed.py") for x in args) and b"tune" in args:
+        if (
+            any(x.endswith((b"rs-pvp-speed.py", b"/run_wilderness.py")) for x in args)
+            and b"tune" in args
+        ):
             return "tuning"
         if (
             any(
@@ -225,9 +242,17 @@ def snapshot():
         release=current.name[:12],
         free_gib=round(shutil.disk_usage(current).free / 2**30, 1),
         tuning=None,
+        max_workers=capacity() if not busy() else min(64, bounds()["cpus"]),
+        resources=resources.summary(DATA),
         update=update_state(),
         watchdog=watchdog_state(),
     )
+    try:
+        info["practice"] = json.loads(
+            (run_directory() / "wilderness/practice.json").read_text()
+        )
+    except (OSError, ValueError):
+        pass
     try:
         report = json.loads(profile.read_bytes()) if profile.exists() else {}
         if not isinstance(report, dict):
@@ -545,6 +570,8 @@ def locked_control(action):
         return 400, "Unknown control."
     if busy():
         return 409, "Training, tuning or a build is already active."
+    if action.isdecimal() and int(action) > capacity():
+        return 409, "Insufficient CPU or memory for this worker count."
     if action in ("auto", "rotate") and not (DATA / "current/tuning.json").is_file():
         return 409, "Tune this release first."
     if action == "rotate":
@@ -569,6 +596,11 @@ class Handler(BaseHTTPRequestHandler):
             "Content-Type",
             ("text/html" if page else "application/json") + "; charset=utf-8",
         )
+        if code == 200 and self.path == "/api/resources":
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="wilderness-resources.json"',
+            )
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -621,6 +653,8 @@ class Handler(BaseHTTPRequestHandler):
             csrf = access.csrf(token)
             if not csrf:
                 return self.send(401, {})
+            if not post and self.path == "/api/resources":
+                return self.send(200, resources.history(DATA))
             if not post and self.path == "/api/history":
                 return self.send(200, archive())
             match = re.fullmatch(r"/api/breakthrough/([0-9]{1,6})", self.path)
@@ -683,4 +717,5 @@ if __name__ == "__main__":
     elif sys.argv[1] == "job":
         os.execv(CLI, [str(CLI), *JOBS[sys.argv[2]]])
     else:
+        resources.start(DATA, run_directory())
         serve((CONFIG / "hostname").read_text().strip()).serve_forever()

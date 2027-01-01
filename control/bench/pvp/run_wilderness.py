@@ -1,0 +1,248 @@
+"""Launcher-only scheduling. Preserve the pinned search and checkpoint identity."""
+
+import argparse
+import concurrent.futures as futures
+import gzip
+import json
+from pathlib import Path
+import signal
+import sys
+import tempfile
+import time
+from unittest.mock import patch
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path.cwd())]
+import wilderness as w
+from wilderness_capacity import capacity
+
+a = w.a
+original = a.simulate
+SEED = 4098000000
+
+
+def piece(folder, block, pool, history):
+    w.sim.worker(folder, block, pool, history, None)
+    with gzip.open(a.destination(folder, block)) as f:
+        return json.load(f)
+
+
+class Scheduler:
+    def __init__(self, size):
+        self.size = size
+
+    def simulate(
+        self, folder, blocks, pool, history, workers, design=None, stop=lambda: False
+    ):
+        if (
+            design is not None
+            or history["held"]
+            or not folder.match("round-[0-9][0-9]")
+        ):
+            return original(folder, blocks, pool, history, workers, design, stop)
+        # Validate the pinned manifest before assigning any work.
+        try:
+            return original(folder, blocks, pool, history, 1, stop=lambda: True)
+        except a.Paused:
+            pass
+        missing = [b for b in blocks if not a.destination(folder, b).exists()]
+        with tempfile.TemporaryDirectory(dir=folder) as temp:
+            scratch = Path(temp) / folder.name
+            scratch.mkdir()
+            with futures.ProcessPoolExecutor(
+                min(workers, sum(b[3] for b in missing))
+            ) as executor:
+                self.queue(
+                    executor, folder, scratch, missing, pool, history, workers, stop
+                )
+
+    def queue(self, executor, folder, scratch, blocks, pool, history, workers, stop):
+        import speed
+
+        parts = {b: speed.split(b, self.size) for b in blocks}
+        todo = [(b, p) for b in blocks for p in parts[b]]
+        pending, started, received = {}, set(), {}
+        while pending or todo:
+            # Drain every started batch on a graceful pause.
+            while todo and len(pending) < workers:
+                b, p = todo[0]
+                if b not in started and stop():
+                    break
+                todo.pop(0)
+                started.add(b)
+                pending[executor.submit(piece, scratch, p, pool, history)] = (b, p)
+            if not pending:
+                raise a.Paused
+            for future in futures.wait(
+                pending, return_when=futures.FIRST_COMPLETED
+            ).done:
+                b, p = pending.pop(future)
+                received[p] = future.result()
+                if (scratch / "practice-optimized").exists():
+                    (folder / "practice-optimized").touch()
+                if all(z in received for z in parts[b]):
+                    rows = [r for z in parts[b] for r in received.pop(z)]
+                    want = {
+                        (s, d, i, j)
+                        for s in range(b[2], b[2] + b[3])
+                        for d in (0, 1)
+                        for i, j in history["pairs"]
+                    }
+                    if len(rows) != len(want) or want != {
+                        (r["seed"], r["side"], r["trial"], r["rival"]) for r in rows
+                    }:
+                        raise ValueError("Incomplete practice batch")
+                    target = a.destination(folder, b)
+                    tmp = scratch / (target.name + ".done")
+                    w.sim.P.save(tmp, rows)
+                    tmp.replace(target)
+
+
+def candidates(limit):
+    # Always measure the old six-worker layout on the very same openings.
+    base = min(limit, 6)
+    yield (base, 1, 8)
+    for count in sorted({8, 10, limit}):
+        if base < count <= limit:
+            yield (count, 1, 8 if count == 8 else 2 if count <= 32 else 1)
+    if limit <= 16:
+        yield (limit, 1, 4)
+    if limit <= 32:
+        yield (limit, 1, 1)
+
+
+def trial(config, parent):
+    workers, _, size = config
+    pool = w.population(parent, SEED, 0)
+    pairs = [(i, j) for i in range(len(pool)) for j in (len(pool), len(pool) + 1)]
+    pool += [parent, pool[1]]
+    blocks = w.blocks(SEED, 64, practice=True)
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp) / "round-01"
+        # Baseline uses the actual unsplit scheduler, including worker startup.
+        with patch.object(
+            a, "simulate", original if size == 8 else Scheduler(size).simulate
+        ):
+            rows = w.play(folder, blocks, pool, pairs, workers, lambda: False)
+        if len(rows) != 2304:
+            raise ValueError("Incomplete Wilderness calibration")
+        digest = a.checkpoint_id(rows)
+    elapsed = time.monotonic() - start
+    return dict(
+        config=config,
+        seconds=elapsed,
+        fights=len(rows),
+        fps=len(rows) / elapsed,
+        digest=digest,
+        ticks=sum(r["ticks"] for r in rows),
+    )
+
+
+def tune(path, limit):
+    configs = list(candidates(limit))
+    print("Wilderness trials", len(configs), flush=True)
+    parent = w.checked(w.ROOT / "state.json", w.initial(w.ROOT.parent))
+    trials = []
+    for config in configs:
+        print("Benchmark", config, flush=True)
+        if config[0] > capacity():
+            raise RuntimeError("Available worker capacity fell during calibration")
+        result = trial(config, parent)
+        if trials and result["digest"] != trials[0]["digest"]:
+            raise ValueError(f"Combat replay mismatch for {config}. No change applied.")
+        trials.append(result)
+        print(json.dumps(result), flush=True)
+    winner = max(trials, key=lambda r: r["fps"])
+    a.write(
+        path,
+        dict(
+            workload="wilderness",
+            source=w.version(),
+            trials=trials,
+            reference_workers=configs[0][0],
+            winner=winner,
+        ),
+    )
+    print("Selected", winner, flush=True)
+
+
+def measured_play(original_play, size):
+    def play(folder, design, pool, pairs, workers, stop, **kwargs):
+        fresh = folder.match("round-[0-9][0-9]") and not any(folder.glob("*.json.gz"))
+        start = time.monotonic()
+        rows = original_play(folder, design, pool, pairs, workers, stop, **kwargs)
+        elapsed = time.monotonic() - start
+        if fresh:
+            try:
+                a.write(
+                    w.ROOT / "practice.json",
+                    dict(
+                        cycle=int(folder.parent.name[6:]),
+                        generation=int(folder.name[-2:]),
+                        workers=workers,
+                        size=size,
+                        seconds=elapsed,
+                        fps=len(rows) / elapsed,
+                        tps=sum(r["ticks"] for r in rows) / elapsed,
+                    ),
+                )
+            except OSError:
+                pass
+        return rows
+
+    return play
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["run", "tune"])
+    parser.add_argument("--cycles", type=int, default=0)
+    parser.add_argument("--workers", type=int)
+    args = parser.parse_args()
+    path = Path.cwd().parents[3] / "tuning.json"
+    limit = capacity()
+    if limit < 1:
+        raise SystemExit("Insufficient available RAM for Wilderness")
+    if args.action == "tune":
+        return tune(path, limit)
+    if args.cycles < 0 or (args.workers is not None and not 1 <= args.workers <= limit):
+        parser.error(f"Workers must be 1..{limit} and cycles nonnegative")
+    profile = a.read(path) if path.is_file() else {}
+    cfg = profile.get("winner", {}).get("config")
+    workers = args.workers or min(
+        limit, cfg[0] * cfg[1] if cfg else profile.get("reference_workers", 2)
+    )
+    size = (
+        cfg[2]
+        if not args.workers and profile.get("workload") == "wilderness"
+        else (8 if workers <= 8 else 2 if workers <= 32 else 1)
+    )
+    if workers < 1 or size not in (1, 2, 4, 8):
+        raise ValueError("Invalid Wilderness profile")
+    w.ROOT.mkdir(parents=True, exist_ok=True)
+    marker = w.ROOT / "STOP"
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: marker.touch())
+    try:
+        with patch.object(
+            a, "simulate", Scheduler(size).simulate if size < 8 else original
+        ), patch.object(w, "play", measured_play(w.play, size)):
+            w.run(
+                w.ROOT,
+                workers,
+                args.cycles,
+                lambda: marker.exists() or (w.ROOT.parent / "rotation.stop").exists(),
+            )
+    except Exception as exc:
+        saved = w.ROOT / "state.json"
+        a.status(
+            w.ROOT,
+            phase="failed",
+            cycle=a.read(saved)["next"] if saved.exists() else 0,
+            error=str(exc)[:500],
+        )
+        raise
+
+
+if __name__ == "__main__":
+    main()

@@ -83,8 +83,51 @@ def prepare(root, lock):
     src.unlink()
     clone.rename(src)
     kit.write_text(old_kit.replace(supplies, CACHE))
+    compact(root, lock)
     router.write_text(
         "import { resetSupplies } from './combat-loadout.js';\n"
         + old_router.replace(decide, "resetSupplies();\n            " + decide)
     )
     return True
+
+
+def compact(root, lock):
+    # Only practice reads these disposable traces. Opening and final frames
+    # feed outcome(), which still checks KO, exit and server logout evidence.
+    kit = lock / "combat-loadout.ts"
+    arena = lock / "pvp.ts"
+    if any(not p.resolve().is_relative_to(root.resolve()) for p in (kit, arena)):
+        return
+    before = "if (sample && match && !league) {"
+    source = arena.read_text()
+    if source.count(before) == 1:
+        arena.write_text(
+            source.replace(
+                before,
+                "if (sample && match && !league && (!mixed?.autonomous || frame === 0 || done)) {",
+            )
+        )
+    # Stable filter and sort commute. Resolve the same spell order once and
+    # avoid allocating a new staff list and search closure for each spell.
+    source = kit.read_text()
+    edits = {
+        "for (const spell of spells) {": "for (const spell of orderedSpells) {",
+        "const weapon = [...staff, current].find(id =>\n                def.runes.every(([r, n]) => free[id]?.includes(r) || (count.get(r) ?? 0) >= n)\n            );": """let weapon: number | undefined;
+            search: for (let k = 0; k <= staff.length; k++) {
+                const id = k === staff.length ? current : staff[k];
+                const provided = free[id];
+                for (const [r, n] of def.runes) {
+                    if (!provided?.includes(r) && (count.get(r) ?? 0) < n) continue search;
+                }
+                weapon = id;
+                break;
+            }""",
+        "magic.sort((a, b) => b.spell.hit - a.spell.hit || b.spell.freeze - a.spell.freeze);": "",
+    }
+    if all(source.count(k) == 1 for k in edits):
+        for old, new in edits.items():
+            source = source.replace(old, new)
+        kit.write_text(
+            source
+            + "\nconst orderedSpells = [...spells].sort((a,b) => b.hit-a.hit || b.freeze-a.freeze);\n"
+        )

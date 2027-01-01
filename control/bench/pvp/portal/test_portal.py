@@ -208,7 +208,22 @@ class Portal(unittest.TestCase):
             self.assertEqual(self.call("login", dict(password="bad"))[0], 401)
         self.assertEqual(self.call("login", dict(password=self.password))[0], 429)
 
+    def test_resources_and_limits(self):
+        self.assertEqual(self.call("resources")[0], 401)
+        self.csrf = self.login()
+        self.assertEqual(self.call("resources"), (200, []))
+        with patch.object(s, "capacity", return_value=12), patch.object(
+            s, "invoke"
+        ) as invoke:
+            self.assertEqual(s.control("13")[0], 409)
+            invoke.assert_not_called()
+            self.assertEqual(s.control("12")[0], 202)
+            invoke.assert_called_once_with(
+                "systemctl", "--user", "start", "rs-pvp-job@12.service"
+            )
+
     def test_job_lock(self):
+        self.enterContext(patch.object(s, "capacity", return_value=12))
         with patch.object(s, "invoke") as invoke:
             with (self.root / "trainer.lock").open("w") as lock:
                 s.fcntl.flock(lock, s.fcntl.LOCK_EX)

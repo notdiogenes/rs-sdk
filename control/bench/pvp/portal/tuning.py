@@ -49,14 +49,14 @@ def config(value):
         isinstance(value, (tuple, list))
         and len(value) == 3
         and all(type(n) is int for n in value)
-        and 2 <= value[0] <= 6
+        and 1 <= value[0] <= 64
         and value[1] in (1, 2)
-        and value[2] in (4, 8, 16)
+        and value[2] in (1, 2, 4, 8, 16)
     )
 
 
 def trial(row):
-    if not isinstance(row, dict) or row.get("fights") != FIGHTS:
+    if not isinstance(row, dict) or row.get("fights") not in (FIGHTS, 2304):
         return None
     if "config" not in row or (row["config"] is not None and not config(row["config"])):
         return None
@@ -80,13 +80,25 @@ def parse(lines):
                 error="Insufficient available RAM for two simulator jobs.",
                 rows=[],
             )
+        if re.fullmatch(r"Wilderness trials [1-9][0-9]?", line):
+            state = dict(
+                start=stamp,
+                last=stamp,
+                number=0,
+                rows=[],
+                error=None,
+                total=int(line.split()[-1]),
+                workload="wilderness",
+            )
         if line == "Benchmark original":
             state = dict(
                 start=stamp, last=stamp, current=None, rows=[], number=1, error=None
             )
         if not state or "number" not in state:
             continue
-        match = re.fullmatch(r"Benchmark \(([2-6]), ([12]), (4|8|16)\)", line)
+        match = re.fullmatch(
+            r"Benchmark \(([1-9]|[1-5][0-9]|6[0-4]), ([12]), (1|2|4|8|16)\)", line
+        )
         if match:
             state.update(
                 current=list(map(int, match.groups())),
@@ -156,11 +168,20 @@ def live_folder(start):
             meta = owned(folder, True)
             if meta.st_mode & 0o077 or meta.st_mtime < start - 1:
                 continue
+            if (folder / "round-01").is_dir():
+                folder = folder / "round-01"
+                owned(folder, True)
             path = folder / "inputs.json"
             meta = owned(path)
             if meta.st_size > 4096 or meta.st_mtime < start - 1:
                 continue
             spec = json.loads(path.read_bytes())
+            if (
+                len(spec["actors"]) == 11
+                and len(spec["blocks"]) == 8
+                and spec["blocks"][0][2:] == [4098000000, 8]
+            ):
+                return folder, meta.st_mtime
             if (
                 len(spec["actors"]) == 9
                 and len(spec["blocks"]) == 6
@@ -212,7 +233,9 @@ def tune_start():
             if proc.stat().st_uid != os.getuid():
                 continue
             args = (proc / "cmdline").read_bytes().split(b"\0")
-            if b"tune" in args and any(x.endswith(b"rs-pvp-speed.py") for x in args):
+            if b"tune" in args and any(
+                x.endswith((b"rs-pvp-speed.py", b"run_wilderness.py")) for x in args
+            ):
                 ticks = int((proc / "stat").read_text().rsplit(")", 1)[1].split()[19])
                 starts.append(now - uptime + ticks / os.sysconf("SC_CLK_TCK"))
         except (OSError, IndexError, ValueError):
@@ -264,6 +287,7 @@ def diagnostics(current, active, profile, selected=0):
             number=len(rows),
             total=len(rows),
             reference=profile.get("reference_workers"),
+            workload=profile.get("workload"),
             elapsed=sum(x["seconds"] for x in rows),
             last=saved,
             now=now,
@@ -283,15 +307,17 @@ def diagnostics(current, active, profile, selected=0):
     elapsed = max(0, (now if active else last) - state.get("start", start))
     fps = fights / age if fights and age and age > 0 else None
     eta = None
+    target = 2304 if state.get("workload") else FIGHTS
+    total = state.get("total", 9)
     if active and state and not state.get("error"):
         seconds = sum(r["seconds"] for r in rows)
         if seconds or fps:
-            pace = seconds / len(rows) if seconds else FIGHTS / fps
-            remain = max(0, 9 - len(rows))
+            pace = seconds / len(rows) if seconds else target / fps
+            remain = max(0, total - len(rows))
             eta = pace * remain
             if remain and age and len(rows) < state["number"]:
                 eta = (
-                    pace * (remain - 1) + (FIGHTS - fights) / fps
+                    pace * (remain - 1) + (target - fights) / fps
                     if fps
                     else pace * remain
                 )
@@ -299,7 +325,8 @@ def diagnostics(current, active, profile, selected=0):
         status="running" if active else "failed",
         rows=rows,
         number=state.get("number"),
-        total=9,
+        total=total,
+        workload=state.get("workload"),
         current=state.get("current"),
         last=last,
         now=now,

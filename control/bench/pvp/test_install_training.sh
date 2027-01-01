@@ -68,7 +68,8 @@ cat > "$3/bin/python" <<'PY'
 if [[ $1 == -I && $2 == -B && $3 == */rs-pvp-progress.py ]]; then
     exec "$real_python" "$@"
 fi
-if [[ $3 == */wilderness.py ]]; then
+if [[ $3 == */run_wilderness.py ]]; then
+    if [[ $4 == tune ]]; then echo tune; exit; fi
     echo "wild ${*:4}"
     exit
 fi
@@ -86,7 +87,7 @@ for version in 11 12 13 14; do ln -s python3 "$tmp/bin/python3.$version"; done
 cd "$tmp/upstream"
 mkdir -p server/{webclient,engine} control/bench/pvp
 cp "$installer" control/
-cp "$(dirname "$installer")/bench/pvp/"{progress,speed,wilderness_speed,wilderness,wilderness_sim,wilderness_combat_referee,wilderness_handoff,rs_pvp_referee,training_lineup,rotation,mechanics}.py control/bench/pvp/
+cp "$(dirname "$installer")/bench/pvp/"{progress,speed,run_wilderness,wilderness_capacity,wilderness_speed,wilderness,wilderness_sim,wilderness_combat_referee,wilderness_handoff,rs_pvp_referee,training_lineup,rotation,mechanics}.py control/bench/pvp/
 cp "$(dirname "$installer")/bench/pvp/"{mechanics.ts.in,wilderness.ts.in,pursuit_search.py,pursuit_entry.py,search_protocol.py,pursuit_spells.ts.in} control/bench/pvp/
 touch server/{webclient,engine}/bun.lock control/bench/pvp/autonomous.py
 git add .
@@ -132,7 +133,7 @@ rm "$tmp/fail"
     reject "$cli" run --auto
     reject "$cli" pursuit
     reject "$cli" rotate
-    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
+    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_capacity.py run_wilderness.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
         cmp "$HOME/.local/bin/$helper" "$data/main/control/bench/pvp/$helper"
     done
     [[ $("$cli" pursuit stop) == 'chase stop' ]]

@@ -223,7 +223,7 @@ install_launcher() (
     install -m 0600 "$(dirname "$source")/wilderness_handoff.py" "$staging/rs-pvp-pursuit.py"
     git -C "$(dirname "$source")" rev-parse --short=12 HEAD > "$staging/rs-pvp-revision"
     install -m 0600 "$(dirname "$source")/pursuit_spells.ts.in" "$staging/pursuit_spells.ts.in"
-    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
+    for helper in mechanics.ts.in mechanics.py training_lineup.py rotation.py search_protocol.py pursuit_search.py pursuit_entry.py wilderness_capacity.py run_wilderness.py wilderness_speed.py speed.py wilderness.py wilderness_sim.py wilderness_combat_referee.py wilderness.ts.in; do
         install -m 0600 "$(dirname "$source")/$helper" "$staging/$helper"
         mv -Tf "$staging/$helper" "$HOME/.local/bin/$helper"
     done
@@ -271,7 +271,7 @@ elif [[ $action == rotate ]]; then
     activate "$selected"
     [[ -s "$selected/tuning.json" ]] || die "Run rs-pvp tune first."
     rm -f runs/rotation.stop runs/wilderness/STOP
-    exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/wilderness.py" run
+    exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/run_wilderness.py" run
 elif [[ $action == pursuit ]]; then
     cmd=run
     case ${1:-} in
@@ -302,13 +302,13 @@ elif [[ $action == tune || $action == progress || $action == run || $action == s
     if [[ $action == run ]]; then
         if [[ ${1:-} == --auto ]]; then shift; fi
         rm -f runs/rotation.stop runs/wilderness/STOP
-        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/wilderness.py" run "$@"
+        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/run_wilderness.py" run "$@"
     fi
     if [[ $action == tune ]]; then
         # Mirror one run even for terminal launches without a user journal.
         printf 'Started %s\n' "$(date +%s.%N)" >"$selected/tuning.log"
         exec > >(exec 8>&-; tee -a "$selected/tuning.log") 2>&1
-        exec "$selected/venv/bin/python" -I -B "$launcher-speed.py" "$action" "$@"
+        exec "$selected/venv/bin/python" -I -B "$HOME/.local/bin/run_wilderness.py" "$action" "$@"
     fi
     if [[ $action == progress ]]; then
         exec "$selected/venv/bin/python" -I -B "$launcher-progress.py" "$@"

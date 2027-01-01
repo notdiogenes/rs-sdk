@@ -50,10 +50,12 @@ if [[ ${1:-} == update ]]; then
     trap 'rm -rf -- "$scratch"' EXIT
     cp "$app"/{server.py,index.html} "$scratch/"
     if [[ -f "$app/tuning.py" ]]; then cp "$app/tuning.py" "$scratch/"; fi
+    if [[ -f "$app/resources.py" ]]; then cp "$app/resources.py" "$scratch/"; fi
     install_watch_timer
-    install -m 0600 "$src"/{tuning.py,server.py,index.html} "$app/"
+    install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html} "$app/"
     if ! systemctl --user restart rs-pvp-portal.service || ! portal_ready; then
         install -m 0600 "$scratch"/{server.py,index.html} "$app/"
+        if [[ -f "$scratch/resources.py" ]]; then install -m 0600 "$scratch/resources.py" "$app/"; fi
         if [[ -f "$scratch/tuning.py" ]]; then
             install -m 0600 "$scratch/tuning.py" "$app/"
         else
@@ -144,7 +146,7 @@ else
     apply_site
 fi
 sudo "$certbot" certonly --webroot -w /usr/share/nginx/html --cert-name rs-pvp-training -d "$host" --keep-until-expiring
-install -m 0600 "$src"/{tuning.py,server.py,index.html} "$app/"
+install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html} "$app/"
 printf '%s\n' "$host" >"$config/hostname"
 cat > "$units/rs-pvp-portal.service" <<'EOF'
 [Unit]
