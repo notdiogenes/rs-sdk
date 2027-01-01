@@ -1,0 +1,214 @@
+#!/usr/bin/env bash
+# Download this file and run it as your regular Linux user.
+set -euo pipefail
+umask 077
+
+die() { echo "$*" >&2; exit 1; }
+usage() {
+    cat <<'EOF'
+bash install-pvp-training.sh [setup] [--manual] [--ssh]
+  Set up a Debian/Ubuntu training host with Python 3.11+.
+  --manual skips automatic polling. --ssh uses git@github.com.
+rs-pvp sync           Fetch and fast-forward the separate main checkout
+rs-pvp prepare        Sync, build and select a pinned training release
+rs-pvp check          Simulate a small batch without changing search state
+rs-pvp run [options]  Start or resume autonomous.py
+rs-pvp status | stop  Inspect or stop the selected trainer
+EOF
+}
+
+if [[ ${1:-} == --manual || ${1:-} == --ssh ]]; then set -- setup "$@"; fi
+action=${1:-setup}
+if [[ $# -gt 0 ]]; then shift; fi
+case "$action" in
+    -h|--help|help) usage; exit ;;
+    setup|sync|prepare|check|run|status|stop) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+home="$HOME/.local/share/rs-pvp"
+mirror="$home/main"
+launcher="$HOME/.local/bin/rs-pvp"
+origin=
+https=https://github.com/notdiogenes/rs-sdk.git
+ssh=git@github.com:notdiogenes/rs-sdk.git
+unit=rs-pvp-sync
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+
+repo_git() { git -c core.hooksPath=/dev/null -C "$mirror" "$@"; }
+
+pull_main() {
+    if [[ ! -e "$mirror" ]]; then
+        git -c core.hooksPath=/dev/null clone --single-branch --branch main --no-tags "${origin:-$https}" "$mirror"
+    fi
+    [[ ! -L "$mirror" && -d "$mirror/.git" && ! -L "$mirror/.git" ]] || die "Unexpected checkout at $mirror"
+    local url changes
+    url=$(repo_git config --local --get remote.origin.url)
+    [[ "$url" == "$https" || "$url" == "$ssh" ]] || die "Unexpected origin at $mirror"
+    [[ -z ${origin:-} || "$origin" == "$url" ]] || die "Existing checkout uses a different remote."
+    changes=$(repo_git status --porcelain)
+    [[ $(repo_git branch --show-current) == main && -z "$changes" ]] || die "Expected clean main at $mirror"
+    repo_git fetch --no-tags origin refs/heads/main
+    repo_git merge-base --is-ancestor HEAD FETCH_HEAD || die "Local main has diverged. Inspect $mirror"
+    repo_git merge --ff-only FETCH_HEAD
+}
+
+activate() {
+    local release
+    release=$(readlink -e "$1") || die "Run setup first."
+    export PATH="$release/bin:$release/venv/bin:$PATH"
+    cd "$release/src/control/bench/pvp"
+}
+
+check() {
+    "$1/venv/bin/python" - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from autonomous import train, observer, PARENT
+
+fields = observer.fields(4109000000, 1)
+blocks = [fields[i] for i in (0, 1, 4)]
+with TemporaryDirectory() as tmp, patch.object(train, "OUT", Path(tmp)):
+    train.play(blocks, [PARENT])
+    rows = train.ledger(blocks, [PARENT], None)
+    print("Verified", len(rows[0]), "fights across Arena, Wilderness and Duel.")
+PY
+}
+
+install_bun() {
+    local dest=$1 arch
+    local version=1.3.14
+    mkdir -p "$dest/bin"
+    if [[ $(bun --version 2>/dev/null || true) == "$version" ]]; then
+        install -m 0755 "$(command -v bun)" "$dest/bin/bun"
+    else
+        case $(uname -m) in
+            x86_64) arch=x64-baseline ;;
+            aarch64) arch=aarch64 ;;
+            *) die "Install Bun $version for this architecture first." ;;
+        esac
+        local name=bun-linux-$arch
+        curl -fsSL --retry 3 "https://github.com/oven-sh/bun/releases/download/bun-v$version/$name.zip" -o "$dest/bun.zip"
+        unzip -p "$dest/bun.zip" "$name/bun" > "$dest/bin/bun"
+        chmod 0755 "$dest/bin/bun"
+        rm "$dest/bun.zip"
+    fi
+    [[ $("$dest/bin/bun" --version) == "$version" ]] || die "Unexpected Bun version."
+}
+
+prepare() {
+    local rev release dir
+    rev=$(repo_git rev-parse HEAD)
+    release="$home/releases/$rev"
+    if [[ ! -f "$release/ready" ]]; then
+        mkdir -p "$release"
+        if [[ ! -d "$release/src" ]]; then
+            git -c core.hooksPath=/dev/null clone --local --no-checkout "$mirror" "$release/src"
+            git -c core.hooksPath=/dev/null -C "$release/src" checkout --detach "$rev"
+        fi
+        [[ $(git -C "$release/src" rev-parse HEAD) == "$rev" ]] || die "Wrong revision in $release"
+        install_bun "$release"
+        python3 -m venv "$release/venv"
+        "$release/venv/bin/python" -m pip install --only-binary=:all: numpy==2.3.5
+        export PATH="$release/bin:$PATH" PUPPETEER_SKIP_DOWNLOAD=true
+        for dir in . server/webclient server/engine; do
+            (cd "$release/src/$dir" && bun install --frozen-lockfile --ignore-scripts)
+        done
+        (cd "$release/src/server/engine" && BUILD_VERIFY=false bun run build)
+    fi
+    activate "$release"
+    check "$release"
+    touch "$release/ready"
+    ln -sfnT "$release" "$home/next"
+    mv -Tf "$home/next" "$home/current"
+    echo "Selected $release"
+}
+
+enable_sync() {
+    local units="$HOME/.config/systemd/user"
+    mkdir -p "$units"
+    cat > "$units/$unit.service" <<'EOF'
+[Unit]
+Description=Fast-forward the RS SDK training mirror
+
+[Service]
+Type=oneshot
+Environment=GIT_TERMINAL_PROMPT=0
+Environment="GIT_SSH_COMMAND=ssh -o BatchMode=yes"
+ExecStart=%h/.local/bin/rs-pvp sync
+TimeoutStartSec=4min
+EOF
+    cat > "$units/$unit.timer" <<'EOF'
+[Unit]
+Description=Poll RS SDK main every five minutes
+
+[Timer]
+OnStartupSec=5min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+EOF
+    sudo loginctl enable-linger "$(id -un)"
+    systemctl --user daemon-reload
+    systemctl --user start "$unit.service" || die "Check unattended Git credentials and journalctl --user -u $unit.service"
+    systemctl --user enable --now "$unit.timer"
+}
+
+if [[ $action == setup ]]; then
+    [[ $EUID != 0 ]] || die "Run as your regular user with sudo."
+    manual=false
+    for arg in "$@"; do
+        case "$arg" in
+            --manual) manual=true ;;
+            --ssh) origin=$ssh ;;
+            *) usage >&2; exit 2 ;;
+        esac
+    done
+    if command -v apt-get >/dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y ca-certificates curl git openssh-client python3 python3-venv unzip util-linux
+    fi
+    python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || die "Need Python 3.11+."
+    mkdir -p "$home/releases" "$HOME/.local/bin"
+    [[ -f $0 ]] || die "Save this script to disk before running setup."
+    if [[ ! "$0" -ef "$launcher" ]]; then
+        install -m 0700 "$0" "$launcher.new"
+        mv -Tf "$launcher.new" "$launcher"
+    fi
+elif [[ $action == run || $action == status || $action == stop || $action == check ]]; then
+    if [[ $action == run ]]; then
+        exec 8>"$home/trainer.lock"
+        flock -n 8 || die "A run or build is already active."
+    fi
+    selected=$(readlink -e "$home/current") || die "Run setup first."
+    activate "$selected"
+    if [[ $action == check ]]; then
+        check "$selected"
+        exit
+    fi
+    exec "$selected/venv/bin/python" autonomous.py "$action" "$@"
+fi
+
+exec 9>"$home/sync.lock"
+flock -w 90 9 || die "Another sync is in progress."
+pull_main
+if [[ $action == sync ]]; then exit; fi
+
+exec 8>"$home/trainer.lock"
+flock -n 8 || die "Stop training before preparing a release."
+if [[ $action == setup && -L $home/current ]]; then
+    selected=$(readlink -e "$home/current")
+    activate "$selected"
+    check "$selected"
+    echo "Keeping $selected. Use rs-pvp prepare for a new revision."
+else
+    prepare
+fi
+exec 9>&-
+exec 8>&-
+if [[ $action == setup && $manual == false ]]; then
+    enable_sync
+fi
+printf 'Ready. Training has not started.\n  %q status\n  %q run --cycles 1\n  %q stop\n' "$launcher" "$launcher" "$launcher"

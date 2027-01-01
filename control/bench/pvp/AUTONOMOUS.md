@@ -2,6 +2,29 @@
 
 [autonomous.py](autonomous.py) runs independent weapon-policy search in the local simulator. It starts from the [last self-play candidate](v165/selfplay/README.md). Patched v16.5 remains the fixed reference for qualification. Movement, casting, base equipment handling and bounded execution remain fixed. A local breakthrough changes only the next search's starting weights. The runner never edits a release, pushes a commit, calls an AI service or deploys a model.
 
+## Dedicated training VPS
+
+Save [install-pvp-training.sh](../../install-pvp-training.sh) to disk on a Debian or Ubuntu host with Python 3.11+ and a systemd user session. Run as a regular user with sudo and GitHub read access.
+
+```sh
+bash install-pvp-training.sh
+export PATH="$HOME/.local/bin:$PATH"
+rs-pvp status
+rs-pvp run --cycles 1
+```
+
+Setup installs system prerequisites through apt, clones main, prepares Bun and a Python virtual environment, installs locked dependencies, builds the engine and verifies 12 temporary fights. Only the last command starts training. Use `rs-pvp check` to repeat the simulator test. The launcher accepts the same run options as Python. If the launcher isn't on your PATH after login, use `~/.local/bin/rs-pvp`.
+
+Use `--ssh` on first setup for an SSH remote. The default is HTTPS. Configure unattended Git access for the timer. Setup enables user lingering so polling continues after logout. Check polling with `systemctl --user status rs-pvp-sync.timer` and `journalctl --user -u rs-pvp-sync.service`. For a manual installation, pass `--manual` and use `rs-pvp sync`. To disable an existing timer, run `systemctl --user disable --now rs-pvp-sync.timer`.
+
+Every five minutes the timer fast-forwards only `~/.local/share/rs-pvp/main`. It needs no inbound webhook. The launcher uses `~/.local/share/rs-pvp/current`, which points to `releases/<commit>`. Repeating setup retains the selected release. Run `rs-pvp stop` and wait for the trainer to exit before using `rs-pvp prepare` to build and select the latest main. A new commit starts a separate search. Previous releases retain their dependencies and run history on disk. To resume one directly, use its exact path in place of `RELEASE` below.
+
+```sh
+release="$HOME/.local/share/rs-pvp/releases/RELEASE"
+cd "$release/src/control/bench/pvp"
+PATH="$release/bin:$PATH" OPENBLAS_NUM_THREADS=1 "$release/venv/bin/python" autonomous.py run
+```
+
 ## Commands
 
 From this directory on a prepared Linux machine with the repository's Python, NumPy, Bun and lockstep simulator dependencies available, run one trainer per checkout.
