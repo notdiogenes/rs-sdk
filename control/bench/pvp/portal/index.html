@@ -211,7 +211,7 @@ function researchReport(d){
   const chains=!!study.branches, completed=chains?study.branches.length:rounds.length
   const continuation=study.plan.preset==='continuation', rewards=study.plan.preset==='rewards', engagement=study.plan.preset==='engagement', monolith=study.plan.preset==='monolith', learning=monolith||engagement||rewards||study.plan.preset==='learning', total=study.plan.generations*(learning?2:1)
   const practiceTitle=chains?'Generation '+study.generation+' of '+study.plan.generations+' · '+study.branch+' branch · '+study.equipment+' equipment':transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations
-  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':continuation?'Generation '+study.generation+' of 12 · '+study.phase:learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
+  const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':continuation?'Generation '+study.generation+' of 12 · '+study.phase:study.lineages?'Parallel monolith training':learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)
   element(box,'p',study.plan.question)
   studyProgress(box,study,active)
@@ -224,9 +224,10 @@ function researchReport(d){
     element(box,'p','Prior validation · '+study.history.length+' cycles · missed checks by candidate (overlap possible) · '+Object.entries(missed).map(([k,n])=>k+' '+n).join(' · '))
   }
   if(monolith){
+    if(study.lineages)element(box,'p',study.lineages.map(x=>'Seed '+x.seed+' · generation '+x.generation+' · '+x.phase).join(' / '))
     if(study.meter)element(box,'p',fmt(Math.round(study.meter.tps))+' ticks/s across completed panels · '+fmt(study.meter.ticks)+' ticks')
-    const panel=study.checkpoints.at(-1)
-    if(panel){
+    const panels=study.lineages?study.lineages.map(x=>study.checkpoints.filter(c=>c.label.startsWith(x.seed+'-')).at(-1)):[study.checkpoints.at(-1)]
+    for(const panel of panels.filter(Boolean)){
       element(box,'p','Seed '+panel.label.split('-')[0]+' · generation '+panel.design.generation+' · kills/deaths')
       const grid=element(box,'table','')
       const heading=element(grid,'tr','')

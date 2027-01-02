@@ -206,3 +206,33 @@ class Elastic(TestCase):
         self.assertEqual(data["pool"]["probe"]["tps"], 7400)
         self.assertEqual(data["pool"]["studies"]["3"]["fights"], 30)
         self.assertNotIn("pool", progress.research_snapshot(self.home, 1040))
+
+    def test_two_seed_lanes_share_one_job(self):
+        task = e.queue.add(self.home, "monolith", 2)
+        with patch.object(e.monolith, "prepare", return_value=()), patch.object(
+            e, "child", return_value=(None, None)
+        ):
+            self.d.limit = 12
+            self.d.claim()
+            self.assertEqual(list(self.d.lanes), [(task, 1), (task, 2)])
+            self.assertEqual(len(e.queue.read(self.home)), 1)
+            self.assertIsNone(e.next_plan(self.home, self.d.lanes))
+            e.queue.add(self.home, "intent", 2)
+            self.assertIsNone(e.next_plan(self.home, self.d.lanes))
+            second = e.queue.add(self.home, "monolith", 2)
+            self.assertEqual(e.next_plan(self.home, self.d.lanes)["number"], second)
+
+    def test_monolith_controller_failure_drains_sibling(self):
+        task = e.queue.add(self.home, "monolith", 4)
+        def fail(pipe, home, source, plan, workers, size, replica, prepared):
+            if replica == 1:
+                pipe.send(("error", "invalid generation"))
+            else:
+                pipe.send(("end", ("paused", None)))
+        with patch.object(e.monolith, "prepare", return_value=()), patch.object(
+            e, "study", fail
+        ), self.assertRaisesRegex(RuntimeError, "invalid generation"):
+            self.d.run()
+        self.assertTrue(self.d.stop.exists())
+        self.assertEqual(e.queue.read(self.home)[0]["status"], "failed")
+        self.assertFalse(self.d.lanes)

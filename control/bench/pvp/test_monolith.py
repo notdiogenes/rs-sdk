@@ -60,3 +60,19 @@ class Monolith(TestCase):
         self.assertIsNone(e.next_plan(root, {task: True}))
         e.finish(root, task, "done", "benchmarked")
         self.assertEqual(e.next_plan(root, {})["number"], prior)
+
+    def test_parallel_report_includes_both_seeds_in_replica_order(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        for i, started in ((2, 103.), (1, 100.)):
+            m.a.write(root / f"seed-{i}/review.json", dict(
+                replicate=i, generation=12, rounds=[{"label": str(i)}],
+                phase="review" if i==2 else "paused", stage=None, checkpoints=[],
+                timings=[dict(started=started, seconds=5., ticks=800, fights=50)]))
+        result = m.merge(root, final=True)
+        self.assertEqual(result["phase"], "paused")
+        self.assertEqual(result["rounds"], [{"label": "1"}, {"label": "2"}])
+        self.assertEqual(result["meter"], dict(ticks=1600, fights=100, seconds=8., tps=200.))
+        first = root / "seed-1/review.json"
+        m.a.write(first, dict(m.a.read(first), phase="review"))
+        self.assertEqual(m.merge(root, final=True)["phase"], "review")
+        self.assertEqual(m.merge(root, final=True, error="oops")["phase"], "failed")

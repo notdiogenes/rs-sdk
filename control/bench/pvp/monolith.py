@@ -2,9 +2,10 @@
 from collections import defaultdict
 from math import fsum
 from pathlib import Path
-from time import monotonic
+from time import monotonic, time
 from unittest.mock import patch
 
+import json
 import numpy as np
 import engagement as en
 
@@ -86,6 +87,35 @@ def worker(folder, block, pool, history):
         (en if opening else l).worker(folder, block, pool, history)
 
 
+def practice(folder, block, pool, history):
+    """Keep one pre-contact engine per slot. Refresh both policy tables per request."""
+    import speed
+
+    models = [dict(a.seq.policy(p["combat"]), w=p["w"], spells=p["spells"]) for p in pool]
+    specs = [p.get("arch", {"name": "six"}) for p in pool]
+    enable, send = speed.enable_streams, speed.Engine.send
+
+    def install(root):
+        enable(root)
+        rw.r.runner.practice(root, models)
+        lock = root / w.sim.P.LOCK
+        speed.replace(lock / "mixed-fixture.ts",
+                      "const arch = " + json.dumps(specs, allow_nan=False) + "[meta.trial];",
+                      "const arch = structuredClone((globalThis as any).monoSpecs[meta.trial]);")
+        speed.replace(lock / "engine.ts", "delete spec.practicePolicies;", """
+            if (!Array.isArray(spec.monoSpecs) ||
+                spec.monoSpecs.length !== spec.practicePolicies.length) throw Error('Missing monolith policies');
+            (globalThis as any).monoSpecs=spec.monoSpecs;
+            delete spec.monoSpecs;
+            delete spec.practicePolicies;""")
+
+    def submit(engine, kind, command, cwd, env, data):
+        return send(engine, kind, command, cwd, env, dict(data, practicePolicies=models, monoSpecs=specs))
+
+    with patch.object(speed, "enable_streams", install), patch.object(speed.Engine, "send", submit):
+        worker(folder, block, pool, history)
+
+
 def select(rows, pool):
     grouped = defaultdict(list)
     for row in rows:
@@ -152,7 +182,7 @@ def evaluate(panel, root, label, design, current, origin, base):
                 digests=[a.checkpoint_id(p) for p in frozen], evaluation=verdicts)
 
 
-def run(root, source, plan, workers, size, stop):
+def prepare(root, source, plan):
     if plan["generations"] != 12 or plan["preset"] != KEY:
         raise ValueError("Unexpected monolith budget")
     state = a.read(source / "state.json")
@@ -167,9 +197,37 @@ def run(root, source, plan, workers, size, stop):
                     source=state["source"], runner=w.sim.P.sha(Path(__file__)),
                     encounter=w.sim.P.sha(Path(en.__file__)), reward=w.sim.P.sha(Path(rw.__file__)), learning=w.sim.P.sha(Path(l.__file__)), architecture=w.sim.P.sha(Path(ar.__file__)),
                     checkpoint=rw.c.CHECKPOINT, policy=rw.c.POLICY, method=method, designs=designs)
+    # Reserve both schedules before either controller can send work.
+    starts = set()
+    for design in designs:
+        groups = [(x, 20) for x in design["training"]]
+        for check in design["panels"]:
+            groups.extend([(check["opening"], check["encounters"]),
+                           (check["matched"], check["count"]), (check["direct"], check["duels"])])
+        for seed, size in groups:
+            span = set(range(seed, seed + size))
+            if starts & span:
+                raise ValueError("Overlapping seed schedules")
+            starts.update(span)
+    original = root / "manifest.json"
+    serial = "96f08467d8528286b8e870b8e9d3c29311cfab8dadcac31c57258b170252e34e"
+    if original.exists() and a.read(original).get("runner") == serial:
+        # Only the known serial scheduler may resume across this change.
+        w.frozen(original, dict(manifest, runner=serial))
+        w.frozen(root / "parallel-manifest.json", manifest)
+    else:
+        w.frozen(original, manifest)
+    w.frozen(root / "initial.json", initial)
+    return base, origin, initial, manifest
+
+
+def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
+    base, origin, initial, manifest = prepared or prepare(root, source, plan)
+    designs = manifest["designs"]
     report = dict(plan=manifest["plan"], manifest=manifest, phase="practice", arms=ARMS,
                   workers=workers, rounds=[], checkpoints=[], timings=[], goals=GOALS)
-    path = root / "review.json"
+    output = root / f"seed-{replica}" if replica else root
+    path = output / "review.json"
     seen = set()
 
     def panel(phase, name, seed, count, chunk, pool, pairs, opening=False):
@@ -184,6 +242,7 @@ def run(root, source, plan, workers, size, stop):
         folder = root / name
         batches = (en if opening else ar).blocks(seed, count, chunk)
         cached = {b[2]+j for b in batches if a.destination(folder, b).exists() for j in range(b[3])}
+        started = time()
         start = monotonic()
         rows = w.play(folder, batches, pool, pairs, workers, stop, held=True)
         seconds = monotonic()-start
@@ -191,7 +250,7 @@ def run(root, source, plan, workers, size, stop):
         ticks = sum(x["ticks"] for x in fresh)
         timing = folder / "timing.json"
         if not timing.exists():
-            a.write(timing, dict(phase=phase, name=name, seconds=seconds, fights=len(fresh),
+            a.write(timing, dict(phase=phase, name=name, started=started, seconds=seconds, fights=len(fresh),
                                  ticks=ticks, tps=ticks/seconds, cached=len(rows)-len(fresh)))
         report["timings"].append(a.read(timing))
         times = report["timings"]
@@ -210,14 +269,14 @@ def run(root, source, plan, workers, size, stop):
                     raise ValueError("Incorrect encounter or logout timing")
         return [en.as_attacker(x) for x in rows] if opening else rows
 
-    with a.exclusive(root):
-        w.frozen(root / "manifest.json", manifest)
+    with a.exclusive(output):
         if path.exists() and a.read(path)["phase"] == "review":
             return
         try:
             with rw.r.runner.Scheduler(size) as scheduler, patch.object(a, "simulate", scheduler.simulate):
-                w.frozen(root/"initial.json", initial)
                 for rep, d in enumerate(designs, 1):
+                    if replica and replica != rep:
+                        continue
                     report.update(replicate=rep, generation=0)
                     current = [initialize(initial, arm) for arm in ARMS]
                     for g in range(13):
@@ -240,7 +299,7 @@ def run(root, source, plan, workers, size, stop):
                                               current, origin, base)
                             report["checkpoints"].append(result)
                 for phase, goal in GOALS.items():
-                    if sum(t["fights"]+t["cached"] for t in report["timings"] if t["phase"] == phase) != goal:
+                    if sum(t["fights"]+t["cached"] for t in report["timings"] if t["phase"] == phase) != (goal//2 if replica else goal):
                         raise ValueError("Incomplete monolith budget")
                 report.update(phase="review", outcome="benchmarked", stage=None)
         except a.Paused:
@@ -250,3 +309,40 @@ def run(root, source, plan, workers, size, stop):
             raise
         finally:
             a.write(path, report)
+
+
+def merge(root, *, final=False, error=None):
+    """Only the dispatcher publishes the study report. Never sum overlapping time."""
+    reports = [a.read(p) for i in (1, 2) if (p := root / f"seed-{i}/review.json").exists()]
+    if not reports:
+        return
+    live = [r for r in reports if r["phase"] not in ("review", "paused", "failed")]
+    report = dict((live or reports)[0])
+    report["lineages"] = [dict(seed=r["replicate"], generation=r["generation"],
+                                phase=r["phase"], stage=r.get("stage")) for r in reports]
+    for key in ("rounds", "checkpoints", "timings"):
+        report[key] = [v for r in reports for v in r[key]]
+    timings = report["timings"]
+    # Archived serial panels have no absolute start and never overlapped.
+    elapsed = sum(t["seconds"] for t in timings if "started" not in t)
+    right = 0
+    for t in sorted((t for t in timings if "started" in t), key=lambda t: t["started"]):
+        left = t["started"]
+        end = left + t["seconds"]
+        elapsed += max(0, end-max(left, right))
+        right = max(right, end)
+    ticks = sum(t["ticks"] for t in timings)
+    report["meter"] = dict(ticks=ticks, seconds=elapsed, tps=ticks/elapsed if elapsed else 0,
+                           fights=sum(t["fights"] for t in timings))
+    report.pop("outcome", None)
+    if error or any(r["phase"] == "failed" for r in reports):
+        report.update(phase="failed", error=error or next(r["error"] for r in reports if r["phase"] == "failed"))
+    elif final:
+        if len(reports) == 2 and all(r["phase"] == "review" for r in reports):
+            report.update(phase="review", outcome="benchmarked", stage=None)
+        else:
+            report.update(phase="paused")
+    elif not live:
+        report.update(phase="practice")
+    a.write(root / "review.json", report)
+    return report

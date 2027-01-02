@@ -5,6 +5,7 @@ import signal
 import sys
 import tempfile
 import time
+from functools import partial
 import traceback
 from collections import deque
 from concurrent.futures import Future
@@ -39,13 +40,16 @@ class Inline:
 
 
 def perform(folder, block, pool, history, size, scratch):
+    if folder.name.startswith("round-mono-"):
+        monolith.practice(folder, block, pool, history)
+        return
     if history["held"] and any("arch" in p for p in pool):
         use = learning if any(p.get("arch", {}).get("learning") for p in pool) else architecture
         if folder.name.startswith(("round-reward-", "validation-reward-", "referee-reward-")):
             use = rewards
         if folder.name.startswith(("round-engage-", "validation-engage-", "referee-engage-")):
             use = engagement
-        if folder.name.startswith(("round-mono-", "validation-mono-", "referee-mono-")):
+        if folder.name.startswith(("validation-mono-", "referee-mono-")):
             use = monolith
         use.worker(folder, block, pool, history)
         return
@@ -95,7 +99,7 @@ def child(target, *args):
     return proc, parent
 
 
-def study(pipe, home, source, plan, workers, size):
+def study(pipe, home, source, plan, workers, size, replica=None, prepared=None):
     class Remote(Scheduler):
         def simulate(
             self,
@@ -142,24 +146,35 @@ def study(pipe, home, source, plan, workers, size):
             if plan["preset"] == engagement.KEY:
                 execute = engagement.run
             if plan["preset"] == monolith.KEY:
-                execute = monolith.run
+                execute = partial(monolith.run, replica=replica, prepared=prepared)
             execute(root, source, plan, workers, size, (home / "STOP").exists)
-        report = a.read(root / "review.json")
+        output = root / f"seed-{replica}" if replica else root
+        report = a.read(output / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
     except Exception:  # noqa: BLE001 - relay study errors to the queue
         pipe.send(("error", traceback.format_exc()[-1800:]))
 
 
+def study_number(key):
+    return key[0] if isinstance(key, tuple) else key
+
+
 def next_plan(home, running):
+    running = {study_number(k) for k in running}
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, monolith.KEY) for job in items):
+        exclusive = (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY)
+        live = {job["preset"] for job in items if job["number"] in running}
+        if live.intersection(exclusive):
             return
         for task in items:
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
-            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, monolith.KEY) and running:
+            if (monolith.KEY in live or key == monolith.KEY) and running:
+                if live != {monolith.KEY} or key != monolith.KEY:
+                    return
+            if key in ("benchmark", *exclusive) and running:
                 return
             task["status"] = "running"
             return {
@@ -253,6 +268,7 @@ class Dispatcher:
         self.stop = home / "STOP"
         self.lanes = {}
         self.slots = {}
+        self.parallel = {}
         self.last = None
         self.limit = 0
         self.failure = None
@@ -297,6 +313,23 @@ class Dispatcher:
                 self.pace = Pace()
                 self.meter = Throughput(time.monotonic())
                 continue
+            if plan["preset"] == monolith.KEY:
+                # Both seeds share the queue reservation, never an IPC channel.
+                # Only the dispatcher owns the study manifest and aggregate report.
+                root = self.home / f"study-{n:03d}"
+                try:
+                    prepared = monolith.prepare(root, self.source, plan)
+                except Exception:
+                    finish(self.home, n, "failed")
+                    self.stop.touch()
+                    self.failure = traceback.format_exc()[-1800:]
+                    return
+                self.parallel[n] = None
+                for rep in (1, 2):
+                    proc, pipe = child(study, self.home, self.source, plan, self.limit,
+                                       self.config[2], rep, prepared)
+                    self.lanes[n, rep] = dict(proc=proc, pipe=pipe, batch=None, error=None)
+                continue
             proc, pipe = child(
                 study, self.home, self.source, plan, self.limit, self.config[2]
             )
@@ -334,7 +367,7 @@ class Dispatcher:
                 continue
             folder, todo, _, history, _ = lane["batch"]
             if (not todo or self.stop.exists()) and not self.busy(n):
-                if history["held"]:
+                if history["held"] and not folder.name.startswith("round-mono-"):
                     self.retire(0, folder)
                 lane["pipe"].send(lane["error"] or ("paused" if todo else None))
                 lane["batch"] = None
@@ -354,7 +387,8 @@ class Dispatcher:
             n = min(ready, key=self.busy)
             self.last = n
             folder, todo, pool, history, size = self.lanes[n]["batch"]
-            pipe = self.acquire(folder if history["held"] else "practice")
+            scope = folder if history["held"] else "practice"
+            pipe = self.acquire("monolith" if folder.name.startswith("round-mono-") else scope)
             block = todo.pop(0)
             slot = self.slots[pipe]
             slot["owner"] = n
@@ -395,6 +429,22 @@ class Dispatcher:
             pipe.close()
             del self.lanes[n]
             self.poll = 0
+            if isinstance(n, tuple):
+                job = study_number(n)
+                if kind == "error":
+                    self.stop.touch()
+                    self.failure = self.parallel[job] = result
+                if not any(study_number(k) == job for k in self.lanes):
+                    error = self.parallel.pop(job)
+                    report = monolith.merge(self.home/f"study-{job:03d}", final=True, error=error)
+                    if error:
+                        finish(self.home, job, "failed")
+                    else:
+                        phase = report["phase"]
+                        finish(self.home, job, "done" if phase == "review" else "paused", report.get("outcome"))
+                    if not self.parallel:
+                        self.retire(0, "monolith")
+                continue
             if kind == "error":
                 finish(self.home, n, "failed")
                 self.stop.touch()
@@ -431,13 +481,19 @@ class Dispatcher:
                 self.dispatch()
                 now = time.monotonic()
                 if now >= self.publish:
+                    for job, error in self.parallel.items():
+                        monolith.merge(self.home/f"study-{job:03d}", error=error)
+                    active = {}
+                    for key in self.lanes:
+                        job = str(study_number(key))
+                        active[job] = active.get(job, 0) + self.busy(key)
                     a.write(
                         self.home / "pool.json",
                         {
                             "limit": self.limit,
                             "ceiling": self.pace.cap,
                             "updated": time.time(),
-                            "active": {str(n): self.busy(n) for n in self.lanes},
+                            "active": active,
                             "fights": self.meter.fights,
                             "ticks": self.meter.ticks,
                             "seconds": round(now - self.meter.start, 2),
