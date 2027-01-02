@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createDashboardActivity, type ControllerStatus } from './dashboard-activity';
 import { inventoryControls } from './dashboard-inventory';
+import { observeBrowserBank } from './dashboard-browser-bank';
 import { browserLoginGraceMs, browserWorkGraceMs, dashboardClientFeed, fleetAvailability, newerBrowserState, preferBrowserState, localGatewayActive } from './dashboard-live-state';
 import type { dashboardFleetStats } from './dashboard-fleet-stats';
 import { readFleetGateway } from './fleet-gateway';
@@ -54,6 +55,7 @@ type ManagedClient = Omit<Process, 'process'> & {
     // Browser clients have no child process. Detaching must never kill a player-owned window.
     process?: RuntimeProcess;
     browser?: true;
+    bankObserver?: ReturnType<typeof observeBrowserBank>;
     inventory: ReturnType<typeof inventoryControls>;
     feed: ReturnType<typeof dashboardClientFeed>;
     sender?: Awaited<ReturnType<DashboardGameServer['sample']>>;
@@ -434,8 +436,12 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
         const epoch = clientEpoch;
         await mkdir(writableDir, { recursive: true, mode: 0o700 });
         if (epoch !== clientEpoch || client || task || offlining || !canLaunch(bot)) throw new Error('The bot changed during browser login.');
-        client = { bot, browser: true, startedAt: new Date().toISOString(), inventory: inventoryControls(),
+        const attached: ManagedClient = { bot, browser: true, startedAt: new Date().toISOString(), inventory: inventoryControls(),
             feed: dashboardClientFeed((items, at) => recordBank(bot, items, at)) };
+        client = attached;
+        attached.bankObserver = observeBrowserBank(
+            () => gatewayCredentials(bot, workingDir),
+            (items, at) => { if (client === attached) recordBank(bot, items, at); });
         clientExit = null;
         event('browser-attached', { bot });
         runtime?.browserAttached?.(bot);
@@ -459,6 +465,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                 await stopProcess(stopping, 'SIGINT');
                 await stopping?.settled;
                 if (stopping?.browser && client === stopping) {
+                    stopping.bankObserver?.stop();
                     client = undefined;
                     event('browser-detached', { bot: stopping.bot });
                 }
@@ -876,6 +883,7 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     return await run(true);
                 }
                 if (client?.browser) {
+                    client.bankObserver?.stop();
                     client = undefined;
                     event('browser-detached', { bot });
                     runtime?.browserDetached?.(bot);
@@ -1126,6 +1134,10 @@ export function dashboardDemo(runtimeDir: string, botsDir: string, configDir: st
                     return null;
                 }
                 observation = { state: sample.state, at: Date.now() - sample.stateAge };
+                if (observedClient?.browser && sample.state.player && sample.state.bank?.isOpen && Array.isArray(sample.state.bank.items)) {
+                    try { recordBank(bot, sample.state.bank.items, observation.at); }
+                    catch { console.error('Could not save the browser bank snapshot'); }
+                }
                 return sample.state;
             },
             async readBank(signal: AbortSignal) {

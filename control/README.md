@@ -461,8 +461,11 @@ code that publishes Quest Journal telemetry.
 **Stats** shows last observed base levels and combat level. **Check banks**
 reads locally saved balances and item stacks when opened. Managed clients
 capture bank contents as the game sends updates, including short bank visits.
-Older clients can save a bank when a fleet sample sees it open.
-Checking the dashboard never opens a bank in-game. XP on a
+Fleet-attached browser clients use a separate read-only hosted gateway observer
+to save open-bank state changes, retry interrupted connections, and retain the
+last observed bank after it closes. It never replaces the gameplay controller
+or opens a bank. Fleet sampling remains a fallback for older clients and
+observer interruptions. Checking the dashboard never opens a bank in-game. XP on a
 Fleet card is the gain between samples taken within the last hour. Timestamps
 on the dashboard use US Eastern time.
 
