@@ -31,19 +31,26 @@ function world(thieving: number, hp: number, cook = false, tutorial = false) {
     } as unknown as BotWorldState;
 }
 
-test('meets requirements through eligible trainers, and skips training at qualifying levels', () => {
+test('trains Thieving for Heroes without imposing an independent Hitpoints prerequisite', () => {
     const [step] = parseSteps([{ task: 'pickpocket-heroes', finish: { type: 'forever' } }]);
     const actions = [[1, 10], [40, 10], [55, 10], [70, 10], [80, 10], [80, 80]].map(([thieving, hp]) =>
         nextWork(step!, world(thieving!, hp!)));
     expect(actions.map(x => x?.task)).toEqual([
-        'pickpocket-men', 'pickpocket-guards', 'pickpocket-knights', 'pickpocket-paladins', 'train-hitpoints', 'pickpocket-heroes',
+        'pickpocket-men', 'pickpocket-guards', 'pickpocket-knights', 'pickpocket-paladins', 'pickpocket-heroes', 'pickpocket-heroes',
     ]);
-    expect(actions.slice(0, 5).map(x => x?.finish)).toEqual([
+    expect(actions.slice(0, 4).map(x => x?.finish)).toEqual([
         { type: 'level', skill: 'Thieving', level: 40 }, { type: 'level', skill: 'Thieving', level: 55 },
         { type: 'level', skill: 'Thieving', level: 70 }, { type: 'level', skill: 'Thieving', level: 80 },
-        { type: 'level', skill: 'Hitpoints', level: 80 },
     ]);
+    expect(actions[4]).toMatchObject({ task: 'pickpocket-heroes', inserted: false, finish: { type: 'forever' } });
     expect(actions[5]?.inserted).toBe(false);
+    expect(planCatalog.find(entry => entry.id === 'pickpocket-heroes')?.requirements).toEqual([
+        { type: 'level', skill: 'Thieving', level: 80 },
+    ]);
+    const [custom] = parseSteps([{ task: 'pickpocket-heroes', finish: { type: 'forever' },
+        requirements: [{ type: 'level', skill: 'Hitpoints', level: 80 }] }]);
+    expect(nextWork(custom!, world(80, 10))).toMatchObject({ task: 'train-hitpoints', inserted: true,
+        finish: { type: 'level', skill: 'Hitpoints', level: 80 } });
 });
 
 test.each([
@@ -500,7 +507,7 @@ test('accepts only declared activity options and carries pickpocket banking into
     expect(step?.options).toEqual(options);
     expect(nextWork(step!, world(70, 99))).toMatchObject({ task: 'pickpocket-paladins', inserted: true, options });
     expect(nextWork(step!, world(80, 99))).toMatchObject({ task, inserted: false, options });
-    expect(nextWork(step!, world(80, 10))?.options).toBeUndefined();
+    expect(nextWork(step!, world(80, 10))).toMatchObject({ task, inserted: false, options });
     expect(nextWork(step!, world(80, 99, true, true))?.options).toBeUndefined();
     expect(parseSteps([{ task, finish, options: { banking: false } }])[0]?.options).toBeUndefined();
     expect(() => parseSteps([{ task, finish, options: { banking: 'true' } }])).toThrow('valid option');

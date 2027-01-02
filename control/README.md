@@ -620,9 +620,9 @@ Repeatable activities can run for a duration, until a supported skill reaches
 a target level, or indefinitely as the last step. Add quest or level
 prerequisites to any step. The controller evaluates built-in and added
 requirements before launching a step. For example, it uses Men, Guards, and
-Knights to close a Thieving gap as those targets become available, and trains
-Hitpoints separately if the Heroes plan requires it. The Heroes activity has
-an 80 Hitpoints floor in the planner.
+Knights to close a Thieving gap as those targets become available. The Heroes
+activity requires 80 Thieving and has no built-in Hitpoints prerequisite.
+An explicitly added Hitpoints prerequisite still applies.
 
 For **Barrows**, choose **Combat → Barrows — all six brothers and maximum reward potential**.
 One [activity](tasks/barrows.ts) finishes after banking one chest. Use **Repeat**

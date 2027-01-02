@@ -203,7 +203,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [pickpocket-guards](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:40 | — |
 | [pickpocket-knights](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:55 | — |
 | [pickpocket-paladins](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:70 | — |
-| [pickpocket-heroes](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:80, level:Hitpoints:80 | — |
+| [pickpocket-heroes](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:80 | — |
 | [craft-body-runes](../control/tasks/craft-body-runes.ts) | Runecraft | minutes, level, essence-exhausted, forever | — | — |
 | [craft-air-runes](../control/tasks/craft-air-runes.ts) | Runecraft | minutes, level, essence-exhausted, forever | — | — |
 | [craft-law-runes](../control/tasks/craft-law-runes.ts) | Runecraft | essence-exhausted, minutes, level, forever | level:Runecraft:54 | — |

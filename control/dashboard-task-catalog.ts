@@ -467,7 +467,7 @@ export const activityCatalog = {
     'pickpocket-guards': pickpocket('Guards', level('Thieving', 40)),
     'pickpocket-knights': pickpocket('Ardougne Knights', level('Thieving', 55)),
     'pickpocket-paladins': pickpocket('Paladins', level('Thieving', 70)),
-    'pickpocket-heroes': pickpocket('Heroes', level('Thieving', 80), level('Hitpoints', 80)),
+    'pickpocket-heroes': pickpocket('Heroes', level('Thieving', 80)),
     'craft-body-runes': {
         label: 'Craft Body runes', category: 'Runecraft', usage: 'repeatable', script: 'craft-body-runes.ts', provider: 'skill', trains: ['Runecraft'],
         finishModes: ['minutes', 'level', 'essence-exhausted', 'forever'],
