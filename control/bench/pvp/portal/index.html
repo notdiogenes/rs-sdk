@@ -85,7 +85,7 @@ async function changeQueue(body){
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
-function budgetLabel(preset,n){return preset==='continuation'?'12 generations':['learning','rewards'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+function budgetLabel(preset,n){return preset==='continuation'?'12 generations':['learning','rewards','engagement'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function poolRates(pool){
   if(pool.tps==null)return pool.fps.toFixed(2)+' fights/s over 5 min'
   if(!pool.fights)return 'Waiting for the first saved batch'
@@ -98,7 +98,7 @@ function drawQueue(d){
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
   select.onchange=()=>{
-    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards'].includes(select.value)
+    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards','engagement'].includes(select.value)
     if($('budget').disabled)$('budget').value='4'
     for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
   }
@@ -138,7 +138,7 @@ function studyProgress(box,study,active){
   const phases=study.phases
   if(!phases)return
   const done=study.phase==='review', paused=study.phase==='paused',failed=study.phase==='failed'
-  const step=['learning','continuation','rewards'].includes(study.plan.preset)?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
+  const step=['learning','continuation','rewards','engagement'].includes(study.plan.preset)?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
   const grid=element(box,'div','','studySteps')
   for(const [key,label] of [['practice','Practice'],['validation','Validation'],['referee','Independent Referee']]){
     const part=element(grid,'div','')
@@ -169,7 +169,8 @@ function studyProgress(box,study,active){
     step==='practice'?'Next up is validation of distinct generation winners.':
     step==='validation'?'Only a candidate that passes validation goes to the Referee.':
     step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
-  element(box,'p',study.plan.preset==='rewards'?
+  element(box,'p',study.plan.preset==='engagement'?
+    (done?'Both encounter seeds scored. No promotion.':'Two seeds · Five encounter types · Fresh evaluations at generations 0, 4, 8 and 12.'):study.plan.preset==='rewards'?
     (done?'All four reward functions scored. No promotion.':'Two seeds · Fresh matched and direct tests at generations 0, 4, 8 and 12.'):study.plan.preset==='continuation'?
     (done?'Both selectors scored. No promotion.':'Wins ranked under a death limit vs original scoring · fresh tests after 4, 8 and 12 generations'):study.plan.preset==='learning'?
     (done?'Both seeds scored. No promotion.':'Fresh matched and direct fights at generations 0, 4, 8 and 12.'):study.plan.preset==='architecture'?
@@ -207,7 +208,7 @@ function researchReport(d){
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
   const transfer=transferPreset(study.plan.preset), step=Number(study.stage?.slice(6))
   const chains=!!study.branches, completed=chains?study.branches.length:rounds.length
-  const continuation=study.plan.preset==='continuation', rewards=study.plan.preset==='rewards', learning=rewards||study.plan.preset==='learning', total=study.plan.generations*(learning?2:1)
+  const continuation=study.plan.preset==='continuation', rewards=study.plan.preset==='rewards', engagement=study.plan.preset==='engagement', learning=engagement||rewards||study.plan.preset==='learning', total=study.plan.generations*(learning?2:1)
   const practiceTitle=chains?'Generation '+study.generation+' of '+study.plan.generations+' · '+study.branch+' branch · '+study.equipment+' equipment':transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations
   const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':continuation?'Generation '+study.generation+' of 12 · '+study.phase:learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)
@@ -221,7 +222,21 @@ function researchReport(d){
     for(const h of study.history)for(const c of h.screen||[])for(const key of c.failed)missed[key]=(missed[key]||0)+1
     element(box,'p','Prior validation · '+study.history.length+' cycles · missed checks by candidate (overlap possible) · '+Object.entries(missed).map(([k,n])=>k+' '+n).join(' · '))
   }
-  if(rewards){
+  if(engagement){
+    if(study.meter)element(box,'p',fmt(Math.round(study.meter.tps))+' ticks/s across completed panels · '+fmt(study.meter.ticks)+' ticks')
+    const panel=study.checkpoints.at(-1)
+    if(panel){
+      element(box,'p','Latest evaluation · Seed '+panel.label.split('-')[0]+' · generation '+panel.design.generation+' · '+panel.scores.initial.all.n+' encounters each')
+      const grid=element(box,'table','')
+      const heading=element(grid,'tr','')
+      for(const name of ['Opening','Kills','Deaths','Ambush kills','Early logouts','Timeouts'])element(heading,'th',name)
+      for(const name of ['initial',...study.arms]){
+        const row=element(grid,'tr',''), {all,ambush}=panel.scores[name]
+        for(const value of [name,all.kills,all.deaths,ambush.kills+'/'+ambush.n,all.early+'/'+all.requested,all.timeout])element(row,'td',String(value))
+      }
+      element(box,'small','Early logouts count successful requests by the target. Final reports include same-model opener replays.')
+    }
+  }else if(rewards){
     if(study.meter)element(box,'p',fmt(Math.round(study.meter.tps))+' ticks/s across completed panels · '+fmt(study.meter.ticks)+' ticks')
     for(const c of study.checkpoints){
       element(box,'p','Seed '+c.label.split('-')[0]+' · generation '+c.design.generation+' · '+c.scores[0].games+' matched fights each · kills/deaths/runner kills')
