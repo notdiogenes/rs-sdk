@@ -1,0 +1,17 @@
+[Unit]
+Description=Goondelf Worldfeed Recorder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=goondelf-recorder
+WorkingDirectory=/var/lib/goondelf-recorder
+UMask=0077
+ExecStart=/opt/goondelf-recorder/current/venv/bin/python -u /opt/goondelf-recorder/current/recorder.py --player Goondelf --output /var/lib/goondelf-recorder
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
