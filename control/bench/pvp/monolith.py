@@ -84,11 +84,11 @@ def worker(folder, block, pool, history):
 
     opening = folder.name.startswith(("round-mono-", "validation-mono-open-"))
     with patch.object(w.sim, "worker", widened):
-        (en if opening else l).worker(folder, block, pool, history)
+        (en if opening else rw if folder.name.startswith("round-night-combat-") else l).worker(folder, block, pool, history)
 
 
 def practice(folder, block, pool, history):
-    """Keep one pre-contact engine per slot. Refresh both policy tables per request."""
+    """Keep one training engine per scope per slot. Refresh both policy tables per request."""
     import speed
 
     models = [dict(a.seq.policy(p["combat"]), w=p["w"], spells=p["spells"]) for p in pool]
@@ -133,7 +133,7 @@ def select(rows, pool):
     return current, results
 
 
-def evaluate(panel, root, label, design, current, origin, base):
+def evaluate(panel, root, label, design, current, origin, base, arms=ARMS):
     frozen = [base] + current
     w.frozen(root/(label+".json"), frozen)
     name = "validation-mono-open-"+label
@@ -141,7 +141,7 @@ def evaluate(panel, root, label, design, current, origin, base):
     encounters = panel("validation", name, design["opening"], design["encounters"],
                        2, pool, [(0, i) for i in range(1, 5)], opening=True)
     scores = {}
-    for i, arm in enumerate(["incumbent"]+ARMS):
+    for i, arm in enumerate(["incumbent"]+arms):
         group = [x for x in encounters if x["actor"] == i]
         scores[arm] = dict(all=en.score(group))
         for kind in en.SCENES:
@@ -155,7 +155,7 @@ def evaluate(panel, root, label, design, current, origin, base):
     pairs = [(u,v) for i in range(1,4) for u,v in ((0,i),(i,0))]
     duels = panel("referee", "referee-mono-direct-"+label, design["direct"], design["duels"], 4, frozen, pairs)
     verdicts = {}
-    for i, arm in enumerate(ARMS, 1):
+    for i, arm in enumerate(arms, 1):
         tested = [dict(x, trial=int(x["trial"] == i)) for x in rows if x["trial"] in (0,i)]
         heads = [dict(x, trial=int(x["trial"] == i), rival=int(x["rival"] == i))
                  for x in duels if i in (x["trial"],x["rival"])]
@@ -166,10 +166,10 @@ def evaluate(panel, root, label, design, current, origin, base):
     w.finish(root/("validation-mono-match-"+label), dict(games=len(rows), scores=board, runner=runner))
     w.finish(root/("referee-mono-direct-"+label), dict(games=len(duels), verdicts=verdicts))
     if not design["generation"]:
-        if any(scores[arm] != scores[ARMS[0]] for arm in ARMS) or board[1:] != [board[1]]*3:
+        if any(scores[arm] != scores[arms[0]] for arm in arms) or board[1:] != [board[1]]*3:
             raise ValueError("Unequal starting policies")
     direct = {}
-    for i, arm in enumerate(ARMS, 1):
+    for i, arm in enumerate(arms, 1):
         ends = [x["end"] if x["trial"] == i else
                 {"win": "death", "death": "win", "escape": "opponentEscape",
                  "opponentEscape": "escape"}.get(x["end"], x["end"])
@@ -183,7 +183,9 @@ def evaluate(panel, root, label, design, current, origin, base):
 
 
 def prepare(root, source, plan):
-    if plan["generations"] != 12 or plan["preset"] != KEY:
+    import overnight as night
+    long_run = plan["preset"] == night.KEY
+    if plan["generations"] != (night.GENERATIONS if long_run else 12) or plan["preset"] not in (KEY, night.KEY):
         raise ValueError("Unexpected monolith budget")
     state = a.read(source / "state.json")
     base, origin = state["champion"], state["origin"]
@@ -192,15 +194,21 @@ def prepare(root, source, plan):
         raise ValueError("Source checkpoint mismatch")
     number = plan["number"]
     initial, method = rw.c.start(base, root, 993 if number == 996 else number)
-    designs = [schedule(number, k) for k in range(2)]
-    manifest = dict(plan=dict(plan, openings=20), parent=state["digest"], origin=state["initial"],
+    designs = ([night.schedule(number, k) for k in range(night.REPLICAS)] if long_run
+               else [schedule(number, k) for k in range(2)])
+    manifest = dict(plan=dict(plan, openings=60 if long_run else 20), parent=state["digest"], origin=state["initial"],
                     source=state["source"], runner=w.sim.P.sha(Path(__file__)),
                     encounter=w.sim.P.sha(Path(en.__file__)), reward=w.sim.P.sha(Path(rw.__file__)), learning=w.sim.P.sha(Path(l.__file__)), architecture=w.sim.P.sha(Path(ar.__file__)),
                     checkpoint=rw.c.CHECKPOINT, policy=rw.c.POLICY, method=method, designs=designs)
-    # Reserve both schedules before either controller can send work.
+    if long_run:
+        manifest.update(overnight=w.sim.P.sha(Path(night.__file__)), arms=night.ARMS,
+                        interval=night.INTERVAL, budgetSeconds=night.SECONDS)
+    # Reserve all schedules before either controller can send work.
     starts = set()
     for design in designs:
         groups = [(x, 20) for x in design["training"]]
+        if long_run:
+            groups = [(x+k, 30) for x in design["training"] for k in (0,40,80)]
         for check in design["panels"]:
             groups.extend([(check["opening"], check["encounters"]),
                            (check["matched"], check["count"]), (check["direct"], check["duels"])])
@@ -211,10 +219,13 @@ def prepare(root, source, plan):
             starts.update(span)
     original = root / "manifest.json"
     serial = "96f08467d8528286b8e870b8e9d3c29311cfab8dadcac31c57258b170252e34e"
-    if original.exists() and a.read(original).get("runner") == serial:
-        # Only the known serial scheduler may resume across this change.
-        w.frozen(original, dict(manifest, runner=serial))
-        w.frozen(root / "parallel-manifest.json", manifest)
+    parallel = "bf423ae4112d5f01007219f129aad65945e0dea2da94ca00ad36368e930a7671"
+    if not long_run and original.exists() and a.read(original).get("runner") in (serial, parallel):
+        saved = a.read(original)["runner"]
+        w.frozen(original, dict(manifest, runner=saved))
+        if (root / "parallel-manifest.json").exists():
+            w.frozen(root / "parallel-manifest.json", dict(manifest, runner=parallel))
+        w.frozen(root / "compatible-manifest.json", manifest)
     else:
         w.frozen(original, manifest)
     w.frozen(root / "initial.json", initial)
@@ -223,9 +234,12 @@ def prepare(root, source, plan):
 
 def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
     base, origin, initial, manifest = prepared or prepare(root, source, plan)
+    import overnight as night
     designs = manifest["designs"]
-    report = dict(plan=manifest["plan"], manifest=manifest, phase="practice", arms=ARMS,
-                  workers=workers, rounds=[], checkpoints=[], timings=[], goals=GOALS)
+    long_run = plan["preset"] == night.KEY
+    arms, goals, interval = (night.ARMS, night.GOALS, night.INTERVAL) if long_run else (ARMS, GOALS, 4)
+    report = dict(plan=manifest["plan"], manifest=manifest, phase="practice", arms=arms,
+                  workers=workers, rounds=[], checkpoints=[], timings=[], goals=goals)
     output = root / f"seed-{replica}" if replica else root
     path = output / "review.json"
     seen = set()
@@ -240,7 +254,7 @@ def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
         if stop():
             raise a.Paused
         folder = root / name
-        batches = (en if opening else ar).blocks(seed, count, chunk)
+        batches = (en if opening or phase == "practice" else ar).blocks(seed, count, chunk)
         cached = {b[2]+j for b in batches if a.destination(folder, b).exists() for j in range(b[3])}
         started = time()
         start = monotonic()
@@ -278,11 +292,15 @@ def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
                     if replica and replica != rep:
                         continue
                     report.update(replicate=rep, generation=0)
-                    current = [initialize(initial, arm) for arm in ARMS]
-                    for g in range(13):
+                    current = [initialize(initial, "supplies-first" if long_run else arm) for arm in arms]
+                    for g in range(plan["generations"]+1):
                         report["generation"] = g
                         label = f"{rep}-{g:02d}"
-                        if g:
+                        if g and long_run:
+                            current, record = night.train(panel, root, label, d["training"][g-1],
+                                                          current, origin, base, rep)
+                            report["rounds"].append(record)
+                        elif g:
                             seed = d["training"][g-1]
                             pool = [q for p in current for q in proposals(p, seed)]
                             pool.insert(0, origin)
@@ -294,12 +312,12 @@ def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
                             w.finish(root/name, record)
                             w.frozen(root/name/"winners.json", current)
                             report["rounds"].append(record)
-                        if g % 4 == 0:
-                            result = evaluate(panel, root, label, d["panels"][g//4],
-                                              current, origin, base)
+                        if g % interval == 0:
+                            result = evaluate(panel, root, label, d["panels"][g//interval],
+                                              current, origin, base, arms)
                             report["checkpoints"].append(result)
-                for phase, goal in GOALS.items():
-                    if sum(t["fights"]+t["cached"] for t in report["timings"] if t["phase"] == phase) != (goal//2 if replica else goal):
+                for phase, goal in goals.items():
+                    if sum(t["fights"]+t["cached"] for t in report["timings"] if t["phase"] == phase) != (goal//len(designs) if replica else goal):
                         raise ValueError("Incomplete monolith budget")
                 report.update(phase="review", outcome="benchmarked", stage=None)
         except a.Paused:
@@ -311,9 +329,9 @@ def run(root, source, plan, workers, size, stop, replica=None, prepared=None):
             a.write(path, report)
 
 
-def merge(root, *, final=False, error=None):
+def merge(root, *, final=False, error=None, replicas=2):
     """Only the dispatcher publishes the study report. Never sum overlapping time."""
-    reports = [a.read(p) for i in (1, 2) if (p := root / f"seed-{i}/review.json").exists()]
+    reports = [a.read(p) for i in range(1, replicas+1) if (p := root / f"seed-{i}/review.json").exists()]
     if not reports:
         return
     live = [r for r in reports if r["phase"] not in ("review", "paused", "failed")]
@@ -322,6 +340,10 @@ def merge(root, *, final=False, error=None):
                                 phase=r["phase"], stage=r.get("stage")) for r in reports]
     for key in ("rounds", "checkpoints", "timings"):
         report[key] = [v for r in reports for v in r[key]]
+    if report.get("plan", {}).get("preset") == "overnight":
+        import overnight
+        report["leaders"] = overnight.leaders(report["checkpoints"])
+        report["window"] = a.read(root / "window.json")
     timings = report["timings"]
     # Archived serial panels have no absolute start and never overlapped.
     elapsed = sum(t["seconds"] for t in timings if "started" not in t)
@@ -338,7 +360,7 @@ def merge(root, *, final=False, error=None):
     if error or any(r["phase"] == "failed" for r in reports):
         report.update(phase="failed", error=error or next(r["error"] for r in reports if r["phase"] == "failed"))
     elif final:
-        if len(reports) == 2 and all(r["phase"] == "review" for r in reports):
+        if len(reports) == replicas and all(r["phase"] == "review" for r in reports):
             report.update(phase="review", outcome="benchmarked", stage=None)
         else:
             report.update(phase="paused")

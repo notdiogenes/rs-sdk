@@ -7,6 +7,7 @@ import os
 import tempfile
 
 PRESETS = {
+    "overnight": "Overnight monolith · readiness, mixed combat and mixed with learned freeze preference",
     "monolith": "Monolith · unrestricted supplies, learned supplies and learned HP openings vs incumbent",
     "engagement": "Wilderness openings · learned, attack-first and freeze-first across four rewards",
     "rewards": "Monolith · control, scaled defeat, HP margin and supplies",
@@ -60,6 +61,8 @@ def add(root, key, generations):
         generations = 4
     if key in ("learning", "continuation", "rewards", "engagement", "monolith"):
         generations = 12
+    if key == "overnight":
+        generations = 64
     with edit(root) as items:
         if sum(i["status"] != "done" for i in items) >= 12:
             raise ValueError("Queue already has 12 unfinished studies")
@@ -68,7 +71,7 @@ def add(root, key, generations):
         if number > 990:
             raise ValueError("Reserved study seeds exhausted")
         task = dict(number=number, preset=key, generations=generations, status="waiting")
-        if key in ("architecture", "learning", "continuation", "rewards", "engagement", "monolith"):
+        if key in ("overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith"):
             # Prioritize the comparison without deleting or preempting any study.
             index = next((i for i, job in enumerate(items) if job["status"] in ("paused", "waiting")), len(items))
             items.insert(index, task)
@@ -95,7 +98,7 @@ def drain(root, execute, stop):
                 return
             task["status"] = "running"
             key = task["preset"]
-            if key in ("architecture", "learning", "continuation", "rewards", "engagement", "monolith") or key.endswith("-opponents-chains"):
+            if key in ("overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith") or key.endswith("-opponents-chains"):
                 raise ValueError("Opponent studies require the elastic dispatcher")
             plan = dict(
                 number=task["number"],

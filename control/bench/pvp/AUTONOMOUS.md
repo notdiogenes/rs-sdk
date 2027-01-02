@@ -500,3 +500,19 @@ The [dispatcher](elastic.py) starts two independent seed controllers for each [m
 The dashboard shows both seeds under one study number. Each controller records progress under its own seed directory. The dispatcher publishes the combined report in seed order. Completed panel timings count overlapping seconds once. The pool's live rate uses completed batches over a rolling wall-clock window. A pause lets active blocks finish. A resume checks the saved manifests and reuses completed blocks.
 
 A four-worker cloud replay compared the serial launcher at 965575d83101 with this scheduler. The test used study 996's first two generations for both seeds, a ten-start opening check and sixteen direct starts per seed with the first challenger in both roles. The serial run took 113.76 seconds and the parallel run took 81.90 seconds, measured from queue preparation to dispatcher exit. Both produced 326,280 ticks, 2,688 identical fight records and identical selections in all four rounds. A partial replay regenerated only 240 missing fights and matched the same records. These numbers cover the small cloud replay. [Study 996 schedule](monolith.py) · [Scheduler regression tests](test_elastic.py)
+
+### Overnight monolith
+
+Choose **Overnight monolith** to run [four independent seeds](overnight.py) concurrently in the shared pool. The job takes priority over waiting and paused research. It drains active blocks at eight hours or stops after 64 generations per seed, whichever comes first. The queue then stays stopped. A manual resume after expiry gives the unfinished work a new window. No champion or deployment changes.
+
+The [trainer](monolith.py) verifies Study 020 seed 2 against the archive and measures the identical starting policies at generation zero. All three branches use a single action network including its first decision, the same supplies reward and paired perturbations. Each proposal gets 120 fights, balanced across both seats and levels 22 and 30.
+
+| Branch | Five readiness scenarios | Conventional fights vs frozen incumbent | Starting preference |
+| --- | ---: | ---: | --- |
+| readiness | 120 | 0 | Learned opener |
+| mixed | 60 | 60 | Learned opener |
+| mixed-freeze | 60 | 60 | Add 2 to the trainable first-decision weight for freeze spells before generation one |
+
+The first 60 encounters use common starts across all 15 proposals. Each readiness panel is balanced across immediate retreat, delayed reaction, logout, retreat then counterattack and willing combat. The mixed branches share their conventional starts. The freeze weight can change in either direction. The simulator never forces the spell.
+
+Each seed retains all generation winners. Every eight generations, fresh starts measure readiness, matched opponents and direct incumbent duels. The final evaluation uses four times the usual sample. The report indexes the highest observed kill fractions by branch and scenario for review. These exploratory rankings never select the next parent. The full budget is 460,800 training fights plus 52,224 validation fights and 9,216 referee fights. The live meter uses completed worker receipts. The panel meter counts overlapping wall time once.

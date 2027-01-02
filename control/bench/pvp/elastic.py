@@ -21,6 +21,7 @@ import continuation
 import rewards
 import engagement
 import monolith
+import overnight
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -40,7 +41,7 @@ class Inline:
 
 
 def perform(folder, block, pool, history, size, scratch):
-    if folder.name.startswith("round-mono-"):
+    if folder.name.startswith(("round-mono-", "round-night-combat-")):
         monolith.practice(folder, block, pool, history)
         return
     if history["held"] and any("arch" in p for p in pool):
@@ -145,7 +146,7 @@ def study(pipe, home, source, plan, workers, size, replica=None, prepared=None):
                 execute = rewards.run
             if plan["preset"] == engagement.KEY:
                 execute = engagement.run
-            if plan["preset"] == monolith.KEY:
+            if plan["preset"] in (monolith.KEY, overnight.KEY):
                 execute = partial(monolith.run, replica=replica, prepared=prepared)
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         output = root / f"seed-{replica}" if replica else root
@@ -163,7 +164,7 @@ def next_plan(home, running):
     running = {study_number(k) for k in running}
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        exclusive = (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY)
+        exclusive = (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, overnight.KEY)
         live = {job["preset"] for job in items if job["number"] in running}
         if live.intersection(exclusive):
             return
@@ -269,6 +270,7 @@ class Dispatcher:
         self.lanes = {}
         self.slots = {}
         self.parallel = {}
+        self.deadline = None
         self.last = None
         self.limit = 0
         self.failure = None
@@ -313,19 +315,25 @@ class Dispatcher:
                 self.pace = Pace()
                 self.meter = Throughput(time.monotonic())
                 continue
-            if plan["preset"] == monolith.KEY:
-                # Both seeds share the queue reservation, never an IPC channel.
+            if plan["preset"] in (monolith.KEY, overnight.KEY):
+                # Replicas share the queue reservation, never an IPC channel.
                 # Only the dispatcher owns the study manifest and aggregate report.
                 root = self.home / f"study-{n:03d}"
                 try:
                     prepared = monolith.prepare(root, self.source, plan)
+                    if plan["preset"] == overnight.KEY:
+                        window = root / "window.json"
+                        now = time.time()
+                        if not window.exists() or a.read(window)["deadline"] <= now:
+                            a.write(window, dict(started=now, deadline=now+overnight.SECONDS))
+                        self.deadline = a.read(window)["deadline"]
                 except Exception:
                     finish(self.home, n, "failed")
                     self.stop.touch()
                     self.failure = traceback.format_exc()[-1800:]
                     return
                 self.parallel[n] = None
-                for rep in (1, 2):
+                for rep in range(1, self.replicas()+1):
                     proc, pipe = child(study, self.home, self.source, plan, self.limit,
                                        self.config[2], rep, prepared)
                     self.lanes[n, rep] = dict(proc=proc, pipe=pipe, batch=None, error=None)
@@ -334,6 +342,10 @@ class Dispatcher:
                 study, self.home, self.source, plan, self.limit, self.config[2]
             )
             self.lanes[n] = {"proc": proc, "pipe": pipe, "batch": None, "error": None}
+
+    def replicas(self):
+        # An overnight reservation is exclusive, including between panels.
+        return overnight.REPLICAS if self.deadline is not None else 2
 
     def retire(self, count, scope=None):
         for pipe, slot in list(self.slots.items()):
@@ -367,7 +379,7 @@ class Dispatcher:
                 continue
             folder, todo, _, history, _ = lane["batch"]
             if (not todo or self.stop.exists()) and not self.busy(n):
-                if history["held"] and not folder.name.startswith("round-mono-"):
+                if history["held"] and not folder.name.startswith(("round-mono-", "round-night-combat-")):
                     self.retire(0, folder)
                 lane["pipe"].send(lane["error"] or ("paused" if todo else None))
                 lane["batch"] = None
@@ -388,7 +400,11 @@ class Dispatcher:
             self.last = n
             folder, todo, pool, history, size = self.lanes[n]["batch"]
             scope = folder if history["held"] else "practice"
-            pipe = self.acquire("monolith" if folder.name.startswith("round-mono-") else scope)
+            if folder.name.startswith("round-mono-"):
+                scope = "monolith"
+            elif folder.name.startswith("round-night-combat-"):
+                scope = "night-combat"
+            pipe = self.acquire(scope)
             block = todo.pop(0)
             slot = self.slots[pipe]
             slot["owner"] = n
@@ -435,8 +451,10 @@ class Dispatcher:
                     self.stop.touch()
                     self.failure = self.parallel[job] = result
                 if not any(study_number(k) == job for k in self.lanes):
+                    if self.deadline is not None:
+                        self.stop.touch()  # Never fall through to parked studies.
                     error = self.parallel.pop(job)
-                    report = monolith.merge(self.home/f"study-{job:03d}", final=True, error=error)
+                    report = monolith.merge(self.home/f"study-{job:03d}", replicas=self.replicas(), final=True, error=error)
                     if error:
                         finish(self.home, job, "failed")
                     else:
@@ -457,6 +475,8 @@ class Dispatcher:
         try:
             while True:
                 now = time.monotonic()
+                if self.deadline is not None and time.time() >= self.deadline and not self.stop.exists():
+                    self.stop.touch()
                 if now >= self.refresh:
                     ceiling = target(len(self.slots), bounds(signed=True))
                     loaded = len(self.lanes) >= 2 and all(
@@ -482,7 +502,7 @@ class Dispatcher:
                 now = time.monotonic()
                 if now >= self.publish:
                     for job, error in self.parallel.items():
-                        monolith.merge(self.home/f"study-{job:03d}", error=error)
+                        monolith.merge(self.home/f"study-{job:03d}", replicas=self.replicas(), error=error)
                     active = {}
                     for key in self.lanes:
                         job = str(study_number(key))
