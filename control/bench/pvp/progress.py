@@ -562,6 +562,8 @@ def study_snapshot(root, path, now):
         key: dict(saved=0, goal=None) for key in ("practice", "validation", "referee")
     }
     for stage in path.parent.iterdir():
+        if not stage.is_dir():
+            continue
         if stage.name in ("validation", "referee") or stage.name.startswith(("round-", "validation-", "referee-")):
             games, fresh, _ = count(stage, load(stage / "result.json"), now)
             total += games

@@ -52,6 +52,7 @@ class Progress(TestCase):
     def test_study_phases(self):
         self.cycle = self.root / "study-001"
         self.save("review.json", dict(plan=dict(generations=8)))
+        self.save("validation-revision.json", dict(runner="new", previous="old"))
 
         def manifest(stage, actors, seeds):
             self.save(
