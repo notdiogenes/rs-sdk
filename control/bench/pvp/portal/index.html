@@ -45,6 +45,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:
 <form id="login" hidden><h1>PvP training</h1><p>Sign in to the training server.</p>
 <label>Portal password<input type="password" autocomplete="current-password" required id="password" maxlength="128"></label><button class="primary">Sign in</button><p class="bad" id="error" role="alert"></p></form>
 <div id="panel" hidden>
+<div class="flex" style="margin-top:14px"><a href="/captures" style="color:var(--green)">Goondelf capture browser</a></div>
 <div class="flex hero"><div><h1>PvP training</h1><p id="phase"></p><p hidden id="runError" class="bad" role="alert"></p><p hidden id="parents"></p><p hidden id="plan"></p></div><b id="activity"></b></div>
 <div class="grid" id="cards"></div>
 <section id="controls"><div class="flex"><h2>Training controls</h2><div class="flex">
@@ -777,3 +778,4 @@ for(const id of ['pause','resume','tune','update','research'])$(id).onclick=asyn
 refresh()
 setInterval(()=>{if(csrf&&!pending&&Date.now()>=next)refresh()},500)
 </script></html>
+

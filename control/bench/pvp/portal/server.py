@@ -23,6 +23,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tuning
 import resources
+import captures
 
 sys.path.insert(
     0,
@@ -702,6 +703,10 @@ class Handler(BaseHTTPRequestHandler):
             csrf = access.csrf(token)
             if not csrf:
                 return self.send(401, {})
+            if not post and (self.path == "/captures" or self.path == "/api/captures" or self.path.startswith("/api/captures/")):
+                if captures.dispatch(self) is False:
+                    return self.send(404, {})
+                return
             if not post and self.path == "/api/resources":
                 return self.send(200, resources.history(DATA))
             study = re.fullmatch(r"/api/research/([0-9]{3})", self.path)
@@ -793,6 +798,10 @@ def serve(host, port=8765):
         .read_bytes()
         .replace(b"NONCE", server.nonce.encode())
     )
+    server.capture_page = (
+        Path(__file__).with_name("captures.html").read_bytes()
+        .replace(b"NONCE", server.nonce.encode())
+    )
     return server
 
 
@@ -811,3 +820,4 @@ if __name__ == "__main__":
     else:
         resources.start(DATA, run_directory())
         serve((CONFIG / "hostname").read_text().strip()).serve_forever()
+

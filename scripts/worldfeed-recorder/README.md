@@ -37,6 +37,39 @@ The first connection and subject slot are printed in the journal, followed by
 a status report every minute. An offline target is normal; the recorder keeps
 the full roster subscription and resubscribes when the subject appears.
 
+## Authenticated training portal access (existing OCI installation)
+
+Run as the training account (opc), **without** prefixing the command with sudo:
+
+```bash
+bash ~/.local/share/rs-pvp/main/scripts/worldfeed-recorder/enable-portal.sh
+```
+
+The setup script uses sudo only for the required filesystem ACL and persistent
+read-only bind mount. The source directory stays where it is; existing and
+future JSONL segments remain in the recorder's own state directory. Only the
+named portal user receives access; a root-owned parent directory restricts
+traversal. It does not restart the recorder, pause training, copy the captures,
+or add public Nginx routes. It updates and briefly restarts the training portal
+itself, preserving its existing password and sessions. Then it checks that
+unauthenticated requests to both capture endpoints receive HTTP 401.
+
+Sign into the existing training portal and open **Goondelf capture browser**
+or navigate to `/captures` while authenticated. The browser shows total on-disk
+JSONL byte counts, every hourly segment, page/cursor navigation, exact tick
+and record-type filtering, and downloads of the original JSONL files.
+Filtering scans a bounded range per request; use Next to continue scanning a
+file even if no matching records appear on a page. Live files may grow between
+requests; refresh the list for the current byte count. A download is the file
+length at opening, and may end with an incomplete row if written concurrently.
+For full postprocessing, download the relevant segments. No synthetic
+observations are added.
+
+Portal tests: `cd control/bench/pvp/portal && python3 -m unittest -v test_captures`.
+They cover the actual HTTP handler's authenticated/unauthenticated routes,
+read-only download, bounded pagination, malformed queries and symlink rejection.
+The privileged mount and ACL setup needs verification on OCI itself.
+
 ## Stop and export
 
 ```bash
@@ -110,3 +143,4 @@ Qualification on 2027-01-01 (local environment, not OCI):
   visibility true, clean end marker.
 - Installer shell syntax validated. The actual root-level systemd install
   was not executed in the local test environment.
+

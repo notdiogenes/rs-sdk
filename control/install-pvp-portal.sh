@@ -49,12 +49,18 @@ if [[ ${1:-} == update ]]; then
     scratch=$(mktemp -d)
     trap 'rm -rf -- "$scratch"' EXIT
     cp "$app"/{server.py,index.html} "$scratch/"
+    for file in captures.py captures.html; do
+        if [[ -f "$app/$file" ]]; then cp "$app/$file" "$scratch/"; fi
+    done
     if [[ -f "$app/tuning.py" ]]; then cp "$app/tuning.py" "$scratch/"; fi
     if [[ -f "$app/resources.py" ]]; then cp "$app/resources.py" "$scratch/"; fi
     install_watch_timer
-    install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html} "$app/"
+    install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html,captures.py,captures.html} "$app/"
     if ! systemctl --user restart rs-pvp-portal.service || ! portal_ready; then
         install -m 0600 "$scratch"/{server.py,index.html} "$app/"
+        for file in captures.py captures.html; do
+            if [[ -f "$scratch/$file" ]]; then install -m 0600 "$scratch/$file" "$app/"; else rm -f "$app/$file"; fi
+        done
         if [[ -f "$scratch/resources.py" ]]; then install -m 0600 "$scratch/resources.py" "$app/"; fi
         if [[ -f "$scratch/tuning.py" ]]; then
             install -m 0600 "$scratch/tuning.py" "$app/"
@@ -146,7 +152,7 @@ else
     apply_site
 fi
 sudo "$certbot" certonly --webroot -w /usr/share/nginx/html --cert-name rs-pvp-training -d "$host" --keep-until-expiring
-install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html} "$app/"
+install -m 0600 "$src"/{resources.py,tuning.py,server.py,index.html,captures.py,captures.html} "$app/"
 printf '%s\n' "$host" >"$config/hostname"
 cat > "$units/rs-pvp-portal.service" <<'EOF'
 [Unit]
@@ -229,3 +235,4 @@ done
 sudo systemctl daemon-reload
 sudo systemctl enable --now rs-pvp-renew.timer
 echo "Portal ready at https://$host/"
+
