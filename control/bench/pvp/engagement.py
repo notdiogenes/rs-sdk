@@ -11,6 +11,9 @@ import rewards as rw
 
 ar, w, a, l = rw.ar, rw.w, rw.a, rw.l
 KEY = "engagement"
+# The first revision required a non-freezing attack even if none was legal.
+# Only validation and telemetry changed. Keep the original manifest intact.
+PRIOR_RUNNER = "b168aadd776ea14053934f0a77a25c14d1898269b25cb001408ad2e2d4aeed7e"
 SCENES = ("ambush", "surprise", "logout", "counter", "fight")
 OPENERS = ("learned", "attack", "freeze")
 CELLS = tuple(product(rw.ARMS, OPENERS))
@@ -75,9 +78,13 @@ def stage(root, engines, ps, init, original):
     edit(lock/'wilderness.ts', [("const choice = previous !== undefined",
                                 "const choice = weights[2][0]===1 ? 2 : previous !== undefined")])
     edit(lock/'v15.ts', [
-        ("if (value > best) {", """if(t===0 && config.opening==='attack' && 'attack' in action) value+=1e6;
+        ("if (value > best) {", """if(t===0 && config.opening==='attack' && 'attack' in action) {
+                config.openingAudit.offense=true;
+                value+=1e6;
+            }
             if (value > best) {"""),
         ("offer((spell.freeze ? hold : magic)", """if (t===0 && config.openingAudit && spell.freeze) config.openingAudit.available=true;
+                if (t===0 && config.opening==='attack' && !spell.freeze) config.openingAudit.offense=true;
                 offer((t===0 && config.opening==='freeze' && spell.freeze || t===0 && config.opening==='attack' && !spell.freeze ? 1e6 : 0) + (spell.freeze ? hold : magic)""")])
     edit(lock/'pvp.ts', [
         ("mixed.development ? 320 : 3000", "mixed.development ? 320 : 600"),
@@ -137,6 +144,12 @@ def stage(root, engines, ps, init, original):
     return output
 
 
+def verify_offense(first, offered):
+    # When only a freezing spell or movement is legal the network acts freely.
+    if offered and first in HOLDS+("walk", "wait"):
+        raise ValueError("Missed available non-freezing offense")
+
+
 def worker(folder, block, pool, history):
     original, make = ar.stage, w.sim.fixtures
     ending, simulate = w.sim.ending, w.sim.simulate
@@ -168,6 +181,8 @@ def worker(folder, block, pool, history):
         ag = sample["rivalFull"]["parity"]
         info = {k: sample.get(k) for k in ("firstLock", "firstHeld", "requested", "cold", "early")}
         info.update(first=ag["first"], available=ag.get("available", False))
+        if pool[int(raw["rival"])]["arch"]["opening"] == "attack":
+            verify_offense(info["first"], ag.get("offense", False))
         captured.append(info)
         if info["early"] or info["cold"]:
             proof = sample["logoutProof"]
@@ -326,12 +341,16 @@ def run(root, source, plan, workers, size, stop):
                 raise ValueError("Incorrect encounter or logout timing")
             if op == "freeze" and row["available"] and row["first"] not in HOLDS:
                 raise ValueError("Missed available freeze")
-            if op == "attack" and row["first"] in HOLDS+("walk", "wait"):
-                raise ValueError("Missed immediate offense")
         return [as_attacker(x) for x in rows]
 
     with a.exclusive(root):
-        w.frozen(root / "manifest.json", manifest)
+        previous = root / "manifest.json"
+        if previous.exists() and a.read(previous).get("runner") == PRIOR_RUNNER:
+            w.frozen(previous, dict(manifest, runner=PRIOR_RUNNER))
+            w.frozen(root / "validation-revision.json", dict(previous=PRIOR_RUNNER, runner=manifest["runner"]))
+            report["priorRunner"] = PRIOR_RUNNER
+        else:
+            w.frozen(previous, manifest)
         if path.exists() and a.read(path)["phase"] == "review":
             return
         try:

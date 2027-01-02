@@ -69,3 +69,11 @@ class Engagement(TestCase):
         self.assertIsNone(e.next_plan(root, {task: True}))
         e.finish(root, task, "done", "benchmarked")
         self.assertEqual(e.next_plan(root, {})["number"], prior)
+
+    def test_only_freeze_in_range(self):
+        for fallback in ("wait", "walk", 12871):
+            en.verify_offense(fallback, False)
+            with self.assertRaises(ValueError):
+                en.verify_offense(fallback, True)
+        for attack in ("attack", 1160):
+            en.verify_offense(attack, True)
