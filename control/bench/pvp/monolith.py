@@ -1,0 +1,252 @@
+"""Three single-network policies, frozen incumbent and disjoint evaluation panels."""
+from collections import defaultdict
+from math import fsum
+from pathlib import Path
+from time import monotonic
+from unittest.mock import patch
+
+import numpy as np
+import engagement as en
+
+rw, ar, w, a, l = en.rw, en.ar, en.w, en.a, en.l
+KEY = "monolith"
+ARMS = ["supplies", "supplies-first", "margin-first"]
+GOALS = dict(practice=14400, validation=15232, referee=2688)
+
+
+def schedule(number, rep):
+    if type(number) is not int or not 1 <= number <= 999 or rep not in (0, 1):
+        raise ValueError("Invalid monolith reservation")
+    start = 3820000000 + 10000*number + 5000*rep
+    panels = []
+    for i, g in enumerate((0, 4, 8, 12)):
+        seed = start + 1600 + 800*i
+        scale = 4 if g == 12 else 1
+        panels.append(dict(generation=g, opening=seed, matched=seed+240, direct=seed+480,
+                           encounters=40*scale, count=32*scale, duels=16*scale))
+    return dict(training=[start+80*i for i in range(1, 13)], panels=panels)
+
+
+def initialize(initial, arm):
+    spec = initial["arch"]
+    if spec["name"] != "mono" or len(spec["weights"]) != 458 or arm not in ARMS:
+        raise ValueError("Expected standalone policy")
+    matrix = np.asarray(spec["weights"][:-10]).reshape(14, 32)
+    weights = np.c_[matrix, np.zeros(14)].ravel().tolist() + spec["weights"][-10:]
+    return dict(initial, arch=dict(spec, weights=weights, opening="learned",
+                                   aware=arm.endswith("-first")))
+
+
+def proposals(parent, seed):
+    """Two mirrored pairs. Shared noise for every trainable coefficient."""
+    rng = np.random.default_rng(seed)
+    spec = parent["arch"]
+    result = [parent]
+    for scale in (.055, .13):
+        change = rng.normal(size=472)*scale
+        # The last column of each action row sees only one decision per fight.
+        change[32:462:33] *= 5 if spec["aware"] else 0
+        logout = rng.normal(size=24)*scale
+        for sign in (1, -1):
+            child = dict(spec, weights=(spec["weights"]+sign*change).round(8).tolist(),
+                         leave=(spec["leave"]+sign*logout).round(8).tolist())
+            result.append(dict(parent, arch=child))
+    return result
+
+
+def worker(folder, block, pool, history):
+    for policy in pool:
+        spec = policy.get("arch", {})
+        if spec.get("opening", "learned") != "learned":
+            raise ValueError("Scripted opening")
+        if spec.get("name", "six") not in ("six", "mono"):
+            raise ValueError("Unknown policy")
+    original = w.sim.worker
+
+    def widened(*args):
+        previous = w.sim.stage
+
+        def build(root, engines):
+            result = previous(root, engines)
+            lock = root / w.sim.P.LOCK
+            edit = a.b.bench.edit
+            edit(lock/"memory.ts", [
+                ("let last = -100", "let first = true; let last = -100"),
+                ("return x;", "x.push(+first); first=false; return x;")])
+            edit(lock/"v15.ts", [
+                ("const single = w.length === 458;", "const single = w.length === 472;"),
+                ("const width = single ? 32 : WIDTH;", "const width = single ? 33 : WIDTH;")])
+            return result
+
+        with patch.object(w.sim, "stage", build):
+            original(*args)
+
+    opening = folder.name.startswith(("round-mono-", "validation-mono-open-"))
+    with patch.object(w.sim, "worker", widened):
+        (en if opening else l).worker(folder, block, pool, history)
+
+
+def select(rows, pool):
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["actor"]].append(row)
+    if set(grouped) != set(range(15)) or any(len(g) != 40 for g in grouped.values()):
+        raise ValueError("Unmatched training budgets")
+    current, results = [], {}
+    for i, arm in enumerate(ARMS):
+        totals = [round(fsum(rw.reward(row, arm.split("-")[0]) for row in grouped[j]), 12)
+                  for j in range(5*i, 5*i+5)]
+        slot = totals.index(max(totals))
+        winner = pool[1+5*i+slot]
+        current.append(winner)
+        results[arm] = dict(slot=slot, totals=totals, policy=a.checkpoint_id(winner["arch"]))
+    return current, results
+
+
+def evaluate(panel, root, label, design, current, origin, base):
+    frozen = [base] + current
+    w.frozen(root/(label+".json"), frozen)
+    name = "validation-mono-open-"+label
+    pool = [origin, dict(base, arch=dict(name="six", opening="learned"))] + current
+    encounters = panel("validation", name, design["opening"], design["encounters"],
+                       2, pool, [(0, i) for i in range(1, 5)], opening=True)
+    scores = {}
+    for i, arm in enumerate(["incumbent"]+ARMS):
+        group = [x for x in encounters if x["actor"] == i]
+        scores[arm] = dict(all=en.score(group))
+        for kind in en.SCENES:
+            scores[arm][kind] = en.score([x for x in group if x["scene"]["kind"] == kind])
+    w.finish(root/name, dict(games=len(encounters), scores=scores))
+    ids = [4, 5, 6]
+    pool = frozen + [w.specialist(origin, i) for i in (1, 2)] + [frozen[0]]
+    count = design["count"]
+    rows = panel("validation", "validation-mono-match-"+label, design["matched"], count, 4,
+                 pool, [(i,k) for i in range(4) for k in ids])
+    pairs = [(u,v) for i in range(1,4) for u,v in ((0,i),(i,0))]
+    duels = panel("referee", "referee-mono-direct-"+label, design["direct"], design["duels"], 4, frozen, pairs)
+    verdicts = {}
+    for i, arm in enumerate(ARMS, 1):
+        tested = [dict(x, trial=int(x["trial"] == i)) for x in rows if x["trial"] in (0,i)]
+        heads = [dict(x, trial=int(x["trial"] == i), rival=int(x["rival"] == i))
+                 for x in duels if i in (x["trial"],x["rival"])]
+        v = w.ref.judge(tested, heads, ids)
+        verdicts[arm] = v
+    board = w.board(rows, 4)
+    runner = w.board([x for x in rows if x["rival"] == 5], 4)
+    w.finish(root/("validation-mono-match-"+label), dict(games=len(rows), scores=board, runner=runner))
+    w.finish(root/("referee-mono-direct-"+label), dict(games=len(duels), verdicts=verdicts))
+    if not design["generation"]:
+        if any(scores[arm] != scores[ARMS[0]] for arm in ARMS) or board[1:] != [board[1]]*3:
+            raise ValueError("Unequal starting policies")
+    direct = {}
+    for i, arm in enumerate(ARMS, 1):
+        ends = [x["end"] if x["trial"] == i else
+                {"win": "death", "death": "win", "escape": "opponentEscape",
+                 "opponentEscape": "escape"}.get(x["end"], x["end"])
+                for x in duels if i in (x["trial"], x["rival"])]
+        direct[arm] = dict(games=len(ends), kills=ends.count("win"),
+                           deaths=ends.count("death")+ends.count("double"), timeout=ends.count("timeout"))
+    return dict(label=label, opening=scores, direct=direct, design=design, scores=board, runner=runner,
+                hunter=w.board([x for x in rows if x["rival"] == 4], 4),
+                directScores=w.board(duels, 4),
+                digests=[a.checkpoint_id(p) for p in frozen], evaluation=verdicts)
+
+
+def run(root, source, plan, workers, size, stop):
+    if plan["generations"] != 12 or plan["preset"] != KEY:
+        raise ValueError("Unexpected monolith budget")
+    state = a.read(source / "state.json")
+    base, origin = state["champion"], state["origin"]
+    if (a.checkpoint_id(base) != state["digest"] or a.checkpoint_id(origin) != state["initial"]
+            or state["source"] != w.version()):
+        raise ValueError("Source checkpoint mismatch")
+    number = plan["number"]
+    initial, method = rw.c.start(base, root, 993 if number == 996 else number)
+    designs = [schedule(number, k) for k in range(2)]
+    manifest = dict(plan=dict(plan, openings=20), parent=state["digest"], origin=state["initial"],
+                    source=state["source"], runner=w.sim.P.sha(Path(__file__)),
+                    encounter=w.sim.P.sha(Path(en.__file__)), reward=w.sim.P.sha(Path(rw.__file__)), learning=w.sim.P.sha(Path(l.__file__)), architecture=w.sim.P.sha(Path(ar.__file__)),
+                    checkpoint=rw.c.CHECKPOINT, policy=rw.c.POLICY, method=method, designs=designs)
+    report = dict(plan=manifest["plan"], manifest=manifest, phase="practice", arms=ARMS,
+                  workers=workers, rounds=[], checkpoints=[], timings=[], goals=GOALS)
+    path = root / "review.json"
+    seen = set()
+
+    def panel(phase, name, seed, count, chunk, pool, pairs, opening=False):
+        seeds = set(range(seed, seed+count))
+        if seen.intersection(seeds):
+            raise ValueError("Reused opening")
+        seen.update(seeds)
+        report.update(phase=phase, stage=name)
+        a.write(path, report)
+        if stop():
+            raise a.Paused
+        folder = root / name
+        batches = (en if opening else ar).blocks(seed, count, chunk)
+        cached = {b[2]+j for b in batches if a.destination(folder, b).exists() for j in range(b[3])}
+        start = monotonic()
+        rows = w.play(folder, batches, pool, pairs, workers, stop, held=True)
+        seconds = monotonic()-start
+        fresh = [x for x in rows if x["seed"] not in cached]
+        ticks = sum(x["ticks"] for x in fresh)
+        timing = folder / "timing.json"
+        if not timing.exists():
+            a.write(timing, dict(phase=phase, name=name, seconds=seconds, fights=len(fresh),
+                                 ticks=ticks, tps=ticks/seconds, cached=len(rows)-len(fresh)))
+        report["timings"].append(a.read(timing))
+        times = report["timings"]
+        duration = sum(t["seconds"] for t in times)
+        total = sum(t["ticks"] for t in times)
+        report["meter"] = dict(ticks=total, seconds=duration, tps=total/duration,
+                               fights=sum(t["fights"] for t in times))
+        starts = {}
+        for row in rows:
+            identity = [row[k] for k in ("level", "kit", "opening", "loadout")]
+            if starts.setdefault((row["seed"], row["side"]), identity) != identity:
+                raise ValueError("Unmatched Wilderness opening")
+            if opening:
+                sc = en.scene(row["seed"])
+                if sc != row["scene"] or row["requested"] != (sc["request"] if sc["kind"] == "logout" else None):
+                    raise ValueError("Incorrect encounter or logout timing")
+        return [en.as_attacker(x) for x in rows] if opening else rows
+
+    with a.exclusive(root):
+        w.frozen(root / "manifest.json", manifest)
+        if path.exists() and a.read(path)["phase"] == "review":
+            return
+        try:
+            with rw.r.runner.Scheduler(size) as scheduler, patch.object(a, "simulate", scheduler.simulate):
+                w.frozen(root/"initial.json", initial)
+                for rep, d in enumerate(designs, 1):
+                    report.update(replicate=rep, generation=0)
+                    current = [initialize(initial, arm) for arm in ARMS]
+                    for g in range(13):
+                        report["generation"] = g
+                        label = f"{rep}-{g:02d}"
+                        if g:
+                            seed = d["training"][g-1]
+                            pool = [q for p in current for q in proposals(p, seed)]
+                            pool.insert(0, origin)
+                            name = "round-mono-"+label
+                            rows = panel("practice", name, seed, 20, 2, pool,
+                                         [(0, i) for i in range(1, 16)], opening=True)
+                            current, selection = select(rows, pool)
+                            record = dict(label=label, games=len(rows), selection=selection)
+                            w.finish(root/name, record)
+                            w.frozen(root/name/"winners.json", current)
+                            report["rounds"].append(record)
+                        if g % 4 == 0:
+                            result = evaluate(panel, root, label, d["panels"][g//4],
+                                              current, origin, base)
+                            report["checkpoints"].append(result)
+                for phase, goal in GOALS.items():
+                    if sum(t["fights"]+t["cached"] for t in report["timings"] if t["phase"] == phase) != goal:
+                        raise ValueError("Incomplete monolith budget")
+                report.update(phase="review", outcome="benchmarked", stage=None)
+        except a.Paused:
+            report["phase"] = "paused"
+        except Exception as exc:
+            report.update(phase="failed", error=str(exc)[:300])
+            raise
+        finally:
+            a.write(path, report)

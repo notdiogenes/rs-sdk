@@ -19,6 +19,7 @@ import learning
 import continuation
 import rewards
 import engagement
+import monolith
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -44,6 +45,8 @@ def perform(folder, block, pool, history, size, scratch):
             use = rewards
         if folder.name.startswith(("round-engage-", "validation-engage-", "referee-engage-")):
             use = engagement
+        if folder.name.startswith(("round-mono-", "validation-mono-", "referee-mono-")):
+            use = monolith
         use.worker(folder, block, pool, history)
         return
     if history["held"]:
@@ -138,6 +141,8 @@ def study(pipe, home, source, plan, workers, size):
                 execute = rewards.run
             if plan["preset"] == engagement.KEY:
                 execute = engagement.run
+            if plan["preset"] == monolith.KEY:
+                execute = monolith.run
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         report = a.read(root / "review.json")
         pipe.send(("end", (report["phase"], report.get("outcome"))))
@@ -148,13 +153,13 @@ def study(pipe, home, source, plan, workers, size):
 def next_plan(home, running):
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY) for job in items):
+        if any(job["number"] in running and job["preset"] in (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, monolith.KEY) for job in items):
             return
         for task in items:
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
-            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY) and running:
+            if key in ("benchmark", architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, monolith.KEY) and running:
                 return
             task["status"] = "running"
             return {
