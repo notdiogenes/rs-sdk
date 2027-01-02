@@ -339,3 +339,25 @@ class Portal(unittest.TestCase):
             with patch.object(s, "activity", return_value="pursuit"):
                 self.assertEqual(self.call("control", dict(action="pause"))[0], 202)
                 invoke.assert_called_once_with(s.CLI, "pursuit", "stop")
+
+
+class Handoff(unittest.TestCase):
+    def test_only_after_review(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        with s.study_queue.edit(root) as items:
+            items.append(dict(number=29,status="running",preset="longer",
+                              generations=128,parentStudy=25))
+        s.study_queue.add(root,"evolution",4)
+        self.assertFalse(s.handoff_ready(root))
+        with s.study_queue.edit(root) as items:
+            items[0]["status"]="done"
+        report = root/"study-029"/"review.json"
+        report.parent.mkdir()
+        record = dict(plan=dict(number=29),phase="review",outcome="benchmarked",rounds=[{}]*511)
+        report.write_text(json.dumps(record))
+        self.assertFalse(s.handoff_ready(root))
+        record["rounds"].append({})
+        report.write_text(json.dumps(record))
+        self.assertTrue(s.handoff_ready(root))
+        s.study_queue.remove(root,31)
+        self.assertFalse(s.handoff_ready(root))

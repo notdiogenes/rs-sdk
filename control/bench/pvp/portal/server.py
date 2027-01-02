@@ -237,6 +237,42 @@ def update():
         publish_update("complete", revision=revision)
 
 
+def handoff_ready(root):
+    tasks = study_queue.read(root)
+    pending = [j for j in tasks if j["status"] != "done"]
+    if not pending or pending[0]["preset"] != "protection":
+        return False
+    first = pending[0]["number"]
+    if [(j["number"], j["preset"], j["status"]) for j in pending[:3]] != [
+            (first+i, key, "waiting") for i, key in enumerate(study_queue.EVOLUTION)]:
+        return False
+    previous = next((j for j in tasks if j["number"] == first-1), {})
+    if previous.get("preset") != "longer" or previous["status"] != "done":
+        return False
+    review = json.loads((root/f"study-{first-1:03d}"/"review.json").read_bytes())
+    return (review["phase"] == "review" and review["outcome"] == "benchmarked"
+            and review["plan"]["number"] == first-1
+            and len(review["rounds"]) == 4*previous["generations"])
+
+
+def handoff():
+    # Separate systemd job. Do not depend on an open tab or the portal process.
+    root = (run_directory() / "research").resolve(strict=True)
+    deadline = time.monotonic()+9*3600
+    while time.monotonic() < deadline:
+        jobs = study_queue.read(root)
+        if not any(j["preset"]=="protection" and j["status"]=="waiting" for j in jobs):
+            return
+        if root != (run_directory() / "research").resolve(strict=True):
+            return
+        if not busy() and update_state().get("stage") not in ("queued", *UPDATE_STEPS):
+            if handoff_ready(root):
+                os.environ["RS_PVP_HANDOFF"] = "protection"
+                os.execv(CLI, [str(CLI), "research"])
+            return
+        time.sleep(10)
+
+
 def snapshot():
     current = (DATA / "current").resolve(strict=True)
     info = json.loads(invoke(CLI, "progress", "--json"))
@@ -252,6 +288,10 @@ def snapshot():
         watchdog=watchdog_state(),
         queue=study_queue.read(run_directory() / "research"),
         presets=study_queue.PRESETS,
+        handoff=any(j["preset"]=="protection" and j["status"]=="waiting"
+                    for j in study_queue.read(run_directory() / "research"))
+                and subprocess.run(["systemctl","--user","is-active","--quiet",
+                                    "rs-pvp-job@handoff.service"], timeout=5).returncode == 0,
     )
     try:
         info["practice"] = json.loads(
@@ -711,6 +751,13 @@ class Handler(BaseHTTPRequestHandler):
                                 root, body.get("preset"), body.get("generations")
                             )
                             msg = f"Added study {number}."
+                            if body.get("preset") == "evolution":
+                                try:
+                                    invoke("systemctl","--user","start","rs-pvp-job@handoff.service")
+                                except (OSError, subprocess.SubprocessError):
+                                    study_queue.remove(root, number)
+                                    raise ValueError("Could not schedule the automatic start")
+                                msg = f"Added studies {number}–{number+2} after the extension."
                         elif (
                             body.get("action") == "remove"
                             and type(body.get("number")) is int
@@ -755,6 +802,8 @@ if __name__ == "__main__":
         password_prompt()
     elif sys.argv[1:] == ["job", "update"]:
         update()
+    elif sys.argv[1:] == ["job", "handoff"]:
+        handoff()
     elif sys.argv[1:] == ["job", "watch"]:
         watchdog()
     elif sys.argv[1] == "job":

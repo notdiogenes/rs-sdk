@@ -85,8 +85,9 @@ async function changeQueue(body){
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
-const follow=preset=>['steps','jumps','rivals','longer'].includes(preset)
-function budgetLabel(preset,n){return preset==='explore'?'4 linked studies':follow(preset)?'4 × '+n+' generations':preset==='overnight'?'4 × 64 generations':preset==='continuation'?'12 generations':['learning','rewards','engagement','monolith','overnight'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+const evolution=preset=>['protection','diversity','confirmation'].includes(preset)
+const follow=preset=>evolution(preset)||['steps','jumps','rivals','longer'].includes(preset)
+function budgetLabel(preset,n){return preset==='evolution'?'3 linked studies':preset==='explore'?'4 linked studies':follow(preset)?'4 × '+n+' generations':preset==='overnight'?'4 × 64 generations':preset==='continuation'?'12 generations':['learning','rewards','engagement','monolith','overnight'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function poolRates(pool){
   if(pool.tps==null)return pool.fps.toFixed(2)+' fights/s over 5 min'
   if(!pool.fights)return 'Waiting for the first saved batch'
@@ -99,7 +100,7 @@ function drawQueue(d){
   const select=$('preset')
   if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))if(!follow(key))select.add(new Option(title,key))
   select.onchange=()=>{
-    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards','engagement','monolith','overnight','explore'].includes(select.value)
+    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards','engagement','monolith','overnight','explore','evolution'].includes(select.value)
     if($('budget').disabled)$('budget').value='4'
     for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
   }
@@ -113,6 +114,7 @@ function drawQueue(d){
   const total=items.length
   $('queueStatus').textContent=(total?(total-remaining.length)+' of '+total+' queue tasks finished. ':'')+
     (pool?Object.keys(pool.active).length+' running · '+Object.values(pool.active).reduce((a,b)=>a+b,0)+' busy workers · shared limit '+pool.limit+' · '+poolRates(pool):active?'Benchmarks run alone. Studies share workers until the queue is empty. ':remaining.length?'Start or resume the queue to run the remaining tasks.':'No tasks waiting. Add studies in the order you want them to run.')
+  if(d.handoff)$('queueStatus').textContent+=' · Automatic start armed after extension completion'
   for(const item of [...remaining,...items.filter(t=>t.status==='done').reverse()]){
     const row=element(list,'div','','flex taskLine')
     const state=item.status==='running'&&!active?'interrupted':item.status
@@ -127,7 +129,8 @@ function drawQueue(d){
     if(state==='waiting'){
       const remove=element(row,'button','Remove')
       remove.setAttribute('aria-label','Remove study '+item.number)
-      remove.onclick=()=>changeQueue({action:'remove',number:item.number})
+      if(evolution(item.preset))remove.textContent='Remove batch'
+      remove.onclick=()=>{if(!evolution(item.preset)||confirm('Remove all three waiting evolution studies?'))changeQueue({action:'remove',number:item.number})}
     }else if(state==='done'||info){
       const link=element(row,'a','Report')
       link.href='/api/research/'+String(item.number).padStart(3,'0')
@@ -170,7 +173,8 @@ function studyProgress(box,study,active){
     step==='practice'?'Next up is validation of distinct generation winners.':
     step==='validation'?'Only a candidate that passes validation goes to the Referee.':
     step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
-  element(box,'p',follow(study.plan.preset)?
+  element(box,'p',evolution(study.plan.preset)?
+    (done?'Four seeds scored. No promotion.':'Four seeds · Fresh tests every eight generations · Research only'):follow(study.plan.preset)?
     (done?'Four seeds scored. No promotion.':'Four seeds · Fresh tests every eight generations · Original overnight cutoff'):study.plan.preset==='overnight'?
     (done?'All four seeds scored. No promotion.':'Four seeds · Three branches · Fresh evaluations every eight generations · Eight-hour limit'):study.plan.preset==='monolith'?
     (done?'Both seeds scored against the incumbent. No promotion.':'Two seeds · One action network · Fresh openings, matched fights and direct duels at generations 0, 4, 8 and 12.'):study.plan.preset==='engagement'?

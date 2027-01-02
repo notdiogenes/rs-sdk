@@ -38,7 +38,7 @@ class Exploration(TestCase):
 
     def test_disjoint(self):
         seen = set()
-        for job,n in zip((26,27,28,990),q.FOLLOW.values(),strict=True):
+        for job,n in zip((26,27,28,990),q.OVERNIGHT.values(),strict=True):
             for rep in range(1,5):
                 plan=x.schedule(job,rep,n)
                 groups=[(k,200) for k in plan["training"]]
@@ -63,7 +63,7 @@ class Exploration(TestCase):
         q.add(self.home,"explore",4)
         with self.assertRaises(ValueError):
             q.add(self.home,"explore",4)
-        self.assertEqual([j["preset"] for j in q.read(self.home)],["overnight",*q.FOLLOW,"intent"])
+        self.assertEqual([j["preset"] for j in q.read(self.home)],["overnight",*q.OVERNIGHT,"intent"])
         return night
 
     def test_expired_batch(self):

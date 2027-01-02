@@ -586,7 +586,7 @@ def study_snapshot(root, path, now):
                 else:
                     # 384 matched seeds x 12 fights plus 256 direct x 4.
                     row["goal"] = 5632
-    if data.get("plan", {}).get("preset") in ("architecture", "learning", "continuation", "rewards", "engagement", "monolith", "overnight", "steps", "jumps", "rivals", "longer"):
+    if data.get("plan", {}).get("preset") in ("architecture", "learning", "continuation", "rewards", "engagement", "monolith", "overnight", "steps", "jumps", "rivals", "longer", "protection", "diversity", "confirmation"):
         for key, goal in data["goals"].items():
             phases[key]["goal"] = goal
     if "panelLimit" in data:

@@ -6,8 +6,14 @@ import json
 import os
 import tempfile
 
-FOLLOW = dict(steps=32, jumps=32, rivals=16, longer=128)
+OVERNIGHT = dict(steps=32, jumps=32, rivals=16, longer=128)
+EVOLUTION = dict(protection=32, diversity=32, confirmation=64)
+FOLLOW = {**OVERNIGHT, **EVOLUTION}
 PRESETS = {
+    "evolution": "After extension · protected resets, population diversity, confirmation",
+    "protection": "Protected exploration · control, immediate reset, eight-generation protection",
+    "diversity": "Population · single lineage, three independent, three diverse",
+    "confirmation": "Confirmation · control and two experimental methods on fresh seeds",
     "explore": "Batch after overnight · mutation steps, radical jumps, opponents, extension",
     "steps": "Mutation · current, smaller twice as often, adaptive",
     "jumps": "Mutation · current, fourfold jumps, action row resets",
@@ -78,18 +84,32 @@ def add(root, key, generations):
             raise ValueError("Reserved study seeds exhausted")
         if key in FOLLOW:
             raise ValueError("Use the overnight batch")
+        if key == "evolution":
+            extension = next((i for i in reversed(items) if i["preset"] == "longer"), None)
+            if not extension or extension["status"] not in ("running", "done"):
+                raise ValueError("Need an active or finished extension")
+            parent = extension["parentStudy"]
+            if (number != extension["number"]+1 or number+2 > 990
+                    or sum(i["status"] != "done" for i in items)+3 > 12
+                    or any(i["status"] != "done" for i in items[:items.index(extension)])):
+                raise ValueError("Extension batch unavailable or already queued")
+            index = items.index(extension)+1
+            items[index:index] = [dict(number=number+i, preset=k, generations=n,
+                                       status="waiting", parentStudy=parent)
+                                  for i,(k,n) in enumerate(EVOLUTION.items())]
+            return number
         if key == "explore":
             pending = [x for x in items if x["status"] != "done"]
             if not pending or pending[0]["preset"] != "overnight" or pending[0]["status"] != "paused":
                 raise ValueError("Pause the active overnight study before attaching its batch")
             parent = pending[0]
             if (any(x.get("parentStudy")==parent["number"] for x in items)
-                    or len(pending)+len(FOLLOW)>12 or number+len(FOLLOW)-1>990):
+                    or len(pending)+len(OVERNIGHT)>12 or number+len(OVERNIGHT)-1>990):
                 raise ValueError("Batch already reserved or insufficient space")
             index = items.index(parent)+1
             items[index:index] = [dict(number=number+i, preset=k, generations=n, status="waiting",
                                        parentStudy=parent["number"])
-                                  for i,(k,n) in enumerate(FOLLOW.items())]
+                                  for i,(k,n) in enumerate(OVERNIGHT.items())]
             return number
         task = dict(number=number, preset=key, generations=generations, status="waiting")
         if key in ("overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith"):
@@ -105,6 +125,13 @@ def remove(root, number):
     with edit(root) as items:
         for item in items:
             if item["number"] == number and item["status"] == "waiting":
+                if item["preset"] in EVOLUTION:
+                    batch = [i for i in items if i["preset"] in EVOLUTION
+                             and i["parentStudy"] == item["parentStudy"]]
+                    if any(i["status"] != "waiting" for i in batch):
+                        raise ValueError("Pause an active evolution batch instead")
+                    items[:] = [i for i in items if i not in batch]
+                    return
                 items.remove(item)
                 return
         raise ValueError("Only waiting studies can be removed")

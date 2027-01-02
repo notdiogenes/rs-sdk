@@ -1,6 +1,7 @@
 """One host-wide pool for the Wilderness queue. Linux, single-threaded dispatcher."""
 
 import multiprocessing as mp
+import os
 import signal
 import sys
 import tempfile
@@ -23,6 +24,7 @@ import engagement
 import monolith
 import overnight
 import explore
+import evolution
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -172,7 +174,8 @@ def study(pipe, home, source, plan, workers, size, replica=None, prepared=None):
             if plan["preset"] in (monolith.KEY, overnight.KEY):
                 execute = partial(monolith.run, replica=replica, prepared=prepared)
             if plan["preset"] in queue.FOLLOW:
-                execute = partial(explore.run, replica=replica, prepared=prepared)
+                driver = evolution if plan["preset"] in queue.EVOLUTION else explore
+                execute = partial(driver.run, replica=replica, prepared=prepared)
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         output = root / f"seed-{replica}" if replica else root
         report = a.read(output / "review.json")
@@ -197,6 +200,9 @@ def next_plan(home, running, batch_parent=None):
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
+            if (not running and os.environ.get("RS_PVP_HANDOFF") and batch_parent is None
+                    and key != "protection"):
+                return
             if batch_parent is not None and (key not in queue.FOLLOW or task.get("parentStudy") != batch_parent):
                 return
             if (monolith.KEY in live or key == monolith.KEY) and running:
@@ -369,7 +375,12 @@ class Dispatcher:
                 # Only the dispatcher owns the study manifest and aggregate report.
                 root = self.home / f"study-{n:03d}"
                 try:
-                    if plan["preset"] in queue.FOLLOW:
+                    if plan["preset"] in queue.EVOLUTION:
+                        self.batch_parent = plan["parentStudy"]
+                        self.deadline = float("inf")  # Fixed fight limits, no overnight clock.
+                        prepared = evolution.prepare(root, self.source, plan)
+                        r.w.frozen(root/"window.json", dict(limit="generations", generations=plan["generations"]))
+                    elif plan["preset"] in queue.FOLLOW:
                         self.batch_parent = plan["parentStudy"]
                         window = a.read(self.home/f"study-{self.batch_parent:03d}"/"window.json")
                         self.deadline = extension_deadline(root, plan, window, time.time())
@@ -524,7 +535,9 @@ class Dispatcher:
                         self.retire(0, "night-combat")
                     if self.deadline is not None:
                         nxt = next((i for i in queue.read(self.home) if i["status"] != "done"), {})
-                        if (error or nxt.get("parentStudy") != self.batch_parent
+                        if (error or report["phase"] != "review"
+                                or (nxt.get("preset") in queue.EVOLUTION) != (self.deadline == float("inf"))
+                                or nxt.get("parentStudy") != self.batch_parent
                                 or nxt.get("preset") not in queue.FOLLOW or time.time() >= self.deadline):
                             self.stop.touch()
                 continue
