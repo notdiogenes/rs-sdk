@@ -41,9 +41,28 @@ class Inline:
         return result
 
 
+def distinct_pair(original, outfit, group, seed):
+    """Retry only collisions in a different-kit fixture. Keep both seats paired."""
+    own, foe = original(seed)
+    if group(seed) != "different" or own != foe:
+        return own, foe
+    # v14 draws its kits with Random(17 * seed + offset), using 0 and 1.
+    # Stay inside that fixture's 17-offset reservation. The caller still
+    # checks the relationship with tide_referee.equipment before simulation.
+    for offset in range(2, 17):
+        foe = outfit(seed, offset)
+        if own != foe:
+            return own, foe
+    raise ValueError(f"No distinct opponent equipment for seed {seed}")
+
+
 def perform(folder, block, pool, history, size, scratch):
     if (folder.parent/"batch.json").exists():
-        explore.observed(folder, block, pool, history)
+        import browser_qualifier as browser
+
+        pair = partial(distinct_pair, browser.study.pair, browser.outfit, browser.group)
+        with patch.object(browser.study, "pair", pair):
+            explore.observed(folder, block, pool, history)
         return
     if folder.name.startswith(("round-mono-", "round-night-combat-")):
         monolith.practice(folder, block, pool, history)
@@ -272,6 +291,27 @@ class Pace:
         return self.choice
 
 
+def extension_deadline(root, plan, original, now):
+    """One bounded manual recovery for an already-started, failed extension."""
+    if plan["preset"] != "longer" or now < original["deadline"]:
+        return original["deadline"]
+    recovery = root/"recovery.json"
+    if recovery.exists():
+        return a.read(recovery)["deadline"]
+    review = root/"review.json"
+    if not review.exists():
+        return original["deadline"]
+    previous = a.read(review)
+    if (previous.get("phase") != "failed" or previous.get("window") != original
+            or previous.get("plan", {}).get("number") != plan["number"]
+            or not previous.get("rounds")):
+        return original["deadline"]
+    r.w.frozen(root/"failed-before-recovery.json", previous)
+    record = dict(started=now, deadline=now+overnight.SECONDS, original=original)
+    r.w.frozen(recovery, record)
+    return record["deadline"]
+
+
 class Dispatcher:
     def __init__(self, home, source, config):
         self.home, self.source, self.config = home, source, config
@@ -332,7 +372,7 @@ class Dispatcher:
                     if plan["preset"] in queue.FOLLOW:
                         self.batch_parent = plan["parentStudy"]
                         window = a.read(self.home/f"study-{self.batch_parent:03d}"/"window.json")
-                        self.deadline = window["deadline"]
+                        self.deadline = extension_deadline(root, plan, window, time.time())
                         if time.time() >= self.deadline:
                             finish(self.home, n, "paused")
                             self.stop.touch()

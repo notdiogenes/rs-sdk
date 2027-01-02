@@ -93,3 +93,33 @@ class Exploration(TestCase):
         self.assertTrue(d.stop.exists())
         windows=[x.a.read(self.home/f"study-{i:03d}/window.json") for i in range(3,8)]
         self.assertEqual(windows,[windows[0]]*5)
+
+    def test_different_equipment_collision(self):
+        import browser_qualifier as browser
+        original = browser.study.pair
+        seed = 3957084089
+        own, foe = original(seed)
+        self.assertEqual(own, foe)
+        with patch.object(browser.study, "pair", side_effect=lambda s: e.distinct_pair(
+                original, browser.outfit, browser.group, s)):
+            self.assertEqual(browser.pair(seed), (own, browser.outfit(seed, 2)))
+            self.assertEqual(browser.pair(seed-1), original(seed-1))
+            self.assertEqual(browser.pair(seed+8), original(seed+8))
+        with self.assertRaisesRegex(ValueError, "No distinct opponent"):
+            e.distinct_pair(original, lambda *_: own, browser.group, seed)
+
+    def test_recovery_is_bounded_and_preserves_parent(self):
+        root = self.home/"study-029"
+        window = dict(started=1, deadline=100)
+        plan = dict(number=29, preset="longer")
+        x.a.write(root/"window.json", window)
+        failed = dict(plan=plan, window=window, phase="failed", rounds=[dict(label="3-84")])
+        x.a.write(root/"review.json", dict(failed, phase="paused"))
+        self.assertEqual(e.extension_deadline(root, plan, window, 200), 100)
+        x.a.write(root/"review.json", failed)
+        self.assertEqual(e.extension_deadline(root, plan, window, 90), 100)
+        end = e.extension_deadline(root, plan, window, 200)
+        self.assertEqual(end, 200+e.overnight.SECONDS)
+        self.assertEqual(e.extension_deadline(root, plan, window, end+1), end)
+        self.assertEqual(x.a.read(root/"window.json"), window)
+        self.assertEqual(x.a.read(root/"failed-before-recovery.json"), failed)
