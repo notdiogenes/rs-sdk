@@ -2,7 +2,7 @@
 
 Generated with `bun control/dashboard-progression-coverage.ts > docs/fleet-progression-coverage.md`.
 
-172 registered activities, 166 selectable and 6 outside the plan catalog. 470 selectable activity and finish combinations.
+173 registered activities, 167 selectable and 6 outside the plan catalog. 474 selectable activity and finish combinations.
 
 Every selectable activity uses the same [objectives](../control/progression-spec.ts), [readings](../control/dashboard-progress.js) and [history](../control/dashboard-milestones.ts). The dependency column includes transitive catalog requirements. Saved user requirements and conditional routes are resolved per plan. Current work can change without changing the objective. Confirmed finishes stay at 100% across cycles. Supplies count as goals only for explicit targets.
 
@@ -11,14 +11,14 @@ Every selectable activity uses the same [objectives](../control/progression-spec
 | Finish | Measurement | Activities |
 | --- | --- | ---: |
 | complete | completion | 36 |
-| level | skill | 126 |
+| level | skill | 127 |
 | melee-levels | skills | 3 |
 | bank-stock | stock | 53 |
-| minutes | time | 122 |
-| essence-exhausted | depletion | 2 |
+| minutes | time | 123 |
+| essence-exhausted | depletion | 3 |
 | alch-supplies-exhausted | depletion | 1 |
 | shark-stock-low | depletion | 5 |
-| forever | open | 122 |
+| forever | open | 123 |
 
 ## Quest routes
 
@@ -205,6 +205,7 @@ Each activity links to its registered script. [Controller projections](../contro
 | [pickpocket-paladins](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:70 | — |
 | [pickpocket-heroes](../control/tasks/pickpocket.ts) | Thieving | minutes, level, shark-stock-low, forever | level:Thieving:80, level:Hitpoints:80 | — |
 | [craft-body-runes](../control/tasks/craft-body-runes.ts) | Runecraft | minutes, level, essence-exhausted, forever | — | — |
+| [craft-air-runes](../control/tasks/craft-air-runes.ts) | Runecraft | minutes, level, essence-exhausted, forever | — | — |
 | [craft-law-runes](../control/tasks/craft-law-runes.ts) | Runecraft | essence-exhausted, minutes, level, forever | level:Runecraft:54 | — |
 | [mine-clay-bank](../control/tasks/mine-resources.ts) | Mining | minutes, level, bank-stock, forever | — | — |
 | [mine-clay-power](../control/tasks/mine-resources.ts) | Mining | minutes, level, forever | — | — |

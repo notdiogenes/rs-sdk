@@ -22,7 +22,7 @@ const usesAdventure = (script: string) => ['pickpocket.ts', 'train-hitpoints.ts'
 const faladorSteel = new Set(['smelt-steel-falador.ts', 'make-cannonballs-falador.ts']);
 const checkpointScripts = new Set([
     ...faladorSteel, 'train-skill.ts',
-    'craft-body-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
+    'craft-body-runes.ts', 'craft-air-runes.ts', 'fish-sharks.ts', 'kill-chaos-druids.ts', 'mine-resources.ts', 'pickpocket.ts', 'smelt-mithril-falador.ts',
     'train-agility-gnome.ts', 'train-artisan.ts', 'train-cows.ts', 'train-hill-giants.ts', 'train-hitpoints.ts', 'train-hp-pickpocket.ts',
 ]);
 const usesMeleeEquipment = (script: string) => ['train-hill-giants.ts', 'kill-chaos-druids.ts'].includes(script);
@@ -82,7 +82,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
         if (path === 'control/dashboard-task-activity.ts') return true;
         if (path === 'control/dashboard-pickpocket-activity.ts') return usesAdventure(script);
         if (path === 'control/bank-locations.ts') {
-            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || artisan.has(script) ||
+            return category === 'Mining' || category === 'Fishing' || category === 'Smithing' || category === 'Runecraft' || artisan.has(script) ||
                 usesMeleeEquipment(script) || script === 'quests/dwarf-cannon.ts' || script === 'quests/biohazard.ts';
         }
         if (path === 'control/task-update-safety.ts' || path === 'control/tasks/update-checkpoint.ts') return checkpointScripts.has(script);
@@ -93,6 +93,7 @@ export function activityAffected(task: ActivityId, paths: readonly string[]): bo
 
         const changed = path.slice(taskDirectory.length);
         if (changed === script) return true;
+        if (changed === 'craft-body-runes.ts' && script === 'craft-air-runes.ts') return true;
         if (changed === 'falador-steel-plan.ts') return faladorSteel.has(script);
         if (changed === 'falador-steel-cannonballs.ts') return faladorSteel.has(script) || dragonScripts.has(script);
         if (changed === 'activity-providers.ts' || changed === 'resolve-activity.ts') return faladorSteel.has(script);

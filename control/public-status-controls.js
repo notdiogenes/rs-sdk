@@ -4333,7 +4333,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
         if (meta.usage === 'once') return ['complete'];
         if (meta.stockTargetItem) return ['bank-stock'];
         return ['minutes', ...(meta.trains?.length ? ['level'] : []),
-            ...(meta.id === 'craft-body-runes' ? ['essence-exhausted'] : []),
+            ...(['craft-body-runes', 'craft-air-runes'].includes(meta.id) ? ['essence-exhausted'] : []),
             ...(meta.category === 'Mining' && meta.id.endsWith('-bank') ? ['bank-stock'] : []), 'forever'];
     }
 
@@ -4818,7 +4818,7 @@ import { createLocationResolver } from '../sdk/location-resolver';
             });
             panel.append(planField(option.label, input));
         }
-        if (step.task === 'craft-body-runes' && step.finish.type !== 'essence-exhausted' && planCanFinishOnEssenceExhausted === false) {
+        if (['craft-body-runes', 'craft-air-runes'].includes(step.task) && step.finish.type !== 'essence-exhausted' && planCanFinishOnEssenceExhausted === false) {
             panel.append(node('p', 'Restart the Fleet Desk worker from Updates to enable the rune essence finish option.', 'plan-quantity-hint'));
         }
         const miningSiteOption = miningSiteOptionFor(step.task);

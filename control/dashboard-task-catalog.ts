@@ -474,6 +474,13 @@ export const activityCatalog = {
         finishAt: { depositItemIds: [556, 559] },
         options: [{ id: 'finishOnEssenceExhausted', type: 'checkbox', label: 'Also finish when rune essence runs out' }],
     },
+    'craft-air-runes': {
+        label: 'Craft Air runes via Falador East Bank', category: 'Runecraft', usage: 'repeatable', script: 'craft-air-runes.ts',
+        trains: ['Runecraft'], prerequisiteTraining: false, verification: 'unverified',
+        finishModes: ['minutes', 'level', 'essence-exhausted', 'forever'],
+        finishAt: { bank: 'falador', depositItemIds: [556] },
+        options: [{ id: 'finishOnEssenceExhausted', type: 'checkbox', label: 'Also finish when rune essence runs out' }],
+    },
     'craft-law-runes': {
         label: 'Craft Law runes on Entrana', category: 'Runecraft', usage: 'repeatable', script: 'craft-law-runes.ts',
         trains: ['Runecraft'], prerequisiteTraining: false,

@@ -407,6 +407,7 @@ test('new timer finishes wait for an Agility lap, a Law rune bank return, or a d
 test.each([
     { task: 'craft-body-runes', level: 99, output: 559, bank: { worldX: 3185, worldZ: 3436 } },
     { task: 'craft-body-runes', level: 20, output: 556, bank: { worldX: 3092, worldZ: 3243 } },
+    { task: 'craft-air-runes', level: 55, output: 556, bank: { worldX: 3012, worldZ: 3355 } },
     { task: 'craft-law-runes', level: 55, output: 563, bank: { worldX: 3092, worldZ: 3243 } },
 ] as const)('$task level $level waits for its rune deposit', ({ task, level, output, bank }) => {
     const state = world(50, 50);

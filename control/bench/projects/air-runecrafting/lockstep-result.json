@@ -1,0 +1,34 @@
+{
+  "clock": "lockstep",
+  "durationSeconds": 16.86,
+  "gameVersion": {
+    "revision": 289
+  },
+  "startingXp": 4863,
+  "finalXp": 8863,
+  "batches": [
+    {
+      "rune": "Air",
+      "essenceUsed": 27,
+      "runesCrafted": 81,
+      "xpGained": 3375
+    },
+    {
+      "rune": "Air",
+      "essenceUsed": 5,
+      "runesCrafted": 15,
+      "xpGained": 625
+    }
+  ],
+  "finalTile": [
+    3011,
+    3355,
+    0
+  ],
+  "bank": {
+    "556": 96
+  },
+  "inventory": {
+    "1438": 1
+  }
+}

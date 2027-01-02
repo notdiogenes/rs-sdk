@@ -5,11 +5,11 @@ import { mindRunecraftLevel, runeEssence as essenceId, strikeRunes, type StrikeR
 import type { ScriptContext } from '../../sdk/runner';
 import type { BotWorldState, NearbyLoc } from '../../sdk/types';
 import { reportTaskActivity } from '../dashboard-task-activity';
+import { bankLocations } from '../bank-locations';
+import { depositLoadoutSurplus } from './loadout';
 import { restockRunecraftSupply } from './runecrafting-supplies';
 import { withTaskUpdateCheckpoints, type TaskCheckpoint } from './update-checkpoint';
 
-const bank = { x: 3185, z: 3436 };
-const airBank = { x: 3092, z: 3243 };
 const bodyLevel = 20;
 const backpackSize = 28;
 // The client publishes integer XP. The hosted curve reaches level 20 at 3,105 XP.
@@ -56,6 +56,11 @@ export async function craftBodyRunes(ctx: ScriptContext, checkpoint?: TaskCheckp
     return craftRunes(ctx, checkpoint, goal);
 }
 
+/** Dedicated Air training: retain the same temple route at every level. */
+export async function craftAirRunes(ctx: ScriptContext, checkpoint?: TaskCheckpoint, goal = 99) {
+    return craftRunes(ctx, checkpoint, goal, undefined, true);
+}
+
 /** A supply caller loads only the essence to bind and keeps the output after exiting. */
 export async function craftRuneBatch(ctx: ScriptContext, kind: StrikeRune, checkpoint?: TaskCheckpoint, order?:Record<string,unknown>) {
     return craftRunes(ctx, checkpoint, kind === 'air' ? air : mind, order);
@@ -67,7 +72,7 @@ export async function leaveStrikeTemple(ctx: ScriptContext) {
     if (state && (inTemple(state, air) || inTemple(state, mind))) await craftRunes(ctx, undefined, 'exit');
 }
 
-async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undefined, request: number | Rune | 'exit', order?:Record<string,unknown>) {
+async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undefined, request: number | Rune | 'exit', order?:Record<string,unknown>, airOnly = false) {
     const batch = typeof request === 'object' ? request : undefined;
     const { bot, sdk } = ctx;
     reportTaskActivity('Preparing to craft runes');
@@ -134,14 +139,17 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
 
     async function openRunecraftBank(rune: Rune) {
         phase('runecraft-bank', rune);
+        if (airOnly && current().bank.isOpen && !near(current(), bankLocations.falador, 4)) await closeBank();
         if (!current().bank.isOpen) {
             const useDraynor = rune === air && near(current(), air.outside, 25);
-            const bankName = useDraynor ? 'Draynor Bank' : 'Varrock West Bank';
-            await travel(useDraynor ? airBank : bank, 4, bankName);
+            const destination = airOnly ? bankLocations.falador : useDraynor ? bankLocations.draynor : bankLocations.west;
+            const bankName = destination.name;
+            await travel(destination, 4, bankName);
             reportTaskActivity(`Opening ${bankName}`);
             await act('open-runecraft-bank', `Open ${bankName}`, {}, () => bot.openBank());
         }
-        if (!current().bank.isOpen) throw new Error('Bank access was not verified.');
+        if (!current().bank.isOpen || (airOnly && !near(current(), bankLocations.falador, 4)))
+            throw new Error('Bank access was not verified.');
     }
 
     async function bankCraftedRunes() {
@@ -159,11 +167,17 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
         try {
             await openRunecraftBank(rune);
             await bankCraftedRunes();
+            if (airOnly) await depositLoadoutSurplus(ctx, id => id === essenceId ? Infinity : id === air.talisman ? 1 : 0, undefined, () => current().inventory);
             const supplies = current();
             const hasEssence = count(supplies.inventory, essenceId) > 0 || count(supplies.bank.items, essenceId) > 0;
             if (hasEssence) {
                 const talisman = await restockRunecraftSupply(ctx, {
                     id: rune.talisman, name: `${rune.name} talisman`, target: 1, state: current,
+                    makeSpace: airOnly ? async () => {
+                        const essence = current().inventory.find(item => item.id === essenceId);
+                        if (essence) await act('deposit-surplus-essence', 'Make room for the Air talisman', { amount: 1 },
+                            () => bot.depositItem(essence, 1));
+                    } : undefined,
                     withdraw: (item, amount) => {
                         reportTaskActivity(`Withdrawing the ${rune.name} talisman`);
                         return act('withdraw-runecraft-talisman', `Withdraw a ${rune.name} talisman`, { id: rune.talisman },
@@ -181,8 +195,8 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
                 }
             }
             const carried = count(current().inventory, essenceId);
-            const needed = rune === air ? airNeeded(current()) : backpackSize;
-            if (rune === air && carried > needed) {
+            const needed = rune === air && !airOnly ? airNeeded(current()) : backpackSize;
+            if (rune === air && !airOnly && carried > needed) {
                 const essence = current().inventory.find(item => item.id === essenceId)!;
                 reportTaskActivity('Banking spare rune essence');
                 await act('deposit-surplus-essence', 'Save essence beyond the Air rune bootstrap', { amount: carried - needed },
@@ -215,10 +229,11 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
     }
 
     let clearedMindWarning = false;
+    let initialBankCheck = airOnly;
     for (;;) {
         const state = current();
         const level = runecraft(state).baseLevel;
-        const rune = batch ?? (level < bodyLevel ? air : body);
+        const rune = batch ?? (airOnly || level < bodyLevel ? air : body);
         const temple = [air, mind, body].find(candidate => inTemple(state, candidate));
         if (request === 'exit') {
             if (temple) await exit(temple);
@@ -237,7 +252,7 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
             return;
         }
         const essence = count(state.inventory, essenceId);
-        const surplus = !batch && rune === air && essence > airNeeded(state);
+        const surplus = !batch && !airOnly && rune === air && essence > airNeeded(state);
         if (batch && (!essence || (!temple && !count(state.inventory, rune.talisman)) || (rune === mind && level < mindRunecraftLevel)))
             throw new Error(`Missing ${rune.name} runecrafting supplies or level.`);
         if (temple && (temple !== rune || !essence || surplus)) {
@@ -245,7 +260,8 @@ async function craftRunes(ctx: ScriptContext, checkpoint: TaskCheckpoint | undef
             continue;
         }
         if (!temple) {
-            if (!essence || !count(state.inventory, rune.talisman) || surplus) {
+            if (initialBankCheck || !essence || !count(state.inventory, rune.talisman) || surplus) {
+                initialBankCheck = false;
                 if (!await restock(rune)) {
                     return;
                 }
