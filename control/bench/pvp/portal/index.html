@@ -85,7 +85,8 @@ async function changeQueue(body){
 }
 $('enqueue').onclick=()=>changeQueue({action:'add',preset:$('preset').value,generations:Number($('budget').value)})
 function transferPreset(preset){return preset?.endsWith('-transfer')}
-function budgetLabel(preset,n){return preset==='overnight'?'4 × 64 generations':preset==='continuation'?'12 generations':['learning','rewards','engagement','monolith','overnight'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
+const follow=preset=>['steps','jumps','rivals','longer'].includes(preset)
+function budgetLabel(preset,n){return preset==='explore'?'4 linked studies':follow(preset)?'4 × '+n+' generations':preset==='overnight'?'4 × 64 generations':preset==='continuation'?'12 generations':['learning','rewards','engagement','monolith','overnight'].includes(preset)?'2 × 12 generations':preset==='benchmark'?'4 trials':transferPreset(preset)?n+' panels ('+n/2+' pairs)':n+' generations'}
 function poolRates(pool){
   if(pool.tps==null)return pool.fps.toFixed(2)+' fights/s over 5 min'
   if(!pool.fights)return 'Waiting for the first saved batch'
@@ -96,9 +97,9 @@ function drawQueue(d){
   const items=d.queue||[],remaining=items.filter(t=>t.status!=='done')
   const active=d.activity==='research'
   const select=$('preset')
-  if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))select.add(new Option(title,key))
+  if(!select.options.length)for(const [key,title] of Object.entries(d.presets||{}))if(!follow(key))select.add(new Option(title,key))
   select.onchange=()=>{
-    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards','engagement','monolith','overnight'].includes(select.value)
+    $('budget').disabled=['benchmark','architecture','learning','continuation','rewards','engagement','monolith','overnight','explore'].includes(select.value)
     if($('budget').disabled)$('budget').value='4'
     for(const opt of $('budget').options)opt.textContent=budgetLabel(select.value,Number(opt.value))
   }
@@ -138,7 +139,7 @@ function studyProgress(box,study,active){
   const phases=study.phases
   if(!phases)return
   const done=study.phase==='review', paused=study.phase==='paused',failed=study.phase==='failed'
-  const step=['learning','continuation','rewards','engagement','monolith','overnight'].includes(study.plan.preset)?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
+  const step=follow(study.plan.preset)||['learning','continuation','rewards','engagement','monolith','overnight'].includes(study.plan.preset)?study.phase:study.stage?.startsWith('round-')?'practice':study.stage
   const grid=element(box,'div','','studySteps')
   for(const [key,label] of [['practice','Practice'],['validation','Validation'],['referee','Independent Referee']]){
     const part=element(grid,'div','')
@@ -169,7 +170,8 @@ function studyProgress(box,study,active){
     step==='practice'?'Next up is validation of distinct generation winners.':
     step==='validation'?'Only a candidate that passes validation goes to the Referee.':
     step==='referee'?'The Referee is testing the finalist on fresh starts.':'Checking previous results before practice.'
-  element(box,'p',study.plan.preset==='overnight'?
+  element(box,'p',follow(study.plan.preset)?
+    (done?'Four seeds scored. No promotion.':'Four seeds · Fresh tests every eight generations · Original overnight cutoff'):study.plan.preset==='overnight'?
     (done?'All four seeds scored. No promotion.':'Four seeds · Three branches · Fresh evaluations every eight generations · Eight-hour limit'):study.plan.preset==='monolith'?
     (done?'Both seeds scored against the incumbent. No promotion.':'Two seeds · One action network · Fresh openings, matched fights and direct duels at generations 0, 4, 8 and 12.'):study.plan.preset==='engagement'?
     (done?'Both encounter seeds scored. No promotion.':'Two seeds · Five encounter types · Fresh evaluations at generations 0, 4, 8 and 12.'):study.plan.preset==='rewards'?
@@ -210,7 +212,7 @@ function researchReport(d){
   const rounds=study.rounds||[],v=study.validation,r=study.verdict
   const transfer=transferPreset(study.plan.preset), step=Number(study.stage?.slice(6))
   const chains=!!study.branches, completed=chains?study.branches.length:rounds.length
-  const continuation=study.plan.preset==='continuation', rewards=study.plan.preset==='rewards', engagement=study.plan.preset==='engagement', overnight=study.plan.preset==='overnight', monolith=overnight||study.plan.preset==='monolith', learning=monolith||engagement||rewards||study.plan.preset==='learning', total=study.plan.generations*(overnight?4:learning?2:1)
+  const continuation=study.plan.preset==='continuation', rewards=study.plan.preset==='rewards', engagement=study.plan.preset==='engagement', overnight=follow(study.plan.preset)||study.plan.preset==='overnight', monolith=overnight||study.plan.preset==='monolith', learning=monolith||engagement||rewards||study.plan.preset==='learning', total=study.plan.generations*(overnight?4:learning?2:1)
   const practiceTitle=chains?'Generation '+study.generation+' of '+study.plan.generations+' · '+study.branch+' branch · '+study.equipment+' equipment':transfer?'Equipment panel '+step+' of '+study.plan.generations+' · replicate '+Math.ceil(step/2)+' · '+(step%2?'practice':'diverse'):'Practice · generation '+step+' of '+study.plan.generations
   const title='Study '+study.plan.number+' · '+(study.phase==='review'?'Ready for manual review':continuation?'Generation '+study.generation+' of 12 · '+study.phase:study.lineages?'Parallel monolith training':learning?'Seed '+study.replicate+' · generation '+study.generation+' · '+study.phase:study.stage?.startsWith('round-')?practiceTitle:study.stage==='referee'?'Independent Referee':study.phase==='audit'?'Checking previous results':'Validation')
   element(box,'h2',title)

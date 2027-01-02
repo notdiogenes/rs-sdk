@@ -516,3 +516,24 @@ The [trainer](monolith.py) verifies Study 020 seed 2 against the archive and mea
 The first 60 encounters use common starts across all 15 proposals. Each readiness panel is balanced across immediate retreat, delayed reaction, logout, retreat then counterattack and willing combat. The mixed branches share their conventional starts. The freeze weight can change in either direction. The simulator never forces the spell.
 
 Each seed retains all generation winners. Every eight generations, fresh starts measure readiness, matched opponents and direct incumbent duels. The final evaluation uses four times the usual sample. The report indexes the highest observed kill fractions by branch and scenario for review. These exploratory rankings never select the next parent. The full budget is 460,800 training fights plus 52,224 validation fights and 9,216 referee fights. The live meter uses completed worker receipts. The panel meter counts overlapping wall time once.
+
+### Exploration batch
+
+Choose **Batch after overnight** with the overnight job paused at the front of the queue, then resume. One queue transaction adds four linked studies, in order, immediately after that job. The [dispatcher](elastic.py) starts each study after its predecessor finishes, shares the original overnight deadline across all four, and stops before older work. An incomplete study remains paused when the deadline expires. No batch job promotes a challenger, writes the candidate or champion, or changes Frontier.
+
+All [follow-ups](explore.py) use four independent schedules, a learned opener in the same network, and the same validation and referee rules as the overnight study. For each seed, the first three studies start all arms at the generation 64 mixed policy with the higher sum of winning practice rewards over generations 57–64. Ties favor mixed without the initial preference. Only training scores enter that choice. The fourth study continues all three original trajectories.
+
+| Order | Generations per seed | Comparisons | Fights at full budget |
+| --- | ---: | --- | ---: |
+| Mutation steps | 32 | Original, half-scale twice as often, adaptive | 271,360 |
+| Radical mutations | 32 | Original, fourfold jumps, action row resets | 271,360 |
+| Opponents | 16 | Incumbent, archived winners, self-play | 145,920 |
+| Extension | Up to 128 more | Continue the original three arms until the deadline | Up to 1,024,000 |
+
+Each arm has 600 training fights per generation. The ordinary step compares a parent with four mutations over 120 fights each. The small-step arm runs two consecutive selections of five proposals on 60 fights each. Across those steps all arms have identical starts, with 60 opening encounters and 60 conventional fights per proposal slot. The order of readiness-heavy and combat-heavy halves alternates by generation and seed. This compares the combined effect of step size, update frequency and sample size.
+
+Adaptive steps double both perturbation scales every two consecutive generations that keep the parent, up to 8×. Accepting a mutation restores the original scales. The radical comparison uses a separate control and new seeds. One arm quadruples both scales. The other redraws all 33 coefficients of one or five action rows with mirrored Gaussian values and leaves all other coefficients untouched. Each comparison retains the original parent as an option. Per-step proposal archives and score vectors preserve rejected alternatives for later analysis.
+
+The opponent comparison keeps the conventional training target fixed within each generation. One arm always faces the incumbent, one rotates through earlier Study 025 generation winners, and one plays its own pre-mutation parent. All use the same readiness distribution. Every eight generations and at baseline, paired evaluations use fresh starts against the frozen reference lineup and direct incumbent duels. The final scheduled evaluation uses four times the sample. Every result stays in research for manual review.
+
+The report records first actions, escapes, fights with at least one target freeze, positive non-poison hit damage during recorded target freezes, and wins in fights with a freeze. It reports the net hit damage per simulated second (0.6 seconds per tick) over the measured fights. A kill in a fight with a freeze need not be caused by that freeze. Spell availability is instrumented only for the single-network opener.

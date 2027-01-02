@@ -22,6 +22,7 @@ import rewards
 import engagement
 import monolith
 import overnight
+import explore
 import research as r
 import study_queue as queue
 from wilderness_capacity import bounds
@@ -41,6 +42,9 @@ class Inline:
 
 
 def perform(folder, block, pool, history, size, scratch):
+    if (folder.parent/"batch.json").exists():
+        explore.observed(folder, block, pool, history)
+        return
     if folder.name.startswith(("round-mono-", "round-night-combat-")):
         monolith.practice(folder, block, pool, history)
         return
@@ -148,6 +152,8 @@ def study(pipe, home, source, plan, workers, size, replica=None, prepared=None):
                 execute = engagement.run
             if plan["preset"] in (monolith.KEY, overnight.KEY):
                 execute = partial(monolith.run, replica=replica, prepared=prepared)
+            if plan["preset"] in queue.FOLLOW:
+                execute = partial(explore.run, replica=replica, prepared=prepared)
             execute(root, source, plan, workers, size, (home / "STOP").exists)
         output = root / f"seed-{replica}" if replica else root
         report = a.read(output / "review.json")
@@ -160,11 +166,11 @@ def study_number(key):
     return key[0] if isinstance(key, tuple) else key
 
 
-def next_plan(home, running):
+def next_plan(home, running, batch_parent=None):
     running = {study_number(k) for k in running}
     # The trainer lock has one owner. Never reserve work beyond a benchmark.
     with queue.edit(home) as items:
-        exclusive = (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, overnight.KEY)
+        exclusive = (architecture.KEY, learning.KEY, continuation.KEY, rewards.KEY, engagement.KEY, overnight.KEY, *queue.FOLLOW)
         live = {job["preset"] for job in items if job["number"] in running}
         if live.intersection(exclusive):
             return
@@ -172,6 +178,8 @@ def next_plan(home, running):
             if task["status"] == "done" or task["number"] in running:
                 continue
             key = task["preset"]
+            if batch_parent is not None and (key not in queue.FOLLOW or task.get("parentStudy") != batch_parent):
+                return
             if (monolith.KEY in live or key == monolith.KEY) and running:
                 if live != {monolith.KEY} or key != monolith.KEY:
                     return
@@ -179,6 +187,7 @@ def next_plan(home, running):
                 return
             task["status"] = "running"
             return {
+                **({"parentStudy": task["parentStudy"]} if key in queue.FOLLOW else {}),
                 "number": task["number"],
                 "generations": task["generations"],
                 "openings": 64,
@@ -270,7 +279,7 @@ class Dispatcher:
         self.lanes = {}
         self.slots = {}
         self.parallel = {}
-        self.deadline = None
+        self.deadline = self.batch_parent = None
         self.last = None
         self.limit = 0
         self.failure = None
@@ -283,7 +292,7 @@ class Dispatcher:
         # to fill the tail while peers finish or score.
         width = min(self.limit, (self.limit + 7) // 8 + 1)
         while len(self.lanes) < width and not self.stop.exists():
-            plan = next_plan(self.home, self.lanes)
+            plan = next_plan(self.home, self.lanes, self.batch_parent)
             if not plan:
                 return
             n = plan["number"]
@@ -315,13 +324,25 @@ class Dispatcher:
                 self.pace = Pace()
                 self.meter = Throughput(time.monotonic())
                 continue
-            if plan["preset"] in (monolith.KEY, overnight.KEY):
+            if plan["preset"] in (monolith.KEY, overnight.KEY, *queue.FOLLOW):
                 # Replicas share the queue reservation, never an IPC channel.
                 # Only the dispatcher owns the study manifest and aggregate report.
                 root = self.home / f"study-{n:03d}"
                 try:
-                    prepared = monolith.prepare(root, self.source, plan)
+                    if plan["preset"] in queue.FOLLOW:
+                        self.batch_parent = plan["parentStudy"]
+                        window = a.read(self.home/f"study-{self.batch_parent:03d}"/"window.json")
+                        self.deadline = window["deadline"]
+                        if time.time() >= self.deadline:
+                            finish(self.home, n, "paused")
+                            self.stop.touch()
+                            return
+                        prepared = explore.prepare(root, self.source, plan)
+                        r.w.frozen(root/"window.json", window)
+                    else:
+                        prepared = monolith.prepare(root, self.source, plan)
                     if plan["preset"] == overnight.KEY:
+                        self.batch_parent = n
                         window = root / "window.json"
                         now = time.time()
                         if not window.exists() or a.read(window)["deadline"] <= now:
@@ -451,8 +472,6 @@ class Dispatcher:
                     self.stop.touch()
                     self.failure = self.parallel[job] = result
                 if not any(study_number(k) == job for k in self.lanes):
-                    if self.deadline is not None:
-                        self.stop.touch()  # Never fall through to parked studies.
                     error = self.parallel.pop(job)
                     report = monolith.merge(self.home/f"study-{job:03d}", replicas=self.replicas(), final=True, error=error)
                     if error:
@@ -462,6 +481,12 @@ class Dispatcher:
                         finish(self.home, job, "done" if phase == "review" else "paused", report.get("outcome"))
                     if not self.parallel:
                         self.retire(0, "monolith")
+                        self.retire(0, "night-combat")
+                    if self.deadline is not None:
+                        nxt = next((i for i in queue.read(self.home) if i["status"] != "done"), {})
+                        if (error or nxt.get("parentStudy") != self.batch_parent
+                                or nxt.get("preset") not in queue.FOLLOW or time.time() >= self.deadline):
+                            self.stop.touch()
                 continue
             if kind == "error":
                 finish(self.home, n, "failed")

@@ -6,7 +6,13 @@ import json
 import os
 import tempfile
 
+FOLLOW = dict(steps=32, jumps=32, rivals=16, longer=128)
 PRESETS = {
+    "explore": "Batch after overnight · mutation steps, radical jumps, opponents, extension",
+    "steps": "Mutation · current, smaller twice as often, adaptive",
+    "jumps": "Mutation · current, fourfold jumps, action row resets",
+    "rivals": "Opponent · incumbent, archived winners, evolving self-play",
+    "longer": "Extension · continue all overnight branches until cutoff",
     "overnight": "Overnight monolith · readiness, mixed combat and mixed with learned freeze preference",
     "monolith": "Monolith · unrestricted supplies, learned supplies and learned HP openings vs incumbent",
     "engagement": "Wilderness openings · learned, attack-first and freeze-first across four rewards",
@@ -70,6 +76,21 @@ def add(root, key, generations):
         number = max([1, *existing, *(i["number"] for i in items)]) + 1
         if number > 990:
             raise ValueError("Reserved study seeds exhausted")
+        if key in FOLLOW:
+            raise ValueError("Use the overnight batch")
+        if key == "explore":
+            pending = [x for x in items if x["status"] != "done"]
+            if not pending or pending[0]["preset"] != "overnight" or pending[0]["status"] != "paused":
+                raise ValueError("Pause the active overnight study before attaching its batch")
+            parent = pending[0]
+            if (any(x.get("parentStudy")==parent["number"] for x in items)
+                    or len(pending)+len(FOLLOW)>12 or number+len(FOLLOW)-1>990):
+                raise ValueError("Batch already reserved or insufficient space")
+            index = items.index(parent)+1
+            items[index:index] = [dict(number=number+i, preset=k, generations=n, status="waiting",
+                                       parentStudy=parent["number"])
+                                  for i,(k,n) in enumerate(FOLLOW.items())]
+            return number
         task = dict(number=number, preset=key, generations=generations, status="waiting")
         if key in ("overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith"):
             # Prioritize the comparison without deleting or preempting any study.
@@ -98,7 +119,7 @@ def drain(root, execute, stop):
                 return
             task["status"] = "running"
             key = task["preset"]
-            if key in ("overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith") or key.endswith("-opponents-chains"):
+            if key in (*FOLLOW, "overnight", "architecture", "learning", "continuation", "rewards", "engagement", "monolith") or key.endswith("-opponents-chains"):
                 raise ValueError("Opponent studies require the elastic dispatcher")
             plan = dict(
                 number=task["number"],
